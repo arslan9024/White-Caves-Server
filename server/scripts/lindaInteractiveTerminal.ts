@@ -223,130 +223,125 @@ function renderDashboard(): void {
     `${ANSI.red}${ANSI.bold}╚${'═'.repeat(width - 2)}╝${ANSI.reset}`,
   ];
 
-  const maxRightMsg = Math.max(26, rightW - 16);
+  const maxRightMsg = Math.max(30, rightW - 14);
 
   // ──────────────────────────────────────────────────────────────────
-  // ROW 1: SERVER CONTROLS & NODEMON / SERVER LOGS
+  // COLUMN A: COMPACT CONTROLS & STATUS (1/4 Width, Stacked Vertically)
   // ──────────────────────────────────────────────────────────────────
-  const row1Left = [
-    `${ANSI.magenta}${ANSI.bold}Server (:5001)${ANSI.reset}`,
-    `  RAM: ${ANSI.white}${memMb}MB${ANSI.reset}`,
-    `  Uptime: ${ANSI.dim}${uptime}${ANSI.reset}`,
-    `  Watch: ${ANSI.dim}src, server${ANSI.reset}`,
-  ];
+  const colALines: string[] = [];
 
-  const nodemonFeedRows = [
-    `${ANSI.cyan}${ANSI.bold}Nodemon & Server Logs${ANSI.reset} ${ANSI.dim}(${suppressedDuplicates} dupes filtered)${ANSI.reset}`,
-    ...(serverFeed.length === 0
-      ? [`  ${ANSI.dim}Waiting for server activity...${ANSI.reset}`]
-      : serverFeed.slice(activePanelView === 'nodemon' ? -8 : -3).map(e => `  ${ANSI.dim}${e.time}${ANSI.reset} ${levelColor(e.level)}[${e.level.padEnd(4)}]${ANSI.reset} ${ANSI.white}${truncate(e.message, maxRightMsg)}${ANSI.reset}`)),
-  ];
+  colALines.push(`${ANSI.magenta}${ANSI.bold}SERVER (:5001)${ANSI.reset}`);
+  colALines.push(`  RAM: ${ANSI.white}${memMb}MB${ANSI.reset}`);
+  colALines.push(`  Uptime: ${ANSI.dim}${uptime}${ANSI.reset}`);
+  colALines.push(`  Dupes: ${ANSI.dim}${suppressedDuplicates}${ANSI.reset}`);
+  colALines.push('');
 
-  // ──────────────────────────────────────────────────────────────────
-  // ROW 2: INPUT CONTROLS / LAYERED MENUS
-  // ──────────────────────────────────────────────────────────────────
-  let row2Left: string[] = [];
   if (viewSelectMode) {
-    row2Left = [
-      `${ANSI.yellow}${ANSI.bold}Output Panel View:${ANSI.reset}`,
-      `  ${ANSI.cyan}[1]${ANSI.reset} All (3-Row Grid)`,
-      `  ${ANSI.cyan}[2]${ANSI.reset} Nodemon / Server`,
-      `  ${ANSI.cyan}[3]${ANSI.reset} WhatsApp Fleet`,
-      `  ${ANSI.cyan}[4]${ANSI.reset} AI Linda`,
-      `  ${ANSI.cyan}[5]${ANSI.reset} Sanctum Agent`,
-      `  ${ANSI.cyan}[0]${ANSI.reset} Back`,
-    ];
+    colALines.push(`${ANSI.yellow}${ANSI.bold}Output Panel View:${ANSI.reset}`);
+    colALines.push(`  ${ANSI.cyan}[1]${ANSI.reset} Nodemon/Server`);
+    colALines.push(`  ${ANSI.cyan}[2]${ANSI.reset} WhatsApp Fleet`);
+    colALines.push(`  ${ANSI.cyan}[3]${ANSI.reset} AI Linda`);
+    colALines.push(`  ${ANSI.cyan}[4]${ANSI.reset} Sanctum (${activeAgent})`);
+    colALines.push(`  ${ANSI.cyan}[0]${ANSI.reset} Cancel`);
   } else if (pairingSelectMode === 'category') {
-    row2Left = [
-      `${ANSI.yellow}${ANSI.bold}Role Category:${ANSI.reset}`,
-      `  ${ANSI.cyan}[1]${ANSI.reset} Master Closers`,
-      `  ${ANSI.cyan}[2]${ANSI.reset} Employees`,
-      `  ${ANSI.cyan}[3]${ANSI.reset} Hunters`,
-      `  ${ANSI.cyan}[4]${ANSI.reset} All Accounts`,
-      `  ${ANSI.cyan}[5]${ANSI.reset} + Add Number`,
-      `  ${ANSI.cyan}[0]${ANSI.reset} Cancel`,
-    ];
+    colALines.push(`${ANSI.yellow}${ANSI.bold}Role Category:${ANSI.reset}`);
+    colALines.push(`  ${ANSI.cyan}[1]${ANSI.reset} Master Closers`);
+    colALines.push(`  ${ANSI.cyan}[2]${ANSI.reset} Employees`);
+    colALines.push(`  ${ANSI.cyan}[3]${ANSI.reset} Hunters`);
+    colALines.push(`  ${ANSI.cyan}[4]${ANSI.reset} All Accounts`);
+    colALines.push(`  ${ANSI.cyan}[5]${ANSI.reset} + Add Number`);
+    colALines.push(`  ${ANSI.cyan}[0]${ANSI.reset} Cancel`);
   } else if (pairingSelectMode === 'account_list') {
-    row2Left = [
-      `${ANSI.yellow}${ANSI.bold}Select Account:${ANSI.reset}`,
-      ...filteredAccounts.slice(0, 4).map((a, idx) => `  ${ANSI.cyan}[${idx + 1}]${ANSI.reset} ${a.id}`),
-      `  ${ANSI.cyan}[n]${ANSI.reset} Add | ${ANSI.cyan}[0]${ANSI.reset} Back`,
-    ];
+    colALines.push(`${ANSI.yellow}${ANSI.bold}Select Account:${ANSI.reset}`);
+    filteredAccounts.slice(0, 5).forEach((a, idx) => {
+      colALines.push(`  ${ANSI.cyan}[${idx + 1}]${ANSI.reset} ${a.id}`);
+    });
+    colALines.push(`  ${ANSI.cyan}[n]${ANSI.reset} Add | ${ANSI.cyan}[0]${ANSI.reset} Back`);
   } else if (pairingSelectMode === 'manual_phone') {
-    row2Left = [
-      `${ANSI.yellow}${ANSI.bold}New Phone Number:${ANSI.reset}`,
-      `  ${ANSI.dim}0563616136 / 971...${ANSI.reset}`,
-      `  ${ANSI.cyan}[0]${ANSI.reset} Cancel`,
-      `  ${ANSI.red}${ANSI.bold}ph>${ANSI.reset} ${ANSI.white}${inputBuffer}${ANSI.reset}`,
-    ];
+    colALines.push(`${ANSI.yellow}${ANSI.bold}New Phone:${ANSI.reset}`);
+    colALines.push(`  ${ANSI.dim}0563616136${ANSI.reset}`);
+    colALines.push(`  ${ANSI.cyan}[0]${ANSI.reset} Cancel`);
+    colALines.push(`  ${ANSI.red}${ANSI.bold}ph>${ANSI.reset} ${ANSI.white}${inputBuffer}${ANSI.reset}`);
   } else {
-    row2Left = [
-      `${ANSI.red}${ANSI.bold}Controls (Col A)${ANSI.reset}`,
-      `  ${ANSI.cyan}[1]${ANSI.reset} Pair/Add Account`,
-      `  ${ANSI.cyan}[2]${ANSI.reset} View Output Panel`,
-      `  ${ANSI.cyan}[3]${ANSI.reset} Server Health`,
-      `  ${ANSI.cyan}[4]${ANSI.reset} Clear Logs`,
-      `  ${ANSI.cyan}[6]${ANSI.reset} Agent (${ANSI.green}${activeAgent}${ANSI.reset})`,
-    ];
+    colALines.push(`${ANSI.red}${ANSI.bold}CONTROLS${ANSI.reset}`);
+    colALines.push(`  ${ANSI.cyan}[1]${ANSI.reset} Pair/Add`);
+    colALines.push(`  ${ANSI.cyan}[2]${ANSI.reset} Switch View`);
+    colALines.push(`  ${ANSI.cyan}[3]${ANSI.reset} Health`);
+    colALines.push(`  ${ANSI.cyan}[4]${ANSI.reset} Clear Logs`);
+    colALines.push(`  ${ANSI.cyan}[6]${ANSI.reset} Cycle Agent`);
+    colALines.push('');
+    colALines.push(`${ANSI.green}${ANSI.bold}SANCTUM${ANSI.reset}`);
+    colALines.push(`  Agent: ${ANSI.green}${activeAgent.toUpperCase()}${ANSI.reset}`);
+    colALines.push(`  Primary: ${primaryBadge}`);
     if (rawKeypadActive) {
-      row2Left.push(`  ${ANSI.red}${ANSI.bold}cmd>${ANSI.reset} ${ANSI.white}${inputBuffer}${ANSI.reset}`);
+      colALines.push(`  ${ANSI.red}${ANSI.bold}cmd>${ANSI.reset} ${ANSI.white}${inputBuffer}${ANSI.reset}`);
     } else {
-      row2Left.push(`  ${ANSI.dim}1-6/0 or Enter${ANSI.reset}`);
+      colALines.push(`  ${ANSI.dim}1-6/0 or Enter${ANSI.reset}`);
     }
   }
 
   // ──────────────────────────────────────────────────────────────────
-  // WHATSAPP ROSTER ROWS
+  // COLUMN B: SINGLE UNIFIED FULL-HEIGHT OUTPUT PANEL (3/4 Width)
   // ──────────────────────────────────────────────────────────────────
-  const whatsappRosterRows = [
-    `${ANSI.yellow}${ANSI.bold}WhatsApp Roster${ANSI.reset} ${ANSI.dim}(${connectedCount}/${accounts.length} online)${ANSI.reset} | Primary: ${primaryBadge}`,
-    ...(activePanelView === 'accounts' ? accounts : accounts.slice(0, 4)).map(acc => {
+  let colBTitle = 'OUTPUT';
+  const colBLines: string[] = [];
+
+  // Terminal height available for output lines (typical 24-row viewport minus borders & header)
+  const termHeight = Math.max(16, Math.min(process.stdout.rows || 25, 45));
+  const maxOutputLines = termHeight - 8;
+
+  if (activePanelView === 'accounts') {
+    colBTitle = `WHATSAPP FLEET (${connectedCount}/${accounts.length} ONLINE)`;
+    colBLines.push(`${ANSI.yellow}${ANSI.bold}ID        STATUS  ROLE  PHONE          SENT/RECV${ANSI.reset}`);
+    accounts.forEach(acc => {
       const badge = acc.isConnected ? `${ANSI.green}● LIVE${ANSI.reset}` : `${ANSI.yellow}○ OFF ${ANSI.reset}`;
-      const roleTag = acc.role === 'master' ? `${ANSI.red}M${ANSI.reset}` : acc.role === 'employee' ? `${ANSI.cyan}E${ANSI.reset}` : `${ANSI.slate}H${ANSI.reset}`;
-      return `  ${ANSI.white}${acc.id.padEnd(8)}${ANSI.reset} ${badge} [${roleTag}] +${acc.phoneNumber.replace(/\D/g, '').padEnd(12)} ${ANSI.dim}(S:${acc.messagesSent} R:${acc.messagesReceived})${ANSI.reset}`;
-    }),
-  ];
-
-  // ──────────────────────────────────────────────────────────────────
-  // ROW 3: AICC-SANCTUM & AGENT OUTPUT
-  // ──────────────────────────────────────────────────────────────────
-  const row3Left = [
-    `${ANSI.green}${ANSI.bold}Sanctum${ANSI.reset}`,
-    `  Active: ${ANSI.green}${activeAgent.toUpperCase()}${ANSI.reset}`,
-    `  ${ANSI.dim}[6] to cycle${ANSI.reset}`,
-  ];
-  const targetAgent = activePanelView === 'linda' ? 'linda' : activeAgent;
-  const activeFeed = agentFeeds[targetAgent];
-  const agentFeedRows = [
-    `${ANSI.cyan}${ANSI.bold}AI ${targetAgent.toUpperCase()} Feed${ANSI.reset}`,
-    ...(activeFeed.length === 0
-      ? [`  ${ANSI.dim}No ${targetAgent} events recorded yet.${ANSI.reset}`]
-      : activeFeed.slice(activePanelView === 'linda' || activePanelView === 'sanctum' ? -8 : -3).map(e => `  ${ANSI.dim}${e.time}${ANSI.reset} ${levelColor(e.level)}[${e.level.padEnd(4)}]${ANSI.reset} ${ANSI.white}${truncate(e.message, maxRightMsg)}${ANSI.reset}`)),
-  ];
-
-  const renderSection = (title: string, leftRows: string[], rightRows: string[]) => {
-    lines.push(`${ANSI.slate}┌─ ${ANSI.white}${ANSI.bold}${title}${ANSI.reset} ${ANSI.slate}${'─'.repeat(Math.max(0, width - title.length - 6))}┐${ANSI.reset}`);
-    const maxRows = Math.max(leftRows.length, rightRows.length);
-    for (let i = 0; i < maxRows; i++) {
-      const l = padAnsi(leftRows[i] || '', leftW);
-      const r = rightRows[i] || '';
-      lines.push(`${l}${ANSI.slate}${colGap}${ANSI.reset}${r}`);
+      const roleTag = acc.role === 'master' ? `${ANSI.red}[MASTER]  ${ANSI.reset}` : acc.role === 'employee' ? `${ANSI.cyan}[EMPLOYEE]${ANSI.reset}` : `${ANSI.slate}[HUNTER]  ${ANSI.reset}`;
+      colBLines.push(`  ${ANSI.white}${acc.id.padEnd(9)}${ANSI.reset} ${badge}  ${roleTag} +${acc.phoneNumber.replace(/\D/g, '').padEnd(12)}  ${ANSI.dim}S:${acc.messagesSent} R:${acc.messagesReceived}${ANSI.reset}`);
+    });
+  } else if (activePanelView === 'linda') {
+    colBTitle = 'AI LINDA (LEASING & OUTREACH FEED)';
+    const feed = agentFeeds['linda'];
+    if (feed.length === 0) {
+      colBLines.push(`  ${ANSI.dim}No Linda outreach events recorded yet.${ANSI.reset}`);
+    } else {
+      feed.slice(-maxOutputLines).forEach(e => {
+        colBLines.push(`  ${ANSI.dim}${e.time}${ANSI.reset} ${levelColor(e.level)}[${e.level.padEnd(4)}]${ANSI.reset} ${ANSI.white}${truncate(e.message, maxRightMsg)}${ANSI.reset}`);
+      });
     }
-  };
-
-  // Switchable Output Panel rendering based on activePanelView
-  if (activePanelView === 'nodemon') {
-    renderSection('SERVER CONTROLS & NODEMON LOGS', [...row1Left, '', ...row2Left], nodemonFeedRows);
-  } else if (activePanelView === 'accounts') {
-    renderSection('CONTROLS & FULL WHATSAPP FLEET', row2Left, whatsappRosterRows);
-  } else if (activePanelView === 'linda' || activePanelView === 'sanctum') {
-    renderSection(`AICC-SANCTUM & AI ${targetAgent.toUpperCase()} OUTPUT`, row2Left, agentFeedRows);
+  } else if (activePanelView === 'sanctum') {
+    colBTitle = `AICC-SANCTUM (AI ${activeAgent.toUpperCase()} FEED)`;
+    const feed = agentFeeds[activeAgent];
+    if (feed.length === 0) {
+      colBLines.push(`  ${ANSI.dim}No events recorded for AI ${activeAgent.toUpperCase()} yet.${ANSI.reset}`);
+    } else {
+      feed.slice(-maxOutputLines).forEach(e => {
+        colBLines.push(`  ${ANSI.dim}${e.time}${ANSI.reset} ${levelColor(e.level)}[${e.level.padEnd(4)}]${ANSI.reset} ${ANSI.white}${truncate(e.message, maxRightMsg)}${ANSI.reset}`);
+      });
+    }
   } else {
-    // Default: 'all' 3-Row Grid with merged right panel
-    renderSection('SERVER STATUS & NODEMON LOGS', row1Left, nodemonFeedRows);
-    renderSection('INPUT OPTIONS & WHATSAPP FLEET', row2Left, whatsappRosterRows);
-    renderSection('AICC-SANCTUM ORCHESTRATION', row3Left, agentFeedRows);
+    // Default: 'nodemon' (or 'all' defaulted to nodemon & server logs in full column)
+    colBTitle = `NODEMON & SERVER LOGS (${suppressedDuplicates} DUPES FILTERED)`;
+    if (serverFeed.length === 0) {
+      colBLines.push(`  ${ANSI.dim}Waiting for nodemon or server activity...${ANSI.reset}`);
+    } else {
+      serverFeed.slice(-maxOutputLines).forEach(e => {
+        colBLines.push(`  ${ANSI.dim}${e.time}${ANSI.reset} ${levelColor(e.level)}[${e.level.padEnd(4)}]${ANSI.reset} ${ANSI.white}${truncate(e.message, maxRightMsg)}${ANSI.reset}`);
+      });
+    }
   }
+
+  // ──────────────────────────────────────────────────────────────────
+  // RENDER MERGED 2-COLUMN SINGLE-PANEL CONTAINER
+  // ──────────────────────────────────────────────────────────────────
+  lines.push(`${ANSI.slate}┌─ ${ANSI.white}${ANSI.bold}CONTROLS${ANSI.reset} ${ANSI.slate}${'─'.repeat(Math.max(0, leftW - 10))}┬─ ${ANSI.white}${ANSI.bold}${colBTitle}${ANSI.reset} ${ANSI.slate}${'─'.repeat(Math.max(0, rightW - colBTitle.length - 5))}┐${ANSI.reset}`);
+
+  const totalRows = Math.max(colALines.length, colBLines.length);
+  for (let i = 0; i < totalRows; i++) {
+    const leftText = padAnsi(colALines[i] || '', leftW);
+    const rightText = colBLines[i] || '';
+    lines.push(`${leftText}${ANSI.slate}${colGap}${ANSI.reset}${rightText}`);
+  }
+  lines.push(`${ANSI.slate}└─${'─'.repeat(leftW)}┴─${'─'.repeat(rightW)}┘${ANSI.reset}`);
 
   lines.push(divider);
   rawStdoutWrite(lines.join('\n') + '\n');
@@ -366,36 +361,30 @@ async function handleCommand(trimmed: string): Promise<void> {
       return;
     }
     if (trimmed === '1') {
-      activePanelView = 'all';
-      viewSelectMode = false;
-      pushUniqueOutput('OK', 'Output Panel switched to: All (Default 3-Row Grid)');
-      return;
-    }
-    if (trimmed === '2') {
       activePanelView = 'nodemon';
       viewSelectMode = false;
       pushUniqueOutput('OK', 'Output Panel switched to: Nodemon & Server Logs');
       return;
     }
-    if (trimmed === '3') {
+    if (trimmed === '2') {
       activePanelView = 'accounts';
       viewSelectMode = false;
       pushUniqueOutput('OK', 'Output Panel switched to: WhatsApp Fleet');
       return;
     }
-    if (trimmed === '4') {
+    if (trimmed === '3') {
       activePanelView = 'linda';
       viewSelectMode = false;
       pushUniqueOutput('OK', 'Output Panel switched to: AI Linda');
       return;
     }
-    if (trimmed === '5') {
+    if (trimmed === '4') {
       activePanelView = 'sanctum';
       viewSelectMode = false;
       pushUniqueOutput('OK', `Output Panel switched to: Sanctum (${activeAgent.toUpperCase()})`);
       return;
     }
-    pushUniqueOutput('WARN', 'Choose [1] All | [2] Nodemon | [3] Accounts | [4] Linda | [5] Sanctum | [0] Back');
+    pushUniqueOutput('WARN', 'Choose [1] Nodemon | [2] Accounts | [3] Linda | [4] Sanctum | [0] Back');
     return;
   }
 
