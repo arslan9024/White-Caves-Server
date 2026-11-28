@@ -163,7 +163,7 @@ function scheduleRender(): void {
     if (!inputBuffer && pairingSelectMode === 'none' && !viewSelectMode) {
       renderDashboard();
     }
-  }, 350);
+  }, 1000);
 }
 
 function interceptConsoleLogs(): void {
@@ -193,6 +193,8 @@ function padAnsi(str: string, width: number): string {
   return visible >= width ? str : str + ' '.repeat(width - visible);
 }
 
+let hasRenderedOnce = false;
+
 function renderDashboard(): void {
   const width = Math.max(90, Math.min(process.stdout.columns || 112, 130));
   const colGap = ' │ ';
@@ -217,11 +219,15 @@ function renderDashboard(): void {
     ? accounts
     : accounts.filter(a => a.role === selectedCategory);
 
+  // Use home cursor (\x1b[H) without clearing the scrollback buffer (\x1b[3J / \x1b[2J) to eliminate visual flicker
+  const initSequence = hasRenderedOnce ? '\x1b[H' : ANSI.clearScreen;
+  hasRenderedOnce = true;
+
   const lines: string[] = [
-    ANSI.clearScreen,
-    `${ANSI.red}${ANSI.bold}╔═ WHITE CAVES CRM & REALTIME (:5001) ═${'═'.repeat(Math.max(0, width - 42))}╗${ANSI.reset}`,
-    `${ANSI.red}${ANSI.bold}║${ANSI.reset} ${liveDot} | Up: ${uptime} | RAM: ${memMb}MB | SIMs: ${connectedCount}/${accounts.length} | View: ${ANSI.cyan}[${activePanelView.toUpperCase()}]${ANSI.reset} | S:${totalSent} R:${totalRecv}`,
-    `${ANSI.red}${ANSI.bold}╚${'═'.repeat(width - 2)}╝${ANSI.reset}`,
+    initSequence,
+    `${ANSI.red}${ANSI.bold}╔═ WHITE CAVES CRM & REALTIME (:5001) ═${'═'.repeat(Math.max(0, width - 42))}╗${ANSI.reset}\x1b[K`,
+    `${ANSI.red}${ANSI.bold}║${ANSI.reset} ${liveDot} | Up: ${uptime} | RAM: ${memMb}MB | SIMs: ${connectedCount}/${accounts.length} | View: ${ANSI.cyan}[${activePanelView.toUpperCase()}]${ANSI.reset} | S:${totalSent} R:${totalRecv}\x1b[K`,
+    `${ANSI.red}${ANSI.bold}╚${'═'.repeat(width - 2)}╝${ANSI.reset}\x1b[K`,
   ];
 
   const maxRightMsg = Math.max(30, rightW - 14);
@@ -320,12 +326,12 @@ function renderDashboard(): void {
     ];
 
     const renderMultiSection = (title: string, leftRows: string[], rightRows: string[]) => {
-      lines.push(`${ANSI.slate}┌─ ${ANSI.white}${ANSI.bold}${title}${ANSI.reset} ${ANSI.slate}${'─'.repeat(Math.max(0, width - title.length - 6))}┐${ANSI.reset}`);
+      lines.push(`${ANSI.slate}┌─ ${ANSI.white}${ANSI.bold}${title}${ANSI.reset} ${ANSI.slate}${'─'.repeat(Math.max(0, width - title.length - 6))}┐${ANSI.reset}\x1b[K`);
       const maxRows = Math.max(leftRows.length, rightRows.length);
       for (let i = 0; i < maxRows; i++) {
         const l = padAnsi(leftRows[i] || '', leftW);
         const r = rightRows[i] || '';
-        lines.push(`${l}${ANSI.slate}${colGap}${ANSI.reset}${r}`);
+        lines.push(`${l}${ANSI.slate}${colGap}${ANSI.reset}${r}\x1b[K`);
       }
     };
 
@@ -377,18 +383,18 @@ function renderDashboard(): void {
       }
     }
 
-    lines.push(`${ANSI.slate}┌─ ${ANSI.white}${ANSI.bold}CONTROLS${ANSI.reset} ${ANSI.slate}${'─'.repeat(Math.max(0, leftW - 10))}┬─ ${ANSI.white}${ANSI.bold}${colBTitle}${ANSI.reset} ${ANSI.slate}${'─'.repeat(Math.max(0, rightW - colBTitle.length - 5))}┐${ANSI.reset}`);
+    lines.push(`${ANSI.slate}┌─ ${ANSI.white}${ANSI.bold}CONTROLS${ANSI.reset} ${ANSI.slate}${'─'.repeat(Math.max(0, leftW - 10))}┬─ ${ANSI.white}${ANSI.bold}${colBTitle}${ANSI.reset} ${ANSI.slate}${'─'.repeat(Math.max(0, rightW - colBTitle.length - 5))}┐${ANSI.reset}\x1b[K`);
     const totalRows = Math.max(colALines.length, colBLines.length);
     for (let i = 0; i < totalRows; i++) {
       const leftText = padAnsi(colALines[i] || '', leftW);
       const rightText = colBLines[i] || '';
-      lines.push(`${leftText}${ANSI.slate}${colGap}${ANSI.reset}${rightText}`);
+      lines.push(`${leftText}${ANSI.slate}${colGap}${ANSI.reset}${rightText}\x1b[K`);
     }
-    lines.push(`${ANSI.slate}└─${'─'.repeat(leftW)}┴─${'─'.repeat(rightW)}┘${ANSI.reset}`);
+    lines.push(`${ANSI.slate}└─${'─'.repeat(leftW)}┴─${'─'.repeat(rightW)}┘${ANSI.reset}\x1b[K`);
   }
 
-  lines.push(divider);
-  rawStdoutWrite(lines.join('\n') + '\n');
+  lines.push(`${divider}\x1b[K`);
+  rawStdoutWrite(lines.join('\n') + '\x1b[J\n');
   if (rlInstance && !rawKeypadActive) {
     rlInstance.prompt(true);
   }

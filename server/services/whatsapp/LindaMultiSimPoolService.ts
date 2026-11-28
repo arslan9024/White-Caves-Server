@@ -28,7 +28,7 @@ export interface PoolAccountLiveStatus extends PoolAccountConfig {
   messagesSent: number; messagesReceived: number;
 }
 
-export const computeAntiBanDelayMs = (): number => Math.min(65_000, Math.max(35_000, gaussianDelay(50_000, 7_500)));
+export const computeAntiBanDelayMs = (): number => Math.min(240_000, Math.max(110_000, gaussianDelay(150_000, 30_000)));
 
 class LindaMultiSimPoolService {
   private readonly accounts: PoolAccountConfig[];

@@ -25,11 +25,11 @@ describe('LindaMultiSimPoolService (10-SIM Fleet Rotation & DH2 Inbound Routing)
     lindaMultiSimPool.switchActiveAccount(PRIMARY_MASTER_PHONE);
   });
 
-  it('enforces 35–65s randomized Gaussian anti-ban pacing', () => {
+  it('enforces 110–240s randomized Gaussian anti-ban pacing', () => {
     for (let i = 0; i < 20; i++) {
       const delay = computeAntiBanDelayMs();
-      expect(delay).toBeGreaterThanOrEqual(35_000);
-      expect(delay).toBeLessThanOrEqual(65_000);
+      expect(delay).toBeGreaterThanOrEqual(110_000);
+      expect(delay).toBeLessThanOrEqual(240_000);
     }
   });
 

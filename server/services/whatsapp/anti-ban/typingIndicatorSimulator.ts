@@ -1,14 +1,15 @@
 /**
  * typingIndicatorSimulator.ts — Send typing status proportional to text length.
  *
- * Simulates human-like typing delays before sending a message, making the
- * interaction appear organic to WhatsApp's behavioral analysis.
+ * Simulates ultra-realistic, deliberate mobile typing (1.8-2.2 chars/sec) with
+ * natural cognitive hesitation pauses (3s) and variable reading breaks before send.
  */
 
-const AVG_CHARS_PER_SECOND = 6; // ~360 chars/min — typical mobile typing
-const MIN_TYPING_MS = 1_500;
-const MAX_TYPING_MS = 25_000;
-const JITTER_FACTOR = 0.2; // ±20% randomness
+const AVG_CHARS_PER_SECOND = 2.0;  // Deliberate mobile typing (~120 chars/min)
+const MIN_TYPING_MS = 6_000;       // Minimum 6s typing indicator for organic presence
+const MAX_TYPING_MS = 45_000;      // Upper bound for longer messages
+const JITTER_FACTOR = 0.35;        // ±35% human rhythm variation
+const PRE_TYPING_THINK_MS = 3_000; // 3s cognitive pause reading recipient before typing
 
 interface TypingCapableClient {
   sendPresenceAvailable?: () => Promise<void>;
