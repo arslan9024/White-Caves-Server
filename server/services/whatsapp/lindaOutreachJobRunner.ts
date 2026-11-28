@@ -258,24 +258,6 @@ export function startLindaPairedSessionAutoReconnect(): void {
         try {
           if (!isIsolatedWorkerMode()) cleanStaleChromiumLocks(acc.phoneNumber);
           log.info(`Auto-reconnecting saved Linda WhatsApp session ${acc.phoneNumber} (${acc.displayName})...`);
-          const accountEngine = lindaMultiSimPool.getEngineForAccount(acc);
-          if (!accountEngine.isConnected()) {
-            accountEngine.once('qr', () => {
-              setTimeout(() => {
-                if (accountEngine.isConnected()) return;
-                void lindaMultiSimPool
-                  .requestAccountPairingCode(acc.phoneNumber)
-                  .then(pairing => {
-                    if (pairing?.pairingCode) {
-                      log.info(`🔑 PAIRING CODE (${acc.phoneNumber} - ${acc.displayName}): ${pairing.pairingCode} — Enter in WhatsApp → Linked Devices → Link with phone number`);
-                    }
-                  })
-                  .catch(err => {
-                    log.warn(`Auto-pairing code generation failed for ${acc.phoneNumber}: ${err instanceof Error ? err.message : String(err)}. Press [1] in Terminal Dashboard to retry.`);
-                  });
-              }, 1500).unref?.();
-            });
-          }
           await lindaMultiSimPool.connectAccount(acc.phoneNumber);
         } catch (err) {
           log.warn(`Auto-reconnect failed for ${acc.phoneNumber}:`, err instanceof Error ? err.message : err);

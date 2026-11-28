@@ -1,5 +1,6 @@
 import os from 'node:os';
 import readline from 'node:readline';
+import qrcodeTerminal from 'qrcode-terminal';
 import { lindaMultiSimPool } from '../services/whatsapp/LindaMultiSimPoolService.js';
 
 let attached = false;
@@ -500,14 +501,18 @@ async function handleCommand(trimmed: string): Promise<void> {
         const result = await lindaMultiSimPool.requestAccountPairingCode(targetPhone);
         pushUniqueOutput('PAIR', `🔑 [${targetAcc.id}] +${targetPhone} PAIRING CODE: ${result.pairingCode}`);
       } catch (err) {
-        pushUniqueOutput('INFO', `First attempt failed for +${targetPhone}. Resetting stale session and retrying...`);
+        const errMsg = err instanceof Error ? err.message : String(err);
+        pushUniqueOutput('ERR', `Pairing failed for +${targetPhone}: ${errMsg}`);
+        // Fallback: Check if QR is available and print small ASCII QR immediately
         try {
-          await lindaMultiSimPool.disconnectAccount(targetPhone).catch(() => {});
-          const result = await lindaMultiSimPool.requestAccountPairingCode(targetPhone);
-          pushUniqueOutput('PAIR', `🔑 [${targetAcc.id}] +${targetPhone} PAIRING CODE: ${result.pairingCode}`);
-        } catch (retryErr) {
-          pushUniqueOutput('ERR', `Pairing failed for +${targetPhone}: ${retryErr instanceof Error ? retryErr.message : String(retryErr)}`);
-        }
+          const qrRes = await lindaMultiSimPool.getAccountQr(targetPhone);
+          if (qrRes?.rawQr) {
+            pushUniqueOutput('PAIR', `Fallback: Small QR code for +${targetPhone}:`);
+            qrcodeTerminal.generate(qrRes.rawQr, { small: true }, (asciiQr: string) => {
+              rawStdoutWrite('\n' + asciiQr + '\n');
+            });
+          }
+        } catch {}
       }
       return;
     }
@@ -544,14 +549,18 @@ async function handleCommand(trimmed: string): Promise<void> {
       const result = await lindaMultiSimPool.requestAccountPairingCode(normalizedDigits);
       pushUniqueOutput('PAIR', `🔑 [${added.id}] +${normalizedDigits} PAIRING CODE: ${result.pairingCode}`);
     } catch (err) {
-      pushUniqueOutput('INFO', `First attempt failed for +${normalizedDigits}. Resetting stale session and retrying...`);
+      const errMsg = err instanceof Error ? err.message : String(err);
+      pushUniqueOutput('ERR', `Pairing failed for +${normalizedDigits}: ${errMsg}`);
+      // Fallback: Check if QR is available and print small ASCII QR immediately
       try {
-        await lindaMultiSimPool.disconnectAccount(normalizedDigits).catch(() => {});
-        const result = await lindaMultiSimPool.requestAccountPairingCode(normalizedDigits);
-        pushUniqueOutput('PAIR', `🔑 [${added.id}] +${normalizedDigits} PAIRING CODE: ${result.pairingCode}`);
-      } catch (retryErr) {
-        pushUniqueOutput('ERR', `Pairing failed for +${normalizedDigits}: ${retryErr instanceof Error ? retryErr.message : String(retryErr)}`);
-      }
+        const qrRes = await lindaMultiSimPool.getAccountQr(normalizedDigits);
+        if (qrRes?.rawQr) {
+          pushUniqueOutput('PAIR', `Fallback: Small QR code for +${normalizedDigits}:`);
+          qrcodeTerminal.generate(qrRes.rawQr, { small: true }, (asciiQr: string) => {
+            rawStdoutWrite('\n' + asciiQr + '\n');
+          });
+        }
+      } catch {}
     }
     return;
   }
@@ -621,10 +630,19 @@ async function handleCommand(trimmed: string): Promise<void> {
       pushUniqueOutput('ERR', `Pairing failed: ${err instanceof Error ? err.message : String(err)}`);
     }
   } else if (cmd === 'qr') {
+    const targetPhone = (rest[0] || primary.phoneNumber).replace(/\D/g, '');
     try {
-      const qrRes = await lindaMultiSimPool.getAccountQr(primary.phoneNumber);
-      const msg = qrRes.isConnected ? 'Already connected' : qrRes.message || (qrRes.rawQr ? 'QR ready' : 'Pending');
-      pushUniqueOutput('INFO', `QR: ${msg}`);
+      const qrRes = await lindaMultiSimPool.getAccountQr(targetPhone);
+      if (qrRes.isConnected) {
+        pushUniqueOutput('INFO', `[+${targetPhone}] Already paired and active.`);
+      } else if (qrRes.rawQr) {
+        pushUniqueOutput('PAIR', `Scan QR for +${targetPhone} (WhatsApp → Linked Devices):`);
+        qrcodeTerminal.generate(qrRes.rawQr, { small: true }, (asciiQr: string) => {
+          rawStdoutWrite('\n' + asciiQr + '\n');
+        });
+      } else {
+        pushUniqueOutput('WARN', `[+${targetPhone}] QR not ready yet (${qrRes.status}). Press [1] to initialize.`);
+      }
     } catch (err) {
       pushUniqueOutput('ERR', `QR error: ${err instanceof Error ? err.message : String(err)}`);
     }
