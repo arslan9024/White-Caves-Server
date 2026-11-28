@@ -30,6 +30,11 @@ interface UniqueOutputEntry {
 const AGENTS = ['linda', 'henry', 'daisy', 'diana', 'zoe'] as const;
 type AgentName = (typeof AGENTS)[number];
 
+export type OutputPanelView = 'all' | 'nodemon' | 'linda' | 'accounts' | 'sanctum';
+
+let activePanelView: OutputPanelView = 'all';
+let viewSelectMode = false;
+
 const MAX_SERVER_OUTPUTS = 8;
 const MAX_AGENT_OUTPUTS = 8;
 const uniqueServerKeys = new Set<string>();
@@ -154,7 +159,7 @@ function scheduleRender(): void {
   if (renderTimer) return;
   renderTimer = setTimeout(() => {
     renderTimer = null;
-    if (!inputBuffer && pairingSelectMode === 'none') {
+    if (!inputBuffer && pairingSelectMode === 'none' && !viewSelectMode) {
       renderDashboard();
     }
   }, 350);
@@ -190,7 +195,8 @@ function padAnsi(str: string, width: number): string {
 function renderDashboard(): void {
   const width = Math.max(90, Math.min(process.stdout.columns || 112, 130));
   const colGap = ' │ ';
-  const leftW = Math.floor((width - 3) * 0.40);
+  // Column A is 1/4 (25%) width, Column B takes the remaining 3/4 (75%)
+  const leftW = Math.max(22, Math.floor((width - 3) * 0.25));
   const rightW = width - 3 - leftW;
   const divider = `${ANSI.slate}${'─'.repeat(width)}${ANSI.reset}`;
   const accounts = lindaMultiSimPool.listPoolAccounts();
@@ -213,8 +219,109 @@ function renderDashboard(): void {
   const lines: string[] = [
     ANSI.clearScreen,
     `${ANSI.red}${ANSI.bold}╔═ WHITE CAVES CRM & REALTIME (:5001) ═${'═'.repeat(Math.max(0, width - 42))}╗${ANSI.reset}`,
-    `${ANSI.red}${ANSI.bold}║${ANSI.reset} ${liveDot} | Up: ${uptime} | RAM: ${memMb}MB | SIMs: ${connectedCount}/${accounts.length} | S:${totalSent} R:${totalRecv}`,
+    `${ANSI.red}${ANSI.bold}║${ANSI.reset} ${liveDot} | Up: ${uptime} | RAM: ${memMb}MB | SIMs: ${connectedCount}/${accounts.length} | View: ${ANSI.cyan}[${activePanelView.toUpperCase()}]${ANSI.reset} | S:${totalSent} R:${totalRecv}`,
     `${ANSI.red}${ANSI.bold}╚${'═'.repeat(width - 2)}╝${ANSI.reset}`,
+  ];
+
+  const maxRightMsg = Math.max(26, rightW - 16);
+
+  // ──────────────────────────────────────────────────────────────────
+  // ROW 1: SERVER CONTROLS & NODEMON / SERVER LOGS
+  // ──────────────────────────────────────────────────────────────────
+  const row1Left = [
+    `${ANSI.magenta}${ANSI.bold}Server (:5001)${ANSI.reset}`,
+    `  RAM: ${ANSI.white}${memMb}MB${ANSI.reset}`,
+    `  Uptime: ${ANSI.dim}${uptime}${ANSI.reset}`,
+    `  Watch: ${ANSI.dim}src, server${ANSI.reset}`,
+  ];
+
+  const nodemonFeedRows = [
+    `${ANSI.cyan}${ANSI.bold}Nodemon & Server Logs${ANSI.reset} ${ANSI.dim}(${suppressedDuplicates} dupes filtered)${ANSI.reset}`,
+    ...(serverFeed.length === 0
+      ? [`  ${ANSI.dim}Waiting for server activity...${ANSI.reset}`]
+      : serverFeed.slice(activePanelView === 'nodemon' ? -8 : -3).map(e => `  ${ANSI.dim}${e.time}${ANSI.reset} ${levelColor(e.level)}[${e.level.padEnd(4)}]${ANSI.reset} ${ANSI.white}${truncate(e.message, maxRightMsg)}${ANSI.reset}`)),
+  ];
+
+  // ──────────────────────────────────────────────────────────────────
+  // ROW 2: INPUT CONTROLS / LAYERED MENUS
+  // ──────────────────────────────────────────────────────────────────
+  let row2Left: string[] = [];
+  if (viewSelectMode) {
+    row2Left = [
+      `${ANSI.yellow}${ANSI.bold}Output Panel View:${ANSI.reset}`,
+      `  ${ANSI.cyan}[1]${ANSI.reset} All (3-Row Grid)`,
+      `  ${ANSI.cyan}[2]${ANSI.reset} Nodemon / Server`,
+      `  ${ANSI.cyan}[3]${ANSI.reset} WhatsApp Fleet`,
+      `  ${ANSI.cyan}[4]${ANSI.reset} AI Linda`,
+      `  ${ANSI.cyan}[5]${ANSI.reset} Sanctum Agent`,
+      `  ${ANSI.cyan}[0]${ANSI.reset} Back`,
+    ];
+  } else if (pairingSelectMode === 'category') {
+    row2Left = [
+      `${ANSI.yellow}${ANSI.bold}Role Category:${ANSI.reset}`,
+      `  ${ANSI.cyan}[1]${ANSI.reset} Master Closers`,
+      `  ${ANSI.cyan}[2]${ANSI.reset} Employees`,
+      `  ${ANSI.cyan}[3]${ANSI.reset} Hunters`,
+      `  ${ANSI.cyan}[4]${ANSI.reset} All Accounts`,
+      `  ${ANSI.cyan}[5]${ANSI.reset} + Add Number`,
+      `  ${ANSI.cyan}[0]${ANSI.reset} Cancel`,
+    ];
+  } else if (pairingSelectMode === 'account_list') {
+    row2Left = [
+      `${ANSI.yellow}${ANSI.bold}Select Account:${ANSI.reset}`,
+      ...filteredAccounts.slice(0, 4).map((a, idx) => `  ${ANSI.cyan}[${idx + 1}]${ANSI.reset} ${a.id}`),
+      `  ${ANSI.cyan}[n]${ANSI.reset} Add | ${ANSI.cyan}[0]${ANSI.reset} Back`,
+    ];
+  } else if (pairingSelectMode === 'manual_phone') {
+    row2Left = [
+      `${ANSI.yellow}${ANSI.bold}New Phone Number:${ANSI.reset}`,
+      `  ${ANSI.dim}0563616136 / 971...${ANSI.reset}`,
+      `  ${ANSI.cyan}[0]${ANSI.reset} Cancel`,
+      `  ${ANSI.red}${ANSI.bold}ph>${ANSI.reset} ${ANSI.white}${inputBuffer}${ANSI.reset}`,
+    ];
+  } else {
+    row2Left = [
+      `${ANSI.red}${ANSI.bold}Controls (Col A)${ANSI.reset}`,
+      `  ${ANSI.cyan}[1]${ANSI.reset} Pair/Add Account`,
+      `  ${ANSI.cyan}[2]${ANSI.reset} View Output Panel`,
+      `  ${ANSI.cyan}[3]${ANSI.reset} Server Health`,
+      `  ${ANSI.cyan}[4]${ANSI.reset} Clear Logs`,
+      `  ${ANSI.cyan}[6]${ANSI.reset} Agent (${ANSI.green}${activeAgent}${ANSI.reset})`,
+    ];
+    if (rawKeypadActive) {
+      row2Left.push(`  ${ANSI.red}${ANSI.bold}cmd>${ANSI.reset} ${ANSI.white}${inputBuffer}${ANSI.reset}`);
+    } else {
+      row2Left.push(`  ${ANSI.dim}1-6/0 or Enter${ANSI.reset}`);
+    }
+  }
+
+  // ──────────────────────────────────────────────────────────────────
+  // WHATSAPP ROSTER ROWS
+  // ──────────────────────────────────────────────────────────────────
+  const whatsappRosterRows = [
+    `${ANSI.yellow}${ANSI.bold}WhatsApp Roster${ANSI.reset} ${ANSI.dim}(${connectedCount}/${accounts.length} online)${ANSI.reset} | Primary: ${primaryBadge}`,
+    ...(activePanelView === 'accounts' ? accounts : accounts.slice(0, 4)).map(acc => {
+      const badge = acc.isConnected ? `${ANSI.green}● LIVE${ANSI.reset}` : `${ANSI.yellow}○ OFF ${ANSI.reset}`;
+      const roleTag = acc.role === 'master' ? `${ANSI.red}M${ANSI.reset}` : acc.role === 'employee' ? `${ANSI.cyan}E${ANSI.reset}` : `${ANSI.slate}H${ANSI.reset}`;
+      return `  ${ANSI.white}${acc.id.padEnd(8)}${ANSI.reset} ${badge} [${roleTag}] +${acc.phoneNumber.replace(/\D/g, '').padEnd(12)} ${ANSI.dim}(S:${acc.messagesSent} R:${acc.messagesReceived})${ANSI.reset}`;
+    }),
+  ];
+
+  // ──────────────────────────────────────────────────────────────────
+  // ROW 3: AICC-SANCTUM & AGENT OUTPUT
+  // ──────────────────────────────────────────────────────────────────
+  const row3Left = [
+    `${ANSI.green}${ANSI.bold}Sanctum${ANSI.reset}`,
+    `  Active: ${ANSI.green}${activeAgent.toUpperCase()}${ANSI.reset}`,
+    `  ${ANSI.dim}[6] to cycle${ANSI.reset}`,
+  ];
+  const targetAgent = activePanelView === 'linda' ? 'linda' : activeAgent;
+  const activeFeed = agentFeeds[targetAgent];
+  const agentFeedRows = [
+    `${ANSI.cyan}${ANSI.bold}AI ${targetAgent.toUpperCase()} Feed${ANSI.reset}`,
+    ...(activeFeed.length === 0
+      ? [`  ${ANSI.dim}No ${targetAgent} events recorded yet.${ANSI.reset}`]
+      : activeFeed.slice(activePanelView === 'linda' || activePanelView === 'sanctum' ? -8 : -3).map(e => `  ${ANSI.dim}${e.time}${ANSI.reset} ${levelColor(e.level)}[${e.level.padEnd(4)}]${ANSI.reset} ${ANSI.white}${truncate(e.message, maxRightMsg)}${ANSI.reset}`)),
   ];
 
   const renderSection = (title: string, leftRows: string[], rightRows: string[]) => {
@@ -227,91 +334,19 @@ function renderDashboard(): void {
     }
   };
 
-  // ══════════════════════════════════════════════════════════════════
-  // ROW 1: SERVER & NODEMON LOGS
-  // ══════════════════════════════════════════════════════════════════
-  const row1Left = [
-    `${ANSI.magenta}${ANSI.bold}Nodemon / Server${ANSI.reset}`,
-    `  Host: ${ANSI.white}:${port}${ANSI.reset} ${ANSI.dim}(REST + Socket.io)${ANSI.reset}`,
-    `  Watch: ${ANSI.dim}server, prisma, src (data/ ignored)${ANSI.reset}`,
-    `  Uptime: ${ANSI.dim}${uptime}${ANSI.reset} | RAM: ${ANSI.white}${memMb}MB${ANSI.reset}`,
-  ];
-  const maxRightMsg = Math.max(26, rightW - 16);
-  const row1Right = [
-    `${ANSI.cyan}${ANSI.bold}Nodemon & Server Logs${ANSI.reset} ${ANSI.dim}(${suppressedDuplicates} dupes filtered)${ANSI.reset}`,
-    ...(serverFeed.length === 0
-      ? [`  ${ANSI.dim}Waiting for server activity...${ANSI.reset}`]
-      : serverFeed.slice(-4).map(e => `  ${ANSI.dim}${e.time}${ANSI.reset} ${levelColor(e.level)}[${e.level.padEnd(4)}]${ANSI.reset} ${ANSI.white}${truncate(e.message, maxRightMsg)}${ANSI.reset}`)),
-  ];
-  renderSection('SERVER STATUS & NODEMON LOGS', row1Left, row1Right);
-
-  // ══════════════════════════════════════════════════════════════════
-  // ROW 2: INPUT CONTROLS & WHATSAPP POOL
-  // ══════════════════════════════════════════════════════════════════
-  let row2Left: string[] = [];
-  if (pairingSelectMode === 'category') {
-    row2Left = [
-      `${ANSI.yellow}${ANSI.bold}Role Category Menu:${ANSI.reset}`,
-      `  ${ANSI.cyan}[1]${ANSI.reset} Master Closers`,
-      `  ${ANSI.cyan}[2]${ANSI.reset} Employees (Agents)`,
-      `  ${ANSI.cyan}[3]${ANSI.reset} Hunters (Servants)`,
-      `  ${ANSI.cyan}[4]${ANSI.reset} All Accounts`,
-      `  ${ANSI.cyan}[5]${ANSI.reset} + Add New Number`,
-      `  ${ANSI.cyan}[0]${ANSI.reset} Cancel`,
-    ];
-  } else if (pairingSelectMode === 'account_list') {
-    row2Left = [
-      `${ANSI.yellow}${ANSI.bold}Select ${selectedCategory.toUpperCase()} to Pair:${ANSI.reset}`,
-      ...filteredAccounts.slice(0, 4).map((a, idx) => `  ${ANSI.cyan}[${idx + 1}]${ANSI.reset} ${a.id} (+${a.phoneNumber.replace(/\D/g, '')})`),
-      `  ${ANSI.cyan}[n]${ANSI.reset} + Add New | ${ANSI.cyan}[0]${ANSI.reset} Back`,
-    ];
-  } else if (pairingSelectMode === 'manual_phone') {
-    row2Left = [
-      `${ANSI.yellow}${ANSI.bold}New ${selectedCategory.toUpperCase()} Number:${ANSI.reset}`,
-      `  Format: 0563616136 or 971...`,
-      `  ${ANSI.cyan}[0]${ANSI.reset} Cancel`,
-      `  ${ANSI.red}${ANSI.bold}phone>${ANSI.reset} ${ANSI.white}${inputBuffer}${ANSI.reset}`,
-    ];
+  // Switchable Output Panel rendering based on activePanelView
+  if (activePanelView === 'nodemon') {
+    renderSection('SERVER CONTROLS & NODEMON LOGS', [...row1Left, '', ...row2Left], nodemonFeedRows);
+  } else if (activePanelView === 'accounts') {
+    renderSection('CONTROLS & FULL WHATSAPP FLEET', row2Left, whatsappRosterRows);
+  } else if (activePanelView === 'linda' || activePanelView === 'sanctum') {
+    renderSection(`AICC-SANCTUM & AI ${targetAgent.toUpperCase()} OUTPUT`, row2Left, agentFeedRows);
   } else {
-    row2Left = [
-      `${ANSI.red}${ANSI.bold}Interactive Controls${ANSI.reset}`,
-      `  ${ANSI.cyan}[1]${ANSI.reset} Pair/Add   ${ANSI.cyan}[2]${ANSI.reset} Status`,
-      `  ${ANSI.cyan}[3]${ANSI.reset} Health     ${ANSI.cyan}[4]${ANSI.reset} Clear`,
-      `  ${ANSI.cyan}[6]${ANSI.reset} Cycle Agent (${ANSI.green}${activeAgent}${ANSI.reset})`,
-    ];
-    if (rawKeypadActive) {
-      row2Left.push(`  ${ANSI.red}${ANSI.bold}input>${ANSI.reset} ${ANSI.white}${inputBuffer}${ANSI.reset}`);
-    } else {
-      row2Left.push(`  ${ANSI.dim}1-6/0 or cmd + Enter${ANSI.reset}`);
-    }
+    // Default: 'all' 3-Row Grid with merged right panel
+    renderSection('SERVER STATUS & NODEMON LOGS', row1Left, nodemonFeedRows);
+    renderSection('INPUT OPTIONS & WHATSAPP FLEET', row2Left, whatsappRosterRows);
+    renderSection('AICC-SANCTUM ORCHESTRATION', row3Left, agentFeedRows);
   }
-
-  const row2Right = [
-    `${ANSI.yellow}${ANSI.bold}WhatsApp Roster${ANSI.reset} ${ANSI.dim}(${connectedCount}/${accounts.length} online)${ANSI.reset} | Primary: ${primaryBadge}`,
-    ...accounts.map(acc => {
-      const badge = acc.isConnected ? `${ANSI.green}● LIVE${ANSI.reset}` : `${ANSI.yellow}○ OFF ${ANSI.reset}`;
-      const roleTag = acc.role === 'master' ? `${ANSI.red}M${ANSI.reset}` : acc.role === 'employee' ? `${ANSI.cyan}E${ANSI.reset}` : `${ANSI.slate}H${ANSI.reset}`;
-      return `  ${ANSI.white}${acc.id.padEnd(8)}${ANSI.reset} ${badge} [${roleTag}] +${acc.phoneNumber.replace(/\D/g, '').padEnd(12)} ${ANSI.dim}(S:${acc.messagesSent} R:${acc.messagesReceived})${ANSI.reset}`;
-    }),
-  ];
-  renderSection('INPUT OPTIONS & WHATSAPP FLEET', row2Left, row2Right);
-
-  // ══════════════════════════════════════════════════════════════════
-  // ROW 3: AICC-SANCTUM & AGENT OUTPUT
-  // ══════════════════════════════════════════════════════════════════
-  const row3Left = [
-    `${ANSI.green}${ANSI.bold}AICC-Sanctum${ANSI.reset}`,
-    `  Active: ${ANSI.green}${ANSI.bold}AI ${activeAgent.toUpperCase()}${ANSI.reset} ${ANSI.dim}([6] to switch)${ANSI.reset}`,
-    `  Agents: ${AGENTS.map(a => a === activeAgent ? `${ANSI.green}${a}${ANSI.reset}` : `${ANSI.dim}${a}${ANSI.reset}`).join(', ')}`,
-  ];
-  const activeFeed = agentFeeds[activeAgent];
-  const row3Right = [
-    `${ANSI.cyan}${ANSI.bold}AI ${activeAgent.toUpperCase()} Feed${ANSI.reset}`,
-    ...(activeFeed.length === 0
-      ? [`  ${ANSI.dim}No ${activeAgent} events recorded yet.${ANSI.reset}`]
-      : activeFeed.slice(-3).map(e => `  ${ANSI.dim}${e.time}${ANSI.reset} ${levelColor(e.level)}[${e.level.padEnd(4)}]${ANSI.reset} ${ANSI.white}${truncate(e.message, maxRightMsg)}${ANSI.reset}`)),
-  ];
-  renderSection('AICC-SANCTUM ORCHESTRATION', row3Left, row3Right);
 
   lines.push(divider);
   rawStdoutWrite(lines.join('\n') + '\n');
@@ -322,6 +357,47 @@ function renderDashboard(): void {
 
 async function handleCommand(trimmed: string): Promise<void> {
   const accounts = lindaMultiSimPool.listPoolAccounts();
+
+  // Mode: Select Output Panel View
+  if (viewSelectMode) {
+    if (trimmed === '0' || trimmed.toLowerCase() === 'back' || trimmed.toLowerCase() === 'q') {
+      viewSelectMode = false;
+      pushUniqueOutput('INFO', 'Returned to main dashboard.');
+      return;
+    }
+    if (trimmed === '1') {
+      activePanelView = 'all';
+      viewSelectMode = false;
+      pushUniqueOutput('OK', 'Output Panel switched to: All (Default 3-Row Grid)');
+      return;
+    }
+    if (trimmed === '2') {
+      activePanelView = 'nodemon';
+      viewSelectMode = false;
+      pushUniqueOutput('OK', 'Output Panel switched to: Nodemon & Server Logs');
+      return;
+    }
+    if (trimmed === '3') {
+      activePanelView = 'accounts';
+      viewSelectMode = false;
+      pushUniqueOutput('OK', 'Output Panel switched to: WhatsApp Fleet');
+      return;
+    }
+    if (trimmed === '4') {
+      activePanelView = 'linda';
+      viewSelectMode = false;
+      pushUniqueOutput('OK', 'Output Panel switched to: AI Linda');
+      return;
+    }
+    if (trimmed === '5') {
+      activePanelView = 'sanctum';
+      viewSelectMode = false;
+      pushUniqueOutput('OK', `Output Panel switched to: Sanctum (${activeAgent.toUpperCase()})`);
+      return;
+    }
+    pushUniqueOutput('WARN', 'Choose [1] All | [2] Nodemon | [3] Accounts | [4] Linda | [5] Sanctum | [0] Back');
+    return;
+  }
 
   // Mode 1: Select role category
   if (pairingSelectMode === 'category') {
@@ -441,7 +517,7 @@ async function handleCommand(trimmed: string): Promise<void> {
   const primary = lindaMultiSimPool.getPrimaryAccount();
   const [rawCmd, ...rest] = trimmed.split(/\s+/);
   const cmd = rawCmd === '1' ? 'pair_menu'
-    : rawCmd === '2' ? 'status'
+    : rawCmd === '2' ? 'view_menu'
     : rawCmd === '3' ? 'health'
     : rawCmd === '4' ? 'clear'
     : rawCmd === '5' ? 'help'
@@ -452,6 +528,9 @@ async function handleCommand(trimmed: string): Promise<void> {
   if (cmd === 'pair_menu') {
     pairingSelectMode = 'category';
     pushUniqueOutput('INFO', 'Select Role: [1] Master | [2] Employee | [3] Hunter | [4] All | [5] + Add Number');
+  } else if (cmd === 'view_menu') {
+    viewSelectMode = true;
+    pushUniqueOutput('INFO', 'Select Output Panel: [1] All | [2] Nodemon | [3] Accounts | [4] Linda | [5] Sanctum');
   } else if (cmd === 'cycle_agent') {
     const nextIdx = (AGENTS.indexOf(activeAgent) + 1) % AGENTS.length;
     activeAgent = AGENTS[nextIdx];
@@ -573,8 +652,9 @@ export function attachLindaInteractiveTerminal(): void {
       }
       if (key?.name === 'escape') {
         inputBuffer = '';
-        if (pairingSelectMode !== 'none') {
+        if (pairingSelectMode !== 'none' || viewSelectMode) {
           pairingSelectMode = 'none';
+          viewSelectMode = false;
           pushUniqueOutput('INFO', 'Menu reset.');
         }
         renderDashboard();
@@ -597,8 +677,8 @@ export function attachLindaInteractiveTerminal(): void {
         renderDashboard();
         return;
       }
-      // Instant single-key keypad triggers when buffer is empty (skip in pairing select mode so user can type phone or multi-digits)
-      if (pairingSelectMode === 'none' && !inputBuffer && str && ['0', '1', '2', '3', '4', '5', '6'].includes(str)) {
+      // Instant single-key keypad triggers when buffer is empty (skip in pairing select or view select mode so user can type or choose)
+      if (pairingSelectMode === 'none' && !viewSelectMode && !inputBuffer && str && ['0', '1', '2', '3', '4', '5', '6'].includes(str)) {
         const t0 = Date.now();
         lastInputCommand = `[key ${str}]`;
         await handleCommand(str);
@@ -636,7 +716,7 @@ export function attachLindaInteractiveTerminal(): void {
   setInterval(() => {
     tickCount += 1;
     // Don't refresh screen while user is typing in raw keypad mode to avoid wiping input line
-    if (!inputBuffer && pairingSelectMode === 'none') {
+    if (!inputBuffer && pairingSelectMode === 'none' && !viewSelectMode) {
       renderDashboard();
     }
   }, 2000).unref();
