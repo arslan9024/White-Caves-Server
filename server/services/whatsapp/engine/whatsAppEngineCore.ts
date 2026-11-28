@@ -307,7 +307,29 @@ export class WhatsAppEngine extends EventEmitter implements WhatsAppEngineCore {
         `WhatsApp client for ${this.config.clientId} is still initializing. Please retry in 3-5 seconds.`
       );
     }
-    const code = await this.client.requestPairingCode(sanitizedNumber, true);
+    let code: string;
+    try {
+      code = await this.client.requestPairingCode(sanitizedNumber, true);
+    } catch (pairErr) {
+      const errMsg = pairErr instanceof Error ? pairErr.message : String(pairErr);
+      // Check for rate-limiting by WhatsApp Web
+      if (this.client?.pupPage) {
+        try {
+          const pageRateLimited = await this.client.pupPage.evaluate(() => {
+            const text = document.body ? document.body.innerText : '';
+            return text.includes('Too many attempts') || text.includes('try again later');
+          });
+          if (pageRateLimited) {
+            throw new Error(
+              `WhatsApp rate-limited pairing codes for +${sanitizedNumber} ("Too many attempts"). Scan the Live QR code instead or wait 15-30 minutes.`
+            );
+          }
+        } catch (evalErr) {
+          if (evalErr instanceof Error && evalErr.message.includes('Too many attempts')) throw evalErr;
+        }
+      }
+      throw new Error(`WhatsApp pairing code request failed: ${errMsg}`);
+    }
     if (!code || typeof code !== 'string') {
       throw new Error(`WhatsApp did not return a valid pairing code for +${sanitizedNumber}`);
     }
