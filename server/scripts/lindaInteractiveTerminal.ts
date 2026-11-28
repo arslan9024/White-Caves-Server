@@ -238,10 +238,11 @@ function renderDashboard(): void {
 
   if (viewSelectMode) {
     colALines.push(`${ANSI.yellow}${ANSI.bold}Output Panel View:${ANSI.reset}`);
-    colALines.push(`  ${ANSI.cyan}[1]${ANSI.reset} Nodemon/Server`);
-    colALines.push(`  ${ANSI.cyan}[2]${ANSI.reset} WhatsApp Fleet`);
-    colALines.push(`  ${ANSI.cyan}[3]${ANSI.reset} AI Linda`);
-    colALines.push(`  ${ANSI.cyan}[4]${ANSI.reset} Sanctum (${activeAgent})`);
+    colALines.push(`  ${ANSI.cyan}[1]${ANSI.reset} All (Multi-Panel)`);
+    colALines.push(`  ${ANSI.cyan}[2]${ANSI.reset} Nodemon/Server`);
+    colALines.push(`  ${ANSI.cyan}[3]${ANSI.reset} WhatsApp Fleet`);
+    colALines.push(`  ${ANSI.cyan}[4]${ANSI.reset} AI Linda`);
+    colALines.push(`  ${ANSI.cyan}[5]${ANSI.reset} Sanctum (${activeAgent})`);
     colALines.push(`  ${ANSI.cyan}[0]${ANSI.reset} Cancel`);
   } else if (pairingSelectMode === 'category') {
     colALines.push(`${ANSI.yellow}${ANSI.bold}Role Category:${ANSI.reset}`);
@@ -281,67 +282,109 @@ function renderDashboard(): void {
   }
 
   // ──────────────────────────────────────────────────────────────────
-  // COLUMN B: SINGLE UNIFIED FULL-HEIGHT OUTPUT PANEL (3/4 Width)
+  // COLUMN B: MULTI-PANEL ('all') OR SINGLE UNIFIED FULL-HEIGHT PANEL
   // ──────────────────────────────────────────────────────────────────
-  let colBTitle = 'OUTPUT';
-  const colBLines: string[] = [];
-
-  // Terminal height available for output lines (typical 24-row viewport minus borders & header)
   const termHeight = Math.max(16, Math.min(process.stdout.rows || 25, 45));
   const maxOutputLines = termHeight - 8;
 
-  if (activePanelView === 'accounts') {
-    colBTitle = `WHATSAPP FLEET (${connectedCount}/${accounts.length} ONLINE)`;
-    colBLines.push(`${ANSI.yellow}${ANSI.bold}ID        STATUS  ROLE  PHONE          SENT/RECV${ANSI.reset}`);
-    accounts.forEach(acc => {
-      const badge = acc.isConnected ? `${ANSI.green}● LIVE${ANSI.reset}` : `${ANSI.yellow}○ OFF ${ANSI.reset}`;
-      const roleTag = acc.role === 'master' ? `${ANSI.red}[MASTER]  ${ANSI.reset}` : acc.role === 'employee' ? `${ANSI.cyan}[EMPLOYEE]${ANSI.reset}` : `${ANSI.slate}[HUNTER]  ${ANSI.reset}`;
-      colBLines.push(`  ${ANSI.white}${acc.id.padEnd(9)}${ANSI.reset} ${badge}  ${roleTag} +${acc.phoneNumber.replace(/\D/g, '').padEnd(12)}  ${ANSI.dim}S:${acc.messagesSent} R:${acc.messagesReceived}${ANSI.reset}`);
-    });
-  } else if (activePanelView === 'linda') {
-    colBTitle = 'AI LINDA (LEASING & OUTREACH FEED)';
-    const feed = agentFeeds['linda'];
-    if (feed.length === 0) {
-      colBLines.push(`  ${ANSI.dim}No Linda outreach events recorded yet.${ANSI.reset}`);
-    } else {
-      feed.slice(-maxOutputLines).forEach(e => {
-        colBLines.push(`  ${ANSI.dim}${e.time}${ANSI.reset} ${levelColor(e.level)}[${e.level.padEnd(4)}]${ANSI.reset} ${ANSI.white}${truncate(e.message, maxRightMsg)}${ANSI.reset}`);
-      });
-    }
-  } else if (activePanelView === 'sanctum') {
-    colBTitle = `AICC-SANCTUM (AI ${activeAgent.toUpperCase()} FEED)`;
-    const feed = agentFeeds[activeAgent];
-    if (feed.length === 0) {
-      colBLines.push(`  ${ANSI.dim}No events recorded for AI ${activeAgent.toUpperCase()} yet.${ANSI.reset}`);
-    } else {
-      feed.slice(-maxOutputLines).forEach(e => {
-        colBLines.push(`  ${ANSI.dim}${e.time}${ANSI.reset} ${levelColor(e.level)}[${e.level.padEnd(4)}]${ANSI.reset} ${ANSI.white}${truncate(e.message, maxRightMsg)}${ANSI.reset}`);
-      });
-    }
+  if (activePanelView === 'all') {
+    // Multi-panel mode: Column B is divided into clean sections without overflowing
+    const row1Left = [
+      `${ANSI.magenta}${ANSI.bold}Server (:5001)${ANSI.reset}`,
+      `  RAM: ${ANSI.white}${memMb}MB${ANSI.reset}`,
+      `  Uptime: ${ANSI.dim}${uptime}${ANSI.reset}`,
+      `  Watch: ${ANSI.dim}src, server${ANSI.reset}`,
+    ];
+    const nodemonRows = [
+      `${ANSI.cyan}${ANSI.bold}Nodemon & Server Logs${ANSI.reset} ${ANSI.dim}(${suppressedDuplicates} dupes filtered)${ANSI.reset}`,
+      ...(serverFeed.length === 0
+        ? [`  ${ANSI.dim}Waiting for server activity...${ANSI.reset}`]
+        : serverFeed.slice(-3).map(e => `  ${ANSI.dim}${e.time}${ANSI.reset} ${levelColor(e.level)}[${e.level.padEnd(4)}]${ANSI.reset} ${ANSI.white}${truncate(e.message, maxRightMsg)}${ANSI.reset}`)),
+    ];
+    const rosterRows = [
+      `${ANSI.yellow}${ANSI.bold}WhatsApp Roster${ANSI.reset} ${ANSI.dim}(${connectedCount}/${accounts.length} online)${ANSI.reset} | Primary: ${primaryBadge}`,
+      ...accounts.slice(0, 3).map(acc => {
+        const badge = acc.isConnected ? `${ANSI.green}● LIVE${ANSI.reset}` : `${ANSI.yellow}○ OFF ${ANSI.reset}`;
+        const roleTag = acc.role === 'master' ? `${ANSI.red}M${ANSI.reset}` : acc.role === 'employee' ? `${ANSI.cyan}E${ANSI.reset}` : `${ANSI.slate}H${ANSI.reset}`;
+        return `  ${ANSI.white}${acc.id.padEnd(8)}${ANSI.reset} ${badge} [${roleTag}] +${acc.phoneNumber.replace(/\D/g, '').padEnd(12)} ${ANSI.dim}(S:${acc.messagesSent} R:${acc.messagesReceived})${ANSI.reset}`;
+      }),
+    ];
+    const targetAgent = activeAgent;
+    const activeFeed = agentFeeds[targetAgent];
+    const sanctumRows = [
+      `${ANSI.cyan}${ANSI.bold}AI ${targetAgent.toUpperCase()} Feed${ANSI.reset}`,
+      ...(activeFeed.length === 0
+        ? [`  ${ANSI.dim}No ${targetAgent} events recorded yet.${ANSI.reset}`]
+        : activeFeed.slice(-2).map(e => `  ${ANSI.dim}${e.time}${ANSI.reset} ${levelColor(e.level)}[${e.level.padEnd(4)}]${ANSI.reset} ${ANSI.white}${truncate(e.message, maxRightMsg)}${ANSI.reset}`)),
+    ];
+
+    const renderMultiSection = (title: string, leftRows: string[], rightRows: string[]) => {
+      lines.push(`${ANSI.slate}┌─ ${ANSI.white}${ANSI.bold}${title}${ANSI.reset} ${ANSI.slate}${'─'.repeat(Math.max(0, width - title.length - 6))}┐${ANSI.reset}`);
+      const maxRows = Math.max(leftRows.length, rightRows.length);
+      for (let i = 0; i < maxRows; i++) {
+        const l = padAnsi(leftRows[i] || '', leftW);
+        const r = rightRows[i] || '';
+        lines.push(`${l}${ANSI.slate}${colGap}${ANSI.reset}${r}`);
+      }
+    };
+
+    renderMultiSection('SERVER STATUS & NODEMON LOGS', row1Left, nodemonRows);
+    renderMultiSection('INPUT OPTIONS & WHATSAPP FLEET', colALines, rosterRows);
+    renderMultiSection('AICC-SANCTUM ORCHESTRATION', [`${ANSI.green}${ANSI.bold}Sanctum${ANSI.reset}`, `  ${ANSI.green}${activeAgent.toUpperCase()}${ANSI.reset}`], sanctumRows);
   } else {
-    // Default: 'nodemon' (or 'all' defaulted to nodemon & server logs in full column)
-    colBTitle = `NODEMON & SERVER LOGS (${suppressedDuplicates} DUPES FILTERED)`;
-    if (serverFeed.length === 0) {
-      colBLines.push(`  ${ANSI.dim}Waiting for nodemon or server activity...${ANSI.reset}`);
-    } else {
-      serverFeed.slice(-maxOutputLines).forEach(e => {
-        colBLines.push(`  ${ANSI.dim}${e.time}${ANSI.reset} ${levelColor(e.level)}[${e.level.padEnd(4)}]${ANSI.reset} ${ANSI.white}${truncate(e.message, maxRightMsg)}${ANSI.reset}`);
+    // Single full-column mode for the chosen panel (max size, zero scrolling)
+    let colBTitle = 'OUTPUT';
+    const colBLines: string[] = [];
+
+    if (activePanelView === 'accounts') {
+      colBTitle = `WHATSAPP FLEET (${connectedCount}/${accounts.length} ONLINE)`;
+      colBLines.push(`${ANSI.yellow}${ANSI.bold}ID        STATUS  ROLE  PHONE          SENT/RECV${ANSI.reset}`);
+      accounts.forEach(acc => {
+        const badge = acc.isConnected ? `${ANSI.green}● LIVE${ANSI.reset}` : `${ANSI.yellow}○ OFF ${ANSI.reset}`;
+        const roleTag = acc.role === 'master' ? `${ANSI.red}[MASTER]  ${ANSI.reset}` : acc.role === 'employee' ? `${ANSI.cyan}[EMPLOYEE]${ANSI.reset}` : `${ANSI.slate}[HUNTER]  ${ANSI.reset}`;
+        colBLines.push(`  ${ANSI.white}${acc.id.padEnd(9)}${ANSI.reset} ${badge}  ${roleTag} +${acc.phoneNumber.replace(/\D/g, '').padEnd(12)}  ${ANSI.dim}S:${acc.messagesSent} R:${acc.messagesReceived}${ANSI.reset}`);
       });
+    } else if (activePanelView === 'linda') {
+      colBTitle = 'AI LINDA (LEASING & OUTREACH FEED)';
+      const feed = agentFeeds['linda'];
+      if (feed.length === 0) {
+        colBLines.push(`  ${ANSI.dim}No Linda outreach events recorded yet.${ANSI.reset}`);
+      } else {
+        feed.slice(-maxOutputLines).forEach(e => {
+          colBLines.push(`  ${ANSI.dim}${e.time}${ANSI.reset} ${levelColor(e.level)}[${e.level.padEnd(4)}]${ANSI.reset} ${ANSI.white}${truncate(e.message, maxRightMsg)}${ANSI.reset}`);
+        });
+      }
+    } else if (activePanelView === 'sanctum') {
+      colBTitle = `AICC-SANCTUM (AI ${activeAgent.toUpperCase()} FEED)`;
+      const feed = agentFeeds[activeAgent];
+      if (feed.length === 0) {
+        colBLines.push(`  ${ANSI.dim}No events recorded for AI ${activeAgent.toUpperCase()} yet.${ANSI.reset}`);
+      } else {
+        feed.slice(-maxOutputLines).forEach(e => {
+          colBLines.push(`  ${ANSI.dim}${e.time}${ANSI.reset} ${levelColor(e.level)}[${e.level.padEnd(4)}]${ANSI.reset} ${ANSI.white}${truncate(e.message, maxRightMsg)}${ANSI.reset}`);
+        });
+      }
+    } else {
+      // 'nodemon'
+      colBTitle = `NODEMON & SERVER LOGS (${suppressedDuplicates} DUPES FILTERED)`;
+      if (serverFeed.length === 0) {
+        colBLines.push(`  ${ANSI.dim}Waiting for nodemon or server activity...${ANSI.reset}`);
+      } else {
+        serverFeed.slice(-maxOutputLines).forEach(e => {
+          colBLines.push(`  ${ANSI.dim}${e.time}${ANSI.reset} ${levelColor(e.level)}[${e.level.padEnd(4)}]${ANSI.reset} ${ANSI.white}${truncate(e.message, maxRightMsg)}${ANSI.reset}`);
+        });
+      }
     }
-  }
 
-  // ──────────────────────────────────────────────────────────────────
-  // RENDER MERGED 2-COLUMN SINGLE-PANEL CONTAINER
-  // ──────────────────────────────────────────────────────────────────
-  lines.push(`${ANSI.slate}┌─ ${ANSI.white}${ANSI.bold}CONTROLS${ANSI.reset} ${ANSI.slate}${'─'.repeat(Math.max(0, leftW - 10))}┬─ ${ANSI.white}${ANSI.bold}${colBTitle}${ANSI.reset} ${ANSI.slate}${'─'.repeat(Math.max(0, rightW - colBTitle.length - 5))}┐${ANSI.reset}`);
-
-  const totalRows = Math.max(colALines.length, colBLines.length);
-  for (let i = 0; i < totalRows; i++) {
-    const leftText = padAnsi(colALines[i] || '', leftW);
-    const rightText = colBLines[i] || '';
-    lines.push(`${leftText}${ANSI.slate}${colGap}${ANSI.reset}${rightText}`);
+    lines.push(`${ANSI.slate}┌─ ${ANSI.white}${ANSI.bold}CONTROLS${ANSI.reset} ${ANSI.slate}${'─'.repeat(Math.max(0, leftW - 10))}┬─ ${ANSI.white}${ANSI.bold}${colBTitle}${ANSI.reset} ${ANSI.slate}${'─'.repeat(Math.max(0, rightW - colBTitle.length - 5))}┐${ANSI.reset}`);
+    const totalRows = Math.max(colALines.length, colBLines.length);
+    for (let i = 0; i < totalRows; i++) {
+      const leftText = padAnsi(colALines[i] || '', leftW);
+      const rightText = colBLines[i] || '';
+      lines.push(`${leftText}${ANSI.slate}${colGap}${ANSI.reset}${rightText}`);
+    }
+    lines.push(`${ANSI.slate}└─${'─'.repeat(leftW)}┴─${'─'.repeat(rightW)}┘${ANSI.reset}`);
   }
-  lines.push(`${ANSI.slate}└─${'─'.repeat(leftW)}┴─${'─'.repeat(rightW)}┘${ANSI.reset}`);
 
   lines.push(divider);
   rawStdoutWrite(lines.join('\n') + '\n');
@@ -361,30 +404,36 @@ async function handleCommand(trimmed: string): Promise<void> {
       return;
     }
     if (trimmed === '1') {
+      activePanelView = 'all';
+      viewSelectMode = false;
+      pushUniqueOutput('OK', 'Output Panel switched to: All (Multi-Panel)');
+      return;
+    }
+    if (trimmed === '2') {
       activePanelView = 'nodemon';
       viewSelectMode = false;
       pushUniqueOutput('OK', 'Output Panel switched to: Nodemon & Server Logs');
       return;
     }
-    if (trimmed === '2') {
+    if (trimmed === '3') {
       activePanelView = 'accounts';
       viewSelectMode = false;
       pushUniqueOutput('OK', 'Output Panel switched to: WhatsApp Fleet');
       return;
     }
-    if (trimmed === '3') {
+    if (trimmed === '4') {
       activePanelView = 'linda';
       viewSelectMode = false;
       pushUniqueOutput('OK', 'Output Panel switched to: AI Linda');
       return;
     }
-    if (trimmed === '4') {
+    if (trimmed === '5') {
       activePanelView = 'sanctum';
       viewSelectMode = false;
       pushUniqueOutput('OK', `Output Panel switched to: Sanctum (${activeAgent.toUpperCase()})`);
       return;
     }
-    pushUniqueOutput('WARN', 'Choose [1] Nodemon | [2] Accounts | [3] Linda | [4] Sanctum | [0] Back');
+    pushUniqueOutput('WARN', 'Choose [1] All | [2] Nodemon | [3] Accounts | [4] Linda | [5] Sanctum | [0] Back');
     return;
   }
 
