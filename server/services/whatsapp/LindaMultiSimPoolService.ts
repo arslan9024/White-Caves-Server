@@ -280,6 +280,28 @@ class LindaMultiSimPoolService {
     const account = this.findAccount(idOrPhone);
     if (!account) throw new Error(`WhatsApp account "${idOrPhone}" not found in 10-SIM pool`);
     const engine = this.getEngineForAccount(account);
+
+    if (engine.isConnected()) {
+      return {
+        phoneNumber: account.phoneNumber,
+        simTier: account.simTier,
+        pairingCode: '',
+        instructions: 'Device is already connected and active.',
+      };
+    }
+
+    const status = engine.getStatus();
+    // If the engine is in DISCONNECTED, ERROR, RECONNECTING, or stuck in AUTHENTICATING with no active QR,
+    // ensure any stale session lock / half-initialized chromium page is cleaned up before re-requesting code
+    if (
+      status === WhatsAppEngineStatus.DISCONNECTED ||
+      status === WhatsAppEngineStatus.ERROR ||
+      status === WhatsAppEngineStatus.RECONNECTING ||
+      (status === WhatsAppEngineStatus.AUTHENTICATING && !engine.getQrCode())
+    ) {
+      await engine.disconnect().catch(() => {});
+    }
+
     const pairingCode = await engine.requestPairingCode(normalizePhoneDigits(account.phoneNumber));
     return {
       phoneNumber: account.phoneNumber,

@@ -500,7 +500,14 @@ async function handleCommand(trimmed: string): Promise<void> {
         const result = await lindaMultiSimPool.requestAccountPairingCode(targetPhone);
         pushUniqueOutput('PAIR', `🔑 [${targetAcc.id}] +${targetPhone} PAIRING CODE: ${result.pairingCode}`);
       } catch (err) {
-        pushUniqueOutput('ERR', `Pairing failed for +${targetPhone}: ${err instanceof Error ? err.message : String(err)}`);
+        pushUniqueOutput('INFO', `First attempt failed for +${targetPhone}. Resetting stale session and retrying...`);
+        try {
+          await lindaMultiSimPool.disconnectAccount(targetPhone).catch(() => {});
+          const result = await lindaMultiSimPool.requestAccountPairingCode(targetPhone);
+          pushUniqueOutput('PAIR', `🔑 [${targetAcc.id}] +${targetPhone} PAIRING CODE: ${result.pairingCode}`);
+        } catch (retryErr) {
+          pushUniqueOutput('ERR', `Pairing failed for +${targetPhone}: ${retryErr instanceof Error ? retryErr.message : String(retryErr)}`);
+        }
       }
       return;
     }
@@ -537,7 +544,14 @@ async function handleCommand(trimmed: string): Promise<void> {
       const result = await lindaMultiSimPool.requestAccountPairingCode(normalizedDigits);
       pushUniqueOutput('PAIR', `🔑 [${added.id}] +${normalizedDigits} PAIRING CODE: ${result.pairingCode}`);
     } catch (err) {
-      pushUniqueOutput('ERR', `Pairing failed for +${normalizedDigits}: ${err instanceof Error ? err.message : String(err)}`);
+      pushUniqueOutput('INFO', `First attempt failed for +${normalizedDigits}. Resetting stale session and retrying...`);
+      try {
+        await lindaMultiSimPool.disconnectAccount(normalizedDigits).catch(() => {});
+        const result = await lindaMultiSimPool.requestAccountPairingCode(normalizedDigits);
+        pushUniqueOutput('PAIR', `🔑 [${added.id}] +${normalizedDigits} PAIRING CODE: ${result.pairingCode}`);
+      } catch (retryErr) {
+        pushUniqueOutput('ERR', `Pairing failed for +${normalizedDigits}: ${retryErr instanceof Error ? retryErr.message : String(retryErr)}`);
+      }
     }
     return;
   }

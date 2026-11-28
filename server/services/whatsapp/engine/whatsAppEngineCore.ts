@@ -290,11 +290,12 @@ export class WhatsAppEngine extends EventEmitter implements WhatsAppEngineCore {
         phoneNumber,
       }, 45_000);
     }
+    // If not initialized, or disconnected/logged out, initialize a clean linking client
     if (!this.client && !this.initPromise) {
       void this.initialize().catch(() => {});
     }
-    // Wait up to 20s for Puppeteer page + QR/Link screen before requesting pairing code
-    for (let i = 0; i < 40 && (!this.client?.pupPage || (!this.qrCode && !this.clientAuthenticated)); i++) {
+    // Wait up to 25s for Puppeteer page + QR/Link screen before requesting pairing code
+    for (let i = 0; i < 50 && (!this.client?.pupPage || (!this.qrCode && !this.clientAuthenticated)); i++) {
       await new Promise(resolve => setTimeout(resolve, 500));
     }
     if (this.sessionActive && this.clientAuthenticated) {
@@ -303,7 +304,7 @@ export class WhatsAppEngine extends EventEmitter implements WhatsAppEngineCore {
     const sanitizedNumber = sanitizePhoneNumber(phoneNumber);
     if (typeof this.client?.requestPairingCode !== 'function') {
       throw new Error(
-        `WhatsApp client for ${this.config.clientId} is still initializing or does not support pairing codes yet. Retry in 5 seconds or use Live QR.`
+        `WhatsApp client for ${this.config.clientId} is still initializing. Please retry in 3-5 seconds.`
       );
     }
     const code = await this.client.requestPairingCode(sanitizedNumber, true);
