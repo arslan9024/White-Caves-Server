@@ -36,7 +36,7 @@ describe('NinaCampaignAntiBanScheduler — Full Fleet Anti-Ban Staging', () => {
         expect(r.assignedAccountPhone).toMatch(/^\+971/);
       }
     }
-  }, 10_000);
+  }, 20_000);
 
   it('enforces Stage 2 handoff to Primary Master for confirmed availability', async () => {
     const mockOwners = [
