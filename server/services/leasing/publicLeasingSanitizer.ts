@@ -159,6 +159,8 @@ export function toPublicRentalDto(raw: Record<string, any>): PublicRentalPropert
   };
 }
 
+export const sanitizePublicProperty = toPublicRentalDto;
+
 export const FALLBACK_PUBLIC_RENTALS: PublicRentalPropertyDto[] = [
   toPublicRentalDto({
     id: '673a10000000000000000101',

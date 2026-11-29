@@ -249,15 +249,17 @@ function renderDashboard(): void {
   colALines.push('');
 
   if (campaignMenuMode) {
+    colALines.push(`${ANSI.slate}ROOT > CAMPAIGNS${ANSI.reset}`);
     colALines.push(`${ANSI.yellow}${ANSI.bold}Campaign Controls:${ANSI.reset}`);
     colALines.push(`  ${ANSI.cyan}[1]${ANSI.reset} Play Part 1 (DH2)`);
     colALines.push(`  ${ANSI.cyan}[2]${ANSI.reset} Pause Part 1 (DH2)`);
     colALines.push(`  ${ANSI.cyan}[3]${ANSI.reset} Campaign ETA`);
     colALines.push(`  ${ANSI.cyan}[4]${ANSI.reset} Phone-by-Phone Stats`);
-    colALines.push(`  ${ANSI.cyan}[0]${ANSI.reset} Back to Menu`);
+    colALines.push(`  ${ANSI.cyan}[0]${ANSI.reset} Back  | ${ANSI.cyan}[00]${ANSI.reset} Home`);
     colALines.push('');
     colALines.push(`  ${ANSI.red}${ANSI.bold}act>${ANSI.reset} ${ANSI.white}${inputBuffer}${ANSI.reset}`);
   } else if (viewSelectMode) {
+    colALines.push(`${ANSI.slate}ROOT > VIEWS${ANSI.reset}`);
     colALines.push(`${ANSI.yellow}${ANSI.bold}Output Panel View:${ANSI.reset}`);
     colALines.push(`  ${ANSI.cyan}[1]${ANSI.reset} All (Multi-Panel)`);
     colALines.push(`  ${ANSI.cyan}[2]${ANSI.reset} Nodemon/Server`);
@@ -265,42 +267,48 @@ function renderDashboard(): void {
     colALines.push(`  ${ANSI.cyan}[4]${ANSI.reset} AI Linda`);
     colALines.push(`  ${ANSI.cyan}[5]${ANSI.reset} Sanctum (${activeAgent})`);
     colALines.push(`  ${ANSI.cyan}[6]${ANSI.reset} Campaign Stats`);
-    colALines.push(`  ${ANSI.cyan}[0]${ANSI.reset} Cancel`);
+    colALines.push(`  ${ANSI.cyan}[0]${ANSI.reset} Back  | ${ANSI.cyan}[00]${ANSI.reset} Home`);
     colALines.push('');
     colALines.push(`  ${ANSI.red}${ANSI.bold}view>${ANSI.reset} ${ANSI.white}${inputBuffer}${ANSI.reset}`);
   } else if (pairingSelectMode === 'category') {
+    colALines.push(`${ANSI.slate}ROOT > PAIR > ROLE${ANSI.reset}`);
     colALines.push(`${ANSI.yellow}${ANSI.bold}Role Category:${ANSI.reset}`);
     colALines.push(`  ${ANSI.cyan}[1]${ANSI.reset} Master Closers`);
     colALines.push(`  ${ANSI.cyan}[2]${ANSI.reset} Employees`);
     colALines.push(`  ${ANSI.cyan}[3]${ANSI.reset} Hunters`);
     colALines.push(`  ${ANSI.cyan}[4]${ANSI.reset} All Accounts`);
     colALines.push(`  ${ANSI.cyan}[5]${ANSI.reset} + Add Number`);
-    colALines.push(`  ${ANSI.cyan}[0]${ANSI.reset} Cancel`);
+    colALines.push(`  ${ANSI.cyan}[0]${ANSI.reset} Back  | ${ANSI.cyan}[00]${ANSI.reset} Home`);
     colALines.push('');
     colALines.push(`  ${ANSI.red}${ANSI.bold}cat>${ANSI.reset} ${ANSI.white}${inputBuffer}${ANSI.reset}`);
   } else if (pairingSelectMode === 'method_choice') {
+    colALines.push(`${ANSI.slate}ROOT > PAIR > METHOD${ANSI.reset}`);
     colALines.push(`${ANSI.yellow}${ANSI.bold}Pair Method:${ANSI.reset}`);
     colALines.push(`  ${ANSI.cyan}[1]${ANSI.reset} Pairing Code`);
     colALines.push(`  ${ANSI.cyan}[2]${ANSI.reset} QR Code`);
-    colALines.push(`  ${ANSI.cyan}[0]${ANSI.reset} Cancel`);
+    colALines.push(`  ${ANSI.cyan}[0]${ANSI.reset} Back  | ${ANSI.cyan}[00]${ANSI.reset} Home`);
     colALines.push('');
     colALines.push(`  ${ANSI.red}${ANSI.bold}opt>${ANSI.reset} ${ANSI.white}${inputBuffer}${ANSI.reset}`);
   } else if (pairingSelectMode === 'account_list') {
+    colALines.push(`${ANSI.slate}ROOT > PAIR > SELECT${ANSI.reset}`);
     colALines.push(`${ANSI.yellow}${ANSI.bold}Select Account:${ANSI.reset}`);
     filteredAccounts.slice(0, 5).forEach((a, idx) => {
       colALines.push(`  ${ANSI.cyan}[${idx + 1}]${ANSI.reset} ${a.id}`);
     });
-    colALines.push(`  ${ANSI.cyan}[n]${ANSI.reset} Add | ${ANSI.cyan}[0]${ANSI.reset} Back`);
+    colALines.push(`  ${ANSI.cyan}[n]${ANSI.reset} Add Number`);
+    colALines.push(`  ${ANSI.cyan}[0]${ANSI.reset} Back  | ${ANSI.cyan}[00]${ANSI.reset} Home`);
     colALines.push('');
     colALines.push(`  ${ANSI.red}${ANSI.bold}acc>${ANSI.reset} ${ANSI.white}${inputBuffer}${ANSI.reset}`);
   } else if (pairingSelectMode === 'manual_phone') {
+    colALines.push(`${ANSI.slate}ROOT > PAIR > MANUAL${ANSI.reset}`);
     colALines.push(`${ANSI.yellow}${ANSI.bold}New Phone:${ANSI.reset}`);
     colALines.push(`  ${ANSI.dim}0563616136${ANSI.reset}`);
-    colALines.push(`  ${ANSI.cyan}[0]${ANSI.reset} Cancel`);
+    colALines.push(`  ${ANSI.cyan}[0]${ANSI.reset} Back  | ${ANSI.cyan}[00]${ANSI.reset} Home`);
     colALines.push('');
     colALines.push(`  ${ANSI.red}${ANSI.bold}ph>${ANSI.reset} ${ANSI.white}${inputBuffer}${ANSI.reset}`);
   } else {
-    colALines.push(`${ANSI.red}${ANSI.bold}CONTROLS${ANSI.reset}`);
+    colALines.push(`${ANSI.slate}ROOT MENU${ANSI.reset}`);
+    colALines.push(`${ANSI.red}${ANSI.bold}CONTROLS KEYPAD${ANSI.reset}`);
     colALines.push(`  ${ANSI.cyan}[1]${ANSI.reset} Pair/Add`);
     colALines.push(`  ${ANSI.cyan}[2]${ANSI.reset} Switch View`);
     colALines.push(`  ${ANSI.cyan}[3]${ANSI.reset} Health`);
@@ -464,11 +472,22 @@ function renderDashboard(): void {
 async function handleCommand(trimmed: string): Promise<void> {
   const accounts = lindaMultiSimPool.listPoolAccounts();
 
+  // Universal Navigation: "00" resets directly to ROOT HOME from any submenu/mode
+  if (trimmed === '00' || trimmed.toLowerCase() === 'home') {
+    campaignMenuMode = false;
+    viewSelectMode = false;
+    pairingSelectMode = 'none';
+    pendingTargetPhone = '';
+    pendingTargetAccId = '';
+    pushUniqueOutput('INFO', 'Returned to ROOT HOME menu.');
+    return;
+  }
+
   // Mode: Campaign Menu Controls
   if (campaignMenuMode) {
     if (trimmed === '0' || trimmed.toLowerCase() === 'back' || trimmed.toLowerCase() === 'q') {
       campaignMenuMode = false;
-      pushUniqueOutput('INFO', 'Returned to main dashboard.');
+      pushUniqueOutput('INFO', 'Returned to ROOT menu.');
       return;
     }
     const { NinaAreaTargetManager } = await import('../services/nina/ninaAreaTargetManager.js');
@@ -507,7 +526,7 @@ async function handleCommand(trimmed: string): Promise<void> {
   if (viewSelectMode) {
     if (trimmed === '0' || trimmed.toLowerCase() === 'back' || trimmed.toLowerCase() === 'q') {
       viewSelectMode = false;
-      pushUniqueOutput('INFO', 'Returned to main dashboard.');
+      pushUniqueOutput('INFO', 'Returned to ROOT menu.');
       return;
     }
     if (trimmed === '1') {
@@ -552,9 +571,9 @@ async function handleCommand(trimmed: string): Promise<void> {
 
   // Mode 1: Select role category
   if (pairingSelectMode === 'category') {
-    if (trimmed === '0' || trimmed.toLowerCase() === 'cancel' || trimmed.toLowerCase() === 'q') {
+    if (trimmed === '0' || trimmed.toLowerCase() === 'cancel' || trimmed.toLowerCase() === 'back' || trimmed.toLowerCase() === 'q') {
       pairingSelectMode = 'none';
-      pushUniqueOutput('INFO', 'Pairing selection cancelled.');
+      pushUniqueOutput('INFO', 'Returned to ROOT menu.');
       return;
     }
     if (trimmed === '1') {
@@ -593,8 +612,9 @@ async function handleCommand(trimmed: string): Promise<void> {
 
   // Mode 2: Select account to pair from list
   if (pairingSelectMode === 'account_list') {
-    if (trimmed === '0' || trimmed.toLowerCase() === 'back') {
+    if (trimmed === '0' || trimmed.toLowerCase() === 'back' || trimmed.toLowerCase() === 'cancel') {
       pairingSelectMode = 'category';
+      pushUniqueOutput('INFO', 'Returned to Role Category menu.');
       return;
     }
     if (trimmed.toLowerCase() === 'n' || trimmed.toLowerCase() === 'add') {

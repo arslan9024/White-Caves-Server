@@ -3,26 +3,26 @@
   "totalDrafts": 1,
   "mode": "PENDING_MD_APPROVAL",
   "breakdownByStage": {
-    "STAGE_1_AVAILABILITY_CHECK": 1
+    "STAGE_0_DISCOVERY": 1
   },
   "breakdownBySenderAccount": {
     "+971505760056": 1
   },
   "drafts": [
     {
-      "draftId": "draft-nina-mx142urz-s8xd",
+      "draftId": "draft-nina-mx23makw-b0yf",
       "recipientPhone": "+971501234567",
       "ownerName": "Test Owner",
       "cluster": "Pacifica",
       "senderAccountPhone": "+971505760056",
       "senderAccountId": "sim-01-master",
-      "lifecycleStage": "STAGE_1_AVAILABILITY_CHECK",
-      "engagementTier": "TIER_3_DELIVERED_GREY",
-      "campaignTrack": "TRACK_AVAILABILITY_FOLLOWUP_DIRECT",
-      "messageBody": "Hello, hope you're having a great day! May I ask if your property is available for rent or sale?",
+      "lifecycleStage": "STAGE_0_DISCOVERY",
+      "engagementTier": "TIER_5_CLEAN_NEW",
+      "campaignTrack": "TRACK_NEW_OWNER_DH2_MARKET_UPDATE",
+      "messageBody": "Hi, hope you are doing well! May I ask if your property is open for rent or sale?",
       "requiresMdApproval": true,
       "status": "PENDING_MD_APPROVAL",
-      "createdAt": "2026-11-29T00:39:05.039Z",
+      "createdAt": "2026-11-29T17:13:58.544Z",
       "governanceNotes": "No automated send permitted. Requires 1-click confirmation from MD terminal or sanctum UI."
     }
   ],

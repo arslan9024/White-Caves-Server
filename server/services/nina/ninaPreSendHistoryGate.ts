@@ -129,7 +129,7 @@ async function checkGorahaContacts(digits: string): Promise<{ isSaved: boolean; 
           const candidate = String(ph.value || '').replace(/\D/g, '');
           const matches = candidate === digits || candidate.slice(-9) === digits.slice(-9);
           if (matches) {
-            const name = entry.person?.names?.[0]?.displayName;
+            const name = entry.person?.names?.[0]?.displayName ?? undefined;
             return { isSaved: true, contactName: name };
           }
         }

@@ -97,6 +97,7 @@ import { pushRoutes } from './push.js';
 import oqoodRouter from './oqood.js';
 import pdcRouter from './pdc.js';
 import leasingOpsRoutes from './leasingOps.js';
+import leasingPropertyRoutes from './leasingPropertyRoutes.js';
 
 /**
  * Mounts every protected domain route onto the Express app.
@@ -323,5 +324,6 @@ export function mountDomainRoutes(app: Express): void {
   app.use('/api/leasing-formula', authMiddleware, leasingWorkflowsRoutes);
 
   // Unified End-to-End Leasing Operations API (Leads, Viewings, Contract Closing, Linda Takeover & Slash Commands)
+  app.use('/api/leasing', leasingPropertyRoutes);
   app.use('/api/leasing', leasingOpsRoutes);
 }

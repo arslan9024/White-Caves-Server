@@ -15,3 +15,11 @@ declare module './routes/smartImport.routes.js' {
   const router: Router;
   export default router;
 }
+
+declare module 'qrcode-terminal' {
+  const qrcodeTerminal: {
+    generate(input: string, options?: { small?: boolean }, callback?: (qrcode: string) => void): void;
+    setErrorLevel(errorLevel: string): void;
+  };
+  export default qrcodeTerminal;
+}

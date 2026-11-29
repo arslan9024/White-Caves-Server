@@ -60,6 +60,8 @@ export const sendMessage = async (req: Request, res: Response) => {
       type: 'chat',
     });
 
+    console.log(`[Linda Message] ✓ SENT | Line: ${resolvedAccount} -> To: +${cleanPhone} | ID: ${messageId}`);
+
     res.json({
       success: true,
       data: {

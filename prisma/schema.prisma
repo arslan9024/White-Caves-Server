@@ -286,6 +286,17 @@ model Property {
   clusterName       String? // Cluster Name
   unitDoorNotation  String? // Exact Unit Door Notation
   dewaPremiseNumber String? // Unique DEWA Premise Number
+
+  // Akoya PMS Compact Dict Encoding Fields (Star-Schema / PMS 1 Synchronization)
+  pNumber           String? // Unique primary key from Akoya PMS sheet (e.g. "302851")
+  projectCode       Int?    // Cluster integer code from ProjectInD2 (e.g. 101-130)
+  statusCode        Int?    @default(1) // PropertyStatus code (1=Rent, 2=Looks Vacant, 3=Owner, 4=Rented, 5=VOT, 6=Vacant, 7=Selling Rented)
+  layoutCode        String? // Layout code (e.g. "R2-M", "V-2", "RR-EM")
+  sdNumber          String? // Title Deed / SD reference
+  promotedFromSheet Boolean @default(false) // True if promoted from cold sheet by GorahaBot
+  promotedAt        DateTime? // Timestamp when promoted to active inventory
+  gorahaNotes       String? // GorahaBot verification notes/status
+
   dealPipelines     DealPipeline[]
 
   // Relations
@@ -306,6 +317,15 @@ model Property {
 
   @@index([status])
   @@index([type])
+  @@index([purpose])
+  @@index([community])
+  @@index([subCommunity])
+  @@index([bedrooms])
+  @@index([bathrooms])
+  @@index([areaSqFt])
+  @@index([annualRentAed])
+  @@index([chequesCount])
+  @@index([furnished])
   @@index([featured])
   @@index([createdAt])
   @@index([price])
@@ -314,10 +334,15 @@ model Property {
   @@index([inventoryStage])
   @@index([isLocked])
   @@index([availabilityDate])
+  @@index([pNumber])
+  @@index([projectCode])
+  @@index([statusCode])
+  @@index([promotedFromSheet])
   @@index([status, featured, createdAt])
   @@index([status, type, price])
   @@index([status, location])
   @@index([status, userId])
+  @@index([purpose, status, community])
 }
 
 // ─── LEAD ───────────────────────────────────────────────────────────────

@@ -40,8 +40,8 @@
       "id": "sim-05-hunter",
       "phoneNumber": "+971553633595",
       "sessionId": "session-971553633595",
-      "displayName": "Master Closer (+971553633595)",
-      "role": "master",
+      "displayName": "Employee Agent (+971553633595)",
+      "role": "employee",
       "simTier": "HUNTER_OUTREACH",
       "hourlyLimit": 18
     },
@@ -49,8 +49,8 @@
       "id": "sim-06-hunter",
       "phoneNumber": "+971559156636",
       "sessionId": "session-971559156636",
-      "displayName": "Hunter SIM 06 — DH2 Discovery",
-      "role": "servant",
+      "displayName": "Employee Agent (+971559156636)",
+      "role": "employee",
       "simTier": "HUNTER_OUTREACH",
       "hourlyLimit": 18
     },
@@ -103,6 +103,6 @@
   "masterAccount": "sim-01-master",
   "totalAccounts": 11,
   "policy": "Multi-Role White Caves WhatsApp Pool (Master / Employee / Servant / Hunter)",
-  "lastUpdated": "2026-11-29T00:28:53.016Z",
+  "lastUpdated": "2026-11-29T01:38:06.656Z",
   "version": "3.1.0"
 }

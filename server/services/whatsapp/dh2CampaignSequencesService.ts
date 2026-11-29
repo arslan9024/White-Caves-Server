@@ -23,6 +23,7 @@ import {
   type ComplianceAuditResult,
   type SequenceStepTemplate,
 } from './dh2SequenceTemplatesAndAudit.js';
+import { appendCampaignOutboundRow } from '../campaign/campaignResultsSheetSync.js';
 
 export {
   CAMPAIGN_SEQUENCE_LIBRARY,
@@ -46,6 +47,17 @@ export function getRecentDeliveryLogs(limit = 50): CampaignDeliveryLogEntry[] {
 function recordDeliveryLog(entry: CampaignDeliveryLogEntry) {
   deliveryLogsBuffer.unshift(entry);
   if (deliveryLogsBuffer.length > 300) deliveryLogsBuffer.length = 300;
+  const statusSym = entry.status === 'sent' ? '✓ SENT' : entry.status === 'dry_run' ? '○ DRY_RUN' : '✗ FAILED';
+  console.log(`[Linda Campaign] ${statusSym} | SIM: ${entry.assignedSim} -> TO: +${entry.to} (${entry.contactName || 'Landlord'}) | ${entry.error || entry.message.slice(0, 30)}`);
+  void appendCampaignOutboundRow({
+    assignedSim: entry.assignedSim,
+    recipientMobile: `+${entry.to}`,
+    contactName: entry.contactName,
+    cluster: entry.cluster,
+    step: `Step 1 (${entry.sequenceKey})`,
+    status: entry.status,
+    info: entry.error || 'Delivered successfully',
+  });
 }
 
 export async function launchWarmSequenceCampaign(input: {
@@ -91,7 +103,13 @@ export async function launchWarmSequenceCampaign(input: {
     }));
   }
 
-  const hunterLines = lindaMultiSimPool.getHunterPoolAccounts();
+  // Dynamic Active Campaign Lines: Include Primary Master (+971505760056) at priority index 0, followed by connected hunters
+  const allAccounts = lindaMultiSimPool.listPoolAccounts();
+  const connectedLines = allAccounts.filter(a => {
+    const eng = lindaMultiSimPool.getEngineForAccount(a);
+    return eng && eng.isConnected();
+  });
+  const campaignLines = connectedLines.length > 0 ? connectedLines : allAccounts;
   const logs: CampaignDeliveryLogEntry[] = [];
   let followUpsScheduled = 0;
 
@@ -101,7 +119,7 @@ export async function launchWarmSequenceCampaign(input: {
     const delayMs = i === 0 ? 0 : computeAntiBanDelayMs();
     const audit = renderSequenceMessage(step1Template, target);
     const assignedSim = isColdDiscovery
-      ? hunterLines[i % hunterLines.length]?.phoneNumber || '+971503869886'
+      ? campaignLines[i % campaignLines.length]?.phoneNumber || PRIMARY_MASTER_PHONE
       : PRIMARY_MASTER_PHONE;
     const simTier = isColdDiscovery ? 'HUNTER_OUTREACH' : 'PRIMARY_MASTER_CLOSER';
 

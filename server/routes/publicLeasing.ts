@@ -16,6 +16,7 @@ import {
   FALLBACK_PUBLIC_RENTALS,
   normalizeE164Phone,
   toPublicRentalDto,
+  sanitizePublicProperty,
   type PublicRentalPropertyDto,
 } from '../services/leasing/publicLeasingSanitizer.js';
 import { getOrInitLindaRuntime } from '../controllers/linda/lindaCommon.js';
@@ -26,6 +27,7 @@ const db = prisma as any;
 
 // In-memory store for leased property IDs/slugs and newly created public leads when DB is in fallback mode
 export const inMemoryLeasedIds = new Set<string>();
+export const inMemoryProperties: Array<PublicRentalPropertyDto> = [];
 export const inMemoryLeads: Array<Record<string, any>> = [];
 export const inMemoryViewings: Array<Record<string, any>> = [];
 export const inMemoryContracts: Array<Record<string, any>> = [];
@@ -45,7 +47,7 @@ async function loadSanitizedAvailableRentals(): Promise<PublicRentalPropertyDto[
   }
 
   const mappedDb = dbRecords
-    .map(r => toPublicRentalDto(r))
+    .map(r => sanitizePublicProperty(r))
     .filter(p => p.status === 'AVAILABLE' && !inMemoryLeasedIds.has(p.id) && !inMemoryLeasedIds.has(p.slug));
 
   const fallbackActive = FALLBACK_PUBLIC_RENTALS.filter(
@@ -53,6 +55,11 @@ async function loadSanitizedAvailableRentals(): Promise<PublicRentalPropertyDto[
   );
 
   const combined = [...mappedDb];
+  for (const mem of inMemoryProperties) {
+    if (!combined.some(c => c.slug === mem.slug || c.id === mem.id)) {
+      combined.unshift(mem);
+    }
+  }
   for (const fb of fallbackActive) {
     if (!combined.some(c => c.slug === fb.slug || c.id === fb.id)) {
       combined.push(fb);
@@ -63,22 +70,37 @@ async function loadSanitizedAvailableRentals(): Promise<PublicRentalPropertyDto[
 
 /**
  * GET /api/public/properties/rent
- * Filter by community, minRent, maxRent, bedrooms, cheques, sort, page, pageSize
+ * Filter by q, community, propertyType, minRent, maxRent, bedrooms, cheques, furnished, sort, page, pageSize
  */
 router.get(
   '/properties/rent',
   asyncHandler(async (req: Request, res: Response) => {
+    const q = typeof req.query.q === 'string' ? req.query.q.trim().toLowerCase() : '';
     const community = typeof req.query.community === 'string' ? req.query.community.trim().toLowerCase() : '';
+    const propertyType = typeof req.query.propertyType === 'string' ? req.query.propertyType.trim().toLowerCase() : '';
     const minRent = req.query.minRent ? Number(req.query.minRent) : undefined;
     const maxRent = req.query.maxRent ? Number(req.query.maxRent) : undefined;
     const bedrooms = req.query.bedrooms !== undefined && req.query.bedrooms !== '' ? Number(req.query.bedrooms) : undefined;
     const cheques = req.query.cheques !== undefined && req.query.cheques !== '' ? Number(req.query.cheques) : undefined;
+    const furnishedParam = req.query.furnished !== undefined && req.query.furnished !== '' ? String(req.query.furnished).toLowerCase() : undefined;
     const sort = typeof req.query.sort === 'string' ? req.query.sort : 'newest';
     const page = Math.max(1, Number(req.query.page) || 1);
     const pageSize = Math.min(100, Math.max(1, Number(req.query.pageSize) || 24));
 
     let items = await loadSanitizedAvailableRentals();
 
+    if (q) {
+      items = items.filter(
+        p =>
+          p.title.toLowerCase().includes(q) ||
+          p.description.toLowerCase().includes(q) ||
+          p.community.toLowerCase().includes(q) ||
+          p.subCommunity.toLowerCase().includes(q) ||
+          p.location.toLowerCase().includes(q) ||
+          p.type.toLowerCase().includes(q) ||
+          p.amenities.some(a => a.toLowerCase().includes(q))
+      );
+    }
     if (community) {
       items = items.filter(
         p =>
@@ -86,6 +108,9 @@ router.get(
           p.subCommunity.toLowerCase().includes(community) ||
           p.location.toLowerCase().includes(community)
       );
+    }
+    if (propertyType) {
+      items = items.filter(p => p.type.toLowerCase() === propertyType);
     }
     if (minRent !== undefined && !Number.isNaN(minRent)) {
       items = items.filter(p => p.annualRentAed >= minRent);
@@ -98,6 +123,10 @@ router.get(
     }
     if (cheques !== undefined && !Number.isNaN(cheques)) {
       items = items.filter(p => p.chequesCount >= cheques);
+    }
+    if (furnishedParam !== undefined) {
+      const isFurnished = furnishedParam === 'true' || furnishedParam === '1' || furnishedParam === 'yes';
+      items = items.filter(p => p.furnished === isFurnished);
     }
 
     if (sort === 'price_asc') {

@@ -6,7 +6,7 @@
     "totalUniqueOwnersCount": 758,
     "contactedCount": 0,
     "pendingCount": 758,
-    "status": "running",
+    "status": "paused",
     "sources": {
       "googleContactsCount": 100,
       "sheetsCsvCount": 2232,
@@ -38,6 +38,6 @@
         "status": "paused"
       }
     ],
-    "lastUpdated": "2026-11-29T11:01:05.092Z"
+    "lastUpdated": "2026-11-29T17:13:47.084Z"
   }
 ]
