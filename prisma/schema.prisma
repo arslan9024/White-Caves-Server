@@ -2623,3 +2623,88 @@ model SellerProfile {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+// ─── AGENT-TO-AGENT (A2A) CO-BROKING: PARTNER AGENT & CO-BROKE THREADS ───────
+
+model PartnerAgent {
+  id                         String             @id @default(auto()) @map("_id") @db.ObjectId
+  fullName                   String
+  phoneE164                  String             @unique
+  email                      String?
+  brokerageName              String?
+  reraBrn                    String?
+  sourceTag                  String             @default("AGENT_D2")
+  communityFocus             String             @default("DAMAC Hills 2")
+  googleContactResourceName  String?
+  defaultCommissionSplit     Float              @default(0.5)
+  active                     Boolean            @default(true)
+  createdAt                  DateTime           @default(now())
+  updatedAt                  DateTime           @updatedAt
+
+  threads                    CoBrokeThread[]
+  intentLogs                 CoBrokeIntentLog[]
+
+  @@index([sourceTag])
+  @@index([communityFocus])
+  @@index([active])
+}
+
+model CoBrokeThread {
+  id                 String             @id @default(auto()) @map("_id") @db.ObjectId
+  partnerAgentId     String             @db.ObjectId
+  partnerAgent       PartnerAgent       @relation(fields: [partnerAgentId], references: [id], onDelete: Cascade)
+  dealType           String             // "LEASING" | "SALE"
+  direction          String             // "ASKING" | "PROVIDING"
+  counterpartyRole   String             // "TENANT" | "LANDLORD" | "BUYER" | "SELLER"
+  caseCode           String             // "CASE_1_LEASING_ASKING_TENANT" .. "CASE_8_SALE_PROVIDING_BUYER"
+  community          String             @default("DAMAC Hills 2")
+  layoutCode         String?
+  bedrooms           Int?
+  budgetOrPriceAed   Float?
+  chequesCount       Int?
+  matchedPropertyIds String[]
+  matchedLeadIds     String[]
+  reraFormIStatus    String             @default("PENDING") // "PENDING" | "SENT" | "SIGNED"
+  status             String             @default("OPEN")    // "OPEN" | "MATCHED" | "VIEWING_BOOKED" | "CLOSED"
+  rawMessage         String
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  intentLogs         CoBrokeIntentLog[]
+
+  @@index([partnerAgentId])
+  @@index([dealType])
+  @@index([direction])
+  @@index([counterpartyRole])
+  @@index([caseCode])
+  @@index([reraFormIStatus])
+  @@index([status])
+}
+
+model CoBrokeIntentLog {
+  id                 String             @id @default(auto()) @map("_id") @db.ObjectId
+  partnerAgentId     String             @db.ObjectId
+  partnerAgent       PartnerAgent       @relation(fields: [partnerAgentId], references: [id], onDelete: Cascade)
+  threadId           String?            @db.ObjectId
+  thread             CoBrokeThread?     @relation(fields: [threadId], references: [id], onDelete: SetNull)
+  dealType           String             // "LEASING" | "SALE"
+  direction          String             // "ASKING" | "PROVIDING"
+  counterpartyRole   String             // "TENANT" | "LANDLORD" | "BUYER" | "SELLER"
+  caseCode           String             // "CASE_1_LEASING_ASKING_TENANT" .. "CASE_8_SALE_PROVIDING_BUYER"
+  community          String             @default("DAMAC Hills 2")
+  layoutCode         String?
+  bedrooms           Int?
+  budgetOrPriceAed   Float?
+  chequesCount       Int?
+  matchedPropertyIds String[]
+  matchedLeadIds     String[]
+  reraFormIStatus    String             @default("PENDING")
+  status             String             @default("OPEN")
+  rawMessage         String
+  createdAt          DateTime           @default(now())
+
+  @@index([partnerAgentId])
+  @@index([caseCode])
+  @@index([createdAt])
+}
+
