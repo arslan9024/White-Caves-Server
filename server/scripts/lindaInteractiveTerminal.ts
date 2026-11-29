@@ -2,6 +2,7 @@ import os from 'node:os';
 import readline from 'node:readline';
 import qrcodeTerminal from 'qrcode-terminal';
 import { lindaMultiSimPool } from '../services/whatsapp/LindaMultiSimPoolService.js';
+import { getRecentDeliveryLogs } from '../services/whatsapp/dh2CampaignSequencesService.js';
 
 let attached = false;
 
@@ -31,7 +32,7 @@ interface UniqueOutputEntry {
 const AGENTS = ['linda', 'henry', 'daisy', 'diana', 'zoe'] as const;
 type AgentName = (typeof AGENTS)[number];
 
-export type OutputPanelView = 'all' | 'nodemon' | 'linda' | 'accounts' | 'sanctum';
+export type OutputPanelView = 'all' | 'nodemon' | 'linda' | 'accounts' | 'sanctum' | 'stats';
 
 let activePanelView: OutputPanelView = 'all';
 let viewSelectMode = false;
@@ -251,7 +252,8 @@ function renderDashboard(): void {
     colALines.push(`${ANSI.yellow}${ANSI.bold}Campaign Controls:${ANSI.reset}`);
     colALines.push(`  ${ANSI.cyan}[1]${ANSI.reset} Play Part 1 (DH2)`);
     colALines.push(`  ${ANSI.cyan}[2]${ANSI.reset} Pause Part 1 (DH2)`);
-    colALines.push(`  ${ANSI.cyan}[3]${ANSI.reset} Campaign ETA & Stats`);
+    colALines.push(`  ${ANSI.cyan}[3]${ANSI.reset} Campaign ETA`);
+    colALines.push(`  ${ANSI.cyan}[4]${ANSI.reset} Phone-by-Phone Stats`);
     colALines.push(`  ${ANSI.cyan}[0]${ANSI.reset} Back to Menu`);
     colALines.push('');
     colALines.push(`  ${ANSI.red}${ANSI.bold}act>${ANSI.reset} ${ANSI.white}${inputBuffer}${ANSI.reset}`);
@@ -262,6 +264,7 @@ function renderDashboard(): void {
     colALines.push(`  ${ANSI.cyan}[3]${ANSI.reset} WhatsApp Fleet`);
     colALines.push(`  ${ANSI.cyan}[4]${ANSI.reset} AI Linda`);
     colALines.push(`  ${ANSI.cyan}[5]${ANSI.reset} Sanctum (${activeAgent})`);
+    colALines.push(`  ${ANSI.cyan}[6]${ANSI.reset} Campaign Stats`);
     colALines.push(`  ${ANSI.cyan}[0]${ANSI.reset} Cancel`);
     colALines.push('');
     colALines.push(`  ${ANSI.red}${ANSI.bold}view>${ANSI.reset} ${ANSI.white}${inputBuffer}${ANSI.reset}`);
@@ -406,6 +409,29 @@ function renderDashboard(): void {
           colBLines.push(`  ${ANSI.dim}${e.time}${ANSI.reset} ${levelColor(e.level)}[${e.level.padEnd(4)}]${ANSI.reset} ${ANSI.white}${truncate(e.message, maxRightMsg)}${ANSI.reset}`);
         });
       }
+    } else if (activePanelView === 'stats') {
+      colBTitle = 'DH2 CAMPAIGN STATS: PHONE-BY-PHONE OUTREACH LOGS';
+      try {
+        const logs = getRecentDeliveryLogs(maxOutputLines);
+        if (logs.length === 0) {
+          colBLines.push(`  ${ANSI.dim}No dispatched messages in buffer yet. Press [1] in Campaign Controls to run Part 1.${ANSI.reset}`);
+        } else {
+          colBLines.push(`${ANSI.yellow}${ANSI.bold}TIME      STATUS       TO (PHONE)      SIM           RESULT${ANSI.reset}`);
+          logs.forEach(l => {
+            const statusBadge = l.status === 'sent'
+              ? `${ANSI.green}✓ SENT   ${ANSI.reset}`
+              : l.status === 'dry_run'
+              ? `${ANSI.cyan}○ DRY_RUN${ANSI.reset}`
+              : `${ANSI.red}✗ FAILED ${ANSI.reset}`;
+            const targetPhone = padAnsi(truncate(l.to, 14), 14);
+            const simTag = padAnsi(truncate(l.assignedSim.replace(/\D/g, '').slice(-6), 8), 8);
+            const info = l.error ? `${ANSI.red}${truncate(l.error, 25)}${ANSI.reset}` : `${ANSI.slate}${truncate(l.message, 25)}${ANSI.reset}`;
+            colBLines.push(`  ${ANSI.dim}${l.timestamp.slice(11, 19)}${ANSI.reset} ${statusBadge} ${ANSI.white}${targetPhone}${ANSI.reset} ${ANSI.dim}${simTag}${ANSI.reset} ${info}`);
+          });
+        }
+      } catch (err) {
+        colBLines.push(`  ${ANSI.red}Failed to load delivery logs: ${err instanceof Error ? err.message : String(err)}${ANSI.reset}`);
+      }
     } else {
       // 'nodemon'
       colBTitle = `NODEMON & SERVER LOGS (${suppressedDuplicates} DUPES FILTERED)`;
@@ -460,12 +486,20 @@ async function handleCommand(trimmed: string): Promise<void> {
       return;
     }
     if (trimmed === '3') {
+      // Sub-option 3: ETA calculation only
       const { calculateCampaignEta } = await import('../services/whatsapp/anti-ban/dubaiBusinessHoursGuard.js');
       const eta = calculateCampaignEta(camp.pendingCount, 48);
-      pushUniqueOutput('INFO', `[DH2 Campaign Stats] Total: ${camp.totalUniqueOwnersCount} | Pending: ${eta.pendingCount} | Daily Cap: ${eta.dailyCapacity}/day | Remaining: ~${eta.remainingDays} days | Est. Completion: ${eta.estimatedCompletionDate}`);
+      pushUniqueOutput('INFO', `[DH2 Campaign ETA] Total: ${camp.totalUniqueOwnersCount} owners | Pending: ${eta.pendingCount} | Daily Cap: ${eta.dailyCapacity}/day | Estimated Remaining: ~${eta.remainingDays} days | Completion: ${eta.estimatedCompletionDate}`);
       return;
     }
-    pushUniqueOutput('WARN', 'Choose [1] Play Part 1 | [2] Pause Part 1 | [3] ETA & Stats | [0] Back');
+    if (trimmed === '4') {
+      // Sub-option 4: Full phone-by-phone sent/failed delivery stats
+      activePanelView = 'stats';
+      campaignMenuMode = false;
+      pushUniqueOutput('OK', 'Output Panel switched to: DH2 Campaign Stats (Phone-by-phone logs)');
+      return;
+    }
+    pushUniqueOutput('WARN', 'Choose: [1] Play Part 1 | [2] Pause Part 1 | [3] Campaign ETA | [4] Phone-by-Phone Stats | [0] Back');
     return;
   }
 
@@ -506,7 +540,13 @@ async function handleCommand(trimmed: string): Promise<void> {
       pushUniqueOutput('OK', `Output Panel switched to: Sanctum (${activeAgent.toUpperCase()})`);
       return;
     }
-    pushUniqueOutput('WARN', 'Choose [1] All | [2] Nodemon | [3] Accounts | [4] Linda | [5] Sanctum | [0] Back');
+    if (trimmed === '6') {
+      activePanelView = 'stats';
+      viewSelectMode = false;
+      pushUniqueOutput('OK', 'Output Panel switched to: DH2 Campaign Stats');
+      return;
+    }
+    pushUniqueOutput('WARN', 'Choose [1] All | [2] Nodemon | [3] Accounts | [4] Linda | [5] Sanctum | [6] Stats | [0] Back');
     return;
   }
 
