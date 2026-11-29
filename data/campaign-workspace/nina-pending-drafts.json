@@ -10,7 +10,7 @@
   },
   "drafts": [
     {
-      "draftId": "draft-nina-mx23makw-b0yf",
+      "draftId": "draft-nina-mx24xluv-paaq",
       "recipientPhone": "+971501234567",
       "ownerName": "Test Owner",
       "cluster": "Pacifica",
@@ -19,10 +19,10 @@
       "lifecycleStage": "STAGE_0_DISCOVERY",
       "engagementTier": "TIER_5_CLEAN_NEW",
       "campaignTrack": "TRACK_NEW_OWNER_DH2_MARKET_UPDATE",
-      "messageBody": "Hi, hope you are doing well! May I ask if your property is open for rent or sale?",
+      "messageBody": "Hi, good morning! Hope all is well with you. May I kindly ask if your property is available for rent or sale?",
       "requiresMdApproval": true,
       "status": "PENDING_MD_APPROVAL",
-      "createdAt": "2026-11-29T17:13:58.544Z",
+      "createdAt": "2026-11-29T17:50:45.991Z",
       "governanceNotes": "No automated send permitted. Requires 1-click confirmation from MD terminal or sanctum UI."
     }
   ],

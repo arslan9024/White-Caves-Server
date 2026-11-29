@@ -98,6 +98,7 @@ import oqoodRouter from './oqood.js';
 import pdcRouter from './pdc.js';
 import leasingOpsRoutes from './leasingOps.js';
 import leasingPropertyRoutes from './leasingPropertyRoutes.js';
+import cobrokeRoutes from './cobroke.routes.js';
 
 /**
  * Mounts every protected domain route onto the Express app.
@@ -326,4 +327,7 @@ export function mountDomainRoutes(app: Express): void {
   // Unified End-to-End Leasing Operations API (Leads, Viewings, Contract Closing, Linda Takeover & Slash Commands)
   app.use('/api/leasing', leasingPropertyRoutes);
   app.use('/api/leasing', leasingOpsRoutes);
+
+  // DAMAC Hills 2 A2A Co-Broking & Agent D2 Network (Linda & Nina)
+  app.use('/api/cobroke', authMiddleware, cobrokeRoutes);
 }

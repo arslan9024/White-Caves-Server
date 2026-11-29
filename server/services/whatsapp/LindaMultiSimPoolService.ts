@@ -147,6 +147,64 @@ class LindaMultiSimPoolService {
         return { handledByMdBridge: true };
       }
     }
+
+    // Universal Broker & Co-Hunting Interceptor (Nina & Linda Option A)
+    // Detects if message is from a partner agent (Imran or any other agent/colleague) or contains shared owner/tenant contacts
+    try {
+      const { universalBrokerIntelInterceptor } = await import('../cobroke/UniversalBrokerIntelInterceptor.js');
+      const brokerIntel = await universalBrokerIntelInterceptor.interceptInboundMessage(
+        senderPhone || fromPhone,
+        body,
+        account.phoneNumber
+      );
+      if (brokerIntel?.isBrokerIntel) {
+        log.info(`Universal Broker Interceptor handled inbound from ${brokerIntel.partnerAgentName} (${brokerIntel.extractedContactsCount} contacts extracted)`);
+        getSocketServer()?.emitLindaHotLead({
+          id: brokerIntel.taskId || `cobroke-${Date.now()}`,
+          phone: fromPhone,
+          name: brokerIntel.partnerAgentName || `Partner Agent (${fromPhone})`,
+          category: 'CO_BROKE_INTEL_EXTRACTED',
+          project: 'DAMAC Hills 2',
+          inquiry: `${brokerIntel.extractedContactsCount} leads extracted. Campaign: ${brokerIntel.autoCampaignLaunched ? 'LAUNCHED' : 'LOGGED'}`,
+          confidence: 0.98,
+          assignedAgent: 'AI Nina & Linda (SUP-05-2-01-1)',
+          timestamp: new Date().toISOString(),
+        });
+        return { handledByBrokerIntel: true, ...brokerIntel };
+      }
+    } catch (err: any) {
+      log.warn('Broker intel interception error:', err?.message);
+    }
+
+    // DAMAC Hills 2 Inbound Reply Auto-Classifier & Identity Query Interceptor
+    try {
+      const { classifyInboundLandlordReply } = await import('./dh2InboundReplyClassifier.js');
+      const classified = classifyInboundLandlordReply(body);
+
+      // Handle IDENTITY_QUERY: reply strictly with locked identity text without leaking extra details
+      if (classified.category === 'IDENTITY_QUERY' && classified.autoReplyText) {
+        log.info(`[DH2 Identity Query] Landlord ${fromPhone} asked who this is. Sending locked identity reply.`);
+        const engine = this.getEngineForAccount(account);
+        await engine.sendMessage(fromPhone, classified.autoReplyText).catch(err => {
+          log.warn(`Failed to dispatch identity reply to ${fromPhone}:`, err?.message);
+        });
+
+        getSocketServer()?.emitLindaHotLead({
+          id: `ident-${Date.now()}`,
+          phone: fromPhone,
+          name: `Landlord (${fromPhone})`,
+          category: 'IDENTITY_QUERY_REPLIED',
+          project: 'DAMAC Hills 2',
+          inquiry: `Owner asked identity. Dispatched locked reply: "${classified.autoReplyText}"`,
+          confidence: 0.95,
+          assignedAgent: 'AI Linda (SUP-05-2-01-1)',
+          timestamp: new Date().toISOString(),
+        });
+        return { handledByIdentityClassifier: true, category: classified.category };
+      }
+    } catch (err: any) {
+      log.warn('DH2 Inbound Reply Classifier error:', err?.message);
+    }
     if (!isPrimaryMasterAccount(account)) {
       const landlordSync = await processLandlordAvailabilityReply({
         hunterSimPhone: account.phoneNumber, landlordPhone: fromPhone, message: body,

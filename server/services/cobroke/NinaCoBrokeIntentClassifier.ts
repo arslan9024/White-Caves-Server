@@ -14,10 +14,11 @@ export function parseIntentFromMessage(rawText: string): ClassifiedCoBrokeIntent
   const keywords: string[] = [];
 
   // 1. Detect Deal Type (LEASING vs. SALE)
-  const isLease =
-    /\b(rent|rental|lease|leasing|cheque|cheques|tenant|ejari)\b/i.test(text) ||
-    !/\b(buy|buyer|sale|selling|purchase|investor)\b/i.test(text);
-  const dealType: DealType = isLease ? 'LEASING' : 'SALE';
+  const hasSaleWords = /\b(buy|buyer|sale|selling|purchase|investor|seller|cash buyer)\b/i.test(text);
+  const hasLeaseWords = /\b(rent|rental|lease|leasing|cheque|cheques|tenant|ejari|landlord)\b/i.test(text);
+  const isSale = hasSaleWords && !hasLeaseWords;
+  const dealType: DealType = isSale ? 'SALE' : (hasSaleWords && /\b(seller|buyer)\b/i.test(text) ? 'SALE' : 'LEASING');
+  const isLease = dealType === 'LEASING';
   keywords.push(dealType);
 
   // 2. Detect Direction & Counterparty Role
