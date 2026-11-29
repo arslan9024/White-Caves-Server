@@ -99,8 +99,8 @@ const startServer = async (app: Express, runtime: ServerRuntime) => {
       logger.warn('AssistantOrchestrator init failed:', err instanceof Error ? err.message : err);
     });
 
-  // Optional: Launch Linda Interactive Terminal Dashboard when LINDA_TERMINAL_DASHBOARD=true
-  if (process.env.LINDA_TERMINAL_DASHBOARD === 'true') {
+  // Launch Linda Interactive Terminal Dashboard when LINDA_TERMINAL_DASHBOARD=true or in interactive TTY development
+  if (process.env.LINDA_TERMINAL_DASHBOARD === 'true' || (process.env.NODE_ENV !== 'production' && process.stdout.isTTY)) {
     import('../scripts/lindaInteractiveTerminal.js')
       .then(({ attachLindaInteractiveTerminal }) => {
         attachLindaInteractiveTerminal();
