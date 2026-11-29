@@ -36,8 +36,8 @@ export type OutputPanelView = 'all' | 'nodemon' | 'linda' | 'accounts' | 'sanctu
 let activePanelView: OutputPanelView = 'all';
 let viewSelectMode = false;
 
-const MAX_SERVER_OUTPUTS = 8;
-const MAX_AGENT_OUTPUTS = 8;
+const MAX_SERVER_OUTPUTS = 18;
+const MAX_AGENT_OUTPUTS = 18;
 const uniqueServerKeys = new Set<string>();
 const serverFeed: UniqueOutputEntry[] = [];
 const agentKeys: Record<AgentName, Set<string>> = {
@@ -59,6 +59,7 @@ let pairingSelectMode: 'none' | 'category' | 'account_list' | 'manual_phone' = '
 let selectedCategory: 'master' | 'employee' | 'servant' | 'all' = 'all';
 let suppressedDuplicates = 0;
 let lastInputCommand = 'None';
+let activeQrDisplay: { phone: string; lines: string[] } | null = null;
 let lastCommandMs = 0;
 let lastEventTime = formatTime();
 let tickCount = 0;
@@ -351,6 +352,11 @@ function renderDashboard(): void {
         const roleTag = acc.role === 'master' ? `${ANSI.red}[MASTER]  ${ANSI.reset}` : acc.role === 'employee' ? `${ANSI.cyan}[EMPLOYEE]${ANSI.reset}` : `${ANSI.slate}[HUNTER]  ${ANSI.reset}`;
         colBLines.push(`  ${ANSI.white}${acc.id.padEnd(9)}${ANSI.reset} ${badge}  ${roleTag} +${acc.phoneNumber.replace(/\D/g, '').padEnd(12)}  ${ANSI.dim}S:${acc.messagesSent} R:${acc.messagesReceived}${ANSI.reset}`);
       });
+      if (activeQrDisplay) {
+        colBLines.push('');
+        colBLines.push(`${ANSI.green}${ANSI.bold}LIVE QR (+${activeQrDisplay.phone}) — WhatsApp → Linked Devices:${ANSI.reset}`);
+        activeQrDisplay.lines.forEach(line => colBLines.push(`  ${line}`));
+      }
     } else if (activePanelView === 'linda') {
       colBTitle = 'AI LINDA (LEASING & OUTREACH FEED)';
       const feed = agentFeeds['linda'];
@@ -509,14 +515,18 @@ async function handleCommand(trimmed: string): Promise<void> {
       } catch (err) {
         const errMsg = err instanceof Error ? err.message : String(err);
         pushUniqueOutput('ERR', `Pairing failed for +${targetPhone}: ${errMsg}`);
-        // Fallback: Check if QR is available and print small ASCII QR immediately
+        // Fallback: Check if QR is available and activate dedicated in-dashboard QR display
         try {
           const qrRes = await lindaMultiSimPool.getAccountQr(targetPhone);
           if (qrRes?.rawQr) {
-            pushUniqueOutput('PAIR', `Fallback: Small QR code for +${targetPhone}:`);
             qrcodeTerminal.generate(qrRes.rawQr, { small: true }, (asciiQr: string) => {
-              rawStdoutWrite('\n' + asciiQr + '\n');
+              activeQrDisplay = {
+                phone: targetPhone,
+                lines: asciiQr.split('\n').filter(Boolean),
+              };
             });
+            activePanelView = 'accounts';
+            pushUniqueOutput('PAIR', `Fallback: QR code for +${targetPhone} displayed in panel.`);
           }
         } catch {}
       }
@@ -557,14 +567,18 @@ async function handleCommand(trimmed: string): Promise<void> {
     } catch (err) {
       const errMsg = err instanceof Error ? err.message : String(err);
       pushUniqueOutput('ERR', `Pairing failed for +${normalizedDigits}: ${errMsg}`);
-      // Fallback: Check if QR is available and print small ASCII QR immediately
+      // Fallback: Check if QR is available and activate dedicated in-dashboard QR display
       try {
         const qrRes = await lindaMultiSimPool.getAccountQr(normalizedDigits);
         if (qrRes?.rawQr) {
-          pushUniqueOutput('PAIR', `Fallback: Small QR code for +${normalizedDigits}:`);
           qrcodeTerminal.generate(qrRes.rawQr, { small: true }, (asciiQr: string) => {
-            rawStdoutWrite('\n' + asciiQr + '\n');
+            activeQrDisplay = {
+              phone: normalizedDigits,
+              lines: asciiQr.split('\n').filter(Boolean),
+            };
           });
+          activePanelView = 'accounts';
+          pushUniqueOutput('PAIR', `Fallback: QR code for +${normalizedDigits} displayed in panel.`);
         }
       } catch {}
     }
@@ -640,12 +654,17 @@ async function handleCommand(trimmed: string): Promise<void> {
     try {
       const qrRes = await lindaMultiSimPool.getAccountQr(targetPhone);
       if (qrRes.isConnected) {
+        activeQrDisplay = null;
         pushUniqueOutput('INFO', `[+${targetPhone}] Already paired and active.`);
       } else if (qrRes.rawQr) {
-        pushUniqueOutput('PAIR', `Scan QR for +${targetPhone} (WhatsApp → Linked Devices):`);
         qrcodeTerminal.generate(qrRes.rawQr, { small: true }, (asciiQr: string) => {
-          rawStdoutWrite('\n' + asciiQr + '\n');
+          activeQrDisplay = {
+            phone: targetPhone,
+            lines: asciiQr.split('\n').filter(Boolean),
+          };
         });
+        activePanelView = 'accounts';
+        pushUniqueOutput('PAIR', `Scan QR for +${targetPhone} (WhatsApp → Linked Devices)`);
       } else {
         pushUniqueOutput('WARN', `[+${targetPhone}] QR not ready yet (${qrRes.status}). Press [1] to initialize.`);
       }
@@ -753,15 +772,8 @@ export function attachLindaInteractiveTerminal(): void {
         renderDashboard();
         return;
       }
-      // Instant single-key keypad triggers when buffer is empty (skip in pairing select or view select mode so user can type or choose)
-      if (pairingSelectMode === 'none' && !viewSelectMode && !inputBuffer && str && ['0', '1', '2', '3', '4', '5', '6'].includes(str)) {
-        const t0 = Date.now();
-        lastInputCommand = `[key ${str}]`;
-        await handleCommand(str);
-        lastCommandMs = Date.now() - t0;
-        renderDashboard();
-        return;
-      }
+      // Input is accumulated until user presses Enter to confirm.
+      // In main menu with empty buffer, 1-6/0 triggers choice mode immediately without auto-submitting.
       if (str && !key?.ctrl && !key?.meta) {
         inputBuffer += str;
         renderDashboard();
