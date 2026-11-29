@@ -56,8 +56,10 @@ const agentFeeds: Record<AgentName, UniqueOutputEntry[]> = {
   zoe: [],
 };
 let activeAgent: AgentName = 'linda';
-let pairingSelectMode: 'none' | 'category' | 'account_list' | 'manual_phone' = 'none';
+let pairingSelectMode: 'none' | 'category' | 'account_list' | 'manual_phone' | 'method_choice' = 'none';
 let selectedCategory: 'master' | 'employee' | 'servant' | 'all' = 'all';
+let pendingTargetPhone = '';
+let pendingTargetAccId = '';
 let suppressedDuplicates = 0;
 let lastInputCommand = 'None';
 let activeQrDisplay: { phone: string; lines: string[] } | null = null;
@@ -267,6 +269,11 @@ function renderDashboard(): void {
     colALines.push(`  ${ANSI.cyan}[4]${ANSI.reset} All Accounts`);
     colALines.push(`  ${ANSI.cyan}[5]${ANSI.reset} + Add Number`);
     colALines.push(`  ${ANSI.cyan}[0]${ANSI.reset} Cancel`);
+  } else if (pairingSelectMode === 'method_choice') {
+    colALines.push(`${ANSI.yellow}${ANSI.bold}Pair Method:${ANSI.reset}`);
+    colALines.push(`  ${ANSI.cyan}[1]${ANSI.reset} Pairing Code`);
+    colALines.push(`  ${ANSI.cyan}[2]${ANSI.reset} QR Code`);
+    colALines.push(`  ${ANSI.cyan}[0]${ANSI.reset} Cancel`);
   } else if (pairingSelectMode === 'account_list') {
     colALines.push(`${ANSI.yellow}${ANSI.bold}Select Account:${ANSI.reset}`);
     filteredAccounts.slice(0, 5).forEach((a, idx) => {
@@ -354,16 +361,18 @@ function renderDashboard(): void {
 
     if (activePanelView === 'accounts') {
       colBTitle = `WHATSAPP FLEET (${connectedCount}/${accounts.length} ONLINE)`;
-      colBLines.push(`${ANSI.yellow}${ANSI.bold}ID        STATUS  ROLE  PHONE          SENT/RECV${ANSI.reset}`);
-      accounts.forEach(acc => {
-        const badge = acc.isConnected ? `${ANSI.green}● LIVE${ANSI.reset}` : `${ANSI.yellow}○ OFF ${ANSI.reset}`;
-        const roleTag = acc.role === 'master' ? `${ANSI.red}[MASTER]  ${ANSI.reset}` : acc.role === 'employee' ? `${ANSI.cyan}[EMPLOYEE]${ANSI.reset}` : `${ANSI.slate}[HUNTER]  ${ANSI.reset}`;
-        colBLines.push(`  ${ANSI.white}${acc.id.padEnd(9)}${ANSI.reset} ${badge}  ${roleTag} +${acc.phoneNumber.replace(/\D/g, '').padEnd(12)}  ${ANSI.dim}S:${acc.messagesSent} R:${acc.messagesReceived}${ANSI.reset}`);
-      });
       if (activeQrDisplay) {
-        colBLines.push('');
-        colBLines.push(`${ANSI.green}${ANSI.bold}LIVE QR (+${activeQrDisplay.phone}) — WhatsApp → Linked Devices:${ANSI.reset}`);
+        // Render compact QR view side-by-side with concise fleet summary so it never overflows or destroys the dashboard
+        colBLines.push(`${ANSI.green}${ANSI.bold}LINK DEVICE (+${activeQrDisplay.phone})${ANSI.reset} | WhatsApp → Linked Devices → Link a Device:`);
         activeQrDisplay.lines.forEach(line => colBLines.push(`  ${line}`));
+        colBLines.push(`  ${ANSI.dim}Press [4] or 'qr' to refresh, [2] to return to All panels.${ANSI.reset}`);
+      } else {
+        colBLines.push(`${ANSI.yellow}${ANSI.bold}ID        STATUS  ROLE  PHONE          SENT/RECV${ANSI.reset}`);
+        accounts.forEach(acc => {
+          const badge = acc.isConnected ? `${ANSI.green}● LIVE${ANSI.reset}` : `${ANSI.yellow}○ OFF ${ANSI.reset}`;
+          const roleTag = acc.role === 'master' ? `${ANSI.red}[MASTER]  ${ANSI.reset}` : acc.role === 'employee' ? `${ANSI.cyan}[EMPLOYEE]${ANSI.reset}` : `${ANSI.slate}[HUNTER]  ${ANSI.reset}`;
+          colBLines.push(`  ${ANSI.white}${acc.id.padEnd(9)}${ANSI.reset} ${badge}  ${roleTag} +${acc.phoneNumber.replace(/\D/g, '').padEnd(12)}  ${ANSI.dim}S:${acc.messagesSent} R:${acc.messagesReceived}${ANSI.reset}`);
+        });
       }
     } else if (activePanelView === 'linda') {
       colBTitle = 'AI LINDA (LEASING & OUTREACH FEED)';
@@ -544,34 +553,69 @@ async function handleCommand(trimmed: string): Promise<void> {
     const filtered = selectedCategory === 'all' ? accounts : accounts.filter(a => a.role === selectedCategory);
     const selectedIdx = parseInt(trimmed, 10);
     if (!Number.isNaN(selectedIdx) && selectedIdx >= 1 && selectedIdx <= filtered.length) {
-      pairingSelectMode = 'none';
       const targetAcc = filtered[selectedIdx - 1];
-      const targetPhone = targetAcc.phoneNumber.replace(/\D/g, '');
-      pushUniqueOutput('INFO', `Requesting pairing code for [${targetAcc.id}] +${targetPhone}...`);
-      try {
-        const result = await lindaMultiSimPool.requestAccountPairingCode(targetPhone);
-        pushUniqueOutput('PAIR', `🔑 [${targetAcc.id}] +${targetPhone} PAIRING CODE: ${result.pairingCode}`);
-      } catch (err) {
-        const errMsg = err instanceof Error ? err.message : String(err);
-        pushUniqueOutput('ERR', `Pairing failed for +${targetPhone}: ${errMsg}`);
-        // Fallback: Check if QR is available and activate dedicated in-dashboard QR display
-        try {
-          const qrRes = await lindaMultiSimPool.getAccountQr(targetPhone);
-          if (qrRes?.rawQr) {
-            qrcodeTerminal.generate(qrRes.rawQr, { small: true }, (asciiQr: string) => {
-              activeQrDisplay = {
-                phone: targetPhone,
-                lines: asciiQr.split('\n').filter(Boolean),
-              };
-            });
-            activePanelView = 'accounts';
-            pushUniqueOutput('PAIR', `Fallback: QR code for +${targetPhone} displayed in panel.`);
-          }
-        } catch {}
-      }
+      pendingTargetAccId = targetAcc.id;
+      pendingTargetPhone = targetAcc.phoneNumber.replace(/\D/g, '');
+      pairingSelectMode = 'method_choice';
+      pushUniqueOutput('INFO', `[${pendingTargetAccId}] +${pendingTargetPhone} selected. Choose method: [1] Pairing Code | [2] QR Code`);
       return;
     }
     pushUniqueOutput('WARN', `Invalid selection "${trimmed}". Choose 1-${filtered.length}, "n" to add, or "0" back.`);
+    return;
+  }
+
+  // Mode 2.5: Method Choice (Pairing Code vs QR Code)
+  if (pairingSelectMode === 'method_choice') {
+    if (trimmed === '0' || trimmed.toLowerCase() === 'cancel' || trimmed.toLowerCase() === 'back') {
+      pairingSelectMode = 'account_list';
+      pushUniqueOutput('INFO', 'Returned to account list.');
+      return;
+    }
+
+    const phone = pendingTargetPhone;
+    const accId = pendingTargetAccId;
+    pairingSelectMode = 'none';
+
+    if (trimmed === '1') {
+      // 1: Phone Pairing Code
+      pushUniqueOutput('INFO', `Requesting 8-digit pairing code for [${accId}] +${phone}...`);
+      try {
+        const result = await lindaMultiSimPool.requestAccountPairingCode(phone);
+        pushUniqueOutput('PAIR', `🔑 [${accId}] +${phone} PAIRING CODE: ${result.pairingCode}`);
+      } catch (err) {
+        const errMsg = err instanceof Error ? err.message : String(err);
+        pushUniqueOutput('ERR', `Pairing failed for +${phone}: ${errMsg}`);
+      }
+      return;
+    }
+
+    if (trimmed === '2') {
+      // 2: Small QR Code inside panel
+      pushUniqueOutput('INFO', `Fetching small QR code for [${accId}] +${phone}...`);
+      try {
+        const qrRes = await lindaMultiSimPool.getAccountQr(phone);
+        if (qrRes?.isConnected) {
+          activeQrDisplay = null;
+          pushUniqueOutput('OK', `[${accId}] +${phone} is already linked and ready.`);
+        } else if (qrRes?.rawQr) {
+          qrcodeTerminal.generate(qrRes.rawQr, { small: true }, (asciiQr: string) => {
+            activeQrDisplay = {
+              phone,
+              lines: asciiQr.split('\n').filter(Boolean),
+            };
+          });
+          activePanelView = 'accounts';
+          pushUniqueOutput('PAIR', `✓ Small QR for +${phone} ready in WhatsApp Fleet panel.`);
+        } else {
+          pushUniqueOutput('WARN', `[${accId}] +${phone} engine not ready yet (${qrRes?.status}). Press [1] again to retry.`);
+        }
+      } catch (err) {
+        pushUniqueOutput('ERR', `QR fetch failed for +${phone}: ${err instanceof Error ? err.message : String(err)}`);
+      }
+      return;
+    }
+
+    pushUniqueOutput('WARN', 'Please choose: [1] Pairing Code | [2] QR Code | [0] Back');
     return;
   }
 
@@ -598,29 +642,11 @@ async function handleCommand(trimmed: string): Promise<void> {
       role,
       displayName: `${role === 'master' ? 'Master Closer' : role === 'employee' ? 'Employee Agent' : 'Hunter'} (+${normalizedDigits})`,
     });
-    pushUniqueOutput('OK', `✓ Added [${added.id}] +${normalizedDigits} as ${role.toUpperCase()}. Requesting code...`);
-
-    try {
-      const result = await lindaMultiSimPool.requestAccountPairingCode(normalizedDigits);
-      pushUniqueOutput('PAIR', `🔑 [${added.id}] +${normalizedDigits} PAIRING CODE: ${result.pairingCode}`);
-    } catch (err) {
-      const errMsg = err instanceof Error ? err.message : String(err);
-      pushUniqueOutput('ERR', `Pairing failed for +${normalizedDigits}: ${errMsg}`);
-      // Fallback: Check if QR is available and activate dedicated in-dashboard QR display
-      try {
-        const qrRes = await lindaMultiSimPool.getAccountQr(normalizedDigits);
-        if (qrRes?.rawQr) {
-          qrcodeTerminal.generate(qrRes.rawQr, { small: true }, (asciiQr: string) => {
-            activeQrDisplay = {
-              phone: normalizedDigits,
-              lines: asciiQr.split('\n').filter(Boolean),
-            };
-          });
-          activePanelView = 'accounts';
-          pushUniqueOutput('PAIR', `Fallback: QR code for +${normalizedDigits} displayed in panel.`);
-        }
-      } catch {}
-    }
+    pushUniqueOutput('OK', `✓ Added [${added.id}] +${normalizedDigits} as ${role.toUpperCase()}.`);
+    pendingTargetAccId = added.id;
+    pendingTargetPhone = normalizedDigits;
+    pairingSelectMode = 'method_choice';
+    pushUniqueOutput('INFO', `Choose pairing method for +${normalizedDigits}: [1] Pairing Code | [2] QR Code`);
     return;
   }
 
