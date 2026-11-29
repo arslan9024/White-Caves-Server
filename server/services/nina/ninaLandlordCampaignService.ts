@@ -156,12 +156,12 @@ export class NinaLandlordCampaignService {
 
   /**
    * Saves the campaign batch safely to data/campaign-workspace/nina-pending-drafts.json
+   * (or a custom targetFilePath in isolated tests so production drafts are never overwritten).
    */
-  public saveBatchToPendingVault(batch: CampaignBatchResult): void {
-    const outPath = path.resolve(
-      process.cwd(),
-      'data/campaign-workspace/nina-pending-drafts.json'
-    );
+  public saveBatchToPendingVault(batch: CampaignBatchResult, targetFilePath?: string): void {
+    const outPath =
+      targetFilePath ||
+      path.resolve(process.cwd(), 'data/campaign-workspace/nina-pending-drafts.json');
     const dir = path.dirname(outPath);
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(outPath, JSON.stringify(batch, null, 2), 'utf8');

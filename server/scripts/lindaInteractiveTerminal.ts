@@ -3,6 +3,7 @@ import readline from 'node:readline';
 import qrcodeTerminal from 'qrcode-terminal';
 import { lindaMultiSimPool } from '../services/whatsapp/LindaMultiSimPoolService.js';
 import { getRecentDeliveryLogs } from '../services/whatsapp/dh2CampaignSequencesService.js';
+import { loadNinaPendingDraftsSummary } from '../services/nina/ninaPendingDraftsView.js';
 
 let attached = false;
 
@@ -32,7 +33,7 @@ interface UniqueOutputEntry {
 const AGENTS = ['linda', 'henry', 'daisy', 'diana', 'zoe'] as const;
 type AgentName = (typeof AGENTS)[number];
 
-export type OutputPanelView = 'all' | 'nodemon' | 'linda' | 'accounts' | 'sanctum' | 'stats';
+export type OutputPanelView = 'all' | 'nodemon' | 'linda' | 'accounts' | 'sanctum' | 'stats' | 'nina_drafts';
 
 let activePanelView: OutputPanelView = 'all';
 let viewSelectMode = false;
@@ -267,6 +268,7 @@ function renderDashboard(): void {
     colALines.push(`  ${ANSI.cyan}[4]${ANSI.reset} AI Linda`);
     colALines.push(`  ${ANSI.cyan}[5]${ANSI.reset} Sanctum (${activeAgent})`);
     colALines.push(`  ${ANSI.cyan}[6]${ANSI.reset} Campaign Stats`);
+    colALines.push(`  ${ANSI.cyan}[7]${ANSI.reset} Nina Drafts`);
     colALines.push(`  ${ANSI.cyan}[0]${ANSI.reset} Back  | ${ANSI.cyan}[00]${ANSI.reset} Home`);
     colALines.push('');
     colALines.push(`  ${ANSI.red}${ANSI.bold}view>${ANSI.reset} ${ANSI.white}${inputBuffer}${ANSI.reset}`);
@@ -440,6 +442,29 @@ function renderDashboard(): void {
       } catch (err) {
         colBLines.push(`  ${ANSI.red}Failed to load delivery logs: ${err instanceof Error ? err.message : String(err)}${ANSI.reset}`);
       }
+    } else if (activePanelView === 'nina_drafts') {
+      const summary = loadNinaPendingDraftsSummary(undefined, Math.max(4, maxOutputLines - 6));
+      colBTitle = `AI NINA DRAFTS (${summary.totalDrafts} PENDING | SENT: ${summary.dispatchedCount})`;
+      if (!summary.loaded || summary.totalDrafts === 0) {
+        colBLines.push(`  ${ANSI.dim}No pending Nina drafts found in vault. Run read-only fleet audit first.${ANSI.reset}`);
+      } else {
+        colBLines.push(`  ${ANSI.yellow}Batch:${ANSI.reset} ${ANSI.white}${summary.batchId}${ANSI.reset}  ${ANSI.green}[${summary.mode}]${ANSI.reset}  ${ANSI.red}ZERO AUTO-SEND${ANSI.reset}`);
+        const affinityLine = Object.entries(summary.breakdownBySenderAccount)
+          .map(([ph, cnt]) => `${ph.slice(-6)}:${cnt}`)
+          .join(' | ');
+        const stageLine = Object.entries(summary.breakdownByStage)
+          .map(([st, cnt]) => `${st.replace('STAGE_', 'S').slice(0, 8)}:${cnt}`)
+          .join(' | ');
+        colBLines.push(`  ${ANSI.cyan}Lines:${ANSI.reset} ${truncate(affinityLine, maxRightMsg)}`);
+        colBLines.push(`  ${ANSI.magenta}Stage:${ANSI.reset} ${truncate(stageLine, maxRightMsg)}`);
+        colBLines.push(`${ANSI.yellow}${ANSI.bold}OWNER PHONE     SENDER      STAGE      PREVIEW${ANSI.reset}`);
+        summary.sampleDrafts.forEach(d => {
+          const toCol = padAnsi(truncate(d.recipientPhone, 15), 15);
+          const fromCol = padAnsi(truncate(d.senderAccountPhone.slice(-10), 10), 10);
+          const stCol = padAnsi(truncate(d.lifecycleStage.replace('STAGE_', 'S'), 9), 9);
+          colBLines.push(`  ${ANSI.white}${toCol}${ANSI.reset} ${ANSI.cyan}${fromCol}${ANSI.reset} ${ANSI.magenta}${stCol}${ANSI.reset} ${ANSI.dim}${truncate(d.messagePreview, Math.max(15, maxRightMsg - 40))}${ANSI.reset}`);
+        });
+      }
     } else {
       // 'nodemon'
       colBTitle = `NODEMON & SERVER LOGS (${suppressedDuplicates} DUPES FILTERED)`;
@@ -565,7 +590,13 @@ async function handleCommand(trimmed: string): Promise<void> {
       pushUniqueOutput('OK', 'Output Panel switched to: DH2 Campaign Stats');
       return;
     }
-    pushUniqueOutput('WARN', 'Choose [1] All | [2] Nodemon | [3] Accounts | [4] Linda | [5] Sanctum | [6] Stats | [0] Back');
+    if (trimmed === '7') {
+      activePanelView = 'nina_drafts';
+      viewSelectMode = false;
+      pushUniqueOutput('OK', 'Output Panel switched to: AI Nina Pending Drafts (PENDING_MD_APPROVAL)');
+      return;
+    }
+    pushUniqueOutput('WARN', 'Choose [1] All | [2] Nodemon | [3] Accounts | [4] Linda | [5] Sanctum | [6] Stats | [7] Nina Drafts | [0] Back');
     return;
   }
 

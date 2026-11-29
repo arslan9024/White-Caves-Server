@@ -7,12 +7,16 @@ import {
 describe('NinaConversationAuditor — Read-Only Fleet Audit', () => {
   const auditor = new NinaConversationAuditor();
 
-  it('correctly maps 3 live WhatsApp lines', () => {
-    expect(LIVE_WHATSAPP_AUDIT_LINES).toHaveLength(3);
+  it('correctly maps all 6 live connected WhatsApp lines with historic priority before Primary Master', () => {
+    expect(LIVE_WHATSAPP_AUDIT_LINES).toHaveLength(6);
     const phones = LIVE_WHATSAPP_AUDIT_LINES.map(l => l.phoneNumber);
     expect(phones).toContain('+971505760056'); // Primary Master
+    expect(phones).toContain('+971505110636'); // Master Closer / Hunter 03
     expect(phones).toContain('+971589969886'); // Hunter SIM 04
-    expect(phones).toContain('+971563616136'); // Master Closer
+    expect(phones).toContain('+971553633595'); // Employee 05
+    expect(phones).toContain('+971559156636'); // Employee 06
+    expect(phones).toContain('+971563616136'); // Master Closer 11
+    expect(LIVE_WHATSAPP_AUDIT_LINES[LIVE_WHATSAPP_AUDIT_LINES.length - 1].phoneNumber).toBe('+971505760056');
   });
 
   it('audits a clean prospect into STAGE_0_DISCOVERY and TIER_5_CLEAN_NEW', () => {

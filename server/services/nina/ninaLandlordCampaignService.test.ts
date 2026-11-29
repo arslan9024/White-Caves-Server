@@ -1,3 +1,6 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { describe, it, expect } from 'vitest';
 import {
   NinaLandlordCampaignService,
@@ -46,12 +49,20 @@ describe('NinaLandlordCampaignService — Strict PENDING_MD_APPROVAL Mode', () =
     }
   });
 
-  it('saves batch to data/campaign-workspace/nina-pending-drafts.json without network send', () => {
+  it('saves batch to an isolated vault path without overwriting production drafts or sending', () => {
     const profiles = auditor.auditDamacHills2Owners([
       { ownerPhone: '+971501234567', ownerName: 'Test Owner', cluster: 'Pacifica' },
     ]);
     const batch = campaignService.prepareCampaignDraftBatch(profiles, { batchId: 'test-batch-001' });
+    const tmpVault = path.join(os.tmpdir(), `nina-pending-drafts-test-${Date.now()}.json`);
 
-    expect(() => campaignService.saveBatchToPendingVault(batch)).not.toThrow();
+    try {
+      expect(() => campaignService.saveBatchToPendingVault(batch, tmpVault)).not.toThrow();
+      const saved = JSON.parse(fs.readFileSync(tmpVault, 'utf8'));
+      expect(saved.batchId).toBe('test-batch-001');
+      expect(saved.dispatchedCount).toBe(0);
+    } finally {
+      if (fs.existsSync(tmpVault)) fs.unlinkSync(tmpVault);
+    }
   });
 });

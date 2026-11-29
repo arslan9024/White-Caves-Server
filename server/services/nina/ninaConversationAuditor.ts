@@ -33,16 +33,22 @@ import { PRIMARY_MASTER_PHONE } from '../whatsapp/leasingSimOutreachFormula.js';
 export interface WhatsAppAuditTargetLine {
   accountId: string;
   phoneNumber: string;
-  role: 'PRIMARY_MASTER' | 'HUNTER' | 'MASTER';
+  role: 'PRIMARY_MASTER' | 'HUNTER' | 'MASTER' | 'EMPLOYEE';
   sessionName: string;
 }
 
+/**
+ * All 6 live connected WhatsApp accounts audited in strict affinity priority order:
+ * Historic/old lines are scanned BEFORE Primary Master (+971505760056) so existing
+ * 7-year DAMAC Hills 2 landlord threads stay locked to their original WhatsApp number,
+ * while brand-new owners route cleanly to Primary Master.
+ */
 export const LIVE_WHATSAPP_AUDIT_LINES: WhatsAppAuditTargetLine[] = [
   {
-    accountId: 'sim-01-master',
-    phoneNumber: '+971505760056',
-    role: 'PRIMARY_MASTER',
-    sessionName: 'session-971505760056',
+    accountId: 'sim-03-hunter',
+    phoneNumber: '+971505110636',
+    role: 'MASTER',
+    sessionName: 'session-971505110636',
   },
   {
     accountId: 'sim-04-hunter',
@@ -55,6 +61,24 @@ export const LIVE_WHATSAPP_AUDIT_LINES: WhatsAppAuditTargetLine[] = [
     phoneNumber: '+971563616136',
     role: 'MASTER',
     sessionName: 'session-971563616136',
+  },
+  {
+    accountId: 'sim-05-hunter',
+    phoneNumber: '+971553633595',
+    role: 'EMPLOYEE',
+    sessionName: 'session-971553633595',
+  },
+  {
+    accountId: 'sim-06-hunter',
+    phoneNumber: '+971559156636',
+    role: 'EMPLOYEE',
+    sessionName: 'session-971559156636',
+  },
+  {
+    accountId: 'sim-01-master',
+    phoneNumber: '+971505760056',
+    role: 'PRIMARY_MASTER',
+    sessionName: 'session-971505760056',
   },
 ];
 
