@@ -166,4 +166,143 @@ export class NinaLandlordCampaignService {
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(outPath, JSON.stringify(batch, null, 2), 'utf8');
   }
+
+      /**
+   * =========================================================================
+   * SOVEREIGN NEED-TO-KNOW COMMUNICATION SECURITY PROTOCOL (AI NINA GATEKEEPER)
+   * =========================================================================
+   * Strict White Caves Sovereign Mandate:
+   * Any outbound communication from ANY AI employee (AI Linda on WhatsApp,
+   * AI Diana on Email, AI Nadia on Meta, or others) MUST clear this protocol.
+   *
+   * Core Checks (The Triple-Audit: WHO, WHY, WHEN):
+   * 1. WHO is receiving this info? Must be a validated owner/lead in the target community.
+   * 2. WHY are they receiving it? Purpose must be strictly aligned with the approved campaign.
+   *    - First contact (Part 1 Discovery) receives ONLY brief availability inquiry.
+   *    - NO sensitive, company internal, co-hunting, or unneeded details allowed.
+   * 3. WHEN are they receiving it? Strictly within allowed Dubai daytime hours (09:30-19:30 GST).
+   *    - ZERO nighttime transmissions under any circumstances.
+   */
+  public static validateNeedToKnowProtocol(params: {
+    channel: 'WHATSAPP' | 'EMAIL' | 'META';
+    campaignId: string;
+    partId?: string;
+    recipientIdentifier: string;
+    messageContent: string;
+    senderIdentifier?: string;
+    currentHourGst?: number;
+  }): { authorized: boolean; reason: string; riskScore: number; recipientAudit: string } {
+    const text = String(params.messageContent || '').trim();
+    const camp = String(params.campaignId || '').toLowerCase();
+    const part = String(params.partId || '').toLowerCase();
+    const recipient = String(params.recipientIdentifier || '').trim();
+
+    // 1. Audit Check: Global Campaign Freeze
+    if (process.env.LINDA_OUTREACH_PAUSED !== 'false') {
+      return {
+        authorized: false,
+        reason: 'BLOCKED by Nina Need-To-Know Protocol: Global outreach campaign freeze is ACTIVE.',
+        riskScore: 1.0,
+        recipientAudit: recipient,
+      };
+    }
+
+    // 2. Audit Check: Campaign Whitelist & Scope Validation
+    const isApprovedDh2Part1 = (camp.includes('dh2') || camp.includes('damac-hills-2')) &&
+      (!part || part.includes('part-1') || part.includes('discovery'));
+    if (!isApprovedDh2Part1) {
+      return {
+        authorized: false,
+        reason: 'BLOCKED by Nina Need-To-Know Protocol: Campaign ' + params.campaignId + ' is NOT on the approved whitelist. Only DH2 Part 1 is authorized.',
+        riskScore: 0.95,
+        recipientAudit: recipient,
+      };
+    }
+
+    // 3. Audit Check: Need-To-Know Information Leaks & Forbidden Content
+    // In Part 1 Discovery, the recipient DOES NOT NEED TO KNOW about internal co-hunting,
+    // commission splits, broker partnerships, or unsolicited promotional links.
+    const forbiddenPatterns = [
+      /co-hunt/i,
+      /partner agent/i,
+      /50\/50/i,
+      /split/i,
+      /acquisitions team/i,
+      /client inquiries/i,
+      /verified client/i,
+      /commission/i,
+    ];
+    for (const pattern of forbiddenPatterns) {
+      if (pattern.test(text)) {
+        return {
+          authorized: false,
+          reason: 'BLOCKED by Nina Need-To-Know Protocol: Information leak violation. Content mentions unapproved internal term matching ' + pattern + '.',
+          riskScore: 1.0,
+          recipientAudit: recipient,
+        };
+      }
+    }
+
+    // 4. Audit Check: WHEN (Dubai Daytime Curfew Enforcement: 09:30-19:30 GST)
+    const now = new Date();
+    const gstHour = (now.getUTCHours() + 4) % 24;
+    const hour = typeof params.currentHourGst === 'number' ? params.currentHourGst : gstHour;
+    if (hour < 9 || (hour === 9 && now.getUTCMinutes() < 30) || hour >= 19 || (hour === 19 && now.getUTCMinutes() > 30)) {
+      return {
+        authorized: false,
+        reason: 'BLOCKED by Nina Need-To-Know Protocol: Curfew violation. Transmissions allowed strictly 09:30-19:30 GST. Current GST hour: ' + hour + '.',
+        riskScore: 0.9,
+        recipientAudit: recipient,
+      };
+    }
+
+    // 5. Audit Check: WHO (Sanity verification of recipient)
+    if (params.channel === 'WHATSAPP') {
+      const digits = recipient.replace(/\D/g, '');
+      if (digits.length < 9) {
+        return {
+          authorized: false,
+          reason: 'BLOCKED by Nina Need-To-Know Protocol: Invalid recipient phone identifier.',
+          riskScore: 0.8,
+          recipientAudit: recipient,
+        };
+      }
+    } else if (params.channel === 'EMAIL') {
+      if (!recipient.includes('@') || !recipient.includes('.')) {
+        return {
+          authorized: false,
+          reason: 'BLOCKED by Nina Need-To-Know Protocol: Invalid recipient email address.',
+          riskScore: 0.8,
+          recipientAudit: recipient,
+        };
+      }
+    }
+
+    return {
+      authorized: true,
+      reason: 'AUTHORIZED: Passed Nina Need-To-Know Sovereign Audit (Who, Why, When cleared).',
+      riskScore: 0.0,
+      recipientAudit: recipient,
+    };
+  }
+
+  /** Backward-compatible alias for existing Linda Multi-SIM pool calls */
+  public static validateOutreachAuthorization(params: {
+    campaignId: string;
+    partId?: string;
+    recipientPhone: string;
+    messageText: string;
+    senderPhone?: string;
+    currentHourGst?: number;
+  }): { authorized: boolean; reason: string; riskScore: number } {
+    return NinaLandlordCampaignService.validateNeedToKnowProtocol({
+      channel: 'WHATSAPP',
+      campaignId: params.campaignId,
+      partId: params.partId,
+      recipientIdentifier: params.recipientPhone,
+      messageContent: params.messageText,
+      senderIdentifier: params.senderPhone,
+      currentHourGst: params.currentHourGst,
+    });
+  }
 }

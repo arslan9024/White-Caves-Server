@@ -131,6 +131,30 @@ export function getDianaMailerStatus() {
 export async function dispatchDianaCampaign(
   payload: DianaCampaignPayload
 ): Promise<DianaDispatchResult> {
+  // Sovereign Need-To-Know Protocol Check via AI Nina
+  const { NinaLandlordCampaignService } = await import('../../server/services/nina/ninaLandlordCampaignService.js');
+  for (const r of payload.recipients) {
+    const ninaCheck = NinaLandlordCampaignService.validateNeedToKnowProtocol({
+      channel: 'EMAIL',
+      campaignId: 'diana-email-campaign',
+      recipientIdentifier: r.email,
+      messageContent: payload.bodyText + ' ' + payload.headline,
+    });
+    if (!ninaCheck.authorized) {
+      return {
+        sender: DEFAULT_SENDER,
+        mode: 'DRY_RUN',
+        totalRequested: payload.recipients.length,
+        sentCount: 0,
+        failedCount: payload.recipients.length,
+        results: payload.recipients.map((r) => ({
+          email: r.email,
+          status: 'FAILED',
+          error: ninaCheck.reason,
+        })),
+      };
+    }
+  }
   const transporter = payload.dryRun ? null : createDianaTransporter();
   const mode: 'LIVE_SMTP' | 'DRY_RUN' = transporter ? 'LIVE_SMTP' : 'DRY_RUN';
   const results: DianaDispatchResult['results'] = [];

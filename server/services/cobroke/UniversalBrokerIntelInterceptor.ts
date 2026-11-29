@@ -91,20 +91,9 @@ export class UniversalBrokerIntelInterceptor {
 
       const ingestion = await this.intelService.ingestExtractedLeads(analysis);
 
-      // Auto-launch verification campaign via Linda (WhatsApp) & Diana (Email)
-      let autoCampaignLaunched = false;
-      if (analysis.extractedLeads.length > 0) {
-        try {
-          await this.intelService.launchCrossChannelInventoryCampaign(
-            analysis.extractedLeads,
-            partnerName,
-            cleanSender
-          );
-          autoCampaignLaunched = true;
-        } catch (err: any) {
-          log.warn('Auto campaign launch error:', err?.message);
-        }
-      }
+      // STRICT MD DIRECTIVE: NO AUTONOMOUS CO-HUNTING CAMPAIGNS.
+      // Extracted leads are recorded for MD review only. Zero autonomous dispatch.
+      const autoCampaignLaunched = false;
 
       const replyDraft =
         `Received and verified! Thank you ${partnerName.split(' ')[0] || 'Partner'}. ` +

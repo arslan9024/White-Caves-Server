@@ -19,7 +19,7 @@
         "targetStage": "STAGE_0_DISCOVERY -> STAGE_1_AVAILABILITY_CHECK",
         "totalUnits": 758,
         "completedUnits": 0,
-        "status": "running"
+        "status": "paused"
       },
       {
         "partId": "part-2-docs-and-listing",
@@ -38,6 +38,6 @@
         "status": "paused"
       }
     ],
-    "lastUpdated": "2026-11-29T19:54:29.206Z"
+    "lastUpdated": "2026-11-29T20:01:42.910Z"
   }
 ]

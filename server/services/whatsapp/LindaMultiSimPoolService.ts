@@ -1,3 +1,4 @@
+import { NinaLandlordCampaignService } from '../nina/ninaLandlordCampaignService.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import qrcode from 'qrcode';
@@ -140,16 +141,9 @@ class LindaMultiSimPoolService {
   }
 
   private async handleInboundWhatsAppMessage(account: PoolAccountConfig, fromPhone: string, body: string, senderPhone?: string) {
-    if (isPrimaryMasterAccount(account)) {
-      const { handleMdWhatsAppCommand } = await import('./mdWhatsAppKeypadBridge.js');
-      const engine = this.getEngineForAccount(account);
-      if (await handleMdWhatsAppCommand(engine, fromPhone, body, senderPhone)) {
-        return { handledByMdBridge: true };
-      }
-    }
-
-    // Universal Broker & Co-Hunting Interceptor (Nina & Linda Option A)
-    // Detects if message is from a partner agent (Imran or any other agent/colleague) or contains shared owner/tenant contacts
+    // 1. Universal Broker & Co-Hunting Interceptor (Nina & Linda Option A)
+    // Evaluates across ALL lines (Primary Master +971505760056, Master Closer +971563616136, Hunter 04 +971589969886,
+    // and all other master/hunter SIM lines) whenever ANY agent, broker, or colleague shares owner/client contacts or inquiries.
     try {
       const { universalBrokerIntelInterceptor } = await import('../cobroke/UniversalBrokerIntelInterceptor.js');
       const brokerIntel = await universalBrokerIntelInterceptor.interceptInboundMessage(
@@ -158,7 +152,7 @@ class LindaMultiSimPoolService {
         account.phoneNumber
       );
       if (brokerIntel?.isBrokerIntel) {
-        log.info(`Universal Broker Interceptor handled inbound from ${brokerIntel.partnerAgentName} (${brokerIntel.extractedContactsCount} contacts extracted)`);
+        log.info(`[BrokerIntel] Handled inbound on ${account.displayName} (${account.phoneNumber}) from ${brokerIntel.partnerAgentName} (${brokerIntel.extractedContactsCount} contacts extracted)`);
         getSocketServer()?.emitLindaHotLead({
           id: brokerIntel.taskId || `cobroke-${Date.now()}`,
           phone: fromPhone,
@@ -170,10 +164,30 @@ class LindaMultiSimPoolService {
           assignedAgent: 'AI Nina & Linda (SUP-05-2-01-1)',
           timestamp: new Date().toISOString(),
         });
+
+        // If a response draft was generated and line can send confirmation, reply to the agent
+        if (brokerIntel.responseReply) {
+          const engine = this.getEngineForAccount(account);
+          try {
+            await engine.sendMessage(fromPhone, brokerIntel.responseReply);
+          } catch (replyErr: any) {
+            log.warn('Could not send auto-reply to partner agent:', replyErr?.message);
+          }
+        }
+
         return { handledByBrokerIntel: true, ...brokerIntel };
       }
     } catch (err: any) {
       log.warn('Broker intel interception error:', err?.message);
+    }
+
+    // 2. MD Keypad & Operational Bridge (for explicit MD control commands like "0", "status", "pair", etc.)
+    if (isPrimaryMasterAccount(account)) {
+      const { handleMdWhatsAppCommand } = await import('./mdWhatsAppKeypadBridge.js');
+      const engine = this.getEngineForAccount(account);
+      if (await handleMdWhatsAppCommand(engine, fromPhone, body, senderPhone)) {
+        return { handledByMdBridge: true };
+      }
     }
 
     // DAMAC Hills 2 Inbound Reply Auto-Classifier & Identity Query Interceptor
@@ -382,6 +396,10 @@ class LindaMultiSimPoolService {
     simActivatedAtMap?: Record<string, Date | string>;
     dbOverride?: any;
   }) {
+    if (process.env.LINDA_OUTREACH_PAUSED !== 'false') {
+      log.warn('[CIRCUIT BREAKER] All outreach campaigns are currently paused by MD.');
+      return { dispatched: 0, scheduled: 0, suppressed: input.recipients.length, failed: 0, activeSimCount: 0, policyViolations: ['GLOBAL_OUTREACH_PAUSED'] };
+    }
     const templates = input.templates?.length ? input.templates : DH2_LANDLORD_TEMPLATES;
     const hunterAccounts = this.listPoolAccounts().filter(a => !isPrimaryMasterAccount(a));
     const connectedHunters = hunterAccounts.filter(a => a.isConnected);
@@ -435,6 +453,11 @@ class LindaMultiSimPoolService {
       }
       if (outsideHours) {
         plan.push({ to: cleanTo, assignedSim: selectedSim, delayMs, message, status: 'queued_outside_hours', error: fridayPause ? 'Friday prayer pause (12:00–14:30 GST)' : undefined });
+        continue;
+      }
+      const ninaAuth = NinaLandlordCampaignService.validateOutreachAuthorization({ campaignId: 'camp-damac-hills-2', partId: 'part-1-discovery-greeting', recipientPhone: cleanTo, messageText: message, senderPhone: selectedSim });
+      if (!ninaAuth.authorized) {
+        plan.push({ to: cleanTo, assignedSim: 'none', delayMs: 0, message, status: 'dnc_suppressed', error: ninaAuth.reason });
         continue;
       }
       const account = this.findAccount(selectedSim)!;

@@ -14,6 +14,10 @@ import type { AuthRequest } from '../middleware/auth.js';
 import { buildPropertySlug, sanitizePublicProperty } from '../services/leasing/publicLeasingSanitizer.js';
 import { invalidatePropertyCache } from '../services/cacheInvalidation.js';
 import { inMemoryProperties } from './publicLeasing.js';
+import {
+  hydratePublicRentalView,
+  type CompactAkoyaPropertyRecord,
+} from '../../src/shared/metadata/akoyaPmsMetadata.js';
 
 const router = Router();
 const db = prisma as any;
@@ -163,9 +167,29 @@ router.get(
     } catch {
       items = [];
     }
+
+    // Hydrate Akoya codec metadata for units with pNumber; strip all private fields
+    const data = items.map((p: any) => {
+      if (p.pNumber && p.projectCode && p.statusCode) {
+        const compact: CompactAkoyaPropertyRecord = {
+          pNumber: String(p.pNumber),
+          projectCode: Number(p.projectCode),
+          statusCode: Number(p.statusCode) as CompactAkoyaPropertyRecord['statusCode'],
+          layoutCode: String(p.layoutCode || p.type || 'R2-M'),
+          doorNumber: String(p.unitNumber || p.pNumber),
+          actualAreaSqFt: Number(p.sqft || p.actualAreaSqFt || 0),
+          askingRentAed: Number(p.annualRentAed || p.price || 0) || undefined,
+          chequesCount: p.chequesCount ? Number(p.chequesCount) : undefined,
+        };
+        const hydrated = hydratePublicRentalView(compact);
+        if (hydrated) return hydrated;
+      }
+      return sanitizePublicProperty(p);
+    });
+
     res.json({
       success: true,
-      data: items,
+      data,
     });
   })
 );

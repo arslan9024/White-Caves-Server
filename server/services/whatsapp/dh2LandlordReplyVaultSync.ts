@@ -24,6 +24,8 @@ import {
   recordWhatsAppConversationTurn,
   type WhatsAppMediaAttachment,
 } from './aiConversationAnalyzerService.js';
+import { GorahaAkoyaPromotionService } from '../../../src/services/GorahaAkoyaPromotionService.js';
+import { encodeClusterName, encodeStatusLabel } from '../../../src/shared/metadata/akoyaPmsMetadata.js';
 
 const log = createLogger('Dh2LandlordReplyVaultSync');
 const defaultDb = prisma as any;
@@ -239,6 +241,34 @@ export async function processLandlordAvailabilityReply(input: {
   } catch (err) {
     log.warn('Mary Inventory Vault persistence skipped:', err instanceof Error ? err.message : err);
   }
+
+  // === AKOYA PMS CODEC PROMOTION (non-blocking) ===
+  try {
+    const projectCode = encodeClusterName(parsed.cluster) ?? 101;
+    const statusCode  = (encodeStatusLabel('Available for Rent') ?? 1) as 1 | 2 | 3 | 4 | 5 | 6 | 7;
+    if (GorahaAkoyaPromotionService.shouldPromote(statusCode)) {
+      GorahaAkoyaPromotionService.promoteToHotInventory({
+        pNumber: `P-DH2-${parsed.unitNumber}`,
+        projectCode,
+        statusCode,
+        layoutCode: parsed.bedrooms >= 4 ? 'R2-EE' : 'R2-M',
+        doorNumber: parsed.unitNumber,
+        actualAreaSqFt: parsed.bedrooms >= 4 ? 2250 : 1881,
+        askingRentAed: parsed.askingRentAed ?? undefined,
+        ownerPhone: `+${cleanLandlordPhone}`,
+        ownerName: input.landlordName,
+      });
+      if (vaultPropertyId && db.property?.update) {
+        await db.property.update({
+          where: { id: vaultPropertyId },
+          data: { pNumber: `P-DH2-${parsed.unitNumber}`, promotedFromSheet: false },
+        }).catch(() => undefined);
+      }
+    }
+  } catch {
+    // Akoya promotion non-blocking
+  }
+  // === END AKOYA PROMOTION ===
 
   const handoff = createHunterToPrimaryMasterHandoff({
     hunterSimPhone: input.hunterSimPhone,

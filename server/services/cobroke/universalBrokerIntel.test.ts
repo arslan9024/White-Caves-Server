@@ -38,7 +38,7 @@ describe('UniversalBrokerIntelInterceptor (Option A Autonomous Routing)', () => 
     expect(result?.isBrokerIntel).toBe(true);
     expect(result?.partnerAgentName).toBe('Agent Imran');
     expect(result?.extractedContactsCount).toBe(1);
-    expect(result?.autoCampaignLaunched).toBe(true);
+    expect(result?.autoCampaignLaunched).toBe(false);
     expect(result?.responseReply).toContain('Received and verified');
   });
 
@@ -72,6 +72,41 @@ describe('UniversalBrokerIntelInterceptor (Option A Autonomous Routing)', () => 
     expect(result).not.toBeNull();
     expect(result?.isBrokerIntel).toBe(true);
     expect(result?.extractedContactsCount).toBe(1);
-    expect(result?.autoCampaignLaunched).toBe(true);
+    expect(result?.autoCampaignLaunched).toBe(false);
+  });
+
+  it('handles any colleague or agent message sent to Primary Master (+971505760056) or Master Closer (+971563616136)', async () => {
+    const mockPrisma = {
+      partnerAgent: {
+        findUnique: vi.fn().mockResolvedValue(null),
+        upsert: vi.fn().mockResolvedValue({
+          id: 'agent_colleague_1',
+          fullName: 'Partner Agent (443322)',
+          phoneE164: '+971504443322',
+        }),
+      },
+      lead: {
+        create: vi.fn().mockResolvedValue({ id: 'lead_master_1' }),
+      },
+      taskNodeRecord: {
+        create: vi.fn().mockResolvedValue({ id: 'task_master_1' }),
+      },
+    } as any;
+
+    const interceptor = new UniversalBrokerIntelInterceptor(mockPrisma);
+    const inboundMsg = 'Hi Arslan, seller contact for 4BR DH2: salman.vendor@outlook.com 0529988776 price 1.9M';
+
+    // Received on Primary Master line +971505760056
+    const result = await interceptor.interceptInboundMessage(
+      '+971504443322',
+      inboundMsg,
+      '+971505760056'
+    );
+
+    expect(result).not.toBeNull();
+    expect(result?.isBrokerIntel).toBe(true);
+    expect(result?.extractedContactsCount).toBe(1);
+    expect(result?.autoCampaignLaunched).toBe(false);
+    expect(result?.responseReply).toContain('Received and verified');
   });
 });

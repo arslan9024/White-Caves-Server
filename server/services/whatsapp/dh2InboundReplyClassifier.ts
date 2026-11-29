@@ -71,7 +71,7 @@ export function classifyInboundLandlordReply(message: string): ClassifiedInbound
     return {
       category: 'IDENTITY_QUERY',
       confidence: 0.95,
-      autoReplyText: LOCKED_IDENTITY_REPLY,
+      /* autoReplyText: LOCKED_IDENTITY_REPLY disabled by MD request */
       actionRequired: 'SEND_IDENTITY_INTRO',
       reason: 'Landlord requested sender identity',
     };
