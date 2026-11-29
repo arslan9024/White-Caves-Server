@@ -1,16 +1,20 @@
 /**
  * dubaiBusinessHoursGuard.ts — Suspend message queues outside Dubai business
- * hours (08:30–21:00 GST / UTC+4).
+ * hours (09:30–19:30 GST / UTC+4).
  *
- * Prevents sending messages during late night / early morning hours when
- * real businesses would not be messaging clients.
+ * Respectful Outreach Windows:
+ * 1. Morning Active Window: 09:30 - 13:00 GST
+ * 2. Lunch Break Pause: 13:00 - 14:30 GST (quiet time, zero sends)
+ * 3. Afternoon Active Window: 14:30 - 19:30 GST
+ * 4. Evening/Dinner & Night Curfew: 19:30 - 09:30 GST (quiet family time, zero sends)
+ * 5. Friday Jumu'ah Prayer Pause: 12:00 - 14:30 GST
  */
 
 const GST_OFFSET_HOURS = 4;
-const BUSINESS_START_HOUR = 8;
-const BUSINESS_START_MINUTE = 30;
-const BUSINESS_END_HOUR = 21;
-const BUSINESS_END_MINUTE = 0;
+const MORNING_START_MINUTES = 9 * 60 + 30;  // 09:30 GST
+const LUNCH_START_MINUTES = 13 * 60;         // 13:00 GST
+const LUNCH_END_MINUTES = 14 * 60 + 30;      // 14:30 GST
+const EVENING_END_MINUTES = 19 * 60 + 30;    // 19:30 GST (Strict Dinner Curfew)
 const FRIDAY_PRAYER_START_MINUTES = 12 * 60; // 12:00 GST
 const FRIDAY_PRAYER_END_MINUTES = 14 * 60 + 30; // 14:30 GST
 
@@ -41,25 +45,26 @@ export function isFridayPrayerPause(now?: Date): boolean {
 }
 
 /**
- * Check if the current time falls within Dubai business hours (08:30–21:00 GST),
- * excluding the Friday prayer pause (12:00–14:30 GST).
- *
- * @param now  Optional date for testing; defaults to current time.
+ * Check if the current time falls within Dubai business hours (09:30–19:30 GST),
+ * excluding Friday prayer (12:00–14:30) and daily quiet lunch hours (13:00–14:30 GST).
  */
 export function isDubaiBusinessHours(now?: Date): boolean {
   if (isFridayPrayerPause(now)) return false;
   const { hours, minutes } = getDubaiTime(now);
   const currentMinutes = hours * 60 + minutes;
 
-  const startMinutes = BUSINESS_START_HOUR * 60 + BUSINESS_START_MINUTE; // 510
-  const endMinutes = BUSINESS_END_HOUR * 60 + BUSINESS_END_MINUTE;      // 1260
+  // Lunch quiet window: 13:00 to 14:30 GST
+  if (currentMinutes >= LUNCH_START_MINUTES && currentMinutes < LUNCH_END_MINUTES) {
+    return false;
+  }
 
-  return currentMinutes >= startMinutes && currentMinutes < endMinutes;
+  // Active morning (09:30 - 13:00) or afternoon (14:30 - 19:30)
+  return currentMinutes >= MORNING_START_MINUTES && currentMinutes < EVENING_END_MINUTES;
 }
 
 /**
- * Milliseconds until the next business hours window opens.
- * Returns 0 if currently within business hours.
+ * Milliseconds until the next respectful business hours window opens.
+ * Returns 0 if currently within an allowed sending window.
  */
 function msUntilNextWindow(now?: Date): number {
   if (isDubaiBusinessHours(now)) return 0;
@@ -71,16 +76,18 @@ function msUntilNextWindow(now?: Date): number {
     return (FRIDAY_PRAYER_END_MINUTES - currentMinutes) * 60_000;
   }
 
-  const startMinutes = BUSINESS_START_HOUR * 60 + BUSINESS_START_MINUTE;
-
-  let waitMinutes: number;
-  if (currentMinutes < startMinutes) {
-    waitMinutes = startMinutes - currentMinutes;
-  } else {
-    waitMinutes = (24 * 60 - currentMinutes) + startMinutes;
+  // During lunch break
+  if (currentMinutes >= LUNCH_START_MINUTES && currentMinutes < LUNCH_END_MINUTES) {
+    return (LUNCH_END_MINUTES - currentMinutes) * 60_000;
   }
 
-  return waitMinutes * 60_000;
+  // Before morning start
+  if (currentMinutes < MORNING_START_MINUTES) {
+    return (MORNING_START_MINUTES - currentMinutes) * 60_000;
+  }
+
+  // After evening end (next morning)
+  return ((24 * 60 - currentMinutes) + MORNING_START_MINUTES) * 60_000;
 }
 
 export interface QueueGuardResult {

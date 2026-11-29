@@ -1,0 +1,43 @@
+[
+  {
+    "campaignId": "camp-damac-hills-2",
+    "area": "DAMAC_HILLS_2",
+    "areaName": "DAMAC Hills 2 (Akoya)",
+    "totalUniqueOwnersCount": 758,
+    "contactedCount": 0,
+    "pendingCount": 758,
+    "status": "paused",
+    "sources": {
+      "googleContactsCount": 100,
+      "sheetsCsvCount": 2232,
+      "localRegistryCount": 100
+    },
+    "parts": [
+      {
+        "partId": "part-1-discovery-greeting",
+        "name": "Part 1: Initial Greeting & Availability Inquiry",
+        "targetStage": "STAGE_0_DISCOVERY -> STAGE_1_AVAILABILITY_CHECK",
+        "totalUnits": 758,
+        "completedUnits": 0,
+        "status": "running"
+      },
+      {
+        "partId": "part-2-docs-and-listing",
+        "name": "Part 2: Verified Inventory, Photos & Title Deed Intake",
+        "targetStage": "STAGE_2_DOCS_PHOTOS_SHARED",
+        "totalUnits": 0,
+        "completedUnits": 0,
+        "status": "paused"
+      },
+      {
+        "partId": "part-3-renewal-winback",
+        "name": "Part 3: 90-Day Renewal Notice & Competitor Win-Back",
+        "targetStage": "STAGE_5_RENEWAL_CYCLE / STAGE_6_LOST_CLIENT_WINBACK",
+        "totalUnits": 0,
+        "completedUnits": 0,
+        "status": "paused"
+      }
+    ],
+    "lastUpdated": "2026-11-29T00:14:42.443Z"
+  }
+]
