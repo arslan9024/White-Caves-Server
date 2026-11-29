@@ -10,7 +10,7 @@
   },
   "drafts": [
     {
-      "draftId": "draft-nina-mx24xluv-paaq",
+      "draftId": "draft-nina-mx29cr5c-5bhb",
       "recipientPhone": "+971501234567",
       "ownerName": "Test Owner",
       "cluster": "Pacifica",
@@ -22,7 +22,7 @@
       "messageBody": "Hi, good morning! Hope all is well with you. May I kindly ask if your property is available for rent or sale?",
       "requiresMdApproval": true,
       "status": "PENDING_MD_APPROVAL",
-      "createdAt": "2026-11-29T17:50:45.991Z",
+      "createdAt": "2026-11-29T19:54:31.152Z",
       "governanceNotes": "No automated send permitted. Requires 1-click confirmation from MD terminal or sanctum UI."
     }
   ],
