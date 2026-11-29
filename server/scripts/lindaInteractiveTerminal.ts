@@ -35,6 +35,7 @@ export type OutputPanelView = 'all' | 'nodemon' | 'linda' | 'accounts' | 'sanctu
 
 let activePanelView: OutputPanelView = 'all';
 let viewSelectMode = false;
+let campaignMenuMode = false;
 
 const MAX_SERVER_OUTPUTS = 18;
 const MAX_AGENT_OUTPUTS = 18;
@@ -244,7 +245,13 @@ function renderDashboard(): void {
   colALines.push(`  Dupes: ${ANSI.dim}${suppressedDuplicates}${ANSI.reset}`);
   colALines.push('');
 
-  if (viewSelectMode) {
+  } else if (campaignMenuMode) {
+    colALines.push(`${ANSI.yellow}${ANSI.bold}Campaign Part 1 Controls:${ANSI.reset}`);
+    colALines.push(`  ${ANSI.cyan}[1]${ANSI.reset} Play Part 1 (DH2)`);
+    colALines.push(`  ${ANSI.cyan}[2]${ANSI.reset} Pause Part 1 (DH2)`);
+    colALines.push(`  ${ANSI.cyan}[3]${ANSI.reset} Campaign ETA & Stats`);
+    colALines.push(`  ${ANSI.cyan}[0]${ANSI.reset} Back to Menu`);
+  } else if (viewSelectMode) {
     colALines.push(`${ANSI.yellow}${ANSI.bold}Output Panel View:${ANSI.reset}`);
     colALines.push(`  ${ANSI.cyan}[1]${ANSI.reset} All (Multi-Panel)`);
     colALines.push(`  ${ANSI.cyan}[2]${ANSI.reset} Nodemon/Server`);
@@ -278,6 +285,7 @@ function renderDashboard(): void {
     colALines.push(`  ${ANSI.cyan}[3]${ANSI.reset} Health`);
     colALines.push(`  ${ANSI.cyan}[4]${ANSI.reset} Clear Logs`);
     colALines.push(`  ${ANSI.cyan}[6]${ANSI.reset} Cycle Agent`);
+    colALines.push(`  ${ANSI.cyan}[7]${ANSI.reset} Campaigns`);
     colALines.push('');
     colALines.push(`${ANSI.green}${ANSI.bold}SANCTUM${ANSI.reset}`);
     colALines.push(`  Agent: ${ANSI.green}${activeAgent.toUpperCase()}${ANSI.reset}`);
@@ -409,8 +417,45 @@ function renderDashboard(): void {
 async function handleCommand(trimmed: string): Promise<void> {
   const accounts = lindaMultiSimPool.listPoolAccounts();
 
+  // Mode: Campaign Menu Controls
+  if (campaignMenuMode) {
+    if (trimmed === '0' || trimmed.toLowerCase() === 'back' || trimmed.toLowerCase() === 'q') {
+      campaignMenuMode = false;
+      pushUniqueOutput('INFO', 'Returned to main dashboard.');
+      return;
+    }
+    const { NinaAreaTargetManager } = await import('../services/nina/ninaAreaTargetManager.js');
+    const targetMgr = new NinaAreaTargetManager();
+    const camp = targetMgr.getOrCreateAreaCampaign('DAMAC_HILLS_2');
+
+    if (trimmed === '1') {
+      targetMgr.setCampaignStatus(camp.campaignId, 'running', 'part-1-discovery-greeting');
+      pushUniqueOutput('OK', '✓ DH2 Campaign Part 1 is now RUNNING (Daylight sending windows active).');
+      return;
+    }
+    if (trimmed === '2') {
+      targetMgr.setCampaignStatus(camp.campaignId, 'paused', 'part-1-discovery-greeting');
+      pushUniqueOutput('WARN', '⏸ DH2 Campaign Part 1 is now PAUSED (Sending stopped).');
+      return;
+    }
+    if (trimmed === '3') {
+      const { calculateCampaignEta } = await import('../services/whatsapp/anti-ban/dubaiBusinessHoursGuard.js');
+      const eta = calculateCampaignEta(camp.pendingCount, 48);
+      pushUniqueOutput('INFO', `[DH2 Campaign Stats] Total: ${camp.totalUniqueOwnersCount} | Pending: ${eta.pendingCount} | Daily Cap: ${eta.dailyCapacity}/day | Remaining: ~${eta.remainingDays} days | Est. Completion: ${eta.estimatedCompletionDate}`);
+      return;
+    }
+    pushUniqueOutput('WARN', 'Choose [1] Play Part 1 | [2] Pause Part 1 | [3] ETA & Stats | [0] Back');
+    return;
+  }
+
   // Mode: Select Output Panel View
-  if (viewSelectMode) {
+  } else if (campaignMenuMode) {
+    colALines.push(`${ANSI.yellow}${ANSI.bold}Campaign Part 1 Controls:${ANSI.reset}`);
+    colALines.push(`  ${ANSI.cyan}[1]${ANSI.reset} Play Part 1 (DH2)`);
+    colALines.push(`  ${ANSI.cyan}[2]${ANSI.reset} Pause Part 1 (DH2)`);
+    colALines.push(`  ${ANSI.cyan}[3]${ANSI.reset} Campaign ETA & Stats`);
+    colALines.push(`  ${ANSI.cyan}[0]${ANSI.reset} Back to Menu`);
+  } else if (viewSelectMode) {
     if (trimmed === '0' || trimmed.toLowerCase() === 'back' || trimmed.toLowerCase() === 'q') {
       viewSelectMode = false;
       pushUniqueOutput('INFO', 'Returned to main dashboard.');
@@ -603,10 +648,14 @@ async function handleCommand(trimmed: string): Promise<void> {
     : rawCmd === '4' ? 'clear'
     : rawCmd === '5' ? 'help'
     : rawCmd === '6' ? 'cycle_agent'
+    : rawCmd === '7' ? 'campaign_menu'
     : rawCmd === '0' ? 'q'
     : rawCmd;
 
-  if (cmd === 'pair_menu') {
+  if (cmd === 'campaign_menu') {
+    campaignMenuMode = true;
+    pushUniqueOutput('INFO', 'Campaign Controls: [1] Play Part 1 | [2] Pause Part 1 | [3] ETA & Stats | [0] Back');
+  } else if (cmd === 'pair_menu') {
     pairingSelectMode = 'category';
     pushUniqueOutput('INFO', 'Select Role: [1] Master | [2] Employee | [3] Hunter | [4] All | [5] + Add Number');
   } else if (cmd === 'view_menu') {

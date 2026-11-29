@@ -1,22 +1,53 @@
 /**
- * dubaiBusinessHoursGuard.ts — Suspend message queues outside Dubai business
- * hours (09:30–19:30 GST / UTC+4).
+ * dubaiBusinessHoursGuard.ts — Suspend message queues outside Dubai business hours.
  *
- * Respectful Outreach Windows:
- * 1. Morning Active Window: 09:30 - 13:00 GST
- * 2. Lunch Break Pause: 13:00 - 14:30 GST (quiet time, zero sends)
- * 3. Afternoon Active Window: 14:30 - 19:30 GST
- * 4. Evening/Dinner & Night Curfew: 19:30 - 09:30 GST (quiet family time, zero sends)
- * 5. Friday Jumu'ah Prayer Pause: 12:00 - 14:30 GST
+ * 3 Respectful Daytime Sending Windows (GST / UTC+4):
+ *   1. MORNING WINDOW:    09:30 - 12:45 GST
+ *      [Lunch Pause:      12:45 - 14:15 GST (zero sends)]
+ *   2. AFTERNOON WINDOW:  14:15 - 17:30 GST
+ *      [Evening Tea Pause: 17:30 - 18:15 GST (zero sends)]
+ *   3. EARLY EVENING:     18:15 - 20:30 GST
+ *      [Dinner & Night:   20:30 - 09:30 GST (strict curfew, zero sends)]
+ *   4. Friday Prayer:     12:00 - 14:30 GST (Friday Jumu'ah pause)
  */
 
 const GST_OFFSET_HOURS = 4;
-const MORNING_START_MINUTES = 9 * 60 + 30;  // 09:30 GST
-const LUNCH_START_MINUTES = 13 * 60;         // 13:00 GST
-const LUNCH_END_MINUTES = 14 * 60 + 30;      // 14:30 GST
-const EVENING_END_MINUTES = 19 * 60 + 30;    // 19:30 GST (Strict Dinner Curfew)
+const MORNING_START_MINUTES = 9 * 60 + 30;   // 09:30 GST
+const MORNING_END_MINUTES = 12 * 60 + 45;    // 12:45 GST
+const AFTERNOON_START_MINUTES = 14 * 60 + 15; // 14:15 GST
+const AFTERNOON_END_MINUTES = 17 * 60 + 30;  // 17:30 GST
+const EVENING_START_MINUTES = 18 * 60 + 15;  // 18:15 GST
+const EVENING_END_MINUTES = 20 * 60 + 30;    // 20:30 GST (Strict Dinner Curfew)
 const FRIDAY_PRAYER_START_MINUTES = 12 * 60; // 12:00 GST
 const FRIDAY_PRAYER_END_MINUTES = 14 * 60 + 30; // 14:30 GST
+
+export interface CampaignEtaEstimate {
+  pendingCount: number;
+  dailyCapacity: number;
+  remainingDays: number;
+  estimatedCompletionDate: string;
+}
+
+/**
+ * Calculates campaign ETA for pending owner count based on active fleet capacity.
+ */
+export function calculateCampaignEta(
+  pendingCount: number,
+  dailyCapacity: number,
+  startDate = new Date()
+): CampaignEtaEstimate {
+  const cap = Math.max(1, dailyCapacity);
+  const remainingDays = Math.ceil(pendingCount / cap);
+  const completionDate = new Date(startDate);
+  completionDate.setDate(completionDate.getDate() + remainingDays);
+
+  return {
+    pendingCount,
+    dailyCapacity: cap,
+    remainingDays,
+    estimatedCompletionDate: completionDate.toISOString().slice(0, 10),
+  };
+}
 
 /**
  * Get the current time in Dubai (GST = UTC+4).
@@ -45,21 +76,21 @@ export function isFridayPrayerPause(now?: Date): boolean {
 }
 
 /**
- * Check if the current time falls within Dubai business hours (09:30–19:30 GST),
- * excluding Friday prayer (12:00–14:30) and daily quiet lunch hours (13:00–14:30 GST).
+ * Check if the current time falls within one of the 3 respectful daytime sending windows:
+ *   - Morning:   09:30 - 12:45 GST
+ *   - Afternoon: 14:15 - 17:30 GST
+ *   - Evening:   18:15 - 20:30 GST
  */
 export function isDubaiBusinessHours(now?: Date): boolean {
   if (isFridayPrayerPause(now)) return false;
   const { hours, minutes } = getDubaiTime(now);
   const currentMinutes = hours * 60 + minutes;
 
-  // Lunch quiet window: 13:00 to 14:30 GST
-  if (currentMinutes >= LUNCH_START_MINUTES && currentMinutes < LUNCH_END_MINUTES) {
-    return false;
-  }
+  const inMorning = currentMinutes >= MORNING_START_MINUTES && currentMinutes < MORNING_END_MINUTES;
+  const inAfternoon = currentMinutes >= AFTERNOON_START_MINUTES && currentMinutes < AFTERNOON_END_MINUTES;
+  const inEvening = currentMinutes >= EVENING_START_MINUTES && currentMinutes < EVENING_END_MINUTES;
 
-  // Active morning (09:30 - 13:00) or afternoon (14:30 - 19:30)
-  return currentMinutes >= MORNING_START_MINUTES && currentMinutes < EVENING_END_MINUTES;
+  return inMorning || inAfternoon || inEvening;
 }
 
 /**
@@ -76,17 +107,19 @@ function msUntilNextWindow(now?: Date): number {
     return (FRIDAY_PRAYER_END_MINUTES - currentMinutes) * 60_000;
   }
 
-  // During lunch break
-  if (currentMinutes >= LUNCH_START_MINUTES && currentMinutes < LUNCH_END_MINUTES) {
-    return (LUNCH_END_MINUTES - currentMinutes) * 60_000;
-  }
-
-  // Before morning start
+  // Before Morning Window
   if (currentMinutes < MORNING_START_MINUTES) {
     return (MORNING_START_MINUTES - currentMinutes) * 60_000;
   }
-
-  // After evening end (next morning)
+  // During Lunch Break (12:45 - 14:15)
+  if (currentMinutes >= MORNING_END_MINUTES && currentMinutes < AFTERNOON_START_MINUTES) {
+    return (AFTERNOON_START_MINUTES - currentMinutes) * 60_000;
+  }
+  // During Evening Tea Pause (17:30 - 18:15)
+  if (currentMinutes >= AFTERNOON_END_MINUTES && currentMinutes < EVENING_START_MINUTES) {
+    return (EVENING_START_MINUTES - currentMinutes) * 60_000;
+  }
+  // After Evening End (Next Morning 09:30)
   return ((24 * 60 - currentMinutes) + MORNING_START_MINUTES) * 60_000;
 }
 

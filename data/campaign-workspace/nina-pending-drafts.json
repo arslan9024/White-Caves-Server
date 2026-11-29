@@ -10,7 +10,7 @@
   },
   "drafts": [
     {
-      "draftId": "draft-nina-mx137jrq-etpv",
+      "draftId": "draft-nina-mx142urz-s8xd",
       "recipientPhone": "+971501234567",
       "ownerName": "Test Owner",
       "cluster": "Pacifica",
@@ -19,10 +19,10 @@
       "lifecycleStage": "STAGE_1_AVAILABILITY_CHECK",
       "engagementTier": "TIER_3_DELIVERED_GREY",
       "campaignTrack": "TRACK_AVAILABILITY_FOLLOWUP_DIRECT",
-      "messageBody": "Hi there, hope you're having a productive day! Connecting with you with Mr. Arslan Malik. Would your Pacifica home be available for rent or sale?",
+      "messageBody": "Hello, hope you're having a great day! May I ask if your property is available for rent or sale?",
       "requiresMdApproval": true,
       "status": "PENDING_MD_APPROVAL",
-      "createdAt": "2026-11-29T00:14:44.438Z",
+      "createdAt": "2026-11-29T00:39:05.039Z",
       "governanceNotes": "No automated send permitted. Requires 1-click confirmation from MD terminal or sanctum UI."
     }
   ],

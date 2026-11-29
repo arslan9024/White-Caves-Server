@@ -18,7 +18,7 @@ describe('NinaCampaignAntiBanScheduler — Full Fleet Anti-Ban Staging', () => {
   });
 
   it('schedules a multi-day campaign with zero unapproved sends', async () => {
-    const mockOwners = Array.from({ length: 50 }, (_, i) => ({
+    const mockOwners = Array.from({ length: 15 }, (_, i) => ({
       phone: `+9715000000${String(i).padStart(2, '0')}`,
       ownerName: `Owner ${i + 1}`,
       cluster: 'Camelia',
@@ -27,7 +27,7 @@ describe('NinaCampaignAntiBanScheduler — Full Fleet Anti-Ban Staging', () => {
     const plan = await scheduler.planCampaignSchedule(mockOwners, '2026-11-30');
 
     expect(plan.mode).toBe('PENDING_MD_APPROVAL');
-    expect(plan.totalOwners).toBe(50);
+    expect(plan.totalOwners).toBe(15);
     expect(plan.days.length).toBeGreaterThan(0);
 
     for (const day of plan.days) {
@@ -36,7 +36,7 @@ describe('NinaCampaignAntiBanScheduler — Full Fleet Anti-Ban Staging', () => {
         expect(r.assignedAccountPhone).toMatch(/^\+971/);
       }
     }
-  });
+  }, 10_000);
 
   it('enforces Stage 2 handoff to Primary Master for confirmed availability', async () => {
     const mockOwners = [

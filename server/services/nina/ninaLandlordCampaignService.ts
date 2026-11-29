@@ -55,14 +55,15 @@ export class NinaLandlordCampaignService {
   }
 
   /**
-   * Crafts tailored messaging body according to lifecycle stage and DH2 cluster context.
-   * For Part 1 (Discovery), produces short, conversational human messages mentioning Mr. Arslan Malik.
+   * Crafts tailored messaging body according to lifecycle stage.
+   * For Part 1 (Discovery), produces short, conversational human messages mentioning Mr. Arslan Malik
+   * without personal names or cluster tags.
    */
   public generateStageMessageBody(
     stage: OwnerLifecycleStage,
-    ownerName = 'Property Owner',
-    cluster = 'DAMAC Hills 2',
-    bedrooms = '3',
+    _ownerName = 'Property Owner',
+    _cluster = 'DAMAC Hills 2',
+    _bedrooms = '3',
     variantIndex?: number
   ): string {
     const generator = new NinaMessageVariationGenerator();
@@ -71,25 +72,23 @@ export class NinaLandlordCampaignService {
       case 'STAGE_0_DISCOVERY':
       case 'STAGE_1_AVAILABILITY_CHECK':
         return generator.generateShortDiscoveryMessage({
-          ownerName,
-          cluster,
           variantIndex,
         });
 
       case 'STAGE_2_DOCS_PHOTOS_SHARED':
-        return `Hello ${ownerName}, thank you for sharing the details! Mr. Arslan Malik has reviewed your unit in ${cluster} and we have interested clients ready for viewing.`;
+        return `Hello, thank you for sharing the details! Mr. Arslan Malik has reviewed your unit and we have interested clients ready for viewing.`;
 
       case 'STAGE_3_MISSED_OPPORTUNITY':
-        return `Hi ${ownerName}, hope all is well! Reaching out with Mr. Arslan Malik regarding your ${cluster} property — please let us know if your lease status changes.`;
+        return `Hi, hope all is well! Reaching out with Mr. Arslan Malik — please let us know if your property lease status changes.`;
 
       case 'STAGE_4_CLOSED_DEAL_ACTIVE':
-        return `Dear ${ownerName}, quick check-in from Mr. Arslan Malik's desk regarding your tenancy in ${cluster}. Hope everything is going smoothly!`;
+        return `Dear owner, quick check-in from Mr. Arslan Malik's desk regarding your tenancy. Hope everything is going smoothly!`;
 
       case 'STAGE_5_RENEWAL_CYCLE':
-        return `Dear ${ownerName}, friendly note from Mr. Arslan Malik: your lease in ${cluster} is approaching renewal. Would you like an updated RERA rental valuation?`;
+        return `Dear owner, friendly note from Mr. Arslan Malik: your lease is approaching renewal. Would you like an updated RERA rental valuation?`;
 
       case 'STAGE_6_LOST_CLIENT_WINBACK':
-        return `Hello ${ownerName}, hope you're having a great week! Mr. Arslan Malik wanted to check in regarding your property in ${cluster}. We'd love to assist you again whenever you're ready.`;
+        return `Hello, hope you're having a great week! Mr. Arslan Malik wanted to check in. We'd love to assist you again whenever you're ready.`;
     }
   }
 
