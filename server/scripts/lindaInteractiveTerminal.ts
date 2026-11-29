@@ -245,7 +245,7 @@ function renderDashboard(): void {
   colALines.push(`  Dupes: ${ANSI.dim}${suppressedDuplicates}${ANSI.reset}`);
   colALines.push('');
 
-  } else if (campaignMenuMode) {
+  if (campaignMenuMode) {
     colALines.push(`${ANSI.yellow}${ANSI.bold}Campaign Part 1 Controls:${ANSI.reset}`);
     colALines.push(`  ${ANSI.cyan}[1]${ANSI.reset} Play Part 1 (DH2)`);
     colALines.push(`  ${ANSI.cyan}[2]${ANSI.reset} Pause Part 1 (DH2)`);
@@ -449,13 +449,7 @@ async function handleCommand(trimmed: string): Promise<void> {
   }
 
   // Mode: Select Output Panel View
-  } else if (campaignMenuMode) {
-    colALines.push(`${ANSI.yellow}${ANSI.bold}Campaign Part 1 Controls:${ANSI.reset}`);
-    colALines.push(`  ${ANSI.cyan}[1]${ANSI.reset} Play Part 1 (DH2)`);
-    colALines.push(`  ${ANSI.cyan}[2]${ANSI.reset} Pause Part 1 (DH2)`);
-    colALines.push(`  ${ANSI.cyan}[3]${ANSI.reset} Campaign ETA & Stats`);
-    colALines.push(`  ${ANSI.cyan}[0]${ANSI.reset} Back to Menu`);
-  } else if (viewSelectMode) {
+  if (viewSelectMode) {
     if (trimmed === '0' || trimmed.toLowerCase() === 'back' || trimmed.toLowerCase() === 'q') {
       viewSelectMode = false;
       pushUniqueOutput('INFO', 'Returned to main dashboard.');
