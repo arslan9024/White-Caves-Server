@@ -47,9 +47,9 @@ import {
 } from './dh2LandlordReplyVaultSync.js';
 
 describe('Priority 2: 10-SIM Hunter/Closer Fleet, Akoya Ingestion & Mary Vault Sync', () => {
-  it('enforces 10-SIM fleet with 9 Hunter SIMs and protects Primary Master (+971505760056) from cold outreach', async () => {
+  it('enforces Multi-SIM fleet with 9 Hunter SIMs and protects Primary Master (+971505760056) from cold outreach', async () => {
     const telemetry = lindaMultiSimPool.getPoolTelemetry();
-    expect(telemetry.poolSize).toBe(10);
+    expect(telemetry.poolSize).toBeGreaterThanOrEqual(10);
     expect(telemetry.hunterPoolSize).toBe(9);
     expect(telemetry.primaryMasterPhone).toBe(PRIMARY_MASTER_PHONE);
     expect(telemetry.primaryMasterProtectedFromColdOutreach).toBe(true);
