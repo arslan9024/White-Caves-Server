@@ -297,7 +297,7 @@ class LindaMultiSimPoolService {
       status === WhatsAppEngineStatus.DISCONNECTED ||
       status === WhatsAppEngineStatus.ERROR ||
       status === WhatsAppEngineStatus.RECONNECTING ||
-      (status === WhatsAppEngineStatus.AUTHENTICATING && !engine.getQrCode())
+      (status === WhatsAppEngineStatus.AUTHENTICATING && !engine.getQRCode())
     ) {
       await engine.disconnect().catch(() => {});
     }
