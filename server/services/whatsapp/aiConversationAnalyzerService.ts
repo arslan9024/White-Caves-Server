@@ -156,25 +156,30 @@ export async function recordWhatsAppConversationTurn(input: {
       const updatedMessages = [...prevMessages, turn];
       turnCount = updatedMessages.length;
 
+      const contextPayload = {
+        contactPhone: `+${cleanPhone}`,
+        lastSimPhone: input.simPhone,
+        latestFacts: { ...(existing?.context?.latestFacts || {}), ...Object.fromEntries(Object.entries(extracted).filter(([, v]) => v !== null && v !== false)) },
+      };
+
+      const messagesWithContext = [
+        ...updatedMessages,
+        { role: 'system', content: `[metadata] ${JSON.stringify(contextPayload)}`, timestamp: new Date().toISOString() },
+      ];
+
       if (existing?.id) {
         await db.aIConversation.update({
           where: { id: existing.id },
           data: {
-            messages: updatedMessages,
-            context: {
-              ...(existing.context || {}),
-              contactPhone: `+${cleanPhone}`,
-              lastSimPhone: input.simPhone,
-              latestFacts: { ...(existing.context?.latestFacts || {}), ...Object.fromEntries(Object.entries(extracted).filter(([, v]) => v !== null && v !== false)) },
-            },
+            messages: messagesWithContext,
           },
         });
       } else if (db.aIConversation?.create) {
         await db.aIConversation.create({
           data: {
             sessionId,
-            messages: updatedMessages,
-            context: { contactPhone: `+${cleanPhone}`, lastSimPhone: input.simPhone, latestFacts: extracted },
+            assistantId: 'nina',
+            messages: messagesWithContext,
           },
         });
       }
