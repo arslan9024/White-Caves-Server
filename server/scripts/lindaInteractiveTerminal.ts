@@ -248,11 +248,13 @@ function renderDashboard(): void {
   colALines.push('');
 
   if (campaignMenuMode) {
-    colALines.push(`${ANSI.yellow}${ANSI.bold}Campaign Part 1 Controls:${ANSI.reset}`);
+    colALines.push(`${ANSI.yellow}${ANSI.bold}Campaign Controls:${ANSI.reset}`);
     colALines.push(`  ${ANSI.cyan}[1]${ANSI.reset} Play Part 1 (DH2)`);
     colALines.push(`  ${ANSI.cyan}[2]${ANSI.reset} Pause Part 1 (DH2)`);
     colALines.push(`  ${ANSI.cyan}[3]${ANSI.reset} Campaign ETA & Stats`);
     colALines.push(`  ${ANSI.cyan}[0]${ANSI.reset} Back to Menu`);
+    colALines.push('');
+    colALines.push(`  ${ANSI.red}${ANSI.bold}act>${ANSI.reset} ${ANSI.white}${inputBuffer}${ANSI.reset}`);
   } else if (viewSelectMode) {
     colALines.push(`${ANSI.yellow}${ANSI.bold}Output Panel View:${ANSI.reset}`);
     colALines.push(`  ${ANSI.cyan}[1]${ANSI.reset} All (Multi-Panel)`);
@@ -261,6 +263,8 @@ function renderDashboard(): void {
     colALines.push(`  ${ANSI.cyan}[4]${ANSI.reset} AI Linda`);
     colALines.push(`  ${ANSI.cyan}[5]${ANSI.reset} Sanctum (${activeAgent})`);
     colALines.push(`  ${ANSI.cyan}[0]${ANSI.reset} Cancel`);
+    colALines.push('');
+    colALines.push(`  ${ANSI.red}${ANSI.bold}view>${ANSI.reset} ${ANSI.white}${inputBuffer}${ANSI.reset}`);
   } else if (pairingSelectMode === 'category') {
     colALines.push(`${ANSI.yellow}${ANSI.bold}Role Category:${ANSI.reset}`);
     colALines.push(`  ${ANSI.cyan}[1]${ANSI.reset} Master Closers`);
@@ -269,21 +273,28 @@ function renderDashboard(): void {
     colALines.push(`  ${ANSI.cyan}[4]${ANSI.reset} All Accounts`);
     colALines.push(`  ${ANSI.cyan}[5]${ANSI.reset} + Add Number`);
     colALines.push(`  ${ANSI.cyan}[0]${ANSI.reset} Cancel`);
+    colALines.push('');
+    colALines.push(`  ${ANSI.red}${ANSI.bold}cat>${ANSI.reset} ${ANSI.white}${inputBuffer}${ANSI.reset}`);
   } else if (pairingSelectMode === 'method_choice') {
     colALines.push(`${ANSI.yellow}${ANSI.bold}Pair Method:${ANSI.reset}`);
     colALines.push(`  ${ANSI.cyan}[1]${ANSI.reset} Pairing Code`);
     colALines.push(`  ${ANSI.cyan}[2]${ANSI.reset} QR Code`);
     colALines.push(`  ${ANSI.cyan}[0]${ANSI.reset} Cancel`);
+    colALines.push('');
+    colALines.push(`  ${ANSI.red}${ANSI.bold}opt>${ANSI.reset} ${ANSI.white}${inputBuffer}${ANSI.reset}`);
   } else if (pairingSelectMode === 'account_list') {
     colALines.push(`${ANSI.yellow}${ANSI.bold}Select Account:${ANSI.reset}`);
     filteredAccounts.slice(0, 5).forEach((a, idx) => {
       colALines.push(`  ${ANSI.cyan}[${idx + 1}]${ANSI.reset} ${a.id}`);
     });
     colALines.push(`  ${ANSI.cyan}[n]${ANSI.reset} Add | ${ANSI.cyan}[0]${ANSI.reset} Back`);
+    colALines.push('');
+    colALines.push(`  ${ANSI.red}${ANSI.bold}acc>${ANSI.reset} ${ANSI.white}${inputBuffer}${ANSI.reset}`);
   } else if (pairingSelectMode === 'manual_phone') {
     colALines.push(`${ANSI.yellow}${ANSI.bold}New Phone:${ANSI.reset}`);
     colALines.push(`  ${ANSI.dim}0563616136${ANSI.reset}`);
     colALines.push(`  ${ANSI.cyan}[0]${ANSI.reset} Cancel`);
+    colALines.push('');
     colALines.push(`  ${ANSI.red}${ANSI.bold}ph>${ANSI.reset} ${ANSI.white}${inputBuffer}${ANSI.reset}`);
   } else {
     colALines.push(`${ANSI.red}${ANSI.bold}CONTROLS${ANSI.reset}`);
@@ -297,10 +308,11 @@ function renderDashboard(): void {
     colALines.push(`${ANSI.green}${ANSI.bold}SANCTUM${ANSI.reset}`);
     colALines.push(`  Agent: ${ANSI.green}${activeAgent.toUpperCase()}${ANSI.reset}`);
     colALines.push(`  Primary: ${primaryBadge}`);
+    colALines.push('');
     if (rawKeypadActive) {
       colALines.push(`  ${ANSI.red}${ANSI.bold}cmd>${ANSI.reset} ${ANSI.white}${inputBuffer}${ANSI.reset}`);
     } else {
-      colALines.push(`  ${ANSI.dim}1-6/0 or Enter${ANSI.reset}`);
+      colALines.push(`  ${ANSI.red}${ANSI.bold}choice>${ANSI.reset} ${ANSI.white}${inputBuffer}${ANSI.reset}`);
     }
   }
 
