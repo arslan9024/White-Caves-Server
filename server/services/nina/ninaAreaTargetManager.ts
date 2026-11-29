@@ -130,6 +130,29 @@ export class NinaAreaTargetManager {
       } catch { /* skip */ }
     }
 
+    // 4. Akoya-Oxygen-2023 Google Sheets Full Snapshot (38+ clusters, 7k+ owners)
+    const snapshotsDir = path.resolve(process.cwd(), 'data/outreach/snapshots');
+    if (fs.existsSync(snapshotsDir)) {
+      try {
+        const snapFiles = fs.readdirSync(snapshotsDir).filter(f => f.endsWith('.json'));
+        for (const sFile of snapFiles) {
+          const doc = JSON.parse(fs.readFileSync(path.join(snapshotsDir, sFile), 'utf8'));
+          const owners = Array.isArray(doc?.owners) ? doc.owners : [];
+          for (const o of owners) {
+            const nums = Array.isArray(o?.numbers) ? o.numbers : [o?.key];
+            for (const n of nums) {
+              const raw = String(n || '').replace(/\D/g, '');
+              if (raw && raw.length >= 9) {
+                const clean = raw.startsWith('971') ? `+${raw}` : `+971${raw.replace(/^0+/, '')}`;
+                phoneSet.add(clean);
+                csvCount++;
+              }
+            }
+          }
+        }
+      } catch { /* skip */ }
+    }
+
     return {
       total: phoneSet.size,
       uniquePhones: Array.from(phoneSet),

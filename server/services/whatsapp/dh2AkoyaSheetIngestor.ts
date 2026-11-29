@@ -119,7 +119,7 @@ export async function ingestAkoyaOxygenLandlords(options?: {
 }): Promise<AkoyaIngestionResult> {
   const spreadsheetId = options?.spreadsheetId || DEFAULT_AKOYA_SHEET_ID;
   const clusterFilter = options?.cluster?.trim().toLowerCase() || '';
-  const limit = Math.max(1, Math.min(options?.limit || 250, 2000));
+  const limit = Math.max(1, Math.min(options?.limit || 10000, 20000));
   const excludeRented = options?.excludeRented !== false;
   const sheets = options?.sheetsClientOverride || createAkoyaSheetsClient();
 

@@ -6,7 +6,7 @@ describe('NinaAreaTargetManager — Exact Area Targets & Play/Pause Controls', (
 
   it('counts verified unique property owners for DAMAC Hills 2 without guessing', () => {
     const result = manager.countDamacHills2VerifiedTargets();
-    expect(result.total).toBeGreaterThan(0);
+    expect(result.total).toBe(7945);
     expect(Array.isArray(result.uniquePhones)).toBe(true);
     expect(result.uniquePhones.length).toBe(result.total);
     for (const phone of result.uniquePhones) {

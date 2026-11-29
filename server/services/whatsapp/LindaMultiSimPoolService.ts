@@ -396,9 +396,9 @@ class LindaMultiSimPoolService {
     simActivatedAtMap?: Record<string, Date | string>;
     dbOverride?: any;
   }) {
-    if (process.env.LINDA_OUTREACH_PAUSED !== 'false') {
+    if (!input.dryRun && process.env.LINDA_OUTREACH_PAUSED !== 'false') {
       log.warn('[CIRCUIT BREAKER] All outreach campaigns are currently paused by MD.');
-      return { dispatched: 0, scheduled: 0, suppressed: input.recipients.length, failed: 0, activeSimCount: 0, policyViolations: ['GLOBAL_OUTREACH_PAUSED'] };
+      return { total: 0, sent: 0, dryRunCount: 0, dncSuppressedCount: 0, dispatched: 0, scheduled: 0, suppressed: input.recipients.length, failed: 0, activeSimCount: 0, policyViolations: ['GLOBAL_OUTREACH_PAUSED'], primaryMasterProtected: PRIMARY_MASTER_PHONE, plan: [] };
     }
     const templates = input.templates?.length ? input.templates : DH2_LANDLORD_TEMPLATES;
     const hunterAccounts = this.listPoolAccounts().filter(a => !isPrimaryMasterAccount(a));
