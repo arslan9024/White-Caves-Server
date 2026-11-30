@@ -2,6 +2,11 @@ import type {
   ExtractedPropertyLead,
   PartnerAgentConversationAnalysis,
 } from './ninaAgentIntelTypes';
+import {
+  resolveDh2ClusterCode,
+  OFFICIAL_DAMAC_PMS_CODES,
+  BROKER_WHATSAPP_SLANG_AND_TYPOS,
+} from './dh2ClusterCodeDictionaries';
 
 /**
  * Normalizes phone string to clean E.164 (+971...)
@@ -148,19 +153,29 @@ export function parseLeadsFromPartnerChat(
 
     // 1. Try full cluster names
     const clusterMatch = text.match(
-      /\b(pacifica|clivia|aster|coursetia|primrose|sanctuary|amazon|zinnia|aquilegia|janusia|basswood|avencia|vardon|camellia|sycamore|mimosa|juniper|mulberry)\b/i
+      /\b(pacifica|clivia|aster|coursetia|primrose|sanctuary|sanctnary|amazon|amazonia|zinnia|aquilegia|janusia|basswood|avencia|vardon|camellia|camelia|sycamore|mimosa|juniper|mulberry|trixis|victoria|viridis|hawthorn|centaury|odora|paloverde|acuna|amargo|amora|fiora|navitas)\b/i
     );
     if (clusterMatch) {
-      cluster = clusterMatch[1].toUpperCase();
+      const resolved = resolveDh2ClusterCode(clusterMatch[1]);
+      cluster = resolved ? resolved.canonicalName : clusterMatch[1].toUpperCase();
     } else {
-      // 2. Try short cluster codes (e.g. VRD, CAM, ALB, PAC)
-      const codeMatch = text.match(/\b(VRD|VRDN|CAM|CML|ALB|ALBZ|PAC|PCFC|AMZ|AMZN|CLR|CLRT|JAN|JNS|CRT|COUR|ZIN|ZNN|PRI|PRM|SNC|SNCT|AST|AQU|AQL|BAS|BSW|AVN|SYC|SYCM)\b/i);
-      if (codeMatch) {
-        cluster = DH2_CLUSTER_CODE_MAP[codeMatch[1].toUpperCase()] || codeMatch[1].toUpperCase();
-      } else if (unitOrVilla) {
+      // 2. Try short codes & broker WhatsApp slang (3-letter official or 3-4 letter slang/typos)
+      const words = text.split(/[\s,/:;()]+/);
+      for (const w of words) {
+        const cleanWord = w.replace(/[^A-Za-z0-9]/g, '');
+        const resolved = resolveDh2ClusterCode(cleanWord);
+        if (resolved) {
+          cluster = resolved.canonicalName;
+          break;
+        }
+      }
+
+      // 3. Fallback: extract prefix from unit/villa (e.g. VRD-312 -> VARDON)
+      if (!cluster && unitOrVilla) {
         const prefix = unitOrVilla.split(/[-0-9]/)[0].toUpperCase();
-        if (DH2_CLUSTER_CODE_MAP[prefix]) {
-          cluster = DH2_CLUSTER_CODE_MAP[prefix];
+        const resolvedPrefix = resolveDh2ClusterCode(prefix);
+        if (resolvedPrefix) {
+          cluster = resolvedPrefix.canonicalName;
         }
       }
     }
