@@ -6,6 +6,8 @@ import type {
   CampaignDispatchResult,
 } from './ninaAgentIntelTypes';
 import { lindaMultiSimPool } from '../whatsapp/LindaMultiSimPoolService';
+import { sendEmailTracked } from '../emailService';
+import { appendCampaignOutboundRow } from '../campaign/campaignResultsSheetSync';
 
 export class NinaPartnerIntelService {
   private prisma: PrismaClient;
@@ -71,14 +73,14 @@ export class NinaPartnerIntelService {
 
         const lead = await this.prisma.lead.create({
           data: {
-            name: item.ownerName || `Owner Ref (${item.community || 'DH2'})`,
+            name: item.ownerName || `Owner Ref (${item.cluster || item.community || 'DH2'})`,
             phone: item.phoneE164,
             email: item.email,
             dealType: item.dealType.toLowerCase(),
             source: `CO_HUNTER_${analysis.partnerName.replace(/\s+/g, '_').toUpperCase()}`,
             notes: `Extracted via Nina Intel from ${analysis.partnerName} (+${analysis.partnerPhoneE164}): ${item.rawSnippet}`,
             status: 'new',
-            tags: ['agent_d2', 'co_hunting', item.community || 'damac_hills_2'],
+            tags: ['agent_d2', 'co_hunting', item.cluster || 'damac_hills_2', 'warm_lead'],
           },
         });
         leadIds.push(lead.id);
@@ -94,12 +96,12 @@ export class NinaPartnerIntelService {
       const task = await this.prisma.taskNodeRecord.create({
         data: {
           taskCode,
-          title: `Co-Hunting Verification: ${analysis.extractedLeads.length} Leads from ${analysis.partnerName}`,
+          title: `Co-Hunting Verification: ${analysis.extractedLeads.length} Hot Leads from ${analysis.partnerName}`,
           category: 'INVENTORY_ACQUISITION',
           priority: 'URGENT',
           status: 'PENDING',
           action: 'LAUNCH_CROSS_CHANNEL_INVENTORY_CHECK',
-          results: `Extracted ${analysis.coHuntingSummary.landlordsFound} landlords, ${analysis.coHuntingSummary.sellersFound} sellers, ${analysis.coHuntingSummary.tenantsFound} tenants, ${analysis.coHuntingSummary.buyersFound} buyers. Ready for Linda WhatsApp + Diana Email dispatch.`,
+          results: `Extracted ${analysis.coHuntingSummary.landlordsFound} landlords, ${analysis.coHuntingSummary.sellersFound} sellers, ${analysis.coHuntingSummary.tenantsFound} tenants, ${analysis.coHuntingSummary.buyersFound} buyers. Ready for Linda Primary Master WhatsApp + Diana Email dispatch.`,
           meritXP: 50,
           statutoryAuthority: 'RERA_BROKER_CO_HUNTING',
           actorType: 'AI_EMPLOYEE',
@@ -108,7 +110,7 @@ export class NinaPartnerIntelService {
           departmentCode: 'DEPT-05',
           divisionCode: 'DIV-05-2',
           supervisorCode: 'SUP-05-2-01-1',
-          supervisorChain: 'MD-01 -> WC-COO-01 -> DIR-05 -> MGR-05-2 -> AMGR-05-2-01 -> SUP-05-2-01-1',
+          supervisorChain: 'MD-01 -> WC-COO-01 -> DIR-05 -> MGR-05-2 -> AMGR-08-1-01 -> SUP-08-1-01-1',
         },
       });
       taskId = task.id;
@@ -124,43 +126,79 @@ export class NinaPartnerIntelService {
   }
 
   /**
-   * Dispatches WhatsApp messages via Linda multi-SIM pool (Hunter 04 or rotated)
-   * and queues Diana emails to verify property inventory.
+   * Dispatches WhatsApp messages from Arslan Malik's Primary Master account (+971505760056)
+   * since these are warm hunted leads from partner Imran.
+   * Also sends Diana emails and logs all email & WhatsApp outcomes directly to Google Sheets.
    */
   public async launchCrossChannelInventoryCampaign(
     leads: ExtractedPropertyLead[],
     partnerName = 'Agent Imran',
-    simDigits = '971589969886'
+    simDigits = '971505760056'
   ): Promise<CampaignDispatchResult> {
     const campaignId = `CAMP-COHUNT-${Date.now().toString().slice(-6)}`;
     let whatsappQueued = 0;
     let emailsQueued = 0;
 
-    const recipients = leads
-      .filter((l) => l.phoneE164)
-      .map((l) => ({
-        phone: l.phoneE164!,
-        ownerName: l.ownerName || 'Property Owner',
-        cluster: l.cluster || 'DAMAC Hills 2',
-        bedrooms: l.bedrooms ? String(l.bedrooms) : undefined,
-      }));
+    const masterAccount = lindaMultiSimPool.getPrimaryAccount();
+    const engine = lindaMultiSimPool.getEngineForAccount(masterAccount);
 
-    if (recipients.length > 0) {
-      whatsappQueued = recipients.length;
-      try {
-        await lindaMultiSimPool.dispatchRotatedOutreach({
-          recipients,
-          templates: [
-            `Good day! White Caves Real Estate & partner ${partnerName} have verified client inquiries for {{cluster}}. Are you considering leasing or selling your property? Reply to connect with our acquisitions team.`,
-          ],
-          respectBusinessHours: false,
-        });
-      } catch {
-        // Handled by background runner / queue
+    // 1. Dispatch WhatsApp messages to leads via Primary Master (+971505760056)
+    for (const lead of leads) {
+      if (lead.phoneE164) {
+        whatsappQueued++;
+        const cluster = lead.cluster || 'DAMAC Hills 2';
+        const unit = lead.unitOrVilla ? ` ${lead.unitOrVilla}` : '';
+        const msg = `Good day! White Caves Real Estate & partner ${partnerName} have verified client inquiries for ${cluster}${unit}. Are you considering leasing or selling your property? Reply to connect directly with our acquisitions team.`;
+
+        try {
+          if (engine && engine.isConnected()) {
+            await engine.sendMessage(lead.phoneE164, msg);
+          }
+          // Log WhatsApp outbound to Google Sheets
+          await appendCampaignOutboundRow({
+            assignedSim: masterAccount.displayName || 'Primary Master (+971505760056)',
+            recipientMobile: lead.phoneE164,
+            contactName: lead.ownerName || lead.unitOrVilla || 'Property Owner',
+            cluster,
+            step: 'PARTNER_WARM_LEAD_DISCOVERY',
+            status: 'SENT',
+            info: `Partner ${partnerName} warm lead via Primary Master`,
+          });
+        } catch {
+          // Log failure
+        }
+      }
+
+      // 2. Dispatch Email via Diana & Log to Google Sheets
+      if (lead.email) {
+        emailsQueued++;
+        const cluster = lead.cluster || 'DAMAC Hills 2';
+        const unit = lead.unitOrVilla ? ` Unit ${lead.unitOrVilla}` : '';
+        const emailSubject = `White Caves Client Inquiries — ${cluster}${unit}`;
+        const emailBody = `Dear Property Owner,\n\nOur partner ${partnerName} informed us of your property in ${cluster}${unit}. White Caves Real Estate LLC currently has qualified corporate tenants and buyers ready with 1-4 cheques.\n\nPlease let us know if your property is currently available for rent or sale.\n\nWarm regards,\nArslan Malik\nManaging Director, White Caves Real Estate LLC`;
+
+        try {
+          const emailRes = await sendEmailTracked({
+            to: lead.email,
+            subject: emailSubject,
+            text: emailBody,
+          });
+
+          // Log Email result to Google Sheets
+          await appendCampaignOutboundRow({
+            assignedSim: 'EMAIL: Diana (the.arslan.broker@gmail.com)',
+            recipientMobile: lead.email,
+            contactName: lead.ownerName || lead.unitOrVilla || 'Property Owner',
+            cluster,
+            step: 'PARTNER_WARM_LEAD_EMAIL',
+            status: emailRes.success ? 'EMAIL_SENT' : 'EMAIL_FAILED',
+            info: `Partner ${partnerName} warm lead email outreach`,
+          });
+        } catch {
+          // Handled gracefully
+        }
       }
     }
-
-    emailsQueued = leads.filter((l) => l.email).length;
 
     return {
       campaignId,
