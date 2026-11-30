@@ -1,3 +1,4 @@
+import { handleIncomingMessageCore, sendMessageCore, broadcastMessageCore, requestPairingCodeCore } from './whatsAppIncomingHandler.js';
 import { EventEmitter } from 'events';
 import { getSocketServer } from '../../socketServer.js';
 import { startReadyWatchdog } from './engineReadyWatchdog.js';
@@ -258,128 +259,12 @@ export class WhatsAppEngine extends EventEmitter implements WhatsAppEngineCore {
     console.log(`[WhatsAppEngine:${this.config.clientId}] Hardware event listeners registered`);
   }
 
+  public async requestPairingCode(phoneNumber: string): Promise<string> { return requestPairingCodeCore(this, phoneNumber); }
+  public async sendMessage(phoneNumber: string, message: string): Promise<string> { return sendMessageCore(this, phoneNumber, message); }
+  public async broadcastMessage(phoneNumbers: string[], message: string) { return broadcastMessageCore(this, phoneNumbers, message); }
   private async handleIncomingMessage(message: unknown): Promise<void> {
-    try {
-      const wrapped = normalizeIncomingMessage(message);
-      try {
-        const contact = await (message as { getContact?: () => Promise<{ number?: string }> }).getContact?.();
-        if (contact?.number) wrapped.senderPhone = contact.number;
-      } catch {
-        // contact lookup is best-effort
-      }
-      if (this.messageQueue.length >= 500) {
-        this.messageQueue.shift();
-      }
-      this.messageQueue.push(wrapped);
-      this.messagesReceived += 1;
-      this.emit('message', wrapped);
-      getSocketServer()?.emitLindaMessage(wrapped);
-      console.log(`[WhatsAppEngine:${this.config.clientId}] ← from ${wrapped.from}: ${wrapped.body.substring(0, 60)}`);
-    } catch (error) {
-      console.error(`[WhatsAppEngine:${this.config.clientId}] Error handling incoming message:`, error);
-    }
+    return handleIncomingMessageCore(this, message);
   }
-
-  public async requestPairingCode(phoneNumber: string): Promise<string> {
-    if (this.sessionActive && this.clientAuthenticated) {
-      throw new Error(`WhatsApp account ${this.config.clientId} is already connected — no pairing needed.`);
-    }
-    if (isIsolatedWorkerMode()) {
-      return await callWorkerRpc<string>('requestPairingCode', this.config.clientId, {
-        config: this.config,
-        phoneNumber,
-      }, 45_000);
-    }
-    // If not initialized, or disconnected/logged out, initialize a clean linking client
-    if (!this.client && !this.initPromise) {
-      void this.initialize().catch(() => {});
-    }
-    // Wait up to 25s for Puppeteer page + QR/Link screen before requesting pairing code
-    for (let i = 0; i < 50 && (!this.client?.pupPage || (!this.qrCode && !this.clientAuthenticated)); i++) {
-      await new Promise(resolve => setTimeout(resolve, 500));
-    }
-    if (this.sessionActive && this.clientAuthenticated) {
-      throw new Error(`WhatsApp account ${this.config.clientId} connected while waiting — no pairing needed.`);
-    }
-    const sanitizedNumber = sanitizePhoneNumber(phoneNumber);
-    if (typeof this.client?.requestPairingCode !== 'function') {
-      throw new Error(
-        `WhatsApp client for ${this.config.clientId} is still initializing. Please retry in 3-5 seconds.`
-      );
-    }
-    let code: string;
-    try {
-      code = await this.client.requestPairingCode(sanitizedNumber, true);
-    } catch (pairErr) {
-      const errMsg = pairErr instanceof Error ? pairErr.message : String(pairErr);
-      // Check for rate-limiting by WhatsApp Web
-      if (this.client?.pupPage) {
-        try {
-          const pageRateLimited = await this.client.pupPage.evaluate(() => {
-            const text = document.body ? document.body.innerText : '';
-            return text.includes('Too many attempts') || text.includes('try again later');
-          });
-          if (pageRateLimited) {
-            throw new Error(
-              `WhatsApp rate-limited pairing codes for +${sanitizedNumber} ("Too many attempts"). Scan the Live QR code instead or wait 15-30 minutes.`
-            );
-          }
-        } catch (evalErr) {
-          if (evalErr instanceof Error && evalErr.message.includes('Too many attempts')) throw evalErr;
-        }
-      }
-      throw new Error(`WhatsApp pairing code request failed: ${errMsg}`);
-    }
-    if (!code || typeof code !== 'string') {
-      throw new Error(`WhatsApp did not return a valid pairing code for +${sanitizedNumber}`);
-    }
-    console.log(`[WhatsAppEngine:${this.config.clientId}] PAIRING CODE (+${sanitizedNumber}): ${code}`);
-    return code;
-  }
-
-  public async sendMessage(phoneNumber: string, message: string): Promise<string> {
-    if (isIsolatedWorkerMode()) {
-      if (!this.sessionActive) {
-        throw new Error(`WhatsAppEngine(${this.config.clientId}) session not active — call initialize() first`);
-      }
-      const messageId = await callWorkerRpc<string>('sendMessage', this.config.clientId, {
-        phoneNumber,
-        message,
-      }, 30_000);
-      this.messagesSent += 1;
-      this.emit('message_sent', { to: phoneNumber, message, messageId, timestamp: new Date() });
-      return messageId;
-    }
-    if (!this.sessionActive || !this.client) {
-      throw new Error(`WhatsAppEngine(${this.config.clientId}) session not active — call initialize() first`);
-    }
-    const chatId = formatChatId(phoneNumber);
-    const sent = await this.client.sendMessage(chatId, message);
-    const messageId: string = sent?.id?.id ?? `msg_${Date.now()}_${Math.random().toString(36).slice(2)}`;
-    this.messagesSent += 1;
-    this.emit('message_sent', { to: phoneNumber, message, messageId, timestamp: new Date() });
-    console.log(`[WhatsAppEngine:${this.config.clientId}] → to ${phoneNumber}: ${message.substring(0, 60)}`);
-    return messageId;
-  }
-
-  public async broadcastMessage(
-    phoneNumbers: string[],
-    message: string
-  ): Promise<WhatsAppBroadcastResult[]> {
-    const results: WhatsAppBroadcastResult[] = [];
-    for (const phone of phoneNumbers) {
-      try {
-        const id = await this.sendMessage(phone, message);
-        results.push({ phone, messageId: id });
-        const delay = 2000 + Math.floor(Math.random() * 6000);
-        await new Promise(r => setTimeout(r, delay));
-      } catch (err) {
-        results.push({ phone, error: err instanceof Error ? err.message : String(err) });
-      }
-    }
-    return results;
-  }
-
   public getMessageQueue(): WhatsAppMessage[] {
     const msgs = [...this.messageQueue];
     this.messageQueue = [];
@@ -539,3 +424,4 @@ export class WhatsAppEngine extends EventEmitter implements WhatsAppEngineCore {
     }, delay);
   }
 }
+
