@@ -185,6 +185,12 @@ router.get('/telemetry', async (_req: Request, res: Response) => {
       lastScanFindings: scanReport?.totalFindings ?? null,
       ocrEngine: 'Tesseract.js v7 Active',
     },
+    tunnelGuard: {
+      watchdogScript: 'scripts/server-watchdog.ps1',
+      tunnelScript: 'scripts/start-tunnel.ps1',
+      monitoredPort: 5001,
+      tunnelStatus: 'GUARDED',
+    },
   };
 
   res.status(200).json(payload);

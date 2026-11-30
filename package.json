@@ -22,7 +22,12 @@
     "db:migrate:numeric-codec": "tsx scripts/migrateOldDataToNumericCodec.ts",
     "test": "vitest run server/",
     "tunnel:start": "powershell -ExecutionPolicy Bypass -File scripts/start-tunnel.ps1",
-    "watchdog:start": "powershell -ExecutionPolicy Bypass -File scripts/server-watchdog.ps1"
+    "watchdog:start": "powershell -ExecutionPolicy Bypass -File scripts/server-watchdog.ps1",
+    "aegis:health": "node ../Aegis-Sterling/engines/orchestrator/aegis-engine.ts health",
+    "aegis:compliance": "node ../Aegis-Sterling/engines/orchestrator/compliance-export.js",
+    "check:limits": "node ../Aegis-Sterling/engines/orchestrator/check-12-way-and-file-limits.ts --target .",
+    "aegis:preflight": "npm run typecheck && npm run check:limits",
+    "aegis:limits:all": "node ../Aegis-Sterling/engines/orchestrator/check-12-way-and-file-limits.ts"
   },
   "dependencies": {
     "@googlemaps/js-api-loader": "^2.1.1",
