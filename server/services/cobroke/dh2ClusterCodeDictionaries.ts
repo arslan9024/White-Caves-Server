@@ -13,41 +13,38 @@ export interface ClusterCodeResolution {
 }
 
 /**
- * 1. Official DAMAC System Inquiries & Akoya PMS 3-Letter Cluster Codes
- * Canonical mapping as recognized in DAMAC CRM, contracts, and Akoya PMS sheets.
+ * 1. Official DAMAC System Inquiries & Akoya PMS Cluster Codes
+ * Sourced STRICTLY from Akoya-Oxygen-2023-Arslan-only spreadsheet, tab 'ProjectsInD2'
+ * as the single source of truth (Column A: Project, Column C: Abbreviate).
  */
 export const OFFICIAL_DAMAC_PMS_CODES: Record<string, string> = {
   VRD: 'VARDON',
-  CAM: 'CAMELIA',
-  ALB: 'ALBIZIA',
-  PAC: 'PACIFICA',
+  SAN: 'SANCTNARY',
   AMZ: 'AMAZONIA',
-  CLR: 'CLARET',
-  CRT: 'COURSETIA',
-  JAN: 'JANUSIA',
-  ZIN: 'ZINNIA',
-  PRI: 'PRIMROSE',
-  SNC: 'SANCTNARY',
-  AST: 'ASTER',
-  AQU: 'AQUILEGIA',
-  BAS: 'BASSWOOD',
+  PCF: 'PACIFICA',
+  ACN: 'ACUNA',
+  CNT: 'CENTAURY',
+  JNU: 'JANUSIA',
+  SYM: 'SYCAMORE',
   AVN: 'AVENCIA',
-  SYC: 'SYCAMORE',
+  AQA: 'AQUILEGIA',
+  ZIN: 'ZINNIA',
+  CLR: 'CLARET',
+  JNP: 'JUNIPER',
+  ODR: 'ODORA',
+  PMR: 'PRIMROSE',
+  MULB: 'MULBERRY',
+  ATR: 'ASTER',
+  CRT: 'COURSETIA',
   MIM: 'MIMOSA',
-  JUN: 'JUNIPER',
-  MUL: 'MULBERRY',
-  TRX: 'TRIXIS',
-  VIC: 'VICTORIA',
-  VIR: 'VIRIDIS',
-  HAW: 'HAWTHORN',
-  CEN: 'CENTAURY',
-  ODO: 'ODORA',
-  PAL: 'PALOVERDE',
-  ACU: 'ACUNA',
+  VCT: 'VICTORIA',
+  BSW: 'BASSWOOD',
+  CAM: 'CAMELIA',
+  AV2: 'AVENCIA-2',
+  ABZ: 'ALBIZIA',
+  VER: 'VERONA',
   AMG: 'AMARGO',
-  AMR: 'AMORA',
-  FIO: 'FIORA',
-  NAV: 'NAVITAS',
+  VIR: 'VIRIDIS',
 };
 
 /**
@@ -71,6 +68,7 @@ export const BROKER_WHATSAPP_SLANG_AND_TYPOS: Record<string, string> = {
   CAMELA: 'CAMELIA',
 
   // Albizia variations
+  ALB: 'ALBIZIA',
   ALBZ: 'ALBIZIA',
   ALBI: 'ALBIZIA',
   ALBZA: 'ALBIZIA',
@@ -78,6 +76,7 @@ export const BROKER_WHATSAPP_SLANG_AND_TYPOS: Record<string, string> = {
   ALBIZZIA: 'ALBIZIA',
 
   // Pacifica variations
+  PAC: 'PACIFICA',
   PCFC: 'PACIFICA',
   PACF: 'PACIFICA',
   PACIFC: 'PACIFICA',
@@ -103,6 +102,7 @@ export const BROKER_WHATSAPP_SLANG_AND_TYPOS: Record<string, string> = {
   COURSTIA: 'COURSETIA',
 
   // Janusia variations
+  JAN: 'JANUSIA',
   JNS: 'JANUSIA',
   JANU: 'JANUSIA',
   JNOSIA: 'JANUSIA',
@@ -115,24 +115,27 @@ export const BROKER_WHATSAPP_SLANG_AND_TYPOS: Record<string, string> = {
   ZINN: 'ZINNIA',
 
   // Primrose variations
+  PRI: 'PRIMROSE',
   PRM: 'PRIMROSE',
   PRIM: 'PRIMROSE',
   PRIMROZ: 'PRIMROSE',
   PRIMERSE: 'PRIMROSE',
 
   // Sanctuary variations
+  SNC: 'SANCTNARY',
   SNCT: 'SANCTNARY',
   SANCT: 'SANCTNARY',
   SANCTUARY: 'SANCTNARY',
   SANCTUERY: 'SANCTNARY',
 
   // Basswood variations
+  BAS: 'BASSWOOD',
   BSWD: 'BASSWOOD',
-  BSW: 'BASSWOOD',
   BASW: 'BASSWOOD',
   BASEWOOD: 'BASSWOOD',
 
   // Aquilegia variations
+  AQU: 'AQUILEGIA',
   AQL: 'AQUILEGIA',
   AQUIL: 'AQUILEGIA',
   AQUILIGIA: 'AQUILEGIA',
@@ -145,22 +148,28 @@ export const BROKER_WHATSAPP_SLANG_AND_TYPOS: Record<string, string> = {
   AVENCIA2: 'AVENCIA',
 
   // Sycamore variations
+  SYC: 'SYCAMORE',
   SYCM: 'SYCAMORE',
   SYCA: 'SYCAMORE',
   SYCME: 'SYCAMORE',
   SICAMORE: 'SYCAMORE',
 
   // Juniper & Mimosa
+  JUN: 'JUNIPER',
   JNPR: 'JUNIPER',
   JUNP: 'JUNIPER',
   MIMS: 'MIMOSA',
   MIMO: 'MIMOSA',
 
-  // Mulberry & Centaury
-  MLBR: 'MULBERRY',
-  MULB: 'MULBERRY',
+  // Aster & Acuna & Centaury
+  AST: 'ASTER',
+  ACU: 'ACUNA',
+  CEN: 'CENTAURY',
   CENT: 'CENTAURY',
   CENTURY: 'CENTAURY',
+
+  // Mulberry
+  MLBR: 'MULBERRY',
 };
 
 /**

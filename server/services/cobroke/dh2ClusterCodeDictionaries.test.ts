@@ -6,24 +6,51 @@ import {
 } from './dh2ClusterCodeDictionaries';
 import { parseLeadsFromPartnerChat } from './ninaAgentIntelExtractor.fp';
 
-describe('DH2 Cluster Code Dictionaries (Official DAMAC vs Broker Slang/Typos)', () => {
-  it('correctly identifies Official DAMAC 3-letter PMS codes with 0.99 confidence', () => {
+describe('DH2 Cluster Code Dictionaries (Official DAMAC from Akoya PMS ProjectsInD2 vs Broker Slang/Typos)', () => {
+  it('correctly identifies Official DAMAC PMS codes from Akoya PMS sheet ProjectsInD2 tab with 0.99 confidence', () => {
+    // Official code VRD -> VARDON
     const vrd = resolveDh2ClusterCode('VRD');
     expect(vrd).not.toBeNull();
     expect(vrd?.canonicalName).toBe('VARDON');
     expect(vrd?.source).toBe('OFFICIAL_DAMAC_PMS');
     expect(vrd?.confidence).toBe(0.99);
 
-    const pac = resolveDh2ClusterCode('PAC');
-    expect(pac?.canonicalName).toBe('PACIFICA');
-    expect(pac?.source).toBe('OFFICIAL_DAMAC_PMS');
+    // Official code PCF -> PACIFICA (from ProjectsInD2 tab row 5)
+    const pcf = resolveDh2ClusterCode('PCF');
+    expect(pcf?.canonicalName).toBe('PACIFICA');
+    expect(pcf?.source).toBe('OFFICIAL_DAMAC_PMS');
+    expect(pcf?.officialCode).toBe('PCF');
 
-    const alb = resolveDh2ClusterCode('ALB');
-    expect(alb?.canonicalName).toBe('ALBIZIA');
-    expect(alb?.source).toBe('OFFICIAL_DAMAC_PMS');
+    // Official code ABZ -> ALBIZIA (from ProjectsInD2 tab row 30)
+    const abz = resolveDh2ClusterCode('ABZ');
+    expect(abz?.canonicalName).toBe('ALBIZIA');
+    expect(abz?.source).toBe('OFFICIAL_DAMAC_PMS');
+    expect(abz?.officialCode).toBe('ABZ');
+
+    // Official code AQA -> AQUILEGIA (from ProjectsInD2 tab row 12)
+    const aqa = resolveDh2ClusterCode('AQA');
+    expect(aqa?.canonicalName).toBe('AQUILEGIA');
+    expect(aqa?.source).toBe('OFFICIAL_DAMAC_PMS');
+
+    // Official code ATR -> ASTER (from ProjectsInD2 tab row 20)
+    const atr = resolveDh2ClusterCode('ATR');
+    expect(atr?.canonicalName).toBe('ASTER');
+    expect(atr?.source).toBe('OFFICIAL_DAMAC_PMS');
   });
 
   it('correctly recognizes broker WhatsApp abbreviations and intentional/unintentional typos', () => {
+    // Broker colloquial abbreviations like PAC, ALB (not in PMS ProjectsInD2)
+    const pac = resolveDh2ClusterCode('PAC');
+    expect(pac?.canonicalName).toBe('PACIFICA');
+    expect(pac?.source).toBe('BROKER_SLANG_OR_TYPO');
+    expect(pac?.confidence).toBe(0.92);
+    expect(pac?.officialCode).toBe('PCF');
+
+    const alb = resolveDh2ClusterCode('ALB');
+    expect(alb?.canonicalName).toBe('ALBIZIA');
+    expect(alb?.source).toBe('BROKER_SLANG_OR_TYPO');
+    expect(alb?.officialCode).toBe('ABZ');
+
     // 4-letter or typos
     const vrdn = resolveDh2ClusterCode('VRDN');
     expect(vrdn?.canonicalName).toBe('VARDON');
