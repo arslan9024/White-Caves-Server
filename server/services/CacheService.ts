@@ -364,6 +364,26 @@ class CacheService {
   get isAvailable(): boolean {
     return this.connected;
   }
+
+  /**
+   * Gracefully disconnect Redis and clear in-memory cache.
+   */
+  async disconnect(): Promise<void> {
+    if (this.cleanupTimer) {
+      clearInterval(this.cleanupTimer);
+      this.cleanupTimer = null;
+    }
+    this.memoryCache.clear();
+    if (this.client && this.connected) {
+      try {
+        await this.client.quit();
+        this.connected = false;
+        this.log.info('Redis cache client disconnected gracefully');
+      } catch (err) {
+        this.log.warn('Redis disconnect error:', (err as Error).message);
+      }
+    }
+  }
 }
 
 // Singleton exported for reuse across routes and services

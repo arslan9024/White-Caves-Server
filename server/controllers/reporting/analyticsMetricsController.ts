@@ -120,9 +120,12 @@ export async function getLeadFunnel(_req: Request, res: Response): Promise<void>
     'wc:dashboard:lead-funnel',
     async () => {
       const stages = ['new', 'contacted', 'qualified', 'viewing', 'negotiating', 'won', 'lost'];
-      const counts = await Promise.all(
-        stages.map(status => prisma.lead.count({ where: { status } }))
-      );
+      const stageGrouped = await prisma.lead.groupBy({
+        by: ['status'],
+        _count: true,
+      });
+      const stageCountMap = Object.fromEntries(stageGrouped.map(g => [g.status, g._count]));
+      const counts = stages.map(status => stageCountMap[status] ?? 0);
       const total = counts.reduce((sum, c) => sum + c, 0);
 
       const funnel = stages.map((stage, i) => ({
@@ -132,9 +135,12 @@ export async function getLeadFunnel(_req: Request, res: Response): Promise<void>
       }));
 
       const tiers = ['hot', 'warm', 'cold', 'inactive'];
-      const tierCounts = await Promise.all(
-        tiers.map(tier => prisma.lead.count({ where: { scoreTier: tier } }))
-      );
+      const tierGrouped = await prisma.lead.groupBy({
+        by: ['scoreTier'],
+        _count: true,
+      });
+      const tierCountMap = Object.fromEntries(tierGrouped.map(g => [g.scoreTier, g._count]));
+      const tierCounts = tiers.map(tier => tierCountMap[tier] ?? 0);
       const tierDistribution = tiers.map((tier, i) => ({
         tier,
         count: tierCounts[i],

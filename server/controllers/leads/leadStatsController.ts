@@ -67,10 +67,14 @@ export async function getFunnelAnalytics(req: RouteRequest, res: Response): Prom
 
   const STATUSES = ['new', 'contacted', 'qualified', 'viewing', 'offered', 'won'] as const;
 
-  const counts = await Promise.all(
-    STATUSES.map(s => prisma.lead.count({ where: { status: s, createdAt: { gte: since } } }))
-  );
-  const total = await prisma.lead.count({ where: { createdAt: { gte: since } } });
+  const grouped = await prisma.lead.groupBy({
+    by: ['status'],
+    where: { createdAt: { gte: since } },
+    _count: true,
+  });
+  const statusCountMap = Object.fromEntries(grouped.map(g => [g.status, g._count]));
+  const counts = STATUSES.map(s => statusCountMap[s] ?? 0);
+  const total = counts.reduce((sum, c) => sum + c, 0);
 
   const viewingLeadIds = await prisma.viewing.findMany({
     where: { createdAt: { gte: since } },

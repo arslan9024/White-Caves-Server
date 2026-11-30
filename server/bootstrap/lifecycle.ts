@@ -198,7 +198,13 @@ export function startApplication(app: Express, runtime: ServerRuntime): void {
     // so nodemon restarts do not race and re-bind errors (EADDRINUSE) are avoided.
     const shutdownDrainMs = IS_PRODUCTION ? 10_000 : 500;
     await new Promise(resolve => setTimeout(resolve, shutdownDrainMs));
-    // 4. Disconnect database
+    // 4. Disconnect Redis / CacheService
+    try {
+      const { default: cacheService } = await import('../services/CacheService.js');
+      await cacheService.disconnect();
+      logger.info('Redis/CacheService disconnected');
+    } catch { /* cache may not be initialized */ }
+    // 5. Disconnect database
     await prisma.$disconnect();
     logger.info('Database disconnected — exiting');
     process.exit(0);

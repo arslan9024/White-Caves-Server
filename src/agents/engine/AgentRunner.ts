@@ -14,6 +14,9 @@ import {
   AgentNode,
 } from '../registry/aiccHierarchy.js';
 import { db, safeDbQuery } from '../../../server/db.js';
+import { createLogger } from '../../../server/utils/logger.js';
+
+const log = createLogger('SanctumAgentRunner');
 
 export interface TaskDelegationRequest {
   taskId: string;
@@ -63,7 +66,7 @@ export class SanctumAgentRunner {
           .to('sanctum-command-room')
           .emit(event, data);
       } catch (err) {
-        console.warn('[SanctumAgentRunner] Socket broadcast skipped:', err);
+        log.warn('[SanctumAgentRunner] Socket broadcast skipped:', err);
       }
     }
   }
@@ -98,8 +101,23 @@ export class SanctumAgentRunner {
     });
 
     try {
-      // Execute specialized logic based on agent capabilities
-      const output = await this.dispatchSpecialistLogic(targetAgent, request.taskType, request.payload);
+      // Execute specialized logic based on agent capabilities with timeout (AEG-043 resilience)
+      const AGENT_TIMEOUT_MS = 15_000;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), AGENT_TIMEOUT_MS);
+      let output: Record<string, unknown>;
+      try {
+        output = await Promise.race([
+          this.dispatchSpecialistLogic(targetAgent, request.taskType, request.payload),
+          new Promise<never>((_, reject) => {
+            controller.signal.addEventListener('abort', () =>
+              reject(new Error(`Agent ${targetAgent.id} timed out after ${AGENT_TIMEOUT_MS}ms`))
+            );
+          }),
+        ]);
+      } finally {
+        clearTimeout(timer);
+      }
 
       // Safe DB logging (persisting to Prisma AgentTaskLog if collection exists)
       await safeDbQuery(async () => {
@@ -139,7 +157,33 @@ export class SanctumAgentRunner {
       return result;
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : String(err);
-      console.error(`[SanctumAgentRunner] Task ${request.taskId} failed:`, errorMessage);
+      log.error(`[SanctumAgentRunner] Task ${request.taskId} failed:`, errorMessage);
+
+      // Enqueue into Dead-Letter Queue for replay (AEG-043 resilience)
+      try {
+        const { enqueueDeadLetter } = await import('../../../server/services/linda/inboundDeadLetterQueue.js');
+        enqueueDeadLetter(request.taskId, targetAgent.id, request.payload, errorMessage);
+      } catch { /* DLQ module may not be available */ }
+
+      // Persist FAILED status to AgentTaskLog for observability
+      await safeDbQuery(async () => {
+        const prismaAny = db as unknown as { agentTaskLog?: { create: (args: unknown) => Promise<unknown> } };
+        if (prismaAny.agentTaskLog) {
+          await prismaAny.agentTaskLog.create({
+            data: {
+              taskId: request.taskId,
+              targetAgentId: targetAgent.id,
+              targetAgentName: targetAgent.name,
+              delegationChain: chain,
+              taskType: request.taskType,
+              payload: request.payload,
+              status: 'FAILED',
+              error: errorMessage,
+              completedAt: new Date(),
+            },
+          });
+        }
+      }, null);
 
       this.broadcastEvent('agent:delegation_failed', {
         taskId: request.taskId,

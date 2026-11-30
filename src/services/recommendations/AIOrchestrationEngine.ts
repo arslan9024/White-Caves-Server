@@ -60,12 +60,17 @@ export class AIOrchestrationEngine {
   }
 
   /**
-   * Execute assistants in parallel (fast but uses more resources)
+   * Execute assistants in parallel with per-assistant timeout
    */
   async _executeParallel(executionPlan, orchestrationId) {
-    const promises = executionPlan.map(step => 
-      this._executeAssistant(step.assistant, step.task, step.input, orchestrationId)
-    );
+    const ASSISTANT_TIMEOUT_MS = 15_000;
+    const promises = executionPlan.map(step => {
+      const work = this._executeAssistant(step.assistant, step.task, step.input, orchestrationId);
+      const timeout = new Promise((_, reject) =>
+        setTimeout(() => reject(new Error(`Assistant ${step.assistant} timed out after ${ASSISTANT_TIMEOUT_MS}ms`)), ASSISTANT_TIMEOUT_MS)
+      );
+      return Promise.race([work, timeout]);
+    });
 
     const results = await Promise.allSettled(promises);
     const successResults = {};
@@ -84,14 +89,19 @@ export class AIOrchestrationEngine {
   }
 
   /**
-   * Execute assistants sequentially (slower but safer)
+   * Execute assistants sequentially with passOutputAs dependency guard
    */
   async _executeSequential(executionPlan, orchestrationId) {
     const successResults = {};
 
     for (const step of executionPlan) {
       try {
-        const result = await this._executeAssistant(step.assistant, step.task, step.input, orchestrationId);
+        const ASSISTANT_TIMEOUT_MS = 15_000;
+        const work = this._executeAssistant(step.assistant, step.task, step.input, orchestrationId);
+        const timeout = new Promise((_, reject) =>
+          setTimeout(() => reject(new Error(`Assistant ${step.assistant} timed out after ${ASSISTANT_TIMEOUT_MS}ms`)), ASSISTANT_TIMEOUT_MS)
+        );
+        const result = await Promise.race([work, timeout]);
         successResults[step.assistant] = result;
 
         // Use output as input for next step if available
@@ -102,8 +112,12 @@ export class AIOrchestrationEngine {
           }
         }
       } catch (error) {
-        
         successResults[step.assistant] = { error: error.message };
+        // If this step has passOutputAs, downstream depends on it — halt the chain
+        if (step.passOutputAs) {
+          successResults[step.assistant].halted = true;
+          break;
+        }
       }
     }
 
