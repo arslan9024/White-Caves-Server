@@ -6,10 +6,10 @@
  * permits, 90-day Ejari renewal deadlines, upcoming PDC cheques, and
  * ecosystem check:limits health into a daily dashboard summary card.
  *
- * Uses node-cron for 08:00 Asia/Dubai scheduling.
+ * Uses node-cron for 08:00 Asia/Dubai scheduling (04:00 UTC).
  */
 
-import cron from 'node-cron';
+import { schedule as cronSchedule, type ScheduledTask } from 'node-cron';
 
 export type MorningBriefingData = {
   date: string;
@@ -22,10 +22,12 @@ export type MorningBriefingData = {
   summaryLines: string[];
 };
 
-export type BriefingFetcher = () => Promise<Omit<MorningBriefingData, 'date' | 'summaryLines'>>;
+export type BriefingFetcher = () => Promise<
+  Omit<MorningBriefingData, 'date' | 'summaryLines'>
+>;
 
 export class MorningBriefingScheduler {
-  private task: cron.ScheduledTask | null = null;
+  private task: ScheduledTask | null = null;
   private lastBriefing: MorningBriefingData | null = null;
   private readonly fetcher: BriefingFetcher;
 
@@ -40,14 +42,14 @@ export class MorningBriefingScheduler {
     return [
       `📥 Overnight Linda Leads: ${data.overnightLeadsCount}`,
       `📅 Today's Viewings: ${data.todayViewingsCount}`,
-      `⚠️ Trakheesi Permits Expiring Soon: ${data.expiringTrakheesiCount}`,
+      `⚠️  Trakheesi Permits Expiring Soon: ${data.expiringTrakheesiCount}`,
       `📄 Ejari Renewals Due (90-Day Window): ${data.ejariRenewalsDue90DaysCount}`,
       `🏦 PDC Cheques Due This Week: ${data.upcomingPdcChequesCount}`,
-      `🛡️ Ecosystem check:limits: ${data.ecosystemLimitsHealthy ? '✅ Healthy' : '❌ Oversized files detected'}`,
+      `🛡️  Ecosystem check:limits: ${data.ecosystemLimitsHealthy ? '✅ Healthy' : '❌ Oversized files detected'}`,
     ];
   }
 
-  /** Run the briefing immediately (useful for testing or manual trigger) */
+  /** Run the briefing immediately (for testing or manual trigger) */
   async runNow(): Promise<MorningBriefingData> {
     const rawData = await this.fetcher();
     const briefing: MorningBriefingData = {
@@ -59,12 +61,11 @@ export class MorningBriefingScheduler {
     return briefing;
   }
 
-  /** Start the daily 8:00 AM Asia/Dubai cron job */
+  /** Start the daily 8:00 AM Asia/Dubai cron job (04:00 UTC) */
   start(): void {
     if (this.task) return; // already running
 
-    // Cron: every day at 08:00 Asia/Dubai (UTC+4 = 04:00 UTC)
-    this.task = cron.schedule(
+    this.task = cronSchedule(
       '0 4 * * *',
       async () => {
         try {
