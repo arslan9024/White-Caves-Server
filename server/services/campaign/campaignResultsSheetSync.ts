@@ -148,3 +148,52 @@ export async function appendDailyCampaignSummaryRow(summary: DailySummaryPayload
     log.error('Failed appending Daily Summary to Google Sheet', err);
   }
 }
+
+/**
+ * Upserts today's row in Daily_Summary!A:G (updates in-place if dateGst already exists, else appends).
+ */
+export async function upsertDailyCampaignSummaryRow(summary: DailySummaryPayload): Promise<boolean> {
+  const client = getSheetsClient();
+  if (!client) return false;
+
+  const dateGst = summary.dateGst || new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Dubai' });
+  const row = [
+    dateGst,
+    summary.totalOutbound,
+    summary.deliveredSent,
+    summary.failedBlocked,
+    `'${summary.activeSimsUsed}`,
+    summary.landlordReplies || 0,
+    summary.qualifiedLeads || 0,
+  ];
+
+  try {
+    const existing = await client.spreadsheets.values.get({
+      spreadsheetId: DEFAULT_AKOYA_SHEET_ID,
+      range: 'Daily_Summary!A1:A200',
+    });
+    const rows = existing.data.values || [];
+    const matchIdx = rows.findIndex(r => String(r[0] || '').trim() === dateGst);
+
+    if (matchIdx >= 0) {
+      const sheetRowNum = matchIdx + 1;
+      await client.spreadsheets.values.update({
+        spreadsheetId: DEFAULT_AKOYA_SHEET_ID,
+        range: `Daily_Summary!A${sheetRowNum}:G${sheetRowNum}`,
+        valueInputOption: 'USER_ENTERED',
+        requestBody: { values: [row] },
+      });
+    } else {
+      await client.spreadsheets.values.append({
+        spreadsheetId: DEFAULT_AKOYA_SHEET_ID,
+        range: 'Daily_Summary!A:G',
+        valueInputOption: 'USER_ENTERED',
+        requestBody: { values: [row] },
+      });
+    }
+    return true;
+  } catch (err) {
+    log.warn(`Google Sheet Daily_Summary upsert failed for ${dateGst}:`, err instanceof Error ? err.message : String(err));
+    return false;
+  }
+}

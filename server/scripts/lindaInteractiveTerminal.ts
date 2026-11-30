@@ -521,11 +521,17 @@ async function handleCommand(trimmed: string): Promise<void> {
 
     if (trimmed === '1') {
       targetMgr.setCampaignStatus(camp.campaignId, 'running', 'part-1-discovery-greeting');
-      pushUniqueOutput('OK', '✓ DH2 Campaign Part 1 is now RUNNING (Daylight sending windows active).');
+      targetMgr.setCampaignStatus(camp.campaignId, 'running');
+      process.env.LINDA_OUTREACH_PAUSED = 'false';
+      const { triggerDh2Part1TickNow } = await import('../services/nina/dh2Part1LiveRunner.js');
+      void triggerDh2Part1TickNow();
+      pushUniqueOutput('OK', '✓ DH2 Campaign Part 1 is now RUNNING (Live runner triggered + Google Sheets sync active).');
       return;
     }
     if (trimmed === '2') {
       targetMgr.setCampaignStatus(camp.campaignId, 'paused', 'part-1-discovery-greeting');
+      targetMgr.setCampaignStatus(camp.campaignId, 'paused');
+      process.env.LINDA_OUTREACH_PAUSED = 'true';
       pushUniqueOutput('WARN', '⏸ DH2 Campaign Part 1 is now PAUSED (Sending stopped).');
       return;
     }

@@ -191,14 +191,15 @@ export class NinaLandlordCampaignService {
     messageContent: string;
     senderIdentifier?: string;
     currentHourGst?: number;
+    mdApprovedRunning?: boolean;
   }): { authorized: boolean; reason: string; riskScore: number; recipientAudit: string } {
     const text = String(params.messageContent || '').trim();
     const camp = String(params.campaignId || '').toLowerCase();
     const part = String(params.partId || '').toLowerCase();
     const recipient = String(params.recipientIdentifier || '').trim();
 
-    // 1. Audit Check: Global Campaign Freeze
-    if (process.env.LINDA_OUTREACH_PAUSED !== 'false') {
+    // 1. Audit Check: Global Campaign Freeze (cleared when env unpaused OR explicit MD-approved Part 1 running state)
+    if (process.env.LINDA_OUTREACH_PAUSED !== 'false' && !params.mdApprovedRunning) {
       return {
         authorized: false,
         reason: 'BLOCKED by Nina Need-To-Know Protocol: Global outreach campaign freeze is ACTIVE.',

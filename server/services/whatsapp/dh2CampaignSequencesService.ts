@@ -44,12 +44,12 @@ export function getRecentDeliveryLogs(limit = 50): CampaignDeliveryLogEntry[] {
   return deliveryLogsBuffer.slice(0, Math.max(1, Math.min(limit, 200)));
 }
 
-function recordDeliveryLog(entry: CampaignDeliveryLogEntry) {
+export function recordDeliveryLog(entry: CampaignDeliveryLogEntry) {
   deliveryLogsBuffer.unshift(entry);
   if (deliveryLogsBuffer.length > 300) deliveryLogsBuffer.length = 300;
   const statusSym = entry.status === 'sent' ? '✓ SENT' : entry.status === 'dry_run' ? '○ DRY_RUN' : '✗ FAILED';
   console.log(`[Linda Campaign] ${statusSym} | SIM: ${entry.assignedSim} -> TO: +${entry.to} (${entry.contactName || 'Landlord'}) | ${entry.error || entry.message.slice(0, 30)}`);
-  void appendCampaignOutboundRow({
+  return appendCampaignOutboundRow({
     assignedSim: entry.assignedSim,
     recipientMobile: `+${entry.to}`,
     contactName: entry.contactName,

@@ -1,0 +1,308 @@
+/**
+ * dh2Part1LiveRunner.ts
+ * White Caves Real Estate LLC — Live DH2 Part 1 Campaign Dispatcher & Real-Time Google Sheets Logger
+ *
+ * Activates ONLY when MD explicitly sets `camp-damac-hills-2` -> `part-1-discovery-greeting`
+ * status === 'running' in `data/campaign-workspace/area-campaign-targets.json`.
+ *
+ * Enforces:
+ * - Dubai daytime curfew (09:30–19:30 GST) & Friday prayer pause (12:00–14:30 GST)
+ * - Strict Account Affinity (historic clients stay locked to their original WhatsApp SIM)
+ * - Anti-ban pacing (1 send per 55s tick, max 12/day per SIM, max 75/day fleet)
+ * - Idempotent sent registry (`data/campaign-workspace/dh2-part1-sent-log.json`)
+ * - Real-time Google Sheets sync (`Live_Outbound_Log` + `Daily_Summary`)
+ *
+ * Standard: AEGIS Single Purpose File Law (< 350 lines, AEG-042).
+ */
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { createLogger } from '../../utils/logger.js';
+import { NinaAreaTargetManager } from './ninaAreaTargetManager.js';
+import { NinaLandlordCampaignService } from './ninaLandlordCampaignService.js';
+import { NINA_HUNTER_FLEET } from './ninaHunterFleetConfig.js';
+import { lindaMultiSimPool, normalizePhoneDigits } from '../whatsapp/LindaMultiSimPoolService.js';
+import { isFridayPrayerPause } from '../whatsapp/anti-ban/index.js';
+import { isPhoneSuppressed } from '../whatsapp/dh2OutreachGovernanceService.js';
+import { recordDeliveryLog } from '../whatsapp/dh2CampaignSequencesService.js';
+import { upsertDailyCampaignSummaryRow } from '../campaign/campaignResultsSheetSync.js';
+import {
+  DEFAULT_SENT_LOG_PATH,
+  buildPart1DeliveryEntry,
+  getTodayGstDate,
+  loadPart1Drafts,
+  loadSentLedger,
+  saveSentLedger,
+  type Dh2SentEntry,
+  type Dh2SentLedger,
+} from './dh2Part1SentLedger.js';
+
+export { getTodayGstDate, loadSentLedger, saveSentLedger, type Dh2SentEntry, type Dh2SentLedger };
+
+const log = createLogger('Dh2Part1LiveRunner');
+
+export interface Part1TickResult {
+  action: 'sent' | 'skipped_paused' | 'skipped_curfew' | 'skipped_daily_cap' | 'skipped_no_targets' | 'skipped_no_sim' | 'failed';
+  recipientPhone?: string;
+  senderSim?: string;
+  reason?: string;
+  todaySentCount: number;
+  todayFailedCount: number;
+}
+
+export interface Part1RunnerDeps {
+  sentLogPath?: string;
+  draftsPath?: string;
+  isPart1Running?: () => boolean;
+  updateCompletedCount?: (totalContacted: number) => void;
+  getConnectedEngine?: (senderPhone: string) => { phone: string; sendMessage: (to: string, body: string) => Promise<unknown> } | null;
+  checkSuppressed?: (digits: string) => Promise<boolean>;
+  recordDelivery?: (entry: any) => Promise<void> | void;
+  syncDailySummary?: (payload: any) => Promise<boolean>;
+  nowDate?: () => Date;
+}
+
+function defaultIsPart1Running(): boolean {
+  const mgr = new NinaAreaTargetManager();
+  const campaigns = mgr.loadAllCampaigns();
+  const dh2 = campaigns.find(c => c.campaignId === 'camp-damac-hills-2');
+  const part1 = dh2?.parts?.find(p => p.partId === 'part-1-discovery-greeting');
+  return part1?.status === 'running';
+}
+
+function defaultUpdateCompletedCount(totalContacted: number): void {
+  const filePath = path.resolve(process.cwd(), 'data/campaign-workspace/area-campaign-targets.json');
+  if (!fs.existsSync(filePath)) return;
+  try {
+    const list = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+    if (!Array.isArray(list)) return;
+    const dh2 = list.find((c: any) => c.campaignId === 'camp-damac-hills-2');
+    if (!dh2) return;
+    dh2.contactedCount = totalContacted;
+    dh2.pendingCount = Math.max(0, (dh2.totalUniqueOwnersCount || 0) - totalContacted);
+    const part1 = dh2.parts?.find((p: any) => p.partId === 'part-1-discovery-greeting');
+    if (part1) part1.completedUnits = totalContacted;
+    dh2.lastUpdated = new Date().toISOString();
+    fs.writeFileSync(filePath, JSON.stringify(list, null, 2), 'utf8');
+  } catch { /* non-fatal */ }
+}
+
+function defaultGetConnectedEngine(senderPhone: string) {
+  const account = lindaMultiSimPool.findAccount(senderPhone);
+  if (!account) return null;
+  const eng = lindaMultiSimPool.getEngineForAccount(account);
+  if (!eng.isConnected()) return null;
+  return {
+    phone: account.phoneNumber,
+    sendMessage: (to: string, body: string) => eng.sendMessage(to, body),
+  };
+}
+
+function getDailyCapForSim(simPhone: string): number {
+  const clean = normalizePhoneDigits(simPhone);
+  const found = NINA_HUNTER_FLEET.find(a => a.digits === clean);
+  return found?.dailyNewConvLimit ?? 12;
+}
+
+/**
+ * Executes a single paced Part 1 dispatch tick (at most 1 outbound WhatsApp message per tick).
+ */
+export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1TickResult> {
+  const now = deps.nowDate ? deps.nowDate() : new Date();
+  const todayGst = getTodayGstDate(now);
+  const sentLogPath = deps.sentLogPath || DEFAULT_SENT_LOG_PATH();
+  const ledger = loadSentLedger(sentLogPath);
+
+  const todayEntries = ledger.entries.filter(e => e.dateGst === todayGst);
+  const todaySent = todayEntries.filter(e => e.status === 'sent');
+  const todayFailed = todayEntries.filter(e => e.status !== 'sent');
+
+  const isRunning = deps.isPart1Running ? deps.isPart1Running() : defaultIsPart1Running();
+  if (!isRunning) {
+    return { action: 'skipped_paused', reason: 'Part 1 status is not running', todaySentCount: todaySent.length, todayFailedCount: todayFailed.length };
+  }
+
+  if (isFridayPrayerPause(now)) {
+    return { action: 'skipped_curfew', reason: 'Friday prayer pause (12:00–14:30 GST)', todaySentCount: todaySent.length, todayFailedCount: todayFailed.length };
+  }
+
+  const gstHour = (now.getUTCHours() + 4) % 24;
+  const gstMin = now.getUTCMinutes();
+  const withinCurfew = (gstHour > 9 || (gstHour === 9 && gstMin >= 30)) && (gstHour < 19 || (gstHour === 19 && gstMin <= 30));
+  if (!withinCurfew) {
+    return { action: 'skipped_curfew', reason: `Outside Dubai daytime window 09:30–19:30 GST (now ${gstHour}:${String(gstMin).padStart(2, '0')})`, todaySentCount: todaySent.length, todayFailedCount: todayFailed.length };
+  }
+
+  const fleetDailyCap = 75;
+  if (todaySent.length >= fleetDailyCap) {
+    return { action: 'skipped_daily_cap', reason: `Fleet daily anti-ban cap (${fleetDailyCap}) reached for ${todayGst}`, todaySentCount: todaySent.length, todayFailedCount: todayFailed.length };
+  }
+
+  const alreadyProcessed = new Set(ledger.entries.map(e => e.phoneDigits));
+  const simSentToday = new Map<string, number>();
+  for (const e of todaySent) {
+    const k = normalizePhoneDigits(e.senderSim);
+    simSentToday.set(k, (simSentToday.get(k) || 0) + 1);
+  }
+
+  const drafts = loadPart1Drafts(deps.draftsPath);
+  const getEngine = deps.getConnectedEngine || defaultGetConnectedEngine;
+  const checkSuppressed = deps.checkSuppressed || ((digits: string) => isPhoneSuppressed(digits));
+  const recordLog = deps.recordDelivery || recordDeliveryLog;
+  const syncSummary = deps.syncDailySummary || upsertDailyCampaignSummaryRow;
+
+  for (const draft of drafts) {
+    const cleanTo = normalizePhoneDigits(draft.recipientPhone);
+    if (!cleanTo || cleanTo.length < 9 || alreadyProcessed.has(cleanTo)) continue;
+    // Skip synthetic/malformed UAE numbers (valid UAE mobile is strictly 12 digits: 9715XXXXXXXX)
+    if (cleanTo.startsWith('971') && !/^9715\d{8}$/.test(cleanTo)) continue;
+
+    // Respect per-SIM daily anti-ban cap & strict account affinity
+    const senderDigits = normalizePhoneDigits(draft.senderAccountPhone);
+    const usedOnSim = simSentToday.get(senderDigits) || 0;
+    if (usedOnSim >= getDailyCapForSim(draft.senderAccountPhone)) continue;
+
+    const engine = getEngine(draft.senderAccountPhone);
+    if (!engine) continue; // Strict affinity: wait until the locked historic SIM is connected
+
+    // Need-To-Know Sovereign Audit (Part 1 explicitly running by MD)
+    const auth = NinaLandlordCampaignService.validateNeedToKnowProtocol({
+      channel: 'WHATSAPP',
+      campaignId: 'camp-damac-hills-2',
+      partId: 'part-1-discovery-greeting',
+      recipientIdentifier: draft.recipientPhone,
+      messageContent: draft.messageBody,
+      senderIdentifier: engine.phone,
+      currentHourGst: gstHour,
+      mdApprovedRunning: true,
+    });
+    if (!auth.authorized) {
+      log.warn(`[DH2 Part 1] Blocked by Need-To-Know for ${draft.recipientPhone}: ${auth.reason}`);
+      continue;
+    }
+
+    if (await checkSuppressed(cleanTo)) {
+      ledger.entries.push({
+        phoneDigits: cleanTo,
+        recipientPhone: draft.recipientPhone,
+        senderSim: engine.phone,
+        ownerName: draft.ownerName,
+        cluster: draft.cluster,
+        stage: draft.lifecycleStage,
+        status: 'dnc_suppressed',
+        dateGst: todayGst,
+        timestampIso: now.toISOString(),
+        error: 'Global DNC opt-out active',
+      });
+      saveSentLedger(ledger, sentLogPath);
+      await recordLog(buildPart1DeliveryEntry(now, cleanTo, draft, engine.phone, 'dnc_suppressed', 'Global DNC opt-out active'));
+      continue;
+    }
+
+    try {
+      await engine.sendMessage(cleanTo, draft.messageBody);
+      ledger.entries.push({
+        phoneDigits: cleanTo,
+        recipientPhone: draft.recipientPhone,
+        senderSim: engine.phone,
+        ownerName: draft.ownerName,
+        cluster: draft.cluster,
+        stage: draft.lifecycleStage,
+        status: 'sent',
+        dateGst: todayGst,
+        timestampIso: now.toISOString(),
+      });
+      saveSentLedger(ledger, sentLogPath);
+
+      const totalSentAllTime = ledger.entries.filter(e => e.status === 'sent').length;
+      (deps.updateCompletedCount || defaultUpdateCompletedCount)(totalSentAllTime);
+      await recordLog(buildPart1DeliveryEntry(now, cleanTo, draft, engine.phone, 'sent'));
+
+      const updatedTodaySent = todaySent.length + 1;
+      const simsUsed = Array.from(new Set([...todaySent.map(e => e.senderSim), engine.phone])).join(', ');
+      await syncSummary({
+        dateGst: todayGst,
+        totalOutbound: updatedTodaySent + todayFailed.length,
+        deliveredSent: updatedTodaySent,
+        failedBlocked: todayFailed.length,
+        activeSimsUsed: simsUsed,
+      });
+
+      log.info(`[DH2 Part 1] ✓ SENT via ${engine.phone} -> ${draft.recipientPhone} (${draft.cluster}) | Today: ${updatedTodaySent}/${fleetDailyCap}`);
+      return { action: 'sent', recipientPhone: draft.recipientPhone, senderSim: engine.phone, todaySentCount: updatedTodaySent, todayFailedCount: todayFailed.length };
+    } catch (err) {
+      const errMsg = (err instanceof Error ? err.message : String(err)).split('\n')[0].slice(0, 120);
+      ledger.entries.push({
+        phoneDigits: cleanTo,
+        recipientPhone: draft.recipientPhone,
+        senderSim: engine.phone,
+        ownerName: draft.ownerName,
+        cluster: draft.cluster,
+        stage: draft.lifecycleStage,
+        status: 'failed',
+        dateGst: todayGst,
+        timestampIso: now.toISOString(),
+        error: errMsg,
+      });
+      saveSentLedger(ledger, sentLogPath);
+      await recordLog(buildPart1DeliveryEntry(now, cleanTo, draft, engine.phone, 'error', errMsg));
+      const simsUsed = Array.from(new Set([...todaySent.map(e => e.senderSim), engine.phone])).join(', ');
+      await syncSummary({
+        dateGst: todayGst,
+        totalOutbound: todaySent.length + todayFailed.length + 1,
+        deliveredSent: todaySent.length,
+        failedBlocked: todayFailed.length + 1,
+        activeSimsUsed: simsUsed,
+      });
+      log.warn(`[DH2 Part 1] ✗ FAILED via ${engine.phone} -> ${draft.recipientPhone}: ${errMsg}`);
+      return { action: 'failed', recipientPhone: draft.recipientPhone, senderSim: engine.phone, reason: errMsg, todaySentCount: todaySent.length, todayFailedCount: todayFailed.length + 1 };
+    }
+  }
+
+  return {
+    action: drafts.length === 0 ? 'skipped_no_targets' : 'skipped_no_sim',
+    reason: drafts.length === 0 ? 'No remaining Part 1 drafts in vault' : 'All eligible drafts are waiting on connected affinity SIM or per-SIM daily cap',
+    todaySentCount: todaySent.length,
+    todayFailedCount: todayFailed.length,
+  };
+}
+
+let runnerTimer: ReturnType<typeof setInterval> | null = null;
+let tickInFlight = false;
+
+export async function triggerDh2Part1TickNow(): Promise<Part1TickResult | null> {
+  if (tickInFlight) return null;
+  tickInFlight = true;
+  try {
+    return await runDh2Part1Tick();
+  } catch (err) {
+    log.warn('[DH2 Part 1] Tick error:', err instanceof Error ? err.message : String(err));
+    return null;
+  } finally {
+    tickInFlight = false;
+  }
+}
+
+/**
+ * Starts the paced background DH2 Part 1 runner (1 message every 55s during Dubai daytime when Part 1 === 'running').
+ */
+export function startDh2Part1LiveRunner(intervalMs = 55_000): void {
+  if (runnerTimer) return;
+  log.info(`[DH2 Part 1] Live Runner initialized (pacing: ${Math.round(intervalMs / 1000)}s, strictly gated by area-campaign-targets.json + 09:30–19:30 GST curfew).`);
+  // Initial warmup check 15s after server boot so paired WhatsApp sessions settle
+  setTimeout(() => {
+    void triggerDh2Part1TickNow();
+  }, 15_000).unref?.();
+
+  runnerTimer = setInterval(() => {
+    void triggerDh2Part1TickNow();
+  }, intervalMs);
+  runnerTimer.unref?.();
+}
+
+export function stopDh2Part1LiveRunner(): void {
+  if (runnerTimer) {
+    clearInterval(runnerTimer);
+    runnerTimer = null;
+  }
+}
