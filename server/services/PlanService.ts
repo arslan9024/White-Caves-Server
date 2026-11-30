@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { listPlansHelper, searchPlansHelper, mergePlansHelper, getPlanStatsHelper } from './plans/planQueryHelpers.js';
 /* eslint-disable security/detect-non-literal-fs-filename, security/detect-object-injection */
 import fs from 'fs-extra';
 import path from 'path';
@@ -317,238 +318,14 @@ class PlanService {
   /**
    * LIST - List all plans with optional filtering
    */
-  async listPlans(filter = {}) {
-    try {
-      const plans = Array.from(this.plansIndex.values());
+  async listPlans(filter = {}) { return listPlansHelper(this, filter); }
+  async searchPlans(query) { return searchPlansHelper(this, query); }
+  async mergePlans(planIds, outputFilename, metadata = {}) { return mergePlansHelper(this, planIds, outputFilename, metadata); }
+  async getPlanStats() { return getPlanStatsHelper(this); }
 
-      let filtered = plans;
-
-      // Filter by status
-      if (filter.status) {
-        filtered = filtered.filter(p => p.metadata.status === filter.status);
-      }
-
-      // Filter by tags
-      if (filter.tags && filter.tags.length > 0) {
-        filtered = filtered.filter(p => {
-          const planTags = p.metadata.tags || [];
-          return filter.tags.some(tag => planTags.includes(tag));
-        });
-      }
-
-      // Filter by search text
-      if (filter.search) {
-        const searchLower = filter.search.toLowerCase();
-        const withSearchMatches = await Promise.all(
-          filtered.map(async p => {
-            let content = '';
-            try {
-              const parsed = await this.getParsedPlanFile(p.filepath);
-              content = parsed.content;
-            } catch {
-              // Best-effort only; keep empty content fallback
-            }
-
-            const searchable = [
-              p.metadata.title || '',
-              p.metadata.tags?.join(' ') || '',
-              p.preview,
-              content,
-            ]
-              .join(' ')
-              .toLowerCase();
-            return { plan: p, matches: searchable.includes(searchLower) };
-          })
-        );
-
-        filtered = withSearchMatches.filter(entry => entry.matches).map(entry => entry.plan);
-      }
-
-      // Sort by updated date (newest first)
-      filtered.sort((a, b) => new Date(b.metadata.updated) - new Date(a.metadata.updated));
-
-      logger.info(`Listed ${filtered.length} plans`);
-
-      return filtered.map(p => ({
-        id: p.id,
-        filename: p.filename,
-        title: p.metadata.title || p.filename,
-        status: p.metadata.status || 'draft',
-        tags: p.metadata.tags || [],
-        created: p.metadata.created,
-        updated: p.metadata.updated,
-        aiImproved: p.metadata.aiImproved || false,
-        preview: p.preview,
-      }));
-    } catch (error) {
-      logger.error('Failed to list plans', { error: error.message });
-      throw error;
-    }
-  }
-
-  /**
-   * SEARCH - Search within plans
-   */
-  async searchPlans(query) {
-    try {
-      const plans = Array.from(this.plansIndex.values());
-      const results = [];
-
-      const queryLower = query.toLowerCase();
-      const queryTerms = queryLower.split(/\s+/).filter(Boolean);
-
-      for (const plan of plans) {
-        let score = 0;
-        let content = '';
-        try {
-          const parsed = await this.getParsedPlanFile(plan.filepath);
-          content = parsed.content.toLowerCase();
-        } catch {
-          content = '';
-        }
-
-        // Title match (highest weight)
-        if (plan.metadata.title?.toLowerCase().includes(queryLower)) {
-          score += 10;
-        }
-
-        // Tags match
-        if (plan.metadata.tags?.some(tag => tag.toLowerCase().includes(queryLower))) {
-          score += 5;
-        }
-
-        // Content preview match
-        if (plan.preview.toLowerCase().includes(queryLower)) {
-          score += 2;
-        }
-
-        // Full content match
-        if (content.includes(queryLower)) {
-          score += 4;
-        }
-
-        // Partial term matches
-        const termMatches = queryTerms.filter(term => content.includes(term)).length;
-        score += termMatches;
-
-        if (score > 0) {
-          results.push({
-            id: plan.id,
-            filename: plan.filename,
-            title: plan.metadata.title,
-            score,
-            preview: plan.preview,
-            status: plan.metadata.status,
-          });
-        }
-      }
-
-      // Sort by relevance score
-      results.sort((a, b) => b.score - a.score);
-
-      logger.info(`Search "${query}" returned ${results.length} results`);
-
-      return results;
-    } catch (error) {
-      logger.error('Plan search failed', { error: error.message });
-      throw error;
-    }
-  }
-
-  /**
-   * MERGE - Merge multiple plans into one
-   */
-  async mergePlans(planIds, outputFilename, metadata = {}) {
-    try {
-      let mergedContent = `# Merged Plans\n\nGenerated: ${new Date().toLocaleString()}\n\n`;
-      const sourceMetadata = {
-        merged_from: [],
-        merged_date: new Date().toISOString(),
-      };
-
-      // Collect content from each plan
-      for (const planId of planIds) {
-        try {
-          const plan = await this.readPlan(planId);
-          mergedContent += `## ${plan.metadata.title || planId}\n\n`;
-          mergedContent += plan.content + '\n\n---\n\n';
-
-          sourceMetadata.merged_from.push({
-            id: planId,
-            title: plan.metadata.title,
-          });
-        } catch (error) {
-          logger.warn(`Failed to merge plan ${planId}`, { error: error.message });
-        }
-      }
-
-      // Create merged plan
-      return await this.createPlan(outputFilename, mergedContent, {
-        ...metadata,
-        ...sourceMetadata,
-        tags: ['merged', ...(metadata.tags || [])],
-      });
-    } catch (error) {
-      logger.error('Plan merge failed', { error: error.message });
-      throw error;
-    }
-  }
-
-  /**
-   * Get plan statistics
-   */
-  async getPlanStats() {
-    try {
-      const plans = Array.from(this.plansIndex.values());
-
-      const stats = {
-        totalPlans: plans.length,
-        byStatus: {},
-        byTag: {},
-        totalWords: 0,
-        averageWords: 0,
-      };
-
-      for (const plan of plans) {
-        // Count by status
-        const status = plan.metadata.status || 'draft';
-        stats.byStatus[status] = (stats.byStatus[status] || 0) + 1;
-
-        // Count by tags
-        if (plan.metadata.tags) {
-          plan.metadata.tags.forEach(tag => {
-            stats.byTag[tag] = (stats.byTag[tag] || 0) + 1;
-          });
-        }
-
-        // Count words from full content
-        let wordCount = plan.wordCount || 0;
-        if (!wordCount) {
-          try {
-            const parsed = await this.getParsedPlanFile(plan.filepath);
-            wordCount = parsed.content.split(/\s+/).filter(Boolean).length;
-          } catch {
-            wordCount = plan.preview.split(/\s+/).filter(Boolean).length;
-          }
-        }
-        stats.totalWords += wordCount;
-      }
-
-      stats.averageWords = plans.length > 0 ? Math.round(stats.totalWords / plans.length) : 0;
-
-      logger.info('Plan statistics calculated');
-
-      return stats;
-    } catch (error) {
-      logger.error('Failed to calculate plan stats', { error: error.message });
-      throw error;
-    }
-  }
 }
 
-// Export singleton instance
 let planServiceInstance = null;
-
 export async function getPlanService() {
   if (!planServiceInstance) {
     planServiceInstance = new PlanService('./plans');
@@ -558,3 +335,4 @@ export async function getPlanService() {
 }
 
 export default PlanService;
+
