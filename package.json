@@ -19,6 +19,7 @@
     "prisma:push": "prisma db push",
     "prisma:seed": "tsx prisma/seed.ts",
     "prisma:studio": "prisma studio",
+    "db:migrate:numeric-codec": "tsx scripts/migrateOldDataToNumericCodec.ts",
     "test": "vitest run server/",
     "tunnel:start": "powershell -ExecutionPolicy Bypass -File scripts/start-tunnel.ps1",
     "watchdog:start": "powershell -ExecutionPolicy Bypass -File scripts/server-watchdog.ps1"

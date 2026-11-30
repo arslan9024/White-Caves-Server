@@ -188,3 +188,4 @@ sessions/
 server/config/google/keys.json
 server/config/google/
 
+.master-markdown-backup/
