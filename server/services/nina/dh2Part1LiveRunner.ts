@@ -23,9 +23,13 @@ import { NinaLandlordCampaignService } from './ninaLandlordCampaignService.js';
 import { NINA_HUNTER_FLEET } from './ninaHunterFleetConfig.js';
 import { lindaMultiSimPool, normalizePhoneDigits } from '../whatsapp/LindaMultiSimPoolService.js';
 import { isFridayPrayerPause } from '../whatsapp/anti-ban/index.js';
-import { isPhoneSuppressed } from '../whatsapp/dh2OutreachGovernanceService.js';
+import { isPhoneSuppressed, suppressPhoneOptOut } from '../whatsapp/dh2OutreachGovernanceService.js';
 import { recordDeliveryLog } from '../whatsapp/dh2CampaignSequencesService.js';
 import { upsertDailyCampaignSummaryRow } from '../campaign/campaignResultsSheetSync.js';
+import {
+  inspectLiveFleetHistoryBeforeSend,
+  type NinaPreSendAnalysis,
+} from './ninaPreSendConversationAnalyzer.js';
 import {
   DEFAULT_SENT_LOG_PATH,
   buildPart1DeliveryEntry,
@@ -57,6 +61,8 @@ export interface Part1RunnerDeps {
   updateCompletedCount?: (totalContacted: number) => void;
   getConnectedEngine?: (senderPhone: string) => { phone: string; sendMessage: (to: string, body: string) => Promise<unknown> } | null;
   checkSuppressed?: (digits: string) => Promise<boolean>;
+  suppressOptOut?: (phone: string, reason: string) => Promise<unknown>;
+  inspectLiveHistory?: (phone: string, preferredSim: string) => Promise<NinaPreSendAnalysis>;
   recordDelivery?: (entry: any) => Promise<void> | void;
   syncDailySummary?: (payload: any) => Promise<boolean>;
   nowDate?: () => Date;
@@ -148,6 +154,8 @@ export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1
   const drafts = loadPart1Drafts(deps.draftsPath);
   const getEngine = deps.getConnectedEngine || defaultGetConnectedEngine;
   const checkSuppressed = deps.checkSuppressed || ((digits: string) => isPhoneSuppressed(digits));
+  const suppressOptOut = deps.suppressOptOut || ((phone: string, reason: string) => suppressPhoneOptOut({ phone, reason }));
+  const inspectLiveHistory = deps.inspectLiveHistory || inspectLiveFleetHistoryBeforeSend;
   const recordLog = deps.recordDelivery || recordDeliveryLog;
   const syncSummary = deps.syncDailySummary || upsertDailyCampaignSummaryRow;
 
@@ -157,12 +165,38 @@ export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1
     // Skip synthetic/malformed UAE numbers (valid UAE mobile is strictly 12 digits: 9715XXXXXXXX)
     if (cleanTo.startsWith('971') && !/^9715\d{8}$/.test(cleanTo)) continue;
 
-    // Respect per-SIM daily anti-ban cap & strict account affinity
-    const senderDigits = normalizePhoneDigits(draft.senderAccountPhone);
-    const usedOnSim = simSentToday.get(senderDigits) || 0;
-    if (usedOnSim >= getDailyCapForSim(draft.senderAccountPhone)) continue;
+    // 1. Live AI Nina Pre-Send Conversation History Audit across ALL connected WhatsApp lines
+    const historyCheck = await inspectLiveHistory(draft.recipientPhone, draft.senderAccountPhone);
+    if (!historyCheck.approved) {
+      if (historyCheck.shouldSuppressGlobally) {
+        await suppressOptOut(cleanTo, historyCheck.reason);
+      }
+      const ledgerStatus = historyCheck.shouldSuppressGlobally ? 'dnc_suppressed' : 'skipped_history';
+      ledger.entries.push({
+        phoneDigits: cleanTo,
+        recipientPhone: draft.recipientPhone,
+        senderSim: historyCheck.recommendedSenderSim,
+        ownerName: draft.ownerName,
+        cluster: draft.cluster,
+        stage: draft.lifecycleStage,
+        status: ledgerStatus,
+        dateGst: todayGst,
+        timestampIso: now.toISOString(),
+        error: historyCheck.reason,
+      });
+      saveSentLedger(ledger, sentLogPath);
+      await recordLog(buildPart1DeliveryEntry(now, cleanTo, draft, historyCheck.recommendedSenderSim, 'dnc_suppressed', historyCheck.reason));
+      log.info(`[DH2 Part 1] ⊘ SKIPPED ${draft.recipientPhone} (${draft.ownerName}) — ${historyCheck.reason}`);
+      continue;
+    }
 
-    const engine = getEngine(draft.senderAccountPhone);
+    // 2. Respect live-resolved account affinity & per-SIM daily anti-ban cap
+    const targetSenderSim = historyCheck.recommendedSenderSim || draft.senderAccountPhone;
+    const senderDigits = normalizePhoneDigits(targetSenderSim);
+    const usedOnSim = simSentToday.get(senderDigits) || 0;
+    if (usedOnSim >= getDailyCapForSim(targetSenderSim)) continue;
+
+    const engine = getEngine(targetSenderSim);
     if (!engine) continue; // Strict affinity: wait until the locked historic SIM is connected
 
     // Need-To-Know Sovereign Audit (Part 1 explicitly running by MD)
@@ -216,7 +250,7 @@ export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1
 
       const totalSentAllTime = ledger.entries.filter(e => e.status === 'sent').length;
       (deps.updateCompletedCount || defaultUpdateCompletedCount)(totalSentAllTime);
-      await recordLog(buildPart1DeliveryEntry(now, cleanTo, draft, engine.phone, 'sent'));
+      await recordLog(buildPart1DeliveryEntry(now, cleanTo, draft, engine.phone, 'sent', historyCheck.reason));
 
       const updatedTodaySent = todaySent.length + 1;
       const simsUsed = Array.from(new Set([...todaySent.map(e => e.senderSim), engine.phone])).join(', ');

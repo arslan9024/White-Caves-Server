@@ -74,6 +74,15 @@ describe('dh2Part1LiveRunner — Live MD-Approved Part 1 Dispatch & Google Sheet
         isPart1Running: () => true,
         getConnectedEngine: (ph) => (ph === '+971589969886' ? { phone: ph, sendMessage: sendSpy } : null),
         checkSuppressed: async () => false,
+        inspectLiveHistory: async (_p, sim) => ({
+          approved: true,
+          decision: 'APPROVE_SEND',
+          shouldSuppressGlobally: false,
+          recommendedSenderSim: sim,
+          historicLineFound: null,
+          totalPriorMessages: 0,
+          reason: 'Nina Approved: Clean prospect',
+        }),
         recordDelivery,
         syncDailySummary,
         updateCompletedCount,
@@ -101,6 +110,55 @@ describe('dh2Part1LiveRunner — Live MD-Approved Part 1 Dispatch & Google Sheet
       });
       expect(res2.action).toBe('skipped_no_sim');
       expect(sendSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('blocks & auto-suppresses an owner who previously replied STOP in live WhatsApp history (e.g. +971557045588)', async () => {
+    const { dir, draftsPath, sentLogPath } = createTempFiles([
+      {
+        draftId: 'd-tanya',
+        recipientPhone: '+971557045588',
+        ownerName: 'TANYA CARL HARRINGTON',
+        cluster: 'Vardon',
+        senderAccountPhone: '+971505760056',
+        senderAccountId: 'sim-01-master',
+        lifecycleStage: 'STAGE_0_DISCOVERY',
+        engagementTier: 'TIER_5_CLEAN_NEW',
+        campaignTrack: 'TRACK_DISCOVERY',
+        messageBody: 'Hi, good morning! May I kindly ask if your property is available for rent or sale?',
+      },
+    ]);
+    try {
+      const sendSpy = vi.fn();
+      const suppressSpy = vi.fn().mockResolvedValue({});
+      const recordDelivery = vi.fn().mockResolvedValue(undefined);
+      const res = await runDh2Part1Tick({
+        draftsPath,
+        sentLogPath,
+        isPart1Running: () => true,
+        getConnectedEngine: (ph) => ({ phone: ph, sendMessage: sendSpy }),
+        checkSuppressed: async () => false,
+        suppressOptOut: suppressSpy,
+        inspectLiveHistory: async () => ({
+          approved: false,
+          decision: 'BLOCK_DNC_OPT_OUT',
+          shouldSuppressGlobally: true,
+          recommendedSenderSim: '+971505760056',
+          historicLineFound: '+971505760056',
+          matchedPhrase: 'stop',
+          totalPriorMessages: 3,
+          reason: 'Nina History Block (DNC): Owner previously replied "stop" on +971505760056',
+        }),
+        recordDelivery,
+        nowDate: dubaiDaytime,
+      });
+
+      expect(res.action).toBe('skipped_no_sim');
+      expect(sendSpy).not.toHaveBeenCalled();
+      expect(suppressSpy).toHaveBeenCalledWith('971557045588', expect.stringContaining('stop'));
+      expect(recordDelivery).toHaveBeenCalledWith(expect.objectContaining({ status: 'dnc_suppressed' }));
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
