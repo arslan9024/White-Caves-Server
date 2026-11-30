@@ -1,3 +1,4 @@
+import { handleConversationJoinHelper, handleConversationLeaveHelper, handleNewMessageHelper, handleMessageUpdateHelper, handleMessageDeleteHelper, handleMessageReadHelper, handleTypingStartHelper, handleTypingStopHelper, handlePresenceUpdateHelper } from './websocketHandlers.js';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Server as HTTPServer } from 'http';
 import { Server as SocketIOServer, Socket } from 'socket.io';
@@ -145,181 +146,15 @@ export class WebSocketService {
   /**
    * Handle conversation join
    */
-  private handleConversationJoin(socket: Socket, conversationId: string): void {
-    socket.join(`conversation:${conversationId}`);
-
-    if (!this.conversationRooms.has(conversationId)) {
-      this.conversationRooms.set(conversationId, new Set());
-    }
-    this.conversationRooms.get(conversationId)!.add(socket.id);
-
-    logger.debug(`User joined conversation: ${conversationId}`);
-
-    // Notify others in conversation
-    socket.to(`conversation:${conversationId}`).emit('user-joined', {
-      userId: socket.data.userId,
-      conversationId,
-      timestamp: new Date(),
-    });
-  }
-
-  /**
-   * Handle conversation leave
-   */
-  private handleConversationLeave(socket: Socket, conversationId: string): void {
-    socket.leave(`conversation:${conversationId}`);
-
-    const room = this.conversationRooms.get(conversationId);
-    if (room) {
-      room.delete(socket.id);
-      if (room.size === 0) {
-        this.conversationRooms.delete(conversationId);
-      }
-    }
-
-    logger.debug(`User left conversation: ${conversationId}`);
-
-    // Notify others in conversation
-    socket.to(`conversation:${conversationId}`).emit('user-left', {
-      userId: socket.data.userId,
-      conversationId,
-      timestamp: new Date(),
-    });
-  }
-
-  /**
-   * Handle new message
-   */
-  private handleNewMessage(socket: Socket, data: Record<string, any>): void {
-    const { conversationId, content, contentType } = data;
-
-    logger.info(`New message in conversation ${conversationId}`);
-
-    // Broadcast to all in conversation
-    this.io.to(`conversation:${conversationId}`).emit('message-received', {
-      id: data.id || `msg-${Date.now()}`,
-      conversationId,
-      userId: socket.data.userId,
-      content,
-      contentType,
-      timestamp: new Date(),
-      status: 'sent',
-    });
-
-    // Update last activity
-    const user = this.connectedUsers.get(socket.id);
-    if (user) {
-      user.lastActivity = new Date();
-    }
-  }
-
-  /**
-   * Handle message update
-   */
-  private handleMessageUpdate(socket: Socket, data: Record<string, any>): void {
-    const { conversationId, messageId, content } = data;
-
-    logger.info(`Message ${messageId} updated`);
-
-    this.io.to(`conversation:${conversationId}`).emit('message-updated', {
-      messageId,
-      conversationId,
-      content,
-      updatedAt: new Date(),
-      updatedBy: socket.data.userId,
-    });
-  }
-
-  /**
-   * Handle message deletion
-   */
-  private handleMessageDelete(socket: Socket, data: Record<string, any>): void {
-    const { conversationId, messageId } = data;
-
-    logger.info(`Message ${messageId} deleted`);
-
-    this.io.to(`conversation:${conversationId}`).emit('message-deleted', {
-      messageId,
-      conversationId,
-      deletedAt: new Date(),
-      deletedBy: socket.data.userId,
-    });
-  }
-
-  /**
-   * Handle message read receipt
-   */
-  private handleMessageRead(socket: Socket, data: Record<string, any>): void {
-    const { conversationId, messageId } = data;
-
-    this.io.to(`conversation:${conversationId}`).emit('message-read', {
-      messageId,
-      conversationId,
-      readBy: socket.data.userId,
-      readAt: new Date(),
-    });
-  }
-
-  /**
-   * Handle typing start
-   */
-  private handleTypingStart(socket: Socket, data: Record<string, any>): void {
-    const { conversationId } = data;
-    const userId = socket.data.userId;
-
-    const key = `${conversationId}:${userId}`;
-    this.typingUsers.set(key, {
-      userId,
-      conversationId,
-      startedAt: new Date(),
-    });
-
-    socket.to(`conversation:${conversationId}`).emit('user-typing', {
-      userId,
-      conversationId,
-    });
-  }
-
-  /**
-   * Handle typing stop
-   */
-  private handleTypingStop(socket: Socket, data: Record<string, any>): void {
-    const { conversationId } = data;
-    const userId = socket.data.userId;
-
-    const key = `${conversationId}:${userId}`;
-    this.typingUsers.delete(key);
-
-    socket.to(`conversation:${conversationId}`).emit('user-stopped-typing', {
-      userId,
-      conversationId,
-    });
-  }
-
-  /**
-   * Handle presence update
-   */
-  private handlePresenceUpdate(socket: Socket, data: Record<string, any>): void {
-    const userId = socket.data.userId;
-    const { status, lastSeen } = data;
-
-    // Broadcast presence to all connected users of this user
-    this.io.to(`user:${userId}`).emit('presence-update', {
-      userId,
-      status,
-      lastSeen: lastSeen || new Date(),
-    });
-
-    // Update local user record
-    const user = this.connectedUsers.get(socket.id);
-    if (user) {
-      user.lastActivity = new Date();
-    }
-  }
-
-  /**
-   * Handle disconnect
-   */
+  private handleConversationJoin(socket: Socket, conversationId: string): void { handleConversationJoinHelper(this, socket, conversationId); }
+  private handleConversationLeave(socket: Socket, conversationId: string): void { handleConversationLeaveHelper(this, socket, conversationId); }
+  private handleNewMessage(socket: Socket, data: Record<string, any>): void { handleNewMessageHelper(this, socket, data); }
+  private handleMessageUpdate(socket: Socket, data: Record<string, any>): void { handleMessageUpdateHelper(this, socket, data); }
+  private handleMessageDelete(socket: Socket, data: Record<string, any>): void { handleMessageDeleteHelper(this, socket, data); }
+  private handleMessageRead(socket: Socket, data: Record<string, any>): void { handleMessageReadHelper(this, socket, data); }
+  private handleTypingStart(socket: Socket, data: Record<string, any>): void { handleTypingStartHelper(this, socket, data); }
+  private handleTypingStop(socket: Socket, data: Record<string, any>): void { handleTypingStopHelper(this, socket, data); }
+  private handlePresenceUpdate(socket: Socket, data: Record<string, any>): void { handlePresenceUpdateHelper(this, socket, data); }
   private handleDisconnect(socket: Socket): void {
     const userId = socket.data.userId;
 
@@ -487,3 +322,4 @@ export class WebSocketService {
 }
 
 export default WebSocketService;
+
