@@ -1,107 +1,78 @@
-# White Caves — Core Backend Server & Services ⚙️
+# White Caves Real Estate LLC — API & Backend Server (AEGIS V6.0)
 
-Backend platform, API, database layer, and real-time microservices powering the **White Caves Real Estate CRM & Property Ecosystem**.
-
----
-
-## 🏛️ Architecture Overview
-
-- **Runtime**: Node.js 22 LTS / TypeScript
-- **API Framework**: Express.js with modular route architecture
-- **Database Layer**: Prisma ORM with MongoDB
-- **Real-Time Engine**: WebSockets (`ws` & Socket.IO)
-- **Messaging & Outreach**: WhatsApp automation engines & Meta Webhooks
-- **Edge Deployment**: Cloudflare Tunnel (`cloudflared`) to bridge local laptop development with Vercel frontend
+[![CI](https://github.com/arslan9024/White-Caves/actions/workflows/ci.yml/badge.svg)](https://github.com/arslan9024/White-Caves/actions/workflows/ci.yml)
+[![RERA](https://img.shields.io/badge/RERA_ORN-44483-blue.svg)](https://whitecaves.com)
+[![DET](https://img.shields.io/badge/DET_License-1388443-red.svg)](https://whitecaves.com)
 
 ---
 
-## 📂 Repository Structure
+## Sovereign Governance & AEGIS V6.0 Architecture
 
-```text
-White-Caves-Server/
-├── server/
-│   ├── bootstrap/        # Lifecycle, authentication, middleware initialization
-│   ├── config/           # CORS, database, connection pool, and security policies
-│   ├── controllers/      # REST API controllers (leads, properties, leases, deals)
-│   ├── middleware/       # RBAC, KYC verification, audit logging, CSRF, auth
-│   ├── routes/           # Express API route declarations
-│   ├── services/         # Business logic, AI assistants, WhatsApp engines
-│   └── websocket/        # Realtime WebSocket channels
-├── prisma/
-│   ├── schema.prisma     # MongoDB Prisma models and relationships
-│   ├── seed.ts           # Development seed data
-│   └── migrations/       # Schema migrations
-├── scripts/
-│   ├── start-tunnel.ps1   # Cloudflare Tunnel runner for local hosting
-│   └── server-watchdog.ps1# Health monitoring and auto-restart watchdog
-├── secrets/              # Environment templates and credential maps (git-ignored)
-├── Dockerfile.prod       # Containerized production deployment
-└── nginx.conf            # Reverse proxy configuration
+| Rule | Detail |
+|------|--------|
+| **Sovereign Brain** | `Aegis-Sterling` orchestrates all governance |
+| **Statutory Rules** | 46 Rules (`AEG-001`–`AEG-046`) |
+| **Single-Purpose Law** | Every source file strictly `< 350` lines (`AEG-042`) |
+| **Hybrid OOP/FP** | OOP classes for services/queues/sockets; Pure FP (`*.fp.ts`) for math/codecs/masking (`AEG-046`) |
+| **Privacy Law** | Strict masking on `doorNumber`, `plotNumber`, `sdNumber`, `municipalityNo`, `dewaPremiseNo`, landlord contacts (`AEG-043-P`) |
+| **Canonical Port** | Server runs on `:5000` (see `ports.manifest.json`) |
+| **Contract Source** | Authoritative `shared/contracts/openapi.json`, `akoyaPmsCodec.fp.ts`, `ports.manifest.json` |
+
+---
+
+## Canonical Port Lock
+
+```jsonc
+// ports.manifest.json
+{
+  "server": 5000,     // White-Caves-Server (this repo)
+  "frontend": 5173,   // White-Caves-Frontend (Vite CRM)
+  "web": 3001,        // White-Caves-Web (Next.js Portal)
+  "studio": 5555      // Prisma Studio
+}
 ```
 
 ---
 
-## 🚀 Quick Start
+## Quick Commands
 
-### 1. Install Dependencies
 ```bash
-npm install
+npm ci                     # Install dependencies
+npm run dev                # Start server on :5000
+npm run build              # Production TypeScript build
+npm run typecheck          # 0 TS errors gate
+npm test                   # Vitest unit + integration suites
+npm run check:limits       # 0 files >= 350 lines (AEG-042)
+npm run aegis:health       # AEGIS V6.0 governance health check
+npm run aegis:compliance   # AEG-001..AEG-046 compliance export
 ```
-
-### 2. Environment Configuration
-Copy `.env.example` to `.env` and configure your database URI:
-```bash
-cp .env.example .env
-```
-Ensure your `DATABASE_URL` is set to your MongoDB instance:
-```env
-DATABASE_URL="mongodb://localhost:27017/white_caves?replicaSet=rs0"
-PORT=5000
-```
-
-### 3. Generate Prisma Client
-```bash
-npm run prisma:generate
-```
-
-### 4. Run Development Server
-```bash
-npm run dev
-```
-
-The server will spin up on `http://localhost:5000`.
 
 ---
 
-## 🌐 Cloudflare Tunnel Setup (Laptop Hosting)
+## Tier 4 Enterprise Modules (Gaps 31–45)
 
-To expose your local backend server securely to the Vercel-hosted frontend without opening router ports:
-
-```powershell
-npm run tunnel:start
-```
-
-This starts `cloudflared` and routes your custom domain (e.g., `https://api.whitecaves.ae`) directly to your local server on port 5000.
-
----
-
-## 🛠️ Available Scripts
-
-| Script | Purpose |
-| :--- | :--- |
-| `npm run dev` | Starts server with `tsx` hot-reloading |
-| `npm run start` | Starts server in production mode |
-| `npm run build` | Compiles TypeScript via `tsconfig.json` |
-| `npm run prisma:generate` | Regenerates Prisma Client types |
-| `npm run prisma:push` | Pushes Prisma schema updates to MongoDB |
-| `npm run prisma:seed` | Seeds database with initial data |
-| `npm run prisma:studio` | Opens Prisma GUI browser at `localhost:5555` |
-| `npm run tunnel:start` | Launches Cloudflare tunnel bridge |
-| `npm run watchdog:start` | Runs auto-recovery server watchdog |
+| Module | File | Type |
+|--------|------|------|
+| DLD PDF Overlay (Form A/B/I/Tenancy) | `server/services/dld/dldPdfOverlay.service.ts` | OOP |
+| DLD PDF Coordinate Maps | `server/services/dld/dldCoordinates.data.ts` | Data |
+| DNFBP AML/KYC Compliance Logger | `server/services/compliance/amlCompliance.service.ts` | OOP |
+| Digital Signature & OTP Audit | `server/services/compliance/signatureAudit.service.ts` | OOP |
+| FTA 5% VAT Invoice Calculator | `server/services/compliance/vatInvoice.fp.ts` | FP |
+| RERA Decree 43 / 90-Day Renewal | `server/services/compliance/reraRenewalMath.fp.ts` | FP |
+| PDC Cheque Lifecycle & Deposit Ledger | `server/services/tenancy/pdcLedger.service.ts` | OOP |
+| Portal XML Syndication Feed | `server/services/syndication/portalXmlFeed.fp.ts` | FP |
+| AI Commitment Guardrail | `server/services/ai/aiGuardrail.fp.ts` | FP |
+| Token & API Cost Circuit Breaker | `server/services/ai/tokenGovernor.service.ts` | OOP |
+| Lead Deduplicator + Intent Extractor | `server/services/ai/leadDeduplicator.fp.ts` | FP |
+| Morning Briefing Scheduler | `server/services/orchestrator/morningBriefing.scheduler.ts` | OOP |
+| IDOR & RBAC Security Tests | `server/__tests__/idor.test.ts` | Test |
+| Health-Checked Deploy Rollback Guard | `scripts/deploy-verify.ps1` | Script |
 
 ---
 
-## 🔒 Security & Compliance
+## Production Infrastructure
 
-- All secrets and credentials in `secrets/` are strictly excluded from version control via `.gitignore`.
-- Role-based Access Control (RBAC) and Audit Logging are strictly enforced on all CRM mutating endpoints.
+- **Dockerfile**: `Dockerfile.prod` — multi-stage Node 22 Alpine, non-root user, `EXPOSE 5000`
+- **Health endpoint**: `GET /api/aegis/health` — reports DB, cloudflared tunnel, watchdog liveness
+- **Infra archives**: Inactive k8s / helm / prometheus manifests archived to `docs/archive-infra/`
+- **Secret scanning**: `AEG-044` blocks any committed `.env` or MongoDB URI
