@@ -141,6 +141,17 @@ class LindaMultiSimPoolService {
   }
 
   private async handleInboundWhatsAppMessage(account: PoolAccountConfig, fromPhone: string, body: string, senderPhone?: string) {
+    // 0. Strict Anti-Spam Guard: NEVER auto-process or reply to WhatsApp group chats, status broadcasts, or channels
+    const lowerFrom = String(fromPhone || '').toLowerCase();
+    if (
+      lowerFrom.endsWith('@g.us') ||
+      lowerFrom.endsWith('@broadcast') ||
+      lowerFrom.endsWith('@newsletter') ||
+      lowerFrom.startsWith('status@')
+    ) {
+      return { ignoredGroupOrBroadcast: true, fromPhone };
+    }
+
     // 1. Universal Broker & Co-Hunting Interceptor (Nina & Linda Option A)
     // Evaluates across ALL lines (Primary Master +971505760056, Master Closer +971563616136, Hunter 04 +971589969886,
     // and all other master/hunter SIM lines) whenever ANY agent, broker, or colleague shares owner/client contacts or inquiries.
@@ -159,14 +170,14 @@ class LindaMultiSimPoolService {
           name: brokerIntel.partnerAgentName || `Partner Agent (${fromPhone})`,
           category: 'CO_BROKE_INTEL_EXTRACTED',
           project: 'DAMAC Hills 2',
-          inquiry: `${brokerIntel.extractedContactsCount} leads extracted. Campaign: ${brokerIntel.autoCampaignLaunched ? 'LAUNCHED' : 'LOGGED'}`,
+          inquiry: `${brokerIntel.extractedContactsCount} leads extracted. Auto-reply: ${process.env.LINDA_COBROKE_AUTOREPLY_ENABLED === 'true' ? 'ENABLED' : 'DRAFT_ONLY'}`,
           confidence: 0.98,
           assignedAgent: 'AI Nina & Linda (SUP-05-2-01-1)',
           timestamp: new Date().toISOString(),
         });
 
-        // If a response draft was generated and line can send confirmation, reply to the agent
-        if (brokerIntel.responseReply) {
+        // STRICT ZERO-UNAPPROVED-SEND GATE: Only auto-reply to partner agents when MD explicitly enables it
+        if (brokerIntel.responseReply && process.env.LINDA_COBROKE_AUTOREPLY_ENABLED === 'true') {
           const engine = this.getEngineForAccount(account);
           try {
             await engine.sendMessage(fromPhone, brokerIntel.responseReply);
@@ -215,6 +226,22 @@ class LindaMultiSimPoolService {
           timestamp: new Date().toISOString(),
         });
         return { handledByIdentityClassifier: true, category: classified.category };
+      }
+
+      // Live AI Nina Intent Stream (Read-Only Telemetry — Zero Outbound Sends)
+      if (classified.category !== 'GENERAL_QUERY') {
+        log.info(`[NinaIntent] ${account.id} (${account.phoneNumber}) ← ${senderPhone || fromPhone} classified as ${classified.category}`);
+        getSocketServer()?.emitLindaHotLead({
+          id: `nina-intent-${Date.now()}`,
+          phone: senderPhone || fromPhone,
+          name: `Owner (${senderPhone || fromPhone})`,
+          category: `NINA_${classified.category}`,
+          project: 'DAMAC Hills 2',
+          inquiry: `[${account.phoneNumber}] ${body.slice(0, 120)}`,
+          confidence: 0.9,
+          assignedAgent: 'AI Nina (SUP-05-2-01-1)',
+          timestamp: new Date().toISOString(),
+        });
       }
     } catch (err: any) {
       log.warn('DH2 Inbound Reply Classifier error:', err?.message);

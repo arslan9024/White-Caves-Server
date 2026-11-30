@@ -87,4 +87,32 @@ describe('Nina Partner Agent Conversation & Lead Analyzer', () => {
     expect(dispatchRes.whatsappQueued).toBe(1);
     expect(dispatchRes.emailsQueued).toBe(1);
   });
+
+  it('deduplicates repeated owner phone/email forwards instead of creating duplicate CRM leads', async () => {
+    const mockPrisma = {
+      partnerAgent: {
+        upsert: vi.fn().mockResolvedValue({ id: 'partner_imran_1' }),
+      },
+      lead: {
+        findFirst: vi.fn().mockResolvedValue({ id: 'existing_lead_99' }),
+        create: vi.fn(),
+      },
+      taskNodeRecord: {
+        create: vi.fn().mockResolvedValue({ id: 'task_dedup_1' }),
+      },
+    } as any;
+
+    const service = new NinaPartnerIntelService(mockPrisma);
+    const analysis = service.analyzePartnerMessages(
+      [{ text: 'Landlord DH2 Pacifica 3BR: 0527530364' }],
+      'Agent Imran',
+      '+971554206562'
+    );
+
+    const res = await service.ingestExtractedLeads(analysis);
+    expect(res.ingestedCount).toBe(1);
+    expect(res.leadIds).toEqual(['existing_lead_99']);
+    expect(mockPrisma.lead.findFirst).toHaveBeenCalledTimes(1);
+    expect(mockPrisma.lead.create).not.toHaveBeenCalled();
+  });
 });

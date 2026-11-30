@@ -330,7 +330,7 @@ export function mountDomainRoutes(app: Express): void {
   app.use('/api/leasing', leasingOpsRoutes);
 
   // Akoya PMS Codec Batch Promotion API (GorahaBot → Hot Inventory)
-  app.use('/api/akoya', akoyaPromotionRoutes);
+  app.use('/api/akoya', authMiddleware, akoyaPromotionRoutes);
 
   // DAMAC Hills 2 A2A Co-Broking & Agent D2 Network (Linda & Nina)
   app.use('/api/cobroke', authMiddleware, cobrokeRoutes);

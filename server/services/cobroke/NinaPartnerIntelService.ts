@@ -54,6 +54,21 @@ export class NinaPartnerIntelService {
       if (!item.phoneE164 && !item.email) continue;
 
       try {
+        // Deduplicate by phone or email so repeated broker forwards never flood CRM leads
+        const dedupFilters: Array<{ phone?: string; email?: string }> = [];
+        if (item.phoneE164) dedupFilters.push({ phone: item.phoneE164 });
+        if (item.email) dedupFilters.push({ email: item.email });
+
+        const existingLead =
+          dedupFilters.length > 0 && typeof this.prisma.lead.findFirst === 'function'
+            ? await this.prisma.lead.findFirst({ where: { OR: dedupFilters } })
+            : null;
+
+        if (existingLead) {
+          leadIds.push(existingLead.id);
+          continue;
+        }
+
         const lead = await this.prisma.lead.create({
           data: {
             name: item.ownerName || `Owner Ref (${item.community || 'DH2'})`,

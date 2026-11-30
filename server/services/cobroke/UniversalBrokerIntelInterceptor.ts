@@ -27,6 +27,27 @@ export class UniversalBrokerIntelInterceptor {
   }
 
   /**
+   * Rejects WhatsApp group chats (@g.us), broadcasts, channels, and unresolved @lid IDs
+   * so broker intel only runs on genuine 1-to-1 E.164 phone conversations.
+   */
+  public static isValidDirectPhoneSender(raw: string): boolean {
+    if (!raw) return false;
+    const lower = raw.toLowerCase().trim();
+    if (
+      lower.includes('@g.us') ||
+      lower.includes('@broadcast') ||
+      lower.includes('@newsletter') ||
+      lower.includes('@lid') ||
+      lower.startsWith('status@')
+    ) {
+      return false;
+    }
+    const digits = raw.replace(/\D/g, '');
+    // Genuine E.164 mobile numbers are 9–13 digits; WhatsApp LIDs & group JIDs are 14–18 digits
+    return digits.length >= 9 && digits.length <= 13;
+  }
+
+  /**
    * Checks whether incoming sender is a known partner agent, OR whether the message contains
    * signature broker sharing patterns (e.g., sharing owner/tenant emails, numbers, listing requests).
    */
@@ -35,6 +56,9 @@ export class UniversalBrokerIntelInterceptor {
     messageText: string,
     receivingSimPhone = '+971589969886'
   ): Promise<BrokerIntelInterceptionResult | null> {
+    if (!UniversalBrokerIntelInterceptor.isValidDirectPhoneSender(senderPhoneRaw)) {
+      return null;
+    }
     const cleanSender = normalizePhone(senderPhoneRaw);
     if (!cleanSender || !messageText) return null;
 

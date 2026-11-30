@@ -109,4 +109,27 @@ describe('UniversalBrokerIntelInterceptor (Option A Autonomous Routing)', () => 
     expect(result?.autoCampaignLaunched).toBe(false);
     expect(result?.responseReply).toContain('Received and verified');
   });
+
+  it('rejects WhatsApp group chats (@g.us), broadcasts, and unresolved @lid IDs without creating partner records', async () => {
+    const mockPrisma = {
+      partnerAgent: {
+        findUnique: vi.fn(),
+        upsert: vi.fn(),
+      },
+      lead: { create: vi.fn() },
+      taskNodeRecord: { create: vi.fn() },
+    } as any;
+
+    const interceptor = new UniversalBrokerIntelInterceptor(mockPrisma);
+    const groupMsg = 'FOR SALE: 3BR Burj Royale! Broker 50/50 split call 0501234567';
+
+    expect(await interceptor.interceptInboundMessage('9715545138-168360572@g.us', groupMsg)).toBeNull();
+    expect(await interceptor.interceptInboundMessage('status@broadcast', groupMsg)).toBeNull();
+    expect(await interceptor.interceptInboundMessage('224553892622534@lid', groupMsg)).toBeNull();
+    expect(await interceptor.interceptInboundMessage('+224553892622534', groupMsg)).toBeNull();
+
+    expect(mockPrisma.partnerAgent.findUnique).not.toHaveBeenCalled();
+    expect(mockPrisma.partnerAgent.upsert).not.toHaveBeenCalled();
+    expect(mockPrisma.lead.create).not.toHaveBeenCalled();
+  });
 });

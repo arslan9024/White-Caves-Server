@@ -7,8 +7,16 @@
 
 import { Router, type Request, type Response } from 'express';
 import { asyncHandler } from '../middleware/errorHandler.js';
-import { GorahaAkoyaPromotionService, type PromotionRequest } from '../../src/services/GorahaAkoyaPromotionService.js';
+import {
+  GorahaAkoyaPromotionService,
+  type PromotionRequest,
+} from '../../src/services/GorahaAkoyaPromotionService.js';
 import { prisma } from '../database.js';
+import { sanitizePublicProperty } from '../services/leasing/publicLeasingSanitizer.js';
+import { invalidatePropertyCache } from '../services/cacheInvalidation.js';
+import { inMemoryProperties } from './publicLeasing.js';
+
+type BatchPromotionUnit = PromotionRequest & { promotedFromSheet?: boolean };
 
 const router = Router();
 const db = prisma as any;
@@ -21,7 +29,7 @@ const db = prisma as any;
 router.post(
   '/promote-batch',
   asyncHandler(async (req: Request, res: Response) => {
-    const { units } = req.body as { units: PromotionRequest[] };
+    const { units } = (req.body || {}) as { units?: BatchPromotionUnit[] };
 
     if (!Array.isArray(units) || units.length === 0) {
       return res.status(400).json({
@@ -30,63 +38,90 @@ router.post(
       });
     }
 
+    const now = new Date();
     const results = await Promise.all(
       units.map(async (unit) => {
-        // 1. Run codec + promotion (pure compute)
         const result = GorahaAkoyaPromotionService.promoteToHotInventory(unit);
-
-        // 2. Persist hot inventory to Prisma (non-blocking on fail)
         let vaultId: string | null = null;
-        if (result.isHotInventory && db.property?.upsert) {
-          try {
-            const normalized = GorahaAkoyaPromotionService.normalizeRecord(unit);
-            const cleanPhone = String(unit.ownerPhone || '').replace(/\D/g, '');
-            const slug = `dh2-${result.clusterName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${unit.pNumber.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 
-            const persisted = await db.property.upsert({
-              where: { slug },
-              create: {
-                slug,
-                pNumber: normalized.pNumber,
-                projectCode: String(normalized.projectCode),
-                statusCode: String(normalized.statusCode),
-                layoutCode: normalized.layoutCode,
-                promotedFromSheet: (unit as any).promotedFromSheet ?? true,
-                title: `${result.clusterName} — Unit ${unit.pNumber}`,
-                description: `Imported via GorahaBot Akoya PMS codec. Owner: ${unit.ownerName || `+${cleanPhone}`}`,
-                purpose: 'RENT',
-                type: 'townhouse',
-                status: 'AVAILABLE',
-                price: normalized.askingRentAed || 95000,
-                annualRentAed: normalized.askingRentAed || 95000,
-                rentalPrice: normalized.askingRentAed || 95000,
-                currency: 'AED',
-                bedrooms: result.publicView?.bedrooms ?? 3,
-                bathrooms: Math.max(2, result.publicView?.bedrooms ?? 3),
-                sqft: normalized.actualAreaSqFt,
-                area: 'DAMAC Hills 2',
-                community: 'DAMAC Hills 2',
-                subCommunity: result.clusterName,
-                location: `${result.clusterName}, DAMAC Hills 2, Dubai`,
-                inventoryStage: 'hot_promoted',
-                availabilityDate: new Date(),
-                agentName: 'AI Mary (MGR-06-1) — GorahaBot Sheet Import',
-                amenities: ['Community Pool', 'Covered Parking', 'Private Garden'],
-                images: [],
-              },
-              update: {
-                status: 'AVAILABLE',
-                price: normalized.askingRentAed || 95000,
-                annualRentAed: normalized.askingRentAed || 95000,
-                rentalPrice: normalized.askingRentAed || 95000,
-                inventoryStage: 'hot_promoted',
-                promotedFromSheet: (unit as any).promotedFromSheet ?? true,
-                availabilityDate: new Date(),
-              },
+        if (result.isHotInventory) {
+          const normalized = GorahaAkoyaPromotionService.normalizeRecord(unit);
+          const cleanPhone = String(unit.ownerPhone || '').replace(/\D/g, '');
+          const slug = `dh2-${result.clusterName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${normalized.pNumber.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+          const rentAed = normalized.askingRentAed || 95000;
+          const bedrooms = result.publicView?.bedrooms ?? 3;
+          const promotedFromSheet = Boolean(unit.promotedFromSheet ?? true);
+
+          const propertyData = {
+            slug,
+            pNumber: normalized.pNumber,
+            projectCode: normalized.projectCode,
+            statusCode: normalized.statusCode,
+            layoutCode: normalized.layoutCode,
+            sdNumber: normalized.sdNumber ?? null,
+            promotedFromSheet,
+            promotedAt: now,
+            title: `${bedrooms}BR ${result.publicView?.layoutLabel || 'Townhouse'} in ${result.clusterName}, DAMAC Hills 2`,
+            description: `Verified Akoya PMS unit in ${result.clusterName}, DAMAC Hills 2. Imported via GorahaBot.`,
+            purpose: 'RENT',
+            type: (result.publicView?.propertyType || 'TOWNHOUSE').toLowerCase(),
+            status: 'AVAILABLE',
+            price: rentAed,
+            annualRentAed: rentAed,
+            rentalPrice: rentAed,
+            chequesCount: normalized.chequesCount ?? 4,
+            currency: 'AED',
+            bedrooms,
+            bathrooms: Math.max(2, bedrooms),
+            sqft: normalized.actualAreaSqFt,
+            area: 'DAMAC Hills 2',
+            community: 'DAMAC Hills 2',
+            subCommunity: result.clusterName,
+            location: `${result.clusterName}, DAMAC Hills 2, Dubai`,
+            inventoryStage: 'hot_promoted',
+            availabilityDate: now,
+            agentName: 'AI Mary (MGR-06-1) — GorahaBot Sheet Import',
+            amenities: ['Community Pool', 'Covered Parking', 'Private Garden'],
+            images: [],
+          };
+
+          if (db.property?.upsert) {
+            try {
+              const persisted = await db.property.upsert({
+                where: { slug },
+                create: propertyData,
+                update: {
+                  projectCode: normalized.projectCode,
+                  statusCode: normalized.statusCode,
+                  layoutCode: normalized.layoutCode,
+                  status: 'AVAILABLE',
+                  price: rentAed,
+                  annualRentAed: rentAed,
+                  rentalPrice: rentAed,
+                  inventoryStage: 'hot_promoted',
+                  promotedFromSheet,
+                  promotedAt: now,
+                  availabilityDate: now,
+                },
+              });
+              vaultId = persisted?.id ?? null;
+            } catch {
+              // Non-blocking — promotion result still returned & cached in memory
+            }
+          }
+
+          if (result.publicView) {
+            const sanitized = sanitizePublicProperty({
+              ...propertyData,
+              id: vaultId || slug,
+              ownerPhone: cleanPhone, // stripped inside sanitizePublicProperty
             });
-            vaultId = persisted?.id ?? null;
-          } catch {
-            // Non-blocking — promotion result still returned
+            const existingIdx = inMemoryProperties.findIndex((p) => p.slug === sanitized.slug);
+            if (existingIdx >= 0) {
+              inMemoryProperties[existingIdx] = sanitized;
+            } else {
+              inMemoryProperties.unshift(sanitized);
+            }
           }
         }
 
@@ -96,6 +131,9 @@ router.post(
 
     const hotCount = results.filter((r) => r.isHotInventory).length;
     const persistedCount = results.filter((r) => r.vaultId).length;
+    if (hotCount > 0) {
+      await invalidatePropertyCache().catch(() => undefined);
+    }
 
     return res.json({
       success: true,

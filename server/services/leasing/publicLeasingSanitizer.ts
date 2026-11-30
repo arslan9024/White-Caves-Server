@@ -5,6 +5,11 @@
  * dewaPremiseNumber, or landlord personal contact details on public endpoints.
  */
 
+import {
+  hydratePublicRentalView,
+  type CompactAkoyaPropertyRecord,
+} from '../../../src/shared/metadata/akoyaPmsMetadata.js';
+
 export interface PublicRentalPropertyDto {
   id: string;
   slug: string;
@@ -76,13 +81,27 @@ export function normalizeE164Phone(phone: string): string {
 }
 
 export function toPublicRentalDto(raw: Record<string, any>): PublicRentalPropertyDto {
-  const community = String(raw.community || raw.area || raw.location || 'DAMAC Hills 2');
-  const subCommunity = String(raw.subCommunity || raw.clusterName || raw.cluster || 'Camelia');
-  const bedrooms = Number(raw.bedrooms ?? 3);
-  const bathrooms = Number(raw.bathrooms ?? 4);
-  const areaSqFt = Number(raw.areaSqFt ?? raw.sqft ?? 2200);
-  const annualRentAed = Number(raw.annualRentAed ?? raw.rentalPrice ?? raw.price ?? 95000);
-  const chequesCount = Number(raw.chequesCount ?? 4);
+  const akoyaView =
+    raw.pNumber && raw.projectCode && raw.statusCode
+      ? hydratePublicRentalView({
+          pNumber: String(raw.pNumber),
+          projectCode: Number(raw.projectCode),
+          statusCode: Number(raw.statusCode) as CompactAkoyaPropertyRecord['statusCode'],
+          layoutCode: String(raw.layoutCode || raw.type || 'R2-M'),
+          doorNumber: String(raw.unitNumber || raw.pNumber),
+          actualAreaSqFt: Number(raw.areaSqFt ?? raw.sqft ?? 2200),
+          askingRentAed: Number(raw.annualRentAed ?? raw.rentalPrice ?? raw.price ?? 95000),
+          chequesCount: Number(raw.chequesCount ?? 4),
+        })
+      : null;
+
+  const community = String(akoyaView?.masterProject || raw.community || raw.area || raw.location || 'DAMAC Hills 2');
+  const subCommunity = String(akoyaView?.clusterName || raw.subCommunity || raw.clusterName || raw.cluster || 'Camelia');
+  const bedrooms = Number(akoyaView?.bedrooms ?? raw.bedrooms ?? 3);
+  const bathrooms = Number(raw.bathrooms ?? Math.max(2, bedrooms));
+  const areaSqFt = Number(akoyaView?.actualAreaSqFt ?? raw.areaSqFt ?? raw.sqft ?? 2200);
+  const annualRentAed = Number(akoyaView?.askingRentAed ?? raw.annualRentAed ?? raw.rentalPrice ?? raw.price ?? 95000);
+  const chequesCount = Number(akoyaView?.chequesCount ?? raw.chequesCount ?? 4);
   const securityDepositAed = Number(raw.securityDepositAed ?? Math.round(annualRentAed * 0.05));
   const rawStatus = String(raw.status || 'AVAILABLE').toUpperCase();
   const status: 'AVAILABLE' | 'RESERVED' | 'LEASED' =

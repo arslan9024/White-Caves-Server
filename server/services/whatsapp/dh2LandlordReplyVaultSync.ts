@@ -243,26 +243,37 @@ export async function processLandlordAvailabilityReply(input: {
   }
 
   // === AKOYA PMS CODEC PROMOTION (non-blocking) ===
+  let akoyaPromotion: ReturnType<typeof GorahaAkoyaPromotionService.promoteToHotInventory> | null = null;
   try {
     const projectCode = encodeClusterName(parsed.cluster) ?? 101;
-    const statusCode  = (encodeStatusLabel('Available for Rent') ?? 1) as 1 | 2 | 3 | 4 | 5 | 6 | 7;
+    const statusCode = (encodeStatusLabel('Available for Rent') ?? 1) as 1 | 2 | 3 | 4 | 5 | 6 | 7;
+    const layoutCode = parsed.bedrooms >= 4 ? 'R2-EE' : 'R2-M';
     if (GorahaAkoyaPromotionService.shouldPromote(statusCode)) {
-      GorahaAkoyaPromotionService.promoteToHotInventory({
+      akoyaPromotion = GorahaAkoyaPromotionService.promoteToHotInventory({
         pNumber: `P-DH2-${parsed.unitNumber}`,
         projectCode,
         statusCode,
-        layoutCode: parsed.bedrooms >= 4 ? 'R2-EE' : 'R2-M',
+        layoutCode,
         doorNumber: parsed.unitNumber,
         actualAreaSqFt: parsed.bedrooms >= 4 ? 2250 : 1881,
-        askingRentAed: parsed.askingRentAed ?? undefined,
+        askingRentAed: rentAed,
         ownerPhone: `+${cleanLandlordPhone}`,
         ownerName: input.landlordName,
       });
       if (vaultPropertyId && db.property?.update) {
-        await db.property.update({
-          where: { id: vaultPropertyId },
-          data: { pNumber: `P-DH2-${parsed.unitNumber}`, promotedFromSheet: false },
-        }).catch(() => undefined);
+        await db.property
+          .update({
+            where: { id: vaultPropertyId },
+            data: {
+              pNumber: `P-DH2-${parsed.unitNumber}`,
+              projectCode,
+              statusCode,
+              layoutCode,
+              promotedFromSheet: false,
+              promotedAt: new Date(),
+            },
+          })
+          .catch(() => undefined);
       }
     }
   } catch {
@@ -304,6 +315,7 @@ export async function processLandlordAvailabilityReply(input: {
     ...parsed,
     extractedFacts: thread.extracted,
     vaultPropertyId,
+    akoyaPromotion,
     handoff,
     mdQueueItem,
   };
