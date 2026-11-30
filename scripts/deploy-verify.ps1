@@ -1,4 +1,4 @@
-﻿/**
+/**
  * deploy-verify.ps1 — Zero-Downtime Health-Checked Deploy & Rollback Guard
  *
  * Calls /api/aegis/health within 30 seconds after restart/deploy.
