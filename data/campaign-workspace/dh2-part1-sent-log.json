@@ -1,0 +1,118 @@
+{
+  "updatedAt": "2026-11-30T07:46:16.718Z",
+  "entries": [
+    {
+      "phoneDigits": "9715041240775",
+      "recipientPhone": "+9715041240775",
+      "senderSim": "+971505760056",
+      "ownerName": "Sara Al Muhairi",
+      "cluster": "Clivia",
+      "stage": "STAGE_0_DISCOVERY",
+      "status": "failed",
+      "dateGst": "2026-11-30",
+      "timestampIso": "2026-11-30T07:38:01.869Z",
+      "error": "No LID for user\ns (https://static.whatsapp.net/rsrc.php/v4/yE/r/9a2JZbPERlV.js:85:180)"
+    },
+    {
+      "phoneDigits": "9715024215991",
+      "recipientPhone": "+9715024215991",
+      "senderSim": "+971505760056",
+      "ownerName": "Mohammed Al Mansouri",
+      "cluster": "Amargo",
+      "stage": "STAGE_0_DISCOVERY",
+      "status": "failed",
+      "dateGst": "2026-11-30",
+      "timestampIso": "2026-11-30T07:38:30.821Z",
+      "error": "No LID for user\ns (https://static.whatsapp.net/rsrc.php/v4/yE/r/9a2JZbPERlV.js:85:180)"
+    },
+    {
+      "phoneDigits": "9715043979226",
+      "recipientPhone": "+9715043979226",
+      "senderSim": "+971505760056",
+      "ownerName": "Ahmed Al Qassimi",
+      "cluster": "Pacifica",
+      "stage": "STAGE_0_DISCOVERY",
+      "status": "failed",
+      "dateGst": "2026-11-30",
+      "timestampIso": "2026-11-30T07:39:10.827Z",
+      "error": "No LID for user\ns (https://static.whatsapp.net/rsrc.php/v4/yE/r/9a2JZbPERlV.js:85:180)"
+    },
+    {
+      "phoneDigits": "971504221128",
+      "recipientPhone": "+971504221128",
+      "senderSim": "+971505760056",
+      "ownerName": "KHALID OBAID MOHAMAD KHALFAN ALMUTIWEI",
+      "cluster": "Vardon",
+      "stage": "STAGE_1_AVAILABILITY_CHECK",
+      "status": "sent",
+      "dateGst": "2026-11-30",
+      "timestampIso": "2026-11-30T07:40:37.114Z"
+    },
+    {
+      "phoneDigits": "971505444509",
+      "recipientPhone": "+971505444509",
+      "senderSim": "+971505760056",
+      "ownerName": "OBAID HUMAID ALI HARB ALSHAMSI",
+      "cluster": "Vardon",
+      "stage": "STAGE_1_AVAILABILITY_CHECK",
+      "status": "sent",
+      "dateGst": "2026-11-30",
+      "timestampIso": "2026-11-30T07:41:56.396Z"
+    },
+    {
+      "phoneDigits": "971553313023",
+      "recipientPhone": "+971553313023",
+      "senderSim": "+971559156636",
+      "ownerName": "TAWFIK ABDULLAH SAIF AL AKWAA",
+      "cluster": "Vardon",
+      "stage": "STAGE_1_AVAILABILITY_CHECK",
+      "status": "sent",
+      "dateGst": "2026-11-30",
+      "timestampIso": "2026-11-30T07:42:36.389Z"
+    },
+    {
+      "phoneDigits": "971555425558",
+      "recipientPhone": "+971555425558",
+      "senderSim": "+971505110636",
+      "ownerName": "RASHED KHAMIS SALEM KHAMIS ALSHAMSI",
+      "cluster": "Vardon",
+      "stage": "STAGE_1_AVAILABILITY_CHECK",
+      "status": "sent",
+      "dateGst": "2026-11-30",
+      "timestampIso": "2026-11-30T07:43:31.394Z"
+    },
+    {
+      "phoneDigits": "966504691584",
+      "recipientPhone": "+966504691584",
+      "senderSim": "+971505760056",
+      "ownerName": "HASSAN ABDULLAH A ALGARNI",
+      "cluster": "Vardon",
+      "stage": "STAGE_1_AVAILABILITY_CHECK",
+      "status": "sent",
+      "dateGst": "2026-11-30",
+      "timestampIso": "2026-11-30T07:44:26.401Z"
+    },
+    {
+      "phoneDigits": "971558808719",
+      "recipientPhone": "+971558808719",
+      "senderSim": "+971553633595",
+      "ownerName": "ZARCO REAL ESTATE",
+      "cluster": "Vardon",
+      "stage": "STAGE_1_AVAILABILITY_CHECK",
+      "status": "sent",
+      "dateGst": "2026-11-30",
+      "timestampIso": "2026-11-30T07:45:21.414Z"
+    },
+    {
+      "phoneDigits": "971503923650",
+      "recipientPhone": "+971503923650",
+      "senderSim": "+971505760056",
+      "ownerName": "BASHIR AHMAD SIRAJ",
+      "cluster": "Vardon",
+      "stage": "STAGE_0_DISCOVERY",
+      "status": "sent",
+      "dateGst": "2026-11-30",
+      "timestampIso": "2026-11-30T07:46:16.415Z"
+    }
+  ]
+}
