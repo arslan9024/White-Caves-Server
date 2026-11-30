@@ -20,7 +20,7 @@ export interface Dh2SentEntry {
   ownerName: string;
   cluster: string;
   stage: string;
-  status: 'sent' | 'failed' | 'dnc_suppressed' | 'skipped_history';
+  status: 'sent' | 'failed' | 'dnc_suppressed' | 'skipped_history' | 'no_whatsapp';
   dateGst: string;
   timestampIso: string;
   error?: string;

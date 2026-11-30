@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-30T08:50:29.193Z",
+  "updatedAt": "2026-11-30T13:14:35.599Z",
   "entries": [
     {
       "phoneDigits": "9715041240775",
@@ -8,10 +8,11 @@
       "ownerName": "Sara Al Muhairi",
       "cluster": "Clivia",
       "stage": "STAGE_0_DISCOVERY",
-      "status": "failed",
+      "status": "no_whatsapp",
       "dateGst": "2026-11-30",
       "timestampIso": "2026-11-30T07:38:01.869Z",
-      "error": "No LID for user\ns (https://static.whatsapp.net/rsrc.php/v4/yE/r/9a2JZbPERlV.js:85:180)"
+      "error": "No LID for user\ns (https://static.whatsapp.net/rsrc.php/v4/yE/r/9a2JZbPERlV.js:85:180)",
+      "noWhatsappMarkedAt": "2026-11-30T13:14:35.599Z"
     },
     {
       "phoneDigits": "9715024215991",
@@ -20,10 +21,11 @@
       "ownerName": "Mohammed Al Mansouri",
       "cluster": "Amargo",
       "stage": "STAGE_0_DISCOVERY",
-      "status": "failed",
+      "status": "no_whatsapp",
       "dateGst": "2026-11-30",
       "timestampIso": "2026-11-30T07:38:30.821Z",
-      "error": "No LID for user\ns (https://static.whatsapp.net/rsrc.php/v4/yE/r/9a2JZbPERlV.js:85:180)"
+      "error": "No LID for user\ns (https://static.whatsapp.net/rsrc.php/v4/yE/r/9a2JZbPERlV.js:85:180)",
+      "noWhatsappMarkedAt": "2026-11-30T13:14:35.599Z"
     },
     {
       "phoneDigits": "9715043979226",
@@ -32,10 +34,11 @@
       "ownerName": "Ahmed Al Qassimi",
       "cluster": "Pacifica",
       "stage": "STAGE_0_DISCOVERY",
-      "status": "failed",
+      "status": "no_whatsapp",
       "dateGst": "2026-11-30",
       "timestampIso": "2026-11-30T07:39:10.827Z",
-      "error": "No LID for user\ns (https://static.whatsapp.net/rsrc.php/v4/yE/r/9a2JZbPERlV.js:85:180)"
+      "error": "No LID for user\ns (https://static.whatsapp.net/rsrc.php/v4/yE/r/9a2JZbPERlV.js:85:180)",
+      "noWhatsappMarkedAt": "2026-11-30T13:14:35.599Z"
     },
     {
       "phoneDigits": "971504221128",
@@ -287,10 +290,11 @@
       "ownerName": "FERAS ABDULHAK ALSIBAI",
       "cluster": "Vardon",
       "stage": "STAGE_0_DISCOVERY",
-      "status": "failed",
+      "status": "no_whatsapp",
       "dateGst": "2026-11-30",
       "timestampIso": "2026-11-30T08:01:46.765Z",
-      "error": "No LID for user"
+      "error": "No LID for user",
+      "noWhatsappMarkedAt": "2026-11-30T13:14:35.599Z"
     },
     {
       "phoneDigits": "971563457648",
@@ -299,10 +303,11 @@
       "ownerName": "WAI KIT JANG",
       "cluster": "Vardon",
       "stage": "STAGE_1_AVAILABILITY_CHECK",
-      "status": "failed",
+      "status": "no_whatsapp",
       "dateGst": "2026-11-30",
       "timestampIso": "2026-11-30T08:03:21.782Z",
-      "error": "No LID for user"
+      "error": "No LID for user",
+      "noWhatsappMarkedAt": "2026-11-30T13:14:35.599Z"
     },
     {
       "phoneDigits": "971504449000",
@@ -487,10 +492,11 @@
       "ownerName": "HAITHAM MOHAMED SALAHELDIN HUSSEIN MOHAMED KHALIL NOUH",
       "cluster": "Vardon",
       "stage": "STAGE_1_AVAILABILITY_CHECK",
-      "status": "failed",
+      "status": "no_whatsapp",
       "dateGst": "2026-11-30",
       "timestampIso": "2026-11-30T08:19:39.350Z",
-      "error": "No LID for user"
+      "error": "No LID for user",
+      "noWhatsappMarkedAt": "2026-11-30T13:14:35.599Z"
     },
     {
       "phoneDigits": "971503211222",
@@ -686,10 +692,11 @@
       "ownerName": "AHMED IBRAHIM MAHMOUD AHMED",
       "cluster": "Vardon",
       "stage": "STAGE_1_AVAILABILITY_CHECK",
-      "status": "failed",
+      "status": "no_whatsapp",
       "dateGst": "2026-11-30",
       "timestampIso": "2026-11-30T08:35:31.810Z",
-      "error": "No LID for user"
+      "error": "No LID for user",
+      "noWhatsappMarkedAt": "2026-11-30T13:14:35.599Z"
     },
     {
       "phoneDigits": "971503749999",
@@ -786,10 +793,11 @@
       "ownerName": "NASSER ABDULKAREEM M ALMOJEL",
       "cluster": "Vardon",
       "stage": "STAGE_1_AVAILABILITY_CHECK",
-      "status": "failed",
+      "status": "no_whatsapp",
       "dateGst": "2026-11-30",
       "timestampIso": "2026-11-30T08:43:39.839Z",
-      "error": "No LID for user"
+      "error": "No LID for user",
+      "noWhatsappMarkedAt": "2026-11-30T13:14:35.599Z"
     },
     {
       "phoneDigits": "971504567618",
