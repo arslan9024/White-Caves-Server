@@ -46,6 +46,7 @@ import offersRoutes from './offers.js';
 import leasesRoutes from './leases.js';
 import maintenanceRoutes from './maintenance.js';
 import campaignsRoutes from './campaigns.js';
+import campaignLeadRoutes from '../services/campaigns/campaign.routes.js';
 import clientsRoutes from './clients.js';
 import activitiesRoutes from './activities.js';
 import followUpsRoutes from './follow-ups.js';
@@ -225,6 +226,7 @@ export function mountDomainRoutes(app: Express): void {
 
   // Broadcast Campaigns API — Wave 38 (WhatsApp broadcast creation, execution, analytics)
   app.use('/api/campaigns', campaignsRoutes);
+  app.use('/api/campaigns', authMiddleware, campaignLeadRoutes);
 
   // Portal Webhooks API — Wave 39 (inbound lead capture from PropertyFinder & Bayut)
   app.use('/api/webhooks/portals', portalWebhooksRoutes);

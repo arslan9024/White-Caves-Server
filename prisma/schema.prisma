@@ -263,6 +263,31 @@ model Property {
   isMasked             Boolean           @default(true) // Auto-mask house/plot numbers
   landlordId           String?           @db.ObjectId
   landlord             Landlord?         @relation(fields: [landlordId], references: [id])
+
+  // ─── AEG-043 Akoya PMS Normalized Numeric-Code Storage ────────────────
+  pNumber              String?
+  areaCode             Int               @default(1)
+  masterProjectCode    Int               @default(1)
+  projectCode          Int               @default(0)
+  buildingName         String?
+  statusCode           Int               @default(0)
+  layoutCode           Int               @default(0)
+  viewCode             Int               @default(0)
+  actualAreaSqFt       Float?
+  purchasePriceAed     Float?
+  askingPriceAed       Float?
+  furnishedCode        Int               @default(0)
+  doorNumber           String?
+  sdNumber             String?
+  registrationNo       String?
+  municipalityNo       String?
+  dewaPremiseNo        String?
+  dubaiRestOtp         String?
+  legacyRawMeta        Json?
+  schemaCodecVersion   Int               @default(1)
+
+  @@index([statusCode, projectCode, layoutCode])
+  @@index([statusCode, annualRentAed])
   tenancyContracts     TenancyContract[]
   taskRecords          TaskNodeRecord[]
   buildingPermitNumber String? // Building permit from Dubai Municipality
@@ -288,11 +313,6 @@ model Property {
   dewaPremiseNumber String? // Unique DEWA Premise Number
 
   // Akoya PMS Compact Dict Encoding Fields (Star-Schema / PMS 1 Synchronization)
-  pNumber           String? // Unique primary key from Akoya PMS sheet (e.g. "302851")
-  projectCode       Int?    // Cluster integer code from ProjectInD2 (e.g. 101-130)
-  statusCode        Int?    @default(1) // PropertyStatus code (1=Rent, 2=Looks Vacant, 3=Owner, 4=Rented, 5=VOT, 6=Vacant, 7=Selling Rented)
-  layoutCode        String? // Layout code (e.g. "R2-M", "V-2", "RR-EM")
-  sdNumber          String? // Title Deed / SD reference
   promotedFromSheet Boolean @default(false) // True if promoted from cold sheet by GorahaBot
   promotedAt        DateTime? // Timestamp when promoted to active inventory
   gorahaNotes       String? // GorahaBot verification notes/status
@@ -347,6 +367,14 @@ model Property {
 
 // ─── LEAD ───────────────────────────────────────────────────────────────
 
+enum CampaignStream {
+  EMAIL_CAMPAIGN
+  PART_1
+  PART_6_IMRAN
+  ORGANIC_WEB
+  CO_BROKE_D2
+}
+
 model Lead {
   id                 String    @id @default(auto()) @map("_id") @db.ObjectId
   name               String
@@ -372,6 +400,11 @@ model Lead {
   leasingStage       Int       @default(1) // 1=Lead Acquisition, 2=Matching, 3=Viewing, 4=Offer, 5=Decision, 6=Deposit, 7=Contract, 8=Handover, 9=Payment, 10=PnL
   tenantRequirements Json? // { bedrooms, furnishing, maxRent, preferredArea, petPolicy, smokingPolicy, parking, community, moveInDate }
   assignedAgentId    String?   @db.ObjectId
+  campaignStream     CampaignStream @default(PART_1)
+  campaignBatchName  String?
+  referredBy         String?
+  emailDeliveryStatus String?
+  lastCampaignTouchAt DateTime?
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
 
@@ -2600,12 +2633,21 @@ model EmployeeProfile {
 }
 
 model LandlordProfile {
-  id        String   @id @default(auto()) @map("_id") @db.ObjectId
-  userId    String   @unique @db.ObjectId
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  emiratesId String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id                 String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId             String?  @unique @db.ObjectId
+  user               User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName           String   @default("Unknown Owner")
+  primaryPhoneE164   String?  @unique
+  secondaryPhones    String[]
+  whatsappPhoneE164  String?
+  email              String?
+  dateOfBirth        String?
+  nationality        String?
+  kycDocsJson        Json?
+  responseStatusCode Int      @default(0)
+  emiratesId         String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
 }
 
 model TenantProfile {
