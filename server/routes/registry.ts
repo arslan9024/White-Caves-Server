@@ -100,6 +100,7 @@ import leasingOpsRoutes from './leasingOps.js';
 import leasingPropertyRoutes from './leasingPropertyRoutes.js';
 import akoyaPromotionRoutes from './akoyaPromotionRoutes.js';
 import cobrokeRoutes from './cobroke.routes.js';
+import occasionCallRoutes from './occasionCallRoutes.js';
 
 /**
  * Mounts every protected domain route onto the Express app.
@@ -171,6 +172,7 @@ export function mountDomainRoutes(app: Express): void {
 
   // Communications API (Nadia - WhatsApp CRM, Nina - Bot)
   app.use('/api/communications', communicationsRoutes);
+  app.use('/api/calls', occasionCallRoutes);
 
   // NADIA WhatsApp CRM API (Conversation management, message handling)
   app.use('/api/nadia', nadiaRoutes);

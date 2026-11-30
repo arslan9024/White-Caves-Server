@@ -30,6 +30,7 @@ import {
   inspectLiveFleetHistoryBeforeSend,
   type NinaPreSendAnalysis,
 } from './ninaPreSendConversationAnalyzer.js';
+import { forwardWhatsappRejectionToCallSection } from './occasionCallConsentService.js';
 import {
   DEFAULT_SENT_LOG_PATH,
   buildPart1DeliveryEntry,
@@ -61,7 +62,7 @@ export interface Part1RunnerDeps {
   updateCompletedCount?: (totalContacted: number) => void;
   getConnectedEngine?: (senderPhone: string) => { phone: string; sendMessage: (to: string, body: string) => Promise<unknown> } | null;
   checkSuppressed?: (digits: string) => Promise<boolean>;
-  suppressOptOut?: (phone: string, reason: string) => Promise<unknown>;
+  suppressOptOut?: (phone: string, reason: string, meta?: { ownerName?: string; cluster?: string }) => Promise<unknown>;
   inspectLiveHistory?: (phone: string, preferredSim: string) => Promise<NinaPreSendAnalysis>;
   recordDelivery?: (entry: any) => Promise<void> | void;
   syncDailySummary?: (payload: any) => Promise<boolean>;
@@ -81,8 +82,7 @@ function defaultUpdateCompletedCount(totalContacted: number): void {
   if (!fs.existsSync(filePath)) return;
   try {
     const list = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-    if (!Array.isArray(list)) return;
-    const dh2 = list.find((c: any) => c.campaignId === 'camp-damac-hills-2');
+    const dh2 = Array.isArray(list) ? list.find((c: any) => c.campaignId === 'camp-damac-hills-2') : null;
     if (!dh2) return;
     dh2.contactedCount = totalContacted;
     dh2.pendingCount = Math.max(0, (dh2.totalUniqueOwnersCount || 0) - totalContacted);
@@ -95,19 +95,14 @@ function defaultUpdateCompletedCount(totalContacted: number): void {
 
 function defaultGetConnectedEngine(senderPhone: string) {
   const account = lindaMultiSimPool.findAccount(senderPhone);
-  if (!account) return null;
-  const eng = lindaMultiSimPool.getEngineForAccount(account);
-  if (!eng.isConnected()) return null;
-  return {
-    phone: account.phoneNumber,
-    sendMessage: (to: string, body: string) => eng.sendMessage(to, body),
-  };
+  const eng = account ? lindaMultiSimPool.getEngineForAccount(account) : null;
+  if (!account || !eng?.isConnected()) return null;
+  return { phone: account.phoneNumber, sendMessage: (to: string, body: string) => eng.sendMessage(to, body) };
 }
 
 function getDailyCapForSim(simPhone: string): number {
   const clean = normalizePhoneDigits(simPhone);
-  const found = NINA_HUNTER_FLEET.find(a => a.digits === clean);
-  return found?.dailyNewConvLimit ?? 12;
+  return NINA_HUNTER_FLEET.find(a => a.digits === clean)?.dailyNewConvLimit ?? 12;
 }
 
 /**
@@ -154,7 +149,15 @@ export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1
   const drafts = loadPart1Drafts(deps.draftsPath);
   const getEngine = deps.getConnectedEngine || defaultGetConnectedEngine;
   const checkSuppressed = deps.checkSuppressed || ((digits: string) => isPhoneSuppressed(digits));
-  const suppressOptOut = deps.suppressOptOut || ((phone: string, reason: string) => suppressPhoneOptOut({ phone, reason }));
+  const suppressOptOut =
+    deps.suppressOptOut ||
+    ((phone: string, reason: string, meta?: { ownerName?: string; cluster?: string }) =>
+      forwardWhatsappRejectionToCallSection({
+        phone,
+        ownerName: meta?.ownerName,
+        cluster: meta?.cluster,
+        reason,
+      }).catch(() => suppressPhoneOptOut({ phone, reason })));
   const inspectLiveHistory = deps.inspectLiveHistory || inspectLiveFleetHistoryBeforeSend;
   const recordLog = deps.recordDelivery || recordDeliveryLog;
   const syncSummary = deps.syncDailySummary || upsertDailyCampaignSummaryRow;
@@ -169,7 +172,10 @@ export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1
     const historyCheck = await inspectLiveHistory(draft.recipientPhone, draft.senderAccountPhone);
     if (!historyCheck.approved) {
       if (historyCheck.shouldSuppressGlobally) {
-        await suppressOptOut(cleanTo, historyCheck.reason);
+        await suppressOptOut(cleanTo, historyCheck.reason, {
+          ownerName: draft.ownerName,
+          cluster: draft.cluster,
+        });
       }
       const ledgerStatus = historyCheck.shouldSuppressGlobally ? 'dnc_suppressed' : 'skipped_history';
       ledger.entries.push({

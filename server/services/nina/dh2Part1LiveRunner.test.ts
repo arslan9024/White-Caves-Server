@@ -157,7 +157,11 @@ describe('dh2Part1LiveRunner — Live MD-Approved Part 1 Dispatch & Google Sheet
 
       expect(res.action).toBe('skipped_no_sim');
       expect(sendSpy).not.toHaveBeenCalled();
-      expect(suppressSpy).toHaveBeenCalledWith('971557045588', expect.stringContaining('stop'));
+      expect(suppressSpy).toHaveBeenCalledWith(
+        '971557045588',
+        expect.stringContaining('stop'),
+        { ownerName: 'TANYA CARL HARRINGTON', cluster: 'Vardon' }
+      );
       expect(recordDelivery).toHaveBeenCalledWith(expect.objectContaining({ status: 'dnc_suppressed' }));
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });

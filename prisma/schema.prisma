@@ -1397,12 +1397,22 @@ model LindaBroadcastCampaign {
 // ─── WHATSAPP CONSENT (W24-005) ─────────────────────────────────────────
 
 model WhatsAppConsent {
-  id         String    @id @default(auto()) @map("_id") @db.ObjectId
-  phone      String    @unique
-  consent    Boolean   @default(true)
-  optedOutAt DateTime?
-  createdAt  DateTime  @default(now())
-  updatedAt  DateTime  @updatedAt
+  id                       String    @id @default(auto()) @map("_id") @db.ObjectId
+  phone                    String    @unique
+  consent                  Boolean   @default(true) // Level 1: WhatsApp Consent (false = Rejection Level 1)
+  optedOutAt               DateTime?
+  ownerName                String?
+  cluster                  String?
+  whatsappRejectionReason  String?
+  rejectionLevel           Int       @default(0) // 0=Active, 1=WhatsApp Rejected (Call Allowed), 2=Call Also Rejected (Full DNC)
+  callConsent              String    @default("PENDING") // PENDING | GRANTED | REJECTED | CALLBACK_LATER
+  callConsentUpdatedAt     DateTime?
+  callOutcomeNotes         String?
+  callQueueStatus          String    @default("NONE") // NONE | QUEUED_OCCASION_CALL | CALLED_CONVERTED | CALLED_CALLBACK_NEXT_OCCASION | PERMANENT_DNC_LEVEL_2
+  forwardedToCallSectionAt DateTime?
+  nextOccasionTarget       String?
+  createdAt                DateTime  @default(now())
+  updatedAt                DateTime  @updatedAt
 }
 
 // ─── BROADCAST STATS (W24-006) ──────────────────────────────────────────
