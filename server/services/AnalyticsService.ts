@@ -1,4 +1,12 @@
 // @ts-nocheck
+import {
+  getAreaAnalyticsHelper,
+  getAllAreaAnalyticsHelper,
+  getTrendDataHelper,
+  aggregateByFieldHelper,
+  getComparisonHelper,
+  exportDashboardDataHelper,
+} from './analyticsExportHelpers.js';
 /**
  * AnalyticsService.js
  * Service for generating comprehensive analytics and statistics
@@ -244,184 +252,11 @@ class AnalyticsService {
       throw new Error(`Failed to get occupancy metrics: ${error.message}`);
     }
   }
-
-  /**
-   * Get analytics for a specific area
-   */
-  async getAreaAnalytics(area = null) {
-    try {
-      let query = {};
-      if (area) {
-        query.area = area;
-      }
-
-      const properties = await InventoryProperty.find(query).lean();
-
-      if (!properties.length) {
-        return {
-          area: area || 'All Areas',
-          propertyCount: 0,
-          averagePrice: 0,
-          distribution: [],
-          occupancyRate: 0
-        };
-      }
-
-      const totalPrice = properties.reduce((sum, p) => sum + (p.pricePerMonth || 0), 0);
-      const averagePrice = Math.round(totalPrice / properties.length);
-
-      const vacantCount = properties.filter(p => p.status === 'Vacant').length;
-      const occupiedCount = properties.filter(p => p.status === 'Occupied').length;
-      const occupancyRate = properties.length > 0
-        ? Math.round((occupiedCount / properties.length) * 100 * 10) / 10
-        : 0;
-
-      const distribution = this.aggregateByField(properties, 'propertyType');
-
-      return {
-        area: area || 'All Areas',
-        propertyCount: properties.length,
-        averagePrice,
-        totalValue: totalPrice,
-        distribution,
-        occupancyRate,
-        vacantCount,
-        occupiedCount
-      };
-    } catch (error) {
-      console.error('Error getting area analytics:', error);
-      throw new Error(`Failed to get area analytics: ${error.message}`);
-    }
-  }
-
-  /**
-   * Get all areas with analytics
-   */
-  async getAllAreaAnalytics() {
-    try {
-      const properties = await InventoryProperty.find().lean();
-
-      if (!properties.length) {
-        return [];
-      }
-
-      const areas = [...new Set(properties.map(p => p.area))];
-
-      const areaAnalytics = await Promise.all(
-        areas.map(area => this.getAreaAnalytics(area))
-      );
-
-      return areaAnalytics.sort((a, b) => b.propertyCount - a.propertyCount);
-    } catch (error) {
-      console.error('Error getting all area analytics:', error);
-      throw new Error(`Failed to get all area analytics: ${error.message}`);
-    }
-  }
-
-  /**
-   * Get trend data over time (simplified - uses current data)
-   * Can be enhanced with historical data if timestamps are added
-   */
-  async getTrendData(startDate = null, endDate = null) {
-    try {
-      const properties = await InventoryProperty.find().lean();
-
-      if (!properties.length) {
-        return {
-          dates: [],
-          propertyCount: [],
-          occupancyRate: [],
-          averagePrice: []
-        };
-      }
-
-      // Simplified: return current snapshot
-      // In a real implementation, this would query historical data
-      const stats = await this.getKeyMetrics();
-
-      return {
-        summary: {
-          totalProperties: stats.totalProperties,
-          occupancyRate: stats.occupancyRate,
-          averagePrice: stats.averagePrice,
-          period: 'current'
-        }
-      };
-    } catch (error) {
-      console.error('Error getting trend data:', error);
-      throw new Error(`Failed to get trend data: ${error.message}`);
-    }
-  }
-
-  /**
-   * Helper: Aggregate properties by a field
-   */
-  aggregateByField(properties, field) {
-    const groups = {};
-
-    properties.forEach(property => {
-      const value = property[field] || 'Unknown';
-      if (!groups[value]) {
-        groups[value] = 0;
-      }
-      groups[value] += 1;
-    });
-
-    const total = properties.length;
-
-    return Object.entries(groups)
-      .map(([key, count]) => ({
-        [field === 'propertyType' ? 'type' : 
-          field === 'furnishingStatus' ? 'furnishing' : 
-          field === 'status' ? 'status' : 'area']: key,
-        count,
-        percentage: Math.round((count / total) * 100 * 10) / 10
-      }))
-      .sort((a, b) => b.count - a.count);
-  }
-
-  /**
-   * Get comparison between two periods (simplified)
-   */
-  async getComparison(period = 'month') {
-    try {
-      const current = await this.getKeyMetrics();
-
-      // Simplified: return comparison structure
-      // In real implementation, would compare with previous period data
-      return {
-        current,
-        previous: null,
-        comparison: {
-          totalPropertiesChange: 0,
-          occupancyRateChange: 0,
-          priceChange: 0
-        },
-        period
-      };
-    } catch (error) {
-      console.error('Error getting comparison:', error);
-      throw new Error(`Failed to get comparison: ${error.message}`);
-    }
-  }
-
-  /**
-   * Export statistics as formatted object
-   */
-  async exportDashboardData() {
-    try {
-      const stats = await this.getOverallStats();
-
-      return {
-        exportedAt: new Date().toISOString(),
-        data: stats,
-        format: 'json'
-      };
-    } catch (error) {
-      console.error('Error exporting dashboard data:', error);
-      throw new Error(`Failed to export dashboard data: ${error.message}`);
-    }
-  }
+  async getAreaAnalytics(area = null) { return getAreaAnalyticsHelper(this, area); }
+  async getAllAreaAnalytics() { return getAllAreaAnalyticsHelper(this); }
+  async getTrendData(startDate = null, endDate = null) { return getTrendDataHelper(this, startDate, endDate); }
+  aggregateByField(properties, field) { return aggregateByFieldHelper(this, properties, field); }
+  async getComparison(period = 'month') { return getComparisonHelper(this, period); }
+  async exportDashboardData() { return exportDashboardDataHelper(this); }
 }
-
 export default new AnalyticsService();

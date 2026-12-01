@@ -1,4 +1,5 @@
 import { handleIncomingMessageCore, sendMessageCore, broadcastMessageCore, requestPairingCodeCore } from './whatsAppIncomingHandler.js';
+import { getConversationsHelper, getConversationHistoryHelper, disconnectHelper, setStatusHelper } from './whatsAppEngineLifecycle.js';
 import { EventEmitter } from 'events';
 import { getSocketServer } from '../../socketServer.js';
 import { startReadyWatchdog } from './engineReadyWatchdog.js';
@@ -271,83 +272,10 @@ export class WhatsAppEngine extends EventEmitter implements WhatsAppEngineCore {
     return msgs;
   }
 
-  public async getConversations(): Promise<WhatsAppChatSummary[]> {
-    if (isIsolatedWorkerMode()) {
-      if (!this.sessionActive) return [];
-      return await callWorkerRpc<WhatsAppChatSummary[]>('getConversations', this.config.clientId, {}, 30_000);
-    }
-    if (!this.sessionActive || !this.client) return [];
-    const chats = await this.client.getChats();
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return chats.slice(0, 50).map((c: Record<string, any>) => ({
-      id: c.id?._serialized ?? String(c.id),
-      name: c.name ?? c.id?._serialized ?? 'Unknown',
-      unreadCount: c.unreadCount ?? 0,
-      lastMessage: c.lastMessage?.body,
-    }));
-  }
-
-  public async getConversationHistory(phoneNumber: string, limit = 50): Promise<WhatsAppMessage[]> {
-    if (isIsolatedWorkerMode()) {
-      if (!this.sessionActive) return [];
-      return await callWorkerRpc<WhatsAppMessage[]>(
-        'getConversationHistory',
-        this.config.clientId,
-        { phoneNumber, limit },
-        30_000
-      );
-    }
-    if (!this.sessionActive || !this.client) return [];
-    const chatId = formatChatId(phoneNumber);
-    const chat = await this.client.getChatById(chatId);
-    const messages = await chat.fetchMessages({ limit });
-    return messages.map((m: unknown): WhatsAppMessage => normalizeIncomingMessage(m));
-  }
-
-  public getQRCode(): string | null {
-    return this.qrCode;
-  }
-
-  public async disconnect(): Promise<void> {
-    this.isShuttingDown = true;
-    this.stopWatchdog();
-    if (this.reconnectTimer) {
-      clearTimeout(this.reconnectTimer);
-      this.reconnectTimer = null;
-    }
-    if (isIsolatedWorkerMode()) {
-      const snap = await callWorkerRpc<WorkerEngineSnapshot>('disconnect', this.config.clientId, {}, 15_000).catch(
-        () => null
-      );
-      if (snap) this.applyWorkerSnapshot(snap);
-      else {
-        this.setStatus(WhatsAppEngineStatus.DISCONNECTED);
-        this.sessionActive = false;
-        this.clientAuthenticated = false;
-        this.qrCode = null;
-      }
-      return;
-    }
-    try {
-      if (this.client) {
-        const activeClient = this.client;
-        this.client = null;
-        await Promise.race([
-          activeClient.destroy(),
-          new Promise<void>(resolve => setTimeout(resolve, 8_000)),
-        ]);
-      }
-    } catch (err) {
-      console.warn(`[WhatsAppEngine:${this.config.clientId}] Error during destroy:`, err);
-    }
-    this.setStatus(WhatsAppEngineStatus.DISCONNECTED);
-    this.sessionActive = false;
-    this.clientAuthenticated = false;
-    this.qrCode = null;
-    this.emit('disconnected', 'manual');
-    console.log(`[WhatsAppEngine:${this.config.clientId}] Client disconnected`);
-  }
-
+  public async getConversations(): Promise<WhatsAppChatSummary[]> { return getConversationsHelper(this); }
+  public async getConversationHistory(phoneNumber: string, limit = 50): Promise<WhatsAppMessage[]> { return getConversationHistoryHelper(this, phoneNumber, limit); }
+  public getQRCode(): string | null { return this.qrCode; }
+  public async disconnect(): Promise<void> { return disconnectHelper(this); }
   public getStatus(): WhatsAppEngineStatus {
     return this.status;
   }
@@ -360,35 +288,7 @@ export class WhatsAppEngine extends EventEmitter implements WhatsAppEngineCore {
     return { status: this.status, isConnected: this.isConnected(), queuedMessages: this.messageQueue.length, reconnectAttempts: this.reconnectAttempts, messagesSent: this.messagesSent, messagesReceived: this.messagesReceived };
   }
 
-  private setStatus(newStatus: WhatsAppEngineStatus): void {
-    if (this.status !== newStatus) {
-      console.log(`[WhatsAppEngine:${this.config.clientId}] Status: ${this.status} → ${newStatus}`);
-      this.status = newStatus;
-      this.emit('status_changed', newStatus);
-
-      // Push real-time connection state change to all CRM frontends
-      try {
-        const isConn = newStatus === WhatsAppEngineStatus.READY && this.sessionActive;
-        const normalizedStatus =
-          newStatus === WhatsAppEngineStatus.READY
-            ? 'connected'
-            : newStatus === WhatsAppEngineStatus.RECONNECTING
-              ? 'reconnecting'
-              : newStatus === WhatsAppEngineStatus.ERROR
-                ? 'error'
-                : 'disconnected';
-
-        getSocketServer()?.emitLindaConnectionState({
-          account: this.config.clientId || '+971505760056',
-          status: normalizedStatus,
-          isConnected: isConn,
-          timestamp: Date.now(),
-        });
-      } catch (err) {
-        console.warn(`[WhatsAppEngine:${this.config.clientId}] Socket broadcast omitted:`, err);
-      }
-    }
-  }
+  private setStatus(newStatus: WhatsAppEngineStatus): void { setStatusHelper(this, newStatus); }
 
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -424,4 +324,5 @@ export class WhatsAppEngine extends EventEmitter implements WhatsAppEngineCore {
     }, delay);
   }
 }
+
 

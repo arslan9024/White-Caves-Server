@@ -1,0 +1,106 @@
+// @ts-nocheck
+import { WhatsAppEngineStatus, type WhatsAppChatSummary, type WhatsAppMessage, type WorkerEngineSnapshot } from './whatsAppEngineTypes.js';
+import { formatChatId, normalizeIncomingMessage } from './whatsAppMessageNormalizer.js';
+import { isIsolatedWorkerMode, callWorkerRpc } from './whatsAppWorkerClient.js';
+import { getSocketServer } from '../../../socketServer.js';
+
+export async function getConversationsHelper(engine: any): Promise<WhatsAppChatSummary[]> {
+    if (isIsolatedWorkerMode()) {
+      if (!engine.sessionActive) return [];
+      return await callWorkerRpc<WhatsAppChatSummary[]>('getConversations', engine.config.clientId, {}, 30_000);
+    }
+    if (!engine.sessionActive || !engine.client) return [];
+    const chats = await engine.client.getChats();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return chats.slice(0, 50).map((c: Record<string, any>) => ({
+      id: c.id?._serialized ?? String(c.id),
+      name: c.name ?? c.id?._serialized ?? 'Unknown',
+      unreadCount: c.unreadCount ?? 0,
+      lastMessage: c.lastMessage?.body,
+    }));
+  }
+
+export async function getConversationHistoryHelper(engine: any, phoneNumber: string, limit = 50): Promise<WhatsAppMessage[]> {
+    if (isIsolatedWorkerMode()) {
+      if (!engine.sessionActive) return [];
+      return await callWorkerRpc<WhatsAppMessage[]>(
+        'getConversationHistory',
+        engine.config.clientId,
+        { phoneNumber, limit },
+        30_000
+      );
+    }
+    if (!engine.sessionActive || !engine.client) return [];
+    const chatId = formatChatId(phoneNumber);
+    const chat = await engine.client.getChatById(chatId);
+    const messages = await chat.fetchMessages({ limit });
+    return messages.map((m: unknown): WhatsAppMessage => normalizeIncomingMessage(m));
+  }
+export async function disconnectHelper(engine: any): Promise<void> {
+    engine.isShuttingDown = true;
+    engine.stopWatchdog();
+    if (engine.reconnectTimer) {
+      clearTimeout(engine.reconnectTimer);
+      engine.reconnectTimer = null;
+    }
+    if (isIsolatedWorkerMode()) {
+      const snap = await callWorkerRpc<WorkerEngineSnapshot>('disconnect', engine.config.clientId, {}, 15_000).catch(
+        () => null
+      );
+      if (snap) engine.applyWorkerSnapshot(snap);
+      else {
+        engine.setStatus(WhatsAppEngineStatus.DISCONNECTED);
+        engine.sessionActive = false;
+        engine.clientAuthenticated = false;
+        engine.qrCode = null;
+      }
+      return;
+    }
+    try {
+      if (engine.client) {
+        const activeClient = engine.client;
+        engine.client = null;
+        await Promise.race([
+          activeClient.destroy(),
+          new Promise<void>(resolve => setTimeout(resolve, 8_000)),
+        ]);
+      }
+    } catch (err) {
+      console.warn(`[WhatsAppEngine:${engine.config.clientId}] Error during destroy:`, err);
+    }
+    engine.setStatus(WhatsAppEngineStatus.DISCONNECTED);
+    engine.sessionActive = false;
+    engine.clientAuthenticated = false;
+    engine.qrCode = null;
+    engine.emit('disconnected', 'manual');
+    console.log(`[WhatsAppEngine:${engine.config.clientId}] Client disconnected`);
+  }
+export function setStatusHelper(engine: any, newStatus: WhatsAppEngineStatus): void {
+    if (engine.status !== newStatus) {
+      console.log(`[WhatsAppEngine:${engine.config.clientId}] Status: ${engine.status} → ${newStatus}`);
+      engine.status = newStatus;
+      engine.emit('status_changed', newStatus);
+
+      // Push real-time connection state change to all CRM frontends
+      try {
+        const isConn = newStatus === WhatsAppEngineStatus.READY && engine.sessionActive;
+        const normalizedStatus =
+          newStatus === WhatsAppEngineStatus.READY
+            ? 'connected'
+            : newStatus === WhatsAppEngineStatus.RECONNECTING
+              ? 'reconnecting'
+              : newStatus === WhatsAppEngineStatus.ERROR
+                ? 'error'
+                : 'disconnected';
+
+        getSocketServer()?.emitLindaConnectionState({
+          account: engine.config.clientId || '+971505760056',
+          status: normalizedStatus,
+          isConnected: isConn,
+          timestamp: Date.now(),
+        });
+      } catch (err) {
+        console.warn(`[WhatsAppEngine:${engine.config.clientId}] Socket broadcast omitted:`, err);
+      }
+    }
+  }
