@@ -73,6 +73,7 @@ export function classifyInboundLandlordReply(message: string): ClassifiedInbound
       confidence: 0.95,
       /* autoReplyText: LOCKED_IDENTITY_REPLY disabled by MD request */
       actionRequired: 'SEND_IDENTITY_INTRO',
+      autoReplyText: LOCKED_IDENTITY_REPLY,
       reason: 'Landlord requested sender identity',
     };
   }
