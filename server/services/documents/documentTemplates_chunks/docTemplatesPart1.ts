@@ -1,0 +1,244 @@
+/**
+ * Document Templates — Handlebars HTML templates for all 6 document types
+ *
+ * Each template produces professional HTML that can be:
+ *   1. Rendered in-browser
+ *   2. Printed to PDF via window.print()
+ *   3. Emailed as HTML body
+ *
+ * Template variables use {{double braces}} for Handlebars interpolation.
+ *
+ * Document types:
+ *   1. MoU (Memorandum of Understanding) — buyer-seller agreement
+ *   2. Form F — Dubai tenancy contract (RERA)
+ *   3. NOC (No Objection Certificate) — property transfer clearance
+ *   4. Commission Invoice — agent commission billing
+ *   5. Viewing Report — property viewing summary
+ *   6. Offer Letter — formal property offer from buyer
+ */
+
+// ─── Shared CSS ─────────────────────────────────────────────────────────
+
+export const SHARED_CSS = `
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; color: #1a1a2e; line-height: 1.6; }
+  .document { max-width: 800px; margin: 0 auto; padding: 40px; }
+  .header { text-align: center; border-bottom: 3px solid #0f3460; padding-bottom: 20px; margin-bottom: 30px; }
+  .header h1 { color: #0f3460; font-size: 24px; margin-bottom: 5px; }
+  .header .subtitle { color: #666; font-size: 14px; }
+  .logo { font-size: 28px; font-weight: bold; color: #0f3460; }
+  .section { margin-bottom: 25px; }
+  .section h2 { color: #0f3460; font-size: 16px; border-bottom: 1px solid #e0e0e0; padding-bottom: 5px; margin-bottom: 10px; }
+  .field-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dotted #eee; }
+  .field-label { font-weight: 600; color: #333; min-width: 180px; }
+  .field-value { color: #555; text-align: right; }
+  .amount { font-size: 20px; font-weight: bold; color: #0f3460; }
+  .footer { margin-top: 40px; padding-top: 20px; border-top: 2px solid #0f3460; text-align: center; font-size: 12px; color: #888; }
+  .signature-block { display: flex; justify-content: space-between; margin-top: 50px; }
+  .signature-line { width: 200px; text-align: center; }
+  .signature-line .line { border-top: 1px solid #333; margin-top: 60px; padding-top: 5px; }
+  .stamp { color: #0f3460; font-weight: bold; font-size: 14px; text-transform: uppercase; border: 2px solid #0f3460; padding: 5px 15px; display: inline-block; }
+  .terms { font-size: 12px; color: #666; margin-top: 15px; }
+  .terms li { margin-bottom: 5px; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+  th, td { padding: 8px 12px; text-align: left; border: 1px solid #ddd; }
+  th { background: #f5f5f5; font-weight: 600; color: #333; }
+  .highlight { background: #f0f7ff; padding: 15px; border-radius: 5px; border-left: 4px solid #0f3460; }
+  @media print { .document { padding: 20px; } .no-print { display: none; } }
+`;
+
+// ─── 1. MoU (Memorandum of Understanding) ──────────────────────────────
+
+export const MOU_TEMPLATE = `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Memorandum of Understanding</title>
+<style>${SHARED_CSS}</style></head>
+<body><div class="document">
+  <div class="header">
+    <div class="logo">WHITE CAVES</div>
+    <h1>Memorandum of Understanding</h1>
+    <div class="subtitle">Real Estate Transaction Agreement</div>
+  </div>
+
+  <div class="section">
+    <p>This Memorandum of Understanding ("MoU") is entered into on <strong>{{date}}</strong> between:</p>
+  </div>
+
+  <div class="section">
+    <h2>Seller / Landlord</h2>
+    <div class="field-row"><span class="field-label">Name</span><span class="field-value">{{sellerName}}</span></div>
+    <div class="field-row"><span class="field-label">Contact</span><span class="field-value">{{sellerPhone}}</span></div>
+    <div class="field-row"><span class="field-label">Emirates ID</span><span class="field-value">{{sellerEmiratesId}}</span></div>
+  </div>
+
+  <div class="section">
+    <h2>Buyer / Tenant</h2>
+    <div class="field-row"><span class="field-label">Name</span><span class="field-value">{{buyerName}}</span></div>
+    <div class="field-row"><span class="field-label">Contact</span><span class="field-value">{{buyerPhone}}</span></div>
+    <div class="field-row"><span class="field-label">Emirates ID</span><span class="field-value">{{buyerEmiratesId}}</span></div>
+  </div>
+
+  <div class="section">
+    <h2>Property Details</h2>
+    <div class="field-row"><span class="field-label">Property</span><span class="field-value">{{propertyTitle}}</span></div>
+    <div class="field-row"><span class="field-label">Location</span><span class="field-value">{{propertyLocation}}</span></div>
+    <div class="field-row"><span class="field-label">Type</span><span class="field-value">{{propertyType}}</span></div>
+    <div class="field-row"><span class="field-label">Area (sq ft)</span><span class="field-value">{{propertyArea}}</span></div>
+  </div>
+
+  <div class="section">
+    <h2>Transaction Terms</h2>
+    <div class="field-row"><span class="field-label">Transaction Type</span><span class="field-value">{{transactionType}}</span></div>
+    <div class="highlight">
+      <div class="field-row"><span class="field-label">Agreed Price</span><span class="field-value amount">AED {{agreedPrice}}</span></div>
+    </div>
+    <div class="field-row"><span class="field-label">Deposit Amount</span><span class="field-value">AED {{depositAmount}}</span></div>
+    <div class="field-row"><span class="field-label">Closing Date</span><span class="field-value">{{closingDate}}</span></div>
+    <div class="field-row"><span class="field-label">Payment Plan</span><span class="field-value">{{paymentPlan}}</span></div>
+  </div>
+
+  <div class="section">
+    <h2>Terms & Conditions</h2>
+    <ol class="terms">
+      <li>Both parties agree to the terms outlined in this MoU and commit to proceeding in good faith.</li>
+      <li>The deposit of AED {{depositAmount}} is non-refundable upon signing unless mutually agreed otherwise.</li>
+      <li>The transaction shall be completed on or before {{closingDate}}.</li>
+      <li>All regulatory fees (DLD, RERA, NOC) shall be borne by the respective parties as per Dubai law.</li>
+      <li>White Caves Real Estate acts as the facilitating broker and is entitled to the agreed commission.</li>
+    </ol>
+  </div>
+
+  <div class="signature-block">
+    <div class="signature-line"><div class="line">Seller / Landlord</div></div>
+    <div class="signature-line"><div class="line">Buyer / Tenant</div></div>
+    <div class="signature-line"><div class="line">Witness (Broker)</div></div>
+  </div>
+
+  <div class="footer">
+    <div class="stamp">WHITE CAVES REAL ESTATE</div>
+    <p>Document Ref: MOU-{{referenceNumber}} | Generated: {{generatedAt}}</p>
+    <p>White Caves Real Estate LLC — Dubai, UAE | RERA Registered</p>
+  </div>
+</div></body></html>`;
+
+// ─── 2. Form F (RERA Tenancy Contract) ─────────────────────────────────
+
+export const FORM_F_TEMPLATE = `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Form F — Tenancy Contract</title>
+<style>${SHARED_CSS}</style></head>
+<body><div class="document">
+  <div class="header">
+    <div class="logo">WHITE CAVES</div>
+    <h1>Form F — Tenancy Contract</h1>
+    <div class="subtitle">As per RERA Regulations — Dubai Land Department</div>
+  </div>
+
+  <div class="section">
+    <h2>Landlord Details</h2>
+    <div class="field-row"><span class="field-label">Name</span><span class="field-value">{{landlordName}}</span></div>
+    <div class="field-row"><span class="field-label">Nationality</span><span class="field-value">{{landlordNationality}}</span></div>
+    <div class="field-row"><span class="field-label">Emirates ID</span><span class="field-value">{{landlordEmiratesId}}</span></div>
+    <div class="field-row"><span class="field-label">Phone</span><span class="field-value">{{landlordPhone}}</span></div>
+  </div>
+
+  <div class="section">
+    <h2>Tenant Details</h2>
+    <div class="field-row"><span class="field-label">Name</span><span class="field-value">{{tenantName}}</span></div>
+    <div class="field-row"><span class="field-label">Nationality</span><span class="field-value">{{tenantNationality}}</span></div>
+    <div class="field-row"><span class="field-label">Emirates ID</span><span class="field-value">{{tenantEmiratesId}}</span></div>
+    <div class="field-row"><span class="field-label">Phone</span><span class="field-value">{{tenantPhone}}</span></div>
+  </div>
+
+  <div class="section">
+    <h2>Property Details</h2>
+    <div class="field-row"><span class="field-label">Unit</span><span class="field-value">{{propertyTitle}}</span></div>
+    <div class="field-row"><span class="field-label">Building</span><span class="field-value">{{buildingName}}</span></div>
+    <div class="field-row"><span class="field-label">Area</span><span class="field-value">{{propertyLocation}}</span></div>
+    <div class="field-row"><span class="field-label">Property Type</span><span class="field-value">{{propertyType}}</span></div>
+    <div class="field-row"><span class="field-label">Size (sq ft)</span><span class="field-value">{{propertyArea}}</span></div>
+    <div class="field-row"><span class="field-label">Ejari Number</span><span class="field-value">{{ejariNumber}}</span></div>
+  </div>
+
+  <div class="section">
+    <h2>Lease Terms</h2>
+    <div class="field-row"><span class="field-label">Lease Start</span><span class="field-value">{{leaseStart}}</span></div>
+    <div class="field-row"><span class="field-label">Lease End</span><span class="field-value">{{leaseEnd}}</span></div>
+    <div class="highlight">
+      <div class="field-row"><span class="field-label">Annual Rent</span><span class="field-value amount">AED {{annualRent}}</span></div>
+    </div>
+    <div class="field-row"><span class="field-label">Payment Frequency</span><span class="field-value">{{paymentFrequency}}</span></div>
+    <div class="field-row"><span class="field-label">Security Deposit</span><span class="field-value">AED {{securityDeposit}}</span></div>
+    <div class="field-row"><span class="field-label">Commission</span><span class="field-value">AED {{commissionAmount}}</span></div>
+  </div>
+
+  <div class="signature-block">
+    <div class="signature-line"><div class="line">Landlord</div></div>
+    <div class="signature-line"><div class="line">Tenant</div></div>
+    <div class="signature-line"><div class="line">Broker (White Caves)</div></div>
+  </div>
+
+  <div class="footer">
+    <div class="stamp">RERA REGISTERED</div>
+    <p>Ref: FF-{{referenceNumber}} | {{generatedAt}}</p>
+    <p>This contract is subject to the Dubai Rental Law No. (26) of 2007 and its amendments.</p>
+  </div>
+</div></body></html>`;
+
+// ─── 3. NOC (No Objection Certificate) ─────────────────────────────────
+
+export const NOC_TEMPLATE = `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>No Objection Certificate</title>
+<style>${SHARED_CSS}</style></head>
+<body><div class="document">
+  <div class="header">
+    <div class="logo">WHITE CAVES</div>
+    <h1>No Objection Certificate (NOC)</h1>
+    <div class="subtitle">Property Transfer Clearance</div>
+  </div>
+
+  <div class="section">
+    <p>This is to certify that <strong>White Caves Real Estate LLC</strong>, as the managing agent / developer representative, has <strong>No Objection</strong> to the following property transfer:</p>
+  </div>
+
+  <div class="section">
+    <h2>Property Details</h2>
+    <div class="field-row"><span class="field-label">Property</span><span class="field-value">{{propertyTitle}}</span></div>
+    <div class="field-row"><span class="field-label">Location</span><span class="field-value">{{propertyLocation}}</span></div>
+    <div class="field-row"><span class="field-label">Type</span><span class="field-value">{{propertyType}}</span></div>
+    <div class="field-row"><span class="field-label">Title Deed No.</span><span class="field-value">{{titleDeedNumber}}</span></div>
+  </div>
+
+  <div class="section">
+    <h2>Transfer Details</h2>
+    <div class="field-row"><span class="field-label">Current Owner</span><span class="field-value">{{currentOwner}}</span></div>
+    <div class="field-row"><span class="field-label">New Owner</span><span class="field-value">{{newOwner}}</span></div>
+    <div class="field-row"><span class="field-label">Transfer Amount</span><span class="field-value amount">AED {{transferAmount}}</span></div>
+    <div class="field-row"><span class="field-label">Outstanding Dues</span><span class="field-value">AED {{outstandingDues}}</span></div>
+  </div>
+
+  <div class="section">
+    <h2>Clearance Status</h2>
+    <div class="highlight">
+      <div class="field-row"><span class="field-label">Service Charges</span><span class="field-value">{{serviceChargesStatus}}</span></div>
+      <div class="field-row"><span class="field-label">Utility Charges</span><span class="field-value">{{utilityStatus}}</span></div>
+      <div class="field-row"><span class="field-label">Mortgage Status</span><span class="field-value">{{mortgageStatus}}</span></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <p>This NOC is valid for <strong>30 days</strong> from the date of issuance and is issued for the sole purpose of property transfer with the Dubai Land Department.</p>
+  </div>
+
+  <div class="signature-block">
+    <div class="signature-line"><div class="line">Authorized Signatory</div></div>
+    <div class="signature-line"><div class="line">Date: {{date}}</div></div>
+  </div>
+
+  <div class="footer">
+    <div class="stamp">NOC ISSUED</div>
+    <p>Ref: NOC-{{referenceNumber}} | Valid until: {{validUntil}}</p>
+    <p>White Caves Real Estate LLC — Dubai, UAE</p>
+  </div>
+</div></body></html>`;
