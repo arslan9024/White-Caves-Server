@@ -201,7 +201,7 @@ router.get('/health', async (_req: Request, res: Response) => {
   let dbStatus: 'CONNECTED' | 'DEGRADED' = 'CONNECTED';
   let prismaLatencyMs = 0;
   try {
-    await prisma.$queryRaw`SELECT 1`;
+    await prisma.property.count();
     prismaLatencyMs = Date.now() - dbStart;
   } catch {
     dbStatus = 'DEGRADED';
