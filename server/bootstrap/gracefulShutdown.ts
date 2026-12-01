@@ -1,3 +1,5 @@
+import { pauseCampaignsOnShutdown } from '../services/whatsapp/lindaCampaignExecutor.js';
+
 /**
  * Graceful shutdown handler for SIGTERM/SIGINT (Point 34).
  */
@@ -10,6 +12,7 @@ export function registerGracefulShutdown(
   const shutdown = async () => {
     if (shuttingDown) return;
     shuttingDown = true;
+    pauseCampaignsOnShutdown();
     try {
       await closeHttp();
       await closeDb();

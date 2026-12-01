@@ -25,6 +25,27 @@ import { getOrInitLindaRuntime } from '../../controllers/linda/lindaCommon.js';
 
 const router = Router();
 const db = prisma as any;
+const reservationLocks = new Map<string, { version: number; lockedAt: number; lockedBy?: string }>();
+
+export function acquireOptimisticReservationLock(
+  propertyId: string,
+  expectedVersion?: number,
+  lockedBy?: string
+): { version: number } {
+  const current = reservationLocks.get(propertyId);
+  if (inMemoryLeasedIds.has(propertyId)) {
+    throw new AppError('Property is already leased or reserved', 409);
+  }
+  if (expectedVersion !== undefined && (current?.version ?? 0) !== expectedVersion) {
+    throw new AppError('Optimistic concurrency conflict on property reservation', 409);
+  }
+  if (current && Date.now() - current.lockedAt < 30_000) {
+    throw new AppError('Property reservation lock is currently held', 409);
+  }
+  const nextVersion = (current?.version ?? 0) + 1;
+  reservationLocks.set(propertyId, { version: nextVersion, lockedAt: Date.now(), lockedBy });
+  return { version: nextVersion };
+}
 
 
 router.get(
@@ -49,6 +70,9 @@ router.post(
       new Date(new Date(startDate).getTime() + 365 * 86400000).toISOString().split('T')[0];
 
     if (!propertyId) throw new AppError('propertyId is required to close a leasing contract', 400);
+
+    const expectedVersion = body.version !== undefined ? Number(body.version) : undefined;
+    acquireOptimisticReservationLock(propertyId, expectedVersion, req.user?.id);
 
     const matchedProp = FALLBACK_PUBLIC_RENTALS.find(
       p => p.id === propertyId || p.slug === propertyId

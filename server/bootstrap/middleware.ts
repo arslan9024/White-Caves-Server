@@ -6,6 +6,10 @@ import compression from 'compression';
 import cookieParser from 'cookie-parser';
 import { requestIdMiddleware } from '../middleware/requestId.js';
 import { piiLogScrubber } from '../middleware/piiLogScrubber.js';
+import {
+  idempotencyKeyMiddleware,
+  piiLogRedactionMiddleware,
+} from '../middleware/aegisHardeningMiddleware.js';
 import cspMiddleware, { cspReportHandler } from '../middleware/csp.js';
 import {
   API_PREFIX,
@@ -131,6 +135,8 @@ export function configureMiddleware(app: Express, runtime: ServerRuntime): void 
     })
   );
   app.use(express.urlencoded({ limit: '1mb', extended: true }));
+  app.use(piiLogRedactionMiddleware);
+  app.use(['/api/leasing-ops', '/api/public-leasing', '/api/linda', '/api/campaigns'], idempotencyKeyMiddleware);
 
   // Cookie parsing — required for httpOnly refresh-token cookie on /api/auth/refresh
   app.use(cookieParser());

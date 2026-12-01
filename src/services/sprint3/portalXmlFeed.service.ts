@@ -5,10 +5,20 @@ export interface PortalXmlUnit {
   rentAed: number;
   trakheesiNo: string;
   trakheesiExpired: boolean;
+  trakheesiExpiresAt?: string | Date;
 }
 
-export function buildPortalXmlFeed(units: PortalXmlUnit[]): string {
-  const active = units.filter((u) => !u.trakheesiExpired && Boolean(u.trakheesiNo));
+const TRAKHEESI_24H_BUFFER_MS = 24 * 60 * 60 * 1000;
+
+export function isTrakheesiValid24h(unit: PortalXmlUnit, asOf = new Date()): boolean {
+  if (unit.trakheesiExpired || !unit.trakheesiNo) return false;
+  if (!unit.trakheesiExpiresAt) return true;
+  const expiresMs = new Date(unit.trakheesiExpiresAt).getTime();
+  return Number.isFinite(expiresMs) && expiresMs - asOf.getTime() > TRAKHEESI_24H_BUFFER_MS;
+}
+
+export function buildPortalXmlFeed(units: PortalXmlUnit[], asOf = new Date()): string {
+  const active = units.filter((u) => isTrakheesiValid24h(u, asOf));
   const items = active
     .map(
       (u) =>

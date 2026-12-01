@@ -21,8 +21,8 @@ import { assignCluster } from '../utils/clusterAutoAssigner.js';
  * @param {string} phone - Phone number
  * @returns {string} - Normalized phone
  */
-export { preparePropertyData, prepareOwnerData } from './import/importDataPreparer.js';
-import { preparePropertyData, prepareOwnerData } from './import/importDataPreparer.js';
+export { preparePropertyData, prepareOwnerData, normalizePhone } from './import/importDataPreparer.js';
+import { preparePropertyData, prepareOwnerData, normalizePhone } from './import/importDataPreparer.js';
 /**
  */
 export async function executeImport(sessionId, rows, options = {}) {

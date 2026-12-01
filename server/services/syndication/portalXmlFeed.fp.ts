@@ -46,7 +46,7 @@ export function isEligibleForFeed(
   if (listing.status !== 'AVAILABLE') return false;
   const expiry = new Date(listing.trakheesiExpiresAt);
   const now = asOf ?? new Date();
-  return expiry > now;
+  return expiry.getTime() - now.getTime() > 24 * 60 * 60 * 1000;
 }
 
 /**

@@ -1,5 +1,5 @@
 // @ts-nocheck
-function normalizePhone(phone) {
+export function normalizePhone(phone) {
   if (!phone) return null;
 
   const cleaned = phone.toString().replace(/[^\d+]/g, '');

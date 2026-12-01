@@ -3,6 +3,7 @@ import { WhatsAppEngineStatus, type WhatsAppChatSummary, type WhatsAppMessage, t
 import { formatChatId, normalizeIncomingMessage } from './whatsAppMessageHelpers.js';
 import { isIsolatedWorkerMode, callWorkerRpc } from '../worker/lindaWorkerBridge.js';
 import { getSocketServer } from '../../socketServer.js';
+import { isDncOptOutKeyword } from '../campaignGuardrails.fp.js';
 
 export async function getConversationsHelper(engine: any): Promise<WhatsAppChatSummary[]> {
     if (isIsolatedWorkerMode()) {
@@ -104,3 +105,15 @@ export function setStatusHelper(engine: any, newStatus: WhatsAppEngineStatus): v
       }
     }
   }
+
+export function handleInboundDncSuppressionHelper(
+  engine: any,
+  fromPhone: string,
+  messageBody: string
+): { suppressed: boolean; keywordMatched: boolean } {
+  if (!isDncOptOutKeyword(messageBody)) {
+    return { suppressed: false, keywordMatched: false };
+  }
+  engine?.emit?.('dnc_opt_out', { fromPhone, messageBody, timestamp: Date.now() });
+  return { suppressed: true, keywordMatched: true };
+}
