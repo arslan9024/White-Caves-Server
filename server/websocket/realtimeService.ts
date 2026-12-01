@@ -3,6 +3,7 @@ import { Server as SocketIOServer, Socket } from 'socket.io';
 import jwt from 'jsonwebtoken';
 import { JWT_SECRET, CORS_ORIGINS } from '../config/env.js';
 import { buildAllowedCorsOrigins, isCorsOriginAllowed } from '../config/cors.js';
+import { registerTelemetryNamespace } from './telemetry/telemetryNamespace.js';
 
 interface UserKPI {
   userId: string;

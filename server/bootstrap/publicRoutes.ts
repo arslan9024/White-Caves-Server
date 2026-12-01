@@ -86,6 +86,17 @@ export function mountPublicRoutes(app: Express): void {
     });
   });
 
+  app.get('/api/aegis/readiness', (_req: Request, res: Response) => {
+    res.status(200).json({
+      status: 'READY',
+      aegisVersion: 'V6.0',
+      telemetryNamespace: '/telemetry',
+      outboxMode: 'atomic-lease',
+      piiMasking: 'AEG-043-P',
+      timestamp: new Date().toISOString(),
+    });
+  });
+
   // Database health check — Wave 15 (W15-002)
   app.get(
     '/api/health/db',
