@@ -10,15 +10,31 @@ const router = Router();
 
 const isSyndicationEnabled = () => process.env.SYNDICATION_ENABLED === 'true';
 
+const PORTAL_XML_TTL_MS = 5 * 60 * 1000;
+let portalXmlCache: { xml: string; expiresAt: number } | null = null;
+
+export function invalidatePortalXmlCache(): void {
+  portalXmlCache = null;
+}
+
 // ─── GET /api/feeds/portals.xml — Unified Trakheesi-Guarded XML Feed ──────
 router.get(
   '/portals.xml',
   asyncHandler(async (_req: Request, res: Response) => {
+    const now = Date.now();
+    if (portalXmlCache && portalXmlCache.expiresAt > now) {
+      res.header('Content-Type', 'application/xml; charset=utf-8');
+      res.header('X-Cache', 'HIT');
+      res.status(200).send(portalXmlCache.xml);
+      return;
+    }
     const properties = await prisma.property.findMany({
       take: 500,
     });
     const xml = generatePortalXmlFeed(properties as unknown as Parameters<typeof generatePortalXmlFeed>[0]);
+    portalXmlCache = { xml, expiresAt: now + PORTAL_XML_TTL_MS };
     res.header('Content-Type', 'application/xml; charset=utf-8');
+    res.header('X-Cache', 'MISS');
     res.status(200).send(xml);
   })
 );

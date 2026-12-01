@@ -196,12 +196,30 @@ router.get('/telemetry', async (_req: Request, res: Response) => {
   res.status(200).json(payload);
 });
 
-router.get('/health', (_req: Request, res: Response) => {
+router.get('/health', async (_req: Request, res: Response) => {
+  const dbStart = Date.now();
+  let dbStatus: 'CONNECTED' | 'DEGRADED' = 'CONNECTED';
+  let prismaLatencyMs = 0;
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    prismaLatencyMs = Date.now() - dbStart;
+  } catch {
+    dbStatus = 'DEGRADED';
+    prismaLatencyMs = Date.now() - dbStart;
+  }
+
+  const mem = process.memoryUsage();
   res.status(200).json({
     status: 'PASS',
     policyVersion: getLivePolicyVersion(),
     zeroBacklogGate: 'VERIFIED',
     accelerationGain: '300%',
+    timestamp: new Date().toISOString(),
+    uptimeSeconds: Math.floor(process.uptime()),
+    prismaLatencyMs,
+    dbStatus,
+    rssMemoryMb: Math.round(mem.rss / (1024 * 1024)),
+    heapUsedMb: Math.round(mem.heapUsed / (1024 * 1024)),
   });
 });
 
