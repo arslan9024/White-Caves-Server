@@ -20,6 +20,7 @@ import {
   deleteDepartmentNode,
 } from '../../src/app/(dashboard)/departments/actions.js';
 
+import corporateDeptSquadRouter from './corporateDeptSquadRoutes.js';
 const router = Router();
 const CACHE_KEY_CORPORATE_DEPTS = 'corporate_departments:overview';
 const CACHE_TTL_CORPORATE_DEPTS = 60; // 60 seconds
@@ -278,72 +279,6 @@ router.post(
   })
 );
 
-router.post(
-  '/:parentDeptId/sub-departments',
-  asyncHandler(async (req: AuthCorporateRouteRequest, res: Response) => {
-    const { title, slug, code } = req.body;
-    const subDept = await createSubDepartment(
-      req.params.parentDeptId,
-      title,
-      slug,
-      code,
-      req.user?.email
-    );
-    res.status(201).json({ success: true, data: subDept });
-  })
-);
-
-router.post(
-  '/squads',
-  asyncHandler(async (req: AuthCorporateRouteRequest, res: Response) => {
-    const { subDepartmentId, name, supervisorId } = req.body;
-    const squad = await createTeamSquad(subDepartmentId, name, supervisorId, req.user?.email);
-    res.status(201).json({ success: true, data: squad });
-  })
-);
-
-router.patch(
-  '/squads/:squadId/rename',
-  asyncHandler(async (req: AuthCorporateRouteRequest, res: Response) => {
-    const squad = await renameTeamSquad(req.params.squadId, req.body.newName, req.user?.email);
-    res.json({ success: true, data: squad });
-  })
-);
-
-router.patch(
-  '/personnel/:personnelId/assign',
-  asyncHandler(async (req: AuthCorporateRouteRequest, res: Response) => {
-    const member = await assignMemberToSquad(
-      req.params.personnelId,
-      req.body.targetSquadId ?? null,
-      req.user?.email
-    );
-    res.json({ success: true, data: member });
-  })
-);
-
-router.patch(
-  '/personnel/:personnelId/role',
-  asyncHandler(async (req: AuthCorporateRouteRequest, res: Response) => {
-    const member = await promoteDemotePersonnel(
-      req.params.personnelId,
-      req.body.newRole,
-      req.user?.email
-    );
-    res.json({ success: true, data: member });
-  })
-);
-
-router.patch(
-  '/personnel/:personnelId/prompt',
-  asyncHandler(async (req: AuthCorporateRouteRequest, res: Response) => {
-    const member = await updateAIPersonaPrompt(
-      req.params.personnelId,
-      req.body.newPrompt,
-      req.user?.email
-    );
-    res.json({ success: true, data: member });
-  })
-);
+router.use('/', corporateDeptSquadRouter);
 
 export default router;
