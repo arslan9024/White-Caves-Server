@@ -16,6 +16,10 @@ import { asyncHandler, AppError } from '../middleware/errorHandler.js';
 import { requirePermission } from '../middleware/rbac.js';
 import { executeCampaign, getCampaignAnalytics } from '../services/broadcastCampaignService.js';
 import { validateIdParam } from '../utils/validate.js';
+import { loadSentLedger, getTodayGstDate } from '../services/nina/dh2Part1SentLedger.js';
+import { lindaMultiSimPool } from '../services/whatsapp/LindaMultiSimPoolService.js';
+import { executeLindaOutreachHelper } from '../services/whatsapp/lindaCampaignExecutor.js';
+import { isWithinDubaiQuietHours } from '../services/whatsapp/campaignGuardrails.fp.js';
 
 const router = Router();
 
@@ -70,6 +74,75 @@ router.post(
     res.status(201).json({
       success: true,
       data: campaign,
+    });
+  })
+);
+
+// ─── GET /api/campaigns/dh2/part1/diagnose — Diagnose DH2 Part 1 pipeline ─
+router.get(
+  '/dh2/part1/diagnose',
+  requirePermission('manage_marketing'),
+  asyncHandler(async (_req: Request, res: Response) => {
+    const ledger = loadSentLedger();
+    const todayGst = getTodayGstDate();
+    const todayEntries = ledger.entries.filter(e => e.dateGst === todayGst);
+    const failedEntries = ledger.entries.filter(e => e.status !== 'sent');
+    const accounts = lindaMultiSimPool.listPoolAccounts();
+    const connectedSims = accounts.filter(a => a.isConnected).map(a => a.phoneNumber);
+
+    res.status(200).json({
+      success: true,
+      data: {
+        campaignId: 'camp-damac-hills-2',
+        partId: 'part-1-discovery-greeting',
+        todayGst,
+        withinDubaiQuietHours: isWithinDubaiQuietHours(),
+        globalOutreachPaused: process.env.LINDA_OUTREACH_PAUSED !== 'false',
+        connectedSimsCount: connectedSims.length,
+        totalSimsCount: accounts.length,
+        totalLedgerEntries: ledger.entries.length,
+        todaySentCount: todayEntries.filter(e => e.status === 'sent').length,
+        todayFailedCount: todayEntries.filter(e => e.status !== 'sent').length,
+        totalFailedCount: failedEntries.length,
+        recentFailures: failedEntries.slice(-10),
+      },
+    });
+  })
+);
+
+// ─── POST /api/campaigns/dh2/part1/retry-failed — Retry failed DH2 Part 1 ──
+router.post(
+  '/dh2/part1/retry-failed',
+  requirePermission('manage_marketing'),
+  asyncHandler(async (req: Request, res: Response) => {
+    const { dryRun = false, overrideQuietHours = false, limit = 20 } = (req.body || {}) as {
+      dryRun?: boolean;
+      overrideQuietHours?: boolean;
+      limit?: number;
+    };
+
+    const ledger = loadSentLedger();
+    const failedRecipients = ledger.entries
+      .filter(e => e.status !== 'sent')
+      .slice(0, Math.max(1, Math.min(100, Number(limit) || 20)))
+      .map((e: any) => ({
+        phone: e.recipientPhone || e.phone || '',
+        ownerName: e.ownerName,
+        cluster: e.cluster,
+        unitRef: e.unit || e.unitRef,
+      }))
+      .filter((r: { phone: string }) => Boolean(r.phone));
+
+    const result = await executeLindaOutreachHelper(lindaMultiSimPool, {
+      recipients: failedRecipients,
+      dryRun: Boolean(dryRun),
+      overrideQuietHours: Boolean(overrideQuietHours),
+      campaignId: 'camp-damac-hills-2',
+    });
+
+    res.status(200).json({
+      success: true,
+      data: result,
     });
   })
 );

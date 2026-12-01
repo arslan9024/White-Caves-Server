@@ -117,3 +117,24 @@ export function handleInboundDncSuppressionHelper(
   engine?.emit?.('dnc_opt_out', { fromPhone, messageBody, timestamp: Date.now() });
   return { suppressed: true, keywordMatched: true };
 }
+
+/**
+ * Waits until the WhatsApp engine reaches READY/connected state or times out.
+ */
+export async function waitUntilConnectedHelper(
+  engine: any,
+  timeoutMs = 15_000,
+  pollIntervalMs = 250
+): Promise<boolean> {
+  if (!engine) return false;
+  if (typeof engine.isConnected === 'function' && engine.isConnected()) return true;
+  if (engine.status === WhatsAppEngineStatus.READY && engine.sessionActive) return true;
+
+  const deadline = Date.now() + Math.max(250, timeoutMs);
+  while (Date.now() < deadline) {
+    await new Promise(resolve => setTimeout(resolve, pollIntervalMs));
+    if (typeof engine.isConnected === 'function' && engine.isConnected()) return true;
+    if (engine.status === WhatsAppEngineStatus.READY && engine.sessionActive) return true;
+  }
+  return false;
+}
