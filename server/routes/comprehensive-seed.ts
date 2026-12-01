@@ -8,6 +8,7 @@ import TenancyDeal from '../models/TenancyDeal.js';
 import SalesDeal from '../models/SalesDeal.js';
 import User from '../models/User.js';
 import Department from '../models/Department.js';
+import comprehensiveSeedStatsRouter from './comprehensiveSeedStatsRoutes.js';
 import {
   EMPLOYEES_DEMO,
   USERS_DEMO,
@@ -305,79 +306,6 @@ router.post('/all', async (req, res) => {
   }
 });
 
-router.get('/stats', async (req, res) => {
-  try {
-    const [employees, users, properties, leads, tenancyDeals, salesDeals] = await Promise.all([
-      Employee.countDocuments(),
-      User.countDocuments(),
-      InventoryProperty.countDocuments(),
-      Lead.countDocuments(),
-      TenancyDeal.countDocuments(),
-      SalesDeal.countDocuments()
-    ]);
-    
-    const leadsByStatus = await Lead.getLeadsByStatus();
-    const leadsBySource = await Lead.getLeadsBySource();
-    
-    const propertyStats = await InventoryProperty.aggregate([
-      { $match: { isActive: true } },
-      { $group: {
-        _id: '$status',
-        count: { $sum: 1 },
-        totalValue: { $sum: '$askingPrice' }
-      }}
-    ]);
-    
-    const dealStats = {
-      tenancy: await TenancyDeal.aggregate([
-        { $group: { _id: '$status', count: { $sum: 1 } } }
-      ]),
-      sales: await SalesDeal.aggregate([
-        { $group: { _id: '$status', count: { $sum: 1 } } }
-      ])
-    };
-    
-    res.json({
-      success: true,
-      data: {
-        counts: { employees, users, properties, leads, tenancyDeals, salesDeals },
-        leadsByStatus,
-        leadsBySource,
-        propertyStats,
-        dealStats
-      }
-    });
-  } catch (error) {
-    res.status(500).json({ success: false, error: error.message });
-  }
-});
-
-router.delete('/clear', async (req, res) => {
-  try {
-    const [employees, users, properties, leads, tenancyDeals, salesDeals] = await Promise.all([
-      Employee.deleteMany({}),
-      User.deleteMany({}),
-      InventoryProperty.deleteMany({}),
-      Lead.deleteMany({}),
-      TenancyDeal.deleteMany({}),
-      SalesDeal.deleteMany({})
-    ]);
-    
-    res.json({
-      success: true,
-      message: 'All demo data cleared',
-      deleted: {
-        employees: employees.deletedCount,
-        users: users.deletedCount,
-        properties: properties.deletedCount,
-        leads: leads.deletedCount,
-        tenancyDeals: tenancyDeals.deletedCount,
-        salesDeals: salesDeals.deletedCount
-      }
-    });
-  } catch (error) {
-    res.status(500).json({ success: false, error: error.message });
-  }
-});
+router.use('/', comprehensiveSeedStatsRouter);
 
 export default router;

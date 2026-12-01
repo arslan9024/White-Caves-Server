@@ -3,106 +3,19 @@ import TenancyDeal from '../models/TenancyDeal.js';
 import SalesDeal from '../models/SalesDeal.js';
 import DemoData from '../models/DemoData.js';
 
-const DEMO_LANDLORD = {
-  name: 'Ahmed Al Maktoum',
-  email: 'ahmed.landlord@demo.whitecaves.ae',
-  phone: '+971501234567',
-  emiratesId: '784-1985-1234567-1',
-  type: 'individual'
-};
+import {
+  DEMO_LANDLORD,
+  DEMO_TENANT,
+  DEMO_BUYER,
+  DEMO_SELLER,
+  DEMO_LEASING_BROKER,
+  DEMO_OFFPLAN_BROKER,
+  DEMO_SECONDARY_BROKER,
+  DEMO_LEASING_PROPERTY,
+  DEMO_OFFPLAN_PROPERTY,
+  DEMO_SECONDARY_PROPERTY,
+} from './demoDataFixtures.js';
 
-const DEMO_TENANT = {
-  name: 'Sarah Johnson',
-  email: 'sarah.tenant@demo.whitecaves.ae',
-  phone: '+971502345678',
-  emiratesId: '784-1990-2345678-2',
-  employer: 'Emirates NBD',
-  monthlyIncome: 35000,
-  kycStatus: 'verified'
-};
-
-const DEMO_BUYER = {
-  name: 'Mohammed Al Rashid',
-  email: 'mohammed.buyer@demo.whitecaves.ae',
-  phone: '+971503456789',
-  emiratesId: '784-1988-3456789-3',
-  nationality: 'UAE',
-  kycStatus: 'verified'
-};
-
-const DEMO_SELLER = {
-  name: 'Fatima Hassan',
-  email: 'fatima.seller@demo.whitecaves.ae',
-  phone: '+971504567890',
-  emiratesId: '784-1975-4567890-4',
-  type: 'individual'
-};
-
-const DEMO_LEASING_BROKER = {
-  name: 'Omar Khalid',
-  email: 'omar.broker@whitecaves.ae',
-  phone: '+971505678901',
-  brnNumber: 'BRN-12345',
-  assignedBy: 'Daisy AI',
-  assignedAt: new Date()
-};
-
-const DEMO_OFFPLAN_BROKER = {
-  name: 'Layla Ahmed',
-  email: 'layla.broker@whitecaves.ae',
-  phone: '+971506789012',
-  brnNumber: 'BRN-23456',
-  specialization: 'off_plan',
-  assignedBy: 'Clara AI',
-  assignedAt: new Date()
-};
-
-const DEMO_SECONDARY_BROKER = {
-  name: 'Khalid Mansoor',
-  email: 'khalid.broker@whitecaves.ae',
-  phone: '+971507890123',
-  brnNumber: 'BRN-34567',
-  specialization: 'secondary',
-  assignedBy: 'Sophia AI',
-  assignedAt: new Date()
-};
-
-const DEMO_LEASING_PROPERTY = {
-  address: 'Villa 42, Street 5, Jumeirah Village Circle',
-  area: 'JVC',
-  type: 'Villa',
-  bedrooms: 4,
-  bathrooms: 5,
-  size: 3500,
-  annualRent: 180000,
-  securityDeposit: 15000
-};
-
-const DEMO_OFFPLAN_PROPERTY = {
-  address: 'Unit 1205, Tower A, Creek Harbour',
-  area: 'Dubai Creek Harbour',
-  project: 'Creek Rise',
-  developer: 'Emaar Properties',
-  type: 'Apartment',
-  bedrooms: 2,
-  bathrooms: 3,
-  size: 1450,
-  askingPrice: 2800000,
-  isOffPlan: true
-};
-
-const DEMO_SECONDARY_PROPERTY = {
-  address: 'Apt 804, Marina Heights, Dubai Marina',
-  area: 'Dubai Marina',
-  project: 'Marina Heights',
-  developer: 'Damac Properties',
-  type: 'Apartment',
-  bedrooms: 3,
-  bathrooms: 4,
-  size: 2100,
-  askingPrice: 3500000,
-  isOffPlan: false
-};
 
 export async function seedDemoTenancyDeal() {
   const existingDemo = await TenancyDeal.findOne({ isDemo: true, 'property.area': 'JVC' });
@@ -402,3 +315,4 @@ export default {
   seedDemoKYCCase,
   seedAllDemoData
 };
+
