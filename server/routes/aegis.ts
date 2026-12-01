@@ -205,6 +205,15 @@ router.get('/health', (_req: Request, res: Response) => {
   });
 });
 
+router.get('/readiness', async (_req: Request, res: Response) => {
+  try {
+    await prisma.property.count();
+    res.status(200).json({ ready: true, db: 'CONNECTED', timestamp: new Date().toISOString() });
+  } catch {
+    res.status(503).json({ ready: false, db: 'DISCONNECTED', timestamp: new Date().toISOString() });
+  }
+});
+
 router.post('/internal/ping', requireInternalToken, (_req: Request, res: Response) => {
   res.status(200).json({ ok: true, service: 'aegis-internal' });
 });
