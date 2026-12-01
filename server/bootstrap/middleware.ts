@@ -5,6 +5,7 @@ import path from 'path';
 import compression from 'compression';
 import cookieParser from 'cookie-parser';
 import { requestIdMiddleware } from '../middleware/requestId.js';
+import { piiLogScrubber } from '../middleware/piiLogScrubber.js';
 import cspMiddleware, { cspReportHandler } from '../middleware/csp.js';
 import {
   API_PREFIX,
@@ -34,6 +35,7 @@ export function configureMiddleware(app: Express, runtime: ServerRuntime): void 
   const allowedCorsOrigins = buildAllowedCorsOrigins(CORS_ORIGINS, process.env.NODE_ENV);
   // Request ID — must be first so every log/response includes correlation ID
   app.use(requestIdMiddleware);
+  app.use(piiLogScrubber);
 
   app.use(async (req: Request, _res: Response, next: NextFunction) => {
     if (runtime.dbInitPromise && req.path !== '/api/health' && req.path !== '/api/v1/health') {

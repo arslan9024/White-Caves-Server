@@ -9,6 +9,7 @@ import contactRoutes from '../routes/contact.js';
 import aiChatRoutes from '../routes/aiChat.js';
 import sitemapRoutes from '../routes/sitemap.js';
 import publicLeasingRoutes from '../routes/publicLeasing.js';
+import { publicCacheHeaders } from '../middleware/publicCacheHeaders.js';
 import dianaEmailRoutes from '../../src/routes/dianaEmailRoutes.js';
 import { cacheService } from '../services/CacheService.js';
 import { isAuthenticationRequired } from '../config/authenticationPolicy.js';
@@ -154,7 +155,7 @@ export function mountPublicRoutes(app: Express): void {
   app.use('/api/contact', contactRoutes);
 
   // Public Rental Storefront & Lead Inquiry API (public — strictly sanitized DTOs)
-  app.use('/api/public', publicLeasingRoutes);
+  app.use('/api/public', publicCacheHeaders(60), publicLeasingRoutes);
 
   // AI Diana Supervisor (SUP-02-6-01-1 under MGR-02-6 AI Celine) Property Owner Email Campaign Engine
   app.use('/api/diana/campaigns', dianaEmailRoutes);
