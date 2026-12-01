@@ -120,8 +120,9 @@ export function mountDomainRoutes(app: Express): void {
   // Properties API (Mary - Inventory Manager)
   app.use('/api/properties', propertiesRoutes);
 
-  // Portal syndication API (Property Finder / Bayut queueing)
+  // Portal syndication API (Property Finder / Bayut queueing & /api/feeds/portals.xml)
   app.use('/api/syndication', syndicationRoutes);
+  app.use('/api/feeds', syndicationRoutes);
 
   // Agents API
   app.use('/api/agents', agentsRoutes);

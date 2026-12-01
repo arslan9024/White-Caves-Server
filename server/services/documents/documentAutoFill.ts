@@ -3,6 +3,7 @@ export { DOCUMENT_ENTITY_MAP } from './autoFill/autoFillHelpers.js';
 import { DOCUMENT_ENTITY_MAP, type AutoFillContext, type AutoFillResult, type AutoFillableEntity } from './autoFill/autoFillHelpers.js';
 import { autoFillMoU, autoFillFormF, autoFillNOC } from './autoFill/autoFillContracts.js';
 import { autoFillCommissionInvoice, autoFillViewingReport, autoFillOfferLetter, AUTO_FILL_MAP } from './autoFill/autoFillDeals.js';
+import { logger } from '../../utils/logger.js';
 
 export async function autoFillVariables(
   type: string,

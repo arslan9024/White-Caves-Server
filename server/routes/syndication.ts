@@ -4,10 +4,24 @@ import { asyncHandler, AppError } from '../middleware/errorHandler.js';
 import { prisma } from '../database.js';
 
 import { generatePropertyFinderXml, generateBayutXml } from '../services/portalSyncService.js';
+import { generatePortalXmlFeed } from '../services/syndication/portalXmlFeed.fp.js';
 
 const router = Router();
 
 const isSyndicationEnabled = () => process.env.SYNDICATION_ENABLED === 'true';
+
+// ─── GET /api/feeds/portals.xml — Unified Trakheesi-Guarded XML Feed ──────
+router.get(
+  '/portals.xml',
+  asyncHandler(async (_req: Request, res: Response) => {
+    const properties = await prisma.property.findMany({
+      take: 500,
+    });
+    const xml = generatePortalXmlFeed(properties as unknown as Parameters<typeof generatePortalXmlFeed>[0]);
+    res.header('Content-Type', 'application/xml; charset=utf-8');
+    res.status(200).send(xml);
+  })
+);
 
 // ─── GET /api/syndication/propertyfinder — XML Feed ──────────────────────
 router.get(

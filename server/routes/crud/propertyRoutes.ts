@@ -1,6 +1,8 @@
 // @ts-nocheck
 import express from 'express';
 import InventoryProperty from '../../models/InventoryProperty.js';
+import { evaluateTrakheesiPublishability } from '../../shared/codecs/trakheesiGuard.fp.js';
+import { maskPublicPropertyDto } from '../../shared/codecs/privacyMasker.fp.js';
 const router = express.Router();
 router.get('/properties', async (req, res) => {
   try {
@@ -54,9 +56,14 @@ router.get('/properties', async (req, res) => {
       InventoryProperty.countDocuments(query)
     ]);
     
+    const safeProperties = properties
+      .map((p) => (typeof p.toObject === 'function' ? p.toObject() : p))
+      .filter((p) => evaluateTrakheesiPublishability(p).publishable)
+      .map((p) => maskPublicPropertyDto(p));
+
     res.json({
       success: true,
-      data: properties,
+      data: safeProperties,
       pagination: {
         page: Number(page),
         limit: Number(limit),
@@ -112,8 +119,13 @@ router.get('/properties/:id', async (req, res) => {
     if (!property) {
       return res.status(404).json({ success: false, error: 'Property not found' });
     }
+    const rawProperty = typeof property.toObject === 'function' ? property.toObject() : property;
+    const guard = evaluateTrakheesiPublishability(rawProperty);
+    if (!guard.publishable) {
+      return res.status(404).json({ success: false, error: 'Property not available for public listing' });
+    }
     await InventoryProperty.findByIdAndUpdate(req.params.id, { $inc: { views: 1 } });
-    res.json({ success: true, data: property });
+    res.json({ success: true, data: maskPublicPropertyDto(rawProperty) });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }
