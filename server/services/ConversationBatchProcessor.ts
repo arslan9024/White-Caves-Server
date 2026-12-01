@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { runWithRetryHelper, generateReportHelper, getTemperatureBreakdownHelper } from './conversationBatchReporting.js';
 /**
  * Conversation Batch Processor - Phase 1C Part 3
  * Batch-analyzes conversation histories and updates lead scores
@@ -304,90 +305,8 @@ export class ConversationBatchProcessor {
     return chunks;
   }
 
-  /**
-   * Run batch analysis with retry logic
-   * @param {String} jobId
-   * @param {Array} candidates
-   * @param {Object} repository
-   * @param {Number} attemptNumber
-   * @returns {Object} Results
-   */
-  static async runWithRetry(jobId, candidates, repository, attemptNumber = 1) {
-    try {
-      return await this.processBatch(jobId, candidates, repository);
-    } catch (error) {
-      if (attemptNumber < this.CONFIG.retryAttempts) {
-        console.warn(`⚠️ Batch process failed, retrying (${attemptNumber}/${this.CONFIG.retryAttempts})...`);
-        await new Promise(resolve => 
-          setTimeout(resolve, this.CONFIG.retryDelayMs * attemptNumber)
-        );
-        return this.runWithRetry(jobId, candidates, repository, attemptNumber + 1);
-      }
-      throw error;
-    }
-  }
-
-  /**
-   * Generate batch processing report
-   * @param {Object} results - Results from processBatch
-   * @returns {String} Formatted report
-   */
-  static generateReport(results) {
-    const report = `
-╔════════════════════════════════════════════════════════════╗
-║         CONVERSATION BATCH PROCESSING REPORT               ║
-╚════════════════════════════════════════════════════════════╝
-
-Job ID: ${results.jobId}
-Started: ${results.startedAt.toISOString()}
-Completed: ${results.completedAt?.toISOString() || 'In Progress'}
-Duration: ${results.processingTimeMs}ms
-
-📊 STATISTICS
-─────────────────────────────────────────────────────────────
-Total Processed: ${results.processed}
-Successfully Updated: ${results.updated}
-Skipped: ${results.skipped}
-Failed: ${results.failed}
-
-Success Rate: ${((results.updated / results.processed) * 100).toFixed(1)}%
-
-${results.errors.length > 0 ? `
-⚠️ ERRORS (${results.errors.length})
-─────────────────────────────────────────────────────────────
-${results.errors.map(e => `• ${e.candidateId}: ${e.error}`).join('\n')}
-` : ''}
-
-📈 TEMPERATURE BREAKDOWN
-─────────────────────────────────────────────────────────────
-${this.getTemperatureBreakdown(results.processedCandidates)}
-
-═════════════════════════════════════════════════════════════
-    `;
-
-    return report;
-  }
-
-  /**
-   * Get breakdown of candidates by temperature
-   * @param {Array} candidates
-   * @returns {String}
-   */
-  static getTemperatureBreakdown(candidates) {
-    const breakdown = {
-      HOT: 0,
-      WARM: 0,
-      COLD: 0
-    };
-
-    candidates.forEach(c => {
-      if (c.temperature) {
-        breakdown[c.temperature]++;
-      }
-    });
-
-    return `🔴 Hot:  ${breakdown.HOT}  |  🟡 Warm: ${breakdown.WARM}  |  🔵 Cold: ${breakdown.COLD}`;
-  }
+  static async runWithRetry(jobId, candidates, repository, attemptNumber = 1) { return runWithRetryHelper(this, jobId, candidates, repository, attemptNumber); }
+  static generateReport(results) { return generateReportHelper(this, results); }
+  static getTemperatureBreakdown(candidates) { return getTemperatureBreakdownHelper(this, candidates); }
 }
-
 export default ConversationBatchProcessor;

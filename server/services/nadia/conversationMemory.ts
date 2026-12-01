@@ -1,3 +1,4 @@
+import { clearOldConversationsHelper, getMemoryStatsHelper } from './conversationMemoryAdmin.js';
 /**
  * Conversation Memory System - Context-Aware State Management
  * Maintains conversation history, learns patterns, predicts next intents
@@ -319,47 +320,8 @@ export class ConversationMemory {
     return [];
   }
 
-  /**
-   * Clear old conversations (cleanup)
-   */
-  public clearOldConversations(): void {
-    const now = Date.now();
-    const keysToDelete: string[] = [];
-
-    for (const [key, state] of this.cache.entries()) {
-      if (now - state.lastUpdateTime.getTime() > this.MEMORY_TTL) {
-        keysToDelete.push(key);
-      }
-    }
-
-    for (const key of keysToDelete) {
-      this.cache.delete(key);
-    }
-  }
-
-  /**
-   * Get memory statistics
-   */
-  public getStats(): {
-    totalConversations: number;
-    totalMessages: number;
-    averageThemes: number;
-  } {
-    let totalMessages = 0;
-    let totalThemes = 0;
-
-    for (const state of this.cache.values()) {
-      totalMessages += state.messageHistory.length;
-      totalThemes += state.themes.length;
-    }
-
-    return {
-      totalConversations: this.cache.size,
-      totalMessages,
-      averageThemes: this.cache.size > 0 ? totalThemes / this.cache.size : 0,
-    };
-  }
-
+  public clearOldConversations(): void { clearOldConversationsHelper(this.cache, this.MEMORY_TTL); }
+  public getStats() { return getMemoryStatsHelper(this.cache); }
   /**
    * Export conversation for analysis
    */
@@ -370,3 +332,4 @@ export class ConversationMemory {
 
 // Export singleton instance
 export const conversationMemory = new ConversationMemory();
+

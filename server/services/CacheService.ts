@@ -1,3 +1,4 @@
+import { clearHelper, pingHelper, getStatsHelper, resetStatsHelper, disconnectHelper } from './cacheAdminHelpers.js';
 import logger from '../utils/logger.js';
 import { REDIS_URL } from '../config/env.js';
 import { CONNECTION_POOL_CONFIG, ConnectionPoolConfig } from '../config/connectionPool.js';
@@ -299,93 +300,15 @@ class CacheService {
     return count;
   }
 
-  /**
-   * Clear entire cache pool.
-   */
-  async clear(): Promise<void> {
-    if (this.isTestBypass()) return;
-
-    if (this.connected && this.client) {
-      try {
-        await this.client.flushdb();
-      } catch (err: unknown) {
-        this.log.warn('Redis flushdb failed:', (err as Error).message);
-      }
-    }
-    this.memoryCache.clear();
-  }
-
-  /**
-   * Check if the Redis connection is healthy.
-   */
-  async ping(): Promise<{ healthy: boolean; latencyMs: number }> {
-    if (this.connected && this.client) {
-      try {
-        const start = Date.now();
-        await this.client.ping();
-        return { healthy: true, latencyMs: Date.now() - start };
-      } catch {
-        return { healthy: false, latencyMs: 0 };
-      }
-    }
-    return { healthy: false, latencyMs: 0 };
-  }
-
-  /**
-   * Returns live cache telemetry, offload metrics, and DB connection pool sizing status.
-   */
-  getStats(): CacheStats {
-    const total = this.hitsCount + this.missesCount;
-    const hitRate = total > 0 ? `${((this.hitsCount / total) * 100).toFixed(1)}%` : '0.0%';
-
-    return {
-      hits: this.hitsCount,
-      misses: this.missesCount,
-      totalRequests: total,
-      hitRate,
-      dbQueriesSaved: this.dbQueriesSavedCount,
-      estimatedDbLatencySavedMs: this.dbQueriesSavedCount * ESTIMATED_AVG_DB_QUERY_MS,
-      activeKeys: this.memoryCache.size,
-      backend: this.connected ? 'redis' : 'memory',
-      redisConnected: this.connected,
-      poolConfig: CONNECTION_POOL_CONFIG,
-    };
-  }
-
-  /**
-   * Reset stats counters (useful in tests and benchmark runs).
-   */
-  resetStats(): void {
-    this.hitsCount = 0;
-    this.missesCount = 0;
-    this.dbQueriesSavedCount = 0;
-  }
-
-  get isAvailable(): boolean {
-    return this.connected;
-  }
-
-  /**
-   * Gracefully disconnect Redis and clear in-memory cache.
-   */
-  async disconnect(): Promise<void> {
-    if (this.cleanupTimer) {
-      clearInterval(this.cleanupTimer);
-      this.cleanupTimer = null;
-    }
-    this.memoryCache.clear();
-    if (this.client && this.connected) {
-      try {
-        await this.client.quit();
-        this.connected = false;
-        this.log.info('Redis cache client disconnected gracefully');
-      } catch (err) {
-        this.log.warn('Redis disconnect error:', (err as Error).message);
-      }
-    }
-  }
+  async clear(): Promise<void> { return clearHelper(this); }
+  async ping(): Promise<{ healthy: boolean; latencyMs: number }> { return pingHelper(this); }
+  getStats(): CacheStats { return getStatsHelper(this, CONNECTION_POOL_CONFIG, ESTIMATED_AVG_DB_QUERY_MS) as CacheStats; }
+  resetStats(): void { resetStatsHelper(this); }
+  get isAvailable(): boolean { return this.connected; }
+  async disconnect(): Promise<void> { return disconnectHelper(this); }
 }
 
 // Singleton exported for reuse across routes and services
 export const cacheService = new CacheService();
 export default cacheService;
+

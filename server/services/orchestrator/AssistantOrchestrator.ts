@@ -1,3 +1,4 @@
+import { registerHenryHandlersHelper } from './orchestratorHenryHandlers.js';
 /**
  * AssistantOrchestrator — Central Event Bus for AI Assistants
  *
@@ -293,35 +294,7 @@ class AssistantOrchestrator extends EventEmitter {
    * Register Henry's cross-assistant handlers.
    * Henry reacts to viewings, accepted offers, and high-value leads.
    */
-  registerHenryHandlers(): void {
-    this.registeredAssistants.add('henry');
-
-    this.onEvent('cross:viewing_booked', payload => {
-      console.info(
-        `[Orchestrator→Henry] Viewing for ${payload.propertyId} at ${payload.scheduledAt}. ` +
-          `Generating viewing agreement.`
-      );
-    });
-
-    this.onEvent('cross:offer_accepted', payload => {
-      console.info(
-        `[Orchestrator→Henry] Offer AED ${payload.offerAmount.toLocaleString()} accepted ` +
-          `on ${payload.propertyId}. Generating MOU.`
-      );
-    });
-
-    this.onEvent('nadia:lead_scored', payload => {
-      if (payload.leadScore >= 80) {
-        console.info(
-          `[Orchestrator→Henry] High-value lead (score ${payload.leadScore}) in ` +
-            `conversation ${payload.conversationId}. Pre-staging compliance check.`
-        );
-      }
-    });
-
-    console.info('[Orchestrator] Henry handlers registered.');
-  }
-
+  registerHenryHandlers(): void { registerHenryHandlersHelper(this); }
   /**
    * Returns the current registration and activity status of the orchestrator.
    */
@@ -352,3 +325,4 @@ export const assistantOrchestrator = new AssistantOrchestrator();
 export function getOrchestratorStatus(): OrchestratorStatus {
   return assistantOrchestrator.getStatus();
 }
+

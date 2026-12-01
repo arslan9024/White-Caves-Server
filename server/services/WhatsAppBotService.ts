@@ -1,3 +1,4 @@
+import { isRetryableErrorHelper, getRetryDelayMsHelper, parsePositiveIntHelper, assertValidPhoneNumberHelper, assertValidMessageBodyHelper, assertValidTemplateNameHelper, recordSendFailureHelper, getErrorMessageHelper, delayHelper } from './whatsAppBotHelpers.js';
 /**
  * WhatsApp Bot Service
  * WhatsApp integration using the official Meta Business API.
@@ -288,86 +289,16 @@ class WhatsAppBotService {
     throw lastError instanceof Error ? lastError : new Error(`${operationLabel} failed`);
   }
 
-  private isRetryableError(error: unknown): boolean {
-    if (!(error instanceof Error)) {
-      return true;
-    }
-
-    const normalized = error.message.toLowerCase();
-    return (
-      normalized.includes('timeout') ||
-      normalized.includes('rate') ||
-      normalized.includes('429') ||
-      normalized.includes('503') ||
-      normalized.includes('network') ||
-      normalized.includes('econn')
-    );
-  }
-
-  private getRetryDelayMs(attempt: number): number {
-    if (process.env.NODE_ENV === 'test') {
-      return 0;
-    }
-
-    return this.baseRetryDelayMs * attempt;
-  }
-
-  private parsePositiveInt(
-    raw: string | undefined,
-    fallback: number,
-    min: number,
-    max: number
-  ): number {
-    if (!raw) {
-      return fallback;
-    }
-
-    const parsed = Number.parseInt(raw, 10);
-    if (!Number.isFinite(parsed)) {
-      return fallback;
-    }
-
-    return Math.max(min, Math.min(max, parsed));
-  }
-
-  private assertValidPhoneNumber(phoneNumber: string): void {
-    if (!phoneNumber || !phoneNumber.trim()) {
-      throw new Error('phoneNumber is required');
-    }
-  }
-
-  private assertValidMessageBody(message: string): void {
-    if (!message || !message.trim()) {
-      throw new Error('message body is required');
-    }
-  }
-
-  private assertValidTemplateName(templateName: string): void {
-    if (!templateName || !templateName.trim()) {
-      throw new Error('templateName is required');
-    }
-  }
-
-  private recordSendFailure(error: unknown): void {
-    this.stats.failedSends += 1;
-    this.stats.lastFailureMessage = this.getErrorMessage(error);
-  }
-
-  private getErrorMessage(error: unknown): string {
-    if (error instanceof Error) {
-      return error.message;
-    }
-
-    return typeof error === 'string' ? error : 'Unknown error';
-  }
-
-  private async delay(ms: number): Promise<void> {
-    if (ms <= 0) {
-      return;
-    }
-
-    await new Promise(resolve => setTimeout(resolve, ms));
-  }
+  private isRetryableError(error: unknown): boolean { return isRetryableErrorHelper(this, error); }
+  private getRetryDelayMs(attempt: number): number { return getRetryDelayMsHelper(this, attempt); }
+  private parsePositiveInt(raw: string | undefined, fallback: number, min: number, max: number): number { return parsePositiveIntHelper(this, raw, fallback, min, max); }
+  private assertValidPhoneNumber(phoneNumber: string): void { assertValidPhoneNumberHelper(this, phoneNumber); }
+  private assertValidMessageBody(message: string): void { assertValidMessageBodyHelper(this, message); }
+  private assertValidTemplateName(templateName: string): void { assertValidTemplateNameHelper(this, templateName); }
+  private recordSendFailure(error: unknown): void { recordSendFailureHelper(this, error); }
+  private getErrorMessage(error: unknown): string { return getErrorMessageHelper(this, error); }
+  private async delay(ms: number): Promise<void> { return delayHelper(this, ms); }
 }
 
 export default new WhatsAppBotService();
+

@@ -1,3 +1,4 @@
+import type { MetaHandoffPayload, LindaConnectionStatePayload } from './socketPayloads.js';
 /**
  * Socket.io Server — White Caves Real-time Infrastructure
  *
@@ -264,15 +265,7 @@ export class SocketServer {
     this.io.to('crm').emit('whatsapp:meta:status', payload);
   }
 
-  /** Broadcast to all CRM users: Lead -> Bot -> Agent handoff with Context Packet */
-  emitMetaHandoff(payload: {
-    conversationId: string;
-    leadId?: string;
-    customerPhone: string;
-    customerName?: string;
-    reason: string;
-    contextPacket?: Record<string, unknown>;
-  }): void {
+  emitMetaHandoff(payload: MetaHandoffPayload): void {
     this.io.to('crm').emit('whatsapp:meta:handoff', payload);
   }
 
@@ -293,13 +286,7 @@ export class SocketServer {
     this.io.to('crm').emit('whatsapp:linda:hot_lead', payload);
   }
 
-  /** Broadcast to all CRM users: live WhatsApp Baileys connection state update */
-  emitLindaConnectionState(payload: {
-    account: string;
-    status: 'connected' | 'disconnected' | 'reconnecting' | 'error';
-    isConnected: boolean;
-    timestamp: number;
-  }): void {
+  emitLindaConnectionState(payload: LindaConnectionStatePayload): void {
     this.io.to('crm').emit('whatsapp:linda:connection_state', payload);
   }
 
@@ -322,15 +309,8 @@ export class SocketServer {
 
   // ─── Utility ──────────────────────────────────────────────────────────────
 
-  /** Raw access to the underlying io instance when needed */
-  getIO(): IoLike {
-    return this.io;
-  }
-
-  /** Number of currently connected sockets */
-  getConnectedCount(): number {
-    return this.io.sockets.sockets.size;
-  }
+  getIO(): IoLike { return this.io; }
+  getConnectedCount(): number { return this.io.sockets.sockets.size; }
 }
 
 // ─── Singleton ────────────────────────────────────────────────────────────────
@@ -359,3 +339,4 @@ export function createSocketServer(httpServer: HttpServer): SocketServer {
 export function getSocketServer(): SocketServer | null {
   return _instance;
 }
+
