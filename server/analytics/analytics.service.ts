@@ -1,43 +1,6 @@
 import logger from '../utils/logger.js';
-
-interface EventData {
-  userId: string;
-  eventType: string;
-  timestamp: Date;
-  metadata?: Record<string, any>;
-}
-
-interface UserAnalytics {
-  userId: string;
-  totalMessages: number;
-  totalConversations: number;
-  avgResponseTime: number;
-  activeHours: number[];
-  deviceTypes: Map<string, number>;
-  messageFrequency: { hour: number; count: number }[];
-}
-
-interface ConversationAnalytics {
-  conversationId: string;
-  participantCount: number;
-  duration: number;
-  messageCount: number;
-  mediaCount: number;
-  sentiment?: 'positive' | 'neutral' | 'negative';
-  resolution?: boolean;
-  tags?: string[];
-}
-
-interface DashboardMetrics {
-  totalUsers: number;
-  activeUsers24h: number;
-  totalConversations: number;
-  totalMessages: number;
-  avgResponseTime: number;
-  messagePerHour: number;
-  topUsers: Array<{ userId: string; messageCount: number }>;
-  topConversations: Array<{ conversationId: string; messageCount: number }>;
-}
+import type { EventData, UserAnalytics, ConversationAnalytics, DashboardMetrics } from './analyticsTypes.js';
+import { getAnalyticsByTimeRangeHelper, getUserBehaviorPatternsHelper, exportAnalyticsToCSVHelper } from './analyticsBehaviorHelpers.js';
 
 export class AnalyticsService {
   private events: EventData[] = [];
@@ -262,122 +225,15 @@ export class AnalyticsService {
     };
   }
 
-  /**
-   * Get analytics by time range
-   */
-  public getAnalyticsByTimeRange(
-    startDate: Date,
-    endDate: Date
-  ): {
-    messageCount: number;
-    userCount: number;
-    conversationCount: number;
-    events: EventData[];
-  } {
-    const rangeEvents = this.events.filter(
-      (e) => e.timestamp >= startDate && e.timestamp <= endDate
-    );
-
-    const userSet = new Set<string>();
-    const conversationSet = new Set<string>();
-    let messageCount = 0;
-
-    for (const event of rangeEvents) {
-      userSet.add(event.userId);
-
-      if (event.eventType === 'message_sent') {
-        messageCount++;
-        if (event.metadata?.conversationId) {
-          conversationSet.add(event.metadata.conversationId);
-        }
-      }
-    }
-
-    return {
-      messageCount,
-      userCount: userSet.size,
-      conversationCount: conversationSet.size,
-      events: rangeEvents,
-    };
+  public getAnalyticsByTimeRange(startDate: Date, endDate: Date) {
+    return getAnalyticsByTimeRangeHelper(this.events, startDate, endDate);
   }
-
-  /**
-   * Get user behavior patterns
-   */
-  public getUserBehaviorPatterns(userId: string): {
-    peakHours: number[];
-    averageMessagesPerHour: number;
-    preferredDevices: string[];
-    averageResponseTime: number;
-  } {
-    const userEvents = this.events.filter((e) => e.userId === userId);
-
-    // Peak hours
-    const hourCounts = new Map<number, number>();
-    for (const event of userEvents) {
-      const hour = event.timestamp.getHours();
-      const count = hourCounts.get(hour) || 0;
-      hourCounts.set(hour, count + 1);
-    }
-
-    const peakHours = Array.from(hourCounts.entries())
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 5)
-      .map(([hour]) => hour);
-
-    // Average messages per hour
-    const messageEvents = userEvents.filter((e) => e.eventType === 'message_sent');
-    const uniqueHours = new Set(userEvents.map((e) => {
-      const date = new Date(e.timestamp);
-      return `${date.getDate()}-${date.getHours()}`;
-    })).size;
-    const averageMessagesPerHour = uniqueHours > 0 ? messageEvents.length / uniqueHours : 0;
-
-    // Preferred devices
-    const deviceCounts = new Map<string, number>();
-    for (const event of userEvents) {
-      if (event.metadata?.deviceType) {
-        const count = deviceCounts.get(event.metadata.deviceType) || 0;
-        deviceCounts.set(event.metadata.deviceType, count + 1);
-      }
-    }
-
-    const preferredDevices = Array.from(deviceCounts.entries())
-      .sort((a, b) => b[1] - a[1])
-      .map(([device]) => device);
-
-    // Average response time
-    const responseTimes = userEvents
-      .filter((e) => e.metadata?.duration)
-      .map((e) => e.metadata!.duration as number);
-
-    const averageResponseTime =
-      responseTimes.length > 0
-        ? responseTimes.reduce((a, b) => a + b, 0) / responseTimes.length
-        : 0;
-
-    return {
-      peakHours,
-      averageMessagesPerHour,
-      preferredDevices,
-      averageResponseTime,
-    };
+  public getUserBehaviorPatterns(userId: string) {
+    return getUserBehaviorPatternsHelper(this.events, userId);
   }
-
-  /**
-   * Export analytics to CSV
-   */
   public exportAnalyticsToCSV(): string {
-    let csv = 'timestamp,userId,eventType,metadata\n';
-
-    for (const event of this.events) {
-      const metadataStr = event.metadata ? JSON.stringify(event.metadata) : '';
-      csv += `${event.timestamp.toISOString()},${event.userId},${event.eventType},"${metadataStr}"\n`;
-    }
-
-    return csv;
+    return exportAnalyticsToCSVHelper(this.events);
   }
-
   /**
    * Clear old events
    */
@@ -446,3 +302,4 @@ export class AnalyticsService {
 }
 
 export default AnalyticsService;
+
