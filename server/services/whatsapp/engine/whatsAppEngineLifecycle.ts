@@ -1,8 +1,8 @@
 // @ts-nocheck
 import { WhatsAppEngineStatus, type WhatsAppChatSummary, type WhatsAppMessage, type WorkerEngineSnapshot } from './whatsAppEngineTypes.js';
-import { formatChatId, normalizeIncomingMessage } from './whatsAppMessageNormalizer.js';
-import { isIsolatedWorkerMode, callWorkerRpc } from './whatsAppWorkerClient.js';
-import { getSocketServer } from '../../../socketServer.js';
+import { formatChatId, normalizeIncomingMessage } from './whatsAppMessageHelpers.js';
+import { isIsolatedWorkerMode, callWorkerRpc } from '../worker/lindaWorkerBridge.js';
+import { getSocketServer } from '../../socketServer.js';
 
 export async function getConversationsHelper(engine: any): Promise<WhatsAppChatSummary[]> {
     if (isIsolatedWorkerMode()) {
