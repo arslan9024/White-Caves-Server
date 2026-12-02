@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { NinaCampaignAntiBanScheduler } from './ninaCampaignAntiBanScheduler.js';
 import { NINA_HUNTER_FLEET } from './ninaHunterFleetConfig.js';
 
-vi.mock('./ninaPreSendGate.js', () => ({
+vi.mock('./ninaPreSendHistoryGate.js', () => ({
   evaluatePreSend: vi.fn().mockResolvedValue({
     allowed: true,
     status: 'PENDING_MD_APPROVAL',
@@ -12,7 +12,7 @@ vi.mock('./ninaPreSendGate.js', () => ({
   applyStage2Handoff: vi.fn((d: any) => ({
     ...d,
     assignedAccountPhone: '+971505760056',
-    stage: 'STAGE_2_DOCS_PHOTOS_SHARED',
+    lifecycleStageHint: 'STAGE_2_DOCS_PHOTOS_SHARED',
   })),
 }));
 
