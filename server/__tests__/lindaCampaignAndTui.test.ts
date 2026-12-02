@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { NinaLandlordCampaignService } from '../services/nina/ninaLandlordCampaignService.js';
 import {
   computeHumanSendIntervalMs,
   computeRateLimitBackoffMs,
@@ -44,6 +45,12 @@ describe('Phase 1: UAE JID Normalizer & Anti-Ban Helpers', () => {
 });
 
 describe('Phase 1: Linda Campaign Executor Idempotency, 429 Circuit Breaker & 30m Takeover', () => {
+  beforeEach(() => {
+    vi.spyOn(NinaLandlordCampaignService, 'validateOutreachAuthorization').mockReturnValue({
+      authorized: true,
+      reason: 'test-authorized',
+    } as any);
+  });
   beforeEach(() => {
     process.env.LINDA_OUTREACH_PAUSED = 'false';
     lindaCampaignGuard.clearTakeoverLocks();

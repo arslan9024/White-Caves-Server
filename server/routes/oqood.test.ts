@@ -10,6 +10,10 @@ describe('DLD Oqood Pre-Registration Suite (DU004 / AEG-012)', () => {
     oqoodRegistry.clear();
     app = express();
     app.use(express.json());
+    app.use((req, _res, next) => {
+      (req as any).user = { id: 'test-admin', role: 'admin', permissions: ['*'] };
+      next();
+    });
     app.use('/api/oqood', oqoodRouter);
   });
 

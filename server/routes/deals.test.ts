@@ -112,6 +112,10 @@ vi.mock('../seeds/demoDataSeeder.js', () => ({
   seedAllDemoData: vi.fn().mockResolvedValue({ success: true }),
 }));
 
+vi.mock('../middleware/rbac.js', () => ({
+  requirePermission: () => (_req: any, _res: any, next: any) => next(),
+}));
+
 import dealsRouter from './deals.js';
 
 describe('Deals API Routes', () => {
@@ -120,6 +124,10 @@ describe('Deals API Routes', () => {
   beforeEach(() => {
     app = express();
     app.use(express.json());
+    app.use((req, _res, next) => {
+      (req as any).user = { id: 'admin-1', role: 'superadmin', permissions: ['*'] };
+      next();
+    });
     app.use('/api/deals', dealsRouter);
   });
 

@@ -8,6 +8,14 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import express from 'express';
 import request from 'supertest';
 
+vi.mock('../services/CacheService.js', () => ({
+  cacheService: {
+    getOrSet: async (_key: string, fn: () => Promise<unknown>) => fn(),
+    del: vi.fn(),
+    flush: vi.fn(),
+  },
+}));
+
 // ── Hoisted mocks ────────────────────────────────────────────────────
 const { mockPrisma, mockDocumentService } = vi.hoisted(() => {
   const fn = vi.fn;
@@ -738,18 +746,22 @@ describe('Reporting / Dashboard Routes — /api/dashboard', () => {
   // ── GET /lead-funnel ─────────────────────────────────────────────
   describe('GET /api/dashboard/lead-funnel', () => {
     it('returns funnel and tier distribution payload', async () => {
-      mockPrisma.lead.count
-        .mockResolvedValueOnce(10)
-        .mockResolvedValueOnce(9)
-        .mockResolvedValueOnce(8)
-        .mockResolvedValueOnce(7)
-        .mockResolvedValueOnce(6)
-        .mockResolvedValueOnce(5)
-        .mockResolvedValueOnce(4)
-        .mockResolvedValueOnce(3)
-        .mockResolvedValueOnce(2)
-        .mockResolvedValueOnce(1)
-        .mockResolvedValueOnce(0);
+      mockPrisma.lead.groupBy
+        .mockResolvedValueOnce([
+          { status: 'new', _count: 10 },
+          { status: 'contacted', _count: 9 },
+          { status: 'qualified', _count: 8 },
+          { status: 'viewing', _count: 7 },
+          { status: 'negotiating', _count: 6 },
+          { status: 'won', _count: 5 },
+          { status: 'lost', _count: 4 },
+        ])
+        .mockResolvedValueOnce([
+          { scoreTier: 'hot', _count: 3 },
+          { scoreTier: 'warm', _count: 2 },
+          { scoreTier: 'cold', _count: 1 },
+          { scoreTier: 'inactive', _count: 0 },
+        ]);
 
       const res = await request(createApp('owner')).get('/api/dashboard/lead-funnel');
 
@@ -768,7 +780,7 @@ describe('Reporting / Dashboard Routes — /api/dashboard', () => {
     });
 
     it('returns 0 percentages when total funnel count is zero', async () => {
-      mockPrisma.lead.count.mockResolvedValue(0);
+      mockPrisma.lead.groupBy.mockResolvedValue([]);
 
       const res = await request(createApp('owner')).get('/api/dashboard/lead-funnel');
 
