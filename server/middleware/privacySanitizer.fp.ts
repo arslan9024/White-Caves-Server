@@ -27,6 +27,10 @@ export function maskSensitiveValue(value: unknown): string {
   return `${str.slice(0, 2)}***${str.slice(-2)}`;
 }
 
+export function maskPhoneContact(value: unknown): string {
+  return maskSensitiveValue(value);
+}
+
 export function sanitizePublicPayload<T>(payload: T, depth = 0): T {
   if (depth > 8 || payload === null || payload === undefined) return payload;
   if (Array.isArray(payload)) {

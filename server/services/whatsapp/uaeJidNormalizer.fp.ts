@@ -40,3 +40,8 @@ export function compute429BackoffMs(attempt: number, baseMs = 30000, capMs = 900
   const exp = Math.min(attempt, 6);
   return Math.min(capMs, baseMs * Math.pow(2, exp));
 }
+
+export const normalizeUaeMobileNumber = normalizeUaePhone;
+export const isWithinDubaiCampaignHours = isWithinDubaiBusinessHours;
+export const computeHumanSendIntervalMs = computeHumanJitterMs;
+export const computeRateLimitBackoffMs = compute429BackoffMs;
