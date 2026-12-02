@@ -187,4 +187,10 @@ export {
   isValidParseDataArray,
   ALLOWED_DEDUPLICATION_STRATEGIES,
   ALLOWED_VALIDATION_STRATEGIES,
+  ALLOWED_EXECUTION_STRATEGIES,
+  normalizeMappingPayload,
+  hasRequiredFieldMappings,
+  IMPORT_REQUIRED_FIELDS,
+  buildSessionOwnershipQuery,
+  resolveExecutionColumnMapping,
 };

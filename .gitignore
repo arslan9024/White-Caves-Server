@@ -186,3 +186,6 @@ server/config/google/keys.json
 server/config/google/
 
 .master-markdown-backup/
+
+# Local dev server log
+server-dev.log

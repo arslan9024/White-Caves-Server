@@ -24,6 +24,10 @@ import {
   isValidOptionalSheetName,
   isValidParseDataArray,
   ALLOWED_VALIDATION_STRATEGIES,
+  normalizeMappingPayload,
+  hasRequiredFieldMappings,
+  IMPORT_REQUIRED_FIELDS,
+  buildSessionOwnershipQuery,
 } from './uploadMiddleware.js';
 const router = express.Router();
 router.post('/upload', uploadSingleImportFile, async (req, res) => {

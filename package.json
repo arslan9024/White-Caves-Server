@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "ports:check": "npx tsx ../secrets/ports.ts --check",
-    "dev": "cross-env LINDA_TERMINAL_DASHBOARD=true nodemon",
+    "dev": "powershell -NoProfile -Command \"npx cross-env LINDA_TERMINAL_DASHBOARD=true nodemon 2>&1 | Tee-Object -FilePath server-dev.log\"",
     "dev:tsx": "tsx watch server/index.ts",
     "dev:dashboard": "cross-env LINDA_TERMINAL_DASHBOARD=true tsx watch server/index.ts",
     "start:dashboard": "cross-env LINDA_TERMINAL_DASHBOARD=true tsx server/index.ts",

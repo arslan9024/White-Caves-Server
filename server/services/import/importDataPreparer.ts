@@ -1,5 +1,6 @@
 // @ts-nocheck
-import { mapLegacyStatusToMultiDimensions } from '../../utils/statusAutoMapper.js';
+import { mapLegacyStatusToMultiDimensions, extractFurnishingLevel, extractLegalStatus } from '../../utils/statusAutoMapper.js';
+import { assignCluster } from '../../utils/clusterAutoAssigner.js';
 
 export function normalizePhone(phone) {
   if (!phone) return null;
