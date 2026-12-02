@@ -1,9 +1,10 @@
 /**
  * terminalDashboard.service.ts — OOP Service (AEG-046)
  *
- * 2-column flicker-free ANSI/box-drawing Terminal Dashboard for `npm run dev`.
- * - Col A: Engine health, Campaign 1 (DH2 Part 1), Campaign 2 (DH2 Part 6), Hotkeys
- * - Col B: Top = Deduplicated Errors ([xN]), Bottom = Live Clean Event Output (latest 15)
+ * High-visibility 2-column ANSI/box-drawing Terminal Dashboard for `npm run dev`.
+ * - Top Bar: Nodemon / Server / WA / DB / Tunnel / AI health
+ * - Col A (Left): Interactive Terminal Inputs & Controls + DH2 Part 1 & Part 6 Funnels
+ * - Col B (Right): Deduplicated Errors ([xN]) + Live Clean Output (latest 15)
  * - Intercepts unstructured console.log/console.error noise into logs/server-dev.log
  * - Falls back to structured JSON lines when process.stdout.isTTY is false.
  */
@@ -59,6 +60,12 @@ const colorStatus = (status: string): string => {
     return `${ANSI.yellow}${status}${ANSI.reset}`;
   }
   return `${ANSI.red}${status}${ANSI.reset}`;
+};
+
+const renderProgressBar = (sent: number, total: number, width = 16): string => {
+  const pct = total > 0 ? Math.min(1, sent / total) : 0;
+  const filled = Math.round(pct * width);
+  return `[${ANSI.green}${'█'.repeat(filled)}${ANSI.dim}${'░'.repeat(width - filled)}${ANSI.reset}] ${Math.round(pct * 100)}%`;
 };
 
 export class TerminalDashboardService {
@@ -198,44 +205,57 @@ export class TerminalDashboardService {
   render(): void {
     if (!process.stdout.isTTY) return;
     const { engine, part1, part6, errors, events } = this.state;
-    const termWidth = Math.max(100, process.stdout.columns || 120);
-    const colAWidth = 52;
-    const colBWidth = Math.max(44, termWidth - colAWidth - 7);
+    const termWidth = Math.max(106, process.stdout.columns || 124);
+    const colAWidth = 50;
+    const colBWidth = Math.max(48, termWidth - colAWidth - 7);
+    const totalInnerWidth = colAWidth + colBWidth + 3;
+
+    const headerLine = `${ANSI.cyan}${ANSI.bold}WHITE CAVES AEGIS V6.0 DEV TERMINAL${ANSI.reset} | WA:${colorStatus(engine.whatsappSocket)} | DB:${colorStatus(engine.prismaDb)} | Tunnel:${colorStatus(engine.cloudflared)} | AI:${colorStatus(engine.aiTokenGovernor)}`;
 
     const colA: string[] = [
-      `${ANSI.cyan}${ANSI.bold}COL A: ENGINE & CAMPAIGN CONTROLS${ANSI.reset}`,
-      `WA: ${colorStatus(engine.whatsappSocket)} | DB: ${colorStatus(engine.prismaDb)}`,
-      `Tunnel: ${colorStatus(engine.cloudflared)} | AI: ${colorStatus(engine.aiTokenGovernor)}`,
+      `${ANSI.yellow}${ANSI.bold}INPUTS & TERMINAL CONTROLS${ANSI.reset}`,
+      `  ${ANSI.bold}[1]${ANSI.reset} Pause/Resume DH2 Part 1`,
+      `  ${ANSI.bold}[6]${ANSI.reset} Pause/Resume DH2 Part 6 (Imran)`,
+      `  ${ANSI.bold}[R]${ANSI.reset} Retry Failed Leads   ${ANSI.bold}[C]${ANSI.reset} Clear Errors`,
+      `  ${ANSI.bold}[Q]${ANSI.reset} Graceful Shutdown`,
       `${ANSI.dim}${'─'.repeat(colAWidth)}${ANSI.reset}`,
-      `${ANSI.bold}[1] ${part1.label}${ANSI.reset} [${colorStatus(part1.status)}]`,
-      `    Total:${part1.total}  Queued:${part1.queued}  Sent:${part1.sent}  Deliv:${part1.delivered}`,
-      `    Reply:${part1.replied}  Hot:${ANSI.cyan}${part1.hotLeads}${ANSI.reset}  Fail:${ANSI.red}${part1.failed}${ANSI.reset}  ${part1.msgPerMin}/min`,
-      `${ANSI.bold}[6] ${part6.label}${ANSI.reset} [${colorStatus(part6.status)}]`,
-      `    Total:${part6.total}  Queued:${part6.queued}  Sent:${part6.sent}  Deliv:${part6.delivered}`,
-      `    Reply:${part6.replied}  Hot:${ANSI.cyan}${part6.hotLeads}${ANSI.reset}  Fail:${ANSI.red}${part6.failed}${ANSI.reset}  ${part6.msgPerMin}/min`,
+      `${ANSI.bold}CAMPAIGN 1: ${part1.label}${ANSI.reset} [${colorStatus(part1.status)}]`,
+      `  ${renderProgressBar(part1.sent, part1.total)}`,
+      `  Total:${part1.total}  Queued:${part1.queued}  Sent:${part1.sent}  Deliv:${part1.delivered}`,
+      `  Reply:${part1.replied}  Hot:${ANSI.cyan}${part1.hotLeads}${ANSI.reset}  Fail:${ANSI.red}${part1.failed}${ANSI.reset}  (${part1.msgPerMin}/m)`,
       `${ANSI.dim}${'─'.repeat(colAWidth)}${ANSI.reset}`,
-      `${ANSI.dim}Keys: [1] P1  [6] P6  [R] Retry  [C] Clear  [Q] Quit${ANSI.reset}`,
+      `${ANSI.bold}CAMPAIGN 2: ${part6.label}${ANSI.reset} [${colorStatus(part6.status)}]`,
+      `  ${renderProgressBar(part6.sent, part6.total)}`,
+      `  Total:${part6.total}  Queued:${part6.queued}  Sent:${part6.sent}  Deliv:${part6.delivered}`,
+      `  Reply:${part6.replied}  Hot:${ANSI.cyan}${part6.hotLeads}${ANSI.reset}  Fail:${ANSI.red}${part6.failed}${ANSI.reset}  (${part6.msgPerMin}/m)`,
     ];
 
     const colB: string[] = [
-      `${ANSI.red}${ANSI.bold}COL B: DEDUPLICATED ERRORS (${errors.length})${ANSI.reset}`,
+      `${ANSI.red}${ANSI.bold}OUTPUT: DEDUPLICATED ERRORS (${errors.length})${ANSI.reset}`,
       ...(errors.length === 0
-        ? [`${ANSI.dim}  (no errors)${ANSI.reset}`]
+        ? [`${ANSI.dim}  (no active errors)${ANSI.reset}`]
         : errors.slice(-5).map(e =>
             `${ANSI.red}[x${e.count}]${ANSI.reset} ${ANSI.dim}${formatTime(e.latestTimestamp)}${ANSI.reset} ${ANSI.yellow}${e.errorCode}${ANSI.reset} (${e.campaignId}): ${e.normalizedMessage}`
           )),
-      `${ANSI.cyan}${ANSI.bold}LIVE CAMPAIGN OUTPUT & RESULTS (${events.length}/15)${ANSI.reset}`,
+      `${ANSI.dim}${'─'.repeat(colBWidth)}${ANSI.reset}`,
+      `${ANSI.cyan}${ANSI.bold}OUTPUT: LIVE LINDA & NODEMON EVENTS (${events.length}/15)${ANSI.reset}`,
       ...(events.length === 0
-        ? [`${ANSI.dim}  (waiting for campaign events...)${ANSI.reset}`]
+        ? [`${ANSI.dim}  (waiting for live campaign & nodemon events...)${ANSI.reset}`]
         : events.slice(-15).map(ev =>
             `${ANSI.dim}${formatTime(ev.timestamp)}${ANSI.reset} [${colorStatus(ev.level)}] ${ANSI.cyan}(${ev.campaignId})${ANSI.reset} ${ev.message}`
           )),
     ];
 
-    const topBorder = `┌${'─'.repeat(colAWidth + 2)}┬${'─'.repeat(colBWidth + 2)}┐`;
+    const topBorder = `┌${'─'.repeat(totalInnerWidth + 2)}┐`;
+    const midBorder = `├${'─'.repeat(colAWidth + 2)}┬${'─'.repeat(colBWidth + 2)}┤`;
     const bottomBorder = `└${'─'.repeat(colAWidth + 2)}┴${'─'.repeat(colBWidth + 2)}┘`;
     const rows = Math.max(colA.length, colB.length);
-    const lines: string[] = ['\x1b[2J\x1b[H', topBorder];
+    const lines: string[] = [
+      '\x1b[2J\x1b[H',
+      topBorder,
+      `│ ${padVisible(headerLine, totalInnerWidth)} │`,
+      midBorder,
+    ];
 
     for (let i = 0; i < rows; i++) {
       const left = padVisible(colA[i] || '', colAWidth);
