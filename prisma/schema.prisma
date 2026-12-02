@@ -1446,6 +1446,9 @@ model WhatsAppConsent {
   nextOccasionTarget       String?
   createdAt                DateTime  @default(now())
   updatedAt                DateTime  @updatedAt
+
+  @@index([consent, rejectionLevel])
+  @@index([cluster, consent])
 }
 
 // ─── BROADCAST STATS (W24-006) ──────────────────────────────────────────
