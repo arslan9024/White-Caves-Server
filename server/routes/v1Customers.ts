@@ -6,7 +6,7 @@
 
 import { Router, Request, Response } from 'express';
 import { asyncHandler } from '../middleware/errorHandler.js';
-import { CANONICAL_CUSTOMERS } from '../../src/components/crm/CustomerManager/CustomerManager.data.js';
+import { CANONICAL_CUSTOMERS } from '../components/crm/CustomerManager/CustomerManager.data.js';
 
 const router = Router();
 let inMemoryCustomers = [...CANONICAL_CUSTOMERS];

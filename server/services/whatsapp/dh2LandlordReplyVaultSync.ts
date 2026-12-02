@@ -24,8 +24,8 @@ import {
   recordWhatsAppConversationTurn,
   type WhatsAppMediaAttachment,
 } from './aiConversationAnalyzerService.js';
-import { GorahaAkoyaPromotionService } from '../../../src/services/GorahaAkoyaPromotionService.js';
-import { encodeClusterName, encodeStatusLabel } from '../../../src/shared/metadata/akoyaPmsMetadata.js';
+import { GorahaAkoyaPromotionService } from '../../services/GorahaAkoyaPromotionService.js';
+import { encodeClusterName, encodeStatusLabel } from '../../shared/metadata/akoyaPmsMetadata.js';
 
 const log = createLogger('Dh2LandlordReplyVaultSync');
 const defaultDb = prisma as any;

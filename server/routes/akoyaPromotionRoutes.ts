@@ -10,7 +10,7 @@ import { asyncHandler } from '../middleware/errorHandler.js';
 import {
   GorahaAkoyaPromotionService,
   type PromotionRequest,
-} from '../../src/services/GorahaAkoyaPromotionService.js';
+} from '../services/GorahaAkoyaPromotionService.js';
 import { prisma } from '../database.js';
 import { sanitizePublicProperty } from '../services/leasing/publicLeasingSanitizer.js';
 import { invalidatePropertyCache } from '../services/cacheInvalidation.js';

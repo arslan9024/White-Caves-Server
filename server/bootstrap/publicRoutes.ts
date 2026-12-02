@@ -10,7 +10,7 @@ import aiChatRoutes from '../routes/aiChat.js';
 import sitemapRoutes from '../routes/sitemap.js';
 import publicLeasingRoutes from '../routes/publicLeasing.js';
 import { publicCacheHeaders } from '../middleware/publicCacheHeaders.js';
-import dianaEmailRoutes from '../../src/routes/dianaEmailRoutes.js';
+import dianaEmailRoutes from '../routes/dianaEmailRoutes.js';
 import { cacheService } from '../services/CacheService.js';
 import { isAuthenticationRequired } from '../config/authenticationPolicy.js';
 

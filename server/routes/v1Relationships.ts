@@ -6,7 +6,7 @@
 
 import { Router, Request, Response } from 'express';
 import { asyncHandler } from '../middleware/errorHandler.js';
-import { CANONICAL_RELATIONSHIPS } from '../../src/components/crm/RelationshipManager/RelationshipManager.data.js';
+import { CANONICAL_RELATIONSHIPS } from '../components/crm/RelationshipManager/RelationshipManager.data.js';
 
 const router = Router();
 const inMemoryRelationships = [...CANONICAL_RELATIONSHIPS];

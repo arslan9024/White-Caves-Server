@@ -17,7 +17,7 @@ import { inMemoryProperties } from './publicLeasing.js';
 import {
   hydratePublicRentalView,
   type CompactAkoyaPropertyRecord,
-} from '../../src/shared/metadata/akoyaPmsMetadata.js';
+} from '../shared/metadata/akoyaPmsMetadata.js';
 
 const router = Router();
 const db = prisma as any;

@@ -1,5 +1,5 @@
 {
-  "watch": ["server", "prisma", "src"],
+  "watch": ["server", "prisma"],
   "ext": "ts,js,json",
   "ignore": [
     "dist",

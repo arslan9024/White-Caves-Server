@@ -6,9 +6,9 @@ import type { AuthRequest } from '../middleware/auth.js';
 
 const { personnelFind } = vi.hoisted(() => ({ personnelFind: vi.fn() }));
 
-vi.mock('../../src/models/DepartmentNode.js', () => ({ DepartmentNode: {} }));
-vi.mock('../../src/models/Personnel.js', () => ({ Personnel: { find: personnelFind } }));
-vi.mock('../../src/models/TeamSquad.js', () => ({ TeamSquad: {} }));
+vi.mock('../models/DepartmentNode.js', () => ({ DepartmentNode: {} }));
+vi.mock('../models/Personnel.js', () => ({ Personnel: { find: personnelFind } }));
+vi.mock('../models/TeamSquad.js', () => ({ TeamSquad: {} }));
 
 import corporateDepartmentsRouter from './corporateDepartments.js';
 

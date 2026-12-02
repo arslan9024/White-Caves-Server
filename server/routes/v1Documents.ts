@@ -6,7 +6,7 @@
 
 import { Router, Request, Response } from 'express';
 import { asyncHandler } from '../middleware/errorHandler.js';
-import { CANONICAL_DOCUMENTS } from '../../src/components/crm/DocumentManager/DocumentManager.data.js';
+import { CANONICAL_DOCUMENTS } from '../components/crm/DocumentManager/DocumentManager.data.js';
 
 const router = Router();
 let inMemoryDocuments = [...CANONICAL_DOCUMENTS];

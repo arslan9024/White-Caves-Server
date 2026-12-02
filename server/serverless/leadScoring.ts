@@ -1,5 +1,5 @@
 import type { Express } from 'express';
-import { LeadScoringEngine } from '../../src/services/LeadScoringEngine.js';
+import { LeadScoringEngine } from '../services/LeadScoringEngine.js';
 import { leadScoreResponse, requestObject } from './engineResponses.config.js';
 import { notImplemented, respondFailure } from './responses.js';
 const scoringEngine = new LeadScoringEngine();

@@ -7,11 +7,11 @@
 
 import { Router, Request, Response } from 'express';
 import { asyncHandler } from '../middleware/errorHandler.js';
-import { buildCanonical200Tasks } from '../../src/components/crm/TaskManager/TaskManager.data.js';
+import { buildCanonical200Tasks } from '../components/crm/TaskManager/TaskManager.data.js';
 import type {
   TaskNode,
   TaskStatus,
-} from '../../src/components/crm/TaskManager/TaskManager.types.js';
+} from '../components/crm/TaskManager/TaskManager.types.js';
 
 const router = Router();
 let inMemoryTasks: TaskNode[] = buildCanonical200Tasks();

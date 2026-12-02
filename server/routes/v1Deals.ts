@@ -7,7 +7,7 @@
 import { Router, Request, Response } from 'express';
 import { asyncHandler } from '../middleware/errorHandler.js';
 import { requirePermission } from '../middleware/rbac.js';
-import { CANONICAL_DEALS } from '../../src/components/crm/DealManager/DealManager.data.js';
+import { CANONICAL_DEALS } from '../components/crm/DealManager/DealManager.data.js';
 
 const router = Router();
 let inMemoryDeals = [...CANONICAL_DEALS];

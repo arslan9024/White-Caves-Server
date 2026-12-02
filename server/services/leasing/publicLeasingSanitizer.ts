@@ -8,7 +8,7 @@
 import {
   hydratePublicRentalView,
   type CompactAkoyaPropertyRecord,
-} from '../../../src/shared/metadata/akoyaPmsMetadata.js';
+} from '../../shared/metadata/akoyaPmsMetadata.js';
 
 export interface PublicRentalPropertyDto {
   id: string;

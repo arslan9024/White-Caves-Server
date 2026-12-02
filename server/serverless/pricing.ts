@@ -1,5 +1,5 @@
 import type { Express } from 'express';
-import { DynamicPricingEngine } from '../../src/services/DynamicPricingEngine.js';
+import { DynamicPricingEngine } from '../services/DynamicPricingEngine.js';
 import { pricingResponse, pricingRequest } from './engineResponses.config.js';
 import { respondFailure } from './responses.js';
 const pricingEngine = new DynamicPricingEngine();

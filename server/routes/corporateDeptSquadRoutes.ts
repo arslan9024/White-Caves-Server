@@ -8,7 +8,7 @@ import {
   assignMemberToSquad,
   promoteDemotePersonnel,
   updateAIPersonaPrompt,
-} from '../../src/app/(dashboard)/departments/actions.js';
+} from '../app/(dashboard)/departments/actions.js';
 
 const router = Router();
 type CorporateRouteRequest = Request<Record<string, string>>;

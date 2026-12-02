@@ -1,5 +1,5 @@
 import type { Express } from 'express';
-import { ServiceRecommendationEngine } from '../../src/services/ServiceRecommendationEngine.js';
+import { ServiceRecommendationEngine } from '../services/ServiceRecommendationEngine.js';
 const recommendationEngine = new ServiceRecommendationEngine();
 import { readStringQuery } from './query.js';
 import { notImplemented, respondFailure } from './responses.js';

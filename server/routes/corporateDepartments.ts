@@ -3,9 +3,9 @@ import { asyncHandler, AppError } from '../middleware/errorHandler.js';
 import { AuthRequest } from '../middleware/auth.js';
 import { requirePermission } from '../middleware/rbac.js';
 import { cacheService } from '../services/CacheService.js';
-import { DepartmentNode } from '../../src/models/DepartmentNode.js';
-import { Personnel } from '../../src/models/Personnel.js';
-import { TeamSquad } from '../../src/models/TeamSquad.js';
+import { DepartmentNode } from '../models/DepartmentNode.js';
+import { Personnel } from '../models/Personnel.js';
+import { TeamSquad } from '../models/TeamSquad.js';
 import {
   renameDepartmentNode,
   reorderDepartmentNodes,
@@ -18,7 +18,7 @@ import {
   createDepartment,
   updateDepartmentDetails,
   deleteDepartmentNode,
-} from '../../src/app/(dashboard)/departments/actions.js';
+} from '../app/(dashboard)/departments/actions.js';
 
 import corporateDeptSquadRouter from './corporateDeptSquadRoutes.js';
 const router = Router();

@@ -24,11 +24,11 @@ import {
   OPERATIONAL_SUPERVISOR_SUMMARIES,
   SANCTUM_DEPARTMENTS,
   ZOE_COO,
-} from '../../src/agents/registry/aiccHierarchy.js';
+} from '../agents/registry/aiccHierarchy.js';
 import {
   agentRunner,
   TaskDelegationRequest,
-} from '../../src/agents/engine/AgentRunner.js';
+} from '../agents/engine/AgentRunner.js';
 
 const router = Router();
 const standbyManagers: AgentNode[] = [];
