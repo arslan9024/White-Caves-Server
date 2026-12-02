@@ -4,13 +4,13 @@ export const ANSI = {
   reset: '\x1b[0m',
   bold: '\x1b[1m',
   dim: '\x1b[2m',
-  red: '\x1b[38;2;239;68;68m',      // White Caves Red (#EF4444)
-  slate: '\x1b[38;2;148;163;184m',  // Slate
-  white: '\x1b[38;2;255;255;255m',
-  green: '\x1b[32m',
-  yellow: '\x1b[33m',
-  cyan: '\x1b[36m',
-  magenta: '\x1b[35m',
+  red: '\x1b[91m',      // Bright Red (universal)
+  slate: '\x1b[90m',    // Slate / Bright Black (universal)
+  white: '\x1b[97m',    // Bright White (universal)
+  green: '\x1b[92m',    // Bright Green
+  yellow: '\x1b[93m',   // Bright Yellow
+  cyan: '\x1b[96m',     // Bright Cyan
+  magenta: '\x1b[95m',  // Bright Magenta
   clearScreen: '\x1b[2J\x1b[3J\x1b[H',
 };
 

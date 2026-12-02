@@ -1,6 +1,8 @@
 import { lindaMultiSimPool } from '../../services/whatsapp/LindaMultiSimPoolService.js';
 import { getRecentDeliveryLogs } from '../../services/whatsapp/dh2CampaignSequencesService.js';
 import { loadNinaPendingDraftsSummary } from '../../services/nina/ninaPendingDraftsView.js';
+import { getGateTelemetryStats } from '../../services/nina/preConversationGates.js';
+import { getOldConversationAuditStats } from '../../services/nina/oldConversationAuditService.js';
 import {
   ANSI,
   AgentName,
@@ -242,8 +244,11 @@ export function renderDashboard(): void {
       }),
     ];
     const activeFeed = st.agentFeeds[st.activeAgent];
+    const gateStats = getGateTelemetryStats();
+    const auditStats = getOldConversationAuditStats();
     const sanctumRows = [
       `${ANSI.cyan}${ANSI.bold}AI ${st.activeAgent.toUpperCase()} Feed${ANSI.reset}`,
+      `  ${ANSI.yellow}Gates:${ANSI.reset} ${ANSI.green}PASS=${gateStats.passed}${ANSI.reset} ${ANSI.red}BLOCK=${gateStats.blocked}${ANSI.reset}  ${ANSI.yellow}Audit:${ANSI.reset} ${ANSI.white}${auditStats.totalAudited}${ANSI.reset} (${ANSI.red}H:${auditStats.hotLeads}${ANSI.reset} ${ANSI.yellow}W:${auditStats.warmLeads}${ANSI.reset} ${ANSI.cyan}C:${auditStats.coldLeads}${ANSI.reset} ${ANSI.magenta}Unans:${auditStats.unansweredReplies}${ANSI.reset})`,
       ...(activeFeed.length === 0 ? [`  ${ANSI.dim}No ${st.activeAgent} events recorded yet.${ANSI.reset}`] : activeFeed.slice(-2).map(e => `  ${ANSI.dim}${e.time}${ANSI.reset} ${levelColor(e.level)}[${e.level.padEnd(4)}]${ANSI.reset} ${ANSI.white}${truncate(e.message, maxRightMsg)}${ANSI.reset}`)),
     ];
     const renderMultiSection = (title: string, leftRows: string[], rightRows: string[]) => {
