@@ -1,6 +1,7 @@
 // @ts-nocheck
 import logger from '../../../utils/logger.js';
 import type { WhatsAppMessage } from './whatsAppEngineTypes.js';
+import { isIsolatedWorkerMode, callWorkerRpc } from '../worker/lindaWorkerBridge.js';
 
   export async function handleIncomingMessageCore(engine: any, message: unknown): Promise<void> {
     try {
@@ -79,7 +80,11 @@ export async function requestPairingCodeCore(engine: any, phoneNumber: string): 
     console.log(`[WhatsAppEngine:${engine.config.clientId}] PAIRING CODE (+${sanitizedNumber}): ${code}`);
     return code;
   }
-export async function sendMessageCore(engine: any, phoneNumber: string, message: string): Promise<string> {
+export async function sendMessageCore(engine: any, phoneNumber: string, message: string, options?: { isColdOutreach?: boolean }): Promise<string> {
+    const clientDigits = String(engine?.config?.clientId ?? '').replace(/\D/g, '');
+    if (options?.isColdOutreach && (clientDigits === '971505760056' || clientDigits.endsWith('505760056'))) {
+      throw new Error('PRIMARY_MASTER_COLD_OUTREACH_BLOCKED: +971505760056 cannot be used for cold outreach');
+    }
     if (isIsolatedWorkerMode()) {
       if (!engine.sessionActive) {
         throw new Error(`WhatsAppEngine(${engine.config.clientId}) session not active — call initialize() first`);

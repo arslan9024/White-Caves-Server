@@ -28,6 +28,7 @@ import {
 } from './uaeJidNormalizer.fp.js';
 import { lindaCampaignGuard } from './lindaCampaignGuard.service.js';
 import { lindaCampaignOutbox, type LindaCampaignOutboxService } from './lindaCampaignOutbox.service.js';
+import { jidValidationCache } from './jidValidationCache.js';
 
 const log = logger;
 const campaignCheckpoints = new Map<string, Set<string>>();
@@ -157,6 +158,11 @@ export async function executeLindaOutreachHelper(pool: any, input: {
         continue;
       }
       const account = pool.findAccount(selectedSim)!;
+      if (isPrimaryMasterAccount({ phoneNumber: selectedSim })) {
+        plan.push({ to: cleanTo, assignedSim: selectedSim, delayMs: 0, message: '', campaignId, isImranIsolated, status: 'error', error: 'PRIMARY_MASTER_COLD_OUTREACH_BLOCKED' });
+        emitLogOutput('ERROR', 'DH2 Campaign Queue', `Blocked cold outreach attempt on Primary Master (${PRIMARY_MASTER_PHONE})`, { campaignId, selectedSim });
+        continue;
+      }
       const engine = pool.getEngineForAccount(account);
       const isReady = await waitUntilConnectedHelper(engine, 15_000);
       if (!isReady) {
@@ -174,11 +180,14 @@ export async function executeLindaOutreachHelper(pool: any, input: {
       try {
         outbox.transition(campaignId, cleanTo, 'SENDING');
         if (typeof engine.onWhatsApp === 'function') {
-          const check = await engine.onWhatsApp(jid || cleanTo);
-          if (Array.isArray(check) && check.length > 0 && check[0]?.exists === false) {
-            outbox.transition(campaignId, cleanTo, 'PERMANENT_FAIL', `Number ${cleanTo} is not registered on WhatsApp`);
-            plan.push({ to: cleanTo, assignedSim: selectedSim, delayMs, message, campaignId, isImranIsolated, status: 'skipped_invalid_jid', error: `Number ${cleanTo} is not registered on WhatsApp` });
-            emitLogOutput('WARN', 'DH2 Campaign Queue', `Skipped invalid JID ${cleanTo} (not on WhatsApp)`, { campaignId, selectedSim });
+          const jidCheck = await jidValidationCache.checkJid(jid || cleanTo, (targetJid) => engine.onWhatsApp(targetJid));
+          if (!jidCheck.exists) {
+            const reason = jidCheck.quarantined
+              ? `Number ${cleanTo} quarantined after 2x failed onWhatsApp checks`
+              : `Number ${cleanTo} is not registered on WhatsApp`;
+            outbox.transition(campaignId, cleanTo, 'PERMANENT_FAIL', reason);
+            plan.push({ to: cleanTo, assignedSim: selectedSim, delayMs, message, campaignId, isImranIsolated, status: 'skipped_invalid_jid', error: reason });
+            emitLogOutput('WARN', 'DH2 Campaign Queue', `Skipped invalid JID ${cleanTo} (${jidCheck.quarantined ? 'quarantined' : 'not on WhatsApp'})`, { campaignId, selectedSim });
             continue;
           }
         }

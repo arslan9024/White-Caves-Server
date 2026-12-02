@@ -11,7 +11,7 @@ export const IMRAN_CAMPAIGN_ID = 'imran-campaign';
 export const DEFAULT_LINDA_CAMPAIGN_ID = 'camp-damac-hills-2';
 
 const DNC_EXACT_OR_WORD_REGEX = /\b(stop|unsubscribe)\b/i;
-const DNC_ARABIC_NO_REGEX = /(^|\s)(لا|توقف)(\s|$|[.!؟،])/;
+const DNC_ARABIC_NO_REGEX = /(^|\s)(لا|لا ترسل|توقف|الغاء|إلغاء)(\s|$|[.!؟،])/;
 
 /**
  * Gaussian 25s-65s jitter pacing (Box-Muller) to avoid WhatsApp anti-ban rate spikes.
