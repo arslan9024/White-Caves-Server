@@ -14,6 +14,8 @@ import path from 'node:path';
 import { prisma } from '../database.js';
 import { logger } from '../utils/logger.js';
 import { requireInternalToken } from '../middleware/internalAuth.js';
+import { diagnoseDh2Parts } from '../services/whatsapp/dh2Diagnostics.service.js';
+import { lindaMultiSimPool } from '../services/whatsapp/LindaMultiSimPoolService.js';
 
 const router = Router();
 const AEGIS_ROOT = path.resolve(process.cwd(), '..', 'Aegis-Sterling');
@@ -209,6 +211,16 @@ router.get('/health', async (_req: Request, res: Response) => {
   }
 
   const mem = process.memoryUsage();
+  const accounts = lindaMultiSimPool.listPoolAccounts();
+  const connectedSims = accounts.filter((a) => a.isConnected).length;
+  let dh2State: Record<string, unknown> = {};
+  try {
+    const diag = await diagnoseDh2Parts(['1', '6']);
+    dh2State = diag.parts;
+  } catch {
+    dh2State = { error: 'unavailable' };
+  }
+
   res.status(200).json({
     status: 'PASS',
     policyVersion: getLivePolicyVersion(),
@@ -218,6 +230,12 @@ router.get('/health', async (_req: Request, res: Response) => {
     uptimeSeconds: Math.floor(process.uptime()),
     prismaLatencyMs,
     dbStatus,
+    whatsapp: {
+      connectedSims,
+      totalSims: accounts.length,
+      uptimeSeconds: Math.floor(process.uptime()),
+    },
+    dh2: dh2State,
     rssMemoryMb: Math.round(mem.rss / (1024 * 1024)),
     heapUsedMb: Math.round(mem.heapUsed / (1024 * 1024)),
   });

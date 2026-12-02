@@ -17,6 +17,13 @@ import { requirePermission } from '../middleware/rbac.js';
 import { executeCampaign, getCampaignAnalytics } from '../services/broadcastCampaignService.js';
 import { validateIdParam } from '../utils/validate.js';
 import { loadSentLedger, getTodayGstDate } from '../services/nina/dh2Part1SentLedger.js';
+import {
+  diagnoseDh2Parts,
+  getCampaignIdForPart,
+  getDh2PartRecipients,
+  resolveDh2Part,
+  type Dh2PartNumber,
+} from '../services/whatsapp/dh2Diagnostics.service.js';
 import { lindaMultiSimPool } from '../services/whatsapp/LindaMultiSimPoolService.js';
 import { executeLindaOutreachHelper } from '../services/whatsapp/lindaCampaignExecutor.js';
 import { isWithinDubaiQuietHours } from '../services/whatsapp/campaignGuardrails.fp.js';
@@ -75,6 +82,69 @@ router.post(
       success: true,
       data: campaign,
     });
+  })
+);
+
+// ─── GET /api/campaigns/dh2/diagnose?parts=1,6 — Unified DH2 Diagnose ───
+router.get(
+  '/dh2/diagnose',
+  requirePermission('manage_marketing'),
+  asyncHandler(async (req: Request, res: Response) => {
+    const rawParts = String(req.query.parts || '1,6')
+      .split(',')
+      .map((p) => resolveDh2Part(p))
+      .filter((v, i, a) => a.indexOf(v) === i) as Dh2PartNumber[];
+
+    const data = await diagnoseDh2Parts(rawParts.length ? rawParts : ['1', '6']);
+    res.status(200).json({ success: true, data });
+  })
+);
+
+// ─── POST /api/campaigns/dh2/:part/retry-failed — Retry failed DH2 Part ──
+router.post(
+  '/dh2/:part/retry-failed',
+  requirePermission('manage_marketing'),
+  asyncHandler(async (req: Request, res: Response) => {
+    const part = resolveDh2Part(String(req.params.part || '1'));
+    const { dryRun = false, overrideQuietHours = false, limit = 20 } = (req.body || {}) as {
+      dryRun?: boolean;
+      overrideQuietHours?: boolean;
+      limit?: number;
+    };
+
+    const recipients = getDh2PartRecipients(part, 'retry-failed', limit);
+    const result = await executeLindaOutreachHelper(lindaMultiSimPool, {
+      recipients,
+      dryRun: Boolean(dryRun),
+      overrideQuietHours: Boolean(overrideQuietHours),
+      campaignId: getCampaignIdForPart(part),
+    });
+
+    res.status(200).json({ success: true, data: { part, dryRun: Boolean(dryRun), ...result } });
+  })
+);
+
+// ─── POST /api/campaigns/dh2/:part/resume — Resume DH2 Part ──────────────
+router.post(
+  '/dh2/:part/resume',
+  requirePermission('manage_marketing'),
+  asyncHandler(async (req: Request, res: Response) => {
+    const part = resolveDh2Part(String(req.params.part || '1'));
+    const { dryRun = false, overrideQuietHours = false, limit = 50 } = (req.body || {}) as {
+      dryRun?: boolean;
+      overrideQuietHours?: boolean;
+      limit?: number;
+    };
+
+    const recipients = getDh2PartRecipients(part, 'resume', limit);
+    const result = await executeLindaOutreachHelper(lindaMultiSimPool, {
+      recipients,
+      dryRun: Boolean(dryRun),
+      overrideQuietHours: Boolean(overrideQuietHours),
+      campaignId: getCampaignIdForPart(part),
+    });
+
+    res.status(200).json({ success: true, data: { part, dryRun: Boolean(dryRun), ...result } });
   })
 );
 

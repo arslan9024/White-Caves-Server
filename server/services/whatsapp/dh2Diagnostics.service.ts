@@ -1,0 +1,137 @@
+import { loadSentLedger, getTodayGstDate } from '../nina/dh2Part1SentLedger.js';
+import { isWithinDubaiQuietHours } from './campaignGuardrails.fp.js';
+import { lindaMultiSimPool } from './LindaMultiSimPoolService.js';
+import { getOutboxSummary } from './campaignOutbox.service.js';
+
+export type Dh2PartNumber = '1' | '6';
+
+export interface Dh2PartDiagnostic {
+  part: Dh2PartNumber;
+  campaignId: string;
+  partId: string;
+  status: 'active' | 'paused' | 'stalled' | 'idle';
+  queued: number;
+  sent: number;
+  failed: number;
+  skippedInvalidJid: number;
+  lastSentAt: string | null;
+  nextSendEta: string | null;
+  lastError: string | null;
+}
+
+export function resolveDh2Part(partParam: string): Dh2PartNumber {
+  const normalized = String(partParam || '').trim().toLowerCase();
+  if (normalized === '6' || normalized === 'part6' || normalized === 'part-6') {
+    return '6';
+  }
+  return '1';
+}
+
+export function getCampaignIdForPart(part: Dh2PartNumber): string {
+  return part === '6' ? 'camp-damac-hills-2-part6' : 'camp-damac-hills-2';
+}
+
+export function getPartIdForPart(part: Dh2PartNumber): string {
+  return part === '6' ? 'part-6-followup-nurture' : 'part-1-discovery-greeting';
+}
+
+export async function diagnoseDh2Parts(parts: Dh2PartNumber[]): Promise<{
+  todayGst: string;
+  withinDubaiQuietHours: boolean;
+  globalOutreachPaused: boolean;
+  connectedSimsCount: number;
+  totalSimsCount: number;
+  parts: Record<string, Dh2PartDiagnostic>;
+}> {
+  const ledger = loadSentLedger();
+  const todayGst = getTodayGstDate();
+  const accounts = lindaMultiSimPool.listPoolAccounts();
+  const connectedSims = accounts.filter((a) => a.isConnected);
+  const globalOutreachPaused = process.env.LINDA_OUTREACH_PAUSED !== 'false';
+  const resultParts: Record<string, Dh2PartDiagnostic> = {};
+
+  for (const part of parts) {
+    const campaignId = getCampaignIdForPart(part);
+    const partId = getPartIdForPart(part);
+    const outbox = await getOutboxSummary(campaignId);
+
+    const ledgerEntries =
+      part === '1'
+        ? ledger.entries
+        : ledger.entries.filter((e: any) => String(e.partId || '').includes('part-6'));
+
+    const sentEntries = ledgerEntries.filter((e) => e.status === 'sent');
+    const failedEntries = ledgerEntries.filter((e) => e.status !== 'sent');
+    const lastSentEntry = sentEntries[sentEntries.length - 1] as any;
+    const lastFailedEntry = failedEntries[failedEntries.length - 1] as any;
+
+    const sent = Math.max(sentEntries.length, outbox.sent);
+    const failed = Math.max(failedEntries.length, outbox.failed);
+    const queued = outbox.queued;
+    const skippedInvalidJid = outbox.skippedInvalidJid;
+
+    let status: Dh2PartDiagnostic['status'] = 'idle';
+    if (globalOutreachPaused) {
+      status = 'paused';
+    } else if (connectedSims.length === 0 || (failed > 0 && sent === 0)) {
+      status = 'stalled';
+    } else if (queued > 0 || sent > 0) {
+      status = 'active';
+    }
+
+    const nextSendEta =
+      status === 'active' && queued > 0
+        ? new Date(Date.now() + 35_000).toISOString()
+        : null;
+
+    resultParts[`part${part}`] = {
+      part,
+      campaignId,
+      partId,
+      status,
+      queued,
+      sent,
+      failed,
+      skippedInvalidJid,
+      lastSentAt: lastSentEntry?.sentAt || lastSentEntry?.timestamp || null,
+      nextSendEta,
+      lastError:
+        connectedSims.length === 0
+          ? 'No Hunter SIMs connected'
+          : lastFailedEntry?.error || null,
+    };
+  }
+
+  return {
+    todayGst,
+    withinDubaiQuietHours: isWithinDubaiQuietHours(),
+    globalOutreachPaused,
+    connectedSimsCount: connectedSims.length,
+    totalSimsCount: accounts.length,
+    parts: resultParts,
+  };
+}
+
+export function getDh2PartRecipients(
+  part: Dh2PartNumber,
+  mode: 'retry-failed' | 'resume',
+  limit = 20
+): Array<{ phone: string; ownerName?: string; cluster?: string; unitRef?: string }> {
+  const ledger = loadSentLedger();
+  const max = Math.max(1, Math.min(100, Number(limit) || 20));
+  const entries =
+    part === '1'
+      ? ledger.entries
+      : ledger.entries.filter((e: any) => String(e.partId || '').includes('part-6'));
+
+  return entries
+    .filter((e) => (mode === 'retry-failed' ? e.status !== 'sent' : e.status !== 'sent'))
+    .slice(0, max)
+    .map((e: any) => ({
+      phone: e.recipientPhone || e.phone || '',
+      ownerName: e.ownerName,
+      cluster: e.cluster,
+      unitRef: e.unit || e.unitRef,
+    }))
+    .filter((r) => Boolean(r.phone));
+}

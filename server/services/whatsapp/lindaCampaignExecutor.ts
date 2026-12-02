@@ -74,9 +74,10 @@ export async function executeLindaOutreachHelper(pool: any, input: {
 
     const plan: Array<{
       to: string; assignedSim: string; delayMs: number; message: string; campaignId: string; isImranIsolated: boolean;
-      status: 'sent' | 'dry_run' | 'queued_outside_hours' | 'no_connected_sim' | 'rate_capped' | 'dnc_suppressed' | 'error';
+      status: 'sent' | 'dry_run' | 'queued_outside_hours' | 'no_connected_sim' | 'rate_capped' | 'dnc_suppressed' | 'skipped_invalid_jid' | 'circuit_breaker' | 'error';
       error?: string;
     }> = [];
+    let consecutiveRateLimitErrors = 0;
 
     for (let i = 0; i < input.recipients.length; i++) {
       if (shutdownPaused) break;
@@ -127,14 +128,14 @@ export async function executeLindaOutreachHelper(pool: any, input: {
       }
       const account = pool.findAccount(selectedSim)!;
       const engine = pool.getEngineForAccount(account);
-      const isReady = await waitUntilConnectedHelper(engine, 10_000);
+      const isReady = await waitUntilConnectedHelper(engine, 15_000);
       if (!isReady) {
         plan.push({ to: cleanTo, assignedSim: selectedSim, delayMs, message, campaignId, isImranIsolated, status: 'no_connected_sim', error: `Hunter SIM ${selectedSim} not paired yet` });
         emitLogOutput('WARN', 'DH2 Campaign Queue', `Hunter SIM ${selectedSim} not ready for ${cleanTo}`, { campaignId, selectedSim });
         continue;
       }
       if (!isValidWhatsAppDigits(cleanTo)) {
-        plan.push({ to: cleanTo, assignedSim: selectedSim, delayMs, message, campaignId, isImranIsolated, status: 'error', error: `Invalid phone digits: ${target.phone}` });
+        plan.push({ to: cleanTo, assignedSim: selectedSim, delayMs, message, campaignId, isImranIsolated, status: 'skipped_invalid_jid', error: `Invalid phone digits: ${target.phone}` });
         continue;
       }
       if (delayMs > 0) await new Promise(resolve => setTimeout(resolve, delayMs));
@@ -142,13 +143,16 @@ export async function executeLindaOutreachHelper(pool: any, input: {
         if (typeof engine.onWhatsApp === 'function') {
           const check = await engine.onWhatsApp(jid || cleanTo);
           if (Array.isArray(check) && check.length > 0 && check[0]?.exists === false) {
-            throw new Error(`Number ${cleanTo} is not registered on WhatsApp`);
+            plan.push({ to: cleanTo, assignedSim: selectedSim, delayMs, message, campaignId, isImranIsolated, status: 'skipped_invalid_jid', error: `Number ${cleanTo} is not registered on WhatsApp` });
+            emitLogOutput('WARN', 'DH2 Campaign Queue', `Skipped invalid JID ${cleanTo} (not on WhatsApp)`, { campaignId, selectedSim });
+            continue;
           }
         }
         if (typeof engine.sendPresenceUpdate === 'function') {
           await engine.sendPresenceUpdate('composing', jid || cleanTo).catch(() => undefined);
         }
         await engine.sendMessage(cleanTo, message);
+        consecutiveRateLimitErrors = 0;
         completedPhones.add(cleanTo);
         pool.rotator.recordSend(selectedSim);
         if (input.scheduleCadence !== false) {
@@ -171,8 +175,15 @@ export async function executeLindaOutreachHelper(pool: any, input: {
       } catch (err) {
         pool.simErrorCooldownUntil.set(selectedSim, Date.now() + 60_000);
         const errMsg = err instanceof Error ? err.message : 'Send failed';
+        const isRateOrForbidden = /\b(429|403|rate.?limit|forbidden)\b/i.test(errMsg);
+        consecutiveRateLimitErrors = isRateOrForbidden ? consecutiveRateLimitErrors + 1 : 0;
         plan.push({ to: cleanTo, assignedSim: selectedSim, delayMs, message, campaignId, isImranIsolated, status: 'error', error: errMsg });
         emitLogOutput('ERROR', 'DH2 Campaign Queue', `Failed DH2 outreach to ${cleanTo}: ${errMsg}`, { campaignId, selectedSim });
+        if (consecutiveRateLimitErrors >= 3) {
+          emitLogOutput('ERROR', 'DH2 Campaign Queue', `Circuit breaker tripped after 3 consecutive 429/403 errors`, { campaignId, selectedSim });
+          plan.push({ to: cleanTo, assignedSim: selectedSim, delayMs: 0, message: '', campaignId, isImranIsolated, status: 'circuit_breaker', error: 'CIRCUIT_BREAKER_429_403' });
+          break;
+        }
       }
     }
 

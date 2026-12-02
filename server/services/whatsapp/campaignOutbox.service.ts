@@ -3,7 +3,7 @@ import mongoose, { Schema, type Model } from 'mongoose';
 export interface OutboxEntry {
   campaignId: string;
   recipientPhone: string;
-  status: 'pending' | 'leased' | 'sent' | 'failed' | 'dnc_suppressed';
+  status: 'pending' | 'leased' | 'sent' | 'failed' | 'dnc_suppressed' | 'skipped_invalid_jid';
   leaseOwner?: string;
   leasedUntil?: Date;
   sentAt?: Date;
@@ -115,7 +115,7 @@ export async function markOutboxSent(
 export async function markOutboxStatus(
   campaignId: string,
   recipientPhone: string,
-  status: 'failed' | 'dnc_suppressed'
+  status: 'failed' | 'dnc_suppressed' | 'skipped_invalid_jid'
 ): Promise<void> {
   const model = getOutboxModel();
   if (model) {
@@ -127,4 +127,32 @@ export async function markOutboxStatus(
   if (current) {
     memoryOutbox.set(key, { ...current, status });
   }
+}
+
+export async function getOutboxSummary(campaignId: string): Promise<{
+  queued: number;
+  sending: number;
+  sent: number;
+  failed: number;
+  skippedInvalidJid: number;
+}> {
+  const model = getOutboxModel();
+  if (model) {
+    const docs = await model.find({ campaignId }, { status: 1 }).lean();
+    return {
+      queued: docs.filter((d) => d.status === 'pending').length,
+      sending: docs.filter((d) => d.status === 'leased').length,
+      sent: docs.filter((d) => d.status === 'sent').length,
+      failed: docs.filter((d) => d.status === 'failed').length,
+      skippedInvalidJid: docs.filter((d) => (d.status as string) === 'skipped_invalid_jid').length,
+    };
+  }
+  const entries = Array.from(memoryOutbox.values()).filter((e) => e.campaignId === campaignId);
+  return {
+    queued: entries.filter((e) => e.status === 'pending').length,
+    sending: entries.filter((e) => e.status === 'leased').length,
+    sent: entries.filter((e) => e.status === 'sent').length,
+    failed: entries.filter((e) => e.status === 'failed').length,
+    skippedInvalidJid: entries.filter((e) => (e.status as string) === 'skipped_invalid_jid').length,
+  };
 }
