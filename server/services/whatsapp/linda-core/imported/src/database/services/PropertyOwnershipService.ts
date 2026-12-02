@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * PropertyOwnershipService.js
  * PURPOSE: Service layer for PropertyOwnership operations

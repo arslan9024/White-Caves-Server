@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Command Executor for Linda WhatsApp Bot
  * Handles all Linda commands for WhatsApp, Google Contacts, Google Sheets, and learning

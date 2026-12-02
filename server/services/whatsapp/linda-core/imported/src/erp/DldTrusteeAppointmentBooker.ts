@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file DldTrusteeAppointmentBooker.js
  * @description Coordinates closing schedules at authorized Dubai Land Department Registration Trustee offices (Al Manara, Tamleek Cube, Barsha).

@@ -1,4 +1,3 @@
-// @ts-nocheck
 export function registerCommandsPart2(registry: any) {
     registry.registerCommand({
       name: 'add-row',

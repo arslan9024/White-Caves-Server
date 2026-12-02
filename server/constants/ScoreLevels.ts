@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Scoring Constants - Priority 5
  * Centralized score thresholds and status enums

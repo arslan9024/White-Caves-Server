@@ -1,4 +1,3 @@
-// @ts-nocheck
 import NotificationService from '../NotificationService.js';
 
 export function getSignatureEmailTemplate(party, contract, signUrl) {

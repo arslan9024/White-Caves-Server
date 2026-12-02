@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * recruitment.upload.js — Multer resume upload storage configuration
  * Extracted from recruitment.js (Single Purpose File decomposition)

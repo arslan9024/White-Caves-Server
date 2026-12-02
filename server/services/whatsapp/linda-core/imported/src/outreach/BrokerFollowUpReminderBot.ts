@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file BrokerFollowUpReminderBot.js
  * @description Internal automated notification generator reminding human brokers

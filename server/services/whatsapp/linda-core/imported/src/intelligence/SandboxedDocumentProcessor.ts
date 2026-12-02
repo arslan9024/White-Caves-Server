@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file SandboxedDocumentProcessor.js
  * @description Validates, sanitizes, and sandboxes incoming PDF brochures and floor plans

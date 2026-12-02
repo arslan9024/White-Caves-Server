@@ -1,4 +1,3 @@
-// @ts-nocheck
 export function attachOwnerRelationshipMethods(OwnerRelationshipSchema: any) {
 // Indexes for efficient querying
 OwnerRelationshipSchema.index({ 'engagementStatus.status': 1 });

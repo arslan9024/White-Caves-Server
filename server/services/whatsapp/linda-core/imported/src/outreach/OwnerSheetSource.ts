@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Reads the owners workbook (every tab) and writes the outreach status column
  * back to the main tab, using a Google service account.

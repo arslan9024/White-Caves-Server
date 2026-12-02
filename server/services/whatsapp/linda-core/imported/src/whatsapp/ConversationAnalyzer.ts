@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Conversation Analyzer
  * Analyzes message types, conversation patterns, and displays results in terminal

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file AntiSpamGroupPostingCadenceController.js
  * @description Governs automated WhatsApp group postings, enforcing rate-limit intervals, group-specific cool-downs, and anti-spam heuristics to safeguard bot phone numbers from meta bans.

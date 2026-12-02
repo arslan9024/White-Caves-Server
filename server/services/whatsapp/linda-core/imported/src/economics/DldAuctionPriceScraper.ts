@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file DldAuctionPriceScraper.js
  * @description Ingests and benchmarks Emirates Auction court-ordered liquidation transactions against prevailing DLD open-market market values.

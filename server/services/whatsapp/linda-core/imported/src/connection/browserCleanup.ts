@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Browser Cleanup Utility
  * Handles browser lock issues and ensures clean shutdown

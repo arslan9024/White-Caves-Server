@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ====================================================================
  * INTERACTIVE MASTER ACCOUNT SELECTOR

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file ArabicDialectNeuralParaphraser.js
  * @description Paraphrases standardized English real estate responses into authentic Khaleeji Arabic or formal Modern Standard Arabic (MSA), respecting local linguistic etiquette.

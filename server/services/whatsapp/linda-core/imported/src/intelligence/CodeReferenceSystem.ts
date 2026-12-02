@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { Logger } from '../core/Logger.js';
 
 const logger = new Logger('CodeReferenceSystem');

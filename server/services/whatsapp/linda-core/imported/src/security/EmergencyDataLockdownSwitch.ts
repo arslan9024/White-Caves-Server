@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file EmergencyDataLockdownSwitch.js
  * @description Emergency circuit breaker providing instant security lockdown: freezes

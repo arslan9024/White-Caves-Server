@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * screening-scoring.routes.js — Resume upload, candidate scoring & top-candidate endpoints
  * Extracted from recruitment.js (Single Purpose File decomposition)

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Outputs of an area-owner outreach plan: terminal summary, CSV files,
  * a draft campaign for today's picks, and sheet status text per Sheet1 row.

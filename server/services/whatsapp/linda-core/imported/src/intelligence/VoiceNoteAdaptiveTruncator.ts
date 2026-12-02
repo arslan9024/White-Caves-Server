@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file VoiceNoteAdaptiveTruncator.js
  * @description Dynamically sizes synthesized voice note durations according to buyer

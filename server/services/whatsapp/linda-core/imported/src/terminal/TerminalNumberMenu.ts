@@ -1,4 +1,3 @@
-// @ts-nocheck
 import registry from '../commands/LindaCommandRegistry.js';
 import services from '../core/ServiceRegistry.js';
 

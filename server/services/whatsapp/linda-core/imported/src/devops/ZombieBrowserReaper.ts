@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file ZombieBrowserReaper.js
  * @description Scans for and terminates orphaned Chrome/Chromium headless instances.

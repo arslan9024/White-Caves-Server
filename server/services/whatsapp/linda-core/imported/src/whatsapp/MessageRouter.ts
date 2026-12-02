@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ====================================================================
  * MESSAGE ROUTER (Extracted from index.js)

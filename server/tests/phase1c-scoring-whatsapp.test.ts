@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Phase 1C: Scoring → WhatsApp Integration Tests
  * Tests the integration between candidate scoring and WhatsApp messaging

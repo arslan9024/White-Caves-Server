@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Message Batch Processor for WhatsApp Integration
  * Handles efficient batch message sending and processing

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file WebsiteLiveChatWidgetBridge.js
  * @description Generates web widget handoff tokens and QR codes bridging visitors from goraha.com directly into continuous Linda WhatsApp sessions.

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Admin Configuration Interface
  * Enables dynamic bot configuration without restarting

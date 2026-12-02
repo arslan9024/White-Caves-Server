@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * FilterService.js
  * Handles query building and filtering logic for property inventory
@@ -290,4 +289,4 @@ class FilterService {
   }
 }
 
-module.exports = FilterService;
+export default FilterService;

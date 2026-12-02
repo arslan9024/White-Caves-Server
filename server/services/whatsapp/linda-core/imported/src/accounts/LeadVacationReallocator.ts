@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file LeadVacationReallocator.js
  * @description Manages lead pipeline reassignments when brokers go on approved leave,

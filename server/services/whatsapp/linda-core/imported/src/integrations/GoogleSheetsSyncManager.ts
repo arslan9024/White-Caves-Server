@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ====================================================================
  * BI-DIRECTIONAL GOOGLE SHEETS SYNC MANAGER (Pillar 3 - Integrations)

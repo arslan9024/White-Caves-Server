@@ -1,4 +1,3 @@
-// @ts-nocheck
 export async function sendMessageWithReport(validatedContact, WhatsAppBotClient, message) {
 let result={}, SendReport;
     console.log(`

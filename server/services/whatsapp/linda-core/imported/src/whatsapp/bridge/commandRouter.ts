@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Command dispatch table for the WhatsApp Command Bridge.
  * Maps "linda <command>" names to bridge handler calls.

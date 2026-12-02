@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { checkSanctionsAndWatchlistsHelper, generateComplianceReportHelper, getNextStepsHelper } from './documentComplianceReporting.js';
 import logger from '../../utils/logger.js';
 import KYCProfile from '../../models/compliance/KYCProfile.js';

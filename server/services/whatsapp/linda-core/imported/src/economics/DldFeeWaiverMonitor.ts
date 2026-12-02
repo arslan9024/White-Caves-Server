@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file DldFeeWaiverMonitor.js
  * @description Tracks developer sales promotions absorbing 2% to 4% Dubai Land Department title deed registration fees, quantifying effective buyer cash savings.

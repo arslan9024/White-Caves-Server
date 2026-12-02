@@ -1,4 +1,3 @@
-// @ts-nocheck
 ﻿/**
  * AutoAccountRelinkingManager.js
  * Auto-relink & activate all accounts when server restarts

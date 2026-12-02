@@ -1,4 +1,3 @@
-// @ts-nocheck
   /**
    * Run batch analysis with retry logic
    * @param {String} jobId

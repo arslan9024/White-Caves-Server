@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file GoldenVisaEligibilityConcierge.js
  * @description Audits property equity and title deed status for the UAE 10-Year Real Estate Golden Visa (AED 2,000,000 threshold).

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file PromptUnitTestAutoGenerator.js
  * @description Generates standardized Jest unit test fixtures automatically whenever a broker modifies an active prompt template, enforcing non-regression gates.

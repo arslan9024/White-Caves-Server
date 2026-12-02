@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file BalconySafetyAuditor.js
  * @description Audits balcony dimensions and parapet railing specifications against

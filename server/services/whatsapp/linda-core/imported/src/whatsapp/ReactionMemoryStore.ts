@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ==========================================
  * REACTION MEMORY STORE (Temporary - Phase 1)

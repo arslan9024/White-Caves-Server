@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file TerminalAnsiFormatter.js
  * @description Parses and converts ANSI terminal escape sequences into sanitized HTML

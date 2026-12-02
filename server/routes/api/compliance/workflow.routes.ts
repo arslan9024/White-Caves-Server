@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * workflow.routes.ts — Compliance Approval Workflow & Audit Trail Sub-Router (< 350 lines, AEG-042)
  */

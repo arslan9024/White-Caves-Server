@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * screening-review.routes.js — Manager shortlist & manager review endpoints
  * Extracted from recruitment.js (Single Purpose File decomposition)

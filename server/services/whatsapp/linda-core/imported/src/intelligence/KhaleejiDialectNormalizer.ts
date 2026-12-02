@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file KhaleejiDialectNormalizer.js
  * @description Normalizes Emirati/Gulf Arabic dialect terms and Arabizi text strings

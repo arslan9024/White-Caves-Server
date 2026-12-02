@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Menu / help commands (mixin for WhatsAppCommandBridge).
  */

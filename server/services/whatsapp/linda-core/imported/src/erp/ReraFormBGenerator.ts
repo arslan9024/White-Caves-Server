@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file ReraFormBGenerator.js
  * @description Generates structured RERA Form B (Buyer Agency Agreement) specifications, protecting broker agency fees and defining property search mandates.

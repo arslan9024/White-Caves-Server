@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file FloodDrainageElevationMapper.js
  * @description Analyzes ground topography elevation contours and Dubai Municipality

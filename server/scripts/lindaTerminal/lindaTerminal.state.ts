@@ -26,7 +26,7 @@ export interface UniqueOutputEntry {
 export const AGENTS = ['linda', 'henry', 'daisy', 'diana', 'zoe'] as const;
 export type AgentName = (typeof AGENTS)[number];
 
-export type OutputPanelView = 'all' | 'nodemon' | 'linda' | 'accounts' | 'sanctum' | 'stats' | 'nina_drafts';
+export type OutputPanelView = 'all' | 'nodemon' | 'linda' | 'accounts' | 'sanctum' | 'stats' | 'nina_drafts' | 'gates' | 'audit';
 
 export const MAX_SERVER_OUTPUTS = 18;
 export const MAX_AGENT_OUTPUTS = 18;
@@ -48,6 +48,7 @@ export const rawStdoutWrite = process.stdout.write.bind(process.stdout);
 export const terminalState = {
   attached: false,
   activePanelView: 'all' as OutputPanelView,
+  filterQuery: '',
   viewSelectMode: false,
   campaignMenuMode: false,
   uniqueServerKeys: new Set<string>(),

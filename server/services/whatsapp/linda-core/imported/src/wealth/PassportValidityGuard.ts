@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file PassportValidityGuard.js
  * @description Validates foreign passport expiration dates against UAE immigration 6-month validity thresholds for property transfer and residency visa stamping.

@@ -1,4 +1,3 @@
-// @ts-nocheck
 import InventoryProperty from '../models/InventoryProperty.js';
 import HomepageFeature from '../models/HomepageFeature.js';
 

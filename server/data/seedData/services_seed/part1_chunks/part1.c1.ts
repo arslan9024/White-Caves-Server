@@ -1,4 +1,3 @@
-// @ts-nocheck
 export const SERVICES_SEED_PART_1_CHUNK_1 = [
   {
     "name": "Ultra-Prime Property Acquisition",

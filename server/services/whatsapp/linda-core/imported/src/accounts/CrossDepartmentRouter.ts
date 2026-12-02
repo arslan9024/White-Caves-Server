@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file CrossDepartmentRouter.js
  * @description Routes client inquiries across brokerage operating departments:

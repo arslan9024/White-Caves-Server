@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * PropertyBuyingService.js
  * PURPOSE: Service layer for PropertyBuying operations

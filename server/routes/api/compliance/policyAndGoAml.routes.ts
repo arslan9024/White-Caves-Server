@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * policyAndGoAml.routes.ts — Compliance Policy & UAE FIU goAML Sub-Router (< 350 lines, AEG-042)
  */

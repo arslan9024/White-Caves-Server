@@ -1,4 +1,3 @@
-// @ts-nocheck
 export function registerCommandsPart3(registry: any) {
     registry.registerCommand({
       name: 'conversation-stats',

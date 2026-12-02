@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Conversation Metrics Analyzer - Phase 1C Part 3
  * Extracts engagement signals, response times, and sentiment trends from conversations

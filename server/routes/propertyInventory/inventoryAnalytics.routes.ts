@@ -1,4 +1,3 @@
-// @ts-nocheck
 import express from 'express';
 import AnalyticsService from '../../services/AnalyticsService.js';
 

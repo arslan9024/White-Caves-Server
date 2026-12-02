@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { getAuditTrailHelper, getPendingApprovalsForUserHelper, notifyApproversHelper, generateApprovalCertificateHelper, exportWorkflowAsPDFHelper } from './approvalWorkflowNotifications.js';
 /**
  * ApprovalWorkflowService.js

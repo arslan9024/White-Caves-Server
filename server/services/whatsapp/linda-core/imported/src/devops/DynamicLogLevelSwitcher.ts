@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file DynamicLogLevelSwitcher.js
  * @description Enables runtime switching of system logging levels (debug, info, warn, error)

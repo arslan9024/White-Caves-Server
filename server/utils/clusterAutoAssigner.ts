@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Cluster Auto Assigner Utility
  * Intelligently derives cluster assignments from plot numbers, areas, and project names

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file GhostBrokeringDetector.js
  * @description Analyzes incoming buyer inquiries for patterns of unlicensed intermediary

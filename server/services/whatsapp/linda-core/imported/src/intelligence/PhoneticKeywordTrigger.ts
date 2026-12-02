@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file PhoneticKeywordTrigger.js
  * @description Scans spoken audio transcripts for high-urgency keywords and phrases,

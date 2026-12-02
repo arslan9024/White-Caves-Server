@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file AiVideoWalkthroughGenerator.js
  * @description Generates storyboard sequences, slide durations, pan-and-zoom transitions,

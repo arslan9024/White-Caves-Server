@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { formatLiveLogFooterPanel } from '../liveLogBuffer.js';
 /**
  * TerminalHealthDashboard.js

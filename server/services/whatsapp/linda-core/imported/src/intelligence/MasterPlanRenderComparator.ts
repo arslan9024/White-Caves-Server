@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file MasterPlanRenderComparator.js
  * @description Compares off-plan developer 3D concept renders with as-built handover

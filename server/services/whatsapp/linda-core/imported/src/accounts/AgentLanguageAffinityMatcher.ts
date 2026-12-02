@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file AgentLanguageAffinityMatcher.js
  * @description Pairs multilingual Dubai property buyers with native-speaking human agents

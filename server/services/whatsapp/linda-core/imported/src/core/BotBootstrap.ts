@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ====================================================================
  * BOT BOOTSTRAP SUBSYSTEMS (Extracted from index.js — Single Purpose Law)

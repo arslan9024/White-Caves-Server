@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file MultiModelCostArbitrageRouter.js
  * @description Dynamically routes inbound user queries between budget flash tier models and flagship reasoning models based on query complexity, slashing token expenditure by up to 80%.

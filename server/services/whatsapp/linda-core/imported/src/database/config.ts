@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * MongoDB Configuration
  * Handles connection setup and environment variables

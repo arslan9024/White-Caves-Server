@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Sheet Validation Service (Session 16 - Phase 2, Updated Phase 22)
  * 

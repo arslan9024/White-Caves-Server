@@ -1,4 +1,3 @@
-// @ts-nocheck
 import ZoeConversation from '../models/ZoeConversation.js';
 import InventoryProperty from '../models/InventoryProperty.js';
 import Lead from '../models/Lead.js';

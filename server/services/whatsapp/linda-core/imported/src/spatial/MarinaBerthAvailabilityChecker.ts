@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file MarinaBerthAvailabilityChecker.js
  * @description Inquires and benchmarks private yacht mooring berth capacities

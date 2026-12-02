@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file VipLeadFastTrackEscalator.js
  * @description Fast-tracks high-value buyer inquiries directly to Managing Directors,

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file CommercialOfficeYieldCalculator.js
  * @description Models commercial Grade-A office lease economics, including service charge splits, fit-out amortization, VAT compliance, and corporate tenant covenant strength.

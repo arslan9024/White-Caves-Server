@@ -1,4 +1,3 @@
-// @ts-nocheck
 class MessageRouter {
   constructor() {
     this.routes = [];

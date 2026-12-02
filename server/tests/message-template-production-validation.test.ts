@@ -1,4 +1,3 @@
-// @ts-nocheck
 import MessageTemplateService from '../services/MessageTemplateService.js';
 
 let totalTests = 0;

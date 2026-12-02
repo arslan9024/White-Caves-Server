@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file DynamicMediaPersonalizer.js
  * @description Generates customized media caption overlays and personalized welcome

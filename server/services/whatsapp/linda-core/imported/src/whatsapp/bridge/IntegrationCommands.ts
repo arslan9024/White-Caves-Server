@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Integration commands: goraha, analytics, sheets (mixin for WhatsAppCommandBridge).
  */

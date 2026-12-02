@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Terminal command: `outreach`.
  *

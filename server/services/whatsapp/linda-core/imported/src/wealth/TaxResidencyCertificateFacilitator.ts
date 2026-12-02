@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file TaxResidencyCertificateFacilitator.js
  * @description Guides international property investors on obtaining Federal Tax Authority (FTA) Tax Residency Certificates (TRC) under the 90-day / 183-day physical presence rules.

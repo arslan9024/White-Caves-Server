@@ -1,4 +1,3 @@
-// @ts-nocheck
   /**
    * Get holistic candidate assessment combining all signals
    * @param {Object} candidateData - Complete candidate data

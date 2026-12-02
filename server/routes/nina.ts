@@ -1,4 +1,3 @@
-// @ts-nocheck
 import express from 'express';
 import NinaServices from '../services/nina/index.js';
 

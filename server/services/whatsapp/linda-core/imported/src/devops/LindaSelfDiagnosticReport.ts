@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file LindaSelfDiagnosticReport.js
  * @description Compiles autonomous daily morning self-diagnostic summaries for

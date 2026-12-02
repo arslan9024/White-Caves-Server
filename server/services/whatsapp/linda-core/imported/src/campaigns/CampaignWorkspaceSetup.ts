@@ -1,4 +1,3 @@
-// @ts-nocheck
 import path from 'node:path';
 import mongoose from 'mongoose';
 import whatsapp from 'whatsapp-web.js';

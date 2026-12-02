@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file InflationAdjustedReturnTracker.js
  * @description Compares net UAE real estate yield returns against US Treasuries (risk-free hurdle), global inflation, and physical gold.

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file CloudStorageTranscriptArchiver.js
  * @description Cold storage archival manager for chat transcripts and media metadata.

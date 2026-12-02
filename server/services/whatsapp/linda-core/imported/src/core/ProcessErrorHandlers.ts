@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ====================================================================
  * PROCESS ERROR HANDLERS (Extracted from index.js — Phase 12)

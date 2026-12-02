@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file ApiKeySecretExpiryGuard.js
  * @description Tracks credential expiration dates and monthly spending ceilings across third-party API providers, alerting operations 14 days before potential service interruption.

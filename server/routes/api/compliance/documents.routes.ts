@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * documents.routes.ts — Compliance KYC Document OCR, Upload & Verification Sub-Router (< 350 lines, AEG-042)
  */

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file OffMarketPocketListingAnonymizer.js
  * @description Sanitizes exclusive off-market listings, stripping exact unit numbers, landlord names, and identifiable photos to prevent direct broker bypass.

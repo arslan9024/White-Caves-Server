@@ -1,10 +1,9 @@
-// @ts-nocheck
 /**
  * @deprecated PRISMA MIGRATION � This Mongoose model is scheduled for removal.
  * Replacement: prisma/schema.prisma + src/lib/prisma.ts
  * Do NOT add new fields here. Use Prisma schema instead.
  */
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const whatsAppLeadSchema = new mongoose.Schema(
   {
@@ -225,4 +224,4 @@ whatsAppLeadSchema.methods.updateEngagementLevel = function () {
   return this.save();
 };
 
-module.exports = mongoose.model('WhatsAppLead', whatsAppLeadSchema);
+export default mongoose.model('WhatsAppLead', whatsAppLeadSchema);

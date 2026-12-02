@@ -1,4 +1,3 @@
-// @ts-nocheck
 // Lion0 client is available as global.Lion0 after bot initialization
 // This function selects the appropriate WhatsApp client based on iteration number
 

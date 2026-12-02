@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file FreezoneBoundaryMapper.js
  * @description Clarifies real estate ownership eligibility under UAE Freezone jurisdictions

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file PropertySpecialistSkillMatcher.js
  * @description Matches qualified leads to the most specialized human agent based on

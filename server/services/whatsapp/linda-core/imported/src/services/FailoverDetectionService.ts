@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * FailoverDetectionService.js
  * Monitors master account health and detects failures in real-time

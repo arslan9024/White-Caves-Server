@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file TokenBudgetCompressor.js
  * @description Compresses multi-turn conversation histories by pruning polite greetings, redundant filler phrases, and boilerplate sign-offs, freeing up token capacity.

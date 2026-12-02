@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file CommunityWhatsAppPollGenerator.js
  * @description Generates native WhatsApp poll specifications for broker and investor groups to drive conversation momentum and identify active buyer sentiment.

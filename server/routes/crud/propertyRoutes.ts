@@ -1,4 +1,3 @@
-// @ts-nocheck
 import express from 'express';
 import InventoryProperty from '../../models/InventoryProperty.js';
 import { evaluateTrakheesiPublishability } from '../../shared/codecs/trakheesiGuard.fp.js';

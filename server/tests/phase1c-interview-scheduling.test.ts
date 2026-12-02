@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Phase 1C Part 2: Interview Scheduling via WhatsApp - Test Suite
  * 

@@ -1,4 +1,3 @@
-// @ts-nocheck
 import ContactConsent from '../database/schemas/ContactConsentSchema.js';
 
 function normalizePhone(phoneNumber) {

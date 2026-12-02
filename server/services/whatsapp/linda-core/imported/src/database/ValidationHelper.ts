@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ValidationHelper.js
  * PURPOSE: Validate data integrity and business rules before saving to database

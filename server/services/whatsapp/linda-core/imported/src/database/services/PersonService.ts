@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * PersonService.js
  * PURPOSE: Service layer for Person operations

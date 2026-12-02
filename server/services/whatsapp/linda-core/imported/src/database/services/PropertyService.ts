@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * PropertyService.js
  * PURPOSE: Service layer for Property operations

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * SentimentAnalyzer.js
  * 

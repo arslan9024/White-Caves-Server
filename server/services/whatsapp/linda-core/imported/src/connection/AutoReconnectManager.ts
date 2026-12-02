@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * AutoReconnectManager.js
  * 

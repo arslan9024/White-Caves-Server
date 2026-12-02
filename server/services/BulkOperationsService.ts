@@ -1,4 +1,3 @@
-// @ts-nocheck
 const PropertyInventory = require('../models/PropertyInventory');
 const Notification = require('../models/Notification');
 
@@ -233,4 +232,4 @@ class BulkOperationsService {
   }
 }
 
-module.exports = BulkOperationsService;
+export default BulkOperationsService;

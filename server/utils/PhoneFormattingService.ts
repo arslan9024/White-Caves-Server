@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Phone Number Formatting Service - Priority 4
  * Standardizes phone numbers to E.164 format

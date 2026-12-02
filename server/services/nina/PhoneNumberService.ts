@@ -1,4 +1,3 @@
-// @ts-nocheck
 const UAE_MOBILE_CODES = [
   { code: '50', network: 'Etisalat' },
   { code: '52', network: 'Du' },

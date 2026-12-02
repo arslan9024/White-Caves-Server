@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @deprecated PRISMA MIGRATION � This Mongoose model is scheduled for removal.
  * Replacement: prisma/schema.prisma + src/lib/prisma.ts

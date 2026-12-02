@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file DynamicQrPayloadGenerator.js
  * @description Generates formatted QR code data structures and WebSocket payloads

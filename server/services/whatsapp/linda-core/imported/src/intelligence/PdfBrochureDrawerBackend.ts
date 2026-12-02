@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file PdfBrochureDrawerBackend.js
  * @description Extracts metadata, page counts, and embedded brochure outlines

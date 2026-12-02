@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file ZeroSecretScanner.js
  * @description Scans code snippets, config files, and payloads for accidental exposure

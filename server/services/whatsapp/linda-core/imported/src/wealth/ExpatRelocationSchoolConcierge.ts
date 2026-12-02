@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file ExpatRelocationSchoolConcierge.js
  * @description Coordinates premier school tour bookings and admissions concierge for international families relocating to Dubai.

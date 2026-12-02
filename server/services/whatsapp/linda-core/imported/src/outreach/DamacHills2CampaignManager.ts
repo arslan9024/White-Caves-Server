@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ====================================================================
  * DAMAC HILLS 2 CAMPAIGN MANAGER (Dynamic Multi-Account Scaling Engine)

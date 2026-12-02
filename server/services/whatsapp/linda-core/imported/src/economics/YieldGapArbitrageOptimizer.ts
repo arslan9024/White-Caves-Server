@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file YieldGapArbitrageOptimizer.js
  * @description Analyzes the spread between high-cash-yield communities (JVC, Arjan) vs capital appreciation prime hubs (Downtown, Palm), adjusting for vacancy, service charges, and tenant churn.

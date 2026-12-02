@@ -1,4 +1,3 @@
-// @ts-nocheck
 const GoAMLRegistration = require('../../models/compliance/GoAMLRegistration');
 const logger = require('../../../config/logger');
 const axios = require('axios');

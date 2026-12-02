@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file InternalAgentMessagingBridge.js
  * @description Allows human brokers to command Linda via internal WhatsApp commands

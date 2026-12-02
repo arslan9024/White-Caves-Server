@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * LoadBalancingService.js
  * Distributes load across multiple master accounts

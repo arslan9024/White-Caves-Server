@@ -1,4 +1,3 @@
-// @ts-nocheck
 export function attachPropertyOpportunityMethods(PropertyOpportunitySchema: any) {
 // Indexes for efficient querying
 PropertyOpportunitySchema.index({ 'sourceReference.conversationId': 1 });

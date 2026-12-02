@@ -1,4 +1,3 @@
-// @ts-nocheck
   /**
    * Clear entire cache pool.
    */

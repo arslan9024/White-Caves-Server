@@ -1,4 +1,3 @@
-// @ts-nocheck
 export function generateReasoningHelper(score, resumeScore, conversationScore, intentScore, temperature) {
     let reasoning = [];
 

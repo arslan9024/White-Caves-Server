@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * whatsapp.routes.js — WhatsApp screening notification & template endpoints
  * Extracted from recruitment.js (Single Purpose File decomposition)

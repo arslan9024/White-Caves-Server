@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file BulkVcfContactCardSynthesizer.js
  * @description Generates standards-compliant vCard 3.0 (.vcf) formatted strings from broker community rosters for seamless single-click contact syncing into phone address books.

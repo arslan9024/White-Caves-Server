@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file BrokerWhisperCoachGenerator.js
  * @description Generates contextual sales coaching tips and objection handling advice

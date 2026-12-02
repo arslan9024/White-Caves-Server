@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file DiningWalkabilityIndex.js
  * @description Scores pedestrian walkability to premium grocers (Waitrose, Spinneys)

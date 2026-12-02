@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file TikTokLeadGenFormSync.js
  * @description Ingests real-time lead webhook submissions from TikTok Ads Manager campaigns, normalizing creative IDs and queuing high-speed WhatsApp follow-up.

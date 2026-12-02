@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Status Auto Mapper Utility
  * Maps single Excel status values to multi-dimensional status system

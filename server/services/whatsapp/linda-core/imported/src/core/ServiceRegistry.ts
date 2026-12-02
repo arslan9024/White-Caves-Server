@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ====================================================================
  * SERVICE REGISTRY (Phase 11 — Global Pollution Elimination)

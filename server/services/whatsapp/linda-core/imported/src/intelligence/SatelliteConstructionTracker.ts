@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file SatelliteConstructionTracker.js
  * @description Benchmarks off-plan developer construction progress milestones against

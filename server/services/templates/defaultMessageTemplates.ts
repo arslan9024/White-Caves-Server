@@ -1,4 +1,3 @@
-// @ts-nocheck
     // Default templates - can be stored in DB later
     export const DEFAULT_MESSAGE_TEMPLATES = {
       screening_result: {

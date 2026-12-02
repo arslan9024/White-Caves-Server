@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file BrokerIntroductionHandoff.js
  * @description Generates client-facing and broker-facing WhatsApp handoff introduction

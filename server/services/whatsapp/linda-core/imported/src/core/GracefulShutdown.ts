@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ====================================================================
  * GRACEFUL SHUTDOWN (Extracted from index.js — Phase 12)

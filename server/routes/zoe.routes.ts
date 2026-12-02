@@ -1,4 +1,3 @@
-// @ts-nocheck
 import express from 'express';
 import admin from 'firebase-admin';
 import ZoeAIService from '../services/zoeAIService.js';

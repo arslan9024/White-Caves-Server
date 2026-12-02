@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ====================================================================
  * KEYPAD CAMPAIGN ACTIONS (Damac Hills 2 & Outreach Sub-Module)

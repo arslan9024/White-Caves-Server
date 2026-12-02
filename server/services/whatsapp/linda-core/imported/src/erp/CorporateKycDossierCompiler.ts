@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file CorporateKycDossierCompiler.js
  * @description Compiles corporate buyer compliance dossiers (Trade License, MOA, Certificate of Incumbency, UBO declarations) required by DLD for corporate property acquisitions.

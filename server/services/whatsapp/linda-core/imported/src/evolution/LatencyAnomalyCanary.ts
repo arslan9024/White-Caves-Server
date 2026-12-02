@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file LatencyAnomalyCanary.js
  * @description Tracks real-time p95 and p99 conversational latency percentiles, raising automated alerts when network or inference latency exceeds 2,500ms.

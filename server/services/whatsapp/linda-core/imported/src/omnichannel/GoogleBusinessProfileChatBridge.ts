@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file GoogleBusinessProfileChatBridge.js
  * @description Bridges Google Business Profile (GBP / Google Maps Business Messages) inquiries into Linda's CRM routing pipeline.

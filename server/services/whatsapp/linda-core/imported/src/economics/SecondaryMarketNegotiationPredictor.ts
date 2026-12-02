@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file SecondaryMarketNegotiationPredictor.js
  * @description Analyzes seller motivation, Days on Market (DOM), and historical listing-to-sale price ratios to predict realistic negotiation discount buffers.

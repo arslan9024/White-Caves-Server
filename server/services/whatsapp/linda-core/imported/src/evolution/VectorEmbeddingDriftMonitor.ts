@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file VectorEmbeddingDriftMonitor.js
  * @description Monitors vocabulary drift and cosine similarity distribution shifts in RAG retriever embeddings as new off-plan master plans enter market jargon.

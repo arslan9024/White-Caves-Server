@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file MultiBotSwarmCoordinator.js
  * @description Coordinates bot swarm role delegation between Linda (Concierge),

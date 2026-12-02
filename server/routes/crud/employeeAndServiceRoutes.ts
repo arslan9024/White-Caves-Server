@@ -1,4 +1,3 @@
-// @ts-nocheck
 import express from 'express';
 import Employee from '../../models/Employee.js';
 import Lead from '../../models/Lead.js';

@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { prisma } from '../../database.js';
 import logger from '../../utils/logger.js';
 import type { ComplianceOverview } from './complianceService.js';

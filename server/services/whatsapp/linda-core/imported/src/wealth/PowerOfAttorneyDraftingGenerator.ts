@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file PowerOfAttorneyDraftingGenerator.js
  * @description Generates structured bilingual (Arabic/English) Power of Attorney specifications for property purchase, resale, and developer utility connection representation.

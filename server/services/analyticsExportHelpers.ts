@@ -1,4 +1,3 @@
-// @ts-nocheck
 import InventoryProperty from '../models/InventoryProperty.js';
 
 export async function getAreaAnalyticsHelper(svc: any, area = null) {

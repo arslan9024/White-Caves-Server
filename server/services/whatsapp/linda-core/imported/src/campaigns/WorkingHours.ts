@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Working hours: the daily window in which Linda may send messages
  * (terminal campaigns and the API queue worker).

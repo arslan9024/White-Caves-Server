@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file VirtualOpenHouseLivestreamHost.js
  * @description Manages registration, access links, and WhatsApp reminders for live

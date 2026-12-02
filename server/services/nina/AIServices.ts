@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { AIIntentClassifier } from './ai/AIIntentClassifier.js';
 import { AILeadScorer } from './ai/AILeadScorer.js';
 import { AISentimentAnalyzer } from './ai/AISentimentAnalyzer.js';

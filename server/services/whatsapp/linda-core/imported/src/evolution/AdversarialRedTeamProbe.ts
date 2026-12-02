@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file AdversarialRedTeamProbe.js
  * @description Injects scheduled synthetic red-team adversarial probes (prompt injections, jailbreaks, toxic inputs) to benchmark safety defenses.

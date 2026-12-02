@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file AudioQualityBooster.js
  * @description Evaluates audio buffer acoustics and generates FFmpeg audio normalization,

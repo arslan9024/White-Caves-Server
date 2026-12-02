@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { describe, it } from 'vitest';
 import express from 'express';
 import recruitmentRouter, {

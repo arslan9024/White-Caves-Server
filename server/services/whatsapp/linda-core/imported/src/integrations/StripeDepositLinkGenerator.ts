@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file StripeDepositLinkGenerator.js
  * @description Generates secure Stripe Checkout and Payment Intent links for token deposits,

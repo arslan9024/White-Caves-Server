@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ====================================================================
  * SUPERVISOR NOTIFICATION & ALERT DISPATCHER (Telegram & Webhook Bot)

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file ReraRentalIndexCalculator.js
  * @description Implements Decree No. (43) of 2013 regulating rent increases in Dubai based on official RERA benchmark rates.

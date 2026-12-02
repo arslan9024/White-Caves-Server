@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { Logger } from '../core/Logger.js';
 import { workingHoursConfig, msUntilWorkingHours, describeWorkingHours } from './WorkingHours.js';
 

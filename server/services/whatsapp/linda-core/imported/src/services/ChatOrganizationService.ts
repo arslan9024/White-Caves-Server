@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ==========================================
  * CHAT ORGANIZATION SERVICE (Phase 1)

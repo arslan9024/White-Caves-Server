@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file PiiLogMasker.js
  * @description Automatically redacts personally identifiable information (PII)

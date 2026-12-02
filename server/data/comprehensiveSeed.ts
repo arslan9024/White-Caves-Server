@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Comprehensive Demo Data Seed
  * Populates the platform with realistic Dubai real estate data

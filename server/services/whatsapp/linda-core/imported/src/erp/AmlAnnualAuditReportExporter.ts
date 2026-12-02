@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file AmlAnnualAuditReportExporter.js
  * @description Compiles annual Anti-Money Laundering (AML/CFT) inspection dossiers pursuant to UAE Ministry of Economy Circular No. (1/2021) and goAML regulatory filing standards.

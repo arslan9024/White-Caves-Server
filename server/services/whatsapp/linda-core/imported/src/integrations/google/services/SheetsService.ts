@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Google Sheets Service
  * Phase 2 Week 2 Implementation

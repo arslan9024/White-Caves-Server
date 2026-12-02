@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ====================================================================
  * TERMINAL DASHBOARD SETUP (Extracted from index.js — Phase 13)

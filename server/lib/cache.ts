@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Caching Layer for Inventory System
  * Improves performance for property searches and frequently accessed data

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ====================================================================
  * ENHANCED WHATSAPP DEVICE LINKING SYSTEM - V3

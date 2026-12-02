@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ============================================================================
  * WRITE-BACK SERVICE - AUTO-APPEND NEW LEADS TO ORGANIZED SHEET

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file ManagersChequeEscrowScanner.js
  * @description Audits scanned bank manager's cheques, verifying beneficiary payee exact match against developer escrow or DLD title deed owner to prevent escrow diversion fraud.

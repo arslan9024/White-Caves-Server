@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file SanitizedProcessLauncher.js
  * @description Secure script runner for internal devops tools with strict script whitelisting,

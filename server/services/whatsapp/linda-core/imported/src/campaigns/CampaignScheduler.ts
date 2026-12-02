@@ -1,4 +1,3 @@
-// @ts-nocheck
 import cron from 'node-cron';
 import { campaignService } from './CampaignService.js';
 import { campaignRateLimiter } from './CampaignRateLimiter.js';

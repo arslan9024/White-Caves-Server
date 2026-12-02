@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file AudioCacheEdgeManager.js
  * @description In-memory and edge cache for frequently requested synthesized audio clips

@@ -283,9 +283,21 @@ export function renderDashboard(): void {
     } else if (st.activePanelView === 'linda' || st.activePanelView === 'sanctum') {
       const target = st.activePanelView === 'linda' ? 'linda' : st.activeAgent;
       colBTitle = st.activePanelView === 'linda' ? 'AI LINDA (LEASING & OUTREACH FEED)' : `AICC-SANCTUM (AI ${st.activeAgent.toUpperCase()} FEED)`;
-      const feed = st.agentFeeds[target];
+      const feed = st.agentFeeds[target].filter(e => !st.filterQuery || e.message.toLowerCase().includes(st.filterQuery.toLowerCase()));
       if (feed.length === 0) colBLines.push(`  ${ANSI.dim}No events recorded yet.${ANSI.reset}`);
       else feed.slice(-maxOutputLines).forEach(e => colBLines.push(`  ${ANSI.dim}${e.time}${ANSI.reset} ${levelColor(e.level)}[${e.level.padEnd(4)}]${ANSI.reset} ${ANSI.white}${truncate(e.message, maxRightMsg)}${ANSI.reset}`));
+    } else if (st.activePanelView === 'gates') {
+      const gs = getGateTelemetryStats();
+      colBTitle = `PRE-CONVERSATION GATES (PASS: ${gs.passed} | BLOCK: ${gs.blocked})`;
+      colBLines.push(`  ${ANSI.green}Passed:${ANSI.reset} ${gs.passed}   ${ANSI.red}Blocked:${ANSI.reset} ${gs.blocked}`);
+      Object.entries(gs.reasons || {}).slice(0, maxOutputLines - 2).forEach(([reason, count]) => {
+        colBLines.push(`  ${ANSI.yellow}${reason}:${ANSI.reset} ${ANSI.white}${count}${ANSI.reset}`);
+      });
+    } else if (st.activePanelView === 'audit') {
+      const as = getOldConversationAuditStats();
+      colBTitle = `CONVERSATION AUDIT (TOTAL: ${as.totalAudited} | UNANS: ${as.unansweredReplies})`;
+      colBLines.push(`  ${ANSI.red}HOT:${as.hotLeads}${ANSI.reset}  ${ANSI.yellow}WARM:${as.warmLeads}${ANSI.reset}  ${ANSI.cyan}COLD:${as.coldLeads}${ANSI.reset}  ${ANSI.dim}Last:${as.lastRunAt || 'Never'}${ANSI.reset}`);
+      colBLines.push(`  ${ANSI.dim}Missing Prefs -> Cluster:${as.missingPreferenceCounts.cluster} Budget:${as.missingPreferenceCounts.budget} BR:${as.missingPreferenceCounts.bedrooms} MoveIn:${as.missingPreferenceCounts.moveInDate}${ANSI.reset}`);
     } else if (st.activePanelView === 'stats') {
       colBTitle = 'DH2 CAMPAIGN STATS: PHONE-BY-PHONE OUTREACH LOGS';
       try {
@@ -310,9 +322,11 @@ export function renderDashboard(): void {
         summary.sampleDrafts.forEach(d => colBLines.push(`  ${ANSI.white}${padAnsi(truncate(d.recipientPhone, 15), 15)}${ANSI.reset} ${ANSI.cyan}${padAnsi(truncate(d.senderAccountPhone.slice(-10), 10), 10)}${ANSI.reset} ${ANSI.magenta}${padAnsi(truncate(d.lifecycleStage.replace('STAGE_', 'S'), 9), 9)}${ANSI.reset} ${ANSI.dim}${truncate(d.messagePreview, Math.max(15, maxRightMsg - 40))}${ANSI.reset}`));
       }
     } else {
-      colBTitle = `NODEMON & SERVER LOGS (${st.suppressedDuplicates} DUPES FILTERED)`;
-      if (st.serverFeed.length === 0) colBLines.push(`  ${ANSI.dim}Waiting for nodemon or server activity...${ANSI.reset}`);
-      else st.serverFeed.slice(-maxOutputLines).forEach(e => colBLines.push(`  ${ANSI.dim}${e.time}${ANSI.reset} ${levelColor(e.level)}[${e.level.padEnd(4)}]${ANSI.reset} ${ANSI.white}${truncate(e.message, maxRightMsg)}${ANSI.reset}`));
+      const fq = st.filterQuery ? ` | FILTER: "${st.filterQuery}"` : '';
+      colBTitle = `NODEMON & SERVER LOGS (${st.suppressedDuplicates} DUPES FILTERED${fq})`;
+      const filteredFeed = st.serverFeed.filter(e => !st.filterQuery || e.message.toLowerCase().includes(st.filterQuery.toLowerCase()));
+      if (filteredFeed.length === 0) colBLines.push(`  ${ANSI.dim}Waiting for nodemon or server activity...${ANSI.reset}`);
+      else filteredFeed.slice(-maxOutputLines).forEach(e => colBLines.push(`  ${ANSI.dim}${e.time}${ANSI.reset} ${levelColor(e.level)}[${e.level.padEnd(4)}]${ANSI.reset} ${ANSI.white}${truncate(e.message, maxRightMsg)}${ANSI.reset}`));
     }
     lines.push(`${ANSI.slate}┌─ ${ANSI.white}${ANSI.bold}CONTROLS${ANSI.reset} ${ANSI.slate}${'─'.repeat(Math.max(0, leftW - 10))}┬─ ${ANSI.white}${ANSI.bold}${colBTitle}${ANSI.reset} ${ANSI.slate}${'─'.repeat(Math.max(0, rightW - colBTitle.length - 5))}┐${ANSI.reset}\x1b[K`);
     const totalRows = Math.max(colALines.length, colBLines.length);

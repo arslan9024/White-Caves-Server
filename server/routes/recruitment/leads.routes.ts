@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * leads.routes.js — Lead listing, status transitions & funnel analytics endpoints
  * Extracted from recruitment.js (Single Purpose File decomposition)

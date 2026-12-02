@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file BroadcastVariableInterpolator.js
  * @description Interpolates dynamic variable pills ({firstName}, {community}, {budget})

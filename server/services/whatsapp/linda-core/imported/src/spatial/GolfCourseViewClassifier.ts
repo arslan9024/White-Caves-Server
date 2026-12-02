@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file GolfCourseViewClassifier.js
  * @description Classifies golf estate fairway exposures (18th Green Championship view,

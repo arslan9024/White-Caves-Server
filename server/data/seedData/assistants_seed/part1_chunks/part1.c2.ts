@@ -1,4 +1,3 @@
-// @ts-nocheck
 export const ASSISTANTS_SEED_PART_1_CHUNK_2 = [
   {
     "name": "Sophia",

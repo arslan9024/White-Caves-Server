@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Primary-master monitoring (mixin for WhatsAppCommandBridge):
  * device event listeners and background polling that triggers recovery.

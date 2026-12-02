@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file GatedSecurityIngressEstimator.js
  * @description Estimates morning resident and visitor security gate ingress waiting times

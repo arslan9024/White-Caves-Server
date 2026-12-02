@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * CustomerDueDiligence.js
  * Mongoose model for Customer Due Diligence (CDD) and Enhanced Due Diligence (EDD) records

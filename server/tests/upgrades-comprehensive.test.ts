@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Comprehensive Upgrade Tests - Priority 7
  * Validates all upgrade implementations

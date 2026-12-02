@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Primary-master auto-recovery (mixin for WhatsAppCommandBridge).
  * Restores the saved session through the shared client flow and never

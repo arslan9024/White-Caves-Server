@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file CallRecordingConsentAuditor.js
  * @description Audits and enforces mandatory call recording consent under UAE Federal

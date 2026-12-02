@@ -1,4 +1,3 @@
-// @ts-nocheck
 export const damac_part2 = {
   "clusters_part2": [
       {
@@ -206,7 +205,6 @@ export const damac_part2 = {
         ]
       }
   ],
-  },
   "propertyTypes": {
     "apartments": {
       "totalCount": 1200,

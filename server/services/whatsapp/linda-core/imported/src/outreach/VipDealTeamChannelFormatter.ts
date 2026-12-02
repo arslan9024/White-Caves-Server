@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file VipDealTeamChannelFormatter.js
  * @description Generates structured alerts for internal agency "Deal War Room" WhatsApp

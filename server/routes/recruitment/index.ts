@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * index.js — Recruitment router composition & public API
  * Mounts domain sub-routers in the original recruitment.js definition

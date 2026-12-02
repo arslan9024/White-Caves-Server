@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file LeadKanbanPipeline.js
  * @description Manages lead pipeline lifecycle stages (New -> Contacted -> Qualified ->

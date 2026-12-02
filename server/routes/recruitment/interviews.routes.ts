@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * interviews.routes.js — Interview scheduling & session management endpoints
  * Extracted from recruitment.js (Single Purpose File decomposition)

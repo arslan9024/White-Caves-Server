@@ -1,4 +1,3 @@
-// @ts-nocheck
 export const SERVICES_SEED_PART_2_CHUNK_2 = [
   {
     "code": "WC-SVC-010",

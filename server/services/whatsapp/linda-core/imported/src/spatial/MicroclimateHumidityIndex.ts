@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file MicroclimateHumidityIndex.js
  * @description Analyzes coastal vs inland microclimates, thermal comfort indices, and evening sea breeze metrics across Dubai.

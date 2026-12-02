@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file PromptInjectionJailbreakNeutralizer.js
  * @description Defends the LLM agent against system prompt leakage, role hijack attempts, and instruction override jailbreaks.

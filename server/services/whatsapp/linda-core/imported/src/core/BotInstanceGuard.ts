@@ -1,4 +1,3 @@
-// @ts-nocheck
 import net from 'node:net';
 import { createHash } from 'node:crypto';
 import path from 'node:path';

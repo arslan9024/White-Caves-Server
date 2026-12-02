@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Daily area-owner outreach, in two separate modes:
  *

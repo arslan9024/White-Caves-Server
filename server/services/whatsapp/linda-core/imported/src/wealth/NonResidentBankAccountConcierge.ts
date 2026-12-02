@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file NonResidentBankAccountConcierge.js
  * @description Outlines criteria, minimum initial balance requirements, and KYC pipelines for non-resident property investors opening personal accounts in the UAE.

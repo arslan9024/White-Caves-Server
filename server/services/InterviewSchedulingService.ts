@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { PrismaClient } from '@prisma/client';
 import { normalizeInterviewSchedule } from './recruitmentRecordMapper.js';
 import { InterviewSlotsHelper } from './interview/interviewSlots.js';

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file EmailExecutiveReportDispatcher.js
  * @description Formats and packages daily morning executive email reports (HTML & Text)

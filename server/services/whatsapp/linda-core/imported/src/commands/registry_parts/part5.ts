@@ -1,4 +1,3 @@
-// @ts-nocheck
 export function registerCommandsPart5(registry: any) {
     registry.registerCommand({
       name: 'verify-whatsapp',

@@ -1,4 +1,3 @@
-// @ts-nocheck
 export const SERVICES_SEED_PART_4_CHUNK_2 = [
   {
     "name": "Lifestyle Concierge",

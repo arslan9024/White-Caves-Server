@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * White Caves Server — Linda WhatsApp Native Unified Controller
  * Replaces external HTTP proxy to port 5000 with direct in-process engine calls.

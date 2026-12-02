@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { runWithRetryHelper, generateReportHelper, getTemperatureBreakdownHelper } from './conversationBatchReporting.js';
 /**
  * Conversation Batch Processor - Phase 1C Part 3

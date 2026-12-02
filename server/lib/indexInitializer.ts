@@ -1,4 +1,3 @@
-// @ts-nocheck
 // Database initialization script to create text indexes for full-text search
 import Property from '../models/Property.js';
 import Lead from '../models/Lead.js';

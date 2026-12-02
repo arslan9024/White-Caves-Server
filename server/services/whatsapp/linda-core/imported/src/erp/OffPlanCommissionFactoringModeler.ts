@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file OffPlanCommissionFactoringModeler.js
  * @description Models factoring discount haircuts and capital advance schedules for brokers monetizing delayed developer off-plan commission receivables.

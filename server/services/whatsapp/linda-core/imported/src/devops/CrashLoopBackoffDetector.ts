@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file CrashLoopBackoffDetector.js
  * @description Detects rapid crash loop thrashing (e.g. consecutive startup failures)

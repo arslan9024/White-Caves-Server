@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file ReraFormFSynthesizer.js
  * @description Auto-populates official Dubai Unified Real Estate Contract (Form F / Memorandum of Understanding), locking purchase consideration, 10% deposit manager cheque, and transfer deadlines.

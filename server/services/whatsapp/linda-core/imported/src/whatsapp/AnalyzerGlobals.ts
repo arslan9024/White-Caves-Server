@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Global Analyzer Utilities
  * Exposes ConversationAnalyzer functions globally for easy access

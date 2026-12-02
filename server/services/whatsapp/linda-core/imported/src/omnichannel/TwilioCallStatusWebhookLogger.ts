@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file TwilioCallStatusWebhookLogger.js
  * @description Ingests Twilio and Vonage voice telephony webhooks, updating lead communication records with duration, call disposition, and audio recording links.

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file SmartImageWebpOptimizer.js
  * @description Calculates optimal downscaling dimensions, quality factors, and WebP

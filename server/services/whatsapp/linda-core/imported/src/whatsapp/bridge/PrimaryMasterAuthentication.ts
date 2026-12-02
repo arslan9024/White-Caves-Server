@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Primary-master authentication prompt (mixin for WhatsAppCommandBridge).
  * Offers reconnect (no relink) or relink once per offline episode.

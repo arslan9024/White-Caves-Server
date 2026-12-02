@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ====================================================================
  * HUMANIZED MESSAGE SENDER & NATURAL GREETING ENGINE

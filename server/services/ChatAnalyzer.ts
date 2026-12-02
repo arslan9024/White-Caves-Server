@@ -1,4 +1,3 @@
-// @ts-nocheck
 const natural = require('natural');
 
 /**

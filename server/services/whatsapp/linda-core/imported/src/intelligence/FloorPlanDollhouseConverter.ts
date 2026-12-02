@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file FloorPlanDollhouseConverter.js
  * @description Translates 2D floor plan room polygons and dimensions into 3D isometric

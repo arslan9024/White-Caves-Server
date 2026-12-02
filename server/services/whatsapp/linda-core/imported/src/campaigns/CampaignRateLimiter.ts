@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { campaignService } from './CampaignService.js';
 import { DailyLimit } from '../database/schemas/CampaignSchema.js';
 import { Logger } from '../core/Logger.js';

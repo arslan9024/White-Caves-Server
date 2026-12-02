@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file AirportFlightNoiseProfiler.js
  * @description Analyzes Dubai International (DXB) and Al Maktoum (DWC) departure/arrival

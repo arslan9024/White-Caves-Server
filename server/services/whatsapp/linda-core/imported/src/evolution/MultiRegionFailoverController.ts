@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file MultiRegionFailoverController.js
  * @description Coordinates geographic failover across Anthropic and OpenAI regional endpoints (e.g. US-East -> EU-West -> Global CDN) during transit partition outages.

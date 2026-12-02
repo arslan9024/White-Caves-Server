@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { Campaign, DailyLimit, CampaignMessageLog } from '../database/schemas/CampaignSchema.js';
 import { v4 as uuidv4 } from 'uuid';
 import { Logger } from '../core/Logger.js';

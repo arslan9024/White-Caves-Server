@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file SessionBackupVerifier.js
  * @description Validates integrity of session backup archives before rotation or restore,

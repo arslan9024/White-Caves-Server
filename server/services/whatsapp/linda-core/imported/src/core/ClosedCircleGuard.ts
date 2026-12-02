@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ====================================================================
  * CLOSED CIRCLE GUARD (Development Safety Shield)

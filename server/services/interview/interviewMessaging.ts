@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { PrismaClient } from '@prisma/client';
 import MessageTemplateService from '../MessageTemplateService.js';
 import { WhatsAppMessage, WhatsAppContact } from '../../lib/database.js';

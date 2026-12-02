@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file OmnichannelHandshakeGenerator.js
  * @description Generates unified omnichannel dispatch envelopes allowing automated fallback

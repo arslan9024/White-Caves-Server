@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file LegalHallucinationFirewall.js
  * @description Audits raw LLM generated drafts against canonical UAE real estate laws and DLD regulations, intercepting fabricated decrees or erroneous statutory claims.

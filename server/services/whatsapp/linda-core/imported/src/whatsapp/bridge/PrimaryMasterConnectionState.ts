@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Primary-master connection state checks (mixin for WhatsAppCommandBridge).
  * Read-only: never starts, stops or relinks anything.

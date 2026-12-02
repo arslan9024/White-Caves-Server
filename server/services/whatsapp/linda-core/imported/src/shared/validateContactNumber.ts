@@ -1,4 +1,3 @@
-// @ts-nocheck
 export const validateContactNumber= (Number) => {
     let res = (String(Number) || Number || '')
     .replace(/[^\d]/g, '')

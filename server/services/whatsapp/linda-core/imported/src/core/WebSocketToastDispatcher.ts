@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file WebSocketToastDispatcher.js
  * @description Broadcasts prioritized toast events (VIP lead alert, SLA warning, system health)

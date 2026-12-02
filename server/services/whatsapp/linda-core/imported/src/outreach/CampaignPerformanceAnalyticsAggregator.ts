@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file CampaignPerformanceAnalyticsAggregator.js
  * @description Computes granular conversion funnels (Sent -> Delivered -> Read -> Replied -> Qualified)

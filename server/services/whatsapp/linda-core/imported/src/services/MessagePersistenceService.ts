@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ============================================
  * MESSAGE PERSISTENCE SERVICE (Phase 17)

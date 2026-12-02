@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ========================================================================
  * PROPERTY OWNER AUDIT LOG SCHEMA - DAMAC HILLS 2

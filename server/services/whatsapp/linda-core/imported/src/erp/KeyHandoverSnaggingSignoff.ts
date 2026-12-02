@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file KeyHandoverSnaggingSignoff.js
  * @description Generates digital key handover receipts, logging physical key inventories (front door, mailbox, parking transponders) and snagging sign-offs.

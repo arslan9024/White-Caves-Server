@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file DeadLetterQueueInspector.js
  * @description Inspects, filters, and manages failed outbound messages in the Dead

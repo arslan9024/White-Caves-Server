@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file DatabaseIndexOptimizer.js
  * @description Audits MongoDB collection indexes, recommending high-efficiency compound

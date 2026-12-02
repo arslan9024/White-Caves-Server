@@ -1,4 +1,3 @@
-// @ts-nocheck
 import express from 'express';
 import OwnerContactStatus from '../models/OwnerContactStatus.js';
 import PropertyStatus from '../models/PropertyStatus.js';

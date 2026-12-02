@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file FacialPrivacyMasker.js
  * @description Generates pixelation and blur bounding boxes for human faces detected in

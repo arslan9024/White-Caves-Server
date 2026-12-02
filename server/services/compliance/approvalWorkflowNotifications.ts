@@ -1,4 +1,3 @@
-// @ts-nocheck
 const ApprovalWorkflow = require('../models/compliance/ApprovalWorkflow');
 const logger = require('../../config/logger');
 const emailService = require('./EmailService');

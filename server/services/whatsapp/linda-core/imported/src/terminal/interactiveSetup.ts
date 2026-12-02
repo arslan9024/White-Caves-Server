@@ -1,4 +1,3 @@
-// @ts-nocheck
 import readline from "readline";
 import { checkSessionExists, displaySessionRestored, displayNewSetup, displayFeatureStatus } from "./featureStatus.js";
 import { displayDeviceStatus } from "../linking/deviceStatus.js";

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file ShadowCanaryDeployment.js
  * @description Mirrors incoming production traffic asynchronously to experimental candidate prompts, auditing diffs and regression rates before live traffic cutover.

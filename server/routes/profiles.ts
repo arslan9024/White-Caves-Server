@@ -1,4 +1,3 @@
-// @ts-nocheck
 import express from 'express';
 import UserProfile from '../models/UserProfile.js';
 import User from '../models/User.js';

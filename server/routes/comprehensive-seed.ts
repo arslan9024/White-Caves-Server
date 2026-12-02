@@ -1,4 +1,3 @@
-// @ts-nocheck
 import express from 'express';
 import mongoose from 'mongoose';
 import Employee from '../models/Employee.js';

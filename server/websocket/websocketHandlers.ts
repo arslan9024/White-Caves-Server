@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { Socket } from 'socket.io';
 
 export function handleConversationJoinHelper(svc: any, socket: Socket, conversationId: string): void {

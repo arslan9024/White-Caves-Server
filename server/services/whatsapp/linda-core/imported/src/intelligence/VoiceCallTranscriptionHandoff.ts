@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file VoiceCallTranscriptionHandoff.js
  * @description Distills voice call audio transcriptions into concise 30-second

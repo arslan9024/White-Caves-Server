@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file ReverseImageListingFinder.js
  * @description Compares image perceptual hashes (pHash/dHash) to detect stolen exclusive

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file BeachLagoonAccessVerifier.js
  * @description Verifies water rights and access tiers: direct private deeded beach,

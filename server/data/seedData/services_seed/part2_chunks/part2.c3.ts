@@ -1,4 +1,3 @@
-// @ts-nocheck
 export const SERVICES_SEED_PART_2_CHUNK_3 = [
   {
     "name": "Development Site Acquisition",

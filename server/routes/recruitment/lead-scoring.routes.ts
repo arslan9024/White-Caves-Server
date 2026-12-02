@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * lead-scoring.routes.js — Conversation analysis & lead score calculation endpoints
  * Extracted from recruitment.js (Single Purpose File decomposition)

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Read-only monitoring commands: recover, status, health, accounts, stats,
  * list, device, bridge-stats (mixin for WhatsAppCommandBridge).

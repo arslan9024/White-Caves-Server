@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file TelegramSupervisorDispatcher.js
  * @description Formats and dispatches critical supervisor notifications (VIP leads,

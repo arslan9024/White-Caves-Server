@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Google Sheets Manager - Full CRUD Operations
  * ============================================

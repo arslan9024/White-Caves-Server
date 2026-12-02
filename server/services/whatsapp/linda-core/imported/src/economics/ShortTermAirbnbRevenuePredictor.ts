@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file ShortTermAirbnbRevenuePredictor.js
  * @description Forecasts seasonal holiday home (Airbnb / DTCM) gross revenue, occupancy curves, and net yields across Dubai locations.

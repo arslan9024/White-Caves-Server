@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file HourlyActivityHeatmap.js
  * @description Compiles message dispatch and response timestamp telemetry into a 24x7

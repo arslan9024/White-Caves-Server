@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file Aes256FieldEncryptor.js
  * @description Provides AES-256-GCM symmetric field encryption and decryption for

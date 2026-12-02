@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file PromptVariantAbOptimizer.js
  * @description Executes automated A/B experimentation across outreach copy variants, allocating traffic dynamically towards top-converting messaging hooks.

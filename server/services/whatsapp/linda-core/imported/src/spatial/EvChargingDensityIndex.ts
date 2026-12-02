@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file EvChargingDensityIndex.js
  * @description Maps DEWA EV Green Charger hubs and Tesla Supercharger density within

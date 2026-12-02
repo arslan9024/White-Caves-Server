@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file TitleDeedMortgageDischargeAuditor.js
  * @description Audits mortgage redemption letters, electronic release tokens, and encumbrance certificates to ensure title deed is free and unencumbered before transfer.

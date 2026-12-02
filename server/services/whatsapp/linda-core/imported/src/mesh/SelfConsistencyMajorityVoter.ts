@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file SelfConsistencyMajorityVoter.js
  * @description Executes self-consistency voting across multiple parallel reasoning paths, identifying the modal majority outcome for high-stakes financial calculations.

@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { performFullAnalysisHelper, getSummaryHelper } from './codeAnalysis/codeAnalysisAggregator.js';
 /**
  * Code Analysis Service

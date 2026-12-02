@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ====================================================================
  * DEAD LEAD REVIVER CAMPAIGN MANAGER (Pillar 5 - Outreach & Revival)

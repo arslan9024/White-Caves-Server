@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file AgentWorkloadCapGuard.js
  * @description Prevents broker overload by enforcing maximum concurrent active lead

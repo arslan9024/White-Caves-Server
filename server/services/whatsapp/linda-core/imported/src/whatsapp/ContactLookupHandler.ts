@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ContactLookupHandler.js
  * Provides contact lookup and management for Linda WhatsApp Bot

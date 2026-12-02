@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file FamilyDependentVisaCalculator.js
  * @description Computes comprehensive government fees (GDRFA, medical fitness, Emirates ID, stamping) for sponsoring spouse, children, and parents under a UAE Golden Visa.

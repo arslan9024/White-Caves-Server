@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file CspHeaderEnforcer.js
  * @description Hardens HTTP response headers with strict Content-Security-Policy (CSP),

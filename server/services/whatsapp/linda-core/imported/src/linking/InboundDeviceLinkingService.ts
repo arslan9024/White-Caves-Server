@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ====================================================================
  * INBOUND DEVICE LINKING SERVICE (Phase 32)

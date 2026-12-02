@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file FamilyOfficeStructureGuide.js
  * @description Provides structural blueprints for holding Dubai real estate through DIFC and ADGM Foundations and Special Purpose Vehicles (SPVs) for asset protection and succession.

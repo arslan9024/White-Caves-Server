@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file CalendlyAppointmentBooker.js
  * @description Generates pre-filled Cal.com and Calendly property viewing booking URLs

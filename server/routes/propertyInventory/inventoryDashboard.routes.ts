@@ -1,4 +1,3 @@
-// @ts-nocheck
 import express from 'express';
 import PropertyInventory from '../../models/PropertyInventory.js';
 import InventoryProperty from '../../models/InventoryProperty.js';

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file RdcCaseFilingAssistant.js
  * @description Outlines Dubai Rental Dispute Centre (RDC) litigation procedures, fee calculations (3.5% of annual rent), and mandatory statutory 30-day notary eviction notices.

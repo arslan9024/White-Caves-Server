@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file BroadcastListEngagementScorer.js
  * @description Tracks engagement velocity (read receipts, quick replies, link clicks) across WhatsApp broadcast lists, auto-pruning unresponsive contacts to protect delivery reputation.

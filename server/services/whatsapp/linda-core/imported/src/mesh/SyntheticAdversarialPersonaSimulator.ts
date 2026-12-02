@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file SyntheticAdversarialPersonaSimulator.js
  * @description Generates synthetic adversarial buyer prompts (aggressive price undercutters, uncooperative skeptics, KYC evasion attempts) to benchmark agent composure.

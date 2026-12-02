@@ -1,4 +1,3 @@
-// @ts-nocheck
 import CompliancePolicy from '../../models/CompliancePolicy.js';
 import PolicyAuditLog from '../../models/PolicyAuditLog.js';
 

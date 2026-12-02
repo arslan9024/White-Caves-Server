@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file MortgageRefinancingEquityRelease.js
  * @description Estimates cash-out equity release potential and restructuring savings for capital-appreciated properties under UAE Central Bank mortgage regulations.

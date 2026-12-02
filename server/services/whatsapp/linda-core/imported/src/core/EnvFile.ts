@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Which env file Linda loads: DOTENV_CONFIG_PATH if set, else ./.env,
  * else ./secrets/.env (the project's git-ignored settings file).

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file PrometheusMetricsExporter.js
  * @description Exposes standard Prometheus text-formatted operational metrics (/metrics)

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file TwilioBackupSmsGateway.js
  * @description Provides fallback SMS dispatch payloads via Twilio API when WhatsApp Web

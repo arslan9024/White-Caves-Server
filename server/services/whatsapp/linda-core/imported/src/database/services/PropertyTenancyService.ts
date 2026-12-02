@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * PropertyTenancyService.js
  * PURPOSE: Service layer for PropertyTenancy (rental contract) operations

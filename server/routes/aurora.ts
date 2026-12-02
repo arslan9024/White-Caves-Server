@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Aurora API Routes — Barrel
  */

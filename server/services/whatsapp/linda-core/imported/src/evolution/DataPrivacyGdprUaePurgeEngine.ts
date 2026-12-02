@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file DataPrivacyGdprUaePurgeEngine.js
  * @description Executes statutory data deletion routines fulfilling UAE Federal Decree-Law No. 45 of 2021 (PDPL) and GDPR "Right to be Forgotten" mandates across all in-memory and database stores.

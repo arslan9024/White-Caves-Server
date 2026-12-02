@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file GoogleSheetsLiveSync.js
  * @description Syncs qualified leads, campaign statuses, and viewing appointments with

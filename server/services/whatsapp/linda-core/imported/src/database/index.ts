@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Database Schema Index
  * PURPOSE: Central export point for all mongoose schemas and service layers

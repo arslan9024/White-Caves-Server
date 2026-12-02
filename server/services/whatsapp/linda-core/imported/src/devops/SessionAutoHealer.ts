@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file SessionAutoHealer.js
  * @description Automatically removes stale Chromium lock artifacts (SingletonLock,

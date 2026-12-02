@@ -1,4 +1,3 @@
-// @ts-nocheck
 export function registerCommandsPart4(registry: any) {
     registry.registerCommand({
       name: 'group-invite',

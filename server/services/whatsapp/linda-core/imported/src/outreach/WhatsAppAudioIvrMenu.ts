@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file WhatsAppAudioIvrMenu.js
  * @description Generates interactive audio menu structures pairing voice note greetings

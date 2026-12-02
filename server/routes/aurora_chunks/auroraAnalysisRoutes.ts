@@ -1,4 +1,3 @@
-// @ts-nocheck
 import express from 'express';
 import aiEnsembleService from '../../services/aiEnsembleService.js';
 import codeAnalysisService from '../../services/codeAnalysisService.js';

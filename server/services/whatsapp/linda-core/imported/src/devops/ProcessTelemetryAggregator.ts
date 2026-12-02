@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file ProcessTelemetryAggregator.js
  * @description Aggregates time-series CPU, RSS memory, and message throughput telemetry

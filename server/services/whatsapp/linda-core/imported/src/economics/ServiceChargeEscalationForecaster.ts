@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file ServiceChargeEscalationForecaster.js
  * @description Projects 5-year Mollak building service charge escalation curves and assesses erosion on net rental yields.

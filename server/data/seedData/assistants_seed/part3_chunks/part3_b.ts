@@ -1,4 +1,3 @@
-// @ts-nocheck
 export const ASSISTANTS_SEED_PART_3_B = [
   {
     "name": "Stella",

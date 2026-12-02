@@ -1,4 +1,3 @@
-// @ts-nocheck
 import logger from '../../utils/logger.js';
 import { PRIMARY_MASTER_PHONE } from './leasingSimOutreachFormula.js';
 import { isPrimaryMasterAccount, normalizePhoneDigits } from './lindaPoolAccountsConfig.js';

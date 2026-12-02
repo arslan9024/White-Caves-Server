@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file ExtendedDoctorSuite.js
  * @description Expands basic healthchecks with comprehensive diagnostics:

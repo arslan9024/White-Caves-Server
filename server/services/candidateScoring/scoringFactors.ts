@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { SCORE_THRESHOLDS, SCREENING_STATUS } from '../../constants/ScoreLevels.js';
 
 const SKILL_CATEGORIES = {

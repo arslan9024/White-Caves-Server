@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file MultiChannelSlaEscalationTimer.js
  * @description Tracks speed-to-lead response times, triggering automated supervisory escalations if hot portal leads remain unanswered past SLA thresholds.

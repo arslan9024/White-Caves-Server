@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * recruitment.js — Backwards-compatible entry point
  * Implementation decomposed into ./recruitment/ domain modules

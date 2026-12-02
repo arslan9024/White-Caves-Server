@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ====================================================================
  * OUTREACH SAFETY CONTROLLER (Pillar 5 - One-Tap Safe Pause)

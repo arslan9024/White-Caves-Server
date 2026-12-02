@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file UnifiedContactInboxEventBus.js
  * @description Central event emitter normalizing cross-channel inbound and outbound messages into a unified real-time event stream.

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ==========================================
  * GROUP EVENT HANDLER (Phase 1)

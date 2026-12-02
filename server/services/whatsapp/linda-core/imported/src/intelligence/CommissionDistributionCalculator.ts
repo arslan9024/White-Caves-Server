@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file CommissionDistributionCalculator.js
  * @description Calculates gross real estate commissions, UAE VAT (5%), broker split tiers,

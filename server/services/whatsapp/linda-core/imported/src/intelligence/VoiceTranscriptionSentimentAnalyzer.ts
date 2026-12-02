@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ====================================================================
  * VOICE TRANSCRIPTION & INTENT SENTIMENT ANALYZER (Pillar 1 - AI)

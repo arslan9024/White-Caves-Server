@@ -1,4 +1,3 @@
-// @ts-nocheck
 export const TEAMS_SEED = [
   {
     name: 'Executive Office',

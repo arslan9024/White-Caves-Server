@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file AuditTrailQueryEngine.js
  * @description Provides filtering, full-text search, and pagination across audit trail logs,

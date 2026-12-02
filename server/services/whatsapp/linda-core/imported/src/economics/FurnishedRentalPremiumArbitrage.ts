@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file FurnishedRentalPremiumArbitrage.js
  * @description Models the return on investment of furnishing unfurnished apartments with turnkey designer packages to capture higher rental yield.

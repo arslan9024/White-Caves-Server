@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file OffPlanFlippingArbitrageScanner.js
  * @description Identifies off-plan contracts where developer minimum threshold (e.g. 30-40%) is satisfied and secondary spreads yield >15% annualized ROI on equity.

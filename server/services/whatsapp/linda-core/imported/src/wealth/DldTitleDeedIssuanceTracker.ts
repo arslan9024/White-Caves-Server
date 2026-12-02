@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file DldTitleDeedIssuanceTracker.js
  * @description Monitors Dubai REST and DLD Oqood/Title Deed issuance milestones and automatically triggers congratulatory dispatch with digital certificate verification.

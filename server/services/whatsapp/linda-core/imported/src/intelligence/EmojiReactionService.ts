@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ============================================
  * EMOJI REACTION SERVICE (Phase 17)

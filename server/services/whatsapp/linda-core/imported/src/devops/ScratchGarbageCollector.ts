@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file ScratchGarbageCollector.js
  * @description Sweeps temporary scratch media, test dumps, and ephemeral files

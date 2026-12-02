@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file BroadcastFloorAnnouncement.js
  * @description Formats urgent sales-floor alerts for newly signed exclusive listings,

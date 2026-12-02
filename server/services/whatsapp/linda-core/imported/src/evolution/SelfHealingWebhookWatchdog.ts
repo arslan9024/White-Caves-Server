@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file SelfHealingWebhookWatchdog.js
  * @description Monitors Express API routes and WebSocket listener heartbeats, re-establishing dropped socket listeners and recovering zombie endpoints automatically.

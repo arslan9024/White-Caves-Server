@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ============================================
  * ADVANCED ENTITY EXTRACTOR (Phase 17)

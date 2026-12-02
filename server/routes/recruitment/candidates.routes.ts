@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * candidates.routes.js — Candidate CRUD endpoints
  * Extracted from recruitment.js (Single Purpose File decomposition)

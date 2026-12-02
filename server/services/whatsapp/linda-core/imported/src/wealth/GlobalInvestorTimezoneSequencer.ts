@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file GlobalInvestorTimezoneSequencer.js
  * @description Coordinates automated client outreach windows mapped to the investor's local time zone, respecting cultural holidays and business hours.

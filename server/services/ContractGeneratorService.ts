@@ -1,4 +1,3 @@
-// @ts-nocheck
 import mongoose from 'mongoose';
 import Contract from '../models/Contract.js';
 import Offer from '../models/Offer.js';

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file AudioWatermarkVerifier.js
  * @description Embeds and verifies cryptographic metadata signatures within synthesized

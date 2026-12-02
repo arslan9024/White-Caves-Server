@@ -1,4 +1,3 @@
-// @ts-nocheck
 // EventService - Central event bus for system-wide events
 class EventService {
   constructor() {

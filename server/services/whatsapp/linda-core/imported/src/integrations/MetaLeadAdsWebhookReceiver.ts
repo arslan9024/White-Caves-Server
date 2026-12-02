@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file MetaLeadAdsWebhookReceiver.js
  * @description Ingestion receiver and verification handler for Meta (Facebook & Instagram)

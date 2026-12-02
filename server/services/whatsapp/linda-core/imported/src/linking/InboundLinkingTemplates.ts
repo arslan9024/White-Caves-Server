@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ====================================================================
  * INBOUND LINKING TEMPLATES & PROMISES

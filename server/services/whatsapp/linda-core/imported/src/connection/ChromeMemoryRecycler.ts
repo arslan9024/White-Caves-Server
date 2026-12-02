@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ====================================================================
  * HEADLESS CHROME MEMORY RECYCLER (> 250MB RAM Engine)

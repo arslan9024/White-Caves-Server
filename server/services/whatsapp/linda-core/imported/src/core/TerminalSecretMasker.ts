@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file TerminalSecretMasker.js
  * @description Intercepts terminal stdout and WebSocket log streams, automatically

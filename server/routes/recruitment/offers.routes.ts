@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * offers.routes.js — Offer letter, approval, response & onboarding endpoints
  * Extracted from recruitment.js (Single Purpose File decomposition)

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file VoicePacingHarmonizer.js
  * @description Harmonizes voice synthesis tempo, pauses, and cadence with client

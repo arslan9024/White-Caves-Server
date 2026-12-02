@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file MosqueProximityCalculator.js
  * @description Calculates pedestrian walking distance to local community Juma'a mosques

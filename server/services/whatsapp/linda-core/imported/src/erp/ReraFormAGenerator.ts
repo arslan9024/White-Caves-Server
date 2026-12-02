@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file ReraFormAGenerator.js
  * @description Generates structured RERA Form A (Seller Agency Agreement) specifications, enforcing maximum commission limits, exclusivity mandates, and DLD digital verification requirements.

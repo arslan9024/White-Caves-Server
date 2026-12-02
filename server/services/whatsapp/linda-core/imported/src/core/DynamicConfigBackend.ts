@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file DynamicConfigBackend.js
  * @description Manages runtime configuration settings (daily send quotas, working hours,

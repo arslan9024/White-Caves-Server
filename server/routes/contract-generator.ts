@@ -1,4 +1,3 @@
-// @ts-nocheck
 import express from 'express';
 import ContractGeneratorService from '../services/ContractGeneratorService.js';
 import { authenticateToken } from '../middleware/auth.js';

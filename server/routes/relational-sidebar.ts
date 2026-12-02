@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Relational Sidebar API Routes (ES6 Implementation)
  * 

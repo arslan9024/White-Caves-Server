@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * importHistory.routes — Unit Tests
  * Tests pure helper functions and validation logic extracted from the route file.

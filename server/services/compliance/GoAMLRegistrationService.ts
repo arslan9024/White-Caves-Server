@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * GoAMLRegistrationService.js
  * Manages company registration and reporting on UAE FIU's goAML portal

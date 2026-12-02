@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Daily snapshots of the owners sheet (git-ignored, contain phone numbers) and
  * the difference to the previous day: new owners, removed owners, added numbers,

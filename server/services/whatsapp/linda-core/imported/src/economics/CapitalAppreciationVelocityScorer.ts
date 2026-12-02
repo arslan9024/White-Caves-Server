@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file CapitalAppreciationVelocityScorer.js
  * @description Analyzes Month-over-Month (MoM) and Year-over-Year (YoY) transactional price changes to score capital appreciation momentum.

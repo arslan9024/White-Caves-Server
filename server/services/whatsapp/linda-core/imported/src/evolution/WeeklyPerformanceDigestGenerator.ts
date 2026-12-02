@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file WeeklyPerformanceDigestGenerator.js
  * @description Compiles weekly executive brokerage intelligence digests (total inbound leads, gross pipeline volume, speed-to-lead benchmarks, top agents).

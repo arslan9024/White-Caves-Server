@@ -1,4 +1,3 @@
-// @ts-nocheck
 import express from 'express';
 import mongoose from 'mongoose';
 import auth from '../../middleware/auth.ts';

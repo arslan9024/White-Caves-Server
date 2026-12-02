@@ -1,4 +1,3 @@
-// @ts-nocheck
 export const EMPLOYEES_SEED = [
   {
     employeeId: 'WC-EMP-001',

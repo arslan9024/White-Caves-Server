@@ -1,4 +1,3 @@
-// @ts-nocheck
 const KYC_AML_POLICIES = {
   riskScoringMatrix: {
     customerType: {

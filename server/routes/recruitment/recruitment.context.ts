@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * recruitment.context.js — Shared mutable dependencies & audit logging
  * Extracted from recruitment.js (Single Purpose File decomposition).

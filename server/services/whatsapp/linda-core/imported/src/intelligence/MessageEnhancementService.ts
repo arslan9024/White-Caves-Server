@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ==========================================
  * MESSAGE ENHANCEMENT SERVICE (Phase 1)

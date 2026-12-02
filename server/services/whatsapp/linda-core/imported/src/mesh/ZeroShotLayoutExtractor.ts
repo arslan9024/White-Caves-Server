@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file ZeroShotLayoutExtractor.js
  * @description Parses raw developer floor plan metadata and text specifications into structured room dimensions, net internal area, and balcony orientation.

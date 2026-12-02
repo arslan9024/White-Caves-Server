@@ -1,4 +1,3 @@
-// @ts-nocheck
 export const DEPARTMENTS_SEED_PART_1 = [
   {
     "name": "Customer Experience, Concierge & Hospitality",

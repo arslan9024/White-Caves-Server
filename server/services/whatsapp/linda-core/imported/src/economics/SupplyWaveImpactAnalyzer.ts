@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file SupplyWaveImpactAnalyzer.js
  * @description Models the rental dilution and pricing drag triggered when thousands of off-plan units hand over simultaneously in a submarket.

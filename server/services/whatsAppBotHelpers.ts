@@ -1,4 +1,3 @@
-// @ts-nocheck
 export function isRetryableErrorHelper(svc: any, error: unknown): boolean {
     if (!(error instanceof Error)) {
       return true;

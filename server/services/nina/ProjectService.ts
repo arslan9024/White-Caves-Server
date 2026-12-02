@@ -1,4 +1,3 @@
-// @ts-nocheck
 const DAMAC_HILLS_2_PROJECTS = [
   { id: 0, name: 'Blocklist', sheetId: '1D7Sspk-FK558EvcTQsIfc5dwccoaggvRtrEPUlswNOU', category: 'system' },
   { id: 1, name: 'Vardon', sheetId: '10FmrdvAHb6K2ogYFxUO2pLWfs5lr44c5PXTFyaUHNgE', category: 'cluster' },

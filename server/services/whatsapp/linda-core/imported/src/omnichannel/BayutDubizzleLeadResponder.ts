@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file BayutDubizzleLeadResponder.js
  * @description Ingests leads from Bayut and Dubizzle portals, applying immediate phone number normalization and preparing an instant WhatsApp conversational dispatch.

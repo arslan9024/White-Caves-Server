@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { Router, type Response } from 'express';
 import { prisma } from '../../database.js';
 import { asyncHandler, AppError } from '../../middleware/errorHandler.js';

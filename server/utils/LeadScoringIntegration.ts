@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Lead Scoring Integration Service - Phase 1C Part 3
  * Integrates lead scoring with existing services

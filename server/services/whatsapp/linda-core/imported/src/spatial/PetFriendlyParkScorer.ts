@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file PetFriendlyParkScorer.js
  * @description Evaluates community pet-friendliness, mapping dedicated enclosed dog parks,

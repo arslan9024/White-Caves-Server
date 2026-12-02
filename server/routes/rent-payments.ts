@@ -1,4 +1,3 @@
-// @ts-nocheck
 import express from 'express';
 import RentPayment from '../models/RentPayment.js';
 

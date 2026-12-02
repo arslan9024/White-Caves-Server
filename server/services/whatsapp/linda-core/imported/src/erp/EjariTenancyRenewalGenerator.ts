@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file EjariTenancyRenewalGenerator.js
  * @description Generates bilingual (Arabic/English) standard Dubai unified tenancy contracts (Ejari) with custom maintenance threshold addenda.

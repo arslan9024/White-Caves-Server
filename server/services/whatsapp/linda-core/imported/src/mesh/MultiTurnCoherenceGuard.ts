@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file MultiTurnCoherenceGuard.js
  * @description Audits current candidate replies against past conversation commitments (quoted prices, promised discounts, fee waiver terms) to prevent contradictory statements.

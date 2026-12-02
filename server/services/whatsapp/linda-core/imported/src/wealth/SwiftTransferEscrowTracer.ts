@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file SwiftTransferEscrowTracer.js
  * @description Generates cross-border wire instruction sheets with RERA developer escrow account IBANs, intermediary routing instructions, and transfer tracing codes.

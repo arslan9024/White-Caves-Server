@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file RealTimeLeadScoringEngine.js
  * @description Computes real-time lead qualification score (0-100) and assigns tiers

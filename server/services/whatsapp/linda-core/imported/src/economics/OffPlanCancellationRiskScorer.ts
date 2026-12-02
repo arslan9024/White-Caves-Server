@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file OffPlanCancellationRiskScorer.js
  * @description Audits RERA project escrow accounts, construction audit milestones, and developer track record to quantify project cancellation risk.

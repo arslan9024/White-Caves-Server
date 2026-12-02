@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file ViralInfographicCardSynthesizer.js
  * @description Compiles concise high-impact market data cards (ROI rankings, price per sqft comparisons) structured for viral resharing across WhatsApp broker communities.

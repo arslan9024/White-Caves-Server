@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * WhatsApp Multi-Account Manager for Linda Bot
  * Manages multiple WhatsApp accounts with master/secondary account support

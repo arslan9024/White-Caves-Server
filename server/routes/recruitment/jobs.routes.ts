@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * jobs.routes.js — Job posting CRUD endpoints
  * Extracted from recruitment.js (Single Purpose File decomposition)

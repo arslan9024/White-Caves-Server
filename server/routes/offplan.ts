@@ -1,4 +1,3 @@
-// @ts-nocheck
 import express from 'express';
 import OffPlanProject from '../models/OffPlanProject.js';
 import OffPlanUnit from '../models/OffPlanUnit.js';

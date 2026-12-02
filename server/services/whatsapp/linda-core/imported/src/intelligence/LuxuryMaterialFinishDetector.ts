@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file LuxuryMaterialFinishDetector.js
  * @description Evaluates property specifications and vision tags to detect high-end

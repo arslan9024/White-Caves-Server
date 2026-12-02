@@ -1,4 +1,3 @@
-// @ts-nocheck
 import express from 'express';
 import { getPlanService } from '../../services/PlanService.js';
 import { getPlanAIService } from '../../services/PlanAIService.js';

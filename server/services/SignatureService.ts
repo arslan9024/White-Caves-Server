@@ -1,4 +1,3 @@
-// @ts-nocheck
 import ContractSignature from '../models/ContractSignature.js';
 import SignatureToken from '../models/SignatureToken.js';
 import SignatureAudit from '../models/SignatureAudit.js';

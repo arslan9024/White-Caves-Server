@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file InstagramDmSyncBridge.js
  * @description Bridges Instagram Direct Messages (via Meta Graph API webhook) into Linda's conversational pipeline, syncing chat state across Instagram and WhatsApp.

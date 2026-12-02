@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file AgentPerformanceScorecard.js
  * @description Evaluates individual broker performance metrics (Gross Commission Income GCI, deals closed, speed-to-lead, and client Net Promoter Score NPS).

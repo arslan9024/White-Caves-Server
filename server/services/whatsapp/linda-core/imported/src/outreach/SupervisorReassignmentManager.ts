@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ====================================================================
  * SUPERVISOR REASSIGNMENT & TEAM BROADCAST MANAGER (Pillars 3, 4, 5)

@@ -1,4 +1,3 @@
-// @ts-nocheck
 import PhoneNumberService from './PhoneNumberService.js';
 
 class BroadcastManager {

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Advanced Conversation Features
  * Intelligent conversation management with context, memory, and adaptive responses

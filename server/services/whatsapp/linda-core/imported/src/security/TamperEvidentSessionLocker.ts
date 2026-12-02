@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file TamperEvidentSessionLocker.js
  * @description Computes and validates SHA-256 integrity manifests of the sessions/ directory

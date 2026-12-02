@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file PoolGardenDimensionEstimator.js
  * @description Estimates private swimming pool dimensions, outdoor terrace area,

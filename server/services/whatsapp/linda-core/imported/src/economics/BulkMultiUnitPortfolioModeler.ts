@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file BulkMultiUnitPortfolioModeler.js
  * @description Models consolidated cash flows, volume discount elasticity, and blended cap rates for institutional bulk acquisitions (full floors / multi-unit blocks).

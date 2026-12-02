@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ====================================================================
  * CLIENT FLOW SETUP (Unified Restore + New Linking)

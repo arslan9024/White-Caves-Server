@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file RentalDefaultEvictionRiskProfiler.js
  * @description Evaluates tenant payment default probability, rental dispute committee (RDC) history, and eviction exposure across submarkets.

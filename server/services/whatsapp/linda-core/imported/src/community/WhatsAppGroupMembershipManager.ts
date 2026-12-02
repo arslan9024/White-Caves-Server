@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file WhatsAppGroupMembershipManager.js
  * @description Manages bot group memberships, tracking activity velocity, auto-muting low-value groups, and enforcing total active group limits to prevent client memory bloat.

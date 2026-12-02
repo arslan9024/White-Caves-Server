@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file VoicemailGreetingDetector.js
  * @description Analyzes audio transcripts and phonetic signatures to detect carrier

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file CurrencyExchangeRateLockinAdvisor.js
  * @description Monitors FX rate fluctuations (GBP/AED, EUR/AED, INR/AED) against 90-day moving averages and recommends optimal spot wire execution windows.

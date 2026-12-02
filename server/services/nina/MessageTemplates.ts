@@ -1,4 +1,3 @@
-// @ts-nocheck
 const MESSAGE_TEMPLATES = {
   greetings: {
     morning_en: `Good morning! How are you doing today?`,

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * recruitment.metrics.js — Pure screening metrics, KPI trends & CSV export helpers
  * Extracted from recruitment.js (Single Purpose File decomposition)

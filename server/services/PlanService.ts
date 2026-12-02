@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { listPlansHelper, searchPlansHelper, mergePlansHelper, getPlanStatsHelper } from './plans/planQueryHelpers.js';
 /* eslint-disable security/detect-non-literal-fs-filename, security/detect-object-injection */
 import fs from 'fs-extra';

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file SunExposureHeatSimulator.js
  * @description Analyzes Dubai solar orientation (+25.2°N latitude) to predict seasonal

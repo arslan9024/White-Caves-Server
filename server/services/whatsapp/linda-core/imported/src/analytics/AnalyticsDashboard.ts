@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Real-time Analytics Dashboard
  * Provides comprehensive metrics, insights, and visualizations for bot performance

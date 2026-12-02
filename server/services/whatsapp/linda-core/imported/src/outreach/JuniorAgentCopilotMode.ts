@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file JuniorAgentCopilotMode.js
  * @description Copilot approval gate requiring senior broker or team leader sign-off

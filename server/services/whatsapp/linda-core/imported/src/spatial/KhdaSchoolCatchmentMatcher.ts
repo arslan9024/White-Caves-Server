@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file KhdaSchoolCatchmentMatcher.js
  * @description Matches family buyers with top-tier Outstanding and Very Good rated

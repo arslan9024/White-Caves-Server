@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file ZapierMakeWebhookGateway.js
  * @description Standardizes event payloads for Zapier and Make.com webhooks, enabling

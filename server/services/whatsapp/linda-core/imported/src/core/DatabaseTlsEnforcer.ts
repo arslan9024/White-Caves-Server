@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file DatabaseTlsEnforcer.js
  * @description Validates and enforces mandatory TLS 1.3 encryption on database connection

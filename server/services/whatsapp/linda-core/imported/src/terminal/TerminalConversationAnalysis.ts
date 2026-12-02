@@ -1,4 +1,3 @@
-// @ts-nocheck
 const positiveInteger = (value, maximum, label) => {
   if (!/^[1-9]\d*$/.test(String(value)) || Number(value) > maximum) {
     throw new Error(`${label} must be an integer between 1 and ${maximum}`);

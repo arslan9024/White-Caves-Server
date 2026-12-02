@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ========================================================================
  * PROPERTY OWNER PROPERTIES SCHEMA - DAMAC HILLS 2

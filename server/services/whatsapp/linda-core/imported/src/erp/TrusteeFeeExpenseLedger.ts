@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file TrusteeFeeExpenseLedger.js
  * @description Itemizes all mandatory Dubai Land Department conveyance charges, Trustee registration fees, title deed fees, and knowledge fees for buyer settlement.

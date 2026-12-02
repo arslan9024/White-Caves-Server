@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { logger } from '../utils/logger.js';
 
 export async function sendToDeviceHelper(svc: any, 

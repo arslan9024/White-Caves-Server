@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file GroupMentionAutoDmTrigger.js
  * @description Listens for explicit bot mentions or brand name citations in group chats, instantly diverting the conversation into a private 1-on-1 direct message.

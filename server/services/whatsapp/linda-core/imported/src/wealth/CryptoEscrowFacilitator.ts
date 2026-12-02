@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file CryptoEscrowFacilitator.js
  * @description Guides international buyers through VARA-regulated crypto OTC-to-fiat conversion pathways for property escrow payments.

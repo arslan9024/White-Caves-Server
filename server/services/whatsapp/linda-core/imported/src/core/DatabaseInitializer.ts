@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ====================================================================
  * DATABASE INITIALIZER (Extracted from index.js — Phase 12)

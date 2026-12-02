@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * recruitment.access.js — RBAC middleware for recruitment routes
  * Extracted from recruitment.js (Single Purpose File decomposition)

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file UaePdplComplianceManager.js
  * @description Implements compliance workflows for UAE Federal Decree-Law No. 45 of 2021

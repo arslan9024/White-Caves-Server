@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file RagVectorCrossEncoderReranker.js
  * @description Applies two-stage cross-encoder semantic re-ranking across retrieved property brochure chunks, ensuring only high-relevance paragraphs populate the context window.

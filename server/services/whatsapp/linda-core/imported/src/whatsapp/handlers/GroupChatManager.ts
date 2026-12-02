@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Group Chat Manager for WhatsApp Integration
  * Handles group creation, membership, permissions, and operations

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ====================================================================
  * KEYPAD MENU REGISTRY (Hierarchical Menu Definition)

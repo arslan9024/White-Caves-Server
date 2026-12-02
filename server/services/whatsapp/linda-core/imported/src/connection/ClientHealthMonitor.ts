@@ -1,4 +1,3 @@
-// @ts-nocheck
 const logger = {
   info: (msg) => console.log(`[HealthMonitor] ℹ️  ${msg}`),
   warn: (msg) => console.log(`[HealthMonitor] ⚠️  ${msg}`),

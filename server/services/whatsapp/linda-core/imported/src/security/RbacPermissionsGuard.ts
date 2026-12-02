@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file RbacPermissionsGuard.js
  * @description Enforces Role-Based Access Control (RBAC) across Web UI routes and API

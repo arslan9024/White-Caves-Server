@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ==========================================
  * ADVANCED CONTACT SERVICE (Phase 1)

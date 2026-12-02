@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file ConversationQualityAutoScorer.js
  * @description Automatically evaluates completed conversational sessions across multi-criteria rubrics (empathy, statutory precision, closing efficiency).

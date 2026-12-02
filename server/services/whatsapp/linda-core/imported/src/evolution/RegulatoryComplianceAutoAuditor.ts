@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file RegulatoryComplianceAutoAuditor.js
  * @description Inspects historical interaction transcripts for compliance with UAE Consumer Protection Law (Federal Law No. 15 of 2020) and DLD Trakheesi advertising rules.

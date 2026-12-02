@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * property-inventory.ts — Thin Express aggregator for Property Inventory sub-routers (< 350 lines, AEG-042)
  */

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file RegionalAccentVoiceCloner.js
  * @description Selects neural voice models, pitch, and timbre parameters tailored to

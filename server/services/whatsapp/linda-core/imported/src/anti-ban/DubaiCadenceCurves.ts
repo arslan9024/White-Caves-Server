@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * DubaiCadenceCurves.js
  * 

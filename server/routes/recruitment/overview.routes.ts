@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * overview.routes.js — Recruitment overview & KPI trend export endpoints
  * Extracted from recruitment.js (Single Purpose File decomposition)

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file DubaiMasterPlan2040Zoning.js
  * @description Maps real estate assets against the 5 strategic urban centers of the

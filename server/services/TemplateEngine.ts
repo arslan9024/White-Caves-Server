@@ -1,4 +1,3 @@
-// @ts-nocheck
 import ContractTemplate from '../models/ContractTemplate.js';
 
 class TemplateEngine {

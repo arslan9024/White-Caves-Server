@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ====================================================================
  * ZOMBIE CHROME BROWSER REAPER (Pillar 6 - 24/7 Resilience)

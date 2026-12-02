@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ApiQueueWorker — delivers messages that the REST API queued in CommunicationLog
  * through the master WhatsApp account.

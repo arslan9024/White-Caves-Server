@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file EpistemicHedgingFormatter.js
  * @description Injects calibrated epistemic markers (e.g. "Based on current Q4 developer releases...") when predictive or future regulatory claims carry model uncertainty.

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file PortalLeadWebhookIngestion.js
  * @description Ingestion adapter for property portals (Property Finder, Bayut, Dubizzle).

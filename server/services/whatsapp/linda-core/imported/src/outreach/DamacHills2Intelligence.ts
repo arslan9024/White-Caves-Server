@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ====================================================================
  * DAMAC HILLS 2 REAL ESTATE INTELLIGENCE (Pillar 1 - Core Engine)

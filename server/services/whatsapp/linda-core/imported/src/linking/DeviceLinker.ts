@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * DeviceLinker.js
  * Handles WhatsApp device linking with 6-digit pairing code

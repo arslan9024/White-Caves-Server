@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Report Generation System
  * Generates comprehensive analytics, performance, and business reports

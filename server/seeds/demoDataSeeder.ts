@@ -1,4 +1,3 @@
-// @ts-nocheck
 import TenancyDeal from '../models/TenancyDeal.js';
 import SalesDeal from '../models/SalesDeal.js';
 import DemoData from '../models/DemoData.js';

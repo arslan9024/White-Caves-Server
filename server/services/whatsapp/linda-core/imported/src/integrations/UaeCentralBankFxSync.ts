@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file UaeCentralBankFxSync.js
  * @description Syncs, parses, and caches official daily foreign exchange rates published by

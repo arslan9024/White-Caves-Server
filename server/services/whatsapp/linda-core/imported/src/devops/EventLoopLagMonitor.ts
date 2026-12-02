@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file EventLoopLagMonitor.js
  * @description Measures Node.js event loop lag and synchronous thread blocking,

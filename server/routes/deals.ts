@@ -1,4 +1,3 @@
-// @ts-nocheck
 import express from 'express';
 import { requirePermission } from '../middleware/rbac.js';
 import { createDealAuditEntry } from '../utils/dealAuditLedger.js';

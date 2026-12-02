@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { computeScreeningMetrics, buildRecruitmentOverview, buildOnboardingChecklist, buildKpiTrends, buildKpiTrendExportRows, toCsv } from '../routes/recruitment.js';
 import MessageTemplateService from '../services/MessageTemplateService.js';
 

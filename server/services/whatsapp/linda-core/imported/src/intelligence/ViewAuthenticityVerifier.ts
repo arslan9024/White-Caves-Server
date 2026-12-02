@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file ViewAuthenticityVerifier.js
  * @description Verifies claimed landmark views (Full Burj Khalifa, Panoramic Sea, Ain Dubai)

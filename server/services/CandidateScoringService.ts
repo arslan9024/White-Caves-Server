@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { PrismaClient } from '@prisma/client';
 import { ResumeParserService } from './ResumeParserService.js';
 import MessageTemplateService from './MessageTemplateService.js';

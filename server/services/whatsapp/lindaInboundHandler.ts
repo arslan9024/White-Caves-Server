@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { lindaMultiSimPool } from './LindaMultiSimPoolService.js';
 
   export async function handleInboundWhatsAppMessage(account: PoolAccountConfig, fromPhone: string, body: string, senderPhone?: string) {

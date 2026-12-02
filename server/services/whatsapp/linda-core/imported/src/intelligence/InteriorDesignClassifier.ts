@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file InteriorDesignClassifier.js
  * @description Classifies interior property aesthetics (Modern Minimalist, Mediterranean,

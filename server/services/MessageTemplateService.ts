@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { DEFAULT_MESSAGE_TEMPLATES } from './templates/defaultMessageTemplates.js';
 /**
  * MessageTemplateService

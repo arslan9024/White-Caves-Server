@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file DldOpenDataIngestionParser.js
  * @description Ingestion parser for Dubai Land Department (DLD) open data exports.

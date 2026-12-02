@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file MediaBrandingWatermarker.js
  * @description Generates branding watermark layout templates, SVG badge coordinates,

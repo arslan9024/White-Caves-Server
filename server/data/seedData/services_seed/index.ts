@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { SERVICES_SEED_PART_1 } from "./part1";
 import { SERVICES_SEED_PART_2 } from "./part2";
 import { SERVICES_SEED_PART_3 } from "./part3";

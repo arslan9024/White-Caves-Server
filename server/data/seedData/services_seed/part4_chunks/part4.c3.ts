@@ -1,4 +1,3 @@
-// @ts-nocheck
 export const SERVICES_SEED_PART_4_CHUNK_3 = [
   {
     "name": "Predictive Analytics Reports",

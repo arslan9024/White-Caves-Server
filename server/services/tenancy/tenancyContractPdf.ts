@@ -1,4 +1,3 @@
-// @ts-nocheck
 import PDFDocument from 'pdfkit';
 import * as pdfLib from 'pdf-lib';
 import fs from 'fs';

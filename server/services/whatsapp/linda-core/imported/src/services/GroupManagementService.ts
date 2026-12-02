@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ==========================================
  * GROUP MANAGEMENT SERVICE (Phase 1)

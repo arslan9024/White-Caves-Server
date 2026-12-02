@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file TelegramVipChannelBroadcastBot.js
  * @description Formats and broadcasts verified property deals to private Telegram investor channels, embedding wa.me deep links with pre-filled lead tracking parameters.

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Operational Analytics Service (Session 16 - Phase 5)
  * 

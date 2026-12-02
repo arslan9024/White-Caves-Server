@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * SafeLogger - Fallback Logger for Module Initialization
  * 

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file TelegramToWhatsAppSignalCrossPoster.js
  * @description Ingests Markdown/HTML alerts from private real estate Telegram channels, normalizes styling, and reformats for native WhatsApp bold/italic typography.

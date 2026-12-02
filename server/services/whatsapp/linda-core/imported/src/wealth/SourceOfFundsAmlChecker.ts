@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file SourceOfFundsAmlChecker.js
  * @description Audits investor source of funds (SOF) documentation against UAE Central Bank and goAML Anti-Money Laundering standards.

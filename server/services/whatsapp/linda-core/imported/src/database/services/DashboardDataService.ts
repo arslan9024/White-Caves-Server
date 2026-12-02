@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * DASHBOARD DATA SERVICE - DAMAC HILLS 2
  * 

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * applications.routes.js — Application CRUD & status endpoints
  * Extracted from recruitment.js (Single Purpose File decomposition)

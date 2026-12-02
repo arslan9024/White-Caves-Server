@@ -1,4 +1,3 @@
-// @ts-nocheck
 import KYCProfile from '../../models/compliance/KYCProfile.js';
 import AMLAlert from '../../models/compliance/AMLAlert.js';
 import ComplianceAudit from '../../models/compliance/ComplianceAudit.js';

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file LeadDossierCompiler.js
  * @description Compiles comprehensive lead dossiers combining contact facts, sentiment history,

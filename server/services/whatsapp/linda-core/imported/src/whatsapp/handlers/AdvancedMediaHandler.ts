@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Advanced Media Handler for WhatsApp Integration
  * Handles images, videos, documents, and media metadata

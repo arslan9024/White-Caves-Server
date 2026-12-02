@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file GroupSentimentBuzzAnalyzer.js
  * @description Analyzes message volume frequency and keyword sentiment across broker groups to detect early launch buzz and sentiment shifts.

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file CurrencyHedgedReturnModeler.js
  * @description Models foreign exchange risk and forward contract hedging costs for international investors converting EUR, GBP, or INR into USD-pegged AED.

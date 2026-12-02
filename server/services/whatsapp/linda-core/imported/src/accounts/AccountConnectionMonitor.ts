@@ -1,4 +1,3 @@
-// @ts-nocheck
 ﻿/**
  * AccountConnectionMonitor.js
  * Monitor real-time account connection status and health

@@ -1,4 +1,3 @@
-// @ts-nocheck
 import contactLookupHandler from '../whatsapp/ContactLookupHandler.js';
 import { ContactReference } from '../database/schemas/index.js';
 import { Logger } from '../core/Logger.js';

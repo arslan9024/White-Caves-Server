@@ -1,4 +1,3 @@
-// @ts-nocheck
 export const LEADS_DEMO = [
   // Hot Leads
   { name: 'Abdulrahman Al Faisal', email: 'abdulrahman@gmail.com', phone: '+966551234567', source: 'website', status: 'qualified', stage: 'viewing-scheduled', score: 92, propertyType: 'villa', budget: { min: 10000000, max: 30000000 }, preferredLocations: ['Palm Jumeirah', 'Emirates Hills'], assignedAgent: { id: 'WC-011', name: 'Fatima Al Rashid' }, notes: 'Cash buyer, looking for quick closing', tags: ['HNWI', 'Cash Buyer'] },

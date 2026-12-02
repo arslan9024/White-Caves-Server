@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file NtpClockDriftDetector.js
  * @description Measures system clock drift against network time reference points,

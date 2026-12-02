@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file PstnTelephonyBridge.js
  * @description Bridges WhatsApp conversations with PSTN voice calling networks (Twilio/Vonage),

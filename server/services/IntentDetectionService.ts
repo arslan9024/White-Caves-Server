@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Intent Detection Service - Priority 4
  * Extracts intent from candidate messages

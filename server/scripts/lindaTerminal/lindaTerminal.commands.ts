@@ -64,7 +64,7 @@ export async function handleCommand(trimmed: string): Promise<void> {
       pushUniqueOutput('INFO', 'Returned to ROOT menu.');
       return;
     }
-    const views: Record<string, typeof st.activePanelView> = { '1': 'all', '2': 'nodemon', '3': 'accounts', '4': 'linda', '5': 'sanctum', '6': 'stats', '7': 'nina_drafts' };
+    const views: Record<string, typeof st.activePanelView> = { '1': 'all', '2': 'nodemon', '3': 'accounts', '4': 'linda', '5': 'sanctum', '6': 'stats', '7': 'nina_drafts', '8': 'gates', '9': 'audit' };
     if (views[trimmed]) {
       st.activePanelView = views[trimmed];
       st.viewSelectMode = false;
@@ -206,7 +206,21 @@ export async function handleCommand(trimmed: string): Promise<void> {
   else if (cmd === 'pair_menu') { st.pairingSelectMode = 'category'; pushUniqueOutput('INFO', 'Select Role: [1] Master | [2] Employee | [3] Hunter | [4] All | [5] + Add'); }
   else if (cmd === 'view_menu') { st.viewSelectMode = true; pushUniqueOutput('INFO', 'Select Output Panel: [1] All | [2] Nodemon | [3] Accounts | [4] Linda | [5] Sanctum'); }
   else if (cmd === 'cycle_agent') { st.activeAgent = AGENTS[(AGENTS.indexOf(st.activeAgent) + 1) % AGENTS.length]; }
-  else if (cmd === 'a' && rest[0]) {
+  else if (cmd === 'g' || cmd === 'gates') {
+    st.activePanelView = 'gates';
+    pushUniqueOutput('OK', 'Output Panel switched to: GATES TELEMETRY');
+  } else if (cmd === 'audit' || (cmd === 'a' && !rest[0])) {
+    st.activePanelView = 'audit';
+    const { runOldConversationAuditOnce } = await import('../../services/nina/oldConversationAuditService.js');
+    const res = runOldConversationAuditOnce();
+    pushUniqueOutput('OK', `Audit refreshed: ${res.totalAudited} audited (HOT:${res.hotLeads} WARM:${res.warmLeads} COLD:${res.coldLeads})`);
+  } else if (cmd === 'r' || cmd === 'refresh') {
+    pushUniqueOutput('OK', 'Dashboard refreshed.');
+  } else if (cmd === '/filter') {
+    const term = rest.join(' ').trim();
+    st.filterQuery = !term || term.toLowerCase() === 'clear' ? '' : term;
+    pushUniqueOutput('INFO', st.filterQuery ? `Filter active: "${st.filterQuery}"` : 'Filter cleared.');
+  } else if (cmd === 'a' && rest[0]) {
     const candidate = rest[0].toLowerCase() as AgentName;
     if (AGENTS.includes(candidate)) st.activeAgent = candidate;
     else pushUniqueOutput('WARN', `Unknown agent "${rest[0]}". Choose: ${AGENTS.join(', ')}`);

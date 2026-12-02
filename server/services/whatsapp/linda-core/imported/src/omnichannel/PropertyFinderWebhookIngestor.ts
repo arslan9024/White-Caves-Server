@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file PropertyFinderWebhookIngestor.js
  * @description Ingests real-time lead webhooks from Property Finder, normalizing listing references, client contact parameters, and inquiry timestamps.

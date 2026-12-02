@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file HotReloadingManager.js
  * @description Dynamically hot-reloads message templates, price curves, and area configs

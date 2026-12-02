@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file ProductionRollbackCircuitBreaker.js
  * @description Monitors post-deployment error rates and uncaught exceptions, triggering automated canary rollback alarms if error rate exceeds 2%.

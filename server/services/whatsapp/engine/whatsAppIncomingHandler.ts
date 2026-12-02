@@ -1,4 +1,3 @@
-// @ts-nocheck
 import logger from '../../../utils/logger.js';
 import type { WhatsAppMessage } from './whatsAppEngineTypes.js';
 import { isIsolatedWorkerMode, callWorkerRpc } from '../worker/lindaWorkerBridge.js';

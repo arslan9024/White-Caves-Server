@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Google Authentication Service
  * Handles JWT and OAuth2 authentication for Google APIs

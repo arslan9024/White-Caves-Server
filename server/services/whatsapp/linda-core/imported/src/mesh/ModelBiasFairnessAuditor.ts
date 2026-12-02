@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file ModelBiasFairnessAuditor.js
  * @description Audits LLM generated advisory outputs to detect geographic, nationality, or socio-economic discrimination, enforcing fair housing ethics.

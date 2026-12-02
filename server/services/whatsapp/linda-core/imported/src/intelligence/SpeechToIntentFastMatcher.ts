@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file SpeechToIntentFastMatcher.js
  * @description Fast-path heuristic intent parser extracting primary real estate intents

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Google Integration Logger Utility
  * Centralized logging for Google API services

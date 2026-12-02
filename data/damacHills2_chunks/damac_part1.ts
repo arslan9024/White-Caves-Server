@@ -1,4 +1,3 @@
-// @ts-nocheck
 export const damac_part1 = {
   "project": {
     "name": "DAMAC Hills 2",
@@ -243,6 +242,7 @@ export const damac_part1 = {
           "Gymnasium",
           "Squash Court"
         ]
+      }
     ]
   }
 };

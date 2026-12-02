@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file AudioEmotionHesitationAnalyzer.js
  * @description Analyzes audio metadata (pause ratios, jitter, pitch variance, duration)

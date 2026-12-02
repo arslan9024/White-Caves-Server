@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file ModelDiscrepancyLogger.js
  * @description Records divergent outputs between frontier models when variance exceeds tolerance, logging them to an audit trail for human broker review.

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file EventBasedOpenHouseBroadcaster.js
  * @description Formats localized open-house event invitations and filters registered

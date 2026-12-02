@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file DewaTransferCoordinator.js
  * @description Coordinates DEWA Move-Out final meter readings, security deposit refunds for sellers, and instant Move-In activation for buyers via Ejari / title deed integration.

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file EventLoopDelayProfiler.js
  * @description Samples Node.js libuv event loop lag percentiles, detecting CPU-intensive synchronous blocks exceeding 50ms to maintain real-time chat responsiveness.

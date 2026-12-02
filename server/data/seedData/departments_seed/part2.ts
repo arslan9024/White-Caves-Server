@@ -1,4 +1,3 @@
-// @ts-nocheck
 export const DEPARTMENTS_SEED_PART_2 = [
   {
     "name": "Partnerships, Alliances & Capital Growth",

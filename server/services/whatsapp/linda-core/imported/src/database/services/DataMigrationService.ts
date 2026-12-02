@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * DATA MIGRATION SERVICE - DAMAC HILLS 2
  * 

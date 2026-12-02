@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file LindaMasterSystemRegistry.js
  * @description The authoritative Master System Registry for WhatsApp Bot Linda.

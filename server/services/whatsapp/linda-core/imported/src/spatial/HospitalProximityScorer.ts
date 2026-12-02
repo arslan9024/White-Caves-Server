@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file HospitalProximityScorer.js
  * @description Benchmarks emergency driving minutes to premier JCI-accredited tertiary

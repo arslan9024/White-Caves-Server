@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Helper: Extract dropdown options from preview data
  */

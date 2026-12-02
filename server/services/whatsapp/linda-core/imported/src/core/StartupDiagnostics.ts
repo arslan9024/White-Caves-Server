@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ====================================================================
  * STARTUP DIAGNOSTICS (Extracted from index.js — Phase 12)

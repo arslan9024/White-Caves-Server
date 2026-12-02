@@ -1,10 +1,9 @@
-// @ts-nocheck
 /**
  * @deprecated PRISMA MIGRATION � This Mongoose model is scheduled for removal.
  * Replacement: prisma/schema.prisma + src/lib/prisma.ts
  * Do NOT add new fields here. Use Prisma schema instead.
  */
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const DealJourneySchema = new mongoose.Schema(
   {
@@ -182,4 +181,4 @@ DealJourneySchema.index({ agentId: 1 });
 DealJourneySchema.index({ overallStatus: 1 });
 DealJourneySchema.index({ createdAt: -1 });
 
-module.exports = mongoose.model('DealJourney', DealJourneySchema);
+export default mongoose.model('DealJourney', DealJourneySchema);

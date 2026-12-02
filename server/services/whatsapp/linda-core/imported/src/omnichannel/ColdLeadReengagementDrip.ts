@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file ColdLeadReengagementDrip.js
  * @description Schedules tailored re-activation touchpoints for dormant leads (60+ days inactive), referencing newly launched projects in their previously expressed communities of interest.

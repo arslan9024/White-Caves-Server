@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file VatCompliantCommissionTaxInvoice.js
  * @description Generates official Federal Tax Authority (FTA) compliant 5% VAT tax invoices with bilingual headings, TRN registration numbers, and QR verification.

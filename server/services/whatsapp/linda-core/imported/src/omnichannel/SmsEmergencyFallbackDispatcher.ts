@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file SmsEmergencyFallbackDispatcher.js
  * @description Triggers SMS failover when critical WhatsApp notifications (e.g. appointment confirmations, viewing location pins) fail delivery or remain unread.

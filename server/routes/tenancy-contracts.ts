@@ -1,4 +1,3 @@
-// @ts-nocheck
 import express from 'express';
 import TenancyContractService from '../services/TenancyContractService.js';
 import auth from '../middleware/auth.js';

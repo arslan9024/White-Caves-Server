@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file DynamicVoicePersonaSwitcher.js
  * @description Modulates Linda's conversational voice persona, tone of voice,

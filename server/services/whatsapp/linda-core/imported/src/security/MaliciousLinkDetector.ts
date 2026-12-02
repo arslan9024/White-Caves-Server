@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file MaliciousLinkDetector.js
  * @description Analyzes URLs sent by prospective leads in WhatsApp messages to detect

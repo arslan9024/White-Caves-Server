@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ContactsSyncService.js
  * Manages lightweight phone number references in MongoDB

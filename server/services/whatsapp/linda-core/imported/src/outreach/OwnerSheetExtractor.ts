@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Turns the owners workbook (all tabs as 2-D value arrays) into deduplicated
  * owners with their projects, valid mobile numbers and contact flags.

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ====================================================================
  * ACCOUNT WARM-UP & GRADUATED OUTREACH SCHEDULER (Pillar 2 - Anti-Ban)

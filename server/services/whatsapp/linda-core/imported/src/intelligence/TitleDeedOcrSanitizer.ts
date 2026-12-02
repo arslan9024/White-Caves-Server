@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ====================================================================
  * TITLE DEED & REAL ESTATE DOCUMENT OCR SANITIZER (Pillar 1 - Security)

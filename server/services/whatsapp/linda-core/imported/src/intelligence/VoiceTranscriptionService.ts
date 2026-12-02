@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ====================================================================
  * VOICE TRANSCRIPTION SERVICE (Pillar 4 - Multimodal Voice Note AI)

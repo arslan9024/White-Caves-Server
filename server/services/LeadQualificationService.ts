@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { generateReasoningHelper, generateRecommendationsHelper, analyzeTrendHelper } from './leadQualificationHelpers.js';
 /**
  * Lead Qualification Service - Phase 1C Part 3

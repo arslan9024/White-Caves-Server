@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file ReraBrokerLicenseVerificationBot.js
  * @description Validates broker BRN (Broker Registration Number) and agency ORN against official DLD / RERA regulatory licensing standards.

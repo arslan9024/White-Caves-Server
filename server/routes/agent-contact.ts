@@ -1,4 +1,3 @@
-// @ts-nocheck
 import express from 'express';
 import AgentContact from '../models/AgentContact.js';
 import Viewing from '../models/Viewing.js';

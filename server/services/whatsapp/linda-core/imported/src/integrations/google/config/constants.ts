@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Google API Constants & Configuration
  * Centralized configuration for all Google API services

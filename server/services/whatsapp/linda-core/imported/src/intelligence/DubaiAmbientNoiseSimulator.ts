@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file DubaiAmbientNoiseSimulator.js
  * @description Injects subtle ambient audio soundscapes (DIFC café, Marina breeze,

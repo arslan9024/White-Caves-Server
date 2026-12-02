@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file InternalBrokerCommissionSplitCalculator.js
  * @description Models multi-tier agency commission splits between listing agent, buyer agent, team lead overrides, and brokerage house retention.

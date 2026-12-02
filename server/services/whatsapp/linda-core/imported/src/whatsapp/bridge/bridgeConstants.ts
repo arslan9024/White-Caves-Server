@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Static data for the WhatsApp Command Bridge: command groups,
  * menu/help text and timing constants. No logic lives here.

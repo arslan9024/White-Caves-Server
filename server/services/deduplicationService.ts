@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Deduplication Service
  * Handles duplicate detection and resolution with multiple strategies

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file MultiAccountWhatsAppCanary.js
  * @description Coordinates automated bidirectional health pings between Linda's dual WhatsApp accounts (PowerAgent <-> GorahaBot), validating real-time socket handshakes.

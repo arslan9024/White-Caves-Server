@@ -1,4 +1,3 @@
-// @ts-nocheck
 export class InterviewSlotsHelper {
   static generateTimeSlots(count = 5) {
     const slots = [];

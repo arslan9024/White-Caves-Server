@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file LlmTriMeshConsensusEngine.js
  * @description Coordinates a 3-way consensus mesh across frontier models (Claude 3.5, GPT-4o, Gemini 1.5), cross-validating financial and legal claims.

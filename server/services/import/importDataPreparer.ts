@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { mapLegacyStatusToMultiDimensions, extractFurnishingLevel, extractLegalStatus } from '../../utils/statusAutoMapper.js';
 import { assignCluster } from '../../utils/clusterAutoAssigner.js';
 

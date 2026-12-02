@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file DldSectorCodeNormalizer.js
  * @description Maps marketing community names (e.g. 'Old Town', 'Sobha Hartland', 'Emaar Beachfront')

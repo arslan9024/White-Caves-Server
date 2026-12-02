@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file DualAgencyConflictDiscloser.js
  * @description Audits transaction representation rosters to detect dual-agency conflicts of interest, generating statutory bilingual RERA consent disclosure waivers.

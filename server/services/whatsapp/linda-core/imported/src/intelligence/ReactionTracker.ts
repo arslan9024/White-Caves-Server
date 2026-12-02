@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ==========================================
  * REACTION TRACKER SERVICE (Phase 1)

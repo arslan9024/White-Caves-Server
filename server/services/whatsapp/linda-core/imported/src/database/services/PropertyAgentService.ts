@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * PropertyAgentService.js
  * PURPOSE: Service layer for PropertyAgent operations

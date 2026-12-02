@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file MetroTransitRadiusScorer.js
  * @description Calculates walking distances and travel times to current Dubai Metro

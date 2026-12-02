@@ -1,4 +1,3 @@
-// @ts-nocheck
 export const SERVICES_SEED_PART_3_CHUNK_1 = [
   {
     "name": "UAE PASS Digital Onboarding",

@@ -138,6 +138,68 @@ export function runOldConversationAuditOnce(): OldConversationAuditStats {
   return getOldConversationAuditStats();
 }
 
+export async function syncOldConversationAuditLive(): Promise<OldConversationAuditStats> {
+  runOldConversationAuditOnce();
+  try {
+    const { db } = await import('../../db.js');
+    const prismaAny = db as unknown as {
+      whatsAppMessage?: {
+        findMany: (args: {
+          take: number;
+          orderBy: { createdAt: 'desc' };
+          select: { phone?: boolean; from?: boolean; body?: boolean; direction?: boolean };
+        }) => Promise<Array<{ phone?: string; from?: string; body?: string; direction?: string }>>;
+      };
+    };
+    if (prismaAny.whatsAppMessage?.findMany) {
+      const rows = await prismaAny.whatsAppMessage.findMany({
+        take: 200,
+        orderBy: { createdAt: 'desc' },
+        select: { phone: true, from: true, body: true, direction: true },
+      });
+      const byPhone = new Map<string, Array<{ body?: string; isFromMe?: boolean }>>();
+      for (const r of rows) {
+        const phone = String(r.phone || r.from || '').trim();
+        if (!phone) continue;
+        const list = byPhone.get(phone) ?? [];
+        list.push({ body: r.body, isFromMe: r.direction === 'OUTBOUND' });
+        byPhone.set(phone, list);
+      }
+      for (const [phone, msgs] of byPhone.entries()) {
+        const finding = scoreConversationTranscript(phone, msgs);
+        stats.totalAudited += 1;
+        if (finding.unansweredClientReply) stats.unansweredReplies += 1;
+        if (finding.intent === 'HOT') stats.hotLeads += 1;
+        else if (finding.intent === 'WARM') stats.warmLeads += 1;
+        else stats.coldLeads += 1;
+      }
+    }
+  } catch (err) {
+    log.warn('[OldConvAudit] Live Prisma transcript sync skipped:', err instanceof Error ? err.message : String(err));
+  }
+
+  const sheetId = process.env.DH2_PART1_SHEET_ID || process.env.GOOGLE_SHEETS_DH2_ID;
+  if (sheetId) {
+    try {
+      const { GoogleSheetsService } = await import('./GoogleSheetsService.js');
+      const sheets = new GoogleSheetsService();
+      await sheets.appendRow(sheetId, 'AuditLedger!A:G', [
+        new Date().toISOString(),
+        stats.totalAudited,
+        stats.hotLeads,
+        stats.warmLeads,
+        stats.coldLeads,
+        stats.unansweredReplies,
+        'DH2_PART_1',
+      ]);
+    } catch (err) {
+      log.warn('[OldConvAudit] Google Sheets DH2 Part 1 ledger sync skipped:', err instanceof Error ? err.message : String(err));
+    }
+  }
+
+  return getOldConversationAuditStats();
+}
+
 let auditTimer: ReturnType<typeof setInterval> | null = null;
 
 export function startOldConversationAuditScheduler(intervalMs = 30 * 60 * 1000): void {
@@ -145,7 +207,7 @@ export function startOldConversationAuditScheduler(intervalMs = 30 * 60 * 1000):
   stats.schedulerActive = true;
   runOldConversationAuditOnce();
   auditTimer = setInterval(() => {
-    runOldConversationAuditOnce();
+    void syncOldConversationAuditLive();
   }, intervalMs);
   auditTimer.unref?.();
   log.info(`[OldConvAudit] Scheduler started (interval=${Math.round(intervalMs / 60000)}m)`);

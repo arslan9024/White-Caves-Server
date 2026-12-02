@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file MobileViewportLayoutAdapter.js
  * @description Provides responsive layout breakpoint categorization (Mobile, Tablet, Desktop)

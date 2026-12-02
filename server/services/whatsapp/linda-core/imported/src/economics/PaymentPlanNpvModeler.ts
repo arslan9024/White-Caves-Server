@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file PaymentPlanNpvModeler.js
  * @description Models Net Present Value (NPV) and effective real discount of developer extended post-handover payment plans vs upfront cash deals.

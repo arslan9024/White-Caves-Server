@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Conversation Intelligence Engine for WhatsApp Integration
  * Analyzes and learns from conversations for improved responses

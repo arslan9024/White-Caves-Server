@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * MongoDB Schemas for DAMAC Hills 2
  * Defines data models for projects, clusters, properties, and pricing

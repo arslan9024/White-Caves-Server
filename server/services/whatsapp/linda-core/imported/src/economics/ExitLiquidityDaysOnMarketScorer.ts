@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file ExitLiquidityDaysOnMarketScorer.js
  * @description Analyzes average Days on Market (DOM), buyer bidding depth, and liquidation velocity across Dubai property types.

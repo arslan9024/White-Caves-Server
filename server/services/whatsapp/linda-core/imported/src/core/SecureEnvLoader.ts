@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file SecureEnvLoader.js
  * @description Validates environment variables upon bot startup, identifying missing

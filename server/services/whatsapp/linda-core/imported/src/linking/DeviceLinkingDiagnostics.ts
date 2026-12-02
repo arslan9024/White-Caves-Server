@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ====================================================================
  * DEVICE LINKING ERROR RECOVERY & DIAGNOSTICS

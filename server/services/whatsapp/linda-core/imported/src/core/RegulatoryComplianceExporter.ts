@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file RegulatoryComplianceExporter.js
  * @description Bundles regulatory compliance packages for TDRA (Telecom Regulatory Authority)

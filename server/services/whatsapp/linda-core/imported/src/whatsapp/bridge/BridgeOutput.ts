@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Output/formatting helper methods for the bridge (mixin). Thin wrappers over
  * bridgeUtils so existing callers and tests keep using `bridge.captureOutput()` etc.

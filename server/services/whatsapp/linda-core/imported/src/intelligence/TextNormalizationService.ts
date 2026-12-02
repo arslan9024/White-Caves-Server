@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ============================================
  * TEXT NORMALIZATION SERVICE (Phase 17)

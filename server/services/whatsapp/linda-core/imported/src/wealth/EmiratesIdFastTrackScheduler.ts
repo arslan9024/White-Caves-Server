@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file EmiratesIdFastTrackScheduler.js
  * @description Coordinates VIP fast-track biometric capture appointments at Federal Authority for Identity and Citizenship (ICP) centers for Golden Visa holders.

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Account management commands: relink, link, restore (mixin for WhatsAppCommandBridge).
  */

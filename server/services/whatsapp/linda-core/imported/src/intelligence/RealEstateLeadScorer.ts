@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ====================================================================
  * REAL ESTATE LEAD SCORING & DEAL READINESS TIERING ENGINE

@@ -1,4 +1,3 @@
-// @ts-nocheck
 export function registerCommandsPart1(registry: any) {
     registry.registerCommand({
       name: 'link-device',

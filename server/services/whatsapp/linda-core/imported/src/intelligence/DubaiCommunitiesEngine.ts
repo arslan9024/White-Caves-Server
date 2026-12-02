@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ====================================================================
  * DUBAI MULTI-COMMUNITY REAL ESTATE INTELLIGENCE ENGINE (Pillar 1)

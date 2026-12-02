@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ============================================
  * MESSAGE & CONVERSATION SCHEMAS (Phase 17)

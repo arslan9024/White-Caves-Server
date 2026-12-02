@@ -1,4 +1,3 @@
-// @ts-nocheck
 import express from 'express';
 import UserType from '../../models/UserType.js';
 import ServiceCatalog from '../../models/ServiceCatalog.js';

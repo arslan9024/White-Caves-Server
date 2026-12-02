@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Pure helper functions for the WhatsApp Command Bridge
  * (phone normalisation, formatting, console capture, reply chunking).

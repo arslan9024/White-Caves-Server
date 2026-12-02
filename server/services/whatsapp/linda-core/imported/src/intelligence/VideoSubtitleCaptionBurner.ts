@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file VideoSubtitleCaptionBurner.js
  * @description Generates bilingual WebVTT and SubRip (.srt) subtitle cues synchronized

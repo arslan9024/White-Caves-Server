@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file DiskSpaceAutoPruner.js
  * @description Identifies and schedules pruning for stale log files (> 14 days) and

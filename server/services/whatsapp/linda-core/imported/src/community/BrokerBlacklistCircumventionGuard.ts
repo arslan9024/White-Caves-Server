@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file BrokerBlacklistCircumventionGuard.js
  * @description Protects agency proprietary inventory by cross-referencing inquiring broker phone numbers against an internal blacklist of circumvention and deal poaching offenders.

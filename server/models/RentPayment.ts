@@ -1,10 +1,33 @@
-// @ts-nocheck
 /**
  * @deprecated PRISMA MIGRATION � This Mongoose model is scheduled for removal.
  * Replacement: prisma/schema.prisma + src/lib/prisma.ts
  * Do NOT add new fields here. Use Prisma schema instead.
  */
-const mongoose = require('mongoose');
+import mongoose, { Model, HydratedDocument } from 'mongoose';
+
+interface RentPaymentAttrs {
+  contractId: mongoose.Types.ObjectId;
+  propertyId: mongoose.Types.ObjectId;
+  tenantId: mongoose.Types.ObjectId;
+  landlordId: mongoose.Types.ObjectId;
+  paymentNumber: number;
+  amount: number;
+  amountPaid: number;
+  dueDate: Date;
+  status: string;
+}
+
+interface RentPaymentModel extends Model<RentPaymentAttrs> {
+  getOverduePayments(): Promise<HydratedDocument<RentPaymentAttrs>[]>;
+  getUpcomingPayments(days?: number): Promise<HydratedDocument<RentPaymentAttrs>[]>;
+  getContractSummary(contractId: string): Promise<{
+    total: number;
+    paid: number;
+    outstanding: number;
+    overdueCount: number;
+    payments: HydratedDocument<RentPaymentAttrs>[];
+  }>;
+}
 
 const RentPaymentSchema = new mongoose.Schema({
   // Reference to tenancy contract
@@ -209,6 +232,6 @@ RentPaymentSchema.statics.getContractSummary = async function (contractId) {
   return { total, paid, outstanding: total - paid, overdueCount: overdue.length, payments };
 };
 
-const RentPayment = mongoose.model('RentPayment', RentPaymentSchema);
+const RentPayment = mongoose.model<RentPaymentAttrs, RentPaymentModel>('RentPayment', RentPaymentSchema);
 
-module.exports = RentPayment;
+export default RentPayment;

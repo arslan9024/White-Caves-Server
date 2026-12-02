@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file MultiSpeakerDiarizationParser.js
  * @description Parses multi-speaker audio transcripts (speaker diarization segments),

@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { EventEmitter } from 'events';
 
 export class AIEntityExtractor extends EventEmitter {

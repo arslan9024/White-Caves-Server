@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file DeveloperNocConditionAuditor.js
  * @description Tracks pre-requisites and clearance milestones required to obtain developer No Objection Certificates (NOC) for secondary resale transfers.

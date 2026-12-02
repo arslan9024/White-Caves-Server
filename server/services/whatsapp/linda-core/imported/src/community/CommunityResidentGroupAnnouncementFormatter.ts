@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file CommunityResidentGroupAnnouncementFormatter.js
  * @description Formats courteous, low-pressure neighborly announcements for residential building and community WhatsApp groups to avoid group admin bans.

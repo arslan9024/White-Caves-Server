@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file HealthcheckPingRouter.js
  * @description Exposes lightweight /health and /ready endpoints for Docker, Kubernetes,

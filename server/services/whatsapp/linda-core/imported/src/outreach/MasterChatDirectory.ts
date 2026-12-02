@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Which phone numbers already have a 1:1 WhatsApp chat on an account.
  *

@@ -1,4 +1,3 @@
-// @ts-nocheck
   /**
    * Extract decline reason (extended from original)
    * @param {String} message

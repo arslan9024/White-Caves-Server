@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { campaignService } from './CampaignService.js';
 import contactFilterService from './ContactFilterService.js';
 import { campaignRateLimiter } from './CampaignRateLimiter.js';

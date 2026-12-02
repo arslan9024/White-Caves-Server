@@ -1,4 +1,3 @@
-// @ts-nocheck
 import express from 'express';
 import historyRoutes from './importHistory/historyRoutes.js';
 import reportRoutes from './importHistory/reportRoutes.js';

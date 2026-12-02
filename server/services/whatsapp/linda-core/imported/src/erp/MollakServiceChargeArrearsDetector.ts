@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file MollakServiceChargeArrearsDetector.js
  * @description Inspects DLD Mollak building management system accounts to detect unpaid service charges or sinking fund deficits prior to property conveyance.

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * screening-insights.routes.js — Screening scores, resume extraction & screening metrics endpoints
  * Extracted from recruitment.js (Single Purpose File decomposition)

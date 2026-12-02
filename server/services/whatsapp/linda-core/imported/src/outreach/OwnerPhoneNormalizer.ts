@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Normalizes owner phone cells from the owners sheet into E.164 digits (no "+").
  *

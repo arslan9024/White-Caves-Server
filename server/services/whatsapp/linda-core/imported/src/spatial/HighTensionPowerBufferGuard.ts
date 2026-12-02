@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file HighTensionPowerBufferGuard.js
  * @description Verifies buffer setback distances from DEWA 132kV/400kV high-tension

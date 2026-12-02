@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file CrmBidirectionalWebhookRelay.js
  * @description Translates Linda WhatsApp events into normalized CRM payloads for external CRM platforms (HubSpot, Salesforce, Zoho).

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file ExpatWillProbateAdvisor.js
  * @description Outlines succession planning options for non-Muslim real estate owners, detailing DIFC Wills and Probate Registry vs Dubai Courts notarized wills.

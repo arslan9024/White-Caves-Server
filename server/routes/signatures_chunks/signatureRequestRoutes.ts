@@ -1,4 +1,3 @@
-// @ts-nocheck
 import express from 'express';
 import SignatureService from '../../services/SignatureService.js';
 import Contract from '../../models/Contract.js';

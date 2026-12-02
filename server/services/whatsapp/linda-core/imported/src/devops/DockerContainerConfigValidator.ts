@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file DockerContainerConfigValidator.js
  * @description Validates Dockerfile and container runtime arguments for headless Chromium

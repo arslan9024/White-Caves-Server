@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ============================================
  * MESSAGE VALIDATION SERVICE (Phase 17)

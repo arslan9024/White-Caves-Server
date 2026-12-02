@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file ChatMirrorBridge.js
  * @description Bridges live WhatsApp chat streams with the Web UI console, allowing

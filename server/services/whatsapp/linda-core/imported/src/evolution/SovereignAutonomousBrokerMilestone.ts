@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file SovereignAutonomousBrokerMilestone.js
  * @description The Capstone Orchestration Engine for WhatsApp Bot Linda. Unifies all 400 upgrades across 20 Strategic Pillars into a singular autonomous cognitive brokerage intelligence.

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file AuditTrailSigner.js
  * @description Cryptographically signs administrative and automated audit log entries

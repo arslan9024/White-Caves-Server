@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ====================================================================
  * DEVICE FINGERPRINT & BATTERY STATE EMULATOR (Pillar 2 - Anti-Ban)

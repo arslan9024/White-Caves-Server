@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file TokenBudgetAutoCapper.js
  * @description Tracks daily LLM token consumption and dollar expenditure, enforcing hard circuit breakers to eliminate accidental bill runaways.

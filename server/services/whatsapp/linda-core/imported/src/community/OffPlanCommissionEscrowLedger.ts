@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file OffPlanCommissionEscrowLedger.js
  * @description Manages internal and partner co-broking commission reconciliation for off-plan deals across master developer stage payment disbursements (e.g. 50% on SPA, 50% on handover).

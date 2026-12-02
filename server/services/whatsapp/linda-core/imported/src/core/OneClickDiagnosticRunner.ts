@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file OneClickDiagnosticRunner.js
  * @description Triggers one-click diagnostic actions from Web UI buttons (doctor check,

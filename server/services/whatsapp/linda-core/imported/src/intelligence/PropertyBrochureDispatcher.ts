@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ====================================================================
  * PROPERTY BROCHURE & FLOORPLAN DISPATCHER (Pillar 1 - Real Estate)

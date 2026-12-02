@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file MetaLeadAdsWebhookProcessor.js
  * @description Ingests Meta Graph Webhook events for Facebook and Instagram Lead Ads, resolving leadgen_id into contact profiles and triggering immediate WhatsApp outreach.

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ====================================================================
  * FEATURE INITIALIZER (Extracted from index.js — Phase 13)

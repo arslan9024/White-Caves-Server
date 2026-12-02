@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * New-conversation budget: how many people the account may message for the
  * first time (no existing WhatsApp chat) per local day and per calendar month.

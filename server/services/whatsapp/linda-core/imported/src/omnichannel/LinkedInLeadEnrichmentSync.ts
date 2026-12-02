@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file LinkedInLeadEnrichmentSync.js
  * @description Enriches inbound WhatsApp phone leads against professional executive data, identifying corporate seniority, employer tier, and HNWI indicators.

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file AutomatedBrochureDispatcher.js
  * @description Automatically matches property inquiries with verified developer PDF brochures

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * cdd.routes.ts — Customer Due Diligence (CDD / EDD / PEP) Sub-Router (< 350 lines, AEG-042)
  */

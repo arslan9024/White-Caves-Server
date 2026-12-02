@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file LeadSlaEscalationEngine.js
  * @description Monitors lead handoff response SLA timers (15m warning, 30m reassignment).

@@ -1,4 +1,3 @@
-// @ts-nocheck
 import GoogleSheetsService from './GoogleSheetsService.js';
 import PhoneNumberService from './PhoneNumberService.js';
 import ProjectService from './ProjectService.js';

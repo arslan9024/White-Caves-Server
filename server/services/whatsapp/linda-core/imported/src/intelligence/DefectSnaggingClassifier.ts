@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file DefectSnaggingClassifier.js
  * @description Analyzes handover defect reports and vision tags, categorizing issues

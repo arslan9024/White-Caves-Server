@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Recruitment Data Validation Service
  * Validates candidate, job, and application data before database operations

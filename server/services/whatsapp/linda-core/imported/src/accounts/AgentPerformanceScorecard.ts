@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file AgentPerformanceScorecard.js
  * @description Evaluates human broker performance metrics (response speed, viewing completion,

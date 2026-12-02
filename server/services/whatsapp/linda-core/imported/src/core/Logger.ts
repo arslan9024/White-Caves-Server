@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ====================================================================
  * LOGGER — Structured, levelled, file-persisted logging

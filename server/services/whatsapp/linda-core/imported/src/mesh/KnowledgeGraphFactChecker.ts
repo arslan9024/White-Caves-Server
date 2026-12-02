@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file KnowledgeGraphFactChecker.js
  * @description Verifies developer relationships, master community boundaries, and landmark proximities against a deterministic property knowledge graph.

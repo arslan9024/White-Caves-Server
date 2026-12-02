@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file DeveloperFlashLaunchPocketInterceptor.js
  * @description Intercepts exclusive developer broker broadcast messages to detect flash launches, expression of interest (EOI) token amounts, and allocation queues.

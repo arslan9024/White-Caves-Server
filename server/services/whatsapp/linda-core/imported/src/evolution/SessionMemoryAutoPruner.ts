@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file SessionMemoryAutoPruner.js
  * @description Sweeps stale in-memory conversational states and temporary scratch files older than 30 days, keeping process heap consumption lean.

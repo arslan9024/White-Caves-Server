@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file PhotoLightingScorer.js
  * @description Evaluates image exposure, color temperature, and luminance histograms

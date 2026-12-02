@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * QueryHelper.js
  * PURPOSE: Pre-built queries and helper methods for common database operations

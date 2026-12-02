@@ -1,4 +1,3 @@
-// @ts-nocheck
 export function attachInventoryPropertyMethods(InventoryPropertySchema: any) {
 InventoryPropertySchema.index({ pNumber: 1, area: 1 }, { unique: true, sparse: true });
 InventoryPropertySchema.index({ area: 1, status: 1 });

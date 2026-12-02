@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Signatures Routes — Barrel
  */

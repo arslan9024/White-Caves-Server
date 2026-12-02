@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file VirtualStagingPreviewGenerator.js
  * @description Generates visual furniture staging parameters, room style definitions,

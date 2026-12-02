@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { signPolicyHelper, publishPolicyHelper, generatePDFHelper, getVersionHistoryHelper, archivePolicyHelper, getComplianceStatusHelper } from './compliancePolicyLifecycle.js';
 import CompliancePolicy from '../../models/compliance/CompliancePolicy.js';
 import ApprovalWorkflow from '../../models/compliance/ApprovalWorkflow.js';

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file MatterportTourFrameExtractor.js
  * @description Parses Matterport 3D virtual tour URLs and extracts model identifiers,

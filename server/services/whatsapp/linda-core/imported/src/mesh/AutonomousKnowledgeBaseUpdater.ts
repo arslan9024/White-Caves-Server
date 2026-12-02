@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file AutonomousKnowledgeBaseUpdater.js
  * @description Ingests official DLD transaction reports and developer release circulars, generating clean structured knowledge nodes for the vector retriever.

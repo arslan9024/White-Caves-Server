@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file AudioVoiceNoteStreamingPlayer.js
  * @description Prepares and validates incoming OGG/Opus WhatsApp voice notes for in-browser

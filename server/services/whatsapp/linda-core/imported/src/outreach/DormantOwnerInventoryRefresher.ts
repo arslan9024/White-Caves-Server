@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file DormantOwnerInventoryRefresher.js
  * @description Engages known property owners every 6 months to verify current occupancy

@@ -1,4 +1,3 @@
-// @ts-nocheck
 export const DEMO_LANDLORD = {
   name: 'Ahmed Al Maktoum',
   email: 'ahmed.landlord@demo.whitecaves.ae',

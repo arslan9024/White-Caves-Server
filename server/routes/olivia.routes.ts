@@ -1,4 +1,3 @@
-// @ts-nocheck
 import express from 'express';
 import OliviaService from '../services/oliviaService.js';
 import HomepageFeature from '../models/HomepageFeature.js';

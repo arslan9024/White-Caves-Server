@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * HighAvailabilityMonitor.js
  * Real-time monitoring of system health, alerts, and metrics reporting

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file IpAllowlistGuard.js
  * @description Restricts administrative endpoints and internal operations dashboards

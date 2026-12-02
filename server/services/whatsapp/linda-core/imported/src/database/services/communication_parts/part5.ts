@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * CommunicationService.js
  * PURPOSE: Service layer for Communication Templates & Message Sending

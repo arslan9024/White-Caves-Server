@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * FailoverOrchestrator.js
  * Manages failover execution, backup selection, and state transfer

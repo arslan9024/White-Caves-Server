@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * CacheManager.js
  * ================

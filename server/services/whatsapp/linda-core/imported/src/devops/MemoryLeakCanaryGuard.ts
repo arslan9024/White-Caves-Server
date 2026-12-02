@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file MemoryLeakCanaryGuard.js
  * @description Monitors process RSS, Heap Used, and V8 memory limits.

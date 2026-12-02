@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * ====================================================================
  * DEEP CHAT HISTORY AUDITOR (Cross-Account Multi-Layer History Audit)

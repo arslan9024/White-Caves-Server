@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { EventEmitter } from 'events';
 
 class ISOCountryMapper extends EventEmitter {

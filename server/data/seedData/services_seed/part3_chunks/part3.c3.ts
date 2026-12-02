@@ -1,4 +1,3 @@
-// @ts-nocheck
 export const SERVICES_SEED_PART_3_CHUNK_3 = [
   {
     "name": "Currency Exchange & Transfer",

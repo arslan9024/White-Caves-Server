@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * LongTermRecallMemory.js
  * 

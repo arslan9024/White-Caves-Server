@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file CarouselCardSynthesizer.js
  * @description Formats WhatsApp multi-product catalog cards and interactive carousel

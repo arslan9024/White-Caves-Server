@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { KYCPolicyEngine } from './kyc/kycPolicies.js';
 import { kycWorkflowMethods } from './kyc/kycWorkflows.js';
 import { kycQueryMethods } from './kyc/kycQueries.js';

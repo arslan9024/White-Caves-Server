@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file GoldenVisaMedicalVipScheduler.js
  * @description Schedules DHA VIP Smart Salem medical fitness appointments (blood test & chest X-ray) with 30-minute turnaround for Golden Visa applicants.

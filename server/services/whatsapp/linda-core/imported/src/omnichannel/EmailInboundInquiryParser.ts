@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file EmailInboundInquiryParser.js
  * @description Ingests inbound email inquiries from agency contact forms or direct broker emails, extracting phone numbers and triggering proactive WhatsApp touchpoints.

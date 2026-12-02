@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @file GoogleContactsTwoWaySync.js
  * @description Generates Google People API formatted contact payloads and manages
