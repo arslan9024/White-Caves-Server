@@ -20,6 +20,14 @@ import {
 import { waitUntilConnectedHelper } from './engine/whatsAppEngineLifecycle.js';
 import { emitLogOutput, emitStatsCampaign } from '../../websocket/telemetry/telemetryNamespace.js';
 import { campaignTelemetryCollector } from './campaignTelemetryCollector.service.js';
+import {
+  computeHumanSendIntervalMs,
+  computeRateLimitBackoffMs,
+  isWithinDubaiCampaignHours,
+  normalizeUaeMobileNumber,
+} from './uaeJidNormalizer.fp.js';
+import { lindaCampaignGuard } from './lindaCampaignGuard.service.js';
+import { lindaCampaignOutbox, type LindaCampaignOutboxService } from './lindaCampaignOutbox.service.js';
 
 const log = logger;
 const campaignCheckpoints = new Map<string, Set<string>>();
@@ -49,6 +57,8 @@ export async function executeLindaOutreachHelper(pool: any, input: {
     overrideQuietHours?: boolean;
     simActivatedAtMap?: Record<string, Date | string>;
     dbOverride?: any;
+    outboxOverride?: LindaCampaignOutboxService;
+    skipSendDelay?: boolean;
   }) {
     if (shutdownPaused) {
       return { total: 0, sent: 0, dryRunCount: 0, dncSuppressedCount: 0, dispatched: 0, scheduled: 0, suppressed: input.recipients.length, failed: 0, activeSimCount: 0, policyViolations: ['SIGTERM_CAMPAIGN_PAUSED'], primaryMasterProtected: PRIMARY_MASTER_PHONE, plan: [] };
@@ -77,7 +87,10 @@ export async function executeLindaOutreachHelper(pool: any, input: {
     }).map(a => a.phoneNumber);
     const fridayPause = isFridayPrayerPause();
     const respectHours = input.overrideQuietHours ? false : input.respectBusinessHours !== false;
-    const outsideHours = respectHours && (!isDubaiBusinessHours() || !isWithinDubaiQuietHours() || fridayPause);
+    const outsideHours =
+      respectHours &&
+      (!isDubaiBusinessHours() || !isWithinDubaiQuietHours() || !isWithinDubaiCampaignHours(new Date(), input.overrideQuietHours) || fridayPause);
+    const outbox = input.outboxOverride ?? lindaCampaignOutbox;
 
     const plan: Array<{
       to: string; assignedSim: string; delayMs: number; message: string; campaignId: string; isImranIsolated: boolean;
@@ -89,18 +102,28 @@ export async function executeLindaOutreachHelper(pool: any, input: {
     for (let i = 0; i < input.recipients.length; i++) {
       if (shutdownPaused) break;
       const target = input.recipients[i];
-      const cleanTo = normalizePhoneToE164Digits(target.phone) || normalizePhoneDigits(target.phone);
-      const jid = formatPhoneToJid(cleanTo);
-      if (completedPhones.has(cleanTo)) continue;
-      const delayMs = i === 0 ? 0 : computeAdaptiveJitterDelayMs();
-      const message = rotateTemplate('dh2-landlord-outreach', templates)
+      const uaeNorm = normalizeUaeMobileNumber(target.phone);
+      const cleanTo = uaeNorm.normalizedDigits || normalizePhoneToE164Digits(target.phone) || normalizePhoneDigits(target.phone);
+      const jid = uaeNorm.jid || formatPhoneToJid(cleanTo);
+      if (completedPhones.has(cleanTo) || !outbox.canDispatch(campaignId, cleanTo)) continue;
+      outbox.enqueue(campaignId, cleanTo);
+      const delayMs = input.skipSendDelay || i === 0 ? 0 : Math.max(computeAdaptiveJitterDelayMs(), computeHumanSendIntervalMs());
+      const rawMessage = rotateTemplate('dh2-landlord-outreach', templates)
         .replace(/\{\{ownerName\}\}/g, target.ownerName || 'Valued Owner')
         .replace(/\{\{cluster\}\}/g, target.cluster || 'DAMAC Hills 2')
         .replace(/\{\{unitRef\}\}/g, target.unitRef || 'your villa/townhouse')
         .replace(/\{\{bedrooms\}\}/g, target.bedrooms || '3')
         .replace(/\{\{[^}]+\}\}/g, '');
 
+      const guardCheck = lindaCampaignGuard.validateOutboundMessage(campaignId, cleanTo, rawMessage);
+      if (!guardCheck.allowed) {
+        plan.push({ to: cleanTo, assignedSim: 'none', delayMs: 0, message: rawMessage, campaignId, isImranIsolated, status: 'dnc_suppressed', error: guardCheck.reason });
+        continue;
+      }
+      const message = guardCheck.sanitizedMessage;
+
       if (isDncOptOutKeyword(target.lastInboundText || '') || (await isPhoneSuppressed(cleanTo, input.dbOverride))) {
+        outbox.transition(campaignId, cleanTo, 'OPTED_OUT', 'Global DNC opt-out active');
         plan.push({ to: cleanTo, assignedSim: 'none', delayMs: 0, message, campaignId, isImranIsolated, status: 'dnc_suppressed', error: 'Global DNC opt-out active' });
         continue;
       }
@@ -141,16 +164,19 @@ export async function executeLindaOutreachHelper(pool: any, input: {
         emitLogOutput('WARN', 'DH2 Campaign Queue', `Hunter SIM ${selectedSim} not ready for ${cleanTo}`, { campaignId, selectedSim });
         continue;
       }
-      if (!isValidWhatsAppDigits(cleanTo)) {
-        plan.push({ to: cleanTo, assignedSim: selectedSim, delayMs, message, campaignId, isImranIsolated, status: 'skipped_invalid_jid', error: `Invalid phone digits: ${target.phone}` });
-        campaignTelemetryCollector.recordFailure(campaignId, `Invalid phone digits`, true);
+      if (!uaeNorm.valid || !isValidWhatsAppDigits(cleanTo)) {
+        outbox.transition(campaignId, cleanTo, 'PERMANENT_FAIL', uaeNorm.reason || `Invalid phone digits: ${target.phone}`);
+        plan.push({ to: cleanTo, assignedSim: selectedSim, delayMs, message, campaignId, isImranIsolated, status: 'skipped_invalid_jid', error: uaeNorm.reason || `Invalid phone digits: ${target.phone}` });
+        campaignTelemetryCollector.recordFailure(campaignId, uaeNorm.reason || `Invalid phone digits`, true);
         continue;
       }
       if (delayMs > 0) await new Promise(resolve => setTimeout(resolve, delayMs));
       try {
+        outbox.transition(campaignId, cleanTo, 'SENDING');
         if (typeof engine.onWhatsApp === 'function') {
           const check = await engine.onWhatsApp(jid || cleanTo);
           if (Array.isArray(check) && check.length > 0 && check[0]?.exists === false) {
+            outbox.transition(campaignId, cleanTo, 'PERMANENT_FAIL', `Number ${cleanTo} is not registered on WhatsApp`);
             plan.push({ to: cleanTo, assignedSim: selectedSim, delayMs, message, campaignId, isImranIsolated, status: 'skipped_invalid_jid', error: `Number ${cleanTo} is not registered on WhatsApp` });
             emitLogOutput('WARN', 'DH2 Campaign Queue', `Skipped invalid JID ${cleanTo} (not on WhatsApp)`, { campaignId, selectedSim });
             continue;
@@ -160,6 +186,7 @@ export async function executeLindaOutreachHelper(pool: any, input: {
           await engine.sendPresenceUpdate('composing', jid || cleanTo).catch(() => undefined);
         }
         await engine.sendMessage(cleanTo, message);
+        outbox.transition(campaignId, cleanTo, 'SENT');
         consecutiveRateLimitErrors = 0;
         completedPhones.add(cleanTo);
         pool.rotator.recordSend(selectedSim);
@@ -182,10 +209,12 @@ export async function executeLindaOutreachHelper(pool: any, input: {
           timestamp: new Date().toISOString(),
         });
       } catch (err) {
-        pool.simErrorCooldownUntil.set(selectedSim, Date.now() + 60_000);
         const errMsg = err instanceof Error ? err.message : 'Send failed';
         const isRateOrForbidden = /\b(429|403|rate.?limit|forbidden)\b/i.test(errMsg);
         consecutiveRateLimitErrors = isRateOrForbidden ? consecutiveRateLimitErrors + 1 : 0;
+        const cooldownMs = isRateOrForbidden ? computeRateLimitBackoffMs(consecutiveRateLimitErrors) : 60_000;
+        pool.simErrorCooldownUntil.set(selectedSim, Date.now() + cooldownMs);
+        outbox.transition(campaignId, cleanTo, 'RETRYABLE_FAIL', errMsg);
         plan.push({ to: cleanTo, assignedSim: selectedSim, delayMs, message, campaignId, isImranIsolated, status: 'error', error: errMsg });
         campaignTelemetryCollector.recordFailure(campaignId, errMsg, false);
         emitLogOutput('ERROR', 'DH2 Campaign Queue', `Failed DH2 outreach to ${cleanTo}: ${errMsg}`, { campaignId, selectedSim });

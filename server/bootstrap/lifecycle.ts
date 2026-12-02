@@ -17,6 +17,7 @@ import { startLeasingQueueScheduler } from '../services/leasing/leasingQueueWork
 import { startLindaPairedSessionAutoReconnect } from '../services/whatsapp/lindaOutreachJobRunner.js';
 import { campaignRecoveryService } from '../services/whatsapp/campaignRecovery.service.js';
 import { devCliDashboard } from '../cli/devCliDashboard.service.js';
+import { terminalDashboard } from '../tui/terminalDashboard.service.js';
 import { shutdownAllWhatsAppEngines } from '../services/whatsapp/engine/whatsAppEngineRegistry.js';
 import { detachLindaWorkerBridge, isIsolatedWorkerMode } from '../services/whatsapp/worker/lindaWorkerBridge.js';
 import { RealtimeService } from '../websocket/realtimeService.js';
@@ -93,7 +94,9 @@ const startServer = async (app: Express, runtime: ServerRuntime) => {
     logger.warn(`[CampaignRecovery] Startup recovery failed: ${err instanceof Error ? err.message : String(err)}`);
   });
   if (process.env.LINDA_TERMINAL_DASHBOARD === 'true') {
-    devCliDashboard.start({ port: activePort });
+    terminalDashboard.start({
+      onShutdown: () => process.emit('SIGTERM'),
+    });
   }
 
   import('../services/orchestrator/AssistantOrchestrator.js')
