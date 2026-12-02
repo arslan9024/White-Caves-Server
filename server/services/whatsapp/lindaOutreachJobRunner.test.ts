@@ -65,6 +65,7 @@ describe('lindaOutreachJobRunner keep-alive & safety guards', () => {
   it('startLindaPairedSessionAutoReconnect deduplicates concurrent boot reconnects in production mode', async () => {
     vi.stubEnv('NODE_ENV', 'production');
     vi.stubEnv('VITEST', '');
+    vi.stubEnv('LINDA_WORKER_ISOLATED', 'false');
     setupMasterPool(WhatsAppEngineStatus.READY, true);
     let release!: () => void;
     const intervalSpy = vi.spyOn(globalThis, 'setInterval').mockReturnValue({ unref: vi.fn() } as unknown as NodeJS.Timeout);
@@ -73,7 +74,7 @@ describe('lindaOutreachJobRunner keep-alive & safety guards', () => {
 
     startLindaPairedSessionAutoReconnect();
     startLindaPairedSessionAutoReconnect();
-    expect(connectSpy).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(connectSpy).toHaveBeenCalledTimes(1));
     expect(intervalSpy).toHaveBeenCalledTimes(2);
     expect(clearSpy).toHaveBeenCalledTimes(1);
     release();

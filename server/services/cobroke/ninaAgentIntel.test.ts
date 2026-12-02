@@ -1,4 +1,14 @@
 import { describe, it, expect, vi } from 'vitest';
+
+vi.mock('../google/googleSheetsLogger.js', () => ({
+  appendCampaignOutboundRow: vi.fn().mockResolvedValue(undefined),
+}));
+vi.mock('../whatsapp/lindaMultiSimPool.js', () => ({
+  lindaMultiSimPool: {
+    getPrimaryAccount: vi.fn().mockReturnValue({ displayName: 'Primary Master', phoneNumber: '+971505760056' }),
+    getEngineForAccount: vi.fn().mockReturnValue({ isConnected: () => false, sendMessage: vi.fn() }),
+  },
+}));
 import {
   extractContactsFromText,
   parseLeadsFromPartnerChat,

@@ -10,6 +10,7 @@ import express from 'express';
 const mockPrisma = vi.hoisted(() => ({
   lead: {
     count: vi.fn(),
+    groupBy: vi.fn(),
   },
   viewing: {
     findMany: vi.fn(),
@@ -64,6 +65,14 @@ describe('GET /analytics/funnel', () => {
     vi.clearAllMocks();
     // six statuses: new/contacted/qualified/viewing/offered/won
     mockPrisma.lead.count.mockResolvedValue(5);
+    mockPrisma.lead.groupBy.mockResolvedValue([
+      { status: 'new', _count: 5 },
+      { status: 'contacted', _count: 4 },
+      { status: 'qualified', _count: 3 },
+      { status: 'viewing', _count: 2 },
+      { status: 'offered', _count: 1 },
+      { status: 'won', _count: 1 },
+    ]);
     mockPrisma.viewing.findMany.mockResolvedValue([{ leadId: 'l1' }, { leadId: 'l2' }]);
     mockPrisma.offer.findMany.mockResolvedValue([{ leadId: 'l1' }]);
   });

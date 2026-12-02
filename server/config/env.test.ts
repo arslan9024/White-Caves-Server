@@ -33,6 +33,7 @@ describe('server/config/env', () => {
     delete process.env.NODE_ENV;
     delete process.env.JWT_SECRET;
     delete process.env.DATABASE_URL;
+    delete process.env.MONGODB_URI;
     delete process.env.CORS_ORIGIN;
     delete process.env.WHATSAPP_WEBHOOK_SECRET;
   });

@@ -1,6 +1,20 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { NinaCampaignAntiBanScheduler } from './ninaCampaignAntiBanScheduler.js';
 import { NINA_HUNTER_FLEET } from './ninaHunterFleetConfig.js';
+
+vi.mock('./ninaPreSendGate.js', () => ({
+  evaluatePreSend: vi.fn().mockResolvedValue({
+    allowed: true,
+    status: 'PENDING_MD_APPROVAL',
+    stage: 'STAGE_1_INITIAL_OUTREACH',
+    reason: 'mocked',
+  }),
+  applyStage2Handoff: vi.fn((d: any) => ({
+    ...d,
+    assignedAccountPhone: '+971505760056',
+    stage: 'STAGE_2_DOCS_PHOTOS_SHARED',
+  })),
+}));
 
 describe('NinaCampaignAntiBanScheduler — Full Fleet Anti-Ban Staging', () => {
   const scheduler = new NinaCampaignAntiBanScheduler();

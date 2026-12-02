@@ -41,7 +41,35 @@ export function compute429BackoffMs(attempt: number, baseMs = 30000, capMs = 900
   return Math.min(capMs, baseMs * Math.pow(2, exp));
 }
 
-export const normalizeUaeMobileNumber = normalizeUaePhone;
+export function normalizeUaeMobileNumber(raw: string | null | undefined): {
+  valid: boolean;
+  normalizedDigits: string | null;
+  jid: string | null;
+  reason?: string;
+} {
+  const digits = String(raw ?? '').replace(/\D/g, '');
+  const normalized = normalizeUaePhone(raw);
+  if (normalized) {
+    return { valid: true, normalizedDigits: normalized, jid: `${normalized}@s.whatsapp.net` };
+  }
+  if (/^(04|02|03|06|07|09|9714|9712|9713|9716|9717|9719)/.test(digits)) {
+    return { valid: false, normalizedDigits: null, jid: null, reason: 'UAE_LANDLINE_NOT_MOBILE' };
+  }
+  return { valid: false, normalizedDigits: null, jid: null, reason: 'INVALID_UAE_MOBILE' };
+}
+
 export const isWithinDubaiCampaignHours = isWithinDubaiBusinessHours;
-export const computeHumanSendIntervalMs = computeHumanJitterMs;
-export const computeRateLimitBackoffMs = compute429BackoffMs;
+
+export function computeHumanSendIntervalMs(
+  minMs = 18000,
+  maxMs = 45000,
+  randOrFn: number | (() => number) = Math.random
+): number {
+  const r = typeof randOrFn === 'function' ? randOrFn() : randOrFn;
+  return computeHumanJitterMs(minMs, maxMs, r);
+}
+
+export function computeRateLimitBackoffMs(attempt: number, baseMs = 30000, capMs = 900000): number {
+  const exp = Math.min(Math.max(0, attempt - 1), 6);
+  return Math.min(capMs, baseMs * Math.pow(2, exp));
+}
