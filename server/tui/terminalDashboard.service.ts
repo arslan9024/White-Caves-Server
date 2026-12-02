@@ -28,6 +28,39 @@ export interface TerminalDashboardOptions {
   onShutdown?: () => void;
 }
 
+const ANSI = {
+  reset: '\x1b[0m',
+  bold: '\x1b[1m',
+  dim: '\x1b[2m',
+  red: '\x1b[31m',
+  green: '\x1b[32m',
+  yellow: '\x1b[33m',
+  cyan: '\x1b[36m',
+};
+
+const stripAnsi = (s: string): string => s.replace(/\x1b\[[0-9;]*m/g, '');
+
+const padVisible = (s: string, width: number): string => {
+  const visibleLen = stripAnsi(s).length;
+  if (visibleLen >= width) return stripAnsi(s).slice(0, width);
+  return s + ' '.repeat(width - visibleLen);
+};
+
+const formatTime = (iso: string): string => {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '--:--:--' : d.toTimeString().slice(0, 8);
+};
+
+const colorStatus = (status: string): string => {
+  if (['CONNECTED', 'ONLINE', 'ACTIVE', 'OK', 'INFO', 'COMPLETED'].includes(status)) {
+    return `${ANSI.green}${status}${ANSI.reset}`;
+  }
+  if (['CONNECTING', 'PAUSED', 'WARN', 'DEGRADED'].includes(status)) {
+    return `${ANSI.yellow}${status}${ANSI.reset}`;
+  }
+  return `${ANSI.red}${status}${ANSI.reset}`;
+};
+
 export class TerminalDashboardService {
   private state: TuiDashboardState = createInitialTuiState();
   private started = false;
@@ -165,39 +198,51 @@ export class TerminalDashboardService {
   render(): void {
     if (!process.stdout.isTTY) return;
     const { engine, part1, part6, errors, events } = this.state;
+    const termWidth = Math.max(100, process.stdout.columns || 120);
+    const colAWidth = 52;
+    const colBWidth = Math.max(44, termWidth - colAWidth - 7);
+
     const colA: string[] = [
-      '=== COL A: ENGINE & CAMPAIGNS ===',
-      `WA: ${engine.whatsappSocket} | DB: ${engine.prismaDb}`,
-      `Tunnel: ${engine.cloudflared} | AI: ${engine.aiTokenGovernor}`,
-      '---------------------------------',
-      `[1] ${part1.label} [${part1.status}]`,
-      `    T:${part1.total} Q:${part1.queued} S:${part1.sent} D:${part1.delivered}`,
-      `    R:${part1.replied} Hot:${part1.hotLeads} F:${part1.failed} (${part1.msgPerMin}/m)`,
-      `[6] ${part6.label} [${part6.status}]`,
-      `    T:${part6.total} Q:${part6.queued} S:${part6.sent} D:${part6.delivered}`,
-      `    R:${part6.replied} Hot:${part6.hotLeads} F:${part6.failed} (${part6.msgPerMin}/m)`,
-      '---------------------------------',
-      'Keys: [1] P1 [6] P6 [R] Retry [C] Clear [Q] Quit',
+      `${ANSI.cyan}${ANSI.bold}COL A: ENGINE & CAMPAIGN CONTROLS${ANSI.reset}`,
+      `WA: ${colorStatus(engine.whatsappSocket)} | DB: ${colorStatus(engine.prismaDb)}`,
+      `Tunnel: ${colorStatus(engine.cloudflared)} | AI: ${colorStatus(engine.aiTokenGovernor)}`,
+      `${ANSI.dim}${'─'.repeat(colAWidth)}${ANSI.reset}`,
+      `${ANSI.bold}[1] ${part1.label}${ANSI.reset} [${colorStatus(part1.status)}]`,
+      `    Total:${part1.total}  Queued:${part1.queued}  Sent:${part1.sent}  Deliv:${part1.delivered}`,
+      `    Reply:${part1.replied}  Hot:${ANSI.cyan}${part1.hotLeads}${ANSI.reset}  Fail:${ANSI.red}${part1.failed}${ANSI.reset}  ${part1.msgPerMin}/min`,
+      `${ANSI.bold}[6] ${part6.label}${ANSI.reset} [${colorStatus(part6.status)}]`,
+      `    Total:${part6.total}  Queued:${part6.queued}  Sent:${part6.sent}  Deliv:${part6.delivered}`,
+      `    Reply:${part6.replied}  Hot:${ANSI.cyan}${part6.hotLeads}${ANSI.reset}  Fail:${ANSI.red}${part6.failed}${ANSI.reset}  ${part6.msgPerMin}/min`,
+      `${ANSI.dim}${'─'.repeat(colAWidth)}${ANSI.reset}`,
+      `${ANSI.dim}Keys: [1] P1  [6] P6  [R] Retry  [C] Clear  [Q] Quit${ANSI.reset}`,
     ];
 
     const colB: string[] = [
-      '=== COL B: DEDUPLICATED ERRORS ===',
+      `${ANSI.red}${ANSI.bold}COL B: DEDUPLICATED ERRORS (${errors.length})${ANSI.reset}`,
       ...(errors.length === 0
-        ? ['(none)']
-        : errors.slice(-5).map(e => `[x${e.count}] ${e.errorCode} (${e.campaignId}): ${e.normalizedMessage}`)),
-      '=== LIVE CLEAN EVENT OUTPUT ===',
+        ? [`${ANSI.dim}  (no errors)${ANSI.reset}`]
+        : errors.slice(-5).map(e =>
+            `${ANSI.red}[x${e.count}]${ANSI.reset} ${ANSI.dim}${formatTime(e.latestTimestamp)}${ANSI.reset} ${ANSI.yellow}${e.errorCode}${ANSI.reset} (${e.campaignId}): ${e.normalizedMessage}`
+          )),
+      `${ANSI.cyan}${ANSI.bold}LIVE CAMPAIGN OUTPUT & RESULTS (${events.length}/15)${ANSI.reset}`,
       ...(events.length === 0
-        ? ['(waiting for events...)']
-        : events.slice(-15).map(ev => `[${ev.level}] (${ev.campaignId}) ${ev.message}`)),
+        ? [`${ANSI.dim}  (waiting for campaign events...)${ANSI.reset}`]
+        : events.slice(-15).map(ev =>
+            `${ANSI.dim}${formatTime(ev.timestamp)}${ANSI.reset} [${colorStatus(ev.level)}] ${ANSI.cyan}(${ev.campaignId})${ANSI.reset} ${ev.message}`
+          )),
     ];
 
+    const topBorder = `┌${'─'.repeat(colAWidth + 2)}┬${'─'.repeat(colBWidth + 2)}┐`;
+    const bottomBorder = `└${'─'.repeat(colAWidth + 2)}┴${'─'.repeat(colBWidth + 2)}┘`;
     const rows = Math.max(colA.length, colB.length);
-    const lines: string[] = ['\x1b[2J\x1b[H'];
+    const lines: string[] = ['\x1b[2J\x1b[H', topBorder];
+
     for (let i = 0; i < rows; i++) {
-      const left = (colA[i] || '').padEnd(50, ' ').slice(0, 50);
-      const right = colB[i] || '';
-      lines.push(`${left} | ${right}`);
+      const left = padVisible(colA[i] || '', colAWidth);
+      const right = padVisible(colB[i] || '', colBWidth);
+      lines.push(`│ ${left} │ ${right} │`);
     }
+    lines.push(bottomBorder);
     process.stdout.write(lines.join('\n') + '\n');
   }
 }
