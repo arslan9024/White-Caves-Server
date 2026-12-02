@@ -19,6 +19,7 @@ import {
 } from './phoneCodec.fp.js';
 import { waitUntilConnectedHelper } from './engine/whatsAppEngineLifecycle.js';
 import { emitLogOutput, emitStatsCampaign } from '../../websocket/telemetry/telemetryNamespace.js';
+import { campaignTelemetryCollector } from './campaignTelemetryCollector.service.js';
 
 const log = logger;
 const campaignCheckpoints = new Map<string, Set<string>>();
@@ -63,6 +64,12 @@ export async function executeLindaOutreachHelper(pool: any, input: {
     const templates = input.templates?.length ? input.templates : DH2_LANDLORD_TEMPLATES;
     const hunterAccounts = pool.listPoolAccounts().filter(a => !isPrimaryMasterAccount(a));
     const connectedHunters = hunterAccounts.filter(a => a.isConnected);
+    campaignTelemetryCollector.setWhatsappConnected(connectedHunters.length > 0);
+    campaignTelemetryCollector.updatePart(campaignId, {
+      status: input.dryRun ? 'PAUSED' : 'RUNNING',
+      total: input.recipients.length,
+      queued: input.recipients.length,
+    });
     const activeHunters = connectedHunters.length ? connectedHunters : hunterAccounts;
     const availableHunterPhones = activeHunters.filter(a => {
       const warmup = computeSimWarmupPolicy(input.simActivatedAtMap?.[a.phoneNumber]);
@@ -136,6 +143,7 @@ export async function executeLindaOutreachHelper(pool: any, input: {
       }
       if (!isValidWhatsAppDigits(cleanTo)) {
         plan.push({ to: cleanTo, assignedSim: selectedSim, delayMs, message, campaignId, isImranIsolated, status: 'skipped_invalid_jid', error: `Invalid phone digits: ${target.phone}` });
+        campaignTelemetryCollector.recordFailure(campaignId, `Invalid phone digits`, true);
         continue;
       }
       if (delayMs > 0) await new Promise(resolve => setTimeout(resolve, delayMs));
@@ -162,6 +170,7 @@ export async function executeLindaOutreachHelper(pool: any, input: {
           });
         }
         plan.push({ to: cleanTo, assignedSim: selectedSim, delayMs, message, campaignId, isImranIsolated, status: 'sent' });
+        campaignTelemetryCollector.recordSend(campaignId, Math.round(delayMs / 1000));
         emitLogOutput('INFO', 'DH2 Campaign Queue', `Sent DH2 outreach to ${cleanTo} via ${selectedSim}`, { campaignId, delayMs });
         emitStatsCampaign({
           campaignId,
@@ -178,8 +187,10 @@ export async function executeLindaOutreachHelper(pool: any, input: {
         const isRateOrForbidden = /\b(429|403|rate.?limit|forbidden)\b/i.test(errMsg);
         consecutiveRateLimitErrors = isRateOrForbidden ? consecutiveRateLimitErrors + 1 : 0;
         plan.push({ to: cleanTo, assignedSim: selectedSim, delayMs, message, campaignId, isImranIsolated, status: 'error', error: errMsg });
+        campaignTelemetryCollector.recordFailure(campaignId, errMsg, false);
         emitLogOutput('ERROR', 'DH2 Campaign Queue', `Failed DH2 outreach to ${cleanTo}: ${errMsg}`, { campaignId, selectedSim });
         if (consecutiveRateLimitErrors >= 3) {
+          campaignTelemetryCollector.updatePart(campaignId, { status: 'STALLED', lastError: 'CIRCUIT_BREAKER_429_403' });
           emitLogOutput('ERROR', 'DH2 Campaign Queue', `Circuit breaker tripped after 3 consecutive 429/403 errors`, { campaignId, selectedSim });
           plan.push({ to: cleanTo, assignedSim: selectedSim, delayMs: 0, message: '', campaignId, isImranIsolated, status: 'circuit_breaker', error: 'CIRCUIT_BREAKER_429_403' });
           break;

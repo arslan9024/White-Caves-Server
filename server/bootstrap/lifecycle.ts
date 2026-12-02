@@ -15,6 +15,8 @@ import { startLindaCampaignScheduler } from '../services/whatsapp/lindaCampaignS
 import { startDh2Part1LiveRunner } from '../services/nina/dh2Part1LiveRunner.js';
 import { startLeasingQueueScheduler } from '../services/leasing/leasingQueueWorkerService.js';
 import { startLindaPairedSessionAutoReconnect } from '../services/whatsapp/lindaOutreachJobRunner.js';
+import { campaignRecoveryService } from '../services/whatsapp/campaignRecovery.service.js';
+import { devCliDashboard } from '../cli/devCliDashboard.service.js';
 import { shutdownAllWhatsAppEngines } from '../services/whatsapp/engine/whatsAppEngineRegistry.js';
 import { detachLindaWorkerBridge, isIsolatedWorkerMode } from '../services/whatsapp/worker/lindaWorkerBridge.js';
 import { RealtimeService } from '../websocket/realtimeService.js';
@@ -87,6 +89,12 @@ const startServer = async (app: Express, runtime: ServerRuntime) => {
   startDh2Part1LiveRunner(); // AI Nina DH2 Part 1 Paced Live Dispatcher + Real-Time Google Sheets Sync
   startLeasingQueueScheduler(); // FollowUpQueue: viewing reminders, 90-day RERA notices & 3-touch cadence
   startLindaPairedSessionAutoReconnect(); // Restore paired Primary Master (+971505760056) LocalAuth session
+  void campaignRecoveryService.recoverOnStartup(['1', '6']).catch((err: unknown) => {
+    logger.warn(`[CampaignRecovery] Startup recovery failed: ${err instanceof Error ? err.message : String(err)}`);
+  });
+  if (process.env.LINDA_TERMINAL_DASHBOARD === 'true') {
+    devCliDashboard.start({ port: activePort });
+  }
 
   import('../services/orchestrator/AssistantOrchestrator.js')
     .then(({ assistantOrchestrator }) => {
