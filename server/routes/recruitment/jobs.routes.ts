@@ -4,6 +4,7 @@
  * Extracted from recruitment.js (Single Purpose File decomposition)
  */
 import express from 'express';
+import { requireRecruitmentAccess } from './recruitment.access.js';
 import { ctx } from './recruitment.context.js';
 
 const router = express.Router();
@@ -11,7 +12,7 @@ const router = express.Router();
 // ============= JOBS ENDPOINTS =============
 
 // Create a new job posting
-router.post('/jobs', async (req, res) => {
+router.post('/jobs', requireRecruitmentAccess('write'), async (req, res) => {
   try {
     const {
       title,
@@ -58,7 +59,7 @@ router.post('/jobs', async (req, res) => {
 });
 
 // Get all jobs
-router.get('/jobs', async (req, res) => {
+router.get('/jobs', requireRecruitmentAccess('read'), async (req, res) => {
   try {
     const { status = 'open', page = 1, limit = 20 } = req.query;
     const skip = (parseInt(page) - 1) * parseInt(limit);
@@ -99,7 +100,7 @@ router.get('/jobs', async (req, res) => {
 });
 
 // Get a single job by ID
-router.get('/jobs/:id', async (req, res) => {
+router.get('/jobs/:id', requireRecruitmentAccess('read'), async (req, res) => {
   try {
     const { id } = req.params;
 
@@ -131,7 +132,7 @@ router.get('/jobs/:id', async (req, res) => {
 });
 
 // Update a job
-router.put('/jobs/:id', async (req, res) => {
+router.put('/jobs/:id', requireRecruitmentAccess('write'), async (req, res) => {
   try {
     const { id } = req.params;
     const {
@@ -176,7 +177,7 @@ router.put('/jobs/:id', async (req, res) => {
 });
 
 // Delete a job
-router.delete('/jobs/:id', async (req, res) => {
+router.delete('/jobs/:id', requireRecruitmentAccess('write'), async (req, res) => {
   try {
     const { id } = req.params;
 

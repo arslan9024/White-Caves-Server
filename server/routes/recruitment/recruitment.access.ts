@@ -49,8 +49,13 @@ export function requireManagerReviewAccess() {
       return next();
     }
 
-    const headerRole = req.headers['x-user-role'];
-    const userRole = (headerRole || req.user?.role || '').toString().trim().toLowerCase();
+    if (!req.user && req.headers['x-user-role']) {
+      return res.status(401).json({
+        error: 'Spoofed unauthenticated role headers are rejected',
+      });
+    }
+
+    const userRole = (req.user?.role || '').toString().trim().toLowerCase();
 
     if (!userRole) {
       return res.status(401).json({

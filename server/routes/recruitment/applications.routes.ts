@@ -4,6 +4,7 @@
  * Extracted from recruitment.js (Single Purpose File decomposition)
  */
 import express from 'express';
+import { requireRecruitmentAccess } from './recruitment.access.js';
 import { ctx } from './recruitment.context.js';
 
 const router = express.Router();
@@ -11,7 +12,7 @@ const router = express.Router();
 // ============= APPLICATIONS ENDPOINTS =============
 
 // Create an application
-router.post('/applications', async (req, res) => {
+router.post('/applications', requireRecruitmentAccess('write'), async (req, res) => {
   try {
     const { candidate_id, job_id, notes } = req.body;
 
@@ -63,7 +64,7 @@ router.post('/applications', async (req, res) => {
 });
 
 // Get all applications
-router.get('/applications', async (req, res) => {
+router.get('/applications', requireRecruitmentAccess('read'), async (req, res) => {
   try {
     const { status, job_id, candidate_id, page = 1, limit = 20 } = req.query;
     const skip = (parseInt(page) - 1) * parseInt(limit);
@@ -107,7 +108,7 @@ router.get('/applications', async (req, res) => {
 });
 
 // Get a single application
-router.get('/applications/:id', async (req, res) => {
+router.get('/applications/:id', requireRecruitmentAccess('read'), async (req, res) => {
   try {
     const { id } = req.params;
 
@@ -137,7 +138,7 @@ router.get('/applications/:id', async (req, res) => {
 });
 
 // Update application status
-router.put('/applications/:id/status', async (req, res) => {
+router.put('/applications/:id/status', requireRecruitmentAccess('write'), async (req, res) => {
   try {
     const { id } = req.params;
     const { status } = req.body;
@@ -169,7 +170,7 @@ router.put('/applications/:id/status', async (req, res) => {
 });
 
 // Update application
-router.put('/applications/:id', async (req, res) => {
+router.put('/applications/:id', requireRecruitmentAccess('write'), async (req, res) => {
   try {
     const { id } = req.params;
     const { status, notes } = req.body;
@@ -197,7 +198,7 @@ router.put('/applications/:id', async (req, res) => {
 });
 
 // Delete application
-router.delete('/applications/:id', async (req, res) => {
+router.delete('/applications/:id', requireRecruitmentAccess('write'), async (req, res) => {
   try {
     const { id } = req.params;
 

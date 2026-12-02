@@ -4,6 +4,7 @@
  * Extracted from recruitment.js (Single Purpose File decomposition)
  */
 import express from 'express';
+import { requireRecruitmentAccess } from './recruitment.access.js';
 import { ctx } from './recruitment.context.js';
 
 const router = express.Router();
@@ -11,7 +12,7 @@ const router = express.Router();
 // ============= CANDIDATES ENDPOINTS =============
 
 // Create a new candidate
-router.post('/candidates', async (req, res) => {
+router.post('/candidates', requireRecruitmentAccess('write'), async (req, res) => {
   try {
     const { email, phone, first_name, last_name, location, linkedin_url, source } = req.body;
 
@@ -61,7 +62,7 @@ router.post('/candidates', async (req, res) => {
 });
 
 // Get all candidates with pagination and filters
-router.get('/candidates', async (req, res) => {
+router.get('/candidates', requireRecruitmentAccess('read'), async (req, res) => {
   try {
     const { page = 1, limit = 20, status, source } = req.query;
     const skip = (parseInt(page) - 1) * parseInt(limit);
@@ -105,7 +106,7 @@ router.get('/candidates', async (req, res) => {
 });
 
 // Get a single candidate by ID
-router.get('/candidates/:id', async (req, res) => {
+router.get('/candidates/:id', requireRecruitmentAccess('read'), async (req, res) => {
   try {
     const { id } = req.params;
 
@@ -139,7 +140,7 @@ router.get('/candidates/:id', async (req, res) => {
 });
 
 // Update a candidate
-router.put('/candidates/:id', async (req, res) => {
+router.put('/candidates/:id', requireRecruitmentAccess('write'), async (req, res) => {
   try {
     const { id } = req.params;
     const { email, phone, first_name, last_name, location, linkedin_url, status, notes } = req.body;
@@ -173,7 +174,7 @@ router.put('/candidates/:id', async (req, res) => {
 });
 
 // Delete a candidate
-router.delete('/candidates/:id', async (req, res) => {
+router.delete('/candidates/:id', requireRecruitmentAccess('write'), async (req, res) => {
   try {
     const { id } = req.params;
 
