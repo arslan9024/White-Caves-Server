@@ -4,9 +4,24 @@
  * Single Purpose File Law: < 350 lines
  */
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import express from 'express';
 import request from 'supertest';
+
+vi.mock('../middleware/rbac.js', () => ({
+  requirePermission: () => (_req: any, _res: any, next: any) => next(),
+}));
+
+vi.mock('../middleware/auth.js', () => ({
+  authenticate: (req: any, _res: any, next: any) => {
+    req.user = { id: 'test-user', userId: 'test-user', role: 'admin' };
+    next();
+  },
+  requireAuth: (req: any, _res: any, next: any) => {
+    req.user = { id: 'test-user', userId: 'test-user', role: 'admin' };
+    next();
+  },
+}));
 import v1DealsRouter from './v1Deals.js';
 import v1CustomersRouter from './v1Customers.js';
 import v1RelationshipsRouter from './v1Relationships.js';
@@ -16,6 +31,10 @@ import v1TasksRouter from './v1Tasks.js';
 function createTestApp(): express.Application {
   const app = express();
   app.use(express.json());
+  app.use((req: any, _res, next) => {
+    req.user = { id: 'test-user', userId: 'test-user', role: 'admin' };
+    next();
+  });
   app.use('/api/v1/deals', v1DealsRouter);
   app.use('/api/v1/customers', v1CustomersRouter);
   app.use('/api/v1/relationships', v1RelationshipsRouter);

@@ -30,6 +30,13 @@ import {
   inspectLiveFleetHistoryBeforeSend,
   type NinaPreSendAnalysis,
 } from './ninaPreSendConversationAnalyzer.js';
+import {
+  validateAndNormalizeUaeJid,
+  checkExistingConversationHistory,
+  checkHumanTakeoverAndOptOutGate,
+  checkBusinessWindowAndRateLimit,
+  markGatePass,
+} from './preConversationGates.js';
 import { forwardWhatsappRejectionToCallSection } from './occasionCallConsentService.js';
 import {
   DEFAULT_SENT_LOG_PATH,
@@ -41,9 +48,7 @@ import {
   type Dh2SentEntry,
   type Dh2SentLedger,
 } from './dh2Part1SentLedger.js';
-
 export { getTodayGstDate, loadSentLedger, saveSentLedger, type Dh2SentEntry, type Dh2SentLedger };
-
 const log = createLogger('Dh2Part1LiveRunner');
 
 export interface Part1TickResult {
@@ -163,14 +168,20 @@ export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1
   const syncSummary = deps.syncDailySummary || upsertDailyCampaignSummaryRow;
 
   for (const draft of drafts) {
-    const cleanTo = normalizePhoneDigits(draft.recipientPhone);
-    if (!cleanTo || cleanTo.length < 9 || alreadyProcessed.has(cleanTo)) continue;
-    // Skip synthetic/malformed UAE numbers (valid UAE mobile is strictly 12 digits: 9715XXXXXXXX)
-    if (cleanTo.startsWith('971') && !/^9715\d{8}$/.test(cleanTo)) continue;
+    // Gate 1: validateAndNormalizeUaeJid()
+    const jidGate = await validateAndNormalizeUaeJid(draft.recipientPhone);
+    if (!jidGate.passed || !jidGate.normalizedDigits) continue;
+    const cleanTo = jidGate.normalizedDigits;
+    if (alreadyProcessed.has(cleanTo)) continue;
 
-    // 1. Live AI Nina Pre-Send Conversation History Audit across ALL connected WhatsApp lines
-    const historyCheck = await inspectLiveHistory(draft.recipientPhone, draft.senderAccountPhone);
-    if (!historyCheck.approved) {
+    // Gate 2: checkExistingConversationHistory() across ALL connected WhatsApp lines
+    const historyGate = await checkExistingConversationHistory(
+      draft.recipientPhone,
+      draft.senderAccountPhone,
+      inspectLiveHistory
+    );
+    const historyCheck = historyGate.historyAnalysis!;
+    if (!historyGate.passed || !historyCheck.approved) {
       if (historyCheck.shouldSuppressGlobally) {
         await suppressOptOut(cleanTo, historyCheck.reason, {
           ownerName: draft.ownerName,
@@ -196,14 +207,36 @@ export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1
       continue;
     }
 
-    // 2. Respect live-resolved account affinity & per-SIM daily anti-ban cap
-    const targetSenderSim = historyCheck.recommendedSenderSim || draft.senderAccountPhone;
+    // 2. Respect live-resolved account affinity; for cold leads with no history, round-robin across all healthy connected SIMs
+    let targetSenderSim = historyCheck.recommendedSenderSim || draft.senderAccountPhone;
+    let engine = getEngine(targetSenderSim);
+    if (!engine && !historyCheck.historicLineFound) {
+      const candidates = NINA_HUNTER_FLEET
+        .filter(a => (simSentToday.get(a.digits) || 0) < a.dailyNewConvLimit)
+        .sort((a, b) => (simSentToday.get(a.digits) || 0) - (simSentToday.get(b.digits) || 0));
+      for (const cand of candidates) {
+        const candEngine = getEngine(cand.phoneNumber);
+        if (candEngine) {
+          targetSenderSim = cand.phoneNumber;
+          engine = candEngine;
+          break;
+        }
+      }
+    }
+    if (!engine) continue;
+
+    // Gate 4: checkBusinessWindowAndRateLimit()
     const senderDigits = normalizePhoneDigits(targetSenderSim);
     const usedOnSim = simSentToday.get(senderDigits) || 0;
-    if (usedOnSim >= getDailyCapForSim(targetSenderSim)) continue;
-
-    const engine = getEngine(targetSenderSim);
-    if (!engine) continue; // Strict affinity: wait until the locked historic SIM is connected
+    const windowGate = checkBusinessWindowAndRateLimit({
+      now,
+      simPhone: targetSenderSim,
+      simSentToday: usedOnSim,
+      simDailyCap: getDailyCapForSim(targetSenderSim),
+      fleetSentToday: todaySent.length,
+      fleetDailyCap,
+    });
+    if (!windowGate.passed) continue;
 
     // Need-To-Know Sovereign Audit (Part 1 explicitly running by MD)
     const auth = NinaLandlordCampaignService.validateNeedToKnowProtocol({
@@ -221,79 +254,38 @@ export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1
       continue;
     }
 
-    if (await checkSuppressed(cleanTo)) {
-      ledger.entries.push({
-        phoneDigits: cleanTo,
-        recipientPhone: draft.recipientPhone,
-        senderSim: engine.phone,
-        ownerName: draft.ownerName,
-        cluster: draft.cluster,
-        stage: draft.lifecycleStage,
-        status: 'dnc_suppressed',
-        dateGst: todayGst,
-        timestampIso: now.toISOString(),
-        error: 'Global DNC opt-out active',
-      });
+    // Gate 3: checkHumanTakeoverAndOptOutGate()
+    const optOutGate = await checkHumanTakeoverAndOptOutGate(cleanTo, {
+      checkSuppressedFn: checkSuppressed,
+    });
+    if (!optOutGate.passed) {
+      const reason = optOutGate.reason || 'Global DNC opt-out active';
+      ledger.entries.push({ phoneDigits: cleanTo, recipientPhone: draft.recipientPhone, senderSim: engine.phone, ownerName: draft.ownerName, cluster: draft.cluster, stage: draft.lifecycleStage, status: 'dnc_suppressed', dateGst: todayGst, timestampIso: now.toISOString(), error: reason });
       saveSentLedger(ledger, sentLogPath);
-      await recordLog(buildPart1DeliveryEntry(now, cleanTo, draft, engine.phone, 'dnc_suppressed', 'Global DNC opt-out active'));
+      await recordLog(buildPart1DeliveryEntry(now, cleanTo, draft, engine.phone, 'dnc_suppressed', reason));
       continue;
     }
 
+    markGatePass(cleanTo, engine.phone);
+
     try {
       await engine.sendMessage(cleanTo, draft.messageBody);
-      ledger.entries.push({
-        phoneDigits: cleanTo,
-        recipientPhone: draft.recipientPhone,
-        senderSim: engine.phone,
-        ownerName: draft.ownerName,
-        cluster: draft.cluster,
-        stage: draft.lifecycleStage,
-        status: 'sent',
-        dateGst: todayGst,
-        timestampIso: now.toISOString(),
-      });
+      ledger.entries.push({ phoneDigits: cleanTo, recipientPhone: draft.recipientPhone, senderSim: engine.phone, ownerName: draft.ownerName, cluster: draft.cluster, stage: draft.lifecycleStage, status: 'sent', dateGst: todayGst, timestampIso: now.toISOString() });
       saveSentLedger(ledger, sentLogPath);
-
-      const totalSentAllTime = ledger.entries.filter(e => e.status === 'sent').length;
-      (deps.updateCompletedCount || defaultUpdateCompletedCount)(totalSentAllTime);
+      (deps.updateCompletedCount || defaultUpdateCompletedCount)(ledger.entries.filter(e => e.status === 'sent').length);
       await recordLog(buildPart1DeliveryEntry(now, cleanTo, draft, engine.phone, 'sent', historyCheck.reason));
-
       const updatedTodaySent = todaySent.length + 1;
       const simsUsed = Array.from(new Set([...todaySent.map(e => e.senderSim), engine.phone])).join(', ');
-      await syncSummary({
-        dateGst: todayGst,
-        totalOutbound: updatedTodaySent + todayFailed.length,
-        deliveredSent: updatedTodaySent,
-        failedBlocked: todayFailed.length,
-        activeSimsUsed: simsUsed,
-      });
-
+      await syncSummary({ dateGst: todayGst, totalOutbound: updatedTodaySent + todayFailed.length, deliveredSent: updatedTodaySent, failedBlocked: todayFailed.length, activeSimsUsed: simsUsed });
       log.info(`[DH2 Part 1] ✓ SENT via ${engine.phone} -> ${draft.recipientPhone} (${draft.cluster}) | Today: ${updatedTodaySent}/${fleetDailyCap}`);
       return { action: 'sent', recipientPhone: draft.recipientPhone, senderSim: engine.phone, todaySentCount: updatedTodaySent, todayFailedCount: todayFailed.length };
     } catch (err) {
       const errMsg = (err instanceof Error ? err.message : String(err)).split('\n')[0].slice(0, 120);
-      ledger.entries.push({
-        phoneDigits: cleanTo,
-        recipientPhone: draft.recipientPhone,
-        senderSim: engine.phone,
-        ownerName: draft.ownerName,
-        cluster: draft.cluster,
-        stage: draft.lifecycleStage,
-        status: 'failed',
-        dateGst: todayGst,
-        timestampIso: now.toISOString(),
-        error: errMsg,
-      });
+      ledger.entries.push({ phoneDigits: cleanTo, recipientPhone: draft.recipientPhone, senderSim: engine.phone, ownerName: draft.ownerName, cluster: draft.cluster, stage: draft.lifecycleStage, status: 'failed', dateGst: todayGst, timestampIso: now.toISOString(), error: errMsg });
       saveSentLedger(ledger, sentLogPath);
       await recordLog(buildPart1DeliveryEntry(now, cleanTo, draft, engine.phone, 'error', errMsg));
       const simsUsed = Array.from(new Set([...todaySent.map(e => e.senderSim), engine.phone])).join(', ');
-      await syncSummary({
-        dateGst: todayGst,
-        totalOutbound: todaySent.length + todayFailed.length + 1,
-        deliveredSent: todaySent.length,
-        failedBlocked: todayFailed.length + 1,
-        activeSimsUsed: simsUsed,
-      });
+      await syncSummary({ dateGst: todayGst, totalOutbound: todaySent.length + todayFailed.length + 1, deliveredSent: todaySent.length, failedBlocked: todayFailed.length + 1, activeSimsUsed: simsUsed });
       log.warn(`[DH2 Part 1] ✗ FAILED via ${engine.phone} -> ${draft.recipientPhone}: ${errMsg}`);
       return { action: 'failed', recipientPhone: draft.recipientPhone, senderSim: engine.phone, reason: errMsg, todaySentCount: todaySent.length, todayFailedCount: todayFailed.length + 1 };
     }

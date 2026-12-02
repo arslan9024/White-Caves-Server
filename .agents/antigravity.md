@@ -1,5 +1,5 @@
 # White Caves Server — Antigravity & AEGIS Sovereign Backend Node
-# Location: C:\Users\Dell\Documents\antigravity\White-Caves\White-Caves-Server\.agents\antigravity.md
+# Location: <workspace>\White-Caves\White-Caves-Server\.agents\antigravity.md
 # Hierarchy: Server Project Layer
 
 ---

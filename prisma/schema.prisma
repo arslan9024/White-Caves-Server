@@ -2263,7 +2263,7 @@ model KycRecord {
   @@index([status])
 }
 
-// ─── BHAKTI & TURING UNIFIED RELATIONAL DATA MODELS ──────────────────────
+// ─── MESH TOPOLOGY & TURING UNIFIED RELATIONAL DATA MODELS ──────────────────────
 
 model ClientProfile {
   id              String         @id @default(auto()) @map("_id") @db.ObjectId
@@ -2468,7 +2468,7 @@ model TaskNodeRecord {
   departmentCode     String?                  // DMS Canonical Department (DEPT-01..DEPT-12)
   divisionCode       String?                  // Canonical 108 Division (DIV-01-1..DIV-12-9)
   supervisorCode     String?                  // Single accountable AI Supervisor (SUP-XX-Y-ZZ-W)
-  supervisorChain    String?                  // Bhakti chain: MD-01 -> WC-COO-01 -> DIR -> MGR -> AMGR -> SUP
+  supervisorChain    String?                  // MESH TOPOLOGY chain: MD-01 -> WC-COO-01 -> DIR -> MGR -> AMGR -> SUP
   userId             String?                  @db.ObjectId
   user               User?                    @relation("UserAssignedTasks", fields: [userId], references: [id])
   propertyId         String?                  @db.ObjectId

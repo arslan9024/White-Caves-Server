@@ -23,7 +23,7 @@ describe('LindaFleetGatewayService Fleet Operations', () => {
     expect(fallback.simTier).toBe('HUNTER_OUTREACH');
   });
 
-  it('correctly classifies inbound inquiry intents and routes to Supervisor AI agents with Bhakti codes', () => {
+  it('correctly classifies inbound inquiry intents and routes to Supervisor AI agents with MESH TOPOLOGY codes', () => {
     const leaseIntent = LindaFleetGatewayService.classifyInboundIntent('Hi, I need an Ejari renewal for my villa in Akoya');
     expect(leaseIntent).toBe('TENANT_LEASING');
     const leaseRoute = LindaFleetGatewayService.routeToAutonomousAgent(leaseIntent);

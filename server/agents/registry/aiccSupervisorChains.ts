@@ -1,5 +1,5 @@
 /**
- * aiccSupervisorChains.ts — Canonical Bhakti 1-12-108 Named Assistant Managers & Operational AI Supervisors
+ * aiccSupervisorChains.ts — Canonical MESH TOPOLOGY 1-12-108 Named Assistant Managers & Operational AI Supervisors
  * White Caves Real Estate LLC — Complete Unbroken Chains:
  * MD (Arslan Malik) -> COO (AI Zoe) -> Director (DIR-DD) -> Manager (MGR-DD-M)
  * -> Assistant Manager (AMGR-DD-M-01) -> Operational AI Supervisor (SUP-DD-M-01-1)

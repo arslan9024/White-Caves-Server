@@ -13,6 +13,17 @@ import { fileURLToPath } from 'url';
 import * as excelImportService from '../../services/excelImportService.js';
 import * as importValidationEngine from '../../services/importValidationEngine.js';
 import * as importExecutionEngine from '../../services/importExecutionEngine.js';
+import { getAuthenticatedUserId } from '../importHistory/helpers.js';
+import {
+  findSessionForUser,
+  getImportErrorStatus,
+  isValidOptionalSheetName,
+  isValidOptionalBoolean,
+  isValidParseDataArray,
+  isValidClusterAssignmentsPayload,
+  ALLOWED_DEDUPLICATION_STRATEGIES,
+  ALLOWED_VALIDATION_STRATEGIES,
+} from './uploadMiddleware.js';
 import ImportSession from '../../models/ImportSession.js';
 
 const router = express.Router();

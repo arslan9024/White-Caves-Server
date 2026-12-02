@@ -4,7 +4,7 @@
  * for DMS Zoe team positions and TMS labeled task collections (< 350 lines, AEG-042).
  */
 
-export interface BhaktiSupervisorCoordinates {
+export interface SupervisorCoordinates {
   deptSlot: number;
   managerSlot: number;
   assistantManagerSlot: number;
@@ -38,7 +38,7 @@ export interface SovereignMissionChainRecord {
 }
 
 export function buildServerSupervisorAuthorityChain(
-  coords: BhaktiSupervisorCoordinates,
+  coords: SupervisorCoordinates,
   supervisorName: string,
   taskCollectionLabel: string,
   syncFlags: { dmsSynced?: boolean; tmsSynced?: boolean } = { dmsSynced: true, tmsSynced: true }

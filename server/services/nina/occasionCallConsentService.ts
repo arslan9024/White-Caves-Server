@@ -168,7 +168,7 @@ export async function forwardWhatsappRejectionToCallSection(input: ForwardToCall
     log.warn('Lead call-queue sync skipped:', err instanceof Error ? err.message : String(err));
   }
 
-  // Create TMS Task under canonical Bhakti Supervisor Chain (TURING-SUPERVISOR-CHAIN-019)
+  // Create TMS Task under canonical MESH TOPOLOGY Supervisor Chain (TURING-SUPERVISOR-CHAIN-019)
   try {
     if (db.taskNodeRecord?.create) {
       await db.taskNodeRecord.create({

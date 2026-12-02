@@ -176,4 +176,15 @@ const uploadSingleImportFile = (req, res, next) => {
  * POST /api/inventory/import/upload
  * Upload Excel/CSV file and extract metadata
  */
-export { uploadSingleImportFile };
+export {
+  uploadSingleImportFile,
+  findSessionForUser,
+  getImportErrorStatus,
+  isValidMappingPayload,
+  isValidClusterAssignmentsPayload,
+  isValidOptionalSheetName,
+  isValidOptionalBoolean,
+  isValidParseDataArray,
+  ALLOWED_DEDUPLICATION_STRATEGIES,
+  ALLOWED_VALIDATION_STRATEGIES,
+};

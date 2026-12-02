@@ -16,6 +16,8 @@ import { logger } from '../utils/logger.js';
 import { requireInternalToken } from '../middleware/internalAuth.js';
 import { diagnoseDh2Parts } from '../services/whatsapp/dh2Diagnostics.service.js';
 import { lindaMultiSimPool } from '../services/whatsapp/LindaMultiSimPoolService.js';
+import { getOldConversationAuditStats } from '../services/nina/oldConversationAuditService.js';
+import { getGateTelemetryStats } from '../services/nina/preConversationGates.js';
 
 const router = Router();
 const AEGIS_ROOT = path.resolve(process.cwd(), '..', 'Aegis-Sterling');
@@ -236,6 +238,8 @@ router.get('/health', async (_req: Request, res: Response) => {
       uptimeSeconds: Math.floor(process.uptime()),
     },
     dh2: dh2State,
+    oldConversationAudit: getOldConversationAuditStats(),
+    preConversationGates: getGateTelemetryStats(),
     rssMemoryMb: Math.round(mem.rss / (1024 * 1024)),
     heapUsedMb: Math.round(mem.heapUsed / (1024 * 1024)),
   });

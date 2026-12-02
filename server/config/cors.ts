@@ -110,8 +110,6 @@ function isDynamicTrustedOrigin(origin: string): boolean {
       host.endsWith('.whitecaves.com') ||
       host === 'whitecaves.ae' ||
       host.endsWith('.whitecaves.ae') ||
-      host.endsWith('.vercel.app') ||
-      host.endsWith('.trycloudflare.com') ||
       host === 'localhost' ||
       host === '127.0.0.1' ||
       host.endsWith('.localhost')

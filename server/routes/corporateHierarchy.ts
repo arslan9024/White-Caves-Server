@@ -2,13 +2,13 @@
  * White Caves Real Estate LLC - Corporate Hierarchy & Tasks API Routes
  * Standard: AEGIS 12-Way Mary Allen Wilkes Standard (Server Route)
  * Single Purpose File Law: < 350 lines
- * Protocol: Turing Protocol & Bhakti 1-12-108 Repeating Fractal Protocol
+ * Protocol: Turing Protocol & MESH TOPOLOGY 1-12-108 Repeating Fractal Protocol
  */
 
 import { Router, Request, Response } from 'express';
 import { asyncHandler, AppError } from '../middleware/errorHandler.js';
 import { requirePermission } from '../middleware/rbac.js';
-import corporateHierarchyBhaktiRouter from './corporateHierarchyBhakti.js';
+import corporateHierarchyMeshRouter from './corporateHierarchyMesh.js';
 
 const router = Router();
 
@@ -323,6 +323,6 @@ router.get(
   })
 );
 
-router.use(corporateHierarchyBhaktiRouter);
+router.use(corporateHierarchyMeshRouter);
 
 export default router;

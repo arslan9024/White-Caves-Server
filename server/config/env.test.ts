@@ -5,6 +5,11 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
+vi.mock('dotenv', () => ({
+  default: { config: vi.fn() },
+  config: vi.fn(),
+}));
+
 // ─── Helpers ────────────────────────────────────────────────────────────
 // We need to dynamically import env.ts after setting process.env
 // because it executes side effects at import time.
@@ -150,6 +155,8 @@ describe('server/config/env', () => {
     it('throws in production when DATABASE_URL is missing', async () => {
       process.env.NODE_ENV = 'production';
       process.env.JWT_SECRET = 'production-secret';
+      process.env.CORS_ORIGIN = 'https://whitecaves.ae';
+      process.env.WHATSAPP_WEBHOOK_SECRET = 'test-webhook-secret';
       // Don't set DATABASE_URL
       await expect(importEnvFresh()).rejects.toThrow('CRITICAL: DATABASE_URL');
     });

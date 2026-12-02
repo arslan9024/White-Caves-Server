@@ -15,7 +15,16 @@ import * as importValidationEngine from '../../services/importValidationEngine.j
 import * as importExecutionEngine from '../../services/importExecutionEngine.js';
 import ImportSession from '../../models/ImportSession.js';
 
-import { uploadSingleImportFile } from './uploadMiddleware.js';
+import { getAuthenticatedUserId } from '../importHistory/helpers.js';
+import {
+  uploadSingleImportFile,
+  findSessionForUser,
+  getImportErrorStatus,
+  isValidMappingPayload,
+  isValidOptionalSheetName,
+  isValidParseDataArray,
+  ALLOWED_VALIDATION_STRATEGIES,
+} from './uploadMiddleware.js';
 const router = express.Router();
 router.post('/upload', uploadSingleImportFile, async (req, res) => {
   try {

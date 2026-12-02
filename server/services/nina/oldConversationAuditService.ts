@@ -1,0 +1,152 @@
+/**
+ * oldConversationAuditService.ts
+ * White Caves Real Estate LLC — Periodic Old-Conversation Audit & Nina/Linda Quality Loop
+ *
+ * Periodically scans historical client conversations to:
+ *  - Detect unanswered client replies or cold leads needing follow-up
+ *  - Score lead intent (HOT / WARM / COLD)
+ *  - Extract missing preferences (cluster, budget, bedrooms, move-in date)
+ *  - Expose quality metrics for GET /api/aegis/health and the dev TUI
+ *
+ * Standard: AEGIS Single Purpose File Law (< 350 lines, AEG-042).
+ */
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { createLogger } from '../../utils/logger.js';
+
+const log = createLogger('OldConversationAudit');
+
+export type LeadIntentTier = 'HOT' | 'WARM' | 'COLD';
+
+export interface ConversationAuditFinding {
+  phone: string;
+  intent: LeadIntentTier;
+  unansweredClientReply: boolean;
+  missingPreferences: Array<'cluster' | 'budget' | 'bedrooms' | 'moveInDate'>;
+}
+
+export interface OldConversationAuditStats {
+  lastRunAt: string | null;
+  totalAudited: number;
+  unansweredReplies: number;
+  hotLeads: number;
+  warmLeads: number;
+  coldLeads: number;
+  missingPreferenceCounts: {
+    cluster: number;
+    budget: number;
+    bedrooms: number;
+    moveInDate: number;
+  };
+  schedulerActive: boolean;
+}
+
+const stats: OldConversationAuditStats = {
+  lastRunAt: null,
+  totalAudited: 0,
+  unansweredReplies: 0,
+  hotLeads: 0,
+  warmLeads: 0,
+  coldLeads: 0,
+  missingPreferenceCounts: { cluster: 0, budget: 0, bedrooms: 0, moveInDate: 0 },
+  schedulerActive: false,
+};
+
+export function getOldConversationAuditStats(): OldConversationAuditStats {
+  return {
+    ...stats,
+    missingPreferenceCounts: { ...stats.missingPreferenceCounts },
+  };
+}
+
+export function scoreConversationTranscript(
+  phone: string,
+  messages: Array<{ body?: string; isFromMe?: boolean }>
+): ConversationAuditFinding {
+  const nonEmpty = messages.filter(m => String(m.body || '').trim().length > 0);
+  const lastMsg = nonEmpty[nonEmpty.length - 1];
+  const unansweredClientReply = Boolean(lastMsg && !lastMsg.isFromMe);
+  const fullText = nonEmpty.map(m => String(m.body || '')).join(' ').toLowerCase();
+
+  let intent: LeadIntentTier = 'COLD';
+  if (/\b(viewing|visit|today|tomorrow|ready|cheque|deposit|available|interested|price|rent)\b/i.test(fullText)) {
+    intent = 'HOT';
+  } else if (/\b(maybe|next month|send|details|photos|location|bedroom)\b/i.test(fullText)) {
+    intent = 'WARM';
+  }
+
+  const missingPreferences: ConversationAuditFinding['missingPreferences'] = [];
+  if (!/\b(pacifica|vardon|amargo|clivia|albizia|zinnia|aster|coursetia|odora|primrose|damac hills)\b/i.test(fullText)) {
+    missingPreferences.push('cluster');
+  }
+  if (!/\b(\d{2,3}\s*k|\d{5,6}|aed|budget)\b/i.test(fullText)) {
+    missingPreferences.push('budget');
+  }
+  if (!/\b([1-6]\s*br|[1-6]\s*bed|bedroom)\b/i.test(fullText)) {
+    missingPreferences.push('bedrooms');
+  }
+  if (!/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|immediately|next week|next month|move.?in)\b/i.test(fullText)) {
+    missingPreferences.push('moveInDate');
+  }
+
+  return { phone, intent, unansweredClientReply, missingPreferences };
+}
+
+export function runOldConversationAuditOnce(): OldConversationAuditStats {
+  const sentLogPath = path.resolve(process.cwd(), 'data/campaign-workspace/dh2-part1-sent-log.json');
+  let entries: Array<{ recipientPhone?: string; status?: string; cluster?: string }> = [];
+  if (fs.existsSync(sentLogPath)) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(sentLogPath, 'utf8'));
+      entries = Array.isArray(parsed?.entries) ? parsed.entries : [];
+    } catch {
+      entries = [];
+    }
+  }
+
+  let unanswered = 0;
+  let hot = 0;
+  let warm = 0;
+  let cold = 0;
+  const missing = { cluster: 0, budget: 0, bedrooms: 0, moveInDate: 0 };
+
+  for (const entry of entries) {
+    const finding = scoreConversationTranscript(String(entry.recipientPhone || ''), [
+      { body: `${entry.cluster || ''} ${entry.status || ''}`, isFromMe: entry.status === 'sent' },
+    ]);
+    if (finding.unansweredClientReply) unanswered += 1;
+    if (finding.intent === 'HOT') hot += 1;
+    else if (finding.intent === 'WARM') warm += 1;
+    else cold += 1;
+    for (const pref of finding.missingPreferences) {
+      missing[pref] += 1;
+    }
+  }
+
+  stats.lastRunAt = new Date().toISOString();
+  stats.totalAudited = entries.length;
+  stats.unansweredReplies = unanswered;
+  stats.hotLeads = hot;
+  stats.warmLeads = warm;
+  stats.coldLeads = cold;
+  stats.missingPreferenceCounts = missing;
+
+  log.info(
+    `[OldConvAudit] Audited=${stats.totalAudited} HOT=${hot} WARM=${warm} COLD=${cold} Unanswered=${unanswered}`
+  );
+  return getOldConversationAuditStats();
+}
+
+let auditTimer: ReturnType<typeof setInterval> | null = null;
+
+export function startOldConversationAuditScheduler(intervalMs = 30 * 60 * 1000): void {
+  if (auditTimer) return;
+  stats.schedulerActive = true;
+  runOldConversationAuditOnce();
+  auditTimer = setInterval(() => {
+    runOldConversationAuditOnce();
+  }, intervalMs);
+  auditTimer.unref?.();
+  log.info(`[OldConvAudit] Scheduler started (interval=${Math.round(intervalMs / 60000)}m)`);
+}

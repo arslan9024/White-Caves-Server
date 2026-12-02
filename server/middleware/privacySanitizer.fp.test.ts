@@ -1,54 +1,47 @@
 import { describe, it, expect } from 'vitest';
 import {
-  maskPhoneContact,
+  maskSensitiveValue,
   sanitizePublicPayload,
-  redactSensitiveLogFields,
-} from './privacySanitizer.fp';
+  correlationIdMiddleware,
+} from './privacySanitizer.fp.js';
 
 describe('privacySanitizer.fp (AEG-043-P)', () => {
-  it('masks UAE phone numbers preserving only last 4 digits', () => {
-    expect(maskPhoneContact('+971501234567')).toBe('*********4567');
-    expect(maskPhoneContact('1234')).toBe('****');
-    expect(maskPhoneContact(null)).toBeNull();
-  });
-
-  it('strips all AEG-043-P fields from nested public property payloads', () => {
-    const payload = {
+  it('masks sensitive property & landlord fields recursively', () => {
+    const input = {
       id: 'prop-1',
-      title: 'Damac Hills 2 Villa',
-      doorNumber: 'V-402',
-      plotNumber: 'PLT-9981',
-      sdNumber: 'SD-112',
-      municipalityNo: 'MUN-882',
-      dewaPremiseNo: 'DEWA-774123',
-      landlordPhone: '+971501234567',
-      nested: [{ ownerPhone: '+971529876543', bedrooms: 4 }],
+      cluster: 'Vardon',
+      doorNumber: 'V-104',
+      plotNumber: 'PLT-9988',
+      dewaPremiseNo: '1234567890',
+      nested: {
+        ownerPhone: '+971501234567',
+        bedrooms: 3,
+      },
     };
-
-    const sanitized = sanitizePublicPayload(payload);
-    expect(sanitized.title).toBe('Damac Hills 2 Villa');
-    expect(sanitized.doorNumber).toBe('[REDACTED-AEG-043-P]');
-    expect(sanitized.plotNumber).toBe('[REDACTED-AEG-043-P]');
-    expect(sanitized.sdNumber).toBe('[REDACTED-AEG-043-P]');
-    expect(sanitized.municipalityNo).toBe('[REDACTED-AEG-043-P]');
-    expect(sanitized.dewaPremiseNo).toBe('[REDACTED-AEG-043-P]');
-    expect(sanitized.landlordPhone).toBe('*********4567');
-    expect(sanitized.nested[0].ownerPhone).toBe('*********6543');
-    expect(sanitized.nested[0].bedrooms).toBe(4);
+    const out = sanitizePublicPayload(input);
+    expect(out.cluster).toBe('Vardon');
+    expect(out.doorNumber).toBe('V-***04');
+    expect(out.plotNumber).toBe('PL***88');
+    expect(out.dewaPremiseNo).toBe('12***90');
+    expect(out.nested.ownerPhone).toBe('+9***67');
+    expect(out.nested.bedrooms).toBe(3);
   });
 
-  it('redacts tokens, OTPs, and AEG-043-P fields from structured logs', () => {
-    const log = {
-      event: 'auth_login',
-      token: 'jwt-secret-token',
-      otp: '123456',
-      dewaPremiseNo: 'DEWA-774123',
-      status: 200,
-    };
-    const redacted = redactSensitiveLogFields(log);
-    expect(redacted.token).toBe('[REDACTED]');
-    expect(redacted.otp).toBe('[REDACTED]');
-    expect(redacted.dewaPremiseNo).toBe('[REDACTED]');
-    expect(redacted.status).toBe(200);
+  it('handles nullish values in maskSensitiveValue', () => {
+    expect(maskSensitiveValue(null)).toBe('[MASKED]');
+    expect(maskSensitiveValue('A')).toBe('***');
+  });
+
+  it('propagates or generates x-request-id header', () => {
+    const req: any = { headers: {} };
+    const headers: Record<string, string> = {};
+    const res: any = { setHeader: (k: string, v: string) => (headers[k] = v) };
+    let called = false;
+    correlationIdMiddleware(req, res, () => {
+      called = true;
+    });
+    expect(called).toBe(true);
+    expect(req.headers['x-request-id']).toBeTruthy();
+    expect(headers['x-request-id']).toBe(req.headers['x-request-id']);
   });
 });

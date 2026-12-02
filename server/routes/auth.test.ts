@@ -11,6 +11,22 @@ import express from 'express';
 import request from 'supertest';
 import crypto from 'crypto';
 
+vi.mock('../middleware/rateLimiter', () => {
+  const passThrough = (_req: any, _res: any, next: any) => next();
+  return {
+    default: {
+      authLimiter: passThrough,
+      registerLimiter: passThrough,
+      passwordLimiter: passThrough,
+      strictLimiter: passThrough,
+    },
+    authLimiter: passThrough,
+    registerLimiter: passThrough,
+    passwordLimiter: passThrough,
+    strictLimiter: passThrough,
+  };
+});
+
 // ── Hoisted mocks ────────────────────────────────────────────────────
 const { mockPrisma, mockBcrypt, mockJwt } = vi.hoisted(() => {
   const fn = vi.fn;

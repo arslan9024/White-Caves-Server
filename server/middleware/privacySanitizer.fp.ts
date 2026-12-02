@@ -1,76 +1,58 @@
 /**
- * privacySanitizer.fp.ts
- * AEG-043-P Public Privacy Law: Pure functional masking for sensitive UAE property
- * identifiers, landlord/owner contacts, and structured log redaction.
+ * AEG-043-P Global Privacy Sanitizer & Correlation ID Middleware (Pure FP)
+ * Masks sensitive property/landlord identifiers in public responses and logs.
  */
 
-export const AEG_043_P_MASKED_FIELDS = [
+import type { Request, Response, NextFunction } from 'express';
+import crypto from 'crypto';
+
+export const SENSITIVE_AEG043_FIELDS = [
   'doorNumber',
   'plotNumber',
   'sdNumber',
   'municipalityNo',
   'dewaPremiseNo',
-  'landlordPhone',
   'ownerPhone',
-  'ownerContact',
-  'landlordContact',
+  'ownerEmail',
+  'ownerName',
+  'landlordPhone',
+  'landlordEmail',
+  'landlordName',
 ] as const;
 
-const SENSITIVE_LOG_KEYS = new Set([
-  ...AEG_043_P_MASKED_FIELDS,
-  'password',
-  'passwordHash',
-  'token',
-  'accessToken',
-  'refreshToken',
-  'otp',
-  'secret',
-  'authorization',
-]);
-
-export function maskPhoneContact(phone: string | null | undefined): string | null {
-  if (!phone) return null;
-  const trimmed = String(phone).trim();
-  if (trimmed.length <= 4) return '****';
-  return `${'*'.repeat(trimmed.length - 4)}${trimmed.slice(-4)}`;
+export function maskSensitiveValue(value: unknown): string {
+  if (value === null || value === undefined) return '[MASKED]';
+  const str = String(value).trim();
+  if (str.length <= 2) return '***';
+  return `${str.slice(0, 2)}***${str.slice(-2)}`;
 }
 
-export function sanitizePublicPayload<T>(input: T): T {
-  if (input === null || input === undefined) return input;
-  if (Array.isArray(input)) {
-    return input.map(item => sanitizePublicPayload(item)) as unknown as T;
+export function sanitizePublicPayload<T>(payload: T, depth = 0): T {
+  if (depth > 8 || payload === null || payload === undefined) return payload;
+  if (Array.isArray(payload)) {
+    return payload.map(item => sanitizePublicPayload(item, depth + 1)) as unknown as T;
   }
-  if (typeof input === 'object') {
+  if (typeof payload === 'object' && !(payload instanceof Date)) {
     const out: Record<string, unknown> = {};
-    for (const [key, value] of Object.entries(input as Record<string, unknown>)) {
-      if ((AEG_043_P_MASKED_FIELDS as readonly string[]).includes(key)) {
-        out[key] = key.toLowerCase().includes('phone') || key.toLowerCase().includes('contact')
-          ? maskPhoneContact(value as string | null | undefined)
-          : '[REDACTED-AEG-043-P]';
+    for (const [key, val] of Object.entries(payload as Record<string, unknown>)) {
+      if ((SENSITIVE_AEG043_FIELDS as readonly string[]).includes(key)) {
+        out[key] = maskSensitiveValue(val);
       } else {
-        out[key] = sanitizePublicPayload(value);
+        out[key] = sanitizePublicPayload(val, depth + 1);
       }
     }
     return out as T;
   }
-  return input;
+  return payload;
 }
 
-export function redactSensitiveLogFields<T>(input: T): T {
-  if (input === null || input === undefined) return input;
-  if (Array.isArray(input)) {
-    return input.map(item => redactSensitiveLogFields(item)) as unknown as T;
-  }
-  if (typeof input === 'object') {
-    const out: Record<string, unknown> = {};
-    for (const [key, value] of Object.entries(input as Record<string, unknown>)) {
-      if (SENSITIVE_LOG_KEYS.has(key)) {
-        out[key] = '[REDACTED]';
-      } else {
-        out[key] = redactSensitiveLogFields(value);
-      }
-    }
-    return out as T;
-  }
-  return input;
+export function correlationIdMiddleware(req: Request, res: Response, next: NextFunction): void {
+  const existing = req.headers['x-request-id'];
+  const requestId =
+    typeof existing === 'string' && existing.trim().length > 0
+      ? existing.trim()
+      : crypto.randomUUID();
+  req.headers['x-request-id'] = requestId;
+  res.setHeader('x-request-id', requestId);
+  next();
 }

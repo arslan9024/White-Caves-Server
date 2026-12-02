@@ -115,7 +115,7 @@ router.post(
       status: 'PENDING',
       statutoryAuthority: statutoryAuthority || 'White Caves Quality SOP',
       defaultSla: defaultSla || '24 Hours',
-      description: `Task ${nextCode}: ${title} under Bhakti Lineage Protocol.`,
+      description: `Task ${nextCode}: ${title} under MESH TOPOLOGY Lineage Protocol.`,
       reportingChain: {
         supervisorName: 'Supervisor Amira (SUP-01)',
         supervisorCode: 'SUP-01',

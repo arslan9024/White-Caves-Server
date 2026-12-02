@@ -1,5 +1,5 @@
 /**
- * White Caves Real Estate LLC - Bhakti 1-12-108 Fractal Formula & Manual Team CRUD Routes
+ * White Caves Real Estate LLC - MESH TOPOLOGY 1-12-108 Fractal Formula & Manual Team CRUD Routes
  * Single Purpose File Law: < 350 lines
  */
 
@@ -20,8 +20,8 @@ export interface ManualTeamRecord {
   updatedAt: string;
 }
 
-export const BHAKTI_FRACTAL_SUMMARY = {
-  protocolId: 'BHAKTI_1_12_108_REPEATING_FRACTAL_V2',
+export const MESH_FRACTAL_SUMMARY = {
+  protocolId: 'MESH_TOPOLOGY_1_12_108_V2',
   formula:
     '1 MD -> 12 Directors -> 108 Managers (9/Director) -> 1,296 Assistant Managers (12/Manager) -> 11,664 Supervisors (9/AM = 108/Manager; Stop Boundary) -> Manual CRUD Teams, Team Leaders & Employees',
   stopBoundaryTier: 'SUPERVISOR',
@@ -42,9 +42,9 @@ const SUPERVISOR_SEAT_REGEX = /^MD-01\.DIR-(0[1-9]|1[0-2])\.MGR-0[1-9]\.AM-(0[1-
 const manualTeamStore = new Map<string, ManualTeamRecord>();
 
 router.get(
-  '/bhakti-formula',
+  '/MESH TOPOLOGY-formula',
   asyncHandler(async (_req: Request, res: Response) => {
-    res.json({ success: true, data: BHAKTI_FRACTAL_SUMMARY });
+    res.json({ success: true, data: MESH_FRACTAL_SUMMARY });
   })
 );
 

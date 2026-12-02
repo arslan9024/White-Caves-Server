@@ -183,7 +183,7 @@ describe('complianceService', () => {
   describe('getComplianceOverview', () => {
     it('should calculate compliance percentages', async () => {
       mockPrisma.user.findMany.mockResolvedValue([
-        { brnNumber: 'BRN-001', brnExpiry: new Date('2027-01-01') },  // valid
+        { brnNumber: 'BRN-001', brnExpiry: new Date('2030-01-01') },  // valid
         { brnNumber: 'BRN-002', brnExpiry: new Date('2025-01-01') },  // expired
         { brnNumber: null, brnExpiry: null },                          // not set
       ]);

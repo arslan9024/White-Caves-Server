@@ -1,5 +1,5 @@
 /**
- * Bhakti 1-12-108 Repeating Fractal Matrix & Hierarchy Codec (Pure FP)
+ * MESH TOPOLOGY 1-12-108 Repeating Fractal Matrix & Hierarchy Codec (Pure FP)
  * Zero side effects, deterministic hierarchy validation & rollups.
  */
 
@@ -11,7 +11,7 @@ export interface HierarchySeat {
   readonly divisionNumber?: number;
 }
 
-export const BHAKTI_LIMITS = {
+export const MESH_TOPOLOGY_LIMITS = {
   MD_SEATS: 1,
   DIRECTORS: 12,
   MANAGERS_PER_DIR: 9,
@@ -62,7 +62,7 @@ export function validateHierarchyNode(node: HierarchySeat): { valid: boolean; re
 }
 
 /**
- * Calculates weighted Bhakti rollup score: 30% individual contribution + 70% subtree rollup.
+ * Calculates weighted MESH TOPOLOGY rollup score: 30% individual contribution + 70% subtree rollup.
  */
 export function calculateWeightedRollupScore(
   individualScore: number,

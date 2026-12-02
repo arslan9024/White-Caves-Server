@@ -1,4 +1,6 @@
 // @ts-nocheck
+import { mapLegacyStatusToMultiDimensions } from '../../utils/statusAutoMapper.js';
+
 export function normalizePhone(phone) {
   if (!phone) return null;
 

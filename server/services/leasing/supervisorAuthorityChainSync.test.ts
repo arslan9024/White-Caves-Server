@@ -6,7 +6,7 @@ import {
 } from './supervisorAuthorityChainSync.js';
 
 describe('supervisorAuthorityChainSync (TURING-SUPERVISOR-CHAIN-019)', () => {
-  it('builds deterministic top-to-bottom Bhakti coordinates under AI Zoe (COO)', () => {
+  it('builds deterministic top-to-bottom MESH TOPOLOGY coordinates under AI Zoe (COO)', () => {
     const chain = buildServerSupervisorAuthorityChain(
       { deptSlot: 5, managerSlot: 2, assistantManagerSlot: 1, supervisorSlot: 1 },
       'AI Noor',

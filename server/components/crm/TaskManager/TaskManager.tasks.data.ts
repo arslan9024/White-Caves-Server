@@ -273,7 +273,7 @@ export function buildTaskFromDef(
     pillarName,
     category,
     statutoryAuthority: authority,
-    description: `Statutory and operational execution task ${code} for White Caves Real Estate LLC in Dubai. Governed under Bhakti 5-Tier Lineage Protocol.`,
+    description: `Statutory and operational execution task ${code} for White Caves Real Estate LLC in Dubai. Governed under MESH TOPOLOGY 5-Tier Lineage Protocol.`,
     priority,
     status,
     defaultSla: sla,

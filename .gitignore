@@ -102,9 +102,6 @@ web_modules/
 environments/
 !environments/.env.production.example
 
-# Replit config (may contain secrets)
-.replit
-replit.nix
 
 # parcel-bundler cache (https://parceljs.org/)
 .cache

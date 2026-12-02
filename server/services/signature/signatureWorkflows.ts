@@ -286,7 +286,7 @@ export const signatureWorkflows = {
         throw new Error('Signature not found');
       }
 
-      const { sendEmailTracked, wrapInBrandedTemplate } = await import('./emailService.js');
+      const { sendEmailTracked, wrapInBrandedTemplate } = await import('../emailService.js');
       const contractLabel = signature.contractId.contractNumber || signature.contractId._id;
       const html = wrapInBrandedTemplate(
         `

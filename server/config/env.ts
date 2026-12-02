@@ -8,7 +8,7 @@ import path from 'path';
 import dotenv from 'dotenv';
 
 // Load environment variables as early as possible from the centralized secrets vault
-// OUTSIDE all Git repositories (c:\Users\Dell\Documents\antigravity\White-Caves\secrets\).
+// OUTSIDE all Git repositories (<workspace>\White-Caves\secrets\).
 // Single Purpose Law: each domain owns its own isolated .env file.
 const runtimeEnv = process.env.NODE_ENV;
 const isTestRuntime = runtimeEnv === 'test' || process.env.VITEST === 'true';

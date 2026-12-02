@@ -13,6 +13,7 @@ import { startAutoRouting } from '../services/ai/leadAutoRouter.js';
 import { schedulerService } from '../services/SchedulerService.js';
 import { startLindaCampaignScheduler } from '../services/whatsapp/lindaCampaignService.js';
 import { startDh2Part1LiveRunner } from '../services/nina/dh2Part1LiveRunner.js';
+import { startOldConversationAuditScheduler } from '../services/nina/oldConversationAuditService.js';
 import { startLeasingQueueScheduler } from '../services/leasing/leasingQueueWorkerService.js';
 import { startLindaPairedSessionAutoReconnect } from '../services/whatsapp/lindaOutreachJobRunner.js';
 import { campaignRecoveryService } from '../services/whatsapp/campaignRecovery.service.js';
@@ -88,6 +89,7 @@ const startServer = async (app: Express, runtime: ServerRuntime) => {
   schedulerService.start(); // Wave 12: cron automation engine
   startLindaCampaignScheduler(); // Linda WhatsApp Campaign & Outreach engine
   startDh2Part1LiveRunner(); // AI Nina DH2 Part 1 Paced Live Dispatcher + Real-Time Google Sheets Sync
+  startOldConversationAuditScheduler(); // Periodic Nina/Linda Old-Conversation Quality & Intent Audit
   startLeasingQueueScheduler(); // FollowUpQueue: viewing reminders, 90-day RERA notices & 3-touch cadence
   startLindaPairedSessionAutoReconnect(); // Restore paired Primary Master (+971505760056) LocalAuth session
   void campaignRecoveryService.recoverOnStartup(['1', '6']).catch((err: unknown) => {
