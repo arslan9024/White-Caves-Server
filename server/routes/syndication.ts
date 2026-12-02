@@ -5,6 +5,7 @@ import { prisma } from '../database.js';
 
 import { generatePropertyFinderXml, generateBayutXml } from '../services/portalSyncService.js';
 import { generatePortalXmlFeed } from '../services/syndication/portalXmlFeed.fp.js';
+import { validatePortalFeedListings } from '../services/syndication/portalFeedValidator.fp.js';
 
 const router = Router();
 
@@ -31,7 +32,10 @@ router.get(
     const properties = await prisma.property.findMany({
       take: 500,
     });
-    const xml = generatePortalXmlFeed(properties as unknown as Parameters<typeof generatePortalXmlFeed>[0]);
+    const { validListings } = validatePortalFeedListings(
+      properties as unknown as Parameters<typeof validatePortalFeedListings>[0]
+    );
+    const xml = generatePortalXmlFeed(validListings as unknown as Parameters<typeof generatePortalXmlFeed>[0]);
     portalXmlCache = { xml, expiresAt: now + PORTAL_XML_TTL_MS };
     res.header('Content-Type', 'application/xml; charset=utf-8');
     res.header('X-Cache', 'MISS');

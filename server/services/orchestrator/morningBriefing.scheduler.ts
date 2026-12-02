@@ -16,6 +16,7 @@ export type MorningBriefingData = {
   overnightLeadsCount: number;
   todayViewingsCount: number;
   expiringTrakheesiCount: number;
+  expiringFormACount?: number;
   ejariRenewalsDue90DaysCount: number;
   upcomingPdcChequesCount: number;
   ecosystemLimitsHealthy: boolean;
@@ -42,7 +43,8 @@ export class MorningBriefingScheduler {
     return [
       `📥 Overnight Linda Leads: ${data.overnightLeadsCount}`,
       `📅 Today's Viewings: ${data.todayViewingsCount}`,
-      `⚠️  Trakheesi Permits Expiring Soon: ${data.expiringTrakheesiCount}`,
+      `⚠️  Trakheesi Permits Expiring (14-Day Watchdog): ${data.expiringTrakheesiCount}`,
+      `📝 Form A Agreements Expiring (14-Day Watchdog): ${data.expiringFormACount ?? 0}`,
       `📄 Ejari Renewals Due (90-Day Window): ${data.ejariRenewalsDue90DaysCount}`,
       `🏦 PDC Cheques Due This Week: ${data.upcomingPdcChequesCount}`,
       `🛡️  Ecosystem check:limits: ${data.ecosystemLimitsHealthy ? '✅ Healthy' : '❌ Oversized files detected'}`,

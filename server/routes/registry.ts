@@ -15,6 +15,7 @@ import { strictLimiter } from '../middleware/rateLimiter.js';
 import leadsRoutes from './leads.js';
 import propertiesRoutes from './properties.js';
 import syndicationRoutes from './syndication.js';
+import auditRoutes from './audit.js';
 import agentsRoutes from './agents.js';
 import transactionsRoutes from './transactions.js';
 import financeRoutes from './finance.js';
@@ -123,6 +124,7 @@ export function mountDomainRoutes(app: Express): void {
   // Portal syndication API (Property Finder / Bayut queueing & /api/feeds/portals.xml)
   app.use('/api/syndication', syndicationRoutes);
   app.use('/api/feeds', syndicationRoutes);
+  app.use('/api/audit', auditRoutes);
 
   // Agents API
   app.use('/api/agents', agentsRoutes);

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * deploy-verify.ps1 — Zero-Downtime Health-Checked Deploy & Rollback Guard
  *
  * Calls /api/aegis/health within 30 seconds after restart/deploy.
@@ -22,6 +22,14 @@ Write-Host "[$timestamp] Timeout: ${TimeoutSeconds}s | Poll: every ${PollInterva
 $backupDir = ".\dist_rollback_$(Get-Date -Format 'yyyyMMdd_HHmmss')"
 $startTime = Get-Date
 $healthy = $false
+
+# Non-destructive Prisma migration status guard
+Write-Host "[$timestamp] 🗄️ Checking Prisma migration status (non-destructive)..." -ForegroundColor Cyan
+npx prisma migrate status
+if ($LASTEXITCODE -ne 0) {
+  Write-Host "[$timestamp] ❌ Prisma migration status check failed — aborting deploy" -ForegroundColor Red
+  exit 1
+}
 
 # Backup current dist as rollback candidate
 if (Test-Path $ArtifactDir) {

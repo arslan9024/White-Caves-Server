@@ -93,6 +93,8 @@ export interface InboundFeedTelemetryEvent {
   body: string;
   simPhone?: string;
   classification?: string;
+  tag?: string;
+  priority?: 'HIGH' | 'NORMAL';
   timestamp: string;
 }
 
@@ -104,6 +106,16 @@ export function emitStatsCampaign(stats: CampaignStatsTelemetryEvent): void {
 export function emitFeedInbound(feed: InboundFeedTelemetryEvent): void {
   if (!telemetryNamespace) return;
   telemetryNamespace.emit('feed:inbound', feed);
+}
+
+export function emitHotSellerInboundEvent(
+  feed: Omit<InboundFeedTelemetryEvent, 'tag' | 'priority'>
+): void {
+  emitFeedInbound({
+    ...feed,
+    tag: 'HOT_SELLER',
+    priority: 'HIGH',
+  });
 }
 
 export function emitLogOutput(
