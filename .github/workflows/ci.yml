@@ -18,6 +18,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run check:limits
+      - run: npm run build
       - run: npm run lint --if-present
       - run: npm test
       - run: npm run aegis:compliance --if-present

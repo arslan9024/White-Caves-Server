@@ -1,6 +1,6 @@
 # White Caves Real Estate LLC — API & Backend Server (AEGIS V6.0)
 
-[![CI](https://github.com/arslan9024/White-Caves/actions/workflows/ci.yml/badge.svg)](https://github.com/arslan9024/White-Caves/actions/workflows/ci.yml)
+[![CI](https://github.com/arslan9024/White-Caves-Server/actions/workflows/ci.yml/badge.svg)](https://github.com/arslan9024/White-Caves-Server/actions/workflows/ci.yml)
 [![RERA](https://img.shields.io/badge/RERA_ORN-44483-blue.svg)](https://whitecaves.com)
 [![DET](https://img.shields.io/badge/DET_License-1388443-red.svg)](https://whitecaves.com)
 
