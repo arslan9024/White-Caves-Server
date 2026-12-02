@@ -36,6 +36,7 @@ import metaWebhookRoutes from './meta-webhook.js';
 import favoritesRoutes from './favorites.js';
 import orchestratorRoutes from './orchestrator.js';
 import aegisRoutes from './aegis.js';
+import nidRoutes from './nid.js';
 import integrationsRoutes from './integrations.js';
 import orchestrationRoutes from './orchestration.js';
 import henryRoutes from './henry.js';
@@ -112,6 +113,7 @@ import occasionCallRoutes from './occasionCallRoutes.js';
 export function mountDomainRoutes(app: Express): void {
   // These internal telemetry and statutory workflows must not bypass API authentication.
   app.use('/api/aegis', aegisRoutes);
+  app.use('/api/nid', nidRoutes);
   app.use('/api/oqood', oqoodRouter);
   app.use('/api/pdc', pdcRouter);
 
