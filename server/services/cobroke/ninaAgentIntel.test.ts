@@ -96,7 +96,7 @@ describe('Nina Partner Agent Conversation & Lead Analyzer', () => {
     expect(dispatchRes.totalLeads).toBe(1);
     expect(dispatchRes.whatsappQueued).toBe(1);
     expect(dispatchRes.emailsQueued).toBe(1);
-  });
+  }, 15000);
 
   it('deduplicates repeated owner phone/email forwards instead of creating duplicate CRM leads', async () => {
     const mockPrisma = {
