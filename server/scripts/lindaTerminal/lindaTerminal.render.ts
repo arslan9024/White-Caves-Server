@@ -217,12 +217,16 @@ export function renderDashboard(): void {
   const initSequence = st.hasRenderedOnce ? '\x1b[H' : ANSI.clearScreen;
   st.hasRenderedOnce = true;
 
+  const simHealthColor = connectedCount < 5 ? ANSI.red : connectedCount < accounts.length ? ANSI.yellow : ANSI.green;
   const lines: string[] = [
     initSequence,
     `${ANSI.red}${ANSI.bold}╔═ WHITE CAVES CRM & REALTIME (:5001) ═${'═'.repeat(Math.max(0, width - 42))}╗${ANSI.reset}\x1b[K`,
-    `${ANSI.red}${ANSI.bold}║${ANSI.reset} ${liveDot} | Up: ${uptime} | RAM: ${memMb}MB | SIMs: ${connectedCount}/${accounts.length} | View: ${ANSI.cyan}[${st.activePanelView.toUpperCase()}]${ANSI.reset} | S:${totalSent} R:${totalRecv}\x1b[K`,
+    `${ANSI.red}${ANSI.bold}║${ANSI.reset} ${liveDot} | Up: ${uptime} | RAM: ${memMb}MB | SIMs: ${simHealthColor}${connectedCount}/${accounts.length}${ANSI.reset} | View: ${ANSI.cyan}[${st.activePanelView.toUpperCase()}]${ANSI.reset} | S:${totalSent} R:${totalRecv}\x1b[K`,
     `${ANSI.red}${ANSI.bold}╚${'═'.repeat(width - 2)}╝${ANSI.reset}\x1b[K`,
   ];
+  if (connectedCount < 5) {
+    lines.push(`${ANSI.red}${ANSI.bold}⚠ ALERT: Only ${connectedCount}/${accounts.length} SIMs connected (< 5). Re-pair disconnected Hunter SIMs!${ANSI.reset}\x1b[K`);
+  }
 
   const maxRightMsg = Math.max(30, rightW - 14);
   const colALines = buildColALines(memMb, uptime, primaryBadge, filteredAccounts);
