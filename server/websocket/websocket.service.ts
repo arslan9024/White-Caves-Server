@@ -3,6 +3,8 @@ import { handleConversationJoinHelper, handleConversationLeaveHelper, handleNewM
 import { Server as HTTPServer } from 'http';
 import { Server as SocketIOServer, Socket } from 'socket.io';
 import { verifyJwt } from '../middleware/auth.js';
+import { buildAllowedCorsOrigins, isCorsOriginAllowed } from '../config/cors.js';
+import { CORS_ORIGINS } from '../config/env.js';
 import logger from '../utils/logger.js';
 
 interface ConnectedUser {
@@ -27,9 +29,16 @@ export class WebSocketService {
   private conversationRooms: Map<string, Set<string>> = new Map();
 
   constructor(server: HTTPServer) {
+    const allowedOrigins = buildAllowedCorsOrigins(CORS_ORIGINS, process.env.NODE_ENV);
     this.io = new SocketIOServer(server, {
       cors: {
-        origin: process.env.FRONTEND_URL || 'http://localhost:5173',
+        origin: (origin, callback) => {
+          if (isCorsOriginAllowed(origin ?? undefined, allowedOrigins, null, process.env.NODE_ENV)) {
+            callback(null, true);
+            return;
+          }
+          callback(new Error('CORS origin not allowed'));
+        },
         credentials: true,
       },
       transports: ['websocket', 'polling'],

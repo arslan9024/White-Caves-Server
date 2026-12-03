@@ -22,6 +22,7 @@
     "db:migrate:numeric-codec": "tsx scripts/migrateOldDataToNumericCodec.ts",
     "test": "vitest run server/",
     "tunnel:start": "powershell -ExecutionPolicy Bypass -File scripts/start-tunnel.ps1",
+    "start:laptop": "powershell -ExecutionPolicy Bypass -File scripts/start-laptop-tunnel.ps1",
     "watchdog:start": "powershell -ExecutionPolicy Bypass -File scripts/server-watchdog.ps1",
     "aegis:health": "node ../Aegis-Sterling/engines/orchestrator/aegis-engine.ts health",
     "aegis:compliance": "node ../Aegis-Sterling/engines/orchestrator/compliance-export.js",

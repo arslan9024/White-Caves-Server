@@ -145,7 +145,7 @@ export const loginHandler = asyncHandler(async (req: RouteRequest, res: Response
   res.cookie('refresh_token', `${effectiveUser.id}:${rawRefreshToken}`, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
+    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
     domain: process.env.NODE_ENV === 'production' ? '.whitecaves.com' : undefined,
     maxAge: 7 * 24 * 60 * 60 * 1000,
     path: '/api/auth',

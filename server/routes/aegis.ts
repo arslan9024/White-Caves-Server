@@ -18,6 +18,7 @@ import { diagnoseDh2Parts } from '../services/whatsapp/dh2Diagnostics.service.js
 import { lindaMultiSimPool } from '../services/whatsapp/LindaMultiSimPoolService.js';
 import { getOldConversationAuditStats } from '../services/nina/oldConversationAuditService.js';
 import { getGateTelemetryStats } from '../services/nina/preConversationGates.js';
+import { getLaptopHealthSnapshot } from '../services/system/laptopHealthService.js';
 
 const router = Router();
 const AEGIS_ROOT = path.resolve(process.cwd(), '..', 'Aegis-Sterling');
@@ -200,21 +201,8 @@ router.get('/telemetry', async (_req: Request, res: Response) => {
   res.status(200).json(payload);
 });
 
-router.get('/health', async (_req: Request, res: Response) => {
-  const dbStart = Date.now();
-  let dbStatus: 'CONNECTED' | 'DEGRADED' = 'CONNECTED';
-  let prismaLatencyMs = 0;
-  try {
-    await prisma.property.count();
-    prismaLatencyMs = Date.now() - dbStart;
-  } catch {
-    dbStatus = 'DEGRADED';
-    prismaLatencyMs = Date.now() - dbStart;
-  }
-
-  const mem = process.memoryUsage();
-  const accounts = lindaMultiSimPool.listPoolAccounts();
-  const connectedSims = accounts.filter((a: any) => a.isConnected).length;
+router.get('/health', async (req: Request, res: Response) => {
+  const snapshot = await getLaptopHealthSnapshot(req);
   let dh2State: Record<string, unknown> = {};
   try {
     const diag = await diagnoseDh2Parts(['1', '6']);
@@ -228,20 +216,28 @@ router.get('/health', async (_req: Request, res: Response) => {
     policyVersion: getLivePolicyVersion(),
     zeroBacklogGate: 'VERIFIED',
     accelerationGain: '300%',
-    timestamp: new Date().toISOString(),
-    uptimeSeconds: Math.floor(process.uptime()),
-    prismaLatencyMs,
-    dbStatus,
+    timestamp: snapshot.timestamp,
+    uptimeSeconds: snapshot.uptimeSeconds,
+    prismaLatencyMs: snapshot.database.latencyMs,
+    dbStatus: snapshot.database.status,
+    tunnel: snapshot.tunnel,
+    linda: snapshot.linda,
     whatsapp: {
-      connectedSims,
-      totalSims: accounts.length,
-      uptimeSeconds: Math.floor(process.uptime()),
+      connectedSims: snapshot.linda.connectedSims,
+      totalSims: snapshot.linda.totalSims,
+      status: snapshot.linda.status,
+      uptimeSeconds: snapshot.uptimeSeconds,
     },
     dh2: dh2State,
+    dh2ActiveUnits: snapshot.dh2.activeAvailableUnits,
+    campaignQueue: {
+      activeCount: snapshot.dh2.campaignQueueCount,
+      masterCampaignPaused: snapshot.dh2.masterCampaignPaused,
+    },
     oldConversationAudit: getOldConversationAuditStats(),
     preConversationGates: getGateTelemetryStats(),
-    rssMemoryMb: Math.round(mem.rss / (1024 * 1024)),
-    heapUsedMb: Math.round(mem.heapUsed / (1024 * 1024)),
+    rssMemoryMb: snapshot.memory.rssMb,
+    heapUsedMb: snapshot.memory.heapUsedMb,
   });
 });
 

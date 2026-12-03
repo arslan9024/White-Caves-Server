@@ -8,7 +8,8 @@ const CSRF_HEADER_NAME = 'x-csrf-token';
 const CSRF_COOKIE_OPTIONS = {
   httpOnly: false,
   secure: process.env.NODE_ENV === 'production',
-  sameSite: 'strict' as const,
+  sameSite: process.env.NODE_ENV === 'production' ? ('none' as const) : ('lax' as const),
+  domain: process.env.NODE_ENV === 'production' ? '.whitecaves.com' : undefined,
   maxAge: 7 * 24 * 60 * 60 * 1000,
   path: '/',
 };

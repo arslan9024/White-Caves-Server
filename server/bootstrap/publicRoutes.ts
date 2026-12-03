@@ -13,6 +13,10 @@ import { publicCacheHeaders } from '../middleware/publicCacheHeaders.js';
 import dianaEmailRoutes from '../routes/dianaEmailRoutes.js';
 import { cacheService } from '../services/CacheService.js';
 import { isAuthenticationRequired } from '../config/authenticationPolicy.js';
+import {
+  getLaptopHealthSnapshot,
+  renderRootStatusHtml,
+} from '../services/system/laptopHealthService.js';
 
 export function mountPublicRoutes(app: Express): void {
   // Performance timing middleware
@@ -25,6 +29,19 @@ export function mountPublicRoutes(app: Express): void {
     });
     next();
   });
+
+  app.get(
+    '/',
+    asyncHandler(async (req: Request, res: Response) => {
+      const snapshot = await getLaptopHealthSnapshot(req);
+      const accept = String(req.headers.accept || '');
+      if (accept.includes('text/html') && !accept.includes('application/json')) {
+        res.status(200).type('html').send(renderRootStatusHtml(snapshot));
+        return;
+      }
+      res.status(200).json(snapshot);
+    })
+  );
 
   app.get('/health', (req: Request, res: Response) => {
     res.status(200).json({

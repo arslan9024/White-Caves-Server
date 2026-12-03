@@ -299,6 +299,10 @@ model Property {
   // a valid RERA permit. System blocks publishing if missing or expired.
   reraPermitNumber     String? // RERA Trakheesi permit number (e.g. 71234-2024)
   reraPermitExpiryDate DateTime? // Permit expiry date — enforced on publish
+  trakheesiPermitNo    String? // Canonical Trakheesi permit number alias
+  trakheesiExpiryDate  DateTime? // Canonical Trakheesi permit expiry date
+  formAStatus          String?   @default("PENDING") // PENDING | SIGNED | EXPIRED
+  formAExpiryDate      DateTime? // RERA Form A agency mandate expiry date
 
   // Verification evidence fields (P0-012)
   verifiedAt        DateTime? // when listing was verified
