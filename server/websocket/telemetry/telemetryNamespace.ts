@@ -32,7 +32,16 @@ export interface WhatsAppHealthEvent {
   status: 'CONNECTED' | 'DEGRADED' | 'DISCONNECTED';
 }
 
+const MAX_RECENT_LOGS = 100;
 let telemetryNamespace: Namespace | null = null;
+const recentLogs: TelemetryLogEvent[] = [];
+
+function recordTelemetryLog(event: TelemetryLogEvent): void {
+  recentLogs.push(event);
+  if (recentLogs.length > MAX_RECENT_LOGS) {
+    recentLogs.splice(0, recentLogs.length - MAX_RECENT_LOGS);
+  }
+}
 
 export function registerTelemetryNamespace(io: SocketIOServer): Namespace {
   const ns = io.of('/telemetry');
@@ -44,6 +53,9 @@ export function registerTelemetryNamespace(io: SocketIOServer): Namespace {
       status: 'ONLINE',
       timestamp: new Date().toISOString(),
     });
+    if (recentLogs.length > 0) {
+      socket.emit('telemetry:history', recentLogs);
+    }
   });
 
   return ns;
@@ -55,7 +67,6 @@ export function emitTelemetryLog(
   message: string,
   payload?: Record<string, unknown>
 ): void {
-  if (!telemetryNamespace) return;
   const event: TelemetryLogEvent = {
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     timestamp: new Date().toISOString(),
@@ -64,6 +75,8 @@ export function emitTelemetryLog(
     message,
     payload,
   };
+  recordTelemetryLog(event);
+  if (!telemetryNamespace) return;
   telemetryNamespace.emit('telemetry:log', event);
 }
 
@@ -124,7 +137,6 @@ export function emitLogOutput(
   message: string,
   payload?: Record<string, unknown>
 ): void {
-  if (!telemetryNamespace) return;
   const event: TelemetryLogEvent = {
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     timestamp: new Date().toISOString(),
@@ -133,6 +145,8 @@ export function emitLogOutput(
     message,
     payload,
   };
+  recordTelemetryLog(event);
+  if (!telemetryNamespace) return;
   telemetryNamespace.emit('log:output', event);
   telemetryNamespace.emit('telemetry:log', event);
 }

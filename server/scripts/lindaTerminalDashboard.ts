@@ -2,7 +2,10 @@ import 'dotenv/config';
 import fs from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline';
+import { io } from 'socket.io-client';
 import { WhatsAppEngine } from '../services/whatsapp/engine/whatsAppEngineCore.js';
+
+const AEGIS_SERVER_URL = (process.env.AEGIS_SERVER_URL || 'http://localhost:5001').replace(/\/+$/, '');
 
 const LINDA_SESSIONS_PATH =
   process.env.LINDA_SESSIONS_PATH || path.resolve(process.cwd(), '.linda-sessions');
@@ -124,6 +127,21 @@ async function main(): Promise<void> {
     console.error('[ERROR]', err instanceof Error ? err.message : err);
   });
 
+  const telemetrySocket = io(`${AEGIS_SERVER_URL}/telemetry`, {
+    transports: ['websocket', 'polling'],
+    reconnectionAttempts: 5,
+  });
+
+  telemetrySocket.on('telemetry:history', (entries: Array<{ timestamp?: string; channel?: string; severity?: string; message?: string }>) => {
+    for (const entry of entries.slice(-10)) {
+      console.log(`[Telemetry][${entry.severity ?? 'INFO'}][${entry.channel ?? 'All Logs'}] ${entry.message ?? ''}`);
+    }
+  });
+
+  telemetrySocket.on('telemetry:log', (entry: { timestamp?: string; channel?: string; severity?: string; message?: string }) => {
+    console.log(`[Telemetry][${entry.severity ?? 'INFO'}][${entry.channel ?? 'All Logs'}] ${entry.message ?? ''}`);
+  });
+
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
   rl.on('line', async (line: string) => {
     const trimmed = line.trim();
@@ -132,11 +150,30 @@ async function main(): Promise<void> {
     const [cmd, ...rest] = trimmed.split(/\s+/);
     if (cmd === 'q' || cmd === 'quit' || cmd === 'exit') {
       console.log('[Terminal] Shutting down Linda WhatsApp engine...');
+      telemetrySocket.disconnect();
       await engine.disconnect();
       rl.close();
       process.exit(0);
-    } else if (cmd === 'status') {
+    } else if (cmd === 'status' || cmd === 'health') {
       console.log('[Stats]', JSON.stringify(engine.getStats()));
+      try {
+        const res = await fetch(`${AEGIS_SERVER_URL}/api/aegis/health`);
+        if (res.ok) {
+          const snap = (await res.json()) as Record<string, unknown>;
+          console.log('[Server Health]', JSON.stringify({
+            status: snap.status,
+            dbStatus: snap.dbStatus,
+            prismaLatencyMs: snap.prismaLatencyMs,
+            linda: snap.linda,
+            dh2ActiveUnits: snap.dh2ActiveUnits,
+            rssMemoryMb: snap.rssMemoryMb,
+            heapUsedMb: snap.heapUsedMb,
+            tunnel: snap.tunnel,
+          }));
+        }
+      } catch {
+        console.log(`[Server Health] Offline (${AEGIS_SERVER_URL})`);
+      }
     } else if (cmd === 'p' && rest[0]) {
       try {
         const code = await engine.requestPairingCode(rest[0]);

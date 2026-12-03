@@ -1,6 +1,13 @@
 import { format } from 'node:util';
+import { emitTelemetryLog, type TelemetrySeverity } from '../websocket/telemetry/telemetryNamespace.js';
 
 type ConsoleMethod = 'log' | 'warn' | 'error';
+
+const METHOD_SEVERITY: Record<ConsoleMethod, TelemetrySeverity> = {
+  log: 'INFO',
+  warn: 'WARN',
+  error: 'ERROR',
+};
 
 const DEFAULT_WINDOW_MS = 5000;
 let installed = false;
@@ -26,7 +33,9 @@ export function installConsoleLogDeduplicator(windowMs = DEFAULT_WINDOW_MS): voi
 
   const flushRepeats = (): void => {
     if (repeatCount <= 0) return;
-    originals[lastMethod](`[dedup] Previous ${lastMethod} repeated ${repeatCount}x`);
+    const summary = `[dedup] Previous ${lastMethod} repeated ${repeatCount}x`;
+    originals[lastMethod](summary);
+    emitTelemetryLog(METHOD_SEVERITY[lastMethod], 'All Logs', summary);
     repeatCount = 0;
   };
 
@@ -34,7 +43,8 @@ export function installConsoleLogDeduplicator(windowMs = DEFAULT_WINDOW_MS): voi
     (method: ConsoleMethod) =>
     (...args: unknown[]): void => {
       const now = Date.now();
-      const key = `${method}:${format(...args)}`;
+      const formatted = format(...args);
+      const key = `${method}:${formatted}`;
 
       if (key === lastKey && now - lastTimestamp <= windowMs) {
         repeatCount += 1;
@@ -47,6 +57,7 @@ export function installConsoleLogDeduplicator(windowMs = DEFAULT_WINDOW_MS): voi
       lastMethod = method;
       lastTimestamp = now;
       originals[method](...args);
+      emitTelemetryLog(METHOD_SEVERITY[method], 'All Logs', formatted);
     };
 
   console.log = wrap('log');
