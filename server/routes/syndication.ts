@@ -6,6 +6,7 @@ import { prisma } from '../database.js';
 import { generatePropertyFinderXml, generateBayutXml } from '../services/portalSyncService.js';
 import { generatePortalXmlFeed } from '../services/syndication/portalXmlFeed.fp.js';
 import { validatePortalFeedListings } from '../services/syndication/portalFeedValidator.fp.js';
+import { requireClassification } from '../middleware/classificationGuard.js';
 
 const router = Router();
 
@@ -21,6 +22,7 @@ export function invalidatePortalXmlCache(): void {
 // ─── GET /api/feeds/portals.xml — Unified Trakheesi-Guarded XML Feed ──────
 router.get(
   '/portals.xml',
+  requireClassification('PUBLIC'),
   asyncHandler(async (_req: Request, res: Response) => {
     const now = Date.now();
     if (portalXmlCache && portalXmlCache.expiresAt > now) {
