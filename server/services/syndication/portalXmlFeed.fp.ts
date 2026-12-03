@@ -76,7 +76,7 @@ function cdataTag(name: string, value: string): string {
  */
 function buildPropertyNode(listing: ListingForFeed): string {
   const photos = listing.photoUrls
-    .map((url) => `      <url>${xmlEscape(url)}</url>`)
+    .map((url: any) => `      <url>${xmlEscape(url)}</url>`)
     .join('\n');
 
   return `  <property>
@@ -118,7 +118,7 @@ export function generatePortalXmlFeed(
   listings: ListingForFeed[],
   asOf?: Date,
 ): string {
-  const eligible = listings.filter((l) => isEligibleForFeed(l, asOf));
+  const eligible = listings.filter((l: any) => isEligibleForFeed(l, asOf));
   const propertyNodes = eligible.map(buildPropertyNode).join('\n');
 
   return `<?xml version="1.0" encoding="UTF-8"?>

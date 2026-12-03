@@ -19,8 +19,8 @@ router.get('/stats', async (req: any, res: any) => {
       SalesDeal.countDocuments()
     ]);
     
-    const leadsByStatus = await Lead.getLeadsByStatus();
-    const leadsBySource = await Lead.getLeadsBySource();
+    const leadsByStatus = await (Lead as any).getLeadsByStatus();
+    const leadsBySource = await (Lead as any).getLeadsBySource();
     
     const propertyStats = await InventoryProperty.aggregate([
       { $match: { isActive: true } },

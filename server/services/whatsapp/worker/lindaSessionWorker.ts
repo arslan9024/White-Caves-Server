@@ -80,7 +80,7 @@ function wireEngineEvents(engine: WhatsAppEngine): void {
 }
 
 function readJsonBody(req: IncomingMessage): Promise<Record<string, unknown>> {
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve: any, reject: any) => {
     const chunks: Buffer[] = [];
     req.on('data', (c: Buffer) => chunks.push(c));
     req.on('end', () => {
@@ -213,10 +213,10 @@ keepAlivePing.unref();
 process.on('SIGINT', () => void gracefulShutdown('SIGINT'));
 process.on('SIGTERM', () => void gracefulShutdown('SIGTERM'));
 process.once('SIGUSR2', () => void gracefulShutdown('SIGUSR2'));
-process.on('uncaughtException', err => {
+process.on('uncaughtException', (err: any) => {
   console.error('[LindaSessionWorker] uncaughtException:', err);
 });
-process.on('unhandledRejection', err => {
+process.on('unhandledRejection', (err: any) => {
   console.error('[LindaSessionWorker] unhandledRejection:', err);
 });
 

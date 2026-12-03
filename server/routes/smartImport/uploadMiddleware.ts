@@ -17,14 +17,14 @@ import ImportSession from '../../models/ImportSession.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const getAuthenticatedUserId = req => req.user?.id || req.user?._id || null;
+const getAuthenticatedUserId = (req: any) => req.user?.id || req.user?._id || null;
 
-const buildSessionOwnershipQuery = (sessionId, userId) => ({
+const buildSessionOwnershipQuery = (sessionId: any, userId: any) => ({
   _id: sessionId,
   $or: [{ userId }, { importedBy: userId }],
 });
 
-const findSessionForUser = (sessionId, userId) => {
+const findSessionForUser = (sessionId: any, userId: any) => {
   if (!mongoose.Types.ObjectId.isValid(sessionId)) {
     return null;
   }
@@ -34,31 +34,32 @@ const findSessionForUser = (sessionId, userId) => {
 
 const ALLOWED_DEDUPLICATION_STRATEGIES = ['keep', 'overwrite', 'version', 'manual'];
 const ALLOWED_VALIDATION_STRATEGIES = ['strict', 'lenient', 'balanced'];
+const ALLOWED_EXECUTION_STRATEGIES = ALLOWED_VALIDATION_STRATEGIES;
 const IMPORT_REQUIRED_FIELDS = ['ownerName', 'area', 'pNumber'];
 
-const isPlainObject = value =>
+const isPlainObject = (value: any) =>
   Boolean(value) &&
   typeof value === 'object' &&
   !Array.isArray(value) &&
   value.constructor === Object;
 
-const isValidMappingPayload = mapping =>
+const isValidMappingPayload = (mapping: any) =>
   isPlainObject(mapping) &&
   Object.entries(mapping).every(
-    ([key, value]) =>
+    ([key, value]: any) =>
       typeof key === 'string' &&
       key.trim().length > 0 &&
       typeof value === 'string' &&
       value.trim().length > 0
   );
 
-const normalizeMappingToken = value =>
+const normalizeMappingToken = (value: any) =>
   String(value || '')
     .trim()
     .toLowerCase()
     .replace(/[^a-z0-9]/g, '');
 
-const hasRequiredFieldMappings = (mapping, requiredFields = IMPORT_REQUIRED_FIELDS) => {
+const hasRequiredFieldMappings = (mapping: any, requiredFields = IMPORT_REQUIRED_FIELDS) => {
   if (!isValidMappingPayload(mapping)) {
     return false;
   }
@@ -66,13 +67,13 @@ const hasRequiredFieldMappings = (mapping, requiredFields = IMPORT_REQUIRED_FIEL
   const normalizedKeys = new Set(Object.keys(mapping).map(normalizeMappingToken));
   const normalizedValues = new Set(Object.values(mapping).map(normalizeMappingToken));
 
-  return requiredFields.every(field => {
+  return requiredFields.every((field: any) => {
     const normalized = normalizeMappingToken(field);
     return normalizedKeys.has(normalized) || normalizedValues.has(normalized);
   });
 };
 
-const resolveExecutionColumnMapping = (sessionMapping, parseResultMapping) => {
+const resolveExecutionColumnMapping = (sessionMapping: any, parseResultMapping: any) => {
   if (hasRequiredFieldMappings(sessionMapping)) {
     return sessionMapping;
   }
@@ -84,29 +85,29 @@ const resolveExecutionColumnMapping = (sessionMapping, parseResultMapping) => {
   return sessionMapping || parseResultMapping || {};
 };
 
-const isValidClusterAssignmentsPayload = clusterAssignments =>
+const isValidClusterAssignmentsPayload = (clusterAssignments: any) =>
   isPlainObject(clusterAssignments) &&
   Object.entries(clusterAssignments).every(
-    ([key, value]) =>
+    ([key, value]: any) =>
       typeof key === 'string' &&
       key.trim().length > 0 &&
       typeof value === 'string' &&
       value.trim().length > 0
   );
 
-const isValidOptionalSheetName = sheetName =>
+const isValidOptionalSheetName = (sheetName: any) =>
   sheetName === undefined || sheetName === null || typeof sheetName === 'string';
 
-const isValidOptionalBoolean = value => value === undefined || typeof value === 'boolean';
+const isValidOptionalBoolean = (value: any) => value === undefined || typeof value === 'boolean';
 
-const normalizeMappingPayload = mapping =>
+const normalizeMappingPayload = (mapping: any) =>
   Object.fromEntries(
-    Object.entries(mapping).map(([key, value]) => [String(key).trim(), String(value).trim()])
+    Object.entries(mapping).map(([key, value]: any) => [String(key).trim(), String(value).trim()])
   );
 
-const isValidParseDataArray = value => Array.isArray(value);
+const isValidParseDataArray = (value: any) => Array.isArray(value);
 
-const getImportErrorStatus = errorMessage => {
+const getImportErrorStatus = (errorMessage: any) => {
   const message = String(errorMessage || '');
   const badRequestPatterns = [
     'Worksheet not found',
@@ -115,7 +116,7 @@ const getImportErrorStatus = errorMessage => {
     'File too large',
   ];
 
-  return badRequestPatterns.some(pattern => message.includes(pattern)) ? 400 : 500;
+  return badRequestPatterns.some((pattern: any) => message.includes(pattern)) ? 400 : 500;
 };
 
 // Multer configuration
@@ -125,16 +126,16 @@ if (!fs.existsSync(uploadDir)) {
 }
 
 const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
+  destination: (req: any, file: any, cb: any) => {
     cb(null, uploadDir);
   },
-  filename: (req, file, cb) => {
+  filename: (req: any, file: any, cb: any) => {
     const timestamp = Date.now();
     cb(null, `import_${timestamp}_${file.originalname}`);
   },
 });
 
-const fileFilter = (req, file, cb) => {
+const fileFilter = (req: any, file: any, cb: any) => {
   const allowedExtensions = ['.xlsx', '.xls', '.csv'];
   const ext = path.extname(file.originalname).toLowerCase();
 
@@ -152,7 +153,7 @@ const upload = multer({
 });
 
 const uploadSingleImportFile = (req: any, res: any, next: any) => {
-  upload.single('file')(req, res, error => {
+  upload.single('file')(req, res, (error: any) => {
     if (!error) {
       return next();
     }

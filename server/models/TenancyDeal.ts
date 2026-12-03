@@ -124,7 +124,7 @@ tenancyDealSchema.index({ 'broker.agentId': 1 });
 tenancyDealSchema.index({ 'landlord.userId': 1 });
 tenancyDealSchema.index({ 'tenant.userId': 1 });
 
-tenancyDealSchema.statics.generateDealNumber = async function() {
+tenancyDealSchema.statics.generateDealNumber = async function(this: any) {
   const count = await this.countDocuments();
   const year = new Date().getFullYear();
   return `TD-${year}-${String(count + 1).padStart(5, '0')}`;

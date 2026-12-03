@@ -12,7 +12,7 @@ export class PortalLeadWebhookIngestion {
    * @param {Object} headers
    * @returns {string} 'property_finder' | 'bayut' | 'dubizzle' | 'generic'
    */
-  detectPortal(payload = {}, headers = {}) {
+  detectPortal(payload: Record<string, any> = {}, headers: Record<string, any> = {}) {
     const userAgent = (headers['user-agent'] || '').toLowerCase();
     if (headers['x-pf-signature'] || payload.property_finder_ref || userAgent.includes('propertyfinder')) {
       return 'property_finder';
@@ -32,7 +32,7 @@ export class PortalLeadWebhookIngestion {
    * @param {Object} headers
    * @returns {Object} Normalized Lead
    */
-  normalizePortalLead(payload = {}, headers = {}) {
+  normalizePortalLead(payload: Record<string, any> = {}, headers: Record<string, any> = {}) {
     const portal = this.detectPortal(payload, headers);
 
     let clientName = 'Interested Buyer';

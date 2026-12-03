@@ -17,7 +17,7 @@ class ApprovalWorkflowService {
    * @param {Object} workflowData - Workflow initialization data
    * @returns {Promise<Object>} Created workflow document
    */
-  async createWorkflow(workflowData) {
+  async createWorkflow(workflowData: any) {
     try {
       const {
         documentType,
@@ -44,7 +44,7 @@ class ApprovalWorkflowService {
         documentContent,
         initiatorId,
         initiatorName,
-        approvalStages: approvalStages.map((stage, index) => ({
+        approvalStages: approvalStages.map((stage: any, index: any) => ({
           stageNumber: index + 1,
           stageName: stage.name,
           requiredApprovers: stage.approvers || [],
@@ -87,7 +87,7 @@ class ApprovalWorkflowService {
    * @param {Object} approvalData - Approval details
    * @returns {Promise<Object>} Updated workflow
    */
-  async approveDocument(workflowId, approvalData) {
+  async approveDocument(workflowId: any, approvalData: any) {
     try {
       const {
         approverId,
@@ -105,14 +105,14 @@ class ApprovalWorkflowService {
       }
 
       // Find current stage
-      const currentStage = workflow.approvalStages.find((s) => s.status === 'pending');
+      const currentStage = workflow.approvalStages.find((s: any) => s.status === 'pending');
       if (!currentStage) {
         throw new Error('No pending approval stages found');
       }
 
       // Check if approver is authorized for this stage
       const isAuthorized = currentStage.requiredApprovers.some(
-        (approver) =>
+        (approver: any) =>
           approver.approverId === approverId || approver.email === approverEmail
       );
 
@@ -135,14 +135,14 @@ class ApprovalWorkflowService {
 
       // Check if all required approvers have approved
       const approversForStage = currentStage.requiredApprovers.length;
-      const approvalsCount = currentStage.approvals.filter((a) => a.status === 'approved').length;
+      const approvalsCount = currentStage.approvals.filter((a: any) => a.status === 'approved').length;
 
       if (approvalsCount === approversForStage) {
         // Move to next stage or complete workflow
         currentStage.status = 'completed';
         currentStage.completedAt = new Date();
 
-        const nextStageIndex = workflow.approvalStages.findIndex((s) => s.status === 'pending');
+        const nextStageIndex = workflow.approvalStages.findIndex((s: any) => s.status === 'pending');
 
         if (nextStageIndex === -1) {
           // All stages completed
@@ -198,7 +198,7 @@ class ApprovalWorkflowService {
    * @param {Object} rejectionData - Rejection details
    * @returns {Promise<Object>} Updated workflow
    */
-  async rejectDocument(workflowId, rejectionData) {
+  async rejectDocument(workflowId: any, rejectionData: any) {
     try {
       const {
         approverId,
@@ -212,7 +212,7 @@ class ApprovalWorkflowService {
         throw new Error('Workflow not found');
       }
 
-      const currentStage = workflow.approvalStages.find((s) => s.status === 'pending');
+      const currentStage = workflow.approvalStages.find((s: any) => s.status === 'pending');
       if (!currentStage) {
         throw new Error('No pending approval stages');
       }
@@ -254,7 +254,7 @@ class ApprovalWorkflowService {
    * @param {string} workflowId - Approval workflow ID
    * @returns {Promise<Object>} Workflow details
    */
-  async getWorkflowStatus(workflowId) {
+  async getWorkflowStatus(workflowId: any) {
     try {
       const workflow = await ApprovalWorkflow.findById(workflowId)
         .select(
@@ -268,7 +268,7 @@ class ApprovalWorkflowService {
 
       // Calculate progress
       const totalStages = workflow.approvalStages.length;
-      const completedStages = workflow.approvalStages.filter((s) => s.status === 'completed').length;
+      const completedStages = workflow.approvalStages.filter((s: any) => s.status === 'completed').length;
       const progressPercentage = (completedStages / totalStages) * 100;
 
       return {
@@ -289,7 +289,7 @@ class ApprovalWorkflowService {
    * @param {string} documentType - Document type
    * @returns {Promise<Array>} List of workflows
    */
-  async getDocumentWorkflows(documentId, documentType) {
+  async getDocumentWorkflows(documentId: any, documentType: any) {
     try {
       const workflows = await ApprovalWorkflow.find({
         documentId,
@@ -312,11 +312,11 @@ class ApprovalWorkflowService {
    * @param {string} workflowId - Approval workflow ID
    * @returns {Promise<Array>} Audit trail entries
    */
-  async getAuditTrail(workflowId) { return getAuditTrailHelper(workflowId); }
-  async getPendingApprovalsForUser(userId, userEmail) { return getPendingApprovalsForUserHelper(userId, userEmail); }
-  async notifyApprovers(workflowId, stageNumber) { return notifyApproversHelper(workflowId, stageNumber); }
-  async generateApprovalCertificate(workflowId) { return generateApprovalCertificateHelper(workflowId); }
-  async exportWorkflowAsPDF(workflowId) { return exportWorkflowAsPDFHelper(workflowId); }
+  async getAuditTrail(workflowId: any) { return getAuditTrailHelper(workflowId); }
+  async getPendingApprovalsForUser(userId: any, userEmail: any) { return getPendingApprovalsForUserHelper(userId, userEmail); }
+  async notifyApprovers(workflowId: any, stageNumber: any) { return notifyApproversHelper(workflowId, stageNumber); }
+  async generateApprovalCertificate(workflowId: any) { return generateApprovalCertificateHelper(workflowId); }
+  async exportWorkflowAsPDF(workflowId: any) { return exportWorkflowAsPDFHelper(workflowId); }
 }
 module.exports = new ApprovalWorkflowService();
 

@@ -33,8 +33,8 @@ export class LindaMessageBridge {
     if (this.mode === 'shadow') {
       logger.debug('[LindaMessageBridge] broadcast', {
         recipients: request.phoneNumbers.length,
-        sent: results.filter(r => !r.error).length,
-        failed: results.filter(r => !!r.error).length,
+        sent: results.filter((r: any) => !r.error).length,
+        failed: results.filter((r: any) => !!r.error).length,
       });
     }
     return results;

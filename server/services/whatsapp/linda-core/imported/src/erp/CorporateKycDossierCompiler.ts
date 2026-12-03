@@ -14,7 +14,7 @@ export class CorporateKycDossierCompiler {
    * @param {Array<{ uboName: string, ownershipPercentage: number }>} corpData.ultimateBeneficialOwners
    * @returns {Object}
    */
-  compileCorporateDossier(corpData) {
+  compileCorporateDossier(corpData: any) {
     const isForeign = corpData.jurisdiction === 'FOREIGN_OFFSHORE';
 
     const mandatoryDocuments = [
@@ -29,8 +29,8 @@ export class CorporateKycDossierCompiler {
       mandatoryDocuments.push('mofa-uae-embassy-attestation-legalization');
     }
 
-    const missingDocs = mandatoryDocuments.filter(d => !(corpData.uploadedDocuments || []).includes(d));
-    const totalUboShare = (corpData.ultimateBeneficialOwners || []).reduce((acc, curr) => acc + curr.ownershipPercentage, 0);
+    const missingDocs = mandatoryDocuments.filter((d: any) => !(corpData.uploadedDocuments || []).includes(d));
+    const totalUboShare = (corpData.ultimateBeneficialOwners || []).reduce((acc: any, curr: any) => acc + curr.ownershipPercentage, 0);
 
     const isComplete = missingDocs.length === 0 && totalUboShare >= 99;
 

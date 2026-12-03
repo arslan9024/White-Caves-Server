@@ -1,4 +1,4 @@
-﻿import { DepartmentNode, IDepartmentNode } from '../../../models/DepartmentNode';
+import { DepartmentNode, IDepartmentNode } from '../../../models/DepartmentNode';
 import { Personnel, IPersonnel } from '../../../models/Personnel';
 import { TeamSquad, ITeamSquad } from '../../../models/TeamSquad';
 import { AppError } from '../../../../server/middleware/errorHandler';
@@ -42,7 +42,7 @@ export async function reorderDepartmentNodes(
   if (!Array.isArray(orderedIds)) {
     throw new AppError('orderedIds must be an array', 400);
   }
-  const bulkOps = orderedIds.map((id, index) => ({
+  const bulkOps = orderedIds.map((id: any, index: any) => ({
     updateOne: {
       filter: { _id: id },
       update: { $set: { order: index } },
@@ -271,7 +271,7 @@ export async function deleteDepartmentNode(
 
   if (node.level === 'DEPARTMENT') {
     const subDepts = await DepartmentNode.find({ parentDeptId: node._id });
-    const subDeptIds = subDepts.map(s => s._id);
+    const subDeptIds = subDepts.map((s: any) => s._id);
     await TeamSquad.deleteMany({ subDepartmentId: { $in: subDeptIds } });
     await DepartmentNode.deleteMany({ parentDeptId: node._id });
     await Personnel.updateMany(

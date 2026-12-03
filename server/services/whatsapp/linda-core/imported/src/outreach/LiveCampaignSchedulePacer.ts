@@ -8,6 +8,13 @@
  */
 
 export class LiveCampaignSchedulePacer {
+  minGapMinutes: any;
+  maxGapMinutes: any;
+  dailyLimit: any;
+  timezone: any;
+  workingHoursStart: any;
+  workingHoursEnd: any;
+
   constructor({
     minGapMinutes = 35,
     maxGapMinutes = 55,
@@ -15,7 +22,7 @@ export class LiveCampaignSchedulePacer {
     timezone = 'Asia/Dubai',
     workingHoursStart = 9,  // 09:00 GST
     workingHoursEnd = 20,   // 20:00 GST
-  } = {}) {
+  }: Record<string, any> = {}) {
     this.minGapMinutes = minGapMinutes;
     this.maxGapMinutes = maxGapMinutes;
     this.dailyLimit = dailyLimit;
@@ -68,10 +75,10 @@ export class LiveCampaignSchedulePacer {
    * @param {Date} [startTime]
    * @returns {{ scheduledDispatches: Array, totalScheduled: number, dailyCapEnforced: boolean }}
    */
-  generateDispatchSchedule(prospects = [], startTime = new Date()) {
+  generateDispatchSchedule(prospects: any[] = [], startTime = new Date()) {
     const allowedProspects = prospects.slice(0, this.dailyLimit);
     let cumulativeDelayMs = 0;
-    const scheduledDispatches = [];
+    const scheduledDispatches: any[] = [];
 
     for (let i = 0; i < allowedProspects.length; i++) {
       const prospect = allowedProspects[i];

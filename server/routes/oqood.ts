@@ -60,7 +60,7 @@ export const governmentTimeoutMiddleware = (_req: Request, res: Response, next: 
 
 oqoodRouter.use(governmentTimeoutMiddleware);
 
-oqoodRouter.use((_req: Request, res: Response, next) => {
+oqoodRouter.use((_req: Request, res: Response, next: any) => {
   if (process.env.NODE_ENV === 'production') {
     return res.status(503).json({
       success: false,

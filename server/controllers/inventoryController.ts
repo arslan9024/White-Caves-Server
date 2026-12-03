@@ -181,7 +181,7 @@ export const signContract = asyncHandler(async (req: Request, res: Response) => 
   });
 
   // Automatically trigger Invoice generation in the background
-  generateInvoice(id, req.user?.id).catch(err => console.error('Failed to generate invoice:', err));
+  generateInvoice(id, req.user?.id).catch((err: any) => console.error('Failed to generate invoice:', err));
 
   // Create Activity for signature
   await prisma.activity.create({

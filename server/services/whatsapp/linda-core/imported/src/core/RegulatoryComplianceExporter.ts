@@ -15,7 +15,7 @@ export class RegulatoryComplianceExporter {
    * @param {Array<Object>} params.messageVolumeStats
    * @returns {Object} Structured TDRA/DLD compliance export
    */
-  generateComplianceReport(params) {
+  generateComplianceReport(params: any) {
     const {
       reportingPeriod = 'CURRENT_PERIOD',
       consentLogs = [],
@@ -30,7 +30,7 @@ export class RegulatoryComplianceExporter {
       reportingPeriod,
       summary: {
         totalOutboundMessages: messageVolumeStats.totalOutbound || 0,
-        activeConsentCount: consentLogs.filter(c => c.active).length,
+        activeConsentCount: consentLogs.filter((c: any) => c.active).length,
         optOutRequestsCount: optOutLogs.length,
         optOutHonoredRatePercent: 100 // 100% immediate honor
       },

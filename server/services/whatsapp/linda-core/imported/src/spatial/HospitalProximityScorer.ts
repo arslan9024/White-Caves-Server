@@ -6,6 +6,8 @@
  */
 
 export class HospitalProximityScorer {
+  premierHospitals: any;
+
   constructor() {
     this.premierHospitals = [
       { name: "King's College Hospital London (Dubai Hills)", lat: 25.1012, lng: 55.2410, traumaCenter: true },

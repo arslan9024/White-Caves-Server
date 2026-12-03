@@ -27,7 +27,7 @@ import mongoose from 'mongoose';
 
 
 export const methodsPart5 = {
-  async _log(notificationId, ruleId, event, data = {}) {
+  async _log(this: any, notificationId: any, ruleId: any, event: any, data: Record<string, any> = {}) {
     try {
       const Log = this._model('NotificationLog');
       if (!Log) return;
@@ -51,12 +51,12 @@ export const methodsPart5 = {
     }
   },
 
-  async _updateRuleStats(ruleId, event) {
+  async _updateRuleStats(this: any, ruleId: any, event: any) {
     try {
       const Rule = this._model('NotificationRule');
       if (!Rule || !ruleId) return;
 
-      const update = {};
+      const update: Record<string, any> = {};
       if (event === 'sent') {
         update['stats.totalSent'] = 1;
         update['stats.totalDelivered'] = 1;
@@ -66,7 +66,7 @@ export const methodsPart5 = {
         update['stats.totalAcknowledged'] = 1;
       }
 
-      const setFields = {};
+      const setFields: Record<string, any> = {};
       if (event === 'sent') {
         setFields['stats.lastTriggered'] = new Date();
         setFields['stats.lastDelivered'] = new Date();
@@ -81,7 +81,7 @@ export const methodsPart5 = {
     }
   },
 
-  async _deliverViaChannel(notification) {
+  async _deliverViaChannel(this: any, notification: any) {
     // Simulated delivery — always succeeds in dev/test
     // In production, integrate with:
     // - CommunicationService.sendMessage() for WhatsApp
@@ -91,7 +91,7 @@ export const methodsPart5 = {
     return true;
   },
 
-  _isQuietHours() {
+  _isQuietHours(this: any) {
     const hour = new Date().getHours();
     // Default quiet hours: 10 PM to 7 AM
     return hour >= 22 || hour < 7;

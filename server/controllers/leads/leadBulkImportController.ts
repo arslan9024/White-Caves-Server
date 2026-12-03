@@ -117,7 +117,7 @@ export async function bulkImportLeads(req: RouteRequest, res: Response): Promise
         tags: Array.isArray(raw.tags)
           ? raw.tags
               .slice(0, 20)
-              .map(t => String(t).slice(0, 50))
+              .map((t: any) => String(t).slice(0, 50))
               .filter(Boolean)
           : [],
       },
@@ -125,11 +125,11 @@ export async function bulkImportLeads(req: RouteRequest, res: Response): Promise
   }
 
   const incomingEmails = preparedRows
-    .map(row => row.data.email)
-    .filter((value): value is string => Boolean(value));
+    .map((row: any) => row.data.email)
+    .filter((value: any): value is string => Boolean(value));
   const incomingPhones = preparedRows
-    .map(row => row.data.phone)
-    .filter((value): value is string => Boolean(value));
+    .map((row: any) => row.data.phone)
+    .filter((value: any): value is string => Boolean(value));
 
   const existing =
     incomingEmails.length > 0 || incomingPhones.length > 0
@@ -146,14 +146,14 @@ export async function bulkImportLeads(req: RouteRequest, res: Response): Promise
 
   const existingEmails = new Set(
     existing
-      .map(item => item.email)
-      .filter((value): value is string => typeof value === 'string' && value.length > 0)
-      .map(value => value.toLowerCase())
+      .map((item: any) => item.email)
+      .filter((value: any): value is string => typeof value === 'string' && value.length > 0)
+      .map((value: any) => value.toLowerCase())
   );
   const existingPhones = new Set(
     existing
-      .map(item => item.phone)
-      .filter((value): value is string => typeof value === 'string' && value.length > 0)
+      .map((item: any) => item.phone)
+      .filter((value: any): value is string => typeof value === 'string' && value.length > 0)
   );
 
   const importableRows: PreparedBulkLead[] = [];
@@ -177,7 +177,7 @@ export async function bulkImportLeads(req: RouteRequest, res: Response): Promise
   const results =
     importableRows.length > 0
       ? await prisma.lead.createMany({
-          data: importableRows.map(row => row.data),
+          data: importableRows.map((row: any) => row.data),
         })
       : { count: 0 };
 
@@ -187,7 +187,7 @@ export async function bulkImportLeads(req: RouteRequest, res: Response): Promise
       imported: results.count,
       total: leads.length,
       skipped: leads.length - results.count,
-      errors: rowErrors.sort((a, b) => a.row - b.row),
+      errors: rowErrors.sort((a: any, b: any) => a.row - b.row),
     },
   });
 }

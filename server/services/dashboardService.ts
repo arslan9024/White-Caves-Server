@@ -125,7 +125,7 @@ export class DashboardService {
         ...leads.map((l: any) => ({ type: 'lead', id: l._id, title: l.name ?? 'New Lead', date: l.createdAt })),
         ...txns.map((t: any) => ({ type: 'transaction', id: t._id, title: t.reference ?? 'Transaction', date: t.createdAt })),
       ];
-      activities.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+      activities.sort((a: any, b: any) => new Date(b.date).getTime() - new Date(a.date).getTime());
       return activities.slice(0, limit);
     }, []);
   }

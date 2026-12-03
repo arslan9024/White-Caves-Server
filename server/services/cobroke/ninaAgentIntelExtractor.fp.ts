@@ -77,13 +77,13 @@ export function extractContactsFromText(text: string): {
   if (!text) return { emails: [], phones: [] };
 
   const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
-  const emails = Array.from(new Set(text.match(emailRegex) || [])).map((e) => e.toLowerCase());
+  const emails = Array.from(new Set(text.match(emailRegex) || [])).map((e: any) => e.toLowerCase());
 
   // Phone Regex (UAE + International mobile numbers, e.g. 05x, +9715x, 9715x)
   const phoneRegex = /(?:\+?971|0)?\s*5[0-9](?:[\s-]*\d){7}/g;
   const rawPhones = text.match(phoneRegex) || [];
   const phones = Array.from(
-    new Set(rawPhones.map((p) => normalizePhone(p)).filter((p) => p.length >= 10))
+    new Set(rawPhones.map((p: any) => normalizePhone(p)).filter((p: any) => p.length >= 10))
   );
 
   return { emails, phones };
@@ -105,8 +105,8 @@ export function parseLeadsFromPartnerChat(
     const text = msg.text || '';
     const { emails, phones } = extractContactsFromText(text);
 
-    emails.forEach((e) => allEmails.add(e));
-    phones.forEach((p) => allPhones.add(p));
+    emails.forEach((e: any) => allEmails.add(e));
+    phones.forEach((p: any) => allPhones.add(p));
 
     const isOwnerOrLandlord = /\b(owner|landlord|lessor|seller|vendor|selling|villa|unit|plot|th|townhouse)\b/i.test(text);
     const isTenant = /\b(tenant|rent|rental|lease|cheque|cheques)\b/i.test(text);
@@ -199,10 +199,10 @@ export function parseLeadsFromPartnerChat(
     }
   }
 
-  const landlordsFound = allLeads.filter((l) => l.type === 'LANDLORD').length;
-  const tenantsFound = allLeads.filter((l) => l.type === 'TENANT').length;
-  const sellersFound = allLeads.filter((l) => l.type === 'SELLER').length;
-  const buyersFound = allLeads.filter((l) => l.type === 'BUYER').length;
+  const landlordsFound = allLeads.filter((l: any) => l.type === 'LANDLORD').length;
+  const tenantsFound = allLeads.filter((l: any) => l.type === 'TENANT').length;
+  const sellersFound = allLeads.filter((l: any) => l.type === 'SELLER').length;
+  const buyersFound = allLeads.filter((l: any) => l.type === 'BUYER').length;
 
   return {
     partnerName,

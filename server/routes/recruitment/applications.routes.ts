@@ -68,7 +68,7 @@ router.get('/applications', requireRecruitmentAccess('read'), async (req: any, r
     const { status, job_id, candidate_id, page = 1, limit = 20 } = req.query;
     const skip = (parseInt(page) - 1) * parseInt(limit);
 
-    const filters = {};
+    const filters: Record<string, any> = {};
     if (status) filters.status = status;
     if (job_id) filters.job_id = job_id;
     if (candidate_id) filters.candidate_id = candidate_id;

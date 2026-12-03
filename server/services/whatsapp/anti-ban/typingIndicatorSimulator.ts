@@ -54,7 +54,7 @@ export async function simulateTyping(
   }
 
   // Hold the typing indicator for the computed duration
-  await new Promise<void>((resolve) => setTimeout(resolve, duration));
+  await new Promise<void>((resolve: any) => setTimeout(resolve, duration));
 
   // Suppress unused parameter lint — chatId is part of the public API
   // and will be used when wwebjs exposes per-chat composing state

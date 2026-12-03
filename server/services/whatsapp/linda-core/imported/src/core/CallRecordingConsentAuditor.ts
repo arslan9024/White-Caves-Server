@@ -6,6 +6,8 @@
  */
 
 export class CallRecordingConsentAuditor {
+  consentStore: any;
+
   constructor() {
     this.consentStore = new Map(); // phone -> { consented, timestamp, method }
   }
@@ -15,7 +17,7 @@ export class CallRecordingConsentAuditor {
    * @param {string} phone
    * @param {'verbal_announcement'|'whatsapp_optin'|'written_contract'} method
    */
-  registerConsent(phone, method = 'verbal_announcement') {
+  registerConsent(phone: any, method = 'verbal_announcement') {
     const clean = phone.replace(/\D/g, '');
     this.consentStore.set(clean, {
       consented: true,
@@ -29,7 +31,7 @@ export class CallRecordingConsentAuditor {
    * @param {string} phone
    * @returns {boolean}
    */
-  isRecordingPermitted(phone) {
+  isRecordingPermitted(phone: any) {
     const clean = phone.replace(/\D/g, '');
     const entry = this.consentStore.get(clean);
     return Boolean(entry && entry.consented);

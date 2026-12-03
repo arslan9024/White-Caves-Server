@@ -19,7 +19,13 @@
 import EventEmitter from 'events';
 
 export default class DeviceLinkedManager extends EventEmitter {
-  constructor(logFunction) {
+  logFunction: any;
+  devices: any;
+  linkAttempts: any;
+  maxLinkAttempts: any;
+  baseBackoffMs: any;
+
+  constructor(logFunction: any) {
     super();
     this.logFunction = logFunction || console.log;
     
@@ -36,7 +42,7 @@ export default class DeviceLinkedManager extends EventEmitter {
    * Add a new device to tracking
    * Called when account is configured/identified
    */
-  addDevice(phoneNumber, config = {}) {
+  addDevice(phoneNumber: any, config: Record<string, any> = {}) {
     if (!phoneNumber) {
       this.logFunction("❌ Cannot add device: Missing phoneNumber", "error");
       return false;
@@ -79,7 +85,7 @@ export default class DeviceLinkedManager extends EventEmitter {
   /**
    * Mark device as linked/authenticated
    */
-  markDeviceLinked(phoneNumber, linkData = {}) {
+  markDeviceLinked(phoneNumber: any, linkData: Record<string, any> = {}) {
     const device = this.devices.get(phoneNumber);
     if (!device) {
       this.logFunction(`⚠️  Device not found: ${phoneNumber}`, "warn");
@@ -114,7 +120,7 @@ export default class DeviceLinkedManager extends EventEmitter {
   /**
    * Mark device as unlinked/offline
    */
-  markDeviceUnlinked(phoneNumber, reason = "disconnected") {
+  markDeviceUnlinked(phoneNumber: any, reason = "disconnected") {
     const device = this.devices.get(phoneNumber);
     if (!device) return false;
 
@@ -135,7 +141,7 @@ export default class DeviceLinkedManager extends EventEmitter {
   /**
    * Update device status to "linking" and track attempt
    */
-  startLinkingAttempt(phoneNumber) {
+  startLinkingAttempt(phoneNumber: any) {
     const device = this.devices.get(phoneNumber);
     if (!device) return false;
 
@@ -158,7 +164,7 @@ export default class DeviceLinkedManager extends EventEmitter {
   /**
    * Handle failed link attempt, return retry delay
    */
-  recordLinkFailure(phoneNumber, error = null) {
+  recordLinkFailure(phoneNumber: any, error: any = null) {
     const device = this.devices.get(phoneNumber);
     if (!device) return null;
 
@@ -207,7 +213,7 @@ export default class DeviceLinkedManager extends EventEmitter {
   /**
    * Reset device status for re-linking (called by user command)
    */
-  resetDeviceStatus(phoneNumber) {
+  resetDeviceStatus(phoneNumber: any) {
     const device = this.devices.get(phoneNumber);
     if (!device) return false;
 
@@ -228,7 +234,7 @@ export default class DeviceLinkedManager extends EventEmitter {
   /**
    * Update device metadata (IP, uptime, heartbeats, etc.)
    */
-  updateDeviceMetadata(phoneNumber, metadata) {
+  updateDeviceMetadata(phoneNumber: any, metadata: any) {
     const device = this.devices.get(phoneNumber);
     if (!device) return false;
 
@@ -240,7 +246,7 @@ export default class DeviceLinkedManager extends EventEmitter {
   /**
    * Record heartbeat for device
    */
-  recordHeartbeat(phoneNumber) {
+  recordHeartbeat(phoneNumber: any) {
     const device = this.devices.get(phoneNumber);
     if (!device || device.status !== 'linked') return false;
 
@@ -255,7 +261,7 @@ export default class DeviceLinkedManager extends EventEmitter {
   /**
    * Update device uptime
    */
-  updateUptime(phoneNumber) {
+  updateUptime(phoneNumber: any) {
     const device = this.devices.get(phoneNumber);
     if (!device || !device.uptimeStartTime) return 0;
 
@@ -266,7 +272,7 @@ export default class DeviceLinkedManager extends EventEmitter {
   /**
    * Get specific device metadata
    */
-  getDevice(phoneNumber) {
+  getDevice(phoneNumber: any) {
     return this.devices.get(phoneNumber) || null;
   }
 
@@ -281,21 +287,21 @@ export default class DeviceLinkedManager extends EventEmitter {
    * Get all linked devices
    */
   getLinkedDevices() {
-    return Array.from(this.devices.values()).filter(d => d.status === "linked");
+    return Array.from(this.devices.values()).filter((d: any) => d.status === "linked");
   }
 
   /**
    * Get all unlinked devices
    */
   getUnlinkedDevices() {
-    return Array.from(this.devices.values()).filter(d => d.status === "unlinked");
+    return Array.from(this.devices.values()).filter((d: any) => d.status === "unlinked");
   }
 
   /**
    * Get devices currently linking
    */
   getLinkingDevices() {
-    return Array.from(this.devices.values()).filter(d => d.status === "linking");
+    return Array.from(this.devices.values()).filter((d: any) => d.status === "linking");
   }
 
   /**
@@ -308,23 +314,23 @@ export default class DeviceLinkedManager extends EventEmitter {
       linked: this.getLinkedDevices().length,
       unlinked: this.getUnlinkedDevices().length,
       linking: this.getLinkingDevices().length,
-      error: devices.filter(d => d.status === "error").length,
+      error: devices.filter((d: any) => d.status === "error").length,
     };
   }
 
   /**
    * Format device for terminal display
    */
-  formatDeviceForDisplay(phoneNumber) {
+  formatDeviceForDisplay(phoneNumber: any) {
     const device = this.getDevice(phoneNumber);
     if (!device) return null;
 
-    const statusSymbol = {
+    const statusSymbol = ({
       linked: "✅",
       unlinked: "❌",
       linking: "⏳",
       error: "⚠️",
-    }[device.status] || "❓";
+    } as Record<string, string>)[device.status] || "❓";
 
     const baseDisplay = `${statusSymbol}  ${phoneNumber}  │ ${device.name} [${device.role}]`;
 
@@ -371,12 +377,12 @@ export default class DeviceLinkedManager extends EventEmitter {
   /**
    * Helper: Get time ago string
    */
-  getTimeAgo(isoString) {
+  getTimeAgo(isoString: any) {
     if (!isoString) return "N/A";
 
     const now = new Date();
     const then = new Date(isoString);
-    const diffMs = now - then;
+    const diffMs = now.getTime() - then.getTime();
 
     const seconds = Math.floor(diffMs / 1000);
     const minutes = Math.floor(seconds / 60);
@@ -396,9 +402,9 @@ export default class DeviceLinkedManager extends EventEmitter {
     const devices = this.getAllDevices();
     const linked = this.getLinkedDevices();
     
-    const totalUptime = linked.reduce((sum, d) => sum + (d.uptime || 0), 0);
+    const totalUptime: any = linked.reduce((sum: any, d: any) => sum + (d.uptime || 0), 0);
     const avgUptime = linked.length > 0 ? totalUptime / linked.length : 0;
-    const totalHeartbeats = linked.reduce((sum, d) => sum + (d.heartbeatCount || 0), 0);
+    const totalHeartbeats: any = linked.reduce((sum: any, d: any) => sum + (d.heartbeatCount || 0), 0);
 
     return {
       deviceCount: this.getDeviceCount(),
@@ -406,7 +412,7 @@ export default class DeviceLinkedManager extends EventEmitter {
       avgUptime,
       totalHeartbeats,
       avgHeartbeatsPerDevice: linked.length > 0 ? totalHeartbeats / linked.length : 0,
-      onlineCount: devices.filter(d => d.isOnline).length,
+      onlineCount: devices.filter((d: any) => d.isOnline).length,
       timestamp: new Date().toISOString(),
     };
   }

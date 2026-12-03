@@ -21,6 +21,9 @@ import { registerCommandsPart4 } from './registry_parts/part4.js';
 import { registerCommandsPart5 } from './registry_parts/part5.js';
 
 export class LindaCommandRegistry {
+  commands: any;
+  commandsByCategory: any;
+
   constructor() {
     this.commands = new Map();
     this.commandsByCategory = new Map();
@@ -38,7 +41,7 @@ export class LindaCommandRegistry {
     registerCommandsPart4(this);
     registerCommandsPart5(this);
   }
-  registerCommand(commandData) {
+  registerCommand(commandData: any) {
     const {
       name,
       category,
@@ -72,7 +75,7 @@ export class LindaCommandRegistry {
   /**
    * Get a command by name
    */
-  getCommand(name) {
+  getCommand(name: any) {
     // Check direct name
     let cmd = this.commands.get(name);
     if (cmd) return cmd;
@@ -97,9 +100,9 @@ export class LindaCommandRegistry {
   /**
    * Get commands by category
    */
-  getCommandsByCategory(category) {
+  getCommandsByCategory(category: any) {
     const cmdNames = this.commandsByCategory.get(category) || [];
-    return cmdNames.map(name => this.commands.get(name));
+    return cmdNames.map((name: any) => this.commands.get(name));
   }
 
   /**
@@ -112,13 +115,13 @@ export class LindaCommandRegistry {
   /**
    * Get help text for all commands
    */
-  getHelpText(commandName = null) {
+  getHelpText(commandName: any = null) {
     if (!commandName) {
       // Return help for all commands grouped by category
-      const helpText = {};
-      for (const category of this.getCategories()) {
+      const helpText: Record<string, any> = {};
+      for (const category of this.getCategories() as string[]) {
         const commands = this.getCommandsByCategory(category);
-        helpText[category] = commands.map(cmd => ({
+        helpText[category] = commands.map((cmd: any) => ({
           name: cmd.name,
           description: cmd.description,
           usage: cmd.usage
@@ -135,9 +138,9 @@ export class LindaCommandRegistry {
   /**
    * Validate a command
    */
-  isValidCommand(name) {
+  isValidCommand(name: any) {
     return this.commands.has(name) || 
-           Array.from(this.commands.values()).some(cmd => 
+           Array.from(this.commands.values()).some((cmd: any) => 
              cmd.aliases && cmd.aliases.includes(name)
            );
   }

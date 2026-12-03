@@ -6,7 +6,7 @@
 import services from '../../core/ServiceRegistry.js';
 
 export const authenticationMethods = {
-  requestPrimaryMasterAuthentication(masterPhone) {
+  requestPrimaryMasterAuthentication(this: any, masterPhone: any) {
     const status = this.sessionStateManager?.getDeviceMetadata(masterPhone)?.status;
     if (status === 'paused') {
       this.logBot('Primary master is paused. Use recover or relink master to activate it.', 'info');
@@ -27,14 +27,14 @@ export const authenticationMethods = {
 
     this.authenticationPrompt = Promise.resolve()
       .then(() => this._activatePrimaryMaster(masterPhone, callbacks))
-      .catch(error => this.logBot(`Primary master activation stopped: ${error.message}`, 'warn'))
+      .catch((error: any) => this.logBot(`Primary master activation stopped: ${error.message}`, 'warn'))
       .finally(() => {
         this.authenticationPrompt = null;
       });
     return true;
   },
 
-  async _chooseActivationAction(masterPhone) {
+  async _chooseActivationAction(this: any, masterPhone: any) {
     const choose = this.terminalHealthDashboard?.selectMasterActivation;
     if (!choose) {
       return 'reconnect';
@@ -46,7 +46,7 @@ export const authenticationMethods = {
     }
   },
 
-  async _activatePrimaryMaster(masterPhone, callbacks) {
+  async _activatePrimaryMaster(this: any, masterPhone: any, callbacks: any) {
     const relink = callbacks.onRelinkMaster;
     const status = this.sessionStateManager?.getDeviceMetadata(masterPhone)?.status;
     if (['logged_out', 'auth_failed'].includes(status)) {

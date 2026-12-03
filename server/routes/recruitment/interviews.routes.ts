@@ -123,7 +123,7 @@ router.get('/interview/sessions/:sessionId', async (req: any, res: any) => {
   try {
     const { sessionId } = req.params;
 
-    const session = await ctx.prisma.interviewSession.findUnique({
+    const session = await (ctx.prisma as any).interviewSession.findUnique({
       where: { id: sessionId },
       include: {
         candidate: {
@@ -168,7 +168,7 @@ router.get('/candidates/:candidateId/interviews', async (req: any, res: any) => 
   try {
     const { candidateId } = req.params;
 
-    const interviews = await ctx.prisma.interview.findMany({
+    const interviews = await (ctx.prisma.interview as any).findMany({
       where: { candidateId },
       include: {
         job: {
@@ -223,7 +223,7 @@ router.patch('/interview/:interviewId/status', async (req: any, res: any) => {
       });
     }
 
-    const updated = await ctx.prisma.interview.update({
+    const updated = await (ctx.prisma.interview as any).update({
       where: { id: interviewId },
       data: {
         status,

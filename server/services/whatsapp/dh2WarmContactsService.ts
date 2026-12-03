@@ -234,12 +234,12 @@ export async function getDh2WarmContacts(options?: {
 
   return {
     total: contacts.length,
-    landlordRetentionCount: contacts.filter(c => c.category === 'LANDLORD_RETENTION_RENEWAL').length,
-    tenantFollowUpCount: contacts.filter(c => c.category === 'TENANT_FOLLOWUP').length,
+    landlordRetentionCount: contacts.filter((c: any) => c.category === 'LANDLORD_RETENTION_RENEWAL').length,
+    tenantFollowUpCount: contacts.filter((c: any) => c.category === 'TENANT_FOLLOWUP').length,
     expiringWithin90DaysCount: contacts.filter(
-      c => c.daysUntilExpiry !== null && c.daysUntilExpiry >= 0 && c.daysUntilExpiry <= 90
+      (c: any) => c.daysUntilExpiry !== null && c.daysUntilExpiry >= 0 && c.daysUntilExpiry <= 90
     ).length,
-    dncSuppressedCount: contacts.filter(c => c.dncSuppressed).length,
+    dncSuppressedCount: contacts.filter((c: any) => c.dncSuppressed).length,
     sources,
     clustersSummary,
     contacts,

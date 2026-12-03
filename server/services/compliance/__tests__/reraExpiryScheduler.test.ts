@@ -107,10 +107,10 @@ describe('reraExpiryScheduler', () => {
     const report = await getBRNExpiryReport();
 
     expect(report).toHaveLength(4);
-    expect(report.find(a => a.id === 'u1')?.status).toBe('valid');
-    expect(report.find(a => a.id === 'u2')?.status).toBe('expiring_soon');
-    expect(report.find(a => a.id === 'u3')?.status).toBe('expired');
-    expect(report.find(a => a.id === 'u4')?.status).toBe('not_set');
+    expect(report.find((a: any) => a.id === 'u1')?.status).toBe('valid');
+    expect(report.find((a: any) => a.id === 'u2')?.status).toBe('expiring_soon');
+    expect(report.find((a: any) => a.id === 'u3')?.status).toBe('expired');
+    expect(report.find((a: any) => a.id === 'u4')?.status).toBe('not_set');
   });
 
   it('skips overlapping tick while previous run is still active', async () => {

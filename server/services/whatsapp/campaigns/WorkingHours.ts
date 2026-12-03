@@ -35,8 +35,8 @@ export function isCurrentTimeWithinWorkingHours(
       hour12: false,
     });
     const parts = formatter.formatToParts(date);
-    const hour = parseInt(parts.find(p => p.type === 'hour')?.value ?? '0', 10);
-    const minute = parseInt(parts.find(p => p.type === 'minute')?.value ?? '0', 10);
+    const hour = parseInt(parts.find((p: any) => p.type === 'hour')?.value ?? '0', 10);
+    const minute = parseInt(parts.find((p: any) => p.type === 'minute')?.value ?? '0', 10);
     const currentMinute = hour * 60 + minute;
 
     const startMinute = parseTime(startStr) ?? 9 * 60;

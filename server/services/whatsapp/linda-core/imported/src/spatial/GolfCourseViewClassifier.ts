@@ -6,6 +6,8 @@
  */
 
 export class GolfCourseViewClassifier {
+  viewTiers: any;
+
   constructor() {
     this.viewTiers = {
       SIGNATURE_HOLE_LAKE: { tierName: 'Championship Hole & Lake', pricePremiumPercent: 25, rarity: 'ULTRA_RARE' },

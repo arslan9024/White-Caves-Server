@@ -14,7 +14,7 @@ export class DailyAudioPodcastGenerator {
    * @param {Array<Object>} params.newProperties
    * @returns {Object} Script and metadata for voice synthesis
    */
-  generatePodcastScript(params) {
+  generatePodcastScript(params: any) {
     const { clientName = 'Investor', targetCommunity = 'Dubai Prime', newProperties = [] } = params;
 
     const count = newProperties.length;

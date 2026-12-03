@@ -101,7 +101,7 @@ export const getViewingSlots = async (req: AuthRequest, res: Response): Promise<
   if (!agent) throw new AppError('Agent not found', 404);
 
   const slots = await getAvailableSlots(agentId, date, duration);
-  const available = slots.filter(s => s.available);
+  const available = slots.filter((s: any) => s.available);
 
   res.json({
     success: true,

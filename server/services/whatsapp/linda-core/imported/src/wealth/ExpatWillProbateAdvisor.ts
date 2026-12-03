@@ -13,7 +13,7 @@ export class ExpatWillProbateAdvisor {
    * @param {string} [params.preferredRegistry='DIFC']
    * @returns {Object}
    */
-  assessSuccessionOptions({ propertyCount, hasMinorChildren = false, preferredRegistry = 'DIFC' }) {
+  assessSuccessionOptions({ propertyCount, hasMinorChildren = false, preferredRegistry = 'DIFC' }: any) {
     const isDifc = preferredRegistry.toUpperCase() === 'DIFC';
 
     const willType = propertyCount > 1

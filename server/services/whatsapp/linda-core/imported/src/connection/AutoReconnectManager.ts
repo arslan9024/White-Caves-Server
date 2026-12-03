@@ -22,7 +22,19 @@
  */
 
 class AutoReconnectManager {
-  constructor(options = {}) {
+  accountConnectionMonitor: any;
+  autoAccountRelinkingManager: any;
+  terminalDashboard: any;
+  maxReconnectAttempts: any;
+  initialBackoffMs: any;
+  maxBackoffMs: any;
+  reconnectState: any;
+  isMonitoring: any;
+  monitoringInterval: any;
+  monitoringIntervalMs: any;
+  stats: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.accountConnectionMonitor = options.accountConnectionMonitor;
     this.autoAccountRelinkingManager = options.autoAccountRelinkingManager;
     this.terminalDashboard = options.terminalDashboard;
@@ -63,7 +75,7 @@ class AutoReconnectManager {
   /**
    * Start monitoring for disconnections
    */
-  startMonitoring(accountPhones = []) {
+  startMonitoring(accountPhones: any[] = []) {
     if (this.isMonitoring) {
       console.log('[AutoReconnect] Monitoring already active');
       return;
@@ -73,7 +85,7 @@ class AutoReconnectManager {
     console.log(`[AutoReconnect] Starting monitoring for ${accountPhones.length} account(s)`);
 
     // Initialize tracking state for each account
-    accountPhones.forEach(phone => {
+    accountPhones.forEach((phone: any) => {
       if (!this.reconnectState.has(phone)) {
         this.reconnectState.set(phone, {
           attempts: 0,
@@ -116,10 +128,11 @@ class AutoReconnectManager {
 
     for (const accountStatus of health.accounts) {
       const phone = accountStatus.phone;
+      const state = this.reconnectState.get(phone);
       
       // Check if account went offline
       if (accountStatus.status === 'offline') {
-        const state = this.reconnectState.get(phone);
+        const _unusedState = state;
         
         if (state && state.status === 'online') {
           // Status changed from online to offline - trigger reconnect
@@ -129,7 +142,7 @@ class AutoReconnectManager {
         }
       } else if (accountStatus.status === 'online') {
         // Account is online, reset reconnect attempts
-        const state = this.reconnectState.get(phone);
+        const _unusedState = state;
         if (state && state.attempts > 0) {
           console.log(`[AutoReconnect] ✅ Reconnected: ${phone} (${state.attempts} attempts needed)`);
           this.stats.successfulReconnects++;
@@ -156,7 +169,7 @@ class AutoReconnectManager {
   /**
    * Attempt to reconnect a single account
    */
-  async _attemptReconnect(phone) {
+  async _attemptReconnect(phone: any) {
     const state = this.reconnectState.get(phone);
     if (!state) return false;
 
@@ -215,7 +228,7 @@ class AutoReconnectManager {
   /**
    * Get current reconnection status for an account
    */
-  getAccountReconnectStatus(phone) {
+  getAccountReconnectStatus(phone: any) {
     const state = this.reconnectState.get(phone);
     if (!state) return null;
 
@@ -233,7 +246,7 @@ class AutoReconnectManager {
    * Get all reconnection states
    */
   getAllReconnectStatus() {
-    const statuses = [];
+    const statuses: any[] = [];
     for (const [phone, state] of this.reconnectState) {
       statuses.push({
         phone,
@@ -283,8 +296,8 @@ class AutoReconnectManager {
   /**
    * Sleep utility
    */
-  _sleep(ms) {
-    return new Promise(resolve => setTimeout(resolve, ms));
+  _sleep(ms: any) {
+    return new Promise((resolve: any) => setTimeout(resolve, ms));
   }
 }
 

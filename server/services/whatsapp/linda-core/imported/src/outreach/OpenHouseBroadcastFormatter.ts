@@ -7,7 +7,7 @@
  */
 
 export class OpenHouseBroadcastFormatter {
-  formatInvitation({ community = 'DAMAC Hills 2', propertyTitle = 'Luxury 4-Bed Villa', dateStr = 'Saturday, 11:00 AM - 3:00 PM', googleMapsUrl = 'https://maps.google.com' } = {}) {
+  formatInvitation({ community = 'DAMAC Hills 2', propertyTitle = 'Luxury 4-Bed Villa', dateStr = 'Saturday, 11:00 AM - 3:00 PM', googleMapsUrl = 'https://maps.google.com' }: Record<string, any> = {}) {
     return [
       `🏡 *EXCLUSIVE WEEKEND OPEN HOUSE INVITATION*`,
       `📍 *Location:* ${propertyTitle}, ${community}`,

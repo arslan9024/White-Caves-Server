@@ -9,7 +9,7 @@ export interface NinaDraftQueueItem {
 export function buildDraftQueueFromUnanswered(
   unansweredReplies: Array<{ phone: string; cluster?: string; lastInboundText?: string }>,
 ): NinaDraftQueueItem[] {
-  return unansweredReplies.map((item) => ({
+  return unansweredReplies.map((item: any) => ({
     recipientPhone: item.phone,
     cluster: item.cluster || 'DAMAC Hills 2',
     suggestedReply: `Thank you for your reply regarding ${item.cluster || 'DAMAC Hills 2'}. Would you like to schedule a quick call?`,

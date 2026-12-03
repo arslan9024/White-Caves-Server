@@ -14,7 +14,7 @@ export class MasterPlanRenderComparator {
    * @param {number} attributes.landscapingDensityPercent
    * @returns {{ compositeFidelityScore: number, grade: string, buyerAdvice: string }}
    */
-  scoreRenderFidelity(attributes = {}) {
+  scoreRenderFidelity(attributes: Record<string, any> = {}) {
     const {
       facadeAccuracyPercent = 90,
       amenityMatchPercent = 85,

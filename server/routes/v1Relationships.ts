@@ -21,7 +21,7 @@ router.get(
     if (search && typeof search === 'string') {
       const q = search.toLowerCase();
       result = result.filter(
-        r =>
+        (r: any) =>
           r.name.toLowerCase().includes(q) ||
           r.id.toLowerCase().includes(q) ||
           r.dealNumber.toLowerCase().includes(q) ||
@@ -39,7 +39,7 @@ router.get(
   asyncHandler(async (req: Request, res: Response) => {
     const { id } = req.params;
     const chain = inMemoryRelationships.find(
-      r => r.id === id || r.dealId === id || r.dealNumber === id
+      (r: any) => r.id === id || r.dealId === id || r.dealNumber === id
     );
     if (!chain) {
       return res.status(404).json({ success: false, error: `Relational chain ${id} not found.` });

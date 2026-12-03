@@ -23,7 +23,7 @@ export class OffPlanCommissionEscrowLedger {
     totalCommissionPct = 5.0,
     partnerBrokerAgency = 'Self',
     partnerSplitPct = 50
-  }) {
+  }: any) {
     const totalCommissionAed = saleValueAed * (totalCommissionPct / 100);
     const hasExternalPartner = partnerBrokerAgency !== 'Self';
     const partnerShareAed = hasExternalPartner ? totalCommissionAed * (partnerSplitPct / 100) : 0;

@@ -631,14 +631,14 @@ await test('Offer workflow emits recruitment audit events', async () => {
     assert(respondResponse.status === 200, 'Expected HTTP 200 for audit respond request');
   });
 
-  const eventNames = auditEvents.map(e => e.eventType);
+  const eventNames = auditEvents.map((e: any) => e.eventType);
   assert(eventNames.includes('offer_approved'), 'Expected offer_approved audit event');
   assert(
     eventNames.includes('offer_response_recorded'),
     'Expected offer_response_recorded audit event'
   );
 
-  const approvalEvent = auditEvents.find(e => e.eventType === 'offer_approved');
+  const approvalEvent = auditEvents.find((e: any) => e.eventType === 'offer_approved');
   assert(approvalEvent.payload.actor_role === 'hr', 'Expected actor role in audit payload');
   assert(approvalEvent.payload.actor_id === 'user-hr-1', 'Expected actor id in audit payload');
 
@@ -802,11 +802,11 @@ await test('POST /applications/:application_id/manager-review shortlist updates 
   assert(updatedStatuses[0] === 'shortlisted', 'Expected application status update');
   assert(candidateStatuses[0] === 'under_review', 'Expected candidate status update');
   assert(
-    auditEvents.some(e => e.eventType === 'manager_review_submitted'),
+    auditEvents.some((e: any) => e.eventType === 'manager_review_submitted'),
     'Expected manager review audit event'
   );
 
-  const auditEvent = auditEvents.find(e => e.eventType === 'manager_review_submitted');
+  const auditEvent = auditEvents.find((e: any) => e.eventType === 'manager_review_submitted');
   assert(
     auditEvent.payload.actor_role === 'hiring_manager',
     'Expected hiring_manager actor in audit payload'

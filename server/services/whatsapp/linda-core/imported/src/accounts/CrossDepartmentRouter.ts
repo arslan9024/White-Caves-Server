@@ -39,7 +39,7 @@ export class CrossDepartmentRouter {
    * @param {Object} clientInfo
    * @returns {Object}
    */
-  createRoutingTicket(department, clientInfo) {
+  createRoutingTicket(department: any, clientInfo: any) {
     return {
       ticketId: `dept_${Date.now()}`,
       targetDepartment: department,

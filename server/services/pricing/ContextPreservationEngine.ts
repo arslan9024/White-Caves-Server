@@ -1,7 +1,11 @@
 import { ContextAnalysisHelpers } from './contextAnalysisHelpers.js';
 
 export class ContextPreservationEngine extends ContextAnalysisHelpers {
+  conversationContexts: any;
+  retentionPeriod: any;
+
   constructor() {
+    super();
     this.conversationContexts = new Map(); // conversationId -> context
     this.retentionPeriod = 30 * 24 * 60 * 60 * 1000; // 30 days
   }
@@ -9,7 +13,7 @@ export class ContextPreservationEngine extends ContextAnalysisHelpers {
   /**
    * Initialize context for a new conversation
    */
-  initializeContext(conversationId, clientData = {}) {
+  initializeContext(conversationId: any, clientData: Record<string, any> = {}) {
     const context = {
       conversationId,
       clientId: clientData.clientId,
@@ -43,7 +47,7 @@ export class ContextPreservationEngine extends ContextAnalysisHelpers {
   /**
    * Add message to conversation history
    */
-  addMessage(conversationId, message) {
+  addMessage(conversationId: any, message: any) {
     const context = this.conversationContexts.get(conversationId);
     if (!context) {
       return { error: 'Context not found' };
@@ -77,7 +81,7 @@ export class ContextPreservationEngine extends ContextAnalysisHelpers {
   /**
    * Switch current assistant and prepare handoff
    */
-  switchAssistant(conversationId, newAssistantId, reason = '') {
+  switchAssistant(conversationId: any, newAssistantId: any, reason = '') {
     const context = this.conversationContexts.get(conversationId);
     if (!context) {
       return { error: 'Context not found' };
@@ -108,7 +112,7 @@ export class ContextPreservationEngine extends ContextAnalysisHelpers {
   /**
    * Get context for current assistant
    */
-  getContextForAssistant(conversationId, assistantId) {
+  getContextForAssistant(conversationId: any, assistantId: any) {
     const context = this.conversationContexts.get(conversationId);
     if (!context) {
       return { error: 'Context not found' };
@@ -134,7 +138,7 @@ export class ContextPreservationEngine extends ContextAnalysisHelpers {
   /**
    * Generate context summary for brief review
    */
-  _generateContextSummary(context) {
+  _generateContextSummary(context: any) {
     const messages = context.conversationHistory.slice(-20); // Last 20 messages
 
     let summary = `Client: ${context.clientName} (${context.clientTier} tier)\n`;
@@ -144,8 +148,8 @@ export class ContextPreservationEngine extends ContextAnalysisHelpers {
     summary += `Key Points:\n`;
 
     // Extract key points from last messages
-    const keyMessages = messages.filter(m => m.type === 'TEXT' && m.content.length > 50);
-    keyMessages.slice(-3).forEach(msg => {
+    const keyMessages = messages.filter((m: any) => m.type === 'TEXT' && m.content.length > 50);
+    keyMessages.slice(-3).forEach((msg: any) => {
       const brief = msg.content.substring(0, 100) + (msg.content.length > 100 ? '...' : '');
       summary += `  - ${msg.senderName}: ${brief}\n`;
     });
@@ -156,9 +160,9 @@ export class ContextPreservationEngine extends ContextAnalysisHelpers {
   /**
    * Generate handoff summary
    */
-  _generateHandoffSummary(context, newAssistantId) {
+  _generateHandoffSummary(context: any, newAssistantId: any) {
     const lastMessage = context.conversationHistory[context.conversationHistory.length - 1];
-    const clientMessages = context.conversationHistory.filter(m => m.sender === 'CLIENT');
+    const clientMessages = context.conversationHistory.filter((m: any) => m.sender === 'CLIENT');
     const latestClientMessage = clientMessages[clientMessages.length - 1];
 
     return {
@@ -177,7 +181,7 @@ export class ContextPreservationEngine extends ContextAnalysisHelpers {
   /**
    * Prepare context for new assistant to use
    */
-  _prepareContextForAssistant(context, assistantId) {
+  _prepareContextForAssistant(context: any, assistantId: any) {
     const recentMessages = context.conversationHistory.slice(-10);
 
     return {
@@ -190,16 +194,16 @@ export class ContextPreservationEngine extends ContextAnalysisHelpers {
       clientData: {
         budget: context.clientBudget,
         preferences: context.clientPreferences,
-        previousAssistants: context.previousAssistants.map(a => a.assistantId),
+        previousAssistants: context.previousAssistants.map((a: any) => a.assistantId),
       },
       immediateContext: {
-        lastClientMessage: context.conversationHistory.filter(m => m.sender === 'CLIENT').pop()
+        lastClientMessage: context.conversationHistory.filter((m: any) => m.sender === 'CLIENT').pop()
           ?.content,
         conversationTopic: this._identifyMainTopic(context),
         pendingActions: this._extractPendingActions(context),
         blockers: this._identifyBlockers(context),
       },
-      recentHistory: recentMessages.map(m => ({
+      recentHistory: recentMessages.map((m: any) => ({
         speaker: m.senderName,
         message: m.content,
         intent: m.intent,

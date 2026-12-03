@@ -23,7 +23,15 @@ import services from '../core/ServiceRegistry.js';
 import CampaignCommands from './CampaignCommands.js';
 
 export class LindaCommandHandler {
-  constructor(logBotFn) {
+  [key: string]: any;
+  logBot: any;
+  registry: any;
+  learner: any;
+  commandHandlers: any;
+  sessionAuth: any;
+  usageStats: any;
+
+  constructor(logBotFn: any) {
     this.logBot = logBotFn || console.log;
     this.registry = LindaCommandRegistry;
     this.learner = new LindaConversationLearner();

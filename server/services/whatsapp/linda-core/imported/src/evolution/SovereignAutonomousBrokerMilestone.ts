@@ -8,7 +8,10 @@ export class SovereignAutonomousBrokerMilestone {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  totalUpgradesCount: any;
+  pillars: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.totalUpgradesCount = 400;
     this.pillars = [
       'Pillar 1: WhatsApp Multi-Account Core & Session Resilience',

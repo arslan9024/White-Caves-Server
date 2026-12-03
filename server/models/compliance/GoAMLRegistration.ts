@@ -283,17 +283,19 @@ GoAMLRegistrationSchema.index({ 'authorizedRepresentative.email': 1 });
 GoAMLRegistrationSchema.index({ registrationValidUntil: 1 });
 
 // Middleware: Update updatedAt on save
-GoAMLRegistrationSchema.pre('save', function(next) {
+GoAMLRegistrationSchema.pre('save', function(next: any) {
   this.updatedAt = new Date();
   
   // Calculate overall completion percentage
-  const sections = [
-    this.completionStatus.entityInfo.completed ? 25 : 0,
-    this.completionStatus.userDetails.completed ? 25 : 0,
-    this.completionStatus.documents.completed ? 25 : 0,
-    this.completionStatus.termsAccepted.completed ? 25 : 0
-  ];
-  this.completionStatus.overallCompletion = sections.reduce((a, b) => a + b, 0);
+  if (this.completionStatus) {
+    const sections = [
+      this.completionStatus.entityInfo?.completed ? 25 : 0,
+      this.completionStatus.userDetails?.completed ? 25 : 0,
+      this.completionStatus.documents?.completed ? 25 : 0,
+      this.completionStatus.termsAccepted?.completed ? 25 : 0
+    ];
+    this.completionStatus.overallCompletion = sections.reduce((a: number, b: number) => a + b, 0);
+  }
   
   next();
 });

@@ -295,7 +295,7 @@ export function filterInventoryByActorScope<T extends ScopedInventoryRecord>(
     return { scope: 'ALL_COMPANY_INVENTORY', total: items.length, items };
   }
   const filtered = items.filter(
-    item =>
+    (item: any) =>
       item.discoveredByUserId === actor.userId ||
       item.agentId === actor.userId ||
       item.ownerAgentId === actor.userId

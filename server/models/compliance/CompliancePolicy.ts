@@ -25,7 +25,7 @@ const CompliancePolicySchema = new mongoose.Schema({
   },
   versionString: {
     type: String,
-    default: function() {
+    default: function(this: any): string {
       return `${this.version.major}.${this.version.minor}.${this.version.patch}`;
     }
   },
@@ -188,9 +188,9 @@ CompliancePolicySchema.index({ effectiveDate: 1 });
 CompliancePolicySchema.index({ tags: 1 });
 
 // Middleware: Update updatedAt on save
-CompliancePolicySchema.pre('save', function(next) {
+CompliancePolicySchema.pre('save', function(next: any) {
   this.updatedAt = new Date();
-  if (!this.versionString) {
+  if (!this.versionString && this.version) {
     this.versionString = `${this.version.major}.${this.version.minor}.${this.version.patch}`;
   }
   next();

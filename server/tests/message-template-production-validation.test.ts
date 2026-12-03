@@ -43,7 +43,7 @@ test('Validation catches undeclared body variables', () => {
   const validation = MessageTemplateService.validateTemplateForProduction('invalid_validation_template');
   assert(validation.valid === false, 'Expected template with undeclared variable to be invalid');
   assert(
-    validation.issues.some(issue => issue.includes('Variables used in body but not declared')),
+    validation.issues.some((issue: any) => issue.includes('Variables used in body but not declared')),
     'Expected undeclared variable issue'
   );
 

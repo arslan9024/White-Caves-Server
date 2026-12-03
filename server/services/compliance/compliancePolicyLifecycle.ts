@@ -1,7 +1,7 @@
-import CompliancePolicy from '../../models/CompliancePolicy.js';
-import PolicyAuditLog from '../../models/PolicyAuditLog.js';
+import CompliancePolicy from '../../models/compliance/CompliancePolicy.js';
+import ApprovalWorkflow from '../../models/compliance/ApprovalWorkflow.js';
 
-export async function signPolicyHelper(policyId, stageIndex, signerName, signerId, signatureData, ipAddress, deviceInfo) {
+export async function signPolicyHelper(policyId: any, stageIndex: any, signerName: any, signerId: any, signatureData: any, ipAddress: any, deviceInfo: any) {
     try {
       const policy = await CompliancePolicy.findById(policyId);
       if (!policy) throw new Error('Policy not found');
@@ -58,7 +58,7 @@ export async function signPolicyHelper(policyId, stageIndex, signerName, signerI
   /**
    * Publish policy (make it active)
    */
-export async function publishPolicyHelper(policyId, publishedBy, ipAddress) {
+export async function publishPolicyHelper(policyId: any, publishedBy: any, ipAddress: any) {
     try {
       const policy = await CompliancePolicy.findById(policyId);
       if (!policy) throw new Error('Policy not found');
@@ -95,7 +95,7 @@ export async function publishPolicyHelper(policyId, publishedBy, ipAddress) {
   /**
    * Generate PDF version of policy
    */
-export async function generatePDFHelper(policyId) {
+export async function generatePDFHelper(policyId: any) {
     try {
       const policy = await CompliancePolicy.findById(policyId);
       if (!policy) throw new Error('Policy not found');
@@ -119,7 +119,7 @@ export async function generatePDFHelper(policyId) {
   /**
    * Get version history
    */
-export async function getVersionHistoryHelper(policyId) {
+export async function getVersionHistoryHelper(policyId: any) {
     try {
       const policy = await CompliancePolicy.findById(policyId).select('versionHistory title policyType');
       if (!policy) throw new Error('Policy not found');
@@ -137,7 +137,7 @@ export async function getVersionHistoryHelper(policyId) {
   /**
    * Archive policy
    */
-export async function archivePolicyHelper(policyId, reason, archivedBy, ipAddress) {
+export async function archivePolicyHelper(policyId: any, reason: any, archivedBy: any, ipAddress: any) {
     try {
       const policy = await CompliancePolicy.findById(policyId);
       if (!policy) throw new Error('Policy not found');
@@ -170,14 +170,14 @@ export async function getComplianceStatusHelper() {
       const allPolicies = await CompliancePolicy.find({ status: { $in: ['active', 'approved'] } });
       
       const status = {
-        activePolicies: allPolicies.filter(p => p.status === 'active').length,
-        approvedPolicies: allPolicies.filter(p => p.status === 'approved').length,
-        policiesNeedingReview: allPolicies.filter(p => p.nextReviewDate && p.nextReviewDate < new Date()).length,
-        upcomingReviews: allPolicies.map(p => ({
+        activePolicies: allPolicies.filter((p: any) => p.status === 'active').length,
+        approvedPolicies: allPolicies.filter((p: any) => p.status === 'approved').length,
+        policiesNeedingReview: allPolicies.filter((p: any) => p.nextReviewDate && p.nextReviewDate < new Date()).length,
+        upcomingReviews: allPolicies.map((p: any) => ({
           title: p.title,
           nextReviewDate: p.nextReviewDate,
-          daysUntilReview: Math.ceil((p.nextReviewDate - new Date()) / (1000 * 60 * 60 * 24))
-        })).sort((a, b) => a.daysUntilReview - b.daysUntilReview).slice(0, 5)
+          daysUntilReview: Math.ceil((new Date(p.nextReviewDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
+        })).sort((a: any, b: any) => a.daysUntilReview - b.daysUntilReview).slice(0, 5)
       };
 
       return status;

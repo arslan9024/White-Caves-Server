@@ -2,7 +2,7 @@ const ApprovalWorkflow = require('../models/compliance/ApprovalWorkflow');
 const logger = require('../../config/logger');
 const emailService = require('./EmailService');
 
-export async function getAuditTrailHelper(workflowId) {
+export async function getAuditTrailHelper(workflowId: any) {
     try {
       const workflow = await ApprovalWorkflow.findById(workflowId)
         .select('auditTrail documentTitle')
@@ -14,7 +14,7 @@ export async function getAuditTrailHelper(workflowId) {
 
       return {
         documentTitle: workflow.documentTitle,
-        auditTrail: workflow.auditTrail.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp)),
+        auditTrail: workflow.auditTrail.sort((a: any, b: any) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()),
       };
     } catch (error: any) {
       logger.error(`Error retrieving audit trail: ${error.message}`);
@@ -28,7 +28,7 @@ export async function getAuditTrailHelper(workflowId) {
    * @param {string} userEmail - User email
    * @returns {Promise<Array>} Pending workflows
    */
-export async function getPendingApprovalsForUserHelper(userId, userEmail) {
+export async function getPendingApprovalsForUserHelper(userId: any, userEmail: any) {
     try {
       // Find workflows where this user is an approver in a pending stage
       const workflows = await ApprovalWorkflow.find({
@@ -41,12 +41,12 @@ export async function getPendingApprovalsForUserHelper(userId, userEmail) {
         .lean();
 
       // Filter to only workflows where user is an approver
-      const pendingForUser = workflows.filter((workflow) => {
-        const pendingStage = workflow.approvalStages.find((s) => s.status === 'pending');
+      const pendingForUser = workflows.filter((workflow: any) => {
+        const pendingStage = workflow.approvalStages.find((s: any) => s.status === 'pending');
         if (!pendingStage) return false;
 
         return pendingStage.requiredApprovers.some(
-          (approver) => approver.approverId === userId || approver.email === userEmail
+          (approver: any) => approver.approverId === userId || approver.email === userEmail
         );
       });
 
@@ -63,14 +63,14 @@ export async function getPendingApprovalsForUserHelper(userId, userEmail) {
    * @param {number} stageNumber - Stage number
    * @returns {Promise<void>}
    */
-export async function notifyApproversHelper(workflowId, stageNumber) {
+export async function notifyApproversHelper(workflowId: any, stageNumber: any) {
     try {
       const workflow = await ApprovalWorkflow.findById(workflowId);
       if (!workflow) {
         throw new Error('Workflow not found');
       }
 
-      const stage = workflow.approvalStages.find((s) => s.stageNumber === stageNumber);
+      const stage = workflow.approvalStages.find((s: any) => s.stageNumber === stageNumber);
       if (!stage) {
         throw new Error('Stage not found');
       }
@@ -102,7 +102,7 @@ export async function notifyApproversHelper(workflowId, stageNumber) {
    * @param {string} workflowId - Approval workflow ID
    * @returns {Promise<Object>} Certificate data
    */
-export async function generateApprovalCertificateHelper(workflowId) {
+export async function generateApprovalCertificateHelper(workflowId: any) {
     try {
       const workflow = await ApprovalWorkflow.findById(workflowId);
 
@@ -117,8 +117,8 @@ export async function generateApprovalCertificateHelper(workflowId) {
         documentType: workflow.documentType,
         issuedDate: new Date(),
         approvalDate: workflow.approvedAt,
-        allApprovers: workflow.approvalStages.flatMap((stage) =>
-          stage.approvals.map((approval) => ({
+        allApprovers: workflow.approvalStages.flatMap((stage: any) =>
+          stage.approvals.map((approval: any) => ({
             name: approval.approverName,
             title: approval.approverTitle,
             approvalDate: approval.approvalTimestamp,
@@ -146,7 +146,7 @@ export async function generateApprovalCertificateHelper(workflowId) {
    * @param {string} workflowId - Approval workflow ID
    * @returns {Promise<Buffer>} PDF buffer
    */
-export async function exportWorkflowAsPDFHelper(workflowId) {
+export async function exportWorkflowAsPDFHelper(workflowId: any) {
     try {
       const workflow = await ApprovalWorkflow.findById(workflowId);
       if (!workflow) {

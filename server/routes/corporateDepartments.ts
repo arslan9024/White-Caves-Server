@@ -50,9 +50,9 @@ router.get(
       .populate({ path: 'directorOrManagerId', select: 'fullName role' });
 
     const result = await Promise.all(
-      departments.map(async dept => {
+      departments.map(async (dept: any) => {
         const subDepts = await DepartmentNode.find({ parentDeptId: dept._id });
-        const subDeptIds = subDepts.map(s => s._id);
+        const subDeptIds = subDepts.map((s: any) => s._id);
         const squads = await TeamSquad.find({ subDepartmentId: { $in: subDeptIds } });
         const headcount = await Personnel.countDocuments({
           $or: [{ departmentId: dept._id }, { subDepartmentId: { $in: subDeptIds } }],
@@ -102,11 +102,11 @@ router.get(
     if (!dept) throw new AppError('Corporate department not found', 404);
 
     const subDepts = await DepartmentNode.find({ parentDeptId: dept._id }).sort({ order: 1 });
-    const subDeptIds = subDepts.map(s => s._id);
+    const subDeptIds = subDepts.map((s: any) => s._id);
     const squads = await TeamSquad.find({ subDepartmentId: { $in: subDeptIds } })
       .sort({ order: 1 })
       .populate({ path: 'supervisorId', select: 'employeeId fullName role isVirtual title' });
-    const squadIds = squads.map(sq => sq._id);
+    const squadIds = squads.map((sq: any) => sq._id);
     const members = await Personnel.find({ teamSquadId: { $in: squadIds } }).select(
       '_id employeeId fullName role employmentType isVirtual title status teamSquadId'
     );

@@ -16,7 +16,7 @@ class PropertyOwnershipService {
    * Add owner to property
    * Validates: person exists, property exists, no duplicate link, percentage valid
    */
-  static async createOwnership(ownershipData) {
+  static async createOwnership(ownershipData: any) {
     try {
       // Validate data
       const validation = await ValidationHelper.validatePropertyOwnership(
@@ -38,7 +38,7 @@ class PropertyOwnershipService {
       const linkId = `OWNERSHIP-${new Date().toISOString().split('T')[0].replace(/-/g, '')}-${Math.random().toString(36).substr(2, 5).toUpperCase()}`;
 
       // Create ownership
-      const ownership = new PropertyOwnership({
+      const ownership: any = new PropertyOwnership({
         linkId,
         personId: ownershipData.personId,
         propertyId: ownershipData.propertyId,
@@ -68,13 +68,13 @@ class PropertyOwnershipService {
   /**
    * Find all owners of a property
    */
-  static async findPropertyOwners(propertyId) {
+  static async findPropertyOwners(propertyId: any) {
     try {
       const owners = await QueryHelper.findAllOwners(PropertyOwnership, propertyId);
       return {
         success: true,
         count: owners.length,
-        owners: owners.map(o => ({
+        owners: owners.map((o: any) => ({
           personId: o.personId._id,
           firstName: o.personId.firstName,
           lastName: o.personId.lastName,
@@ -91,13 +91,13 @@ class PropertyOwnershipService {
   /**
    * Find all properties owned by a person
    */
-  static async findPersonProperties(personId) {
+  static async findPersonProperties(personId: any) {
     try {
       const properties = await PropertyOwnership.findByOwner(personId);
       return {
         success: true,
         count: properties.length,
-        properties: properties.map(p => ({
+        properties: properties.map((p: any) => ({
           linkId: p.linkId,
           propertyId: p.propertyId._id,
           clusterId: p.propertyId.clusterId,
@@ -115,13 +115,13 @@ class PropertyOwnershipService {
   /**
    * Get co-owners of property
    */
-  static async getCoOwners(propertyId) {
+  static async getCoOwners(propertyId: any) {
     try {
       const coOwners = await QueryHelper.getPropertyCoOwners(PropertyOwnership, propertyId);
       return {
         success: true,
         count: coOwners.length,
-        coOwners: coOwners.map(o => ({
+        coOwners: coOwners.map((o: any) => ({
           personId: o.personId._id,
           firstName: o.personId.firstName,
           lastName: o.personId.lastName,
@@ -137,7 +137,7 @@ class PropertyOwnershipService {
   /**
    * Get portfolio statistics for owner
    */
-  static async getPortfolioStats(personId) {
+  static async getPortfolioStats(personId: any) {
     try {
       const stats = await QueryHelper.getOwnerPortfolioStats(PropertyOwnership, personId);
       return {
@@ -147,7 +147,7 @@ class PropertyOwnershipService {
           totalOwnershipPercentage: stats.totalOwnershipPercentage,
           totalAcquisitionValue: stats.totalAcquisitionValue,
           totalCurrentValue: stats.totalCurrentValue,
-          properties: stats.properties.map(p => ({
+          properties: stats.properties.map((p: any) => ({
             linkId: p.linkId,
             ownershipPercentage: p.ownershipPercentage,
             acquisitionPrice: p.acquisitionPrice,
@@ -163,9 +163,9 @@ class PropertyOwnershipService {
   /**
    * Mark as disposed (sold)
    */
-  static async markAsDisposed(linkId, disposalDate, disposalPrice) {
+  static async markAsDisposed(linkId: any, disposalDate: any, disposalPrice: any) {
     try {
-      const ownership = await PropertyOwnership.findOne({ linkId });
+      const ownership: any = await PropertyOwnership.findOne({ linkId });
       if (!ownership) {
         return { success: false, error: 'Ownership record not found' };
       }
@@ -185,9 +185,9 @@ class PropertyOwnershipService {
   /**
    * Update valuation
    */
-  static async updateValuation(linkId, newValue, valuationDate = new Date()) {
+  static async updateValuation(linkId: any, newValue: any, valuationDate = new Date()) {
     try {
-      const ownership = await PropertyOwnership.findOne({ linkId });
+      const ownership: any = await PropertyOwnership.findOne({ linkId });
       if (!ownership) {
         return { success: false, error: 'Ownership record not found' };
       }
@@ -209,9 +209,9 @@ class PropertyOwnershipService {
   /**
    * Get ownership by ID
    */
-  static async findById(linkId) {
+  static async findById(linkId: any) {
     try {
-      const ownership = await PropertyOwnership.findOne({ linkId })
+      const ownership: any = await PropertyOwnership.findOne({ linkId })
         .populate('personId')
         .populate('propertyId');
 
@@ -238,7 +238,7 @@ class PropertyOwnershipService {
       return {
         success: true,
         count: ownerships.length,
-        ownerships: ownerships.map(o => o.toObject())
+        ownerships: ownerships.map((o: any) => o.toObject())
       };
     } catch (error: any) {
       return { success: false, error: error.message };
@@ -248,7 +248,7 @@ class PropertyOwnershipService {
   /**
    * Find properties with financing
    */
-  static async findFinancedProperties(personId) {
+  static async findFinancedProperties(personId: any) {
     try {
       const properties = await PropertyOwnership.find({
         personId,
@@ -259,7 +259,7 @@ class PropertyOwnershipService {
       return {
         success: true,
         count: properties.length,
-        properties: properties.map(p => p.toObject())
+        properties: properties.map((p: any) => p.toObject())
       };
     } catch (error: any) {
       return { success: false, error: error.message };

@@ -13,7 +13,7 @@ export class WhatsAppAudioIvrMenu {
    * @param {string} options.clientName
    * @returns {Object} Structured IVR message payload
    */
-  buildAudioMenu(options = {}) {
+  buildAudioMenu(options: Record<string, any> = {}) {
     const { audioUrl, clientName = 'Valued Guest' } = options;
 
     return {

@@ -1,4 +1,21 @@
-export const EMPLOYEES_SEED = [
+export interface EmployeeSeedRecord {
+  employeeId: string;
+  name: string;
+  email: string;
+  departmentCode: string;
+  jobTitle: string;
+  level: string;
+  reportsTo: string | null;
+  responsibilities: string[];
+  contact: { phone: string; extension: string };
+  employment: { type: string; status: string; hireDate: Date; costCenter: string };
+  aiAssistant?: string;
+  salary: { grade: string; currency: string };
+  photo: string;
+  order: number;
+}
+
+export const EMPLOYEES_SEED: EmployeeSeedRecord[] = [
   {
     employeeId: 'WC-EMP-001',
     name: 'Arslan Malik',
@@ -276,8 +293,8 @@ const departmentStaff = {
 };
 
 let empCounter = 11;
-Object.entries(departmentStaff).forEach(([deptCode, staff]) => {
-  staff.forEach(person => {
+Object.entries(departmentStaff).forEach(([deptCode, staff]: any) => {
+  staff.forEach((person: any) => {
     EMPLOYEES_SEED.push({
       employeeId: `WC-EMP-${String(empCounter).padStart(3, '0')}`,
       name: person.name,
@@ -285,7 +302,7 @@ Object.entries(departmentStaff).forEach(([deptCode, staff]) => {
       departmentCode: deptCode,
       jobTitle: person.title,
       level: person.level,
-      reportsTo: EMPLOYEES_SEED.find(e => e.departmentCode === deptCode && e.level === 'Director')?.employeeId || null,
+      reportsTo: EMPLOYEES_SEED.find((e: any) => e.departmentCode === deptCode && e.level === 'Director')?.employeeId || null,
       responsibilities: [`${person.title} responsibilities`],
       contact: { phone: `+9715${String(Math.floor(Math.random() * 90000000) + 10000000)}`, extension: String(empCounter + 100) },
       employment: { type: 'full-time', status: 'active', hireDate: new Date(2021, Math.floor(Math.random() * 12), Math.floor(Math.random() * 28) + 1), costCenter: `CC-${deptCode}-${String(empCounter).padStart(2, '0')}` },

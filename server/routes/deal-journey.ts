@@ -35,7 +35,7 @@ router.get('/agent/:agentId', async (req: any, res: any) => {
     const { agentId } = req.params;
     const { status } = req.query;
 
-    const filter = { agentId };
+    const filter: Record<string, any> = { agentId };
     if (status) filter.overallStatus = status;
 
     const deals = await DealJourney.find(filter)
@@ -92,7 +92,7 @@ router.patch('/:id/stage/:stageId', async (req: any, res: any) => {
       return res.status(404).json({ error: 'Deal journey not found' });
     }
 
-    const stage = dealJourney.stages.find((s) => s.stageId === stageId);
+    const stage = dealJourney.stages.find((s: any) => s.stageId === stageId);
 
     if (!stage) {
       return res.status(404).json({ error: 'Stage not found' });
@@ -108,13 +108,13 @@ router.patch('/:id/stage/:stageId', async (req: any, res: any) => {
     }
 
     // Update overall status
-    const completedStages = dealJourney.stages.filter((s) => s.status === 'completed').length;
+    const completedStages = dealJourney.stages.filter((s: any) => s.status === 'completed').length;
     if (completedStages === dealJourney.stages.length) {
       dealJourney.overallStatus = 'completed';
       dealJourney.actualCompletionDate = new Date();
     } else {
       // Find the current stage
-      const currentStage = dealJourney.stages.find((s) => s.status === 'in_progress');
+      const currentStage: any = dealJourney.stages.find((s: any) => s.status === 'in_progress');
       if (currentStage) {
         if (currentStage.stageId.includes('offer')) dealJourney.overallStatus = 'offer_stage';
         else if (currentStage.stageId.includes('approval'))
@@ -151,13 +151,13 @@ router.post('/:id/stage/:stageId/activity', async (req: any, res: any) => {
       return res.status(404).json({ error: 'Deal journey not found' });
     }
 
-    const stage = dealJourney.stages.find((s) => s.stageId === stageId);
+    const stage = dealJourney.stages.find((s: any) => s.stageId === stageId);
 
     if (!stage) {
       return res.status(404).json({ error: 'Stage not found' });
     }
 
-    stage.activities.push({
+    (stage.activities as any).push({
       activityType,
       description,
       timestamp: new Date(),
@@ -254,14 +254,14 @@ router.get('/:userId/notifications', async (req: any, res: any) => {
       'notifications.recipientId': userId,
     });
 
-    const notifications = [];
+    const notifications: any[] = [];
 
     for (const deal of deals) {
       if (Array.isArray(deal.notifications)) {
         for (const n of deal.notifications) {
           if (n && n.recipientId && n.recipientId.toString() === userId) {
             notifications.push({
-              ...n._doc,
+              ...((n as any)._doc || n),
               dealId: deal._id,
             });
           }
@@ -269,7 +269,7 @@ router.get('/:userId/notifications', async (req: any, res: any) => {
       }
     }
 
-    notifications.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    notifications.sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
     res.json({
       success: true,

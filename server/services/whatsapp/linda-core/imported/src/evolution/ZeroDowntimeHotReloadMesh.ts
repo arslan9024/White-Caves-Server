@@ -8,7 +8,10 @@ export class ZeroDowntimeHotReloadMesh {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  liveConfigs: any;
+  reloadCount: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.liveConfigs = new Map(Object.entries(options.initialConfig || {}));
     this.reloadCount = 0;
   }
@@ -19,7 +22,7 @@ export class ZeroDowntimeHotReloadMesh {
    * @param {any} newConfigValue
    * @returns {Object}
    */
-  hotReloadConfig(configKey, newConfigValue) {
+  hotReloadConfig(configKey: any, newConfigValue: any) {
     const previous = this.liveConfigs.get(configKey);
     this.liveConfigs.set(configKey, newConfigValue);
     this.reloadCount++;
@@ -40,7 +43,7 @@ export class ZeroDowntimeHotReloadMesh {
    * @param {string} configKey
    * @returns {any}
    */
-  getConfig(configKey) {
+  getConfig(configKey: any) {
     return this.liveConfigs.get(configKey);
   }
 }

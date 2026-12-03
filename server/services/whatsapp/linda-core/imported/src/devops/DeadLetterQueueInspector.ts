@@ -6,6 +6,8 @@
  */
 
 export class DeadLetterQueueInspector {
+  deadLetterItems: any;
+
   constructor() {
     this.deadLetterItems = new Map(); // id -> item
   }
@@ -18,7 +20,7 @@ export class DeadLetterQueueInspector {
    * @param {string} failedPayload.errorReason
    * @returns {string} DLQ item ID
    */
-  enqueueFailed(failedPayload) {
+  enqueueFailed(failedPayload: any) {
     const id = `dlq_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
     this.deadLetterItems.set(id, {
       id,
@@ -35,10 +37,10 @@ export class DeadLetterQueueInspector {
    * @param {string} [statusFilter]
    * @returns {Array<Object>}
    */
-  listFailed(statusFilter) {
+  listFailed(statusFilter: any) {
     const items = Array.from(this.deadLetterItems.values());
     if (statusFilter) {
-      return items.filter(i => i.status === statusFilter);
+      return items.filter((i: any) => i.status === statusFilter);
     }
     return items;
   }
@@ -48,7 +50,7 @@ export class DeadLetterQueueInspector {
    * @param {string} id
    * @returns {Object|null}
    */
-  requeueItem(id) {
+  requeueItem(id: any) {
     const item = this.deadLetterItems.get(id);
     if (!item) return null;
 
@@ -64,7 +66,7 @@ export class DeadLetterQueueInspector {
    * @param {string} id
    * @returns {boolean}
    */
-  discardItem(id) {
+  discardItem(id: any) {
     return this.deadLetterItems.delete(id);
   }
 }

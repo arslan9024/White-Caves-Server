@@ -108,7 +108,7 @@ export async function getAgentPerformance(): Promise<AgentPerformance[]> {
   }
 
   // Sort by conversion rate (best performers first)
-  performances.sort((a, b) => b.conversionRate - a.conversionRate);
+  performances.sort((a: any, b: any) => b.conversionRate - a.conversionRate);
 
   return performances;
 }
@@ -139,7 +139,7 @@ export async function getRoutingRules(): Promise<RoutingRule[]> {
   // Generate rules: assign best agents to luxury, distribute others
   for (const tier of budgetTiers) {
     // Pick the best available agent for this tier
-    const bestAgent = agents.find(a => a.currentLoad < 30) || agents[0];
+    const bestAgent = agents.find((a: any) => a.currentLoad < 30) || agents[0];
     if (!bestAgent) continue;
 
     for (const propType of propertyTypes) {

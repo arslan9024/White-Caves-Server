@@ -26,7 +26,7 @@ export class SpintaxSyntaxEngine {
     const matches = template.match(/\{([^{}]+)\}/g);
     if (!matches) return 1;
 
-    return matches.reduce((acc, match) => {
+    return matches.reduce((acc: any, match: any) => {
       const choices = match.slice(1, -1).split('|').length;
       return acc * choices;
     }, 1);

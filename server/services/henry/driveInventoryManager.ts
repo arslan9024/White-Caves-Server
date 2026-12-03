@@ -81,8 +81,8 @@ export async function enforceUnitFormula(input: {
     }
 
     const exact =
-      matches.find(m => normalizeNameKey(m.name) === normalizeNameKey(cleanTarget)) || matches[0];
-    const others = shouldMerge ? matches.filter(m => m.id !== exact.id) : [];
+      matches.find((m: any) => normalizeNameKey(m.name) === normalizeNameKey(cleanTarget)) || matches[0];
+    const others = shouldMerge ? matches.filter((m: any) => m.id !== exact.id) : [];
     return mergeFolderListIntoPrimary({
       primary: { ...exact },
       duplicates: others,

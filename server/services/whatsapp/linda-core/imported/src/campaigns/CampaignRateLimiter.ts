@@ -21,6 +21,13 @@ class CampaignRateLimiter {
   CHECK_INTERVAL = 1000;              // Check rate limit every 1 second
   RESET_HOUR_UTC = 0;                 // Reset at midnight UTC
   
+  accountLimits: any;
+  campaignLimits: any;
+  recentFailures: any;
+  failureThreshold: any;
+  failureWindowMs: any;
+  cooldownMs: any;
+
   constructor() {
     this.accountLimits = new Map();    // Track per-account limits
     this.campaignLimits = new Map();   // Track per-campaign limits
@@ -34,7 +41,7 @@ class CampaignRateLimiter {
    * Check if we can send a message for a campaign
    * Returns detailed permission with reasons
    */
-  async canSendMessage(campaignId, accountPhone, messagesPerDayLimit = 10) {
+  async canSendMessage(campaignId: any, accountPhone: any, messagesPerDayLimit = 10) {
     try {
       if (!campaignId || !accountPhone) {
         return {
@@ -84,14 +91,14 @@ class CampaignRateLimiter {
     }
   }
 
-  _getRecentFailures(accountPhone) {
+  _getRecentFailures(accountPhone: any) {
     const cutoff = Date.now() - this.failureWindowMs;
-    const recent = (this.recentFailures.get(accountPhone) || []).filter((time) => time >= cutoff);
+    const recent = (this.recentFailures.get(accountPhone) || []).filter((time: any) => time >= cutoff);
     this.recentFailures.set(accountPhone, recent);
     return recent;
   }
 
-  recordOutcome(accountPhone, succeeded) {
+  recordOutcome(accountPhone: any, succeeded: any) {
     if (!accountPhone) return;
     if (succeeded) {
       this.recentFailures.delete(accountPhone);
@@ -106,7 +113,7 @@ class CampaignRateLimiter {
    * Check campaign-specific daily limit
    * @private
    */
-  async _checkCampaignLimit(campaignId, accountPhone, limit) {
+  async _checkCampaignLimit(campaignId: any, accountPhone: any, limit: any) {
     try {
       const result = await campaignService.getOrCreateDailyLimit(campaignId, accountPhone);
       
@@ -152,7 +159,7 @@ class CampaignRateLimiter {
    * Check account-level WhatsApp limit (45/day)
    * @private
    */
-  async _checkAccountLimit(accountPhone) {
+  async _checkAccountLimit(accountPhone: any) {
     try {
       const today = new Date();
       today.setUTCHours(0, 0, 0, 0);
@@ -163,7 +170,7 @@ class CampaignRateLimiter {
         date: today
       });
       
-      const totalSentToday = accountLimits.reduce((sum, limit) => sum + limit.sentCount, 0);
+      const totalSentToday = accountLimits.reduce((sum: any, limit: any) => sum + limit.sentCount, 0);
       const remaining = this.WHATSAPP_DAILY_LIMIT - totalSentToday;
       const allowed = totalSentToday < this.WHATSAPP_DAILY_LIMIT;
       
@@ -195,7 +202,7 @@ class CampaignRateLimiter {
   /**
    * Record a message as sent and increment counters
    */
-  async recordSend(campaignId, accountPhone, contactPhone) {
+  async recordSend(campaignId: any, accountPhone: any, contactPhone: any) {
     try {
       const result = await campaignService.recordMessageSent(
         campaignId,
@@ -215,7 +222,7 @@ class CampaignRateLimiter {
   /**
    * Get remaining quota for a campaign today
    */
-  async getRemainingQuota(campaignId, accountPhone, limit = 10) {
+  async getRemainingQuota(campaignId: any, accountPhone: any, limit = 10) {
     try {
       const result = await this._checkCampaignLimit(campaignId, accountPhone, limit);
       
@@ -238,7 +245,7 @@ class CampaignRateLimiter {
   /**
    * Get account-level statistics
    */
-  async getAccountLimitsStats(accountPhone) {
+  async getAccountLimitsStats(accountPhone: any) {
     try {
       const today = new Date();
       today.setUTCHours(0, 0, 0, 0);
@@ -248,8 +255,8 @@ class CampaignRateLimiter {
         date: today
       }).lean();
       
-      const totalSent = limits.reduce((sum, l) => sum + l.sentCount, 0);
-      const totalFailed = limits.reduce((sum, l) => sum + l.failedCount, 0);
+      const totalSent = limits.reduce((sum: any, l: any) => sum + l.sentCount, 0);
+      const totalFailed = limits.reduce((sum: any, l: any) => sum + l.failedCount, 0);
       const remaining = this.WHATSAPP_DAILY_LIMIT - totalSent;
       
       return {
@@ -261,7 +268,7 @@ class CampaignRateLimiter {
         remaining,
         limit: this.WHATSAPP_DAILY_LIMIT,
         percentageUsed: (totalSent / this.WHATSAPP_DAILY_LIMIT * 100).toFixed(2),
-        campaigns: limits.map(l => ({
+        campaigns: limits.map((l: any) => ({
           campaignId: l.campaignId,
           sent: l.sentCount,
           failed: l.failedCount
@@ -298,7 +305,7 @@ class CampaignRateLimiter {
    * Check if a specific time is within working hours
    * (Helps avoid sending at night or on non-business days)
    */
-  isWithinWorkingHours(timezone) {
+  isWithinWorkingHours(timezone: any) {
     try {
       const config = workingHoursConfig();
       if (timezone) config.timezone = timezone;
@@ -318,7 +325,7 @@ class CampaignRateLimiter {
    * Get next available send time for a campaign
    * Useful for UI notifications
    */
-  getNextAvailableSendTime(campaignId, accountPhone, scheduledTime = '09:00') {
+  getNextAvailableSendTime(campaignId: any, accountPhone: any, scheduledTime = '09:00') {
     try {
       const now = new Date();
       const [hours, minutes] = scheduledTime.split(':').map(Number);
@@ -333,8 +340,8 @@ class CampaignRateLimiter {
       
       return {
         nextAvailableAt: nextSend,
-        secondsUntilAvailable: Math.max(0, Math.floor((nextSend - now) / 1000)),
-        isSoon: (nextSend - now) < 300000 // Less than 5 minutes
+        secondsUntilAvailable: Math.max(0, Math.floor((nextSend.getTime() - now.getTime()) / 1000)),
+        isSoon: (nextSend.getTime() - now.getTime()) < 300000 // Less than 5 minutes
       };
     } catch (error: any) {
       logger.error(`Failed to calculate next send time: ${error.message}`);

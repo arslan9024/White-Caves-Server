@@ -25,7 +25,11 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const BOTS_CONFIG_FILE = path.join(__dirname, '..', '..', 'config', 'bots-config.json');
 
 export class DynamicAccountManager {
-  constructor(logBot) {
+  logBot: any;
+  config: any;
+  accountCallbacks: any;
+
+  constructor(logBot: any) {
     this.logBot = logBot || console.log;
     this.config = null;
     this.accountCallbacks = {}; // Callbacks for account events
@@ -71,7 +75,7 @@ export class DynamicAccountManager {
   /**
    * Generate unique account ID from phone number
    */
-  generateAccountId(phoneNumber) {
+  generateAccountId(phoneNumber: any) {
     // Format: +971505760056 → account-971505760056
     const cleanPhone = phoneNumber.replace(/\D/g, '');
     return `account-${cleanPhone}`;
@@ -80,7 +84,7 @@ export class DynamicAccountManager {
   /**
    * Validate phone number format
    */
-  isValidPhoneNumber(phoneNumber) {
+  isValidPhoneNumber(phoneNumber: any) {
     // Accept: +971505760056, 971505760056, or similar
     const phoneRegex = /^(\+?971|0)[0-9]{9}$/;
     return phoneRegex.test(phoneNumber.replace(/\s/g, ''));
@@ -89,7 +93,7 @@ export class DynamicAccountManager {
   /**
    * Normalize phone number to +971XXXXXXXXX format
    */
-  normalizePhoneNumber(phoneNumber) {
+  normalizePhoneNumber(phoneNumber: any) {
     let cleaned = phoneNumber.replace(/\D/g, '');
     
     // Convert 971XXXXXXXXX to +971XXXXXXXXX
@@ -108,17 +112,17 @@ export class DynamicAccountManager {
   /**
    * Check if account already exists
    */
-  accountExists(phoneNumber) {
+  accountExists(phoneNumber: any) {
     const normalized = this.normalizePhoneNumber(phoneNumber);
     return Object.values(this.config.whatsappBots || {}).some(
-      bot => bot.phoneNumber === normalized
+      (bot: any) => bot.phoneNumber === normalized
     );
   }
 
   /**
    * Add a new account dynamically
    */
-  async addAccount(phoneNumber, displayName, options = {}) {
+  async addAccount(phoneNumber: any, displayName: any, options: Record<string, any> = {}) {
     try {
       // Validate input
       if (!phoneNumber || !displayName) {
@@ -214,15 +218,15 @@ export class DynamicAccountManager {
   /**
    * Remove an account
    */
-  async removeAccount(phoneNumber) {
+  async removeAccount(phoneNumber: any) {
     try {
       const normalizedPhone = this.normalizePhoneNumber(phoneNumber);
 
       // Find account
       let foundId = null;
-      let foundAccount = null;
+      let foundAccount: any = null;
 
-      for (const [id, account] of Object.entries(this.config.whatsappBots || {})) {
+      for (const [id, account] of Object.entries<any>(this.config.whatsappBots || {})) {
         if (account.phoneNumber === normalizedPhone) {
           foundId = id;
           foundAccount = account;
@@ -286,9 +290,9 @@ export class DynamicAccountManager {
   /**
    * Get account by phone number
    */
-  getAccountByPhone(phoneNumber) {
+  getAccountByPhone(phoneNumber: any) {
     const normalizedPhone = this.normalizePhoneNumber(phoneNumber);
-    for (const account of Object.values(this.config.whatsappBots || {})) {
+    for (const account of Object.values<any>(this.config.whatsappBots || {})) {
       if (account.phoneNumber === normalizedPhone) {
         return account;
       }
@@ -300,7 +304,7 @@ export class DynamicAccountManager {
    * Get master account
    */
   getMasterAccount() {
-    for (const account of Object.values(this.config.whatsappBots || {})) {
+    for (const account of Object.values<any>(this.config.whatsappBots || {})) {
       if (account.role === 'primary' || account.role === 'master') {
         return account;
       }
@@ -313,16 +317,16 @@ export class DynamicAccountManager {
    */
   getEnabledAccounts() {
     return Object.values(this.config.whatsappBots || {}).filter(
-      account => account.enabled !== false
+      (account: any) => account.enabled !== false
     );
   }
 
   /**
    * Update account status
    */
-  async updateAccountStatus(phoneNumber, status) {
+  async updateAccountStatus(phoneNumber: any, status: any) {
     try {
-      const account = this.getAccountByPhone(phoneNumber);
+      const account: any = this.getAccountByPhone(phoneNumber);
       if (!account) {
         return { success: false, error: `Account not found: ${phoneNumber}` };
       }
@@ -341,11 +345,11 @@ export class DynamicAccountManager {
   /**
    * Register callback for account events
    */
-  onAccountAdded(callback) {
+  onAccountAdded(callback: any) {
     this.accountCallbacks.onAccountAdded = callback;
   }
 
-  onAccountRemoved(callback) {
+  onAccountRemoved(callback: any) {
     this.accountCallbacks.onAccountRemoved = callback;
   }
 
@@ -361,7 +365,7 @@ export class DynamicAccountManager {
     let output = '📱 **WHATSAPP ACCOUNTS**\n';
     output += '════════════════════════════════════\n\n';
 
-    accounts.forEach((account, idx) => {
+    accounts.forEach((account: any, idx: any) => {
       const statusEmoji = account.enabled ? '✅' : '⏸️';
       const roleEmoji = account.role === 'primary' ? '👑' : '📲';
       output += `${idx + 1}. ${statusEmoji} ${roleEmoji} ${account.displayName}\n`;

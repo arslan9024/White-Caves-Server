@@ -14,12 +14,12 @@ export class ManagersChequeEscrowScanner {
    * @param {string} chequeData.targetBeneficiaryLegalName
    * @returns {Object}
    */
-  auditManagersCheque(chequeData) {
+  auditManagersCheque(chequeData: any) {
     const cleanPayee = (chequeData.payeeName || '').trim().toLowerCase();
     const cleanBeneficiary = (chequeData.targetBeneficiaryLegalName || '').trim().toLowerCase();
 
     const isExactNameMatch = cleanPayee === cleanBeneficiary;
-    const isApprovedBank = ['emirates nbd', 'first abu dhabi bank', 'adcb', 'mashreq', 'dubai islamic bank'].some(b => (chequeData.issuingBank || '').toLowerCase().includes(b));
+    const isApprovedBank = ['emirates nbd', 'first abu dhabi bank', 'adcb', 'mashreq', 'dubai islamic bank'].some((b: any) => (chequeData.issuingBank || '').toLowerCase().includes(b));
 
     const isVerifiedForTrusteeTransfer = isExactNameMatch && isApprovedBank && chequeData.amountAed > 0;
 

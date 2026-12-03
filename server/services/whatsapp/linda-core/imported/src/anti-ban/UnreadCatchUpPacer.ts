@@ -7,15 +7,18 @@
  */
 
 export class UnreadCatchUpPacer {
-  constructor({ batchSize = 3, intervalBetweenBatchesMs = 12000 } = {}) {
+  batchSize: any;
+  intervalBetweenBatchesMs: any;
+
+  constructor({ batchSize = 3, intervalBetweenBatchesMs = 12000 }: Record<string, any> = {}) {
     this.batchSize = batchSize;
     this.intervalBetweenBatchesMs = intervalBetweenBatchesMs;
   }
 
-  planCatchUp(unreadMessages = []) {
+  planCatchUp(unreadMessages: any[] = []) {
     if (!Array.isArray(unreadMessages) || !unreadMessages.length) return [];
 
-    const batches = [];
+    const batches: any[] = [];
     for (let i = 0; i < unreadMessages.length; i += this.batchSize) {
       batches.push({
         batchIndex: Math.floor(i / this.batchSize),

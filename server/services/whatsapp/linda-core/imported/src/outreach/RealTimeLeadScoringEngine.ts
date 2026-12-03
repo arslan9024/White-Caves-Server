@@ -15,7 +15,7 @@ export class RealTimeLeadScoringEngine {
    * @param {number} [attributes.messagesExchanged]
    * @returns {{ score: number, tier: 'COLD'|'WARM'|'HOT'|'QUALIFIED_VIP' }}
    */
-  scoreLead(attributes = {}) {
+  scoreLead(attributes: Record<string, any> = {}) {
     let score = 20; // baseline
 
     const budget = Number(attributes.budgetAed || 0);

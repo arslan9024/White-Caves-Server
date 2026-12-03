@@ -78,6 +78,6 @@ export function formatLiveLogFooterPanel(width = 100, limit = MAX_LOG_LINES): st
   const maxLen = Math.max(20, width - 4);
   return [
     header,
-    ...lines.map(line => `  ${line.length > maxLen ? `${line.slice(0, maxLen - 1)}…` : line}`),
+    ...lines.map((line: any) => `  ${line.length > maxLen ? `${line.slice(0, maxLen - 1)}…` : line}`),
   ];
 }

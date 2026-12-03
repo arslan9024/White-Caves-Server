@@ -28,7 +28,7 @@ const logger = new Logger('DeepChatHistoryAuditor');
  * @param {string} digits - Normalized recipient digits
  * @returns {Promise<object|null>} Found history details or null
  */
-export async function auditClientChat(client, digits) {
+export async function auditClientChat(client: any, digits: any) {
   if (!client || !digits) return null;
 
   const cUsJid = `${digits}@c.us`;
@@ -41,7 +41,7 @@ export async function auditClientChat(client, digits) {
       if (item?.lid) {
         lidJid = item.lid.includes('@') ? item.lid : `${item.lid}@lid`;
       }
-    } catch (_) {
+    } catch (_: any) {
       /* best effort */
     }
   }
@@ -51,15 +51,15 @@ export async function auditClientChat(client, digits) {
     try {
       const targetJids = [cUsJid, lidJid].filter(Boolean);
 
-      const storeResult = await client.pupPage.evaluate(async (jids) => {
-        if (!window.Store || !window.Store.Chat) return null;
+      const storeResult = await client.pupPage.evaluate(async (jids: any) => {
+        if (!(window as any).Store || !(window as any).Store.Chat) return null;
 
         for (const jid of jids) {
-          let chat = window.Store.Chat.get(jid);
-          if (!chat && window.Store.Chat.find) {
+          let chat = (window as any).Store.Chat.get(jid);
+          if (!chat && (window as any).Store.Chat.find) {
             try {
-              chat = await window.Store.Chat.find(jid);
-            } catch (_) {}
+              chat = await (window as any).Store.Chat.find(jid);
+            } catch (_: any) {}
           }
 
           if (!chat || chat.isGroup) continue;
@@ -68,11 +68,11 @@ export async function auditClientChat(client, digits) {
           if ((!chat.msgs || chat.msgs.models.length === 0) && typeof chat.loadEarlierMsgs === 'function') {
             try {
               await chat.loadEarlierMsgs();
-            } catch (_) {}
+            } catch (_: any) {}
           }
 
           const msgs = chat.msgs?.models || [];
-          const realMsgs = msgs.filter((m) => {
+          const realMsgs = msgs.filter((m: any) => {
             if (!m) return false;
             const type = String(m.type || '');
             return !/notification|^e2e|^protocol$|^gp2$|^ciphertext$/i.test(type);
@@ -136,7 +136,7 @@ export async function auditClientChat(client, digits) {
           };
         }
       }
-    } catch (_) {
+    } catch (_: any) {
       /* best effort */
     }
   }
@@ -153,7 +153,7 @@ export async function auditClientChat(client, digits) {
  * @param {object} [options.accountConfigManager] - AccountConfigManager
  * @returns {Promise<{ hasPriorChat: boolean, accountPhone: string|null, accountName: string|null, details: object|null }>}
  */
-export async function auditCrossAccountHistory(targetPhone, options = {}) {
+export async function auditCrossAccountHistory(targetPhone: any, options: Record<string, any> = {}) {
   const digits = phoneKey(targetPhone);
   if (!digits) {
     return { hasPriorChat: false, accountPhone: null, accountName: null, details: null };
@@ -169,7 +169,7 @@ export async function auditCrossAccountHistory(targetPhone, options = {}) {
 
     const normalizedAccPhone = phoneKey(accountPhone);
     const accountConfig = acm?.getAccountByPhone?.(accountPhone) ||
-      acm?.getAllAccounts?.().find((a) => phoneKey(a.phoneNumber) === normalizedAccPhone);
+      acm?.getAllAccounts?.().find((a: any) => phoneKey(a.phoneNumber) === normalizedAccPhone);
 
     const accountName = accountConfig?.displayName || accountConfig?.name || `Agent ${maskPhone(accountPhone)}`;
 

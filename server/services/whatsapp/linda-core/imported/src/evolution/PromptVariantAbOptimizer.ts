@@ -8,7 +8,9 @@ export class PromptVariantAbOptimizer {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  variants: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.variants = options.variants || {
       'VARIANT_A': { id: 'VARIANT_A', text: 'Hi! Are you looking for rental yield or holiday home use in Dubai?', dispatches: 0, replies: 0 },
       'VARIANT_B': { id: 'VARIANT_B', text: 'Hello! Would you like to review our top 3 off-plan investment picks this week?', dispatches: 0, replies: 0 }
@@ -21,8 +23,8 @@ export class PromptVariantAbOptimizer {
    */
   selectActiveVariant() {
     const list = Object.values(this.variants);
-    list.sort((a, b) => a.dispatches - b.dispatches);
-    const chosen = list[0];
+    list.sort((a: any, b: any) => a.dispatches - b.dispatches);
+    const chosen: any = list[0];
     chosen.dispatches++;
 
     return {
@@ -36,7 +38,7 @@ export class PromptVariantAbOptimizer {
    * Records reply conversion.
    * @param {string} variantId
    */
-  recordReply(variantId) {
+  recordReply(variantId: any) {
     if (this.variants[variantId]) {
       this.variants[variantId].replies++;
     }
@@ -47,14 +49,14 @@ export class PromptVariantAbOptimizer {
    * @returns {Object}
    */
   getExperimentSummary() {
-    const results = Object.values(this.variants).map(v => ({
+    const results = Object.values(this.variants).map((v: any) => ({
       variantId: v.id,
       dispatches: v.dispatches,
       replies: v.replies,
       conversionRatePct: v.dispatches > 0 ? Number(((v.replies / v.dispatches) * 100).toFixed(1)) : 0
     }));
 
-    results.sort((a, b) => b.conversionRatePct - a.conversionRatePct);
+    results.sort((a: any, b: any) => b.conversionRatePct - a.conversionRatePct);
 
     return {
       variants: results,

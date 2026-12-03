@@ -8,7 +8,10 @@ export class ModelDiscrepancyLogger {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  logs: any;
+  maxLogs: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.logs = [];
     this.maxLogs = options.maxLogs || 100;
   }
@@ -24,7 +27,7 @@ export class ModelDiscrepancyLogger {
    * @param {number} discrepancyData.variancePct
    * @returns {Object}
    */
-  logDiscrepancy(discrepancyData) {
+  logDiscrepancy(discrepancyData: any) {
     const entry = {
       id: `DISC-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`.toUpperCase(),
       timestamp: new Date().toISOString(),
@@ -45,7 +48,7 @@ export class ModelDiscrepancyLogger {
    * @returns {Array<Object>}
    */
   getPendingAudits() {
-    return this.logs.filter(l => l.reviewStatus === 'PENDING_HUMAN_BROKER_AUDIT');
+    return this.logs.filter((l: any) => l.reviewStatus === 'PENDING_HUMAN_BROKER_AUDIT');
   }
 }
 

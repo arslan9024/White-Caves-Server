@@ -28,7 +28,7 @@ router.post(
       }
 
       // Create resume upload record
-      const resumeUpload = await ctx.prisma.resumeUpload.create({
+      const resumeUpload = await (ctx.prisma as any).resumeUpload.create({
         data: {
           candidate_id,
           file_path: req.file.path,
@@ -56,7 +56,7 @@ router.post(
       console.error('Error uploading resume:', error);
       // Clean up uploaded file on error
       if (req.file) {
-        fs.unlink(req.file.path, err => {
+        fs.unlink(req.file.path, (err: any) => {
           if (err) console.error('Error deleting uploaded file:', err);
         });
       }
@@ -87,7 +87,7 @@ router.post(
       }
 
       // Score the candidate
-      const score = await ctx.scoringService.scoreCandidateForJob(candidate_id, job_id, weights);
+      const score: any = await ctx.scoringService.scoreCandidateForJob(candidate_id, job_id, weights);
 
       logRecruitmentAudit(req, 'candidate_scored', {
         job_id,
@@ -125,7 +125,7 @@ router.post('/jobs/:job_id/batch-score', async (req: any, res: any) => {
       message: `Scored ${scores.length} candidates for job`,
       job_id,
       total_candidates: scores.length,
-      scores: scores.map(s => ({
+      scores: scores.map((s: any) => ({
         candidate_id: s.candidate_id,
         overall_score: s.overall_score,
         screening_status: s.screening_status,
@@ -165,7 +165,7 @@ router.get('/jobs/:job_id/top-candidates', requireRecruitmentAccess('read'), asy
       job_id,
       threshold: parseInt(threshold),
       limit: parseInt(limit),
-      candidates: topCandidates.map(score => ({
+      candidates: topCandidates.map((score: any) => ({
         candidate: {
           id: score.candidate.id,
           name: `${score.candidate.first_name} ${score.candidate.last_name}`,

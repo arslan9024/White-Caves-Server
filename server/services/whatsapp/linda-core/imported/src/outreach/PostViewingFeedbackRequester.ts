@@ -7,11 +7,13 @@
  */
 
 export class PostViewingFeedbackRequester {
-  constructor({ delayHours = 2 } = {}) {
+  delayHours: any;
+
+  constructor({ delayHours = 2 }: Record<string, any> = {}) {
     this.delayHours = delayHours;
   }
 
-  calculateDispatchTime(viewingDateString) {
+  calculateDispatchTime(viewingDateString: any) {
     const viewingTime = new Date(viewingDateString).getTime();
     return viewingTime + (this.delayHours * 60 * 60 * 1000);
   }

@@ -17,6 +17,9 @@ const logger = new Logger('CampaignScheduler');
  */
 class CampaignScheduler {
   
+  scheduledTasks: any;
+  executingCampaigns: any;
+
   constructor() {
     this.scheduledTasks = new Map();      // Maps campaignId -> cron task
     this.executingCampaigns = new Set();  // Currently executing campaigns
@@ -61,7 +64,7 @@ class CampaignScheduler {
   /**
    * Schedule a campaign for recurring execution
    */
-  async scheduleCampaign(campaign) {
+  async scheduleCampaign(campaign: any) {
     try {
       const { campaignId, name, schedule } = campaign;
       
@@ -92,7 +95,7 @@ class CampaignScheduler {
       logger.info(`Scheduling campaign "${name}" (${campaignId}) with cron: "${cronExpression}"`);
       
       // Create cron task
-      const task = cron.schedule(cronExpression, async () => {
+      const task = (cron.schedule as any)(cronExpression, async () => {
         await this._executeCampaignIfReady(campaign);
       }, {
         scheduled: true,
@@ -119,7 +122,7 @@ class CampaignScheduler {
   /**
    * Unschedule a campaign
    */
-  unscheduleCampaign(campaignId) {
+  unscheduleCampaign(campaignId: any) {
     try {
       const scheduled = this.scheduledTasks.get(campaignId);
       
@@ -147,7 +150,7 @@ class CampaignScheduler {
    * Execute campaign if conditions are met
    * @private
    */
-  async _executeCampaignIfReady(campaign) {
+  async _executeCampaignIfReady(campaign: any) {
     try {
       const { campaignId, name, limits } = campaign;
       
@@ -199,7 +202,7 @@ class CampaignScheduler {
    * Calculate next execution time
    * @private
    */
-  _getNextExecutionTime(campaign) {
+  _getNextExecutionTime(campaign: any) {
     try {
       const { schedule } = campaign;
       const [hours, minutes] = schedule.sendTime.split(':').map(Number);
@@ -226,7 +229,7 @@ class CampaignScheduler {
       logger.info('Scheduling daily limit reset at midnight UTC');
       
       // Run at 00:00 UTC every day
-      const resetTask = cron.schedule('0 0 * * *', async () => {
+      const resetTask = (cron.schedule as any)('0 0 * * *', async () => {
         try {
           logger.info('Running daily limit reset...');
           const result = await campaignRateLimiter.resetDaily();
@@ -258,7 +261,7 @@ class CampaignScheduler {
   /**
    * Execute a campaign immediately (bypass schedule)
    */
-  async executeCampaignNow(campaignId, agents = []) {
+  async executeCampaignNow(campaignId: any, agents: any[] = []) {
     try {
       const campaignResult = await campaignService.getCampaignById(campaignId);
       
@@ -299,7 +302,7 @@ class CampaignScheduler {
    * List all scheduled campaigns
    */
   listScheduled() {
-    const scheduled = [];
+    const scheduled: any[] = [];
     
     for (const [campaignId, taskInfo] of this.scheduledTasks) {
       if (taskInfo.campaign) {

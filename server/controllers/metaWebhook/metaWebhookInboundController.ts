@@ -89,7 +89,7 @@ export const inboundWebhookHandler = async (req: Request, res: Response) => {
               value.contacts?.[0]?.profile?.name;
             processingTasks.push(
               handleIncomingMessage(message, value.metadata?.phone_number_id || '', contactName).catch(
-                err => log.error('Webhook processing error', err)
+                (err: any) => log.error('Webhook processing error', err)
               )
             );
           }
@@ -97,7 +97,7 @@ export const inboundWebhookHandler = async (req: Request, res: Response) => {
 
         if (value.statuses) {
           for (const status of value.statuses) {
-            processingTasks.push(handleStatusUpdate(status).catch(err => log.error('Webhook processing error', err)));
+            processingTasks.push(handleStatusUpdate(status).catch((err: any) => log.error('Webhook processing error', err)));
           }
         }
       }

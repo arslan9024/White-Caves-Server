@@ -29,7 +29,7 @@ const { Schema, model, models } = mongoose;
 // ====================================================================
 // HELPER: Safe model creation (avoids duplicate registration)
 // ====================================================================
-function safeModel(name, schema) {
+function safeModel(name: any, schema: any): any {
   return models[name] || model(name, schema);
 }
 
@@ -145,8 +145,8 @@ InvoiceSchema.index({ type: 1, issueDate: -1 });
 // Pre-save: recalculate totals
 InvoiceSchema.pre('save', function () {
   if (this.lineItems?.length) {
-    this.subtotal   = +(this.lineItems.reduce((s, i) => s + (i.amount * (i.quantity || 1)), 0)).toFixed(2);
-    this.taxTotal   = +(this.lineItems.reduce((s, i) => s + (i.taxAmount || 0), 0)).toFixed(2);
+    this.subtotal   = +(this.lineItems.reduce((s: any, i: any) => s + (i.amount * (i.quantity || 1)), 0)).toFixed(2);
+    this.taxTotal   = +(this.lineItems.reduce((s: any, i: any) => s + (i.taxAmount || 0), 0)).toFixed(2);
     this.totalAmount = +(this.subtotal + this.taxTotal).toFixed(2);
   }
   this.balanceDue = +(this.totalAmount - this.paidAmount).toFixed(2);
@@ -164,12 +164,12 @@ InvoiceSchema.virtual('isOverdue').get(function () {
 });
 
 InvoiceSchema.virtual('daysUntilDue').get(function () {
-  const diff = this.dueDate - new Date();
+  const diff = new Date(this.dueDate).getTime() - Date.now();
   return Math.ceil(diff / (1000 * 60 * 60 * 24));
 });
 
 // Methods
-InvoiceSchema.methods.markAsSent = function (channels) {
+InvoiceSchema.methods.markAsSent = function (channels: any) {
   this.status  = 'sent';
   this.sentVia = channels || ['whatsapp'];
   this.sentAt  = new Date();
@@ -182,7 +182,7 @@ InvoiceSchema.methods.markAsViewed = function () {
   return this.save();
 };
 
-InvoiceSchema.methods.applyPayment = function (amount) {
+InvoiceSchema.methods.applyPayment = function (amount: any) {
   this.paidAmount = +(this.paidAmount + amount).toFixed(2);
   // status & balanceDue recalculated in pre-save
   return this.save();
@@ -196,14 +196,14 @@ InvoiceSchema.statics.findOverdue = function () {
   }).sort({ dueDate: 1 });
 };
 
-InvoiceSchema.statics.findByTenant = function (phone, opts = {}) {
-  const q = { tenantPhone: phone };
+InvoiceSchema.statics.findByTenant = function (phone: any, opts: Record<string, any> = {}) {
+  const q: any = { tenantPhone: phone };
   if (opts.status) q.status = opts.status;
   return this.find(q).sort({ issueDate: -1 }).limit(opts.limit || 50);
 };
 
-InvoiceSchema.statics.findByProperty = function (propertyId, opts = {}) {
-  const q = { propertyId };
+InvoiceSchema.statics.findByProperty = function (propertyId: any, opts: Record<string, any> = {}) {
+  const q: any = { propertyId };
   if (opts.status) q.status = opts.status;
   return this.find(q).sort({ issueDate: -1 }).limit(opts.limit || 50);
 };
@@ -315,7 +315,7 @@ InvoicePaymentSchema.index({ gateway: 1, status: 1 });
 InvoicePaymentSchema.index({ payerPhone: 1, createdAt: -1 });
 
 // Methods
-InvoicePaymentSchema.methods.complete = function (gatewayResponse = {}) {
+InvoicePaymentSchema.methods.complete = function (gatewayResponse: Record<string, any> = {}) {
   this.status      = 'completed';
   this.completedAt = new Date();
   if (gatewayResponse.transactionId) this.gatewayConfig.transactionId = gatewayResponse.transactionId;
@@ -324,14 +324,14 @@ InvoicePaymentSchema.methods.complete = function (gatewayResponse = {}) {
   return this.save();
 };
 
-InvoicePaymentSchema.methods.fail = function (reason) {
+InvoicePaymentSchema.methods.fail = function (reason: any) {
   this.status   = 'failed';
   this.failedAt = new Date();
   this.statusHistory.push({ status: 'failed', timestamp: new Date(), reason });
   return this.save();
 };
 
-InvoicePaymentSchema.methods.refund = function (amount, reason) {
+InvoicePaymentSchema.methods.refund = function (amount: any, reason: any) {
   this.refundAmount = amount || this.amount;
   this.refundReason = reason;
   this.refundDate   = new Date();

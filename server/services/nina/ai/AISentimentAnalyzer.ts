@@ -1,6 +1,10 @@
 import { EventEmitter } from 'events';
 
 export class AISentimentAnalyzer extends EventEmitter {
+  lexicon: any;
+  negationWords: any;
+  intensifiers: any;
+
   constructor() {
     super();
     this.lexicon = {
@@ -25,14 +29,14 @@ export class AISentimentAnalyzer extends EventEmitter {
     this.intensifiers = ['very', 'really', 'extremely', 'absolutely', 'totally'];
   }
 
-  async analyzeSentiment(text) {
+  async analyzeSentiment(text: any) {
     const lowerText = text.toLowerCase();
     const words = lowerText.split(/\s+/);
 
     let positiveScore = 0;
     let negativeScore = 0;
     let urgencyScore = 0;
-    const indicators = { positive: [], negative: [], urgency: [] };
+    const indicators: { positive: string[]; negative: string[]; urgency: string[] } = { positive: [], negative: [], urgency: [] };
 
     for (let i = 0; i < words.length; i++) {
       const word = words[i];
@@ -41,8 +45,8 @@ export class AISentimentAnalyzer extends EventEmitter {
       const isIntensified = this.intensifiers.includes(prevWord);
       const multiplier = isIntensified ? 1.5 : 1;
 
-      for (const [level, levelWords] of Object.entries(this.lexicon.positive)) {
-        if (levelWords.some(w => word.includes(w))) {
+      for (const [level, levelWords] of Object.entries<any>(this.lexicon.positive)) {
+        if (levelWords.some((w: any) => word.includes(w))) {
           const baseScore = level === 'strong' ? 0.3 : level === 'moderate' ? 0.2 : 0.1;
           if (isNegated) {
             negativeScore += baseScore * multiplier;
@@ -54,8 +58,8 @@ export class AISentimentAnalyzer extends EventEmitter {
         }
       }
 
-      for (const [level, levelWords] of Object.entries(this.lexicon.negative)) {
-        if (levelWords.some(w => word.includes(w))) {
+      for (const [level, levelWords] of Object.entries<any>(this.lexicon.negative)) {
+        if (levelWords.some((w: any) => word.includes(w))) {
           const baseScore = level === 'strong' ? 0.3 : level === 'moderate' ? 0.2 : 0.1;
           if (isNegated) {
             positiveScore += baseScore * 0.5;
@@ -67,8 +71,8 @@ export class AISentimentAnalyzer extends EventEmitter {
         }
       }
 
-      for (const [level, levelWords] of Object.entries(this.lexicon.urgency)) {
-        if (levelWords.some(w => lowerText.includes(w))) {
+      for (const [level, levelWords] of Object.entries<any>(this.lexicon.urgency)) {
+        if (levelWords.some((w: any) => lowerText.includes(w))) {
           urgencyScore = level === 'high' ? 3 : level === 'medium' ? 2 : 1;
           indicators.urgency.push(word);
         }
@@ -86,7 +90,7 @@ export class AISentimentAnalyzer extends EventEmitter {
       score = Math.max(0, 0.5 - negativeScore);
     }
 
-    const result = {
+    const result: Record<string, any> = {
       sentiment,
       score: Math.round(score * 100) / 100,
       confidence: Math.min(0.95, 0.6 + Math.abs(positiveScore - negativeScore)),
@@ -101,7 +105,7 @@ export class AISentimentAnalyzer extends EventEmitter {
     return result;
   }
 
-  addToLexicon(category, level, words) {
+  addToLexicon(category: any, level: any, words: any) {
     if (this.lexicon[category] && this.lexicon[category][level]) {
       this.lexicon[category][level].push(...words);
       return true;

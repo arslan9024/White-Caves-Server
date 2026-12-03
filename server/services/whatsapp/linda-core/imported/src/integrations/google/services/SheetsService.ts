@@ -45,7 +45,13 @@ class SheetsService {
    * @param {boolean} config.enableCache - Enable caching (default: true)
    * @param {number} config.cacheTTL - Cache TTL in milliseconds (default: 3600000 = 1 hour)
    */
-  constructor(config = {}) {
+  authService: any;
+  sheetsAPI: any;
+  enableCache: any;
+  cacheTTL: any;
+  cache: any;
+
+  constructor(config: Record<string, any> = {}) {
     this.authService = config.authService || getAuthenticationService();
     this.sheetsAPI = null;
     this.enableCache = config.enableCache !== false;
@@ -93,7 +99,7 @@ class SheetsService {
    * @param {Object} options - Additional options
    * @returns {Promise<Object>} Sheet data with values array
    */
-  async getValues(spreadsheetId, range = 'Sheet1', options = {}) {
+  async getValues(spreadsheetId: any, range = 'Sheet1', options: Record<string, any> = {}) {
     try {
       // Check cache first (if enabled)
       if (this.enableCache) {
@@ -116,7 +122,7 @@ class SheetsService {
       // Call sheets.spreadsheets.values.get()
       const response = await this.sheetsAPI.spreadsheets.values.get(requestOptions);
       
-      const data = {
+      const data: Record<string, any> = {
         spreadsheetId,
         range: response.data.range || range,
         values: response.data.values || [],
@@ -161,7 +167,7 @@ class SheetsService {
    * @param {string} cellRange - Cell in A1 notation (e.g., "A1", "Sheet1!B2")
    * @returns {Promise<any>} Cell value
    */
-  async getCell(spreadsheetId, cellRange) {
+  async getCell(spreadsheetId: any, cellRange: any) {
     try {
       // Get values for single cell range
       const response = await this.getValues(spreadsheetId, cellRange);
@@ -195,7 +201,7 @@ class SheetsService {
    * @param {string} sheetName - Sheet name (default: "Sheet1")
    * @returns {Promise<Array>} Column values
    */
-  async getColumn(spreadsheetId, column, sheetName = 'Sheet1') {
+  async getColumn(spreadsheetId: any, column: any, sheetName = 'Sheet1') {
     try {
       // Build range for entire column
       const range = `${sheetName}!${column}:${column}`;
@@ -205,7 +211,7 @@ class SheetsService {
       
       // Extract column array and return filtered values (remove empty cells)
       const values = response.values || [];
-      const columnValues = values.map(row => row[0] || null).filter(val => val !== null);
+      const columnValues = values.map((row: any) => row[0] || null).filter((val: any) => val !== null);
       
       logger.info('Retrieved column values', { 
         spreadsheetId, 
@@ -233,7 +239,7 @@ class SheetsService {
    * @param {string} sheetName - Sheet name (default: "Sheet1")
    * @returns {Promise<Array>} Row values
    */
-  async getRow(spreadsheetId, rowNumber, sheetName = 'Sheet1') {
+  async getRow(spreadsheetId: any, rowNumber: any, sheetName = 'Sheet1') {
     try {
       // Build range for specific row
       const range = `${sheetName}!${rowNumber}:${rowNumber}`;
@@ -272,7 +278,7 @@ class SheetsService {
    * @param {string} filterOptions.value - Value to match
    * @returns {Promise<Array>} Filtered rows
    */
-  async getFiltered(spreadsheetId, range, filterOptions = {}) {
+  async getFiltered(spreadsheetId: any, range: any, filterOptions: Record<string, any> = {}) {
     try {
       // Get all values from range
       const response = await this.getValues(spreadsheetId, range);
@@ -284,7 +290,7 @@ class SheetsService {
         return allRows;
       }
       
-      const filteredRows = allRows.filter(row => {
+      const filteredRows = allRows.filter((row: any) => {
         return row[filterOptions.columnIndex] === filterOptions.value;
       });
       
@@ -327,7 +333,7 @@ class SheetsService {
    * @param {string} options.range - Range for append (default: "Sheet1")
    * @returns {Promise<Object>} Append response
    */
-  async appendRow(spreadsheetId, values, options = {}) {
+  async appendRow(spreadsheetId: any, values: any, options: Record<string, any> = {}) {
     try {
       // Validate values array
       if (!Array.isArray(values) || values.length === 0) {
@@ -385,7 +391,7 @@ class SheetsService {
    * @param {Object} options - Additional options
    * @returns {Promise<Object>} Append response
    */
-  async appendRows(spreadsheetId, rows, options = {}) {
+  async appendRows(spreadsheetId: any, rows: any, options: Record<string, any> = {}) {
     try {
       // Validate rows array
       if (!Array.isArray(rows) || rows.length === 0) {
@@ -393,7 +399,7 @@ class SheetsService {
       }
       
       // Validate each row is an array
-      if (!rows.every(row => Array.isArray(row))) {
+      if (!rows.every((row: any) => Array.isArray(row))) {
         throw new Error('Each row must be an array');
       }
       
@@ -448,7 +454,7 @@ class SheetsService {
    * @param {any} value - New value
    * @returns {Promise<Object>} Update response
    */
-  async updateCell(spreadsheetId, cellRange, value) {
+  async updateCell(spreadsheetId: any, cellRange: any, value: any) {
     try {
       // Build update request
       const requestBody = {
@@ -499,7 +505,7 @@ class SheetsService {
    * @param {Array<Array>} values - 2D array of values
    * @returns {Promise<Object>} Update response
    */
-  async updateRange(spreadsheetId, range, values) {
+  async updateRange(spreadsheetId: any, range: any, values: any) {
     try {
       // Validate values
       if (!Array.isArray(values)) {
@@ -555,7 +561,7 @@ class SheetsService {
    * @param {string} range - Range to clear
    * @returns {Promise<Object>} Clear response
    */
-  async clearRange(spreadsheetId, range) {
+  async clearRange(spreadsheetId: any, range: any) {
     try {
       // Call sheets.spreadsheets.values.clear()
       const response = await this.sheetsAPI.spreadsheets.values.clear({
@@ -598,7 +604,7 @@ class SheetsService {
    * @param {Array<Object>} requests - Array of batch request objects
    * @returns {Promise<Object>} Batch response
    */
-  async batchUpdate(spreadsheetId, requests) {
+  async batchUpdate(spreadsheetId: any, requests: any) {
     try {
       // Validate requests
       if (!Array.isArray(requests) || requests.length === 0) {
@@ -677,14 +683,14 @@ class SheetsService {
 // SINGLETON INSTANCE
 // ============================================================================
 
-let sheetsServiceInstance = null;
+let sheetsServiceInstance: any = null;
 
 /**
  * Get or create SheetsService instance
  * @param {Object} config - Configuration options
  * @returns {SheetsService} Service instance
  */
-function getSheetsService(config = {}) {
+function getSheetsService(config: Record<string, any> = {}) {
   if (!sheetsServiceInstance) {
     sheetsServiceInstance = new SheetsService(config);
   }

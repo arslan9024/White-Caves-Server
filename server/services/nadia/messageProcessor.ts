@@ -91,7 +91,7 @@ export function detectIntent(messageContent: string): string {
 
   // Score each intent based on keyword matches
   for (const [intent, keywords] of Object.entries(INTENT_KEYWORDS)) {
-    const matchCount = keywords.filter((kw) => lower.includes(kw)).length;
+    const matchCount = keywords.filter((kw: any) => lower.includes(kw)).length;
     if (matchCount > highestKeywordCount) {
       highestKeywordCount = matchCount;
       bestMatch = intent;
@@ -141,9 +141,9 @@ export type Sentiment = 'positive' | 'neutral' | 'negative';
 export function detectSentiment(messageContent: string): Sentiment {
   const lower = messageContent.toLowerCase();
 
-  const positiveCount = POSITIVE_KEYWORDS.filter((w) => lower.includes(w)).length;
-  const negativeCount = NEGATIVE_KEYWORDS.filter((w) => lower.includes(w)).length;
-  const neutralCount = NEUTRAL_KEYWORDS.filter((w) => lower.includes(w)).length;
+  const positiveCount = POSITIVE_KEYWORDS.filter((w: any) => lower.includes(w)).length;
+  const negativeCount = NEGATIVE_KEYWORDS.filter((w: any) => lower.includes(w)).length;
+  const neutralCount = NEUTRAL_KEYWORDS.filter((w: any) => lower.includes(w)).length;
 
   // If no matches, return neutral
   if (positiveCount === 0 && negativeCount === 0 && neutralCount === 0) {

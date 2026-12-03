@@ -7,7 +7,13 @@
  */
 
 export class NetworkCircuitBreaker {
-  constructor({ failureThreshold = 3, resetTimeoutMs = 30000 } = {}) {
+  failureThreshold: any;
+  resetTimeoutMs: any;
+  state: any;
+  failureCount: any;
+  lastFailureTime: any;
+
+  constructor({ failureThreshold = 3, resetTimeoutMs = 30000 }: Record<string, any> = {}) {
     this.failureThreshold = failureThreshold;
     this.resetTimeoutMs = resetTimeoutMs;
     this.state = 'CLOSED'; // CLOSED (normal) | OPEN (broken) | HALF_OPEN (probing)

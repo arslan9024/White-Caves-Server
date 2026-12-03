@@ -6,6 +6,8 @@
  */
 
 export class VoicemailGreetingDetector {
+  voicemailPhrases: any;
+
   constructor() {
     this.voicemailPhrases = [
       'please leave a message',

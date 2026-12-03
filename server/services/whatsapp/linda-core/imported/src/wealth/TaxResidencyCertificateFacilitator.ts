@@ -19,7 +19,7 @@ export class TaxResidencyCertificateFacilitator {
     hasEmiratesId = true,
     hasEjariOrTitleDeed = true,
     annualSalaryOrDividendInUaeAed = 0
-  }) {
+  }: any) {
     // Under Cabinet Decision No. 85 of 2022:
     // 183 days physical presence -> automatic tax resident
     // 90 days physical presence + UAE citizen/resident with primary residence or financial center in UAE -> qualified tax resident

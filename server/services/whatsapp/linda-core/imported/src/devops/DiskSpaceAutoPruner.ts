@@ -6,7 +6,10 @@
  */
 
 export class DiskSpaceAutoPruner {
-  constructor(config = {}) {
+  logRetentionDays: any;
+  tempMediaRetentionHours: any;
+
+  constructor(config: Record<string, any> = {}) {
     this.logRetentionDays = config.logRetentionDays || 14;
     this.tempMediaRetentionHours = config.tempMediaRetentionHours || 48;
   }
@@ -17,11 +20,11 @@ export class DiskSpaceAutoPruner {
    * @param {number} [currentTimeMs]
    * @returns {{ prunableFiles: Array<Object>, bytesReclaimable: number }}
    */
-  evaluatePrunableFiles(files = [], currentTimeMs = Date.now()) {
+  evaluatePrunableFiles(files: any[] = [], currentTimeMs = Date.now()) {
     const logCutoff = currentTimeMs - (this.logRetentionDays * 24 * 60 * 60 * 1000);
     const mediaCutoff = currentTimeMs - (this.tempMediaRetentionHours * 60 * 60 * 1000);
 
-    const prunable = [];
+    const prunable: any[] = [];
     let reclaimableBytes = 0;
 
     for (const file of files) {

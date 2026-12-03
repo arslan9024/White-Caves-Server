@@ -1,6 +1,8 @@
 import { EventEmitter } from 'events';
 
 export class AISmartRouter extends EventEmitter {
+  routes: any;
+
   constructor() {
     super();
     this.routes = {
@@ -13,7 +15,7 @@ export class AISmartRouter extends EventEmitter {
     };
   }
 
-  async routeConversation(intent, leadScore, sentiment) {
+  async routeConversation(intent: any, leadScore: any, sentiment: any) {
     let routeKey = 'general';
 
     if (sentiment?.requiresEscalation) {

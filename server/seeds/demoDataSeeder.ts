@@ -23,7 +23,7 @@ export async function seedDemoTenancyDeal() {
     return existingDemo;
   }
 
-  const dealNumber = await TenancyDeal.generateDealNumber();
+  const dealNumber = await (TenancyDeal as any).generateDealNumber();
   
   const tenancyDeal = new TenancyDeal({
     dealNumber,

@@ -8,7 +8,9 @@ export class YieldGapArbitrageOptimizer {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  defaultChurnCostMonths: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.defaultChurnCostMonths = options.defaultChurnCostMonths || 1; // 1 month vacancy per turnover
   }
 
@@ -18,8 +20,8 @@ export class YieldGapArbitrageOptimizer {
    * @param {Object} propB Prime capital asset (e.g. Downtown 1BR)
    * @returns {Object}
    */
-  compareYieldGap(propA, propB) {
-    const calcNet = (p) => {
+  compareYieldGap(propA: any, propB: any) {
+    const calcNet = (p: any) => {
       const grossRent = p.annualRentAed || 0;
       const price = p.purchasePriceAed || 1;
       const serviceCharges = p.annualServiceChargeAed || 0;

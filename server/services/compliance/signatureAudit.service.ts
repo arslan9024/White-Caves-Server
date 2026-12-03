@@ -77,12 +77,12 @@ export class SignatureAuditService {
 
   /** Retrieve audit entry by auditId */
   getEntry(auditId: string): SignatureAuditEntry | undefined {
-    return this.log.find((e) => e.auditId === auditId);
+    return this.log.find((e: any) => e.auditId === auditId);
   }
 
   /** All audit entries for a document */
   getDocumentHistory(documentId: string): SignatureAuditEntry[] {
-    return this.log.filter((e) => e.documentId === documentId);
+    return this.log.filter((e: any) => e.documentId === documentId);
   }
 
   /** Verify document integrity against stored checksum */
@@ -92,7 +92,7 @@ export class SignatureAuditService {
       .update(content)
       .digest('hex');
     return this.log.some(
-      (e) => e.documentId === documentId && e.documentChecksum === checksum,
+      (e: any) => e.documentId === documentId && e.documentChecksum === checksum,
     );
   }
 }

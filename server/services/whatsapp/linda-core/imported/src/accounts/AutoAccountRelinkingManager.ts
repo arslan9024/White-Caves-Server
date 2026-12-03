@@ -7,7 +7,17 @@ import fs from 'fs';
 import path from 'path';
 
 class AutoAccountRelinkingManager {
-  constructor(options = {}) {
+  unifiedAccountManager: any;
+  terminalDashboard: any;
+  sessionsDir: any;
+  maxRetries: any;
+  retryDelayMs: any;
+  isRelinking: any;
+  relinkProgress: any;
+  relinkResults: any;
+  logger: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.unifiedAccountManager = options.unifiedAccountManager;
     this.terminalDashboard = options.terminalDashboard;
     this.sessionsDir = options.sessionsDir || './sessions';
@@ -22,10 +32,10 @@ class AutoAccountRelinkingManager {
 
   createLogger() {
     return {
-      info: (msg) => console.log('[AutoRelink] ' + msg),
-      success: (msg) => console.log('[AutoRelink] ' + msg),
-      warn: (msg) => console.warn('[AutoRelink] ' + msg),
-      error: (msg) => console.error('[AutoRelink] ' + msg),
+      info: (msg: any) => console.log('[AutoRelink] ' + msg),
+      success: (msg: any) => console.log('[AutoRelink] ' + msg),
+      warn: (msg: any) => console.warn('[AutoRelink] ' + msg),
+      error: (msg: any) => console.error('[AutoRelink] ' + msg),
     };
   }
 
@@ -47,9 +57,9 @@ class AutoAccountRelinkingManager {
       
       const files = fs.readdirSync(this.sessionsDir, { withFileTypes: true });
       return files
-        .filter(f => f.isDirectory())
-        .map(f => f.name)
-        .filter(name => /^\+\d{8,15}$/.test(name));
+        .filter((f: any) => f.isDirectory())
+        .map((f: any) => f.name)
+        .filter((name: any) => /^\+\d{8,15}$/.test(name));
     } catch (error: any) {
       this.logger.error('Error reading sessions: ' + error.message);
       return [];
@@ -97,7 +107,7 @@ class AutoAccountRelinkingManager {
     }
   }
 
-  async relinkAccount(phone) {
+  async relinkAccount(phone: any) {
     const tracking = this.relinkProgress.get(phone);
     if (!tracking) return;
 
@@ -140,7 +150,7 @@ class AutoAccountRelinkingManager {
         if (attempt < maxAttempts) {
           const waitTime = this.retryDelayMs / 1000;
           this.logger.warn('Attempt ' + attempt + ' failed. Retrying in ' + waitTime + 's...');
-          await new Promise(resolve => setTimeout(resolve, this.retryDelayMs));
+          await new Promise((resolve: any) => setTimeout(resolve, this.retryDelayMs));
         } else {
           tracking.status = 'failed';
           this.logger.error(' ' + phone + ' failed after ' + maxAttempts + ' attempts: ' + error.message);
@@ -156,7 +166,7 @@ class AutoAccountRelinkingManager {
     }
   }
 
-  updateDashboard(phone, status) {
+  updateDashboard(phone: any, status: any) {
     try {
       if (this.terminalDashboard?.updateAccountStatus) {
         this.terminalDashboard.updateAccountStatus(phone, {
@@ -170,10 +180,10 @@ class AutoAccountRelinkingManager {
     }
   }
 
-  reportResults(startTime) {
+  reportResults(startTime: any) {
     const duration = Math.round((Date.now() - startTime) / 1000);
-    const successful = this.relinkResults.filter(r => r.status === 'success').length;
-    const failed = this.relinkResults.filter(r => r.status === 'failed').length;
+    const successful = this.relinkResults.filter((r: any) => r.status === 'success').length;
+    const failed = this.relinkResults.filter((r: any) => r.status === 'failed').length;
 
     console.log('\n' + '='.repeat(70));
     console.log(' AUTO-RELINK RESULTS');
@@ -193,7 +203,7 @@ class AutoAccountRelinkingManager {
   }
 
   getRelinkStatus() {
-    const status = {};
+    const status: Record<string, any> = {};
     for (const [phone, tracking] of this.relinkProgress) {
       status[phone] = {
         status: tracking.status,
@@ -209,7 +219,7 @@ class AutoAccountRelinkingManager {
   }
 
   isAnyRelinking() {
-    return Array.from(this.relinkProgress.values()).some(t => t.status === 'relinking');
+    return Array.from(this.relinkProgress.values()).some((t: any) => t.status === 'relinking');
   }
 }
 

@@ -201,12 +201,12 @@ RentPaymentSchema.index({ tenantId: 1, status: 1, dueDate: 1 });
 RentPaymentSchema.index({ dueDate: 1, status: 1 });
 
 // Virtual: is overdue
-RentPaymentSchema.virtual('isOverdue').get(function () {
+RentPaymentSchema.virtual('isOverdue').get(function (this: any) {
   return this.status !== 'paid' && this.status !== 'cancelled' && this.dueDate < new Date();
 });
 
 // Static: get overdue payments
-RentPaymentSchema.statics.getOverduePayments = function () {
+RentPaymentSchema.statics.getOverduePayments = function (this: any) {
   return this.find({
     status: { $in: ['pending', 'due'] },
     dueDate: { $lt: new Date() }
@@ -214,7 +214,7 @@ RentPaymentSchema.statics.getOverduePayments = function () {
 };
 
 // Static: get upcoming payments (due in next 30 days)
-RentPaymentSchema.statics.getUpcomingPayments = function (days = 30) {
+RentPaymentSchema.statics.getUpcomingPayments = function (this: any, days = 30) {
   const future = new Date();
   future.setDate(future.getDate() + days);
   return this.find({
@@ -224,11 +224,11 @@ RentPaymentSchema.statics.getUpcomingPayments = function (days = 30) {
 };
 
 // Static: summary for a contract
-RentPaymentSchema.statics.getContractSummary = async function (contractId) {
+RentPaymentSchema.statics.getContractSummary = async function (this: any, contractId: any) {
   const payments = await this.find({ contractId });
-  const total = payments.reduce((sum, p) => sum + p.amount, 0);
-  const paid = payments.filter(p => p.status === 'paid').reduce((sum, p) => sum + p.amountPaid, 0);
-  const overdue = payments.filter(p => p.status !== 'paid' && p.status !== 'cancelled' && p.dueDate < new Date());
+  const total = payments.reduce((sum: any, p: any) => sum + p.amount, 0);
+  const paid = payments.filter((p: any) => p.status === 'paid').reduce((sum: any, p: any) => sum + p.amountPaid, 0);
+  const overdue = payments.filter((p: any) => p.status !== 'paid' && p.status !== 'cancelled' && p.dueDate < new Date());
   return { total, paid, outstanding: total - paid, overdueCount: overdue.length, payments };
 };
 

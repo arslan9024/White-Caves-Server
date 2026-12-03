@@ -73,7 +73,7 @@ export function routeNoWhatsappOwnersToDiana(
   }>
 ): { added: number; skipped: number; total: number } {
   const queue = loadEmailFallbackQueue();
-  const existing = new Set(queue.entries.map(e => e.phone));
+  const existing = new Set(queue.entries.map((e: any) => e.phone));
   let added = 0;
   let skipped = 0;
 

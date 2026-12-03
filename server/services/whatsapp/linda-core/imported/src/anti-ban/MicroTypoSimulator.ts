@@ -36,7 +36,9 @@ const KEYBOARD_NEIGHBORS = Object.freeze({
 });
 
 export class MicroTypoSimulator {
-  constructor({ typoProbability = 0.02 } = {}) {
+  typoProbability: any;
+
+  constructor({ typoProbability = 0.02 }: Record<string, any> = {}) {
     this.typoProbability = typoProbability;
   }
 
@@ -47,7 +49,7 @@ export class MicroTypoSimulator {
 
     const targetIdx = Math.floor(Math.random() * (word.length - 2)) + 1;
     const char = word[targetIdx].toLowerCase();
-    const neighbors = KEYBOARD_NEIGHBORS[char];
+    const neighbors = (KEYBOARD_NEIGHBORS as Record<string, any>)[char];
 
     if (!neighbors) return null;
 

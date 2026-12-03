@@ -14,7 +14,7 @@ export class WebsiteLiveChatWidgetBridge {
    * @param {string} [session.botNumber='971501234567']
    * @returns {Object}
    */
-  generateWebHandoff(session) {
+  generateWebHandoff(session: any) {
     const handoffToken = `WEB-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`.toUpperCase();
     const botNum = (session.botNumber || '971501234567').replace(/[^0-9]/g, '');
 

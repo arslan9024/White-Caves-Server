@@ -7,7 +7,7 @@
  */
 
 export class HubSpotCrmFormatter {
-  formatContactProperties({ email, phone, firstName, lastName, preferredCommunity, budgetAed }) {
+  formatContactProperties({ email, phone, firstName, lastName, preferredCommunity, budgetAed }: any) {
     return {
       properties: {
         email: email || undefined,
@@ -22,7 +22,7 @@ export class HubSpotCrmFormatter {
     };
   }
 
-  formatDealProperties({ dealName, pipelineStage = 'appointmentscheduled', amountAed = 0, closeDateString }) {
+  formatDealProperties({ dealName, pipelineStage = 'appointmentscheduled', amountAed = 0, closeDateString }: any) {
     return {
       properties: {
         dealname: dealName || 'Dubai Property Inquiry',

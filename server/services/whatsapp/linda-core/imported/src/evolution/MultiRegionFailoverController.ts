@@ -8,7 +8,9 @@ export class MultiRegionFailoverController {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  regions: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.regions = options.regions || [
       { id: 'US_EAST', endpoint: 'https://api.openai.com/v1', isHealthy: true, priority: 1 },
       { id: 'EU_WEST', endpoint: 'https://eu.api.openai.com/v1', isHealthy: true, priority: 2 },
@@ -21,8 +23,8 @@ export class MultiRegionFailoverController {
    * @param {string} regionId
    * @param {boolean} isHealthy
    */
-  setRegionHealth(regionId, isHealthy) {
-    const reg = this.regions.find(r => r.id === regionId);
+  setRegionHealth(regionId: any, isHealthy: any) {
+    const reg = this.regions.find((r: any) => r.id === regionId);
     if (reg) reg.isHealthy = isHealthy;
   }
 
@@ -31,7 +33,7 @@ export class MultiRegionFailoverController {
    * @returns {Object}
    */
   resolveActiveEndpoint() {
-    const active = this.regions.find(r => r.isHealthy) || this.regions[this.regions.length - 1];
+    const active = this.regions.find((r: any) => r.isHealthy) || this.regions[this.regions.length - 1];
 
     return {
       activeRegionId: active.id,

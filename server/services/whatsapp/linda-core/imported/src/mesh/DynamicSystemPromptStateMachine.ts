@@ -11,7 +11,7 @@ export class DynamicSystemPromptStateMachine {
    * @param {Object} [clientContext]
    * @returns {Object}
    */
-  resolveSystemPrompt(stage = 'COLD_DISCOVERY', clientContext = {}) {
+  resolveSystemPrompt(stage = 'COLD_DISCOVERY', clientContext: Record<string, any> = {}) {
     const stageKey = stage.toUpperCase().trim();
 
     const stageDirectives = {
@@ -37,7 +37,7 @@ export class DynamicSystemPromptStateMachine {
       }
     };
 
-    const selected = stageDirectives[stageKey] || stageDirectives['COLD_DISCOVERY'];
+    const selected = (stageDirectives as Record<string, any>)[stageKey] || stageDirectives['COLD_DISCOVERY'];
 
     return {
       activeStage: stageKey,

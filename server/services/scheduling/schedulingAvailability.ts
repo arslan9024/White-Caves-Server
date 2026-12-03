@@ -14,7 +14,7 @@ export async function getAgentAvailability(agentId: string): Promise<AgentSchedu
     return DEFAULT_SCHEDULE;
   }
 
-  return stored.map((s) => ({
+  return stored.map((s: any) => ({
     dayOfWeek: s.dayOfWeek,
     startTime: s.startTime,
     endTime: s.endTime,
@@ -119,7 +119,7 @@ export async function getAvailableSlots(
 ): Promise<TimeSlot[]> {
   const dayOfWeek = date.getUTCDay(); // 0=Sunday
   const agentSchedule = await getAgentAvailability(agentId);
-  const daySchedule = agentSchedule.find((s) => s.dayOfWeek === dayOfWeek);
+  const daySchedule = agentSchedule.find((s: any) => s.dayOfWeek === dayOfWeek);
 
   if (!daySchedule || !daySchedule.isActive) {
     return []; // Agent doesn't work this day
@@ -255,7 +255,7 @@ export async function detectConflicts(
   });
 
   // Check actual time overlap (not just buffer overlap)
-  const conflicts = existingViewings.filter((v) => {
+  const conflicts = existingViewings.filter((v: any) => {
     const vStart = v.scheduledAt.getTime();
     const vEnd = vStart + v.duration * 60 * 1000;
     return proposedStart < vEnd && proposedEnd > vStart;
@@ -270,7 +270,7 @@ export async function detectConflicts(
   }
 
   // Check buffer violations (warn, don't block)
-  const bufferViolations = existingViewings.filter((v) => {
+  const bufferViolations = existingViewings.filter((v: any) => {
     const vStart = v.scheduledAt.getTime();
     const vEnd = vStart + v.duration * 60 * 1000;
     return (

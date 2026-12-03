@@ -73,7 +73,7 @@ export const webauthnRegisterOptionsHandler =   asyncHandler(async (req: AuthReq
       expiresAt: Date.now() + CHALLENGE_TTL_MS,
     });
 
-    const options = {
+    const options: Record<string, any> = {
       challenge,
       rp: {
         name: process.env.RP_NAME || 'White Caves CRM',
@@ -152,7 +152,7 @@ export const webauthnRegisterVerifyHandler =   asyncHandler(async (req: AuthRequ
           lastUsedAt: new Date(),
         },
       });
-    } catch (dbError) {
+    } catch (dbError: any) {
       if (isDatabaseUnavailableError(dbError) || process.env.NODE_ENV !== 'production') {
         logger.warn('WebAuthn registration fallback to in-memory store due to DB unavailability', {
           userId: sanitizedUserId,

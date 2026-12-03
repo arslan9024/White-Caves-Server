@@ -61,7 +61,7 @@ export { default as ValidationHelper } from './ValidationHelper.js';
  * Initialize all mongoose models and indexes
  * USAGE: await initializeDatabase(mongoose, mongoUri)
  */
-export async function initializeDatabase(mongoose, mongoUri) {
+export async function initializeDatabase(mongoose: any, mongoUri: any) {
   try {
     console.log('Initializing database schemas...');
 
@@ -102,7 +102,7 @@ export async function initializeDatabase(mongoose, mongoUri) {
 /**
  * Create reference status records if they don't exist
  */
-async function createReferenceStatuses(FurnishingStatus, OccupancyStatus, AvailabilityStatus) {
+async function createReferenceStatuses(FurnishingStatus: any, OccupancyStatus: any, AvailabilityStatus: any) {
   try {
     // Check if status records already exist
     const furnishingCount = await FurnishingStatus.countDocuments();

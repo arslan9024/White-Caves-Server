@@ -175,7 +175,7 @@ export async function generateEjariExport(filters?: {
 
   const csvLines = [
     headers.join(','),
-    ...rows.map(r =>
+    ...rows.map((r: any) =>
       [
         escapeCSV(r.leaseNumber),
         escapeCSV(r.tenantName),

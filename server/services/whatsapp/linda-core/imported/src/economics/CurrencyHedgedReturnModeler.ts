@@ -8,7 +8,10 @@ export class CurrencyHedgedReturnModeler {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  usdPegRate: any;
+  annualForwardHedgingCostsPct: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.usdPegRate = 3.6725; // Official UAE Dirham to USD peg
     this.annualForwardHedgingCostsPct = options.annualForwardHedgingCostsPct || {
       'EUR': 1.6, // Cost of EUR/USD forward hedge
@@ -26,7 +29,7 @@ export class CurrencyHedgedReturnModeler {
    * @param {number} [params.expectedCurrencyDepreciationVsUsdPct=0]
    * @returns {Object}
    */
-  modelHedgedReturn({ baseCurrency, nominalAedYieldPct, expectedCurrencyDepreciationVsUsdPct = 0 }) {
+  modelHedgedReturn({ baseCurrency, nominalAedYieldPct, expectedCurrencyDepreciationVsUsdPct = 0 }: any) {
     const curr = (baseCurrency || 'EUR').toUpperCase().trim();
     const hedgeCostPct = this.annualForwardHedgingCostsPct[curr] || 2.0;
 

@@ -17,7 +17,7 @@ class ClusterService {
    * Create new cluster
    * Validates: developer exists, name unique
    */
-  static async create(clusterData) {
+  static async create(clusterData: any) {
     try {
       // Validate developer exists
       const developer = await Developer.findById(clusterData.developerId);
@@ -78,7 +78,7 @@ class ClusterService {
   /**
    * Get cluster inventory
    */
-  static async getInventory(clusterId) {
+  static async getInventory(clusterId: any) {
     try {
       const cluster = await Cluster.findOne({ clusterId });
       if (!cluster) {
@@ -89,7 +89,7 @@ class ClusterService {
         clusterId: cluster._id
       });
 
-      const stats = {
+      const stats: Record<string, any> = {
         total: properties.length,
         occupied: 0,
         vacant: 0,
@@ -99,7 +99,7 @@ class ClusterService {
         byTier: {}
       };
 
-      properties.forEach(prop => {
+      properties.forEach((prop: any) => {
         // Count by occupancy status
         if (prop.occupancyStatus === 'occupied') stats.occupied++;
         else if (prop.occupancyStatus === 'vacant') stats.vacant++;
@@ -143,7 +143,7 @@ class ClusterService {
   /**
    * Get cluster financial summary
    */
-  static async getFinancialSummary(clusterId) {
+  static async getFinancialSummary(clusterId: any) {
     try {
       const cluster = await Cluster.findOne({ clusterId });
       if (!cluster) {
@@ -179,7 +179,7 @@ class ClusterService {
       const tenancies = await PropertyTenancy.aggregate([
         {
           $match: {
-            propertyId: { $in: properties.map(p => p._id) }
+            propertyId: { $in: properties.map((p: any) => p._id) }
           }
         },
         {
@@ -198,7 +198,7 @@ class ClusterService {
 
       // Get unique owners
       const owners = await PropertyOwnership.distinct('personId', {
-        propertyId: { $in: properties.map(p => p._id) }
+        propertyId: { $in: properties.map((p: any) => p._id) }
       });
 
       summary.ownerCount = owners.length;
@@ -215,7 +215,7 @@ class ClusterService {
   /**
    * Update cluster info
    */
-  static async update(clusterId, updateData) {
+  static async update(clusterId: any, updateData: any) {
     try {
       const cluster = await Cluster.findOne({ clusterId });
       if (!cluster) {
@@ -228,7 +228,7 @@ class ClusterService {
         'completionStatus', 'completionDate'
       ];
 
-      allowedFields.forEach(field => {
+      allowedFields.forEach((field: any) => {
         if (updateData[field] !== undefined) {
           cluster[field] = updateData[field];
         }
@@ -249,7 +249,7 @@ class ClusterService {
   /**
    * Get cluster by ID
    */
-  static async findById(clusterId) {
+  static async findById(clusterId: any) {
     try {
       const cluster = await Cluster.findOne({ clusterId })
         .populate('developerId');
@@ -276,7 +276,7 @@ class ClusterService {
       return {
         success: true,
         count: clusters.length,
-        clusters: clusters.map(c => c.toObject())
+        clusters: clusters.map((c: any) => c.toObject())
       };
     } catch (error: any) {
       return { success: false, error: error.message };
@@ -286,7 +286,7 @@ class ClusterService {
   /**
    * Get by emirate
    */
-  static async getByEmirate(emirate) {
+  static async getByEmirate(emirate: any) {
     try {
       const clusters = await Cluster.find({ emirate })
         .populate('developerId');
@@ -294,7 +294,7 @@ class ClusterService {
       return {
         success: true,
         count: clusters.length,
-        clusters: clusters.map(c => c.toObject())
+        clusters: clusters.map((c: any) => c.toObject())
       };
     } catch (error: any) {
       return { success: false, error: error.message };
@@ -304,7 +304,7 @@ class ClusterService {
   /**
    * Get by developer
    */
-  static async getByDeveloper(developerId) {
+  static async getByDeveloper(developerId: any) {
     try {
       const developer = await Developer.findOne({ developerId });
       if (!developer) {
@@ -318,7 +318,7 @@ class ClusterService {
       return {
         success: true,
         count: clusters.length,
-        clusters: clusters.map(c => c.toObject())
+        clusters: clusters.map((c: any) => c.toObject())
       };
     } catch (error: any) {
       return { success: false, error: error.message };
@@ -328,7 +328,7 @@ class ClusterService {
   /**
    * Get by completion status
    */
-  static async getByStatus(status) {
+  static async getByStatus(status: any) {
     try {
       const clusters = await Cluster.find({
         completionStatus: status
@@ -337,7 +337,7 @@ class ClusterService {
       return {
         success: true,
         count: clusters.length,
-        clusters: clusters.map(c => c.toObject())
+        clusters: clusters.map((c: any) => c.toObject())
       };
     } catch (error: any) {
       return { success: false, error: error.message };
@@ -378,11 +378,11 @@ class ClusterService {
         success: true,
         stats: {
           total,
-          byEmirate: byEmirateData.reduce((acc, item) => {
+          byEmirate: byEmirateData.reduce((acc: any, item: any) => {
             acc[item._id || 'Unknown'] = item.count;
             return acc;
           }, {}),
-          byStatus: byStatusData.reduce((acc, item) => {
+          byStatus: byStatusData.reduce((acc: any, item: any) => {
             acc[item._id || 'Unknown'] = item.count;
             return acc;
           }, {}),

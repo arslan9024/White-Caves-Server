@@ -62,7 +62,7 @@ export function enqueueDeadLetter(
 export function getPendingRetries(): DeadLetterEntry[] {
   const now = new Date();
   return dlqStore.filter(
-    e => (e.status === 'PENDING' || e.status === 'RETRYING') && e.nextRetryAt && e.nextRetryAt <= now,
+    (e: any) => (e.status === 'PENDING' || e.status === 'RETRYING') && e.nextRetryAt && e.nextRetryAt <= now,
   );
 }
 
@@ -70,7 +70,7 @@ export function getPendingRetries(): DeadLetterEntry[] {
  * Mark a DLQ entry as retrying with exponential backoff.
  */
 export function markRetrying(entryId: string): DeadLetterEntry | null {
-  const entry = dlqStore.find(e => e.id === entryId);
+  const entry = dlqStore.find((e: any) => e.id === entryId);
   if (!entry) return null;
 
   entry.retryCount++;
@@ -90,7 +90,7 @@ export function markRetrying(entryId: string): DeadLetterEntry | null {
  * Mark a DLQ entry as resolved.
  */
 export function markResolved(entryId: string): DeadLetterEntry | null {
-  const entry = dlqStore.find(e => e.id === entryId);
+  const entry = dlqStore.find((e: any) => e.id === entryId);
   if (!entry) return null;
   entry.status = 'RESOLVED';
   entry.resolvedAt = new Date();
@@ -105,9 +105,9 @@ export function markResolved(entryId: string): DeadLetterEntry | null {
 export function getDLQSummary() {
   return {
     total: dlqStore.length,
-    pending: dlqStore.filter(e => e.status === 'PENDING').length,
-    retrying: dlqStore.filter(e => e.status === 'RETRYING').length,
-    exhausted: dlqStore.filter(e => e.status === 'EXHAUSTED').length,
-    resolved: dlqStore.filter(e => e.status === 'RESOLVED').length,
+    pending: dlqStore.filter((e: any) => e.status === 'PENDING').length,
+    retrying: dlqStore.filter((e: any) => e.status === 'RETRYING').length,
+    exhausted: dlqStore.filter((e: any) => e.status === 'EXHAUSTED').length,
+    resolved: dlqStore.filter((e: any) => e.status === 'RESOLVED').length,
   };
 }

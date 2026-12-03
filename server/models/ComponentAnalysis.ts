@@ -99,7 +99,7 @@ ComponentAnalysisSchema.index({ componentType: 1 });
 ComponentAnalysisSchema.index({ 'completion.score': 1 });
 ComponentAnalysisSchema.index({ 'completion.status': 1 });
 
-ComponentAnalysisSchema.statics.getCompletionSummary = async function(analysisRunId) {
+ComponentAnalysisSchema.statics.getCompletionSummary = async function(this: any, analysisRunId: any) {
   const results = await this.aggregate([
     { $match: { analysisRunId } },
     {
@@ -111,18 +111,18 @@ ComponentAnalysisSchema.statics.getCompletionSummary = async function(analysisRu
     }
   ]);
   
-  return results.reduce((acc, r) => {
+  return results.reduce((acc: any, r: any) => {
     acc[r._id] = { count: r.count, avgScore: Math.round(r.avgScore) };
     return acc;
   }, {});
 };
 
-ComponentAnalysisSchema.statics.getByType = function(analysisRunId, type) {
+ComponentAnalysisSchema.statics.getByType = function(this: any, analysisRunId: any, type: any) {
   return this.find({ analysisRunId, componentType: type })
     .sort({ 'completion.score': 1 });
 };
 
-ComponentAnalysisSchema.statics.getIncomplete = function(analysisRunId) {
+ComponentAnalysisSchema.statics.getIncomplete = function(this: any, analysisRunId: any) {
   return this.find({ 
     analysisRunId, 
     'completion.status': { $in: ['under-construction', 'empty', 'partial'] }

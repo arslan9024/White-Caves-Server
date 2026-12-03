@@ -37,7 +37,7 @@ import services from './ServiceRegistry.js';
  * @param {object|null} opts.dynamicAccountManager
  * @param {Function}    opts.logBot
  */
-export function printStartupDiagnostics(opts) {
+export function printStartupDiagnostics(opts: any) {
   try {
     const now = new Date();
     const memUsage = process.memoryUsage();
@@ -60,10 +60,10 @@ export function printStartupDiagnostics(opts) {
 
     for (const [phone, manager] of opts.connectionManagers) {
       const status = manager.getStatus();
-      const stateIcon = {
+      const stateIcon = ({
         CONNECTED: '🟢', CONNECTING: '🟡', DISCONNECTED: '🔴',
         ERROR: '❌', SUSPENDED: '⛔', IDLE: '⚪',
-      }[status.state] || '❓';
+      } as Record<string, string>)[status.state] || '❓';
       console.log(`│    ${stateIcon} ${phone}: ${status.state} (errors: ${status.errorCount}, reconnects: ${status.reconnectAttempts})`);
     }
     console.log('│');

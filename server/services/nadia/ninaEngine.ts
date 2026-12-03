@@ -156,9 +156,9 @@ export class NinaBotAgent extends BaseAIAgent {
       if (score > 0.05) scores.push({ intent, score });
     }
     return scores
-      .sort((a, b) => b.score - a.score)
+      .sort((a: any, b: any) => b.score - a.score)
       .slice(0, 3)
-      .map(s => ({
+      .map((s: any) => ({
         intent: s.intent,
         confidence: Math.min(100, s.score * 100),
         reasoning: `Secondary match for ${s.intent}`,
@@ -211,7 +211,7 @@ export class NinaBotAgent extends BaseAIAgent {
   }
 
   private extractTopics(message: string, entities: Entity[]): string[] {
-    const topics = new Set<string>(entities.map(e => e.type));
+    const topics = new Set<string>(entities.map((e: any) => e.type));
     if (message.includes('rent') || message.includes('lease')) topics.add('LEASING');
     if (message.includes('buy') || message.includes('invest')) topics.add('SALES');
     return Array.from(topics);

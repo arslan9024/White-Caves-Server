@@ -203,7 +203,7 @@ export async function runPrimaryMasterKeepAliveTick(): Promise<boolean> {
     if (!hasSavedLocalAuthProfile(PRIMARY_MASTER_PHONE)) return false;
     const pool = lindaMultiSimPool.listPoolAccounts();
     const master = pool.find(
-      acc => normalizePhoneDigits(acc.phoneNumber) === normalizePhoneDigits(PRIMARY_MASTER_PHONE)
+      (acc: any) => normalizePhoneDigits(acc.phoneNumber) === normalizePhoneDigits(PRIMARY_MASTER_PHONE)
     );
     if (!shouldRecoverPrimaryMaster(master)) return false;
     if (!isIsolatedWorkerMode()) {
@@ -234,7 +234,7 @@ export function startLindaPairedSessionAutoReconnect(): void {
 
   const accounts = lindaMultiSimPool.listPoolAccounts();
   const autoReconnectAll = process.env.LINDA_AUTO_RECONNECT_HUNTERS === 'true';
-  const candidates = accounts.filter(acc => {
+  const candidates = accounts.filter((acc: any) => {
     if (normalizePhoneDigits(acc.phoneNumber) === normalizePhoneDigits(PRIMARY_MASTER_PHONE)) return true;
     return autoReconnectAll && hasSavedLocalAuthProfile(acc.phoneNumber);
   });
@@ -248,13 +248,13 @@ export function startLindaPairedSessionAutoReconnect(): void {
   if (!bootReconnectPromise) {
     bootReconnectPromise = (async () => {
       if (isIsolatedWorkerMode()) {
-        await ensureLindaWorkerRunning().catch(err => {
+        await ensureLindaWorkerRunning().catch((err: any) => {
           log.warn('Isolated WhatsApp worker startup warning:', err instanceof Error ? err.message : err);
         });
       }
       for (let i = 0; i < candidates.length; i++) {
         const acc = candidates[i];
-        if (i > 0) await new Promise(resolve => setTimeout(resolve, staggerMs));
+        if (i > 0) await new Promise((resolve: any) => setTimeout(resolve, staggerMs));
         try {
           if (!isIsolatedWorkerMode()) cleanStaleChromiumLocks(acc.phoneNumber);
           log.info(`Auto-reconnecting saved Linda WhatsApp session ${acc.phoneNumber} (${acc.displayName})...`);
@@ -272,7 +272,7 @@ export function startLindaPairedSessionAutoReconnect(): void {
   const keepAliveMs = parsePositiveDelayMs(process.env.PRIMARY_MASTER_KEEPALIVE_MS, 60000, 30000);
   if (primaryMasterKeepAliveTimer) clearInterval(primaryMasterKeepAliveTimer);
   primaryMasterKeepAliveTimer = setInterval(() => {
-    void runPrimaryMasterKeepAliveTick().catch(err => {
+    void runPrimaryMasterKeepAliveTick().catch((err: any) => {
       log.warn('24/7 Keep-Alive reconnect failed:', err instanceof Error ? err.message : err);
     });
   }, keepAliveMs);

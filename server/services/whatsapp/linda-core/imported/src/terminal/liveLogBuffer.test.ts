@@ -23,8 +23,8 @@ describe('liveLogBuffer safe serialization', () => {
     expect(() => console.error('error-test', new Error('sample boom'))).not.toThrow();
 
     const lines = getLiveLogLines(12);
-    expect(lines.some(line => line.includes('circular-test') && line.includes('Circular'))).toBe(true);
-    expect(lines.some(line => line.includes('bigint-test') && line.includes('987654321012345'))).toBe(true);
-    expect(lines.some(line => line.includes('error-test') && line.includes('sample boom'))).toBe(true);
+    expect(lines.some((line: any) => line.includes('circular-test') && line.includes('Circular'))).toBe(true);
+    expect(lines.some((line: any) => line.includes('bigint-test') && line.includes('987654321012345'))).toBe(true);
+    expect(lines.some((line: any) => line.includes('error-test') && line.includes('sample boom'))).toBe(true);
   });
 });

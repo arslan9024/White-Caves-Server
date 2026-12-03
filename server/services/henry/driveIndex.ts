@@ -55,7 +55,7 @@ export async function approveDriveFolders(ownerUserId: string, input: Record<str
   session.data.indexedAt = undefined;
   session.data.partial = false;
   delete session.data.scan;
-  await prisma.$transaction(async tx => {
+  await prisma.$transaction(async (tx: any) => {
     const changed = await tx.henryDriveConnection.updateMany({ where: { id: session.row.id, ownerUserId,
       encryptedPayload: session.row.encryptedPayload }, data: { encryptedPayload: sealDrive(session.data) } });
     if (changed.count !== 1) throw new AppError('Drive connection changed; reload', 409);
@@ -73,7 +73,7 @@ export async function indexDrive(ownerUserId: string) {
     expiresAt: Date.now() + driveLimits.scanMilliseconds + 60000 };
   const claimedPayload = sealDrive(session.data);
   try {
-    await prisma.$transaction(async tx => {
+    await prisma.$transaction(async (tx: any) => {
       // Changing the ciphertext fences every older scan before any source is marked stale.
       const connected = await tx.henryDriveConnection.updateMany({ where: {
         id: session.row.id, ownerUserId, encryptedPayload: session.row.encryptedPayload,
@@ -103,7 +103,7 @@ export async function indexDrive(ownerUserId: string) {
   }
 }
 async function scanDrive(ownerUserId: string, session: DriveSession) {
-  const queue = session.data.roots.map(id => ({ id, depth: 0 }));
+  const queue = session.data.roots.map((id: any) => ({ id, depth: 0 }));
   const seen = new Set<string>();
   const deadline = Date.now() + driveLimits.scanMilliseconds;
   let pages = 0, count = 0, partial = false, skipped = 0;
@@ -131,7 +131,7 @@ async function scanDrive(ownerUserId: string, session: DriveSession) {
         await approvedMembership(session, current);
         const info = metadata(current);
         const fileKey = driveHash(info.fileId);
-        await prisma.$transaction(async tx => {
+        await prisma.$transaction(async (tx: any) => {
           if (!session.data.scan || session.data.scan.expiresAt <= Date.now())
             throw new AppError('Drive scan expired; retry indexing', 409);
           const connected = await tx.henryDriveConnection.updateMany({ where: {
@@ -199,8 +199,8 @@ export async function searchDrive(ownerUserId: string, input: Record<string, unk
   const page = input.page ?? 1;
   if (typeof page !== 'number' || !Number.isInteger(page) || page < 1 || page > 4) throw new AppError('Invalid index page', 400);
   const rows = await prisma.henryDriveSource.findMany({ where: { ownerUserId }, orderBy: { id: 'asc' }, take: 101 });
-  const matches = rows.slice(0, 100).filter(row => openDrive<DriveMetadata>(row.encryptedPayload).name.toLowerCase().includes((input.q as string).toLowerCase()));
-  const result = [];
+  const matches = rows.slice(0, 100).filter((row: any) => openDrive<DriveMetadata>(row.encryptedPayload).name.toLowerCase().includes((input.q as string).toLowerCase()));
+  const result: any[] = [];
   const deadline = Date.now() + driveLimits.scanMilliseconds;
   let partial = rows.length > 100;
   for (const row of matches.slice((page - 1) * 25, page * 25)) {
@@ -243,7 +243,7 @@ export async function validateDriveProvenance(owner: string, input: unknown, fil
   if (!input || typeof input !== 'object' || !('proof' in input) || typeof input.proof !== 'string' || input.proof.length > 5000)
     throw new AppError('Invalid Drive provenance', 400);
   const proof = openDrive<DriveProof>(input.proof);
-  const sourceIndex = files.findIndex(file => digest(file.buffer) === proof.sha256);
+  const sourceIndex = files.findIndex((file: any) => digest(file.buffer) === proof.sha256);
   if (proof.owner !== owner || proof.expires < Date.now() || !files.length || files.length > 2 || sourceIndex < 0)
     throw new AppError('Drive original proof expired or does not match this upload', 409);
   await freshDriveSource(owner, proof.sourceId, proof.version);

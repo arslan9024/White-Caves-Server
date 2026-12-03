@@ -13,7 +13,10 @@ export const VERIFIED_WEB_VERSIONS = Object.freeze([
 ]);
 
 export class WebVersionPinner {
-  constructor({ versions = VERIFIED_WEB_VERSIONS } = {}) {
+  versions: any;
+  currentIndex: any;
+
+  constructor({ versions = VERIFIED_WEB_VERSIONS }: Record<string, any> = {}) {
     this.versions = [...versions];
     this.currentIndex = 0;
   }

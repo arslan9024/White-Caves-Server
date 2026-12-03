@@ -69,7 +69,7 @@ const startServer = async (app: Express, runtime: ServerRuntime) => {
       const message = error instanceof Error ? error.message : String(error);
       const firstLine = message
         .split('\n')
-        .map(line => line.trim())
+        .map((line: any) => line.trim())
         .find(Boolean);
       logger.warn(`Database connection failed: ${firstLine ?? message}`);
       logger.warn('Server will start without Prisma — Prisma-backed API calls may return errors');
@@ -102,7 +102,7 @@ const startServer = async (app: Express, runtime: ServerRuntime) => {
   }
 
   import('../services/orchestrator/AssistantOrchestrator.js')
-    .then(({ assistantOrchestrator }) => {
+    .then(({ assistantOrchestrator }: any) => {
       assistantOrchestrator.registerLindaHandlers();
       assistantOrchestrator.registerNadiaHandlers();
       assistantOrchestrator.registerNinaHandlers();
@@ -117,7 +117,7 @@ const startServer = async (app: Express, runtime: ServerRuntime) => {
   // Launch Linda Interactive Terminal Dashboard when LINDA_TERMINAL_DASHBOARD=true or in interactive TTY development
   if (process.env.LINDA_TERMINAL_DASHBOARD === 'true' || (process.env.NODE_ENV !== 'production' && process.stdout.isTTY)) {
     import('../scripts/lindaInteractiveTerminal.js')
-      .then(({ attachLindaInteractiveTerminal }) => {
+      .then(({ attachLindaInteractiveTerminal }: any) => {
         attachLindaInteractiveTerminal();
       })
       .catch((err: unknown) => {
@@ -155,10 +155,10 @@ export function startApplication(app: Express, runtime: ServerRuntime): void {
   // Start the server
 
   startServer(app, runtime)
-    .then(s => {
+    .then((s: any) => {
       runtime.httpServer = s;
     })
-    .catch(err => {
+    .catch((err: any) => {
       logger.error('Failed to start server', {
         error: err instanceof Error ? err.message : String(err),
       });
@@ -210,7 +210,7 @@ export function startApplication(app: Express, runtime: ServerRuntime): void {
     // In production keep a longer drain window; in dev/test keep shutdown fast
     // so nodemon restarts do not race and re-bind errors (EADDRINUSE) are avoided.
     const shutdownDrainMs = IS_PRODUCTION ? 10_000 : 500;
-    await new Promise(resolve => setTimeout(resolve, shutdownDrainMs));
+    await new Promise((resolve: any) => setTimeout(resolve, shutdownDrainMs));
     // 4. Disconnect Redis / CacheService
     try {
       const { default: cacheService } = await import('../services/CacheService.js');

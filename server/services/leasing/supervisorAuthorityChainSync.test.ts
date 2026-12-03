@@ -28,12 +28,12 @@ describe('supervisorAuthorityChainSync (TURING-SUPERVISOR-CHAIN-019)', () => {
   });
 
   it('registers Track A (SUP-05-2-01-1) and Track B (SUP-12-1-01-1) in DMS/TMS lockstep', () => {
-    const trackA = SOVEREIGN_SUPERVISOR_CHAINS.find(c => c.track === 'TRACK_A');
-    const trackB = SOVEREIGN_SUPERVISOR_CHAINS.find(c => c.track === 'TRACK_B');
+    const trackA = SOVEREIGN_SUPERVISOR_CHAINS.find((c: any) => c.track === 'TRACK_A');
+    const trackB = SOVEREIGN_SUPERVISOR_CHAINS.find((c: any) => c.track === 'TRACK_B');
 
     expect(trackA?.authorityChain.supervisorId).toBe('SUP-05-2-01-1');
     expect(trackB?.authorityChain.supervisorId).toBe('SUP-12-1-01-1');
-    expect(DMS_ZOE_MISSION_OPEN_POSITIONS.map(p => p.supervisorId)).toEqual([
+    expect(DMS_ZOE_MISSION_OPEN_POSITIONS.map((p: any) => p.supervisorId)).toEqual([
       'SUP-05-2-01-1',
       'SUP-12-1-01-1',
     ]);

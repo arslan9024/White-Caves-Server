@@ -24,7 +24,7 @@ router.get('/', async (req: any, res: any) => {
       search
     } = req.query;
 
-    const query = {};
+    const query: Record<string, any> = {};
     
     if (area) query.area = { $regex: area, $options: 'i' };
     if (project) query.project = { $regex: project, $options: 'i' };
@@ -45,7 +45,7 @@ router.get('/', async (req: any, res: any) => {
     }
 
     const skip = (Number(page) - 1) * Number(limit);
-    const sort = { [sortBy]: sortOrder === 'asc' ? 1 : -1 };
+    const sort: Record<string, 1 | -1> = { [String(sortBy)]: sortOrder === 'asc' ? 1 : -1 };
 
     const [transactions, total] = await Promise.all([
       Transaction.find(query)
@@ -166,12 +166,12 @@ router.post('/import', upload.single('file'), async (req: any, res: any) => {
     const fileContent = fs.readFileSync(filePath, 'utf-8');
     const lines = fileContent.split('\n');
 
-    const transactions = [];
+    const transactions: any[] = [];
     for (let i = 1; i < lines.length; i++) {
       if (!lines[i].trim()) continue;
       
       const values = lines[i].match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || [];
-      const cleanValues = values.map(v => v.replace(/^"|"$/g, '').trim());
+      const cleanValues = values.map((v: any) => v.replace(/^"|"$/g, '').trim());
       
       if (cleanValues.length >= 22) {
         transactions.push({

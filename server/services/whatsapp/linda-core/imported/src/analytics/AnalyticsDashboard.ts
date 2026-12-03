@@ -18,7 +18,14 @@ import getSafeLogger from '../core/SafeLogger.js';
 const logger = getSafeLogger('AnalyticsDashboard');
 
 class AnalyticsDashboard {
-  constructor(config = {}) {
+  analyticsPath: any;
+  metricsWindow: any;
+  metrics: any;
+  sessionMetrics: any;
+  hourlyBuckets: any;
+  errorLog: any;
+
+  constructor(config: Record<string, any> = {}) {
     this.analyticsPath = config.analyticsPath || './data/app/analytics.json';
     this.metricsWindow = config.metricsWindow || 24; // hours
     
@@ -89,7 +96,7 @@ class AnalyticsDashboard {
   /**
    * Track incoming message
    */
-  trackMessage(msg, metadata = {}) {
+  trackMessage(msg: any, metadata: Record<string, any> = {}) {
     try {
       const timestamp = new Date();
       const hour = timestamp.toISOString().split('T')[0];
@@ -128,7 +135,7 @@ class AnalyticsDashboard {
   /**
    * Track handler execution
    */
-  trackHandlerExecution(handlerName, executionTime, success = true) {
+  trackHandlerExecution(handlerName: any, executionTime: any, success = true) {
     try {
       const timestamp = new Date().toISOString();
 
@@ -172,7 +179,7 @@ class AnalyticsDashboard {
   /**
    * Track conversation metrics
    */
-  trackConversation(conversationId, metadata = {}) {
+  trackConversation(conversationId: any, metadata: Record<string, any> = {}) {
     try {
       this.metrics.conversations.totalConversations++;
 
@@ -202,7 +209,7 @@ class AnalyticsDashboard {
   /**
    * Log system error
    */
-  logError(error, context = {}) {
+  logError(error: any, context: Record<string, any> = {}) {
     try {
       const errorEntry = {
         timestamp: new Date().toISOString(),
@@ -213,7 +220,7 @@ class AnalyticsDashboard {
       };
 
       // Check if similar error already exists
-      const existing = this.errorLog.find(e => 
+      const existing = this.errorLog.find((e: any) => 
         e.message === errorEntry.message && 
         JSON.stringify(e.context) === JSON.stringify(context)
       );
@@ -257,7 +264,7 @@ class AnalyticsDashboard {
   /**
    * Get user engagement metrics
    */
-  getUserEngagementMetrics(userId) {
+  getUserEngagementMetrics(userId: any) {
     try {
       const userSession = this.sessionMetrics.get(userId);
       if (!userSession) return null;
@@ -270,7 +277,7 @@ class AnalyticsDashboard {
         messageCount,
         firstSeen: userSession.firstSeen,
         lastSeen: userSession.lastSeen,
-        sessionDuration: new Date(userSession.lastSeen) - new Date(userSession.firstSeen),
+        sessionDuration: new Date(userSession.lastSeen).getTime() - new Date(userSession.firstSeen).getTime(),
         topics: userSession.topics,
         engagement: {
           level: messageCount > 10 ? 'high' : messageCount > 5 ? 'medium' : 'low',
@@ -339,7 +346,7 @@ class AnalyticsDashboard {
    */
   async persistAnalytics() {
     try {
-      const data = {
+      const data: Record<string, any> = {
         metrics: this.metrics,
         errors: this.errorLog,
         lastUpdated: new Date().toISOString()
@@ -364,23 +371,23 @@ class AnalyticsDashboard {
 
   _getTopHandlers(limit = 5) {
     return Object.values(this.metrics.handlers.performance)
-      .sort((a, b) => b.invocations - a.invocations)
+      .sort((a: any, b: any) => b.invocations - a.invocations)
       .slice(0, limit)
-      .map(h => ({ name: h.name, invocations: h.invocations, avgTime: h.averageTime.toFixed(2) }));
+      .map((h: any) => ({ name: h.name, invocations: h.invocations, avgTime: h.averageTime.toFixed(2) }));
   }
 
   _getTopTopics(limit = 5) {
     return Object.entries(this.metrics.conversations.topics)
-      .sort((a, b) => b[1] - a[1])
+      .sort((a: any, b: any) => b[1] - a[1])
       .slice(0, limit)
-      .map(([topic, count]) => ({ topic, count }));
+      .map(([topic, count]: any) => ({ topic, count }));
   }
 
   _getMostCommonErrors(limit = 5) {
     return this.errorLog
-      .sort((a, b) => b.count - a.count)
+      .sort((a: any, b: any) => b.count - a.count)
       .slice(0, limit)
-      .map(e => ({ message: e.message, count: e.count, lastSeen: e.timestamp }));
+      .map((e: any) => ({ message: e.message, count: e.count, lastSeen: e.timestamp }));
   }
 
   _calculateSystemHealth() {
@@ -401,7 +408,7 @@ class AnalyticsDashboard {
   _calculateAverageResponseTime() {
     const handlers = Object.values(this.metrics.handlers.performance);
     if (handlers.length === 0) return 0;
-    const total = handlers.reduce((sum, h) => sum + h.averageTime, 0);
+    const total: any = handlers.reduce((sum: any, h: any) => sum + h.averageTime, 0);
     return (total / handlers.length).toFixed(2);
   }
 
@@ -416,8 +423,8 @@ class AnalyticsDashboard {
 
   _getEngagementStats() {
     const users = Array.from(this.sessionMetrics.values());
-    const avgMessages = users.reduce((sum, u) => sum + u.messageCount, 0) / users.length;
-    const maxMessages = Math.max(...users.map(u => u.messageCount));
+    const avgMessages = Number(users.reduce((sum: any, u: any) => sum + u.messageCount, 0)) / users.length;
+    const maxMessages = Math.max(...users.map((u: any) => u.messageCount));
 
     return {
       averageMessagesPerUser: avgMessages.toFixed(2),

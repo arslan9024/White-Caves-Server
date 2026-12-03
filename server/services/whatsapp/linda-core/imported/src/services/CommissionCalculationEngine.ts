@@ -31,7 +31,7 @@ class CommissionCalculationEngine {
    * @param {Object} ruleData - Rule configuration
    * @returns {Promise<Object>} Created rule
    */
-  async createRule(ruleData) {
+  async createRule(ruleData: any) {
     try {
       const ruleId = `rule-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 
@@ -58,9 +58,9 @@ class CommissionCalculationEngine {
    * @param {Object} filters - Query filters
    * @returns {Promise<Array>} Rules list
    */
-  async getRules(filters = {}) {
+  async getRules(filters: Record<string, any> = {}) {
     try {
-      const query = {};
+      const query: Record<string, any> = {};
 
       if (filters.active !== undefined) query.active = filters.active;
       if (filters.type) query.type = filters.type;
@@ -81,7 +81,7 @@ class CommissionCalculationEngine {
    * @param {String} ruleId - Rule ID
    * @returns {Promise<Object|null>} Rule
    */
-  async getRuleById(ruleId) {
+  async getRuleById(ruleId: any) {
     try {
       return await CommissionRule.findOne({ ruleId });
     } catch (error: any) {
@@ -96,7 +96,7 @@ class CommissionCalculationEngine {
    * @param {Object} updates - Fields to update
    * @returns {Promise<Object>} Updated rule
    */
-  async updateRule(ruleId, updates) {
+  async updateRule(ruleId: any, updates: any) {
     try {
       const rule = await CommissionRule.findOneAndUpdate(
         { ruleId },
@@ -120,7 +120,7 @@ class CommissionCalculationEngine {
    * @param {String} ruleId - Rule ID
    * @returns {Promise<Object>} Result
    */
-  async deactivateRule(ruleId) {
+  async deactivateRule(ruleId: any) {
     return this.updateRule(ruleId, { active: false });
   }
 
@@ -129,7 +129,7 @@ class CommissionCalculationEngine {
    * @param {String} ruleId - Rule ID
    * @returns {Promise<Object>} Result
    */
-  async deleteRule(ruleId) {
+  async deleteRule(ruleId: any) {
     try {
       const result = await CommissionRule.findOneAndDelete({ ruleId });
       return {
@@ -158,7 +158,7 @@ class CommissionCalculationEngine {
    * @param {String} transaction.project - Project name
    * @returns {Promise<Array>} Matching rules sorted by priority (highest first)
    */
-  async findApplicableRules(transaction) {
+  async findApplicableRules(transaction: any) {
     try {
       const now = new Date();
 
@@ -173,7 +173,7 @@ class CommissionCalculationEngine {
       }).sort({ priority: -1 });
 
       // Filter by scope using instance method
-      const matchingRules = allRules.filter(rule => rule.appliesTo(transaction));
+      const matchingRules = allRules.filter((rule: any) => rule.appliesTo(transaction));
 
       return matchingRules;
     } catch (error: any) {
@@ -187,7 +187,7 @@ class CommissionCalculationEngine {
    * @param {Object} transaction - Transaction details
    * @returns {Promise<Object|null>} Best matching rule
    */
-  async findBestRule(transaction) {
+  async findBestRule(transaction: any) {
     const rules = await this.findApplicableRules(transaction);
     return rules.length > 0 ? rules[0] : null;
   }
@@ -214,7 +214,7 @@ class CommissionCalculationEngine {
    * @param {String} [options.calculatedBy] - Who triggered the calculation
    * @returns {Promise<Object>} Calculation result with breakdown
    */
-  async calculate(transaction, options = {}) {
+  async calculate(transaction: any, options: Record<string, any> = {}) {
     try {
       // Validate required fields
       if (!transaction.transactionValue || transaction.transactionValue <= 0) {
@@ -332,7 +332,7 @@ class CommissionCalculationEngine {
   /**
    * Calculate commission using percentage rate
    */
-  _calculatePercentage(transactionValue, rule) {
+  _calculatePercentage(transactionValue: any, rule: any) {
     const rate = rule.percentageConfig?.rate || 0;
     const totalCommission = (transactionValue * rate) / 100;
 
@@ -352,7 +352,7 @@ class CommissionCalculationEngine {
   /**
    * Calculate commission using fixed amount
    */
-  _calculateFixed(rule) {
+  _calculateFixed(rule: any) {
     const amount = rule.fixedConfig?.amount || 0;
     const currency = rule.fixedConfig?.currency || 'AED';
 
@@ -373,7 +373,7 @@ class CommissionCalculationEngine {
    * Calculate commission using tiered rates
    * Supports both 'flat' and 'marginal' methods
    */
-  _calculateTiered(transactionValue, rule) {
+  _calculateTiered(transactionValue: any, rule: any) {
     const tiers = rule.tieredConfig?.tiers || [];
     const method = rule.tieredConfig?.method || 'flat';
 
@@ -382,7 +382,7 @@ class CommissionCalculationEngine {
     }
 
     let totalCommission = 0;
-    const breakdown = [];
+    const breakdown: any[] = [];
 
     if (method === 'flat') {
       // Flat: Find the tier that matches and apply that rate to the FULL amount
@@ -440,12 +440,12 @@ class CommissionCalculationEngine {
   /**
    * Calculate commission using revenue share split
    */
-  _calculateRevenueShare(transactionValue, rule) {
+  _calculateRevenueShare(transactionValue: any, rule: any) {
     const baseRate = rule.revenueShareConfig?.baseRate || 0;
     const splits = rule.revenueShareConfig?.splits || [];
     const totalCommission = (transactionValue * baseRate) / 100;
 
-    const breakdown = splits.map(split => ({
+    const breakdown = splits.map((split: any) => ({
       party: split.party,
       amount: Math.round((totalCommission * split.percent) / 100 * 100) / 100,
       percent: Math.round((baseRate * split.percent) / 100 * 100) / 100,
@@ -470,9 +470,9 @@ class CommissionCalculationEngine {
    * @param {Object} options - Calculation options
    * @returns {Promise<Object>} Batch result with summary
    */
-  async batchCalculate(transactions, options = {}) {
+  async batchCalculate(transactions: any, options: Record<string, any> = {}) {
     try {
-      const results = [];
+      const results: any[] = [];
       let totalCommission = 0;
       let successCount = 0;
       let failCount = 0;
@@ -520,7 +520,7 @@ class CommissionCalculationEngine {
    * @param {Boolean} createCommission - Whether to create commission record
    * @returns {Promise<Object>} Result
    */
-  async approveCalculation(calculationId, approvedBy, createCommission = true) {
+  async approveCalculation(calculationId: any, approvedBy: any, createCommission = true) {
     try {
       const record = await CalculationRecord.findOne({ calculationId });
       if (!record) {
@@ -532,8 +532,9 @@ class CommissionCalculationEngine {
       }
 
       record.status = 'approved';
-      record.approvalInfo.approvedBy = approvedBy;
-      record.approvalInfo.approvedAt = new Date();
+      (record as any).approvalInfo = record.approvalInfo || { requiredApproval: false };
+      (record as any).approvalInfo.approvedBy = approvedBy;
+      (record as any).approvalInfo.approvedAt = new Date();
       record.updatedAt = new Date();
 
       // Optionally create commission record from approved calculation
@@ -581,7 +582,7 @@ class CommissionCalculationEngine {
    * @param {String} reason - Rejection reason
    * @returns {Promise<Object>} Result
    */
-  async rejectCalculation(calculationId, rejectedBy, reason = '') {
+  async rejectCalculation(calculationId: any, rejectedBy: any, reason = '') {
     try {
       const record = await CalculationRecord.findOneAndUpdate(
         { calculationId, status: 'pending_approval' },
@@ -617,7 +618,7 @@ class CommissionCalculationEngine {
    * @param {Object} options - Query options
    * @returns {Promise<Array>} Pending calculations
    */
-  async getPendingApprovals(options = {}) {
+  async getPendingApprovals(options: Record<string, any> = {}) {
     try {
       return await CalculationRecord.find({ status: 'pending_approval' })
         .sort({ createdAt: -1 })
@@ -638,9 +639,9 @@ class CommissionCalculationEngine {
    * @param {Object} options - Query options
    * @returns {Promise<Array>} Calculation records
    */
-  async getCalculationHistory(agentPhone, options = {}) {
+  async getCalculationHistory(agentPhone: any, options: Record<string, any> = {}) {
     try {
-      const query = { agentPhone };
+      const query: Record<string, any> = { agentPhone };
 
       if (options.status) query.status = options.status;
       if (options.ruleId) query.ruleId = options.ruleId;
@@ -666,7 +667,7 @@ class CommissionCalculationEngine {
    * @param {String} calculationId - Calculation ID
    * @returns {Promise<Object|null>}
    */
-  async getCalculationById(calculationId) {
+  async getCalculationById(calculationId: any) {
     try {
       return await CalculationRecord.findOne({ calculationId });
     } catch (error: any) {
@@ -681,7 +682,7 @@ class CommissionCalculationEngine {
    * @param {Object} dateRange - Date range
    * @returns {Promise<Object>} Earnings report
    */
-  async generateEarningsReport(agentPhone, dateRange = {}) {
+  async generateEarningsReport(agentPhone: any, dateRange: Record<string, any> = {}) {
     try {
       const startDate = new Date(dateRange.start || '2026-01-01');
       const endDate = new Date(dateRange.end || new Date());
@@ -692,7 +693,7 @@ class CommissionCalculationEngine {
         status: { $in: ['calculated', 'approved', 'paid'] }
       }).sort({ createdAt: -1 });
 
-      const summary = {
+      const summary: any = {
         totalCalculations: records.length,
         totalCommission: 0,
         approvedAmount: 0,
@@ -756,7 +757,7 @@ class CommissionCalculationEngine {
    * @param {String} ruleId - Rule ID
    * @returns {Promise<Object>} Rule stats
    */
-  async getRuleStats(ruleId) {
+  async getRuleStats(ruleId: any) {
     try {
       const stats = await CalculationRecord.aggregate([
         { $match: { ruleId } },
@@ -782,7 +783,7 @@ class CommissionCalculationEngine {
         success: true,
         ruleId,
         stats: stats[0] || {},
-        statusBreakdown: statusCounts.reduce((acc, s) => {
+        statusBreakdown: statusCounts.reduce((acc: any, s: any) => {
           acc[s._id] = s.count;
           return acc;
         }, {}),
@@ -806,7 +807,7 @@ class CommissionCalculationEngine {
    * @param {String} [ruleId] - Specific rule to use
    * @returns {Promise<Object>} Preview result
    */
-  async preview(transaction, ruleId = null) {
+  async preview(transaction: any, ruleId = null) {
     return this.calculate(transaction, {
       ruleId,
       createRecord: false,
@@ -888,7 +889,7 @@ class CommissionCalculationEngine {
       }
     ];
 
-    const results = [];
+    const results: any[] = [];
     for (const ruleData of defaultRules) {
       const result = await this.createRule(ruleData);
       results.push({
@@ -900,7 +901,7 @@ class CommissionCalculationEngine {
 
     return {
       success: true,
-      rulesCreated: results.filter(r => r.success).length,
+      rulesCreated: results.filter((r: any) => r.success).length,
       total: defaultRules.length,
       results
     };

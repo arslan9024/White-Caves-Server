@@ -13,7 +13,7 @@ export class ArabicDialectNeuralParaphraser {
    * @param {string} [params.clientName='']
    * @returns {Object}
    */
-  paraphraseArabic({ intent, dialect = 'KHALEEJI', clientName = '' }) {
+  paraphraseArabic({ intent, dialect = 'KHALEEJI', clientName = '' }: any) {
     const isKhaleeji = dialect.toUpperCase() === 'KHALEEJI';
     let arabicText = '';
 

@@ -8,7 +8,9 @@ export class FamilyDependentVisaCalculator {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  feeSchedule: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.feeSchedule = options.feeSchedule || {
       spouseVisaAed: 3850,
       childVisaAed: 3850,
@@ -33,9 +35,9 @@ export class FamilyDependentVisaCalculator {
     childrenCount = 0,
     parentsCount = 0,
     domesticStaffCount = 0
-  }) {
+  }: any) {
     let totalGovtFeesAed = 0;
-    const breakdown = [];
+    const breakdown: any[] = [];
 
     if (hasSpouse) {
       const spouseTotal = this.feeSchedule.spouseVisaAed + this.feeSchedule.medicalFitnessVipAed + this.feeSchedule.emiratesId10YearAed;

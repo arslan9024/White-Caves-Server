@@ -34,7 +34,7 @@ export function upsertBaileysChat(chat: WhatsAppChatSummary): void {
 
 export function appendBaileysMessage(jid: string, message: WhatsAppChatMessage): void {
   const existing = messageStore.get(jid) || [];
-  if (!existing.some(m => m.id === message.id)) {
+  if (!existing.some((m: any) => m.id === message.id)) {
     messageStore.set(jid, [...existing, message]);
   }
 }
@@ -59,9 +59,9 @@ router.get('/', async (req: Request, res: Response) => {
   }
 
   const chats = Array.from(chatStore.values())
-    .filter(c => accountFilter === 'ALL' || (c.account ?? '+971505760056') === accountFilter)
+    .filter((c: any) => accountFilter === 'ALL' || (c.account ?? '+971505760056') === accountFilter)
     .sort(
-      (a, b) =>
+      (a: any, b: any) =>
         new Date(b.lastMessageTimestamp).getTime() - new Date(a.lastMessageTimestamp).getTime()
     );
   res.json({

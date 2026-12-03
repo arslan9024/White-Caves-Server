@@ -148,18 +148,18 @@ router.get(
     let filtered = [...taskStore];
 
     if (pillarId) {
-      filtered = filtered.filter(t => t.pillarId === pillarId);
+      filtered = filtered.filter((t: any) => t.pillarId === pillarId);
     }
     if (status) {
-      filtered = filtered.filter(t => t.status === status);
+      filtered = filtered.filter((t: any) => t.status === status);
     }
     if (priority) {
-      filtered = filtered.filter(t => t.priority === priority);
+      filtered = filtered.filter((t: any) => t.priority === priority);
     }
     if (search) {
       const q = String(search).toLowerCase();
       filtered = filtered.filter(
-        t => t.title.toLowerCase().includes(q) || t.taskCode.toLowerCase().includes(q)
+        (t: any) => t.title.toLowerCase().includes(q) || t.taskCode.toLowerCase().includes(q)
       );
     }
 
@@ -211,7 +211,7 @@ router.put(
     const { id } = req.params;
     const { status } = req.body;
 
-    const taskIndex = taskStore.findIndex(t => t._id === id || t.taskCode === id);
+    const taskIndex = taskStore.findIndex((t: any) => t._id === id || t.taskCode === id);
     if (taskIndex === -1) {
       throw new AppError(`Task ${id} not found`, 404);
     }
@@ -250,7 +250,7 @@ router.put(
     const { id } = req.params;
     const { supervisorName, supervisorCode, managerName, managerCode } = req.body;
 
-    const task = taskStore.find(t => t._id === id || t.taskCode === id);
+    const task = taskStore.find((t: any) => t._id === id || t.taskCode === id);
     if (!task) {
       throw new AppError(`Task ${id} not found`, 404);
     }
@@ -288,7 +288,7 @@ router.post(
   asyncHandler(async (req: Request, res: Response) => {
     const { employeeId, targetTier, targetRole } = req.body;
 
-    const emp = employeeStore.find(e => e._id === employeeId || e.employeeCode === employeeId);
+    const emp = employeeStore.find((e: any) => e._id === employeeId || e.employeeCode === employeeId);
     if (!emp) {
       throw new AppError(`Employee ${employeeId} not found`, 404);
     }
@@ -309,7 +309,7 @@ router.post(
 router.get(
   '/leaderboard',
   asyncHandler(async (_req: Request, res: Response) => {
-    const sorted = [...employeeStore].sort((a, b) => b.meritXp - a.meritXp);
+    const sorted = [...employeeStore].sort((a: any, b: any) => b.meritXp - a.meritXp);
     res.json({
       success: true,
       count: sorted.length,

@@ -15,11 +15,17 @@
  * Phase: 6 M2 Module 1
  */
 
-const loggerModule = require('../../integrations/google/utils/logger.js');
-const logger = loggerModule?.logger || loggerModule?.default || loggerModule;
+import * as loggerModule from '../../integrations/google/utils/logger.js';
+const logger = (loggerModule as any)?.logger || (loggerModule as any)?.default || loggerModule;
 
 class GroupChatManager {
-  constructor(options = {}) {
+  groupRegistry: any;
+  memberRegistry: any;
+  rules: any;
+  permissionLevels: any;
+  initialized: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.groupRegistry = new Map();
     this.memberRegistry = new Map();
     this.rules = [];  // ← ADD: Initialize rules array
@@ -51,7 +57,7 @@ class GroupChatManager {
    * @param {Object} groupConfig - Group configuration
    * @returns {Promise<Object>} Created group information
    */
-  async createGroup(groupConfig) {
+  async createGroup(groupConfig: any) {
     try {
       if (!this.initialized) {
         await this.initialize();
@@ -94,7 +100,7 @@ class GroupChatManager {
   /**
    * Initialize permissions for group members
    */
-  initializePermissions(creatorNumber) {
+  initializePermissions(creatorNumber: any) {
     return new Map([[
       creatorNumber,
       {
@@ -111,7 +117,7 @@ class GroupChatManager {
   /**
    * Add member to group
    */
-  async addMember(groupId, memberNumber, invitedBy) {
+  async addMember(groupId: any, memberNumber: any, invitedBy: any) {
     try {
       const group = this.groupRegistry.get(groupId);
       if (!group) {
@@ -154,7 +160,7 @@ class GroupChatManager {
   /**
    * Remove member from group
    */
-  async removeMember(groupId, memberNumber, removedBy) {
+  async removeMember(groupId: any, memberNumber: any, removedBy: any) {
     try {
       const group = this.groupRegistry.get(groupId);
       if (!group) {
@@ -170,7 +176,7 @@ class GroupChatManager {
         return { success: false, message: 'Member not in group' };
       }
 
-      group.members = group.members.filter(m => m !== memberNumber);
+      group.members = group.members.filter((m: any) => m !== memberNumber);
       group.permissions.delete(memberNumber);
 
       logger.info('Member removed from group', { groupId, memberNumber });
@@ -190,7 +196,7 @@ class GroupChatManager {
   /**
    * Promote member to moderator/admin
    */
-  async promoteMember(groupId, memberNumber, promotedBy, newLevel) {
+  async promoteMember(groupId: any, memberNumber: any, promotedBy: any, newLevel: any) {
     try {
       const group = this.groupRegistry.get(groupId);
       if (!group) {
@@ -242,7 +248,7 @@ class GroupChatManager {
   /**
    * Update group settings
    */
-  async updateGroupSettings(groupId, settings, modifiedBy) {
+  async updateGroupSettings(groupId: any, settings: any, modifiedBy: any) {
     try {
       const group = this.groupRegistry.get(groupId);
       if (!group) {
@@ -287,7 +293,7 @@ class GroupChatManager {
   /**
    * Get group information
    */
-  getGroupInfo(groupId) {
+  getGroupInfo(groupId: any) {
     const group = this.groupRegistry.get(groupId);
     if (!group) {
       return null;
@@ -310,13 +316,13 @@ class GroupChatManager {
   /**
    * Get group members with permissions
    */
-  getGroupMembers(groupId) {
+  getGroupMembers(groupId: any) {
     const group = this.groupRegistry.get(groupId);
     if (!group) {
       return null;
     }
 
-    return group.members.map(memberNumber => ({
+    return group.members.map((memberNumber: any) => ({
       memberNumber,
       permission: group.permissions.get(memberNumber) || { level: this.permissionLevels.MEMBER }
     }));
@@ -325,7 +331,7 @@ class GroupChatManager {
   /**
    * Send message to group
    */
-  async sendGroupMessage(groupId, message, senderNumber) {
+  async sendGroupMessage(groupId: any, message: any, senderNumber: any) {
     try {
       const group = this.groupRegistry.get(groupId);
       if (!group) {
@@ -348,14 +354,14 @@ class GroupChatManager {
       group.messageCount++;
       group.lastActivityAt = new Date().toISOString();
 
-      const result = {
+      const result: Record<string, any> = {
         success: true,
         groupId,
         messageId: `msg_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
         senderNumber,
         message,
         sentAt: new Date().toISOString(),
-        deliveredTo: group.members.filter(m => m !== senderNumber)
+        deliveredTo: group.members.filter((m: any) => m !== senderNumber)
       };
 
       logger.info('Message sent to group', { groupId, memberCount: group.members.length });
@@ -370,21 +376,21 @@ class GroupChatManager {
   /**
    * Check permissions
    */
-  canAddMember(groupId, userNumber) {
+  canAddMember(groupId: any, userNumber: any) {
     const group = this.groupRegistry.get(groupId);
     if (!group) return false;
     const permission = group.permissions.get(userNumber);
     return permission && permission.canAddMembers;
   }
 
-  canRemoveMember(groupId, userNumber) {
+  canRemoveMember(groupId: any, userNumber: any) {
     const group = this.groupRegistry.get(groupId);
     if (!group) return false;
     const permission = group.permissions.get(userNumber);
     return permission && permission.canRemoveMembers;
   }
 
-  canChangeGroupInfo(groupId, userNumber) {
+  canChangeGroupInfo(groupId: any, userNumber: any) {
     const group = this.groupRegistry.get(groupId);
     if (!group) return false;
     const permission = group.permissions.get(userNumber);
@@ -401,7 +407,7 @@ class GroupChatManager {
   /**
    * Track a group for monitoring and analytics
    */
-  trackGroup(groupChat) {
+  trackGroup(groupChat: any) {
     try {
       const group = {
         groupId: groupChat.id,
@@ -426,7 +432,7 @@ class GroupChatManager {
   /**
    * Record activity in a group
    */
-  recordActivity(groupId, contactId, action) {
+  recordActivity(groupId: any, contactId: any, action: any) {
     try {
       const group = this.groupRegistry.get(groupId);
       if (!group) {
@@ -451,7 +457,7 @@ class GroupChatManager {
   /**
    * Add a rule to the group
    */
-  addRule(rule) {
+  addRule(rule: any) {
     try {
       if (!rule || !rule.pattern) {
         throw new Error('Rule must have a pattern');
@@ -479,13 +485,13 @@ class GroupChatManager {
   /**
    * Check if message violates group rules
    */
-  checkMessage(message, groupId) {
+  checkMessage(message: any, groupId: any) {
     try {
       if (!message || !message.body) {
         return { violated: false, violations: [] };
       }
 
-      const violations = [];
+      const violations: any[] = [];
       const rules = this.rules || [];
       const messageText = message.body.toLowerCase();
 
@@ -530,14 +536,14 @@ class GroupChatManager {
   /**
    * Get user participation in group
    */
-  getUserParticipation(groupId, userId) {
+  getUserParticipation(groupId: any, userId: any) {
     try {
       const group = this.groupRegistry.get(groupId);
       if (!group) {
         return null;
       }
 
-      const activities = group.activity.filter(a => a.contactId === userId) || [];
+      const activities = group.activity.filter((a: any) => a.contactId === userId) || [];
       
       return {
         userId,
@@ -555,7 +561,7 @@ class GroupChatManager {
   /**
    * Get activity log for a group
    */
-  getActivityLog(groupId) {
+  getActivityLog(groupId: any) {
     try {
       const group = this.groupRegistry.get(groupId);
       if (!group) {
@@ -572,7 +578,7 @@ class GroupChatManager {
   /**
    * Get activity summary for a group
    */
-  getActivitySummary(groupId) {
+  getActivitySummary(groupId: any) {
     try {
       const group = this.groupRegistry.get(groupId);
       if (!group) {
@@ -619,19 +625,19 @@ class GroupChatManager {
   /**
    * List all groups
    */
-  listGroups(filterCriteria = {}) {
+  listGroups(filterCriteria: Record<string, any> = {}) {
     let groups = Array.from(this.groupRegistry.values());
 
     // Apply filters
     if (filterCriteria.name) {
-      groups = groups.filter(g => g.name.toLowerCase().includes(filterCriteria.name.toLowerCase()));
+      groups = groups.filter((g: any) => g.name.toLowerCase().includes(filterCriteria.name.toLowerCase()));
     }
 
     if (filterCriteria.creator) {
-      groups = groups.filter(g => g.creator === filterCriteria.creator);
+      groups = groups.filter((g: any) => g.creator === filterCriteria.creator);
     }
 
-    return groups.map(g => ({
+    return groups.map((g: any) => ({
       groupId: g.groupId,
       name: g.name,
       memberCount: g.members.length,
@@ -651,4 +657,4 @@ class GroupChatManager {
   }
 }
 
-module.exports = GroupChatManager;
+export default GroupChatManager;

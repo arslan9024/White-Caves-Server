@@ -11,7 +11,7 @@ export class DeveloperFlashLaunchPocketInterceptor {
    * @param {string} senderPhone
    * @returns {Object|null}
    */
-  interceptLaunchBroadcast(broadcastText, senderPhone) {
+  interceptLaunchBroadcast(broadcastText: any, senderPhone: any) {
     if (!broadcastText || typeof broadcastText !== 'string') return null;
 
     const lower = broadcastText.toLowerCase();

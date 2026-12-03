@@ -40,7 +40,7 @@ export async function handleMasterAddDeviceRequest({
   primaryClient,
   sendWhatsAppMessage,
   logBot,
-}) {
+}: any) {
   const isMaster = Boolean(accountConfig && ['primary', 'master'].includes(accountConfig.role));
   if (!isMaster) {
     return false;
@@ -48,7 +48,7 @@ export async function handleMasterAddDeviceRequest({
 
   const senderDigits = normalizeDigits(senderPhone);
   const extractedPhones = extractPhonesFromText(msg.body || '');
-  const otherPhones = extractedPhones.filter(p => normalizeDigits(p) !== senderDigits);
+  const otherPhones = extractedPhones.filter((p: any) => normalizeDigits(p) !== senderDigits);
 
   if (otherPhones.length === 0) {
     return false;
@@ -68,7 +68,7 @@ export async function handleMasterAddDeviceRequest({
 
   // Check if target is already in configuration
   const existing = acm.getAccountByPhone(targetPhone) ||
-    acm.getAllAccounts?.().find(acc => normalizeDigits(acc.phoneNumber) === targetDigits);
+    acm.getAllAccounts?.().find((acc: any) => normalizeDigits(acc.phoneNumber) === targetDigits);
 
   if (!existing) {
     logBot(`Master ${senderPhone} adding new device to closed circle: ${targetPhone} (${displayName})`, 'info');

@@ -30,7 +30,7 @@ import { getLiveConnectionState } from '../connection/ConnectionEnhancements.js'
  * @param {object|null} opts.reportGenerator - NEW: Report generation (Phase 29e)
  * @param {object|null} opts.googleSheetsManager - NEW: Google Sheets CRUD operations (Phase 30)
  */
-export function setupTerminalInputListener(opts) {
+export function setupTerminalInputListener(opts: any) {
   const {
     logBot,
     terminalHealthDashboard,
@@ -53,11 +53,11 @@ export function setupTerminalInputListener(opts) {
   } = opts;
 
   try {
-    const savedClientId = (phone) => SessionManager.resolveClientId(
+    const savedClientId = (phone: any) => SessionManager.resolveClientId(
       phone, getFlowDeps().sessionStateManager.getDeviceMetadata(phone) || {},
-      accountConfigManager?.getAllAccounts().find(account => account.phoneNumber === phone)
+      accountConfigManager?.getAllAccounts().find((account: any) => account.phoneNumber === phone)
     );
-    const canRestoreSaved = phone => {
+    const canRestoreSaved = (phone: any) => {
       const metadata = getFlowDeps().sessionStateManager.getDeviceMetadata(phone) || {};
       const clientId = savedClientId(phone);
       // A status recorded for a different (empty) profile does not apply to the resolved login profile.
@@ -68,17 +68,17 @@ export function setupTerminalInputListener(opts) {
     const recovery = getSessionRecovery({
       getFlowDeps, setupClientFlow, createClient, accountClients, accountConfigManager,
     });
-    const stopAccountClient = phone => recovery.stopAccount(phone);
-    const restoreAccount = phone => recovery.recover(phone);
+    const stopAccountClient = (phone: any) => recovery.stopAccount(phone);
+    const restoreAccount = (phone: any) => recovery.recover(phone);
     const conversationAnalysis = new TerminalConversationAnalysis({
       accountClients, getFlowDeps,
       onInboxChange: () => terminalHealthDashboard?.requestDashboardRefresh?.(),
     });
     terminalHealthDashboard?.setConversationReporter?.({
-      run: (phone, options) => conversationAnalysis.overview(phone, options),
-      get: phone => conversationAnalysis.getReport(phone),
-      counts: (phone, options) => conversationAnalysis.counts(phone, options),
-      getCounts: phone => conversationAnalysis.getCounts(phone),
+      run: (phone: any, options: any) => conversationAnalysis.overview(phone, options),
+      get: (phone: any) => conversationAnalysis.getReport(phone),
+      counts: (phone: any, options: any) => conversationAnalysis.counts(phone, options),
+      getCounts: (phone: any) => conversationAnalysis.getCounts(phone),
     });
     const callbacks = {
       onCampaigns: onOpenCampaigns,
@@ -86,13 +86,13 @@ export function setupTerminalInputListener(opts) {
       isCampaignMenuActive,
       getCampaignWorkspace,
       onRestoreAccount: restoreAccount,
-      onCheckMaster: async ({ recover = false } = {}) => {
+      onCheckMaster: async ({ recover = false }: Record<string, any> = {}) => {
         const phone = accountConfigManager?.getMasterPhoneNumber?.() || terminalHealthDashboard.masterPhoneNumber;
         if (!phone) {
           logBot('MASTER NOT CONFIGURED. Choose link-code or link-qr. All options: features | help.', 'warn');
           return false;
         }
-        const account = accountConfigManager?.getAllAccounts().find(item => item.phoneNumber === phone);
+        const account = accountConfigManager?.getAllAccounts().find((item: any) => item.phoneNumber === phone);
         if (account?.enabled === false) {
           logBot(`MASTER ${phone} IS DISABLED. Enable the account before recovery. All options: features | help.`, 'warn');
           return false;
@@ -135,14 +135,14 @@ export function setupTerminalInputListener(opts) {
         logBot(`MASTER ${phone} ONLINE (live check). Ready to continue. All options: features | menu | help.`, 'success');
         return true;
       },
-      onDisconnectAccount: async phone => {
+      onDisconnectAccount: async (phone: any) => {
         await recovery.disconnect(phone);
         conversationAnalysis.clear(phone);
       },
-      onListChats: (phone, page) => conversationAnalysis.list(phone, page),
-      onAnalyzeChat: (phone, number, limit) => conversationAnalysis.analyze(phone, number, limit),
+      onListChats: (phone: any, page: any) => conversationAnalysis.list(phone, page),
+      onAnalyzeChat: (phone: any, number: any, limit: any) => conversationAnalysis.analyze(phone, number, limit),
       // NEW: Manual linking command (Phase 21)
-      onLinkMaster: async (linkingMethod) => {
+      onLinkMaster: async (linkingMethod: any) => {
         if (!manualLinkingHandler) {
           logBot('❌ Manual linking handler not initialized', 'error');
           return;
@@ -163,7 +163,7 @@ export function setupTerminalInputListener(opts) {
       },
 
       // ENHANCEMENT: Add a new master WhatsApp account (supports multiple masters)
-      onAddNewMaster: async (phoneNumber, displayName) => {
+      onAddNewMaster: async (phoneNumber: any, displayName: any) => {
         if (!phoneNumber) {
           logBot('⚠️  Phone number is required', 'error');
           logBot('   Usage: link master <+phone> <name>', 'info');
@@ -259,7 +259,7 @@ export function setupTerminalInputListener(opts) {
         }
       },
 
-      onRelinkMaster: async (masterPhone, linkingMethod) => {
+      onRelinkMaster: async (masterPhone?: any, linkingMethod?: any) => {
         // NEW: Support phone number parameter for dynamic master account relinking
         if (!masterPhone && accountConfigManager) {
           masterPhone = accountConfigManager.getMasterPhoneNumber();
@@ -278,7 +278,7 @@ export function setupTerminalInputListener(opts) {
             const accounts = accountConfigManager.getAllAccounts();
             if (accounts.length > 0) {
               logBot('   Available accounts:', 'info');
-              accounts.forEach((acc) => {
+              accounts.forEach((acc: any) => {
                 logBot(`     • ${acc.id}: ${acc.displayName} (${acc.phoneNumber})`, 'info');
               });
             }
@@ -303,7 +303,7 @@ export function setupTerminalInputListener(opts) {
           }
           
           logBot(`  No valid session found - choose pairing code or QR code`, 'info');
-        } catch (sessionCheckError) {
+        } catch (sessionCheckError: any) {
           logBot(`Could not restore master session: ${sessionCheckError.message}`, 'error');
           return;
         }
@@ -349,7 +349,7 @@ export function setupTerminalInputListener(opts) {
         }
       },
 
-      onRelinkServant: async (servantPhone) => {
+      onRelinkServant: async (servantPhone: any, _opts?: any) => {
         // Support: relink servant +971553633595
         if (!servantPhone) {
           logBot('⚠️  No servant account specified', 'error');
@@ -358,7 +358,7 @@ export function setupTerminalInputListener(opts) {
             if (servants.length > 0) {
               logBot('', 'info');
               logBot('📱 Available Servant Accounts:', 'info');
-              servants.forEach((acc) => {
+              servants.forEach((acc: any) => {
                 const status = acc.status === 'active' ? '✅' : '⏳';
                 logBot(`     • ${acc.phoneNumber} (${acc.displayName}) [${status}]`, 'info');
               });
@@ -388,7 +388,7 @@ export function setupTerminalInputListener(opts) {
           }
           
           logBot(`  No valid session found - choose pairing code or QR code`, 'info');
-        } catch (sessionCheckError) {
+        } catch (sessionCheckError: any) {
           logBot(`Could not restore servant session: ${sessionCheckError.message}`, 'error');
           return;
         }
@@ -425,16 +425,16 @@ export function setupTerminalInputListener(opts) {
         }
       },
 
-      onRelinkDevice: async (phoneNumber) => {
-        const config = accountConfigManager?.getAllAccounts().find(account => account.phoneNumber === phoneNumber);
+      onRelinkDevice: async (phoneNumber: any) => {
+        const config = accountConfigManager?.getAllAccounts().find((account: any) => account.phoneNumber === phoneNumber);
         return ['master', 'primary'].includes(config?.role)
           ? callbacks.onRelinkMaster(phoneNumber) : callbacks.onRelinkServant(phoneNumber);
       },
 
-      onSwitchTo6Digit: async (phoneNumber) => {
+      onSwitchTo6Digit: async (phoneNumber: any) => {
         const managers = getFlowDeps().connectionManagers;
         const normalized = phoneNumber.replace(/^\+/, '');
-        const entry = [...managers.entries()].find(([phone]) => phone.replace(/^\+/, '') === normalized);
+        const entry = [...managers.entries()].find(([phone]: any) => phone.replace(/^\+/, '') === normalized);
         if (!entry?.[1].requestPairingCode) {
           logBot("No active linking flow for that phone. Use 'link master' or 'relink master <phone>' first.", 'error');
           return;
@@ -447,7 +447,7 @@ export function setupTerminalInputListener(opts) {
         }
       },
 
-      onShowDeviceDetails: (phoneNumber) => {
+      onShowDeviceDetails: (phoneNumber: any) => {
         terminalHealthDashboard.displayDeviceDetails(phoneNumber);
       },
 
@@ -479,7 +479,7 @@ export function setupTerminalInputListener(opts) {
       },
 
       // NEW: GorahaBot filter callback (Phase 28)
-      onGorahaFilterRequested: async (filterString) => {
+      onGorahaFilterRequested: async (filterString: any) => {
         try {
           if (!gorahaServicesBridge) {
             logBot('❌ Goraha bridge not initialized', 'error');
@@ -503,7 +503,7 @@ export function setupTerminalInputListener(opts) {
         const saved = getFlowDeps().sessionStateManager.state?.accounts || {};
         const phones = new Set([
           ...Object.keys(saved),
-          ...(accountConfigManager?.getAllAccounts() || []).map(account => account.phoneNumber),
+          ...(accountConfigManager?.getAllAccounts() || []).map((account: any) => account.phoneNumber),
         ]);
         let restored = 0;
         let failed = 0;
@@ -693,7 +693,7 @@ export function setupTerminalInputListener(opts) {
       },
 
       // NEW: Phase 30 - Google Sheets CRUD operations
-      onGoogleSheetsRead: async (spreadsheetId, range = 'Sheet1') => {
+      onGoogleSheetsRead: async (spreadsheetId: any, range = 'Sheet1') => {
         try {
           if (!googleSheetsManager) {
             logBot('❌ Google Sheets manager not initialized', 'error');
@@ -717,7 +717,7 @@ export function setupTerminalInputListener(opts) {
           if (result.data.length === 0) {
             console.log('  (empty)');
           } else {
-            result.data.forEach((row, idx) => {
+            result.data.forEach((row: any, idx: any) => {
               console.log(`  ${idx + 1}. ${row.join(' | ')}`);
             });
           }
@@ -727,7 +727,7 @@ export function setupTerminalInputListener(opts) {
         }
       },
 
-      onGoogleSheetsCreate: async (spreadsheetId, sheetName, values) => {
+      onGoogleSheetsCreate: async (spreadsheetId: any, sheetName: any, values: any) => {
         try {
           if (!googleSheetsManager) {
             logBot('❌ Google Sheets manager not initialized', 'error');
@@ -751,7 +751,7 @@ export function setupTerminalInputListener(opts) {
         }
       },
 
-      onGoogleSheetsUpdate: async (spreadsheetId, cellReference, value) => {
+      onGoogleSheetsUpdate: async (spreadsheetId: any, cellReference: any, value: any) => {
         try {
           if (!googleSheetsManager) {
             logBot('❌ Google Sheets manager not initialized', 'error');
@@ -775,7 +775,7 @@ export function setupTerminalInputListener(opts) {
         }
       },
 
-      onGoogleSheetsDelete: async (spreadsheetId, sheetName, rowIndex) => {
+      onGoogleSheetsDelete: async (spreadsheetId: any, sheetName: any, rowIndex: any) => {
         try {
           if (!googleSheetsManager) {
             logBot('❌ Google Sheets manager not initialized', 'error');
@@ -797,7 +797,7 @@ export function setupTerminalInputListener(opts) {
         }
       },
 
-      onGoogleSheetsSearch: async (spreadsheetId, range, searchValue) => {
+      onGoogleSheetsSearch: async (spreadsheetId: any, range: any, searchValue: any) => {
         try {
           if (!googleSheetsManager) {
             logBot('❌ Google Sheets manager not initialized', 'error');
@@ -818,7 +818,7 @@ export function setupTerminalInputListener(opts) {
           if (result.results.length === 0) {
             console.log('  (no matches)');
           } else {
-            result.results.forEach((match, idx) => {
+            result.results.forEach((match: any, idx: any) => {
               console.log(`  ${idx + 1}. Cell: ${match.cell}`);
               console.log(`     Value: ${match.value}\n`);
             });
@@ -829,7 +829,7 @@ export function setupTerminalInputListener(opts) {
         }
       },
 
-      onGoogleSheetsMetadata: async (spreadsheetId) => {
+      onGoogleSheetsMetadata: async (spreadsheetId: any) => {
         try {
           if (!googleSheetsManager) {
             logBot('❌ Google Sheets manager not initialized', 'error');
@@ -849,7 +849,7 @@ export function setupTerminalInputListener(opts) {
           console.log(`Total Sheets: ${result.sheetCount}\n`);
           console.log(`📋 Sheets:\n`);
 
-          result.sheets.forEach((sheet, idx) => {
+          result.sheets.forEach((sheet: any, idx: any) => {
             console.log(`  ${idx + 1}. ${sheet.name}`);
             console.log(`     ID: ${sheet.id}`);
             console.log(`     Size: ${sheet.rowCount} rows × ${sheet.columnCount} columns\n`);

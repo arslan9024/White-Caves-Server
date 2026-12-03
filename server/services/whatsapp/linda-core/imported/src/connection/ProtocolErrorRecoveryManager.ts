@@ -23,7 +23,12 @@
  */
 
 class ProtocolErrorRecoveryManager {
-  constructor(logger) {
+  logger: any;
+  errorHistory: any;
+  errorMetrics: any;
+  retryConfig: any;
+
+  constructor(logger: any) {
     this.logger = logger || this.createDefaultLogger();
     this.errorHistory = [];
     this.errorMetrics = {
@@ -45,17 +50,17 @@ class ProtocolErrorRecoveryManager {
    */
   createDefaultLogger() {
     return {
-      debug: (msg) => console.log(`[ERROR-RECOVERY-DEBUG] ${msg}`),
-      info: (msg) => console.log(`[ERROR-RECOVERY-INFO] ${msg}`),
-      warn: (msg) => console.warn(`[ERROR-RECOVERY-WARN] ${msg}`),
-      error: (msg) => console.error(`[ERROR-RECOVERY-ERROR] ${msg}`),
+      debug: (msg: any) => console.log(`[ERROR-RECOVERY-DEBUG] ${msg}`),
+      info: (msg: any) => console.log(`[ERROR-RECOVERY-INFO] ${msg}`),
+      warn: (msg: any) => console.warn(`[ERROR-RECOVERY-WARN] ${msg}`),
+      error: (msg: any) => console.error(`[ERROR-RECOVERY-ERROR] ${msg}`),
     };
   }
 
   /**
    * Classify error and return recovery strategy
    */
-  classifyError(error) {
+  classifyError(error: any) {
     const message = error?.message || String(error);
     const lowerMessage = message.toLowerCase();
 
@@ -149,7 +154,7 @@ class ProtocolErrorRecoveryManager {
   /**
    * Handle protocol error with recovery strategy
    */
-  async handleError(error, clientId, context = {}) {
+  async handleError(error: any, clientId: any, context: Record<string, any> = {}) {
     const classification = this.classifyError(error);
 
     // Update metrics
@@ -186,7 +191,7 @@ class ProtocolErrorRecoveryManager {
   /**
    * Execute recovery strategy
    */
-  async executeRecoveryStrategy(strategy, clientId, context = {}) {
+  async executeRecoveryStrategy(strategy: any, clientId: any, context: Record<string, any> = {}) {
     this.logger.info(`Executing recovery strategy: ${strategy} (${clientId})`);
 
     switch (strategy) {
@@ -214,7 +219,7 @@ class ProtocolErrorRecoveryManager {
   /**
    * Restart browser (kill processes, cleanup, restart)
    */
-  async restartBrowser(clientId, context = {}) {
+  async restartBrowser(clientId: any, context: Record<string, any> = {}) {
     try {
       this.logger.warn(`Restarting browser for ${clientId}...`);
 
@@ -240,7 +245,7 @@ class ProtocolErrorRecoveryManager {
   /**
    * Restart client (stop and re-initialize)
    */
-  async restartClient(clientId, context = {}) {
+  async restartClient(clientId: any, context: Record<string, any> = {}) {
     try {
       this.logger.warn(`Restarting client for ${clientId}...`);
 
@@ -271,7 +276,7 @@ class ProtocolErrorRecoveryManager {
   /**
    * Reconnect client (maintain session, re-establish connection)
    */
-  async reconnectClient(clientId, context = {}) {
+  async reconnectClient(clientId: any, context: Record<string, any> = {}) {
     try {
       this.logger.warn(`Reconnecting client for ${clientId}...`);
 
@@ -293,7 +298,7 @@ class ProtocolErrorRecoveryManager {
           }
 
           attempts++;
-        } catch (retryError) {
+        } catch (retryError: any) {
           this.logger.debug(`Reconnect attempt ${attempts + 1} failed: ${retryError.message}`);
           attempts++;
         }
@@ -312,7 +317,7 @@ class ProtocolErrorRecoveryManager {
   /**
    * Retry operation with exponential backoff
    */
-  async retryOperationWithBackoff(clientId, context = {}) {
+  async retryOperationWithBackoff(clientId: any, context: Record<string, any> = {}) {
     try {
       this.logger.warn(`Retrying operation for ${clientId} with backoff...`);
 
@@ -335,7 +340,7 @@ class ProtocolErrorRecoveryManager {
           this.logger.info(`Operation succeeded for ${clientId} (attempt ${attempts + 1})`);
           this.errorMetrics.recoveredErrors++;
           return true;
-        } catch (retryError) {
+        } catch (retryError: any) {
           attempts++;
           delay = Math.min(delay * this.retryConfig.backoffMultiplier, this.retryConfig.maxDelayMs);
           this.logger.debug(
@@ -357,7 +362,7 @@ class ProtocolErrorRecoveryManager {
   /**
    * Request manual intervention
    */
-  async requestManualIntervention(clientId, context = {}) {
+  async requestManualIntervention(clientId: any, context: Record<string, any> = {}) {
     this.logger.error(`❌ MANUAL INTERVENTION REQUIRED for ${clientId}`);
     this.logger.error(`Error: ${context.error || 'Unknown error'}`);
     this.logger.error('This error cannot be automatically recovered. Please:');
@@ -372,7 +377,7 @@ class ProtocolErrorRecoveryManager {
   /**
    * Record error in history for analysis
    */
-  recordErrorHistory(errorData) {
+  recordErrorHistory(errorData: any) {
     this.errorHistory.push({
       ...errorData,
       id: this.errorHistory.length + 1,
@@ -416,7 +421,7 @@ class ProtocolErrorRecoveryManager {
     console.log(`Recovery Rate: ${metrics.recoveryRate}\n`);
 
     console.log(`Errors by Type:`);
-    Object.entries(metrics.errorsByType).forEach(([type, count]) => {
+    Object.entries(metrics.errorsByType).forEach(([type, count]: any) => {
       console.log(`  ${type}: ${count}`);
     });
 
@@ -426,8 +431,8 @@ class ProtocolErrorRecoveryManager {
   /**
    * Simple sleep utility
    */
-  sleep(ms) {
-    return new Promise(resolve => setTimeout(resolve, ms));
+  sleep(ms: any) {
+    return new Promise((resolve: any) => setTimeout(resolve, ms));
   }
 }
 

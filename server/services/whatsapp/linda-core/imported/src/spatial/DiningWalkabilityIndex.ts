@@ -14,7 +14,7 @@ export class DiningWalkabilityIndex {
    * @param {number} amenities.cafeCount - Within 400m
    * @returns {{ walkScore: number, classification: string, lifestyleVerdict: string }}
    */
-  scoreWalkability(amenities = {}) {
+  scoreWalkability(amenities: Record<string, any> = {}) {
     const { gourmetGrocerWalkMinutes = 5, fineDiningCount = 6, cafeCount = 4 } = amenities;
 
     let score = 50;

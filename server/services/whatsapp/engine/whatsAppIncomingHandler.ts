@@ -1,5 +1,7 @@
 import logger from '../../../utils/logger.js';
-import type { WhatsAppMessage } from './whatsAppEngineTypes.js';
+import type { WhatsAppMessage, WhatsAppBroadcastResult } from './whatsAppEngineTypes.js';
+import { normalizeIncomingMessage, formatChatId, sanitizePhoneNumber } from './whatsAppMessageHelpers.js';
+import { getSocketServer } from '../../socketServer.js';
 import { isIsolatedWorkerMode, callWorkerRpc } from '../worker/lindaWorkerBridge.js';
 
   export async function handleIncomingMessageCore(engine: any, message: unknown): Promise<void> {
@@ -39,7 +41,7 @@ export async function requestPairingCodeCore(engine: any, phoneNumber: string): 
     }
     // Wait up to 25s for Puppeteer page + QR/Link screen before requesting pairing code
     for (let i = 0; i < 50 && (!engine.client?.pupPage || (!engine.qrCode && !engine.clientAuthenticated)); i++) {
-      await new Promise(resolve => setTimeout(resolve, 500));
+      await new Promise((resolve: any) => setTimeout(resolve, 500));
     }
     if (engine.sessionActive && engine.clientAuthenticated) {
       throw new Error(`WhatsApp account ${engine.config.clientId} connected while waiting — no pairing needed.`);
@@ -53,7 +55,7 @@ export async function requestPairingCodeCore(engine: any, phoneNumber: string): 
     let code: string;
     try {
       code = await engine.client.requestPairingCode(sanitizedNumber, true);
-    } catch (pairErr) {
+    } catch (pairErr: any) {
       const errMsg = pairErr instanceof Error ? pairErr.message : String(pairErr);
       // Check for rate-limiting by WhatsApp Web
       if (engine.client?.pupPage) {
@@ -67,7 +69,7 @@ export async function requestPairingCodeCore(engine: any, phoneNumber: string): 
               `WhatsApp rate-limited pairing codes for +${sanitizedNumber} ("Too many attempts"). Scan the Live QR code instead or wait 15-30 minutes.`
             );
           }
-        } catch (evalErr) {
+        } catch (evalErr: any) {
           if (evalErr instanceof Error && evalErr.message.includes('Too many attempts')) throw evalErr;
         }
       }
@@ -117,7 +119,7 @@ export async function broadcastMessageCore(engine: any,
         const id = await engine.sendMessage(phone, message);
         results.push({ phone, messageId: id });
         const delay = 2000 + Math.floor(Math.random() * 6000);
-        await new Promise(r => setTimeout(r, delay));
+        await new Promise((r: any) => setTimeout(r, delay));
       } catch (err: any) {
         results.push({ phone, error: err instanceof Error ? err.message : String(err) });
       }

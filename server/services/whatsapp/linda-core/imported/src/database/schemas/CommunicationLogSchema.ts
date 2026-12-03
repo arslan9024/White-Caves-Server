@@ -244,7 +244,7 @@ CommunicationLogSchema.methods.markRead = function () {
   return this.save();
 };
 
-CommunicationLogSchema.methods.markFailed = function (errorMessage, errorCode) {
+CommunicationLogSchema.methods.markFailed = function (errorMessage: any, errorCode: any) {
   this.status = 'failed';
   this.failedAt = new Date();
   this.errorMessage = errorMessage;
@@ -275,7 +275,7 @@ CommunicationLogSchema.statics.generateLogId = function () {
   return `LOG-${date}-${random}`;
 };
 
-CommunicationLogSchema.statics.getDeliveryStats = async function (filter = {}) {
+CommunicationLogSchema.statics.getDeliveryStats = async function (filter: Record<string, any> = {}) {
   const pipeline = [
     { $match: filter },
     {
@@ -287,18 +287,18 @@ CommunicationLogSchema.statics.getDeliveryStats = async function (filter = {}) {
   ];
   const results = await this.aggregate(pipeline);
 
-  const stats = { queued: 0, sending: 0, sent: 0, delivered: 0, read: 0, failed: 0, cancelled: 0 };
-  results.forEach(r => { stats[r._id] = r.count; });
+  const stats: Record<string, any> = { queued: 0, sending: 0, sent: 0, delivered: 0, read: 0, failed: 0, cancelled: 0 };
+  results.forEach((r: any) => { stats[r._id] = r.count; });
 
-  const total = Object.values(stats).reduce((a, b) => a + b, 0);
+  const total = Object.values(stats).reduce((a: any, b: any) => a + b, 0);
   stats.total = total;
   stats.deliveryRate = total > 0 ? (((stats.delivered + stats.read) / total) * 100).toFixed(1) : '0.0';
 
   return stats;
 };
 
-CommunicationLogSchema.statics.getBulkStatus = async function (bulkId) {
-  return this.getDeliveryStats({ bulkId });
+CommunicationLogSchema.statics.getBulkStatus = async function (bulkId: any) {
+  return (this as any).getDeliveryStats({ bulkId });
 };
 
 CommunicationLogSchema.statics.getQueuedMessages = function (limit = 50, now = new Date()) {
@@ -323,6 +323,6 @@ CommunicationLogSchema.statics.getFailedMessages = function (limit = 50) {
 CommunicationLogSchema.set('toJSON', { virtuals: true });
 CommunicationLogSchema.set('toObject', { virtuals: true });
 
-const CommunicationLog = mongoose.model('CommunicationLog', CommunicationLogSchema);
+const CommunicationLog: any = mongoose.model('CommunicationLog', CommunicationLogSchema);
 
 export default CommunicationLog;

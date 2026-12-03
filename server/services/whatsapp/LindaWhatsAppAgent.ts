@@ -69,7 +69,7 @@ export class LindaWhatsAppAgent extends BaseAIAgent {
     taskType: LindaTaskType | string,
     payload: TInput,
   ): Promise<AgentTaskResult<TOutput>> {
-    return new Promise((resolve) => {
+    return new Promise((resolve: any) => {
       this.pendingQueue.push(async () => {
         const result = await this.executeTask<TInput, TOutput>(taskType, payload);
         resolve(result);
@@ -132,8 +132,8 @@ export class LindaWhatsAppAgent extends BaseAIAgent {
     if (!payload?.conversationId || !Array.isArray(payload.messages)) {
       throw new Error('Invalid analyze_conversation payload');
     }
-    const leadMessages = payload.messages.filter((m) => m.sender === 'lead');
-    const combinedText = leadMessages.map((m) => m.text.toLowerCase()).join(' ');
+    const leadMessages = payload.messages.filter((m: any) => m.sender === 'lead');
+    const combinedText = leadMessages.map((m: any) => m.text.toLowerCase()).join(' ');
     const intent = combinedText.includes('viewing')
       ? 'viewing_request'
       : combinedText.includes('price') || combinedText.includes('rent')

@@ -69,7 +69,7 @@ export class UniversalBrokerIntelInterceptor {
 
     // 2. Scan text for contacts (emails or phone numbers other than sender's own number)
     const { emails, phones } = extractContactsFromText(messageText);
-    const foreignPhones = phones.filter((p) => p !== cleanSender && p !== normalizePhone(receivingSimPhone));
+    const foreignPhones = phones.filter((p: any) => p !== cleanSender && p !== normalizePhone(receivingSimPhone));
 
     const containsSharedContacts = emails.length > 0 || foreignPhones.length > 0;
     const containsBrokerKeywords = /\b(broker|agent|commission|split|half|cobroke|co-broke|form i|shared with me|direct owner|direct landlord|direct seller)\b/i.test(

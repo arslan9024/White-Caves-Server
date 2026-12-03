@@ -21,7 +21,7 @@ export class VipAirportConciergeCoordinator {
     arrivalTimestamp,
     vehiclePreference = 'Mercedes S-Class',
     hotelDestination = 'Atlantis The Royal'
-  }) {
+  }: any) {
     return {
       bookingId: `DXB-VIP-${Date.now().toString(36).toUpperCase()}`,
       investorName,

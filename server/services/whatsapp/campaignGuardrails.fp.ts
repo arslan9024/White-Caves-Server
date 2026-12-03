@@ -39,10 +39,10 @@ export function isFridayJummahPause(now = new Date()): boolean {
     hour12: false,
   });
   const parts = formatter.formatToParts(now);
-  const weekday = parts.find(p => p.type === 'weekday')?.value ?? '';
+  const weekday = parts.find((p: any) => p.type === 'weekday')?.value ?? '';
   if (weekday !== 'Fri') return false;
-  const hour = Number(parts.find(p => p.type === 'hour')?.value ?? '0');
-  const minute = Number(parts.find(p => p.type === 'minute')?.value ?? '0');
+  const hour = Number(parts.find((p: any) => p.type === 'hour')?.value ?? '0');
+  const minute = Number(parts.find((p: any) => p.type === 'minute')?.value ?? '0');
   const totalMinutes = hour * 60 + minute;
   return totalMinutes >= 12 * 60 && totalMinutes < 14 * 60 + 15;
 }
@@ -75,8 +75,8 @@ export function isWithinDubaiQuietHours(now = new Date()): boolean {
     hour12: false,
   });
   const parts = formatter.formatToParts(now);
-  const hour = Number(parts.find(p => p.type === 'hour')?.value ?? '0');
-  const minute = Number(parts.find(p => p.type === 'minute')?.value ?? '0');
+  const hour = Number(parts.find((p: any) => p.type === 'hour')?.value ?? '0');
+  const minute = Number(parts.find((p: any) => p.type === 'minute')?.value ?? '0');
   const totalMinutes = hour * 60 + minute;
   const startMinutes = 9 * 60; // 09:00
   const endMinutes = 20 * 60 + 30; // 20:30

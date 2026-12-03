@@ -11,8 +11,8 @@ export class MultiSpeakerDiarizationParser {
    * @param {Array<{ speaker: string, text: string, startMs: number, endMs: number }>} segments
    * @returns {Object} Structured speaker breakdown
    */
-  parseDiarization(segments = []) {
-    const speakers = {};
+  parseDiarization(segments: any[] = []) {
+    const speakers: Record<string, any> = {};
 
     for (const seg of segments) {
       const spk = seg.speaker || 'SPEAKER_0';

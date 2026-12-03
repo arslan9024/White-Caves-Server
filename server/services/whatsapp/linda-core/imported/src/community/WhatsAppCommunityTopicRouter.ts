@@ -8,7 +8,9 @@ export class WhatsAppCommunityTopicRouter {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  topicSubgroups: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.topicSubgroups = options.topicSubgroups || {
       'palm-jebel-ali': { groupName: 'Palm Jebel Ali Private Syndicate', inviteLink: 'https://chat.whatsapp.com/samplePJA' },
       'off-plan-flipping': { groupName: 'Dubai Off-Plan Flips & Distress', inviteLink: 'https://chat.whatsapp.com/sampleFlips' },

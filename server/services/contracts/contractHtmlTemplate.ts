@@ -1,5 +1,5 @@
 import { CONTRACT_HTML_STYLES } from './contractHtmlStyles.js';
-export function generateContractHTML(contract) {
+export function generateContractHTML(contract: any) {
     const {
       propertyDetails,
       landlordDetails,

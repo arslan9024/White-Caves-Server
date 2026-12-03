@@ -14,6 +14,9 @@ import GoogleContactsBridge from '../integrations/google/api/GoogleContactsBridg
 import { validateContactNumber } from '../shared/validateContactNumber.js';
 
 class ContactLookupHandler {
+  bridge: any;
+  initialized: any;
+
   constructor() {
     this.bridge = null;
     this.initialized = false;
@@ -49,7 +52,7 @@ class ContactLookupHandler {
    * @param {string} phoneNumber - Phone to look up
    * @returns {Promise<Object>} - Contact details or null
    */
-  async lookupContact(phoneNumber) {
+  async lookupContact(phoneNumber: any) {
     try {
       await this._ensureInitialized();
 
@@ -144,7 +147,7 @@ class ContactLookupHandler {
    * @param {string} phoneNumber - Phone to check
    * @returns {Promise<boolean>} - True if in contacts
    */
-  async phoneExists(phoneNumber) {
+  async phoneExists(phoneNumber: any) {
     try {
       const validPhone = this._validatePhone(phoneNumber);
       if (!validPhone) return false;
@@ -161,7 +164,7 @@ class ContactLookupHandler {
    * @param {string} identifier - Phone, email, or Google contact ID
    * @returns {Promise<Object|null>} - Contact details
    */
-  async getContact(identifier) {
+  async getContact(identifier: any) {
     try {
       await this._ensureInitialized();
 
@@ -200,7 +203,7 @@ class ContactLookupHandler {
    * @param {Object} contactData - Contact information
    * @returns {Promise<Object>} - Result
    */
-  async saveContact(contactData) {
+  async saveContact(contactData: any) {
     try {
       await this._ensureInitialized();
 
@@ -268,7 +271,7 @@ class ContactLookupHandler {
    * @param {Object} updates - Fields to update
    * @returns {Promise<Object>} - Result
    */
-  async updateContact(phoneNumber, updates) {
+  async updateContact(phoneNumber: any, updates: any) {
     try {
       await this._ensureInitialized();
 
@@ -315,7 +318,7 @@ class ContactLookupHandler {
    * @param {string} phoneNumber - Contact phone
    * @returns {Promise<Object>} - Result
    */
-  async deleteContact(phoneNumber) {
+  async deleteContact(phoneNumber: any) {
     try {
       await this._ensureInitialized();
 
@@ -355,7 +358,7 @@ class ContactLookupHandler {
    * @param {string} phone - Phone number (optional)
    * @returns {string} - Formatted text response
    */
-  formatContactForMessage(contact) {
+  formatContactForMessage(contact: any) {
     if (!contact) return 'Contact not found';
 
     let message = `*${contact.name}*\n\n`;
@@ -363,7 +366,7 @@ class ContactLookupHandler {
     // Phones
     if (contact.phoneNumbers && contact.phoneNumbers.length > 0) {
       message += '📱 *Phones:*\n';
-      contact.phoneNumbers.forEach(p => {
+      contact.phoneNumbers.forEach((p: any) => {
         message += `  • ${p.formattedValue || p.value} (${p.type})\n`;
       });
       message += '\n';
@@ -372,7 +375,7 @@ class ContactLookupHandler {
     // Emails
     if (contact.emails && contact.emails.length > 0) {
       message += '📧 *Emails:*\n';
-      contact.emails.forEach(e => {
+      contact.emails.forEach((e: any) => {
         message += `  • ${e.value} (${e.type})\n`;
       });
       message += '\n';
@@ -401,7 +404,7 @@ class ContactLookupHandler {
   /**
    * Validate and format phone number
    */
-  _validatePhone(phoneNumber) {
+  _validatePhone(phoneNumber: any) {
     if (!phoneNumber || typeof phoneNumber !== 'string') {
       return null;
     }
@@ -426,7 +429,7 @@ class ContactLookupHandler {
   /**
    * Format contact response object
    */
-  _formatResponse(contact, phone = null) {
+  _formatResponse(contact: any, phone: any = null) {
     return {
       success: true,
       contact: {

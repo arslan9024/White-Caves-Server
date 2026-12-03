@@ -21,11 +21,11 @@ router.get('/overview', requireRecruitmentAccess('read'), async (req: any, res: 
         include: { _count: { select: { applications: true } } },
       }),
       ctx.prisma.application.findMany({ orderBy: { applied_at: 'desc' } }),
-      ctx.prisma.candidateScore.findMany({ orderBy: { created_at: 'desc' } }),
+      ctx.prisma.candidateScore.findMany({ orderBy: { created_at: 'desc' } as any }),
       ctx.prisma.recruitmentMetric.findMany({ orderBy: { metric_date: 'asc' }, take: 12 }),
     ]);
 
-    const overview = buildRecruitmentOverview(jobs, applications, scores);
+    const overview: any = buildRecruitmentOverview(jobs, applications, scores);
     overview.kpi_trends = buildKpiTrends(recruitmentMetrics);
 
     res.status(200).json({

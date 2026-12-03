@@ -31,7 +31,7 @@ export function mountChatbot(app: Express): void {
     let detected = 'general_inquiry';
     let confidence = 60;
     for (const [intent, kws] of Object.entries(intents)) {
-      if (kws.some(k => lower.includes(k))) {
+      if (kws.some((k: any) => lower.includes(k))) {
         detected = intent;
         confidence = 85;
         break;

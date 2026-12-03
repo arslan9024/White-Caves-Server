@@ -8,7 +8,9 @@ export class PaymentPlanNpvModeler {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  defaultDiscountRatePct: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.defaultDiscountRatePct = options.defaultDiscountRatePct || 6.5; // 6.5% UAE risk-free/cost of capital
   }
 
@@ -21,7 +23,7 @@ export class PaymentPlanNpvModeler {
    * @param {number} [params.cashDiscountOfferAed]
    * @returns {Object}
    */
-  evaluatePlanNpv({ listPriceAed, cashFlows = [], discountRatePct, cashDiscountOfferAed = 0 }) {
+  evaluatePlanNpv({ listPriceAed, cashFlows = [], discountRatePct, cashDiscountOfferAed = 0 }: any) {
     const rate = (discountRatePct || this.defaultDiscountRatePct) / 100;
     const monthlyRate = rate / 12;
 

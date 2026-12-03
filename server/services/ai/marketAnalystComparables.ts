@@ -55,7 +55,7 @@ export async function getComparables(propertyId: string, options: {
   });
 
   // Calculate similarity score
-  const comparables: ComparableProperty[] = candidates.map(c => {
+  const comparables: ComparableProperty[] = candidates.map((c: any) => {
     let score = 0;
     const maxScore = 100;
 
@@ -101,7 +101,7 @@ export async function getComparables(propertyId: string, options: {
   });
 
   // Sort by similarity descending, take top N
-  comparables.sort((a, b) => b.similarity - a.similarity);
+  comparables.sort((a: any, b: any) => b.similarity - a.similarity);
   const result = comparables.slice(0, limit);
 
   logger.info(`[MarketAnalyst] Comparables for ${propertyId}: ${result.length} found from ${candidates.length} candidates`);

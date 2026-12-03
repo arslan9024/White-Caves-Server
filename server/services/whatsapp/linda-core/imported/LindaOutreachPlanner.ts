@@ -159,13 +159,13 @@ export function buildOutreachPlan(projectFilter?: string): OutreachPlanSummary {
   const normalizedFilter = (projectFilter || '').trim().toUpperCase();
   const filteredItems =
     normalizedFilter && normalizedFilter !== 'ALL'
-      ? SEED_OWNERS.filter(o => o.project.includes(normalizedFilter))
+      ? SEED_OWNERS.filter((o: any) => o.project.includes(normalizedFilter))
       : SEED_OWNERS;
 
   const selectedProjects =
     normalizedFilter && normalizedFilter !== 'ALL'
       ? [normalizedFilter]
-      : AVAILABLE_PROJECTS.map(p => p.code);
+      : AVAILABLE_PROJECTS.map((p: any) => p.code);
 
   return {
     generatedAt: new Date().toISOString(),
@@ -183,11 +183,11 @@ export function buildOutreachPlan(projectFilter?: string): OutreachPlanSummary {
     },
     totals: {
       owners: filteredItems.length,
-      existing: filteredItems.filter(i => i.category === 'existing').length,
-      today: filteredItems.filter(i => i.category === 'today').length,
-      tomorrow: filteredItems.filter(i => i.category === 'tomorrow').length,
-      later: filteredItems.filter(i => i.category === 'later').length,
-      skipped: filteredItems.filter(i => i.category === 'skipped').length,
+      existing: filteredItems.filter((i: any) => i.category === 'existing').length,
+      today: filteredItems.filter((i: any) => i.category === 'today').length,
+      tomorrow: filteredItems.filter((i: any) => i.category === 'tomorrow').length,
+      later: filteredItems.filter((i: any) => i.category === 'later').length,
+      skipped: filteredItems.filter((i: any) => i.category === 'skipped').length,
     },
     items: filteredItems,
   };
@@ -233,8 +233,8 @@ export function executeLindaCommandOrScript(rawCommand: string): {
     const lines = [
       'LINDA PLAYBOOKS · problem → numbered steps · p<n> = details · p<n>.<step> = run',
       ...lindaFeatureCatalog.getPlaybooksWithCounts().map(
-        pb =>
-          `${pb.code} ${pb.problem} ×${pb.runs}: ${pb.steps.map(s => `${s.code} ${s.command.split(' ')[0]}`).join(' → ')}`
+        (pb: any) =>
+          `${pb.code} ${pb.problem} ×${pb.runs}: ${pb.steps.map((s: any) => `${s.code} ${s.command.split(' ')[0]}`).join(' → ')}`
       ),
     ];
     return { success: true, command: input, output: lines.join('\n') };
@@ -255,12 +255,12 @@ export function executeLindaCommandOrScript(rawCommand: string): {
     if (!stepIdx) {
       const detail = [
         `${pb.code} · ${pb.problem}`,
-        ...pb.steps.map(s => `  p${pb.id}.${s.stepNumber}  [${s.code}] ${s.command} — ${s.note}`),
+        ...pb.steps.map((s: any) => `  p${pb.id}.${s.stepNumber}  [${s.code}] ${s.command} — ${s.note}`),
         `Run a step: type p${pb.id}.1 … p${pb.id}.${pb.steps.length}`,
       ];
       return { success: true, command: input, output: detail.join('\n') };
     }
-    const step = pb.steps.find(s => s.stepNumber === stepIdx);
+    const step = pb.steps.find((s: any) => s.stepNumber === stepIdx);
     if (!step) {
       return {
         success: false,
@@ -431,7 +431,7 @@ export function executeLindaCommandOrScript(rawCommand: string): {
     const lines = [
       `LINDA · ALL 35 FEATURES (F1–F35) · Run with f<id> or dotted menu code`,
       ...feats.map(
-        f => `  F${String(f.id).padEnd(2)} [${f.menuCode.padEnd(4)}] ${f.command.padEnd(12)} — ${f.name} (×${f.uses})`
+        (f: any) => `  F${String(f.id).padEnd(2)} [${f.menuCode.padEnd(4)}] ${f.command.padEnd(12)} — ${f.name} (×${f.uses})`
       ),
     ];
     return { success: true, command: 'features', output: lines.join('\n') };

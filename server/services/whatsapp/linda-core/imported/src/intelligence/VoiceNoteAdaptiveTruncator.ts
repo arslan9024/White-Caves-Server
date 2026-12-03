@@ -13,7 +13,7 @@ export class VoiceNoteAdaptiveTruncator {
    * @param {number} [buyerProfile.inboundAudioDurationSeconds]
    * @returns {{ maxDurationSeconds: number, profileCategory: string }}
    */
-  resolveTargetDuration(buyerProfile = {}) {
+  resolveTargetDuration(buyerProfile: Record<string, any> = {}) {
     const { buyerType = 'general', inboundAudioDurationSeconds = 20 } = buyerProfile;
 
     if (buyerType === 'executive' || inboundAudioDurationSeconds < 15) {
@@ -38,7 +38,7 @@ export class VoiceNoteAdaptiveTruncator {
    * @param {number} [wordsPerMinute]
    * @returns {string} Truncated script
    */
-  fitScriptToDuration(fullScript, maxDurationSeconds, wordsPerMinute = 130) {
+  fitScriptToDuration(fullScript: any, maxDurationSeconds: any, wordsPerMinute = 130) {
     const maxWords = Math.floor((maxDurationSeconds / 60) * wordsPerMinute);
     const words = fullScript.trim().split(/\s+/);
 

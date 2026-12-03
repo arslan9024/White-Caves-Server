@@ -9,5 +9,7 @@ const contactConsentSchema = new mongoose.Schema({
   updatedAt: { type: Date, default: Date.now },
 }, { collection: 'contact_consents', timestamps: true });
 
-export default mongoose.models.ContactConsent ||
+const ContactConsent: any = mongoose.models.ContactConsent ||
   mongoose.model('ContactConsent', contactConsentSchema);
+
+export default ContactConsent;

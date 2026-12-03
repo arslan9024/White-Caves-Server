@@ -165,7 +165,7 @@ export class LeasingPipelineService {
 
   listPendingApprovals(): HitlApprovalItem[] {
     return Array.from(this.hitlQueue.values()).filter(
-      (item) => item.status === 'PENDING_MD_APPROVAL',
+      (item: any) => item.status === 'PENDING_MD_APPROVAL',
     );
   }
 }

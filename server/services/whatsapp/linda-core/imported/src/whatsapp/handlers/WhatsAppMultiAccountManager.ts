@@ -16,12 +16,24 @@
  * Phase: 6 M2 Module 1
  */
 
-const loggerModule = require('../../integrations/google/utils/logger.js');
-const logger = loggerModule?.logger || loggerModule?.default || loggerModule;
-const EventEmitter = require('events');
+import * as loggerModule from '../../integrations/google/utils/logger.js';
+const logger = (loggerModule as any)?.logger || (loggerModule as any)?.default || loggerModule;
+import { EventEmitter } from 'events';
 
 class WhatsAppMultiAccountManager extends EventEmitter {
-  constructor(options = {}) {
+    _rrIndex: any;
+accounts: any;
+  masterAccount: any;
+  secondaryAccounts: any;
+  accountRouting: any;
+  accountMetrics: any;
+  maxSecondaryAccounts: any;
+  loadBalancingStrategy: any;
+  failoverEnabled: any;
+  promoteOnMasterRemoval: any;
+  initialized: any;
+
+  constructor(options: Record<string, any> = {}) {
     super();
 
     this.accounts = new Map();
@@ -57,7 +69,7 @@ class WhatsAppMultiAccountManager extends EventEmitter {
   /**
    * Add a new WhatsApp account
    */
-  async addAccount(accountConfig) {
+  async addAccount(accountConfig: any) {
     try {
       if (!accountConfig || !accountConfig.phone) {
         throw new Error('Account config with phone is required');
@@ -154,7 +166,7 @@ class WhatsAppMultiAccountManager extends EventEmitter {
   /**
    * Remove an account
    */
-  async removeAccount(accountId) {
+  async removeAccount(accountId: any) {
     try {
       const account = this.accounts.get(accountId);
       if (!account) {
@@ -168,7 +180,7 @@ class WhatsAppMultiAccountManager extends EventEmitter {
 
       // Remove from secondary accounts list if applicable
       if (this.secondaryAccounts.includes(accountId)) {
-        this.secondaryAccounts = this.secondaryAccounts.filter(id => id !== accountId);
+        this.secondaryAccounts = this.secondaryAccounts.filter((id: any) => id !== accountId);
       }
 
       let promoted = false;
@@ -180,7 +192,7 @@ class WhatsAppMultiAccountManager extends EventEmitter {
           const newMaster = this.accounts.get(this.masterAccount);
           newMaster.type = 'master';
           newMaster.isPrimary = true;
-          this.secondaryAccounts = this.secondaryAccounts.filter(id => id !== this.masterAccount);
+          this.secondaryAccounts = this.secondaryAccounts.filter((id: any) => id !== this.masterAccount);
           promoted = true;
         } else {
           this.masterAccount = null;
@@ -204,7 +216,7 @@ class WhatsAppMultiAccountManager extends EventEmitter {
   /**
    * Switch to a different account
    */
-  async switchAccount(accountId) {
+  async switchAccount(accountId: any) {
     try {
       const account = this.accounts.get(accountId);
       if (!account) {
@@ -238,7 +250,7 @@ class WhatsAppMultiAccountManager extends EventEmitter {
    * Get routing account for a contact
    * Determines which account should handle messaging to a specific contact
    */
-  getRoutingAccount(contactId) {
+  getRoutingAccount(contactId: any) {
     try {
       // Check if contact has routing preference
       if (this.accountRouting.has(contactId)) {
@@ -264,7 +276,7 @@ class WhatsAppMultiAccountManager extends EventEmitter {
    */
   selectAccountByLoadBalance() {
     const activeAccounts = Array.from(this.accounts.values())
-      .filter(acc => acc.status === 'linked');
+      .filter((acc: any) => acc.status === 'linked');
 
     if (activeAccounts.length === 0) {
       return null;
@@ -289,7 +301,7 @@ class WhatsAppMultiAccountManager extends EventEmitter {
   /**
    * Round-robin account selection
    */
-  roundRobinSelection(accounts) {
+  roundRobinSelection(accounts: any) {
     if (accounts.length === 0) return null;
 
     if (!this._rrIndex) this._rrIndex = 0;
@@ -302,7 +314,7 @@ class WhatsAppMultiAccountManager extends EventEmitter {
   /**
    * Least-loaded account selection
    */
-  leastLoadedSelection(accounts) {
+  leastLoadedSelection(accounts: any) {
     if (accounts.length === 0) return null;
 
     let leastLoadedAccount = accounts[0];
@@ -324,7 +336,7 @@ class WhatsAppMultiAccountManager extends EventEmitter {
   /**
    * Set routing preference for a contact
    */
-  setRoutingPreference(contactId, accountId) {
+  setRoutingPreference(contactId: any, accountId: any) {
     const account = this.accounts.get(accountId);
     if (!account) {
       throw new Error(`Account not found: ${accountId}`);
@@ -339,7 +351,7 @@ class WhatsAppMultiAccountManager extends EventEmitter {
   /**
    * Record message activity for load balancing
    */
-  recordMessageActivity(accountId, direction = 'sent') {
+  recordMessageActivity(accountId: any, direction = 'sent') {
     const metrics = this.accountMetrics.get(accountId);
     if (metrics) {
       if (direction === 'sent') {
@@ -357,7 +369,7 @@ class WhatsAppMultiAccountManager extends EventEmitter {
   /**
    * Link account to device
    */
-  async linkAccountToDevice(accountId, qrCodeCallback) {
+  async linkAccountToDevice(accountId: any, qrCodeCallback: any) {
     try {
       const account = this.accounts.get(accountId);
       if (!account) {
@@ -395,7 +407,7 @@ class WhatsAppMultiAccountManager extends EventEmitter {
   /**
    * Confirm device linking
    */
-  async confirmDeviceLinking(accountId) {
+  async confirmDeviceLinking(accountId: any) {
     try {
       const account = this.accounts.get(accountId);
       if (!account) {
@@ -423,7 +435,7 @@ class WhatsAppMultiAccountManager extends EventEmitter {
   /**
    * Get account information
    */
-  getAccountInfo(accountId) {
+  getAccountInfo(accountId: any) {
     const account = this.accounts.get(accountId);
     if (!account) {
       return null;
@@ -452,18 +464,18 @@ class WhatsAppMultiAccountManager extends EventEmitter {
   /**
    * List all accounts
    */
-  listAccounts(filter = {}) {
+  listAccounts(filter: Record<string, any> = {}) {
     let accounts = Array.from(this.accounts.values());
 
     if (filter.type) {
-      accounts = accounts.filter(a => a.type === filter.type);
+      accounts = accounts.filter((a: any) => a.type === filter.type);
     }
 
     if (filter.status) {
-      accounts = accounts.filter(a => a.status === filter.status);
+      accounts = accounts.filter((a: any) => a.status === filter.status);
     }
 
-    return accounts.map(a => this.getAccountInfo(a.id));
+    return accounts.map((a: any) => this.getAccountInfo(a.id));
   }
 
   /**
@@ -481,7 +493,7 @@ class WhatsAppMultiAccountManager extends EventEmitter {
    * Get secondary accounts
    */
   getSecondaryAccounts() {
-    return this.secondaryAccounts.map(id => this.getAccountInfo(id));
+    return this.secondaryAccounts.map((id: any) => this.getAccountInfo(id));
   }
 
   /**
@@ -489,7 +501,7 @@ class WhatsAppMultiAccountManager extends EventEmitter {
    */
   getStatus() {
     const activeAccounts = Array.from(this.accounts.values())
-      .filter(a => a.status === 'linked').length;
+      .filter((a: any) => a.status === 'linked').length;
 
     return {
       totalAccounts: this.accounts.size,
@@ -504,7 +516,7 @@ class WhatsAppMultiAccountManager extends EventEmitter {
   /**
    * Validate phone number
    */
-  isValidPhoneNumber(phone) {
+  isValidPhoneNumber(phone: any) {
     // Basic validation - should be customized based on requirements
     const phoneRegex = /^\+?[1-9]\d{1,14}$/;
     return phoneRegex.test(phone.replace(/\D/g, ''));
@@ -529,14 +541,14 @@ class WhatsAppMultiAccountManager extends EventEmitter {
    */
   getStatistics() {
     const accounts = Array.from(this.accounts.values());
-    const totalMessages = accounts.reduce((sum, a) => sum + a.metrics.messagesSent, 0);
-    const totalReceived = accounts.reduce((sum, a) => sum + a.metrics.messagesReceived, 0);
+    const totalMessages: any = accounts.reduce((sum: any, a: any) => sum + a.metrics.messagesSent, 0);
+    const totalReceived = accounts.reduce((sum: any, a: any) => sum + a.metrics.messagesReceived, 0);
 
     return {
       totalAccounts: accounts.length,
       masterAccount: this.masterAccount,
       secondaryAccounts: this.secondaryAccounts.length,
-      linkedAccounts: accounts.filter(a => a.status === 'linked').length,
+      linkedAccounts: accounts.filter((a: any) => a.status === 'linked').length,
       totalMessages,
       totalReceived,
       averageMessagesPerAccount: accounts.length > 0 ? (totalMessages / accounts.length).toFixed(2) : 0,
@@ -547,10 +559,10 @@ class WhatsAppMultiAccountManager extends EventEmitter {
   /**
    * Calculate overall account health
    */
-  calculateAccountHealth(accounts) {
+  calculateAccountHealth(accounts: any) {
     if (accounts.length === 0) return 0;
 
-    const healthScores = accounts.map(account => {
+    const healthScores = accounts.map((account: any) => {
       const successRate = account.metrics.successfulConnections > 0
         ? (account.metrics.successfulConnections / (account.metrics.connectionAttempts || 1)) * 100
         : 0;
@@ -558,7 +570,7 @@ class WhatsAppMultiAccountManager extends EventEmitter {
       return successRate;
     });
 
-    const averageHealth = healthScores.reduce((sum, score) => sum + score, 0) / accounts.length;
+    const averageHealth = healthScores.reduce((sum: any, score: any) => sum + score, 0) / accounts.length;
     return Math.round(averageHealth);
   }
 
@@ -576,4 +588,4 @@ class WhatsAppMultiAccountManager extends EventEmitter {
   }
 }
 
-module.exports = WhatsAppMultiAccountManager;
+export default WhatsAppMultiAccountManager;

@@ -8,7 +8,9 @@ export class GroupAdminRelationshipCultivator {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  admins: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.admins = new Map(); // phone -> { name, groupIds, rules, lastContactedMs }
   }
 
@@ -20,7 +22,7 @@ export class GroupAdminRelationshipCultivator {
    * @param {string} adminData.groupName
    * @param {string} [adminData.specificRule='No spam, 1 post per day']
    */
-  registerAdmin(adminData) {
+  registerAdmin(adminData: any) {
     const existing = this.admins.get(adminData.phone) || {
       phone: adminData.phone,
       name: adminData.name,
@@ -40,7 +42,7 @@ export class GroupAdminRelationshipCultivator {
    * @param {string} adminPhone
    * @returns {Object}
    */
-  generateGoodwillMessage(adminPhone) {
+  generateGoodwillMessage(adminPhone: any) {
     const admin = this.admins.get(adminPhone) || { name: 'Admin', phone: adminPhone, groups: ['Broker Community'] };
 
     return {

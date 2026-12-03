@@ -6,6 +6,9 @@
  */
 
 export class JuniorAgentCopilotMode {
+  juniorAgents: any;
+  pendingApprovals: any;
+
   constructor() {
     this.juniorAgents = new Set();
     this.pendingApprovals = new Map(); // proposalId -> proposalObject
@@ -15,7 +18,7 @@ export class JuniorAgentCopilotMode {
    * Registers an agent as junior requiring supervisor sign-off
    * @param {string} agentId
    */
-  registerJuniorAgent(agentId) {
+  registerJuniorAgent(agentId: any) {
     this.juniorAgents.add(agentId);
   }
 
@@ -24,7 +27,7 @@ export class JuniorAgentCopilotMode {
    * @param {string} agentId
    * @returns {boolean}
    */
-  isSupervised(agentId) {
+  isSupervised(agentId: any) {
     return this.juniorAgents.has(agentId);
   }
 
@@ -36,7 +39,7 @@ export class JuniorAgentCopilotMode {
    * @param {string} proposal.proposedMessage
    * @returns {{ requiresApproval: boolean, proposalId?: string }}
    */
-  submitForDispatch(proposal) {
+  submitForDispatch(proposal: any) {
     if (!this.isSupervised(proposal.agentId)) {
       return { requiresApproval: false };
     }
@@ -62,7 +65,7 @@ export class JuniorAgentCopilotMode {
    * @param {boolean} approved
    * @returns {Object|null}
    */
-  reviewProposal(proposalId, approverId, approved) {
+  reviewProposal(proposalId: any, approverId: any, approved: any) {
     const item = this.pendingApprovals.get(proposalId);
     if (!item) return null;
 

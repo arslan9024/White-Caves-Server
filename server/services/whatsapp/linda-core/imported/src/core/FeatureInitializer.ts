@@ -43,7 +43,7 @@ import { GroupEventHandler } from '../whatsapp/handlers/GroupEventHandler.js';
  * @param {Function} logBot      - Logger
  * @returns {Promise<object|null>} The initialized module, or null on failure
  */
-async function safeInit(label, factory, logBot) {
+async function safeInit(label: any, factory: any, logBot: any) {
   try {
     const instance = await factory();
     logBot(`  ✅ ${label}`, 'success');
@@ -59,7 +59,7 @@ async function safeInit(label, factory, logBot) {
  * @param {Function} logBot
  * @returns {Promise<{analyticsModule, adminConfigModule, conversationModule, reportGeneratorModule}>}
  */
-export async function initializeAdvancedFeatures(logBot) {
+export async function initializeAdvancedFeatures(logBot: any) {
   logBot('\n📊 Initializing Phase 7 Advanced Features...', 'info');
 
   const analyticsModule = await safeInit(
@@ -105,7 +105,7 @@ export async function initializeAdvancedFeatures(logBot) {
  * @param {Object}    opts.guards   - { sessionCleanupStarted, browserProcessMonitorStarted, lockFileDetectorStarted }
  * @returns {{ sessionCleanupManager, browserProcessMonitor, lockFileDetector, guards }}
  */
-export function initializeAutoRecovery({ logBot, connectionManagers, sharedContext, guards }) {
+export function initializeAutoRecovery({ logBot, connectionManagers, sharedContext, guards }: any) {
   logBot('\n🔧 Initializing Phase 8 Auto-Recovery System...', 'info');
 
   let { sessionCleanupStarted, browserProcessMonitorStarted, lockFileDetectorStarted } = guards;
@@ -150,7 +150,7 @@ export function initializeAutoRecovery({ logBot, connectionManagers, sharedConte
  * Initialize Phase 1 whatsapp-web.js feature services and register them.
  * @param {Function} logBot
  */
-export function initializePhase1Services(logBot) {
+export function initializePhase1Services(logBot: any) {
   logBot('\n🔄 Initializing Phase 1 whatsapp-web.js Features...', 'info');
 
   services.register('messageEnhancementService', getMessageEnhancementService());

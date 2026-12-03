@@ -13,7 +13,7 @@ export class DataPrivacyGdprUaePurgeEngine {
    * @param {string} [purgeRequest.requesterReason='USER_EXPLICIT_DELETION_REQUEST']
    * @returns {Object}
    */
-  executeDataPurge(purgeRequest) {
+  executeDataPurge(purgeRequest: any) {
     const cleanPhone = (purgeRequest.clientPhone || '').replace(/[^0-9+]/g, '');
 
     return {

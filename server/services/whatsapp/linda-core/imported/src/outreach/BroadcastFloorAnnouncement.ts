@@ -17,7 +17,7 @@ export class BroadcastFloorAnnouncement {
    * @param {string} listing.listingAgentPhone
    * @returns {string} Formatted floor announcement
    */
-  formatHotListingBroadcast(listing) {
+  formatHotListingBroadcast(listing: any) {
     const {
       title,
       community,

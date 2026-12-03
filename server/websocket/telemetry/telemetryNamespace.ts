@@ -38,7 +38,7 @@ export function registerTelemetryNamespace(io: SocketIOServer): Namespace {
   const ns = io.of('/telemetry');
   telemetryNamespace = ns;
 
-  ns.on('connection', socket => {
+  ns.on('connection', (socket: any) => {
     socket.emit('telemetry:heartbeat', {
       node: 'AICC-Sanctum',
       status: 'ONLINE',

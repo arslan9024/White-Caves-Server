@@ -7,7 +7,7 @@
  */
 
 export class DynamicCampaignThrottler {
-  calculatePacingDelay({ remainingQueueCount, shiftRemainingMinutes, minDelaySeconds = 30, maxDelaySeconds = 180 }) {
+  calculatePacingDelay({ remainingQueueCount, shiftRemainingMinutes, minDelaySeconds = 30, maxDelaySeconds = 180 }: any) {
     if (!remainingQueueCount || remainingQueueCount <= 0) return minDelaySeconds;
     if (!shiftRemainingMinutes || shiftRemainingMinutes <= 0) return maxDelaySeconds;
 

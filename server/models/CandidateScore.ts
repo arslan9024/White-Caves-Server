@@ -6,7 +6,7 @@
 import { prisma } from '../database.js';
 
 export class CandidateScoreModel {
-  static async create(data) {
+  static async create(data: any) {
     return prisma.candidateScore.create({
       data: {
         candidate_id: data.candidate_id,
@@ -22,27 +22,27 @@ export class CandidateScoreModel {
     });
   }
 
-  static async findLatestByCandidate(candidateId) {
+  static async findLatestByCandidate(candidateId: any) {
     return prisma.candidateScore.findFirst({
       where: { candidate_id: candidateId },
       orderBy: { scored_at: 'desc' }
     });
   }
 
-  static async findByCandidate(candidateId) {
+  static async findByCandidate(candidateId: any) {
     return prisma.candidateScore.findMany({
       where: { candidate_id: candidateId },
       orderBy: { scored_at: 'desc' }
     });
   }
 
-  static async findById(id) {
+  static async findById(id: any) {
     return prisma.candidateScore.findUnique({
       where: { id }
     });
   }
 
-  static async update(id, data) {
+  static async update(id: any, data: any) {
     return prisma.candidateScore.update({
       where: { id },
       data: {

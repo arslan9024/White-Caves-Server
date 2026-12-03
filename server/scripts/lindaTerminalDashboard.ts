@@ -97,7 +97,7 @@ async function main(): Promise<void> {
       console.log(`[Pairing] QR detected; requesting 8-char pairing code for ${opts.pairPhone}...`);
       void engine
         .requestPairingCode(opts.pairPhone)
-        .then((code) => {
+        .then((code: any) => {
           if (!codeReceived) {
             codeReceived = true;
             console.log('\n**************************************************************');
@@ -106,7 +106,7 @@ async function main(): Promise<void> {
             console.log('**************************************************************\n');
           }
         })
-        .catch((err) => {
+        .catch((err: any) => {
           console.error('[Pairing Fallback Error]', err instanceof Error ? err.message : err);
         });
     }
@@ -160,7 +160,7 @@ async function main(): Promise<void> {
   await engine.initialize();
 }
 
-main().catch((err) => {
+main().catch((err: any) => {
   console.error('[Fatal]', err);
   process.exit(1);
 });

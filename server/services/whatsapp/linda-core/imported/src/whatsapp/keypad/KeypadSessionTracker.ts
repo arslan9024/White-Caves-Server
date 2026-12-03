@@ -11,6 +11,9 @@
 import { phoneKey } from '../../outreach/OwnerPhoneNormalizer.js';
 
 export class KeypadSessionTracker {
+  ttlMs: any;
+  sessions: any;
+
   constructor(ttlMs = 15 * 60 * 1000) {
     this.ttlMs = ttlMs;
     this.sessions = new Map();
@@ -22,7 +25,7 @@ export class KeypadSessionTracker {
    * @param {string} phone
    * @returns {object}
    */
-  getSession(phone) {
+  getSession(phone: any) {
     const key = phoneKey(phone);
     const now = Date.now();
     const existing = this.sessions.get(key);
@@ -48,7 +51,7 @@ export class KeypadSessionTracker {
    * @param {string} phone
    * @param {string} menuId
    */
-  setMenu(phone, menuId) {
+  setMenu(phone: any, menuId: any) {
     const session = this.getSession(phone);
     session.menuId = menuId;
     session.pages = [];
@@ -63,7 +66,7 @@ export class KeypadSessionTracker {
    * @param {string[]} pages
    * @param {number} [currentPage=0]
    */
-  setPagination(phone, pages = [], currentPage = 0) {
+  setPagination(phone: any, pages: any[] = [], currentPage = 0) {
     const session = this.getSession(phone);
     session.pages = pages;
     session.currentPage = currentPage;
@@ -75,7 +78,7 @@ export class KeypadSessionTracker {
    *
    * @param {string} phone
    */
-  clear(phone) {
+  clear(phone: any) {
     this.sessions.delete(phoneKey(phone));
   }
 }

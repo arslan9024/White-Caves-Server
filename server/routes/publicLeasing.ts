@@ -47,21 +47,21 @@ async function loadSanitizedAvailableRentals(): Promise<PublicRentalPropertyDto[
   }
 
   const mappedDb = dbRecords
-    .map(r => sanitizePublicProperty(r))
-    .filter(p => p.status === 'AVAILABLE' && !inMemoryLeasedIds.has(p.id) && !inMemoryLeasedIds.has(p.slug));
+    .map((r: any) => sanitizePublicProperty(r))
+    .filter((p: any) => p.status === 'AVAILABLE' && !inMemoryLeasedIds.has(p.id) && !inMemoryLeasedIds.has(p.slug));
 
   const fallbackActive = FALLBACK_PUBLIC_RENTALS.filter(
-    p => !inMemoryLeasedIds.has(p.id) && !inMemoryLeasedIds.has(p.slug)
+    (p: any) => !inMemoryLeasedIds.has(p.id) && !inMemoryLeasedIds.has(p.slug)
   );
 
   const combined = [...mappedDb];
   for (const mem of inMemoryProperties) {
-    if (!combined.some(c => c.slug === mem.slug || c.id === mem.id)) {
+    if (!combined.some((c: any) => c.slug === mem.slug || c.id === mem.id)) {
       combined.unshift(mem);
     }
   }
   for (const fb of fallbackActive) {
-    if (!combined.some(c => c.slug === fb.slug || c.id === fb.id)) {
+    if (!combined.some((c: any) => c.slug === fb.slug || c.id === fb.id)) {
       combined.push(fb);
     }
   }
@@ -91,50 +91,50 @@ router.get(
 
     if (q) {
       items = items.filter(
-        p =>
+        (p: any) =>
           p.title.toLowerCase().includes(q) ||
           p.description.toLowerCase().includes(q) ||
           p.community.toLowerCase().includes(q) ||
           p.subCommunity.toLowerCase().includes(q) ||
           p.location.toLowerCase().includes(q) ||
           p.type.toLowerCase().includes(q) ||
-          p.amenities.some(a => a.toLowerCase().includes(q))
+          p.amenities.some((a: any) => a.toLowerCase().includes(q))
       );
     }
     if (community) {
       items = items.filter(
-        p =>
+        (p: any) =>
           p.community.toLowerCase().includes(community) ||
           p.subCommunity.toLowerCase().includes(community) ||
           p.location.toLowerCase().includes(community)
       );
     }
     if (propertyType) {
-      items = items.filter(p => p.type.toLowerCase() === propertyType);
+      items = items.filter((p: any) => p.type.toLowerCase() === propertyType);
     }
     if (minRent !== undefined && !Number.isNaN(minRent)) {
-      items = items.filter(p => p.annualRentAed >= minRent);
+      items = items.filter((p: any) => p.annualRentAed >= minRent);
     }
     if (maxRent !== undefined && !Number.isNaN(maxRent)) {
-      items = items.filter(p => p.annualRentAed <= maxRent);
+      items = items.filter((p: any) => p.annualRentAed <= maxRent);
     }
     if (bedrooms !== undefined && !Number.isNaN(bedrooms)) {
-      items = items.filter(p => p.bedrooms === bedrooms);
+      items = items.filter((p: any) => p.bedrooms === bedrooms);
     }
     if (cheques !== undefined && !Number.isNaN(cheques)) {
-      items = items.filter(p => p.chequesCount >= cheques);
+      items = items.filter((p: any) => p.chequesCount >= cheques);
     }
     if (furnishedParam !== undefined) {
       const isFurnished = furnishedParam === 'true' || furnishedParam === '1' || furnishedParam === 'yes';
-      items = items.filter(p => p.furnished === isFurnished);
+      items = items.filter((p: any) => p.furnished === isFurnished);
     }
 
     if (sort === 'price_asc') {
-      items.sort((a, b) => a.annualRentAed - b.annualRentAed);
+      items.sort((a: any, b: any) => a.annualRentAed - b.annualRentAed);
     } else if (sort === 'price_desc') {
-      items.sort((a, b) => b.annualRentAed - a.annualRentAed);
+      items.sort((a: any, b: any) => b.annualRentAed - a.annualRentAed);
     } else if (sort === 'area_desc') {
-      items.sort((a, b) => b.areaSqFt - a.areaSqFt);
+      items.sort((a: any, b: any) => b.areaSqFt - a.areaSqFt);
     }
 
     const total = items.length;
@@ -168,7 +168,7 @@ router.get(
 
     const items = await loadSanitizedAvailableRentals();
     const match = items.find(
-      p => p.slug.toLowerCase() === slugParam || p.id.toLowerCase() === slugParam
+      (p: any) => p.slug.toLowerCase() === slugParam || p.id.toLowerCase() === slugParam
     );
 
     if (!match) {
@@ -209,7 +209,7 @@ router.post(
     const tenantPhone = normalizeE164Phone(rawPhone);
     const rentals = await loadSanitizedAvailableRentals();
     const matchedProperty = rentals.find(
-      p => p.id === propertyId || p.slug === propertySlug || p.slug === propertyId
+      (p: any) => p.id === propertyId || p.slug === propertySlug || p.slug === propertyId
     );
 
     const assignedAgentId = matchedProperty?.assignedBroker?.id || 'wc-agent-arslan';

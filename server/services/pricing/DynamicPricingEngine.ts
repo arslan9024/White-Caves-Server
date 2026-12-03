@@ -1,11 +1,12 @@
 import { createPricingConfig } from './pricingConfig.js';
 
 export class DynamicPricingEngine {
+  [key: string]: any;
   constructor() {
     Object.assign(this, createPricingConfig());
   }
 
-  calculatePrice(serviceConfig, clientData, propertyData, contextData = {}) {
+  calculatePrice(serviceConfig: any, clientData: any, propertyData: any, contextData: Record<string, any> = {}) {
     const { serviceType } = serviceConfig;
     const baseRate = this.baseRates[serviceType];
 
@@ -15,7 +16,7 @@ export class DynamicPricingEngine {
 
     // Start with baseline rate
     let multiplier = 1.0;
-    let breakdownFactors = [];
+    let breakdownFactors: any[] = [];
 
     // 1. Property Rarity Factor
     if (propertyData && propertyData.rarity) {
@@ -153,7 +154,7 @@ export class DynamicPricingEngine {
    * Compare old flat-rate vs new dynamic rate
    * Used for transparency in pricing changes
    */
-  comparePricing(serviceType, propertyValue, clientTier, transactionCount) {
+  comparePricing(serviceType: any, propertyValue: any, clientTier: any, transactionCount: any) {
     const oldRate = this._getOldFlatRate(serviceType);
     const oldAmount = propertyValue * oldRate;
 
@@ -184,7 +185,7 @@ export class DynamicPricingEngine {
   /**
    * Estimate property rarity based on value
    */
-  _estimateRarity(propertyValue) {
+  _estimateRarity(propertyValue: any) {
     if (propertyValue >= 50000000) return 'ULTRA_RARE'; // AED 50M+
     if (propertyValue >= 10000000) return 'ULTRA_PREMIUM'; // AED 10M+
     if (propertyValue >= 2000000) return 'PREMIUM'; // AED 2M+
@@ -205,7 +206,7 @@ export class DynamicPricingEngine {
   /**
    * Determine volume bracket
    */
-  _getVolumeBracket(transactionCount) {
+  _getVolumeBracket(transactionCount: any) {
     if (transactionCount === 1) return 'SINGLE';
     if (transactionCount <= 3) return '2-3';
     if (transactionCount <= 6) return '4-6';
@@ -216,7 +217,7 @@ export class DynamicPricingEngine {
   /**
    * Get old hardcoded flat rate for comparison
    */
-  _getOldFlatRate(serviceType) {
+  _getOldFlatRate(serviceType: any) {
     const oldRates = {
       PROPERTY_SALE: 0.025, // 2.5% (between 2-3%)
       LEASING: 0.05, // 5%
@@ -224,16 +225,16 @@ export class DynamicPricingEngine {
       CONSULTATION: 5000,
       DOCUMENTATION: 2000,
     };
-    return oldRates[serviceType] || 0.025;
+    return (oldRates as Record<string, any>)[serviceType] || 0.025;
   }
 
   /**
    * Generate human-readable reason for price adjustment
    */
-  _generatePriceReason(breakdownFactors) {
+  _generatePriceReason(breakdownFactors: any) {
     const reasons = breakdownFactors
-      .filter(f => Math.abs(f.impact) > 1) // Only significant factors
-      .map(f => {
+      .filter((f: any) => Math.abs(f.impact) > 1) // Only significant factors
+      .map((f: any) => {
         if (f.impact > 0) {
           return `${f.factor} (+${f.impact.toFixed(0)}%)`;
         } else {
@@ -251,7 +252,7 @@ export class DynamicPricingEngine {
   /**
    * Generate pricing report for analytics
    */
-  generatePricingReport(serviceType, dateRange = { start: null, end: null }) {
+  generatePricingReport(serviceType: any, dateRange = { start: null, end: null }) {
     // This would query historical pricing data
     return {
       serviceType,

@@ -1,11 +1,12 @@
 import { createTaskRouterConfig } from './taskRouterConfig.js';
 
 export class AITaskRouterService {
+  [key: string]: any;
   constructor() {
     Object.assign(this, createTaskRouterConfig());
   }
 
-  getOptimalAssistant(taskType, context = {}) {
+  getOptimalAssistant(taskType: any, context: Record<string, any> = {}) {
     const probabilities = this.routingProbabilities[taskType];
 
     if (!probabilities) {
@@ -24,7 +25,7 @@ export class AITaskRouterService {
     let bestAssistant = null;
     let bestScore = 0;
 
-    for (const [assistant, baseScore] of Object.entries(mergedProbs)) {
+    for (const [assistant, baseScore] of Object.entries(mergedProbs) as Array<[string, number]>) {
       let contextBonus = 0;
 
       // Apply context-specific bonuses
@@ -67,7 +68,7 @@ export class AITaskRouterService {
   /**
    * Get top N assistant combinations for a task
    */
-  getTopAssistantCombos(taskType, topN = 3, context = {}) {
+  getTopAssistantCombos(taskType: any, topN = 3, context: Record<string, any> = {}) {
     const probabilities = this.routingProbabilities[taskType];
 
     if (!probabilities) {
@@ -76,18 +77,18 @@ export class AITaskRouterService {
 
     // Get all assistants sorted by probability
     const sorted = Object.entries(probabilities)
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, topN);
+      .sort((a: any, b: any) => b[1] - a[1])
+      .slice(0, topN) as Array<[string, number]>;
 
     // Create combo recommendations
-    const combos = [];
+    const combos: any[] = [];
 
     for (let i = 0; i < sorted.length; i++) {
       const [assistant, score] = sorted[i];
 
       // For multi-assistant combos
       let combo = [assistant];
-      let comboScore = score;
+      let comboScore: any = score;
 
       if (i < sorted.length - 1 && this._shouldCombine(taskType, assistant, sorted[i + 1][0])) {
         combo.push(sorted[i + 1][0]);
@@ -110,7 +111,7 @@ export class AITaskRouterService {
   /**
    * Record routing decision and outcome
    */
-  recordRoutingOutcome(taskType, assistant, success, processingTime, context = {}) {
+  recordRoutingOutcome(taskType: any, assistant: any, success: any, processingTime: any, context: Record<string, any> = {}) {
     this.routingHistory.push({
       taskType,
       assistant,
@@ -125,19 +126,19 @@ export class AITaskRouterService {
 
     return {
       recorded: true,
-      learningPoints: this.routingHistory.filter(r => r.taskType === taskType).length
+      learningPoints: this.routingHistory.filter((r: any) => r.taskType === taskType).length
     };
   }
 
   /**
    * Get learned probabilities from history
    */
-  _getLearnedProbabilities(taskType) {
-    const relevant = this.routingHistory.filter(r => r.taskType === taskType);
+  _getLearnedProbabilities(taskType: any) {
+    const relevant = this.routingHistory.filter((r: any) => r.taskType === taskType);
 
     if (relevant.length === 0) return {};
 
-    const learned = {};
+    const learned: Record<string, any> = {};
 
     // Calculate success rate for each assistant
     for (const record of relevant) {
@@ -149,7 +150,7 @@ export class AITaskRouterService {
     }
 
     // Convert to probability scores
-    const probabilities = {};
+    const probabilities: Record<string, any> = {};
     for (const [assistant, stats] of Object.entries(learned)) {
       probabilities[assistant] = stats.successes / stats.total;
     }
@@ -160,7 +161,7 @@ export class AITaskRouterService {
   /**
    * Update learning based on outcome
    */
-  _updateLearning(taskType, assistant, success) {
+  _updateLearning(taskType: any, assistant: any, success: any) {
     // In real implementation, would store to database
     // and update routing probabilities over time
     return true;
@@ -169,12 +170,12 @@ export class AITaskRouterService {
   /**
    * Get alternative assistants
    */
-  _getAlternatives(probabilities, selected, count) {
+  _getAlternatives(probabilities: any, selected: any, count: any) {
     return Object.entries(probabilities)
-      .filter(([asst]) => asst !== selected)
-      .sort((a, b) => b[1] - a[1])
+      .filter(([asst]: any) => asst !== selected)
+      .sort((a: any, b: any) => b[1] - a[1])
       .slice(0, count)
-      .map(([assistant, score]) => ({
+      .map(([assistant, score]: any) => ({
         assistant,
         confidence: (score * 100).toFixed(1) + '%'
       }));
@@ -183,7 +184,7 @@ export class AITaskRouterService {
   /**
    * Estimate processing time
    */
-  _estimateTime(taskType, assistant) {
+  _estimateTime(taskType: any, assistant: any) {
     const baseTimes = {
       'FIND_PROPERTY': 180, // 3 min
       'SCHEDULE_VIEWING': 180,
@@ -206,8 +207,8 @@ export class AITaskRouterService {
       'MAX': 1.2 // Slowest (detailed work)
     };
 
-    const baseTime = baseTimes[taskType] || 300;
-    const speedMultiplier = assistantSpeedBonus[assistant] || 1.0;
+    const baseTime = (baseTimes as Record<string, any>)[taskType] || 300;
+    const speedMultiplier = (assistantSpeedBonus as Record<string, any>)[assistant] || 1.0;
 
     return Math.round(baseTime * speedMultiplier) + ' seconds';
   }
@@ -215,7 +216,7 @@ export class AITaskRouterService {
   /**
    * Determine if two assistants should work together
    */
-  _shouldCombine(taskType, assistant1, assistant2) {
+  _shouldCombine(taskType: any, assistant1: any, assistant2: any) {
     const synergies = {
       'FIND_PROPERTY': ['MARY', 'CIPHER'], // Property + Market analysis
       'SCHEDULE_VIEWING': ['LINDA', 'CLARA'], // WhatsApp + CRM
@@ -224,7 +225,7 @@ export class AITaskRouterService {
       'MARKET_ANALYSIS': ['CIPHER', 'SAGE'], // Market analysis combo
     };
 
-    const synergy = synergies[taskType];
+    const synergy = (synergies as Record<string, any>)[taskType];
     if (!synergy) return false;
 
     return (synergy.includes(assistant1) && synergy.includes(assistant2)) ||
@@ -234,7 +235,7 @@ export class AITaskRouterService {
   /**
    * Get explanation for routing decision
    */
-  _getReasoningForRoute(taskType, assistants) {
+  _getReasoningForRoute(taskType: any, assistants: any) {
     const reasons = {
       'FIND_PROPERTY': 'Mary specializes in property inventory matching. Cipher adds market analysis for better recommendations.',
       'SCHEDULE_VIEWING': 'Linda handles WhatsApp communication. Clara integrates with CRM for seamless scheduling.',
@@ -248,7 +249,7 @@ export class AITaskRouterService {
       'PROPERTY_VALUATION': 'Cipher analyzes markets. Sage provides trend insights.'
     };
 
-    return reasons[taskType] || 'Optimal assistant selected based on task requirements and success history.';
+    return (reasons as Record<string, any>)[taskType] || 'Optimal assistant selected based on task requirements and success history.';
   }
 
   /**
@@ -258,21 +259,21 @@ export class AITaskRouterService {
     let relevant = this.routingHistory;
 
     if (taskType) {
-      relevant = relevant.filter(r => r.taskType === taskType);
+      relevant = relevant.filter((r: any) => r.taskType === taskType);
     }
 
     if (relevant.length === 0) {
       return { message: 'No routing history available' };
     }
 
-    const analytics = {
+    const analytics: Record<string, any> = {
       totalRoutings: relevant.length,
-      successCount: relevant.filter(r => r.success).length,
-      successRate: (relevant.filter(r => r.success).length / relevant.length * 100).toFixed(1) + '%',
+      successCount: relevant.filter((r: any) => r.success).length,
+      successRate: (relevant.filter((r: any) => r.success).length / relevant.length * 100).toFixed(1) + '%',
       averageProcessingTime: Math.round(
-        relevant.reduce((sum, r) => sum + r.processingTime, 0) / relevant.length
+        relevant.reduce((sum: any, r: any) => sum + r.processingTime, 0) / relevant.length
       ) + ' ms',
-      byAssistant: {}
+      byAssistant: {} as Record<string, any>
     };
 
     // Breakdown by assistant
@@ -291,9 +292,9 @@ export class AITaskRouterService {
     }
 
     // Calculate averages
-    for (const [assistant, stats] of Object.entries(analytics.byAssistant)) {
+    for (const [assistant, stats] of Object.entries<any>(analytics.byAssistant)) {
       stats.successRate = (stats.successful / stats.routed * 100).toFixed(1) + '%';
-      stats.avgTime = Math.round(stats.times.reduce((a, b) => a + b) / stats.times.length) + ' ms';
+      stats.avgTime = Math.round(stats.times.reduce((a: any, b: any) => a + b) / stats.times.length) + ' ms';
       delete stats.times; // Remove raw times from output
     }
 

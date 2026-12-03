@@ -43,7 +43,7 @@ export async function purgeExpiredAuditLogs(): Promise<{ purgedCount: number; cu
 export function startAuditRetentionCron(): void {
   logger.info('[AuditRetentionCron] Audit log 5-year retention cron initialized');
   // Runs daily purge check on service startup
-  purgeExpiredAuditLogs().catch(err => {
+  purgeExpiredAuditLogs().catch((err: any) => {
     logger.warn('[AuditRetentionCron] Initial purge check error', {
       error: err instanceof Error ? err.message : 'Unknown error',
     });

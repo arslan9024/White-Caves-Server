@@ -14,7 +14,7 @@ export class VoiceCallTranscriptionHandoff {
    * @param {string} [data.callerPhone]
    * @returns {Object} Structured briefing
    */
-  generatePreDialBriefing(data) {
+  generatePreDialBriefing(data: any) {
     const { rawTranscript = '', callerName = 'Prospective Buyer', callerPhone = '' } = data;
 
     // Extract key sentiments and terms
@@ -23,7 +23,7 @@ export class VoiceCallTranscriptionHandoff {
     const hasCash = lower.includes('cash') || lower.includes('ready funds');
     const hasUrgency = lower.includes('urgent') || lower.includes('today') || lower.includes('asap') || lower.includes('this week');
 
-    const keyPoints = [];
+    const keyPoints: any[] = [];
     if (hasCash) keyPoints.push('Buyer claims liquid cash / ready funds for immediate deposit.');
     else if (hasMortgage) keyPoints.push('Buyer inquires about bank mortgage or developer payment plan financing.');
 
@@ -50,13 +50,13 @@ export class VoiceCallTranscriptionHandoff {
    * @param {Object} briefing
    * @returns {string}
    */
-  formatBriefingMessage(briefing) {
+  formatBriefingMessage(briefing: any) {
     return [
       `📞 *PRE-DIAL BRIEFING FOR ${briefing.callerName.toUpperCase()}*`,
       `📱 Mobile: *${briefing.callerPhone}*`,
       `🔥 Tier: *${briefing.sentiment}*`,
       `━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
-      ...briefing.bulletSummary.map(pt => `• ${pt}`),
+      ...briefing.bulletSummary.map((pt: any) => `• ${pt}`),
       `━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
       `💡 *Recommended Icebreaker:*`,
       `"${briefing.recommendedOpeningLine}"`

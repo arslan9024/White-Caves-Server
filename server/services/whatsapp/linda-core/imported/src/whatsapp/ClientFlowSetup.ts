@@ -55,7 +55,7 @@ import closedCircleGuard from '../core/ClosedCircleGuard.js';
  * @param {boolean} [opts.initialize]      - false = only bind events for an existing manager
  * @param {object}  deps                    - Injected dependencies (see FlowDeps above)
  */
-export function setupClientFlow(client, phoneNumber, botId, opts, deps) {
+export function setupClientFlow(client: any, phoneNumber: any, botId: any, opts: any, deps: any) {
   const { isRestore = false, displayName = 'WhatsApp Account' } = opts;
   const {
     logBot,
@@ -96,12 +96,12 @@ export function setupClientFlow(client, phoneNumber, botId, opts, deps) {
   const isCurrent = () => !connManager.isDestroyed && connManager.client === client && connManager.acceptEvents;
   const clientId = client.authStrategy?.clientId ||
     String(botId).replace(/^\+/, '').replace(/[^a-zA-Z0-9_-]/g, '_');
-  const persist = (status, extra = {}) => {
+  const persist = (status: any, extra: Record<string, any> = {}) => {
     const operation = (connManager.persistenceQueue || Promise.resolve()).then(async () => {
       if (connManager.isDestroyed || connManager.client !== client) return;
       try {
         const account = sharedContext.accountConfigManager?.getAllAccounts()
-          .find(entry => entry.phoneNumber === phoneNumber);
+          .find((entry: any) => entry.phoneNumber === phoneNumber);
         const saved = await sessionStateManager.saveDeviceMetadata(phoneNumber, {
           ...sessionStateManager.getDeviceMetadata(phoneNumber),
           ...(account?.role ? { role: account.role } : {}),
@@ -120,7 +120,7 @@ export function setupClientFlow(client, phoneNumber, botId, opts, deps) {
   connManager.botId = clientId;
 
   // Optional analytics must never abort connection setup or skip other trackers.
-  const track = (label, record) => {
+  const track = (label: any, record: any) => {
     try {
       record();
     } catch (error: any) {
@@ -146,7 +146,7 @@ export function setupClientFlow(client, phoneNumber, botId, opts, deps) {
   };
   logBot(`✅ Connection manager created for ${phoneNumber} (${mode})`, 'success');
 
-  let selectionPromise;
+  let selectionPromise: any;
   const chooseMethod = () => {
     if (!selectionPromise) {
       selectionPromise = opts.linkingMethod
@@ -156,7 +156,7 @@ export function setupClientFlow(client, phoneNumber, botId, opts, deps) {
     return selectionPromise;
   };
 
-  const configureMethod = (method) => {
+  const configureMethod = (method: any) => {
     if (!['code', 'qr'].includes(method)) {
       throw new Error(`Invalid linking method: ${method}`);
     }
@@ -220,7 +220,7 @@ export function setupClientFlow(client, phoneNumber, botId, opts, deps) {
     connManager.pairingCodeReminder.unref?.();
   };
 
-  client.on('code', (code) => {
+  client.on('code', (code: any) => {
     if (!isCurrent() || authenticated || readyFired || mode !== 'code') {
       return;
     }
@@ -236,7 +236,7 @@ export function setupClientFlow(client, phoneNumber, botId, opts, deps) {
     scheduleCodeReminder();
   });
 
-  client.on('qr', async (qr) => {
+  client.on('qr', async (qr: any) => {
     try {
       if (!isCurrent() || authenticated || readyFired) {
         return;
@@ -339,7 +339,7 @@ export function setupClientFlow(client, phoneNumber, botId, opts, deps) {
     deviceLinkedManager?.updateDeviceMetadata(phoneNumber, { lastError: null });
     await persist('linked', { deviceLinked: true, isActive: true, lastError: null });
     if (!isCurrent() || connManager.state !== 'CONNECTED') return;
-    connManager.sessionSaveVerification = verifySessionSaved().catch(error => {
+    connManager.sessionSaveVerification = verifySessionSaved().catch((error: any) => {
       logBot(`Could not verify saved session for ${phoneNumber}: ${error.message}`, 'warn');
       return false;
     });
@@ -395,7 +395,7 @@ export function setupClientFlow(client, phoneNumber, botId, opts, deps) {
   });
 
   // ───────────────────────── Auth Failure ────────────────────────────────
-  client.once('auth_failure', async (msg) => {
+  client.once('auth_failure', async (msg: any) => {
     if (!isCurrent()) return;
     connManager.authRequired = true;
     connManager.authenticationFailed = true;
@@ -413,7 +413,7 @@ export function setupClientFlow(client, phoneNumber, botId, opts, deps) {
   });
 
   // ───────────────────────── Disconnected ────────────────────────────────
-  client.on('disconnected', async (reason) => {
+  client.on('disconnected', async (reason: any) => {
     if (!isCurrent()) return;
     connManager.isInitializing = false;
     const reasonStr = reason || 'unknown';
@@ -469,7 +469,7 @@ export function setupClientFlow(client, phoneNumber, botId, opts, deps) {
   });
 
   // ───────────────────────── Client Error ────────────────────────────────
-  client.on('error', (error) => {
+  client.on('error', (error: any) => {
     if (!isCurrent()) return;
     const msg = error?.message || String(error);
     logBot(`Client error (${phoneNumber}): ${msg}`, 'error');
@@ -487,7 +487,7 @@ export function setupClientFlow(client, phoneNumber, botId, opts, deps) {
   });
 
   // ───────────────────────── Initialize ─────────────────────────────────
-  connManager.bindClientFlow = (newClient) => {
+  connManager.bindClientFlow = (newClient: any) => {
     setupClientFlow(newClient, phoneNumber, botId, {
       isRestore: true, displayName, connectionManager: connManager, initialize: false,
     }, deps);
@@ -505,7 +505,7 @@ export function setupClientFlow(client, phoneNumber, botId, opts, deps) {
       const initialized = await connManager.initialize();
       clearCodeReminder();
       return initialized && !connManager.authRequired;
-    })().catch((error) => {
+    })().catch((error: any) => {
       clearCodeReminder();
       logBot(`Failed to initialize (${mode}): ${error?.message || String(error)}`, 'error');
       return false;

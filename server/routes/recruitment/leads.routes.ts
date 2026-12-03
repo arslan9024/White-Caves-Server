@@ -17,27 +17,27 @@ router.get('/leads', async (req: any, res: any) => {
     const { temperature, jobId, limit = 20 } = req.query;
     const parsedLimit = Math.min(parseInt(limit) || 20, 100);
 
-    let query = {};
+    let query: Record<string, any> = {};
     if (temperature) {
-      query.leadTemperature = temperature.toUpperCase();
+      query.lead_temperature = temperature.toUpperCase();
     }
     if (jobId) {
       query.jobId = jobId;
     }
 
     // Try to fetch from database
-    let leads = [];
+    let leads: any[] = [];
     try {
-      leads = await ctx.prisma.leadScore.findMany({
+      leads = await (ctx.prisma.leadScore as any).findMany({
         where: query,
         take: parsedLimit,
-        orderBy: { overallScore: 'desc' },
+        orderBy: { overall_score: 'desc' },
         include: {
           candidate: {
             select: {
               id: true,
               email: true,
-              firstName: true,
+              first_name: true,
               lastName: true,
               phone: true,
               location: true,
@@ -45,16 +45,16 @@ router.get('/leads', async (req: any, res: any) => {
           },
         },
       });
-    } catch (dbError) {
+    } catch (dbError: any) {
       console.warn('Could not query database:', dbError.message);
     }
 
     // Format response
-    const formattedLeads = leads.map(lead => ({
-      candidateId: lead.candidateId,
+    const formattedLeads = leads.map((lead: any) => ({
+      candidate_id: lead.candidate_id,
       candidate: lead.candidate,
-      overallScore: lead.overallScore,
-      temperature: lead.leadTemperature,
+      overall_score: lead.overall_score,
+      temperature: lead.lead_temperature,
       qualification: lead.qualificationLevel,
       recommendations: lead.recommendations,
       scoredAt: lead.createdAt,
@@ -62,9 +62,9 @@ router.get('/leads', async (req: any, res: any) => {
 
     // Get temperature breakdown
     const breakdown = {
-      HOT: formattedLeads.filter(l => l.temperature === 'HOT').length,
-      WARM: formattedLeads.filter(l => l.temperature === 'WARM').length,
-      COLD: formattedLeads.filter(l => l.temperature === 'COLD').length,
+      HOT: formattedLeads.filter((l: any) => l.temperature === 'HOT').length,
+      WARM: formattedLeads.filter((l: any) => l.temperature === 'WARM').length,
+      COLD: formattedLeads.filter((l: any) => l.temperature === 'COLD').length,
     };
 
     return res.json({
@@ -84,12 +84,12 @@ router.get('/leads', async (req: any, res: any) => {
 });
 
 /**
- * PATCH /recruitment/leads/:candidateId/status
+ * PATCH /recruitment/leads/:candidate_id/status
  * Update lead status and trigger recommended actions
  */
-router.patch('/leads/:candidateId/status', async (req: any, res: any) => {
+router.patch('/leads/:candidate_id/status', async (req: any, res: any) => {
   try {
-    const { candidateId } = req.params;
+    const { candidate_id } = req.params;
     const { newStatus, jobId, notes } = req.body;
 
     if (!newStatus) {
@@ -105,10 +105,10 @@ router.patch('/leads/:candidateId/status', async (req: any, res: any) => {
     }
 
     // Fetch lead data
-    let leadData = null;
+    let leadData: any = null;
     try {
-      leadData = await ctx.prisma.leadScore.findFirst({
-        where: { candidateId, jobId: jobId || null },
+      leadData = await (ctx.prisma.leadScore as any).findFirst({
+        where: { candidate_id, jobId: jobId || null },
         orderBy: { createdAt: 'desc' },
       });
     } catch (e: any) {
@@ -117,15 +117,15 @@ router.patch('/leads/:candidateId/status', async (req: any, res: any) => {
 
     // Get integration insights
     const integrationResult = LeadScoringIntegration.integrateWithInterviewScheduling(
-      { candidateId, leadScore: leadData, resumeScore: leadData?.scoreBreakdown?.resumeScore || 0 },
+      { candidate_id, leadScore: leadData, resumeScore: leadData?.score_breakdown?.resumeScore || 0 },
       null // Passing null for service - would be actual service in production
     );
 
     // Log the status update
     const updateLog = {
-      candidateId,
+      candidate_id,
       jobId,
-      oldStatus: leadData?.leadTemperature,
+      oldStatus: leadData?.lead_temperature,
       newStatus,
       notes,
       updatedAt: new Date(),
@@ -134,19 +134,19 @@ router.patch('/leads/:candidateId/status', async (req: any, res: any) => {
 
     try {
       await ctx.prisma.candidate.update({
-        where: { id: candidateId },
+        where: { id: candidate_id },
         data: {
           lead_temperature: newStatus.split('_')[0].toUpperCase(),
-          updated_at: new Date(),
+          updatedAt: new Date(),
         },
       });
-    } catch (dbError) {
+    } catch (dbError: any) {
       console.warn('Could not update candidate record');
     }
 
     return res.json({
       success: true,
-      candidateId,
+      candidate_id,
       updated: {
         status: newStatus,
         notes,
@@ -171,25 +171,25 @@ router.get('/analytics/lead-funnel', async (req: any, res: any) => {
   try {
     const { jobId } = req.query;
 
-    let query = {};
+    let query: Record<string, any> = {};
     if (jobId) {
       query.jobId = jobId;
     }
 
     // Fetch all lead scores
-    let allLeads = [];
+    let allLeads: any[] = [];
     try {
-      allLeads = await ctx.prisma.leadScore.findMany({
+      allLeads = await (ctx.prisma.leadScore as any).findMany({
         where: query,
         select: {
-          overallScore: true,
-          leadTemperature: true,
+          overall_score: true,
+          lead_temperature: true,
           qualificationLevel: true,
-          scoreBreakdown: true,
+          score_breakdown: true,
           createdAt: true,
         },
       });
-    } catch (dbError) {
+    } catch (dbError: any) {
       console.warn('Could not fetch lead data from database');
     }
 
@@ -236,38 +236,38 @@ router.get('/analytics/lead-funnel', async (req: any, res: any) => {
 
     // Calculate analytics
     const temperatureBreakdown = {
-      HOT: allLeads.filter(l => l.leadTemperature === 'HOT').length,
-      WARM: allLeads.filter(l => l.leadTemperature === 'WARM').length,
-      COLD: allLeads.filter(l => l.leadTemperature === 'COLD').length,
+      HOT: allLeads.filter((l: any) => l.lead_temperature === 'HOT').length,
+      WARM: allLeads.filter((l: any) => l.lead_temperature === 'WARM').length,
+      COLD: allLeads.filter((l: any) => l.lead_temperature === 'COLD').length,
     };
 
     const qualificationBreakdown = {
-      Excellent: allLeads.filter(l => l.qualificationLevel === 'Excellent').length,
-      Good: allLeads.filter(l => l.qualificationLevel === 'Good').length,
-      Fair: allLeads.filter(l => l.qualificationLevel === 'Fair').length,
-      Weak: allLeads.filter(l => l.qualificationLevel === 'Weak').length,
-      Poor: allLeads.filter(l => l.qualificationLevel === 'Poor').length,
+      Excellent: allLeads.filter((l: any) => l.qualificationLevel === 'Excellent').length,
+      Good: allLeads.filter((l: any) => l.qualificationLevel === 'Good').length,
+      Fair: allLeads.filter((l: any) => l.qualificationLevel === 'Fair').length,
+      Weak: allLeads.filter((l: any) => l.qualificationLevel === 'Weak').length,
+      Poor: allLeads.filter((l: any) => l.qualificationLevel === 'Poor').length,
     };
 
     const scoreDistribution = {
-      '80-100': allLeads.filter(l => l.overallScore >= 80).length,
-      '60-79': allLeads.filter(l => l.overallScore >= 60 && l.overallScore < 80).length,
-      '40-59': allLeads.filter(l => l.overallScore >= 40 && l.overallScore < 60).length,
-      '0-39': allLeads.filter(l => l.overallScore < 40).length,
+      '80-100': allLeads.filter((l: any) => l.overall_score >= 80).length,
+      '60-79': allLeads.filter((l: any) => l.overall_score >= 60 && l.overall_score < 80).length,
+      '40-59': allLeads.filter((l: any) => l.overall_score >= 40 && l.overall_score < 60).length,
+      '0-39': allLeads.filter((l: any) => l.overall_score < 40).length,
     };
 
-    const avgOverallScore = (
-      allLeads.reduce((sum, l) => sum + l.overallScore, 0) / allLeads.length
+    const avgoverall_score = (
+      allLeads.reduce((sum: any, l: any) => sum + l.overall_score, 0) / allLeads.length
     ).toFixed(1);
     const avgResumeScore = (
-      allLeads.reduce((sum, l) => sum + (l.scoreBreakdown?.resumeScore || 0), 0) / allLeads.length
+      allLeads.reduce((sum: any, l: any) => sum + (l.score_breakdown?.resumeScore || 0), 0) / allLeads.length
     ).toFixed(1);
     const avgConversationScore = (
-      allLeads.reduce((sum, l) => sum + (l.scoreBreakdown?.conversationScore || 0), 0) /
+      allLeads.reduce((sum: any, l: any) => sum + (l.score_breakdown?.conversationScore || 0), 0) /
       allLeads.length
     ).toFixed(1);
     const avgEngagementScore = (
-      allLeads.reduce((sum, l) => sum + (l.scoreBreakdown?.engagementVelocity || 0), 0) /
+      allLeads.reduce((sum: any, l: any) => sum + (l.score_breakdown?.engagementVelocity || 0), 0) /
       allLeads.length
     ).toFixed(1);
 
@@ -279,7 +279,7 @@ router.get('/analytics/lead-funnel', async (req: any, res: any) => {
         qualificationDistribution: qualificationBreakdown,
         scoreDistribution,
         averageScores: {
-          overall: parseFloat(avgOverallScore),
+          overall: parseFloat(avgoverall_score),
           resume: parseFloat(avgResumeScore),
           conversation: parseFloat(avgConversationScore),
           engagement: parseFloat(avgEngagementScore),
@@ -288,13 +288,13 @@ router.get('/analytics/lead-funnel', async (req: any, res: any) => {
           hotLeadPercentage: ((temperatureBreakdown.HOT / allLeads.length) * 100).toFixed(1),
           warmLeadPercentage: ((temperatureBreakdown.WARM / allLeads.length) * 100).toFixed(1),
           coldLeadPercentage: ((temperatureBreakdown.COLD / allLeads.length) * 100).toFixed(1),
-          averageQualification: Object.keys(qualificationBreakdown).reduce((a, b) =>
-            qualificationBreakdown[a] > qualificationBreakdown[b] ? a : b
+          averageQualification: Object.keys(qualificationBreakdown).reduce((a: any, b: any) =>
+            (qualificationBreakdown as Record<string, any>)[a] > (qualificationBreakdown as Record<string, any>)[b] ? a : b
           ),
           conversionPotential:
-            parseFloat(avgOverallScore) > 70
+            parseFloat(avgoverall_score) > 70
               ? 'High'
-              : parseFloat(avgOverallScore) > 50
+              : parseFloat(avgoverall_score) > 50
                 ? 'Medium'
                 : 'Low',
         },

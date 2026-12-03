@@ -13,7 +13,7 @@ export class DldTitleDeedIssuanceTracker {
    * @param {string} params.currentStage ('OQOOD_REGISTERED', 'HANDOVER_INSPECTION', 'DLD_AUDIT', 'TITLE_DEED_ISSUED')
    * @returns {Object}
    */
-  trackTitleDeedStatus({ propertyRefNumber, buyerName, currentStage }) {
+  trackTitleDeedStatus({ propertyRefNumber, buyerName, currentStage }: any) {
     const isIssued = currentStage === 'TITLE_DEED_ISSUED';
 
     return {

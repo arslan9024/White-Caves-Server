@@ -75,7 +75,7 @@ function redactString(value: string): string {
   return value
     .replace(/\bBearer\s+\S+/gi, 'Bearer [REDACTED]')
     .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, '[email redacted]')
-    .replace(/(?<!\w)\+?\d[\d\s().-]{6,}\d(?!\w)/g, (match) => {
+    .replace(/(?<!\w)\+?\d[\d\s().-]{6,}\d(?!\w)/g, (match: any) => {
       const digits = match.replace(/\D/g, '');
       return digits.length >= 8 ? `***${digits.slice(-4)}` : match;
     });
@@ -84,7 +84,7 @@ function redactString(value: string): string {
 function safeSerializeMeta(meta: unknown): string {
   const seen = new WeakSet<object>();
   try {
-    const json = JSON.stringify(meta, (_key, val: unknown) => {
+    const json = JSON.stringify(meta, (_key: any, val: unknown) => {
       if (val instanceof Error) {
         return {
           name: val.name,

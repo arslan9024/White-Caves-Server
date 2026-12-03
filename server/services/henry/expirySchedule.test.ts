@@ -18,7 +18,7 @@ describe('Henry configured daily scheduler', () => {
     scheduler.start();
     const job = scheduler.getJob('henry-expiry-reminders-daily');
     expect(job).toMatchObject({ cronExpression: '15 9 * * *', timezone: 'Asia/Dubai' });
-    const call = mocks.schedule.mock.calls.find(args => args[0] === '15 9 * * *');
+    const call = mocks.schedule.mock.calls.find((args: any) => args[0] === '15 9 * * *');
     expect(call).toBeDefined();
     const count = mocks.schedule.mock.calls.length;
     scheduler.start();

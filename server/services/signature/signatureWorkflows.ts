@@ -5,7 +5,7 @@ import Contract from '../../models/Contract.js';
 import crypto from 'crypto';
 
 export const signatureWorkflows = {
-  async createSignatureRequest(signatureData) {
+  async createSignatureRequest(signatureData: any) {
     try {
       const {
         contractId,
@@ -31,7 +31,7 @@ export const signatureWorkflows = {
       const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
 
       // Create signature record
-      const signature = new ContractSignature({
+      const signature: any = new ContractSignature({
         contractId,
         signedBy: {
           email: signerEmail,
@@ -70,9 +70,9 @@ export const signatureWorkflows = {
    * @param {String} token - Signature token
    * @returns {Promise<Object>} Token data if valid
    */
-  async verifySignatureToken(contractId, token) {
+  async verifySignatureToken(contractId: any, token: any) {
     try {
-      const signature = await ContractSignature.findOne({
+      const signature: any = await ContractSignature.findOne({
         contractId,
         token,
       });
@@ -98,7 +98,7 @@ export const signatureWorkflows = {
       // Check rate limiting (max 10 signature page views per hour)
       const recentViews = signature.pageViews || [];
       const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
-      const recentCount = recentViews.filter(view => new Date(view) > oneHourAgo).length;
+      const recentCount = recentViews.filter((view: any) => new Date(view) > oneHourAgo).length;
 
       if (recentCount > 10) {
         throw new Error('Too many signature requests. Please try again later.');
@@ -127,9 +127,9 @@ export const signatureWorkflows = {
    * @param {Object} signatureData - Signature image and metadata
    * @returns {Promise<Object>} Saved signature
    */
-  async saveSignature(signatureId, signatureData) {
+  async saveSignature(signatureId: any, signatureData: any) {
     try {
-      const signature = await ContractSignature.findById(signatureId);
+      const signature: any = await ContractSignature.findById(signatureId);
       if (!signature) {
         throw new Error('Signature request not found');
       }
@@ -149,8 +149,8 @@ export const signatureWorkflows = {
 
       // Extract device info
       const userAgent = signatureData.deviceInfo?.userAgent || 'Unknown';
-      const platform = this.detectPlatform(userAgent);
-      const browser = this.detectBrowser(userAgent);
+      const platform = (this as any).detectPlatform(userAgent);
+      const browser = (this as any).detectBrowser(userAgent);
 
       // Update signature
       signature.signatureData = {
@@ -194,7 +194,7 @@ export const signatureWorkflows = {
    * @param {String} contractId - Contract ID
    * @returns {Promise<boolean>} True if all signatures collected
    */
-  async checkContractSignatureCompletion(contractId) {
+  async checkContractSignatureCompletion(contractId: any) {
     try {
       const contract = await Contract.findById(contractId);
       if (!contract) throw new Error('Contract not found');
@@ -206,9 +206,9 @@ export const signatureWorkflows = {
 
       // Check if all required signers have signed
       const requiredRoles = contract.requiredSignatures || ['tenant', 'landlord'];
-      const signedRoles = signatures.map(s => s.signedBy.role);
+      const signedRoles = signatures.map((s: any) => s.signedBy.role);
 
-      const allSigned = requiredRoles.every(role => signedRoles.includes(role));
+      const allSigned = requiredRoles.every((role: any) => signedRoles.includes(role));
 
       if (allSigned) {
         contract.signatureStatus = 'complete';
@@ -239,7 +239,7 @@ export const signatureWorkflows = {
    * @param {Object} details - Additional details
    * @returns {Promise<Object>} Created audit log
    */
-  async createAuditLog(contractId, actor, action, details = {}) {
+  async createAuditLog(contractId: any, actor: any, action: any, details: Record<string, any> = {}) {
     try {
       const auditLog = new SignatureAudit({
         contractId,
@@ -262,7 +262,7 @@ export const signatureWorkflows = {
    * @param {String} contractId - Contract ID
    * @returns {Promise<Array>} Audit log entries
    */
-  async getAuditTrail(contractId) {
+  async getAuditTrail(contractId: any) {
     try {
       const auditLogs = await SignatureAudit.find({ contractId }).sort({ timestamp: -1 }).lean();
 
@@ -278,9 +278,9 @@ export const signatureWorkflows = {
    * @param {String} signingLink - Link to signing page
    * @returns {Promise<boolean>} True if sent successfully
    */
-  async sendSigningNotification(signatureId, signingLink) {
+  async sendSigningNotification(signatureId: any, signingLink: any) {
     try {
-      const signature = await ContractSignature.findById(signatureId).populate('contractId');
+      const signature: any = await ContractSignature.findById(signatureId).populate('contractId');
       if (!signature) {
         throw new Error('Signature not found');
       }

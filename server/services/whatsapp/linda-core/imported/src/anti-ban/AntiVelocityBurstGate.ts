@@ -7,19 +7,23 @@
  */
 
 export class AntiVelocityBurstGate {
-  constructor({ maxPerMinute = 4, windowMs = 60000 } = {}) {
+  maxPerMinute: any;
+  windowMs: any;
+  history: any;
+
+  constructor({ maxPerMinute = 4, windowMs = 60000 }: Record<string, any> = {}) {
     this.maxPerMinute = maxPerMinute;
     this.windowMs = windowMs;
     /** @type {Map<string, Array<number>>} */
     this.history = new Map();
   }
 
-  canDispatch(sessionId, now = Date.now()) {
+  canDispatch(sessionId: any, now = Date.now()) {
     const list = this._clean(sessionId, now);
     return list.length < this.maxPerMinute;
   }
 
-  recordDispatch(sessionId, now = Date.now()) {
+  recordDispatch(sessionId: any, now = Date.now()) {
     const list = this._clean(sessionId, now);
     list.push(now);
     return {
@@ -29,10 +33,10 @@ export class AntiVelocityBurstGate {
     };
   }
 
-  _clean(sessionId, now) {
+  _clean(sessionId: any, now: any) {
     if (!this.history.has(sessionId)) this.history.set(sessionId, []);
     const list = this.history.get(sessionId);
-    const valid = list.filter(t => (now - t) < this.windowMs);
+    const valid = list.filter((t: any) => (now - t) < this.windowMs);
     this.history.set(sessionId, valid);
     return valid;
   }

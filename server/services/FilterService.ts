@@ -15,8 +15,8 @@ class FilterService {
    * @param {Array} filters.furnishing - Furnishing status array
    * @returns {Object} MongoDB query object
    */
-  static buildMongoQuery(filters = {}) {
-    const query = {};
+  static buildMongoQuery(filters: Record<string, any> = {}) {
+    const query: Record<string, any> = {};
 
     // Status filter
     if (filters.status && filters.status.length > 0) {
@@ -57,13 +57,13 @@ class FilterService {
    * @param {Object} filters - Filter criteria to validate
    * @returns {Object} { isValid: Boolean, errors: Array }
    */
-  static validateFilters(filters = {}) {
-    const errors = [];
+  static validateFilters(filters: Record<string, any> = {}) {
+    const errors: any[] = [];
 
     // Validate status array
     if (filters.status && Array.isArray(filters.status)) {
       const validStatuses = ['Vacant', 'Occupied', 'Maintenance', 'Available for Lease'];
-      const invalidStatuses = filters.status.filter((s) => !validStatuses.includes(s));
+      const invalidStatuses = filters.status.filter((s: any) => !validStatuses.includes(s));
       if (invalidStatuses.length > 0) {
         errors.push(`Invalid status values: ${invalidStatuses.join(', ')}`);
       }
@@ -72,7 +72,7 @@ class FilterService {
     // Validate type array
     if (filters.type && Array.isArray(filters.type)) {
       const validTypes = ['Apartment', 'Villa', 'Studio', 'Penthouse', 'Townhouse'];
-      const invalidTypes = filters.type.filter((t) => !validTypes.includes(t));
+      const invalidTypes = filters.type.filter((t: any) => !validTypes.includes(t));
       if (invalidTypes.length > 0) {
         errors.push(`Invalid property type values: ${invalidTypes.join(', ')}`);
       }
@@ -88,7 +88,7 @@ class FilterService {
     // Validate furnishing array
     if (filters.furnishing && Array.isArray(filters.furnishing)) {
       const validFurnishing = ['Furnished', 'Semi-Furnished', 'Unfurnished'];
-      const invalidFurnishing = filters.furnishing.filter((f) => !validFurnishing.includes(f));
+      const invalidFurnishing = filters.furnishing.filter((f: any) => !validFurnishing.includes(f));
       if (invalidFurnishing.length > 0) {
         errors.push(`Invalid furnishing values: ${invalidFurnishing.join(', ')}`);
       }
@@ -105,8 +105,15 @@ class FilterService {
    * @param {Object} queryParams - URL query parameters
    * @returns {Object} Normalized filter object
    */
-  static extractFiltersFromQuery(queryParams = {}) {
-    const filters = {
+  static extractFiltersFromQuery(queryParams: Record<string, any> = {}) {
+    const filters: {
+      status: any[];
+      type: any[];
+      areas: any[];
+      priceMin: number | null;
+      priceMax: number | null;
+      furnishing: any[];
+    } = {
       status: [],
       type: [],
       areas: [],
@@ -159,14 +166,14 @@ class FilterService {
    * @param {String} field - Field name (status, type, furnishing)
    * @returns {Array} Available values for the field
    */
-  static getAvailableValues(field) {
+  static getAvailableValues(field: any) {
     const availableValues = {
       status: ['Vacant', 'Occupied', 'Maintenance', 'Available for Lease'],
       type: ['Apartment', 'Villa', 'Studio', 'Penthouse', 'Townhouse'],
       furnishing: ['Furnished', 'Semi-Furnished', 'Unfurnished'],
     };
 
-    return availableValues[field] || [];
+    return (availableValues as Record<string, any>)[field] || [];
   }
 
   /**
@@ -193,7 +200,7 @@ class FilterService {
    * @returns {Object} MongoDB sort object
    */
   static getSort(sortBy = 'createdAt', sortOrder = 'desc') {
-    const sortObject = {};
+    const sortObject: Record<string, any> = {};
     const validSortFields = ['price', 'createdAt', 'updatedAt', 'bedrooms', 'bathrooms'];
     const field = validSortFields.includes(sortBy) ? sortBy : 'createdAt';
     const order = sortOrder === 'asc' ? 1 : -1;
@@ -207,8 +214,8 @@ class FilterService {
    * @param {Array} properties - Array of property documents
    * @returns {Object} Statistics by filter criteria
    */
-  static calculateFilterStats(properties = []) {
-    const stats = {
+  static calculateFilterStats(properties: any[] = []) {
+    const stats: Record<string, any> = {
       byStatus: {},
       byType: {},
       byFurnishing: {},
@@ -221,7 +228,7 @@ class FilterService {
 
     let totalPrice = 0;
 
-    properties.forEach((prop) => {
+    properties.forEach((prop: any) => {
       // Count by status
       stats.byStatus[prop.status] = (stats.byStatus[prop.status] || 0) + 1;
 
@@ -255,7 +262,7 @@ class FilterService {
    * @param {Number} totalCount - Total count before pagination
    * @returns {Object} Complete response object
    */
-  static buildResponse(properties = [], filters = {}, pagination = {}, totalCount = 0) {
+  static buildResponse(properties: any[] = [], filters: Record<string, any> = {}, pagination: Record<string, any> = {}, totalCount = 0) {
     return {
       success: true,
       data: properties,

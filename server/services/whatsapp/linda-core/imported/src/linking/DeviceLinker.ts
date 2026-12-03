@@ -9,7 +9,16 @@ import { updateDeviceStatus, displayAuthenticationSuccess } from "./deviceStatus
 import qrcode from "qrcode-terminal";
 
 export class DeviceLinker {
-  constructor(client, masterNumber, authMethod, sessionStatus = "new") {
+  client: any;
+  masterNumber: any;
+  authMethod: any;
+  sessionStatus: any;
+  pairingCodeRequested: any;
+  qrDisplayed: any;
+  authAttempts: any;
+  maxAuthAttempts: any;
+
+  constructor(client: any, masterNumber: any, authMethod: any, sessionStatus = "new") {
     this.client = client;
     this.masterNumber = masterNumber;
     this.authMethod = authMethod;
@@ -35,26 +44,26 @@ export class DeviceLinker {
    */
   setupEventListeners() {
     // Loading screen progress
-    this.client.on("loading_screen", (percent, message) => {
+    this.client.on("loading_screen", (percent: any, message: any) => {
       if (percent % 20 === 0) {
         console.log(`📊 Loading: ${percent}% - ${message}`);
       }
     });
 
     // QR Code event
-    this.client.on("qr", (qr) => this.handleQREvent(qr));
+    this.client.on("qr", (qr: any) => this.handleQREvent(qr));
 
     // Authenticated successfully
     this.client.on("authenticated", () => this.handleAuthenticated());
 
     // Authentication failure
-    this.client.on("auth_failure", (msg) => this.handleAuthFailure(msg));
+    this.client.on("auth_failure", (msg: any) => this.handleAuthFailure(msg));
 
     // Ready event - bot is fully initialized
     this.client.once("ready", () => this.handleReady());
 
     // Disconnected event
-    this.client.on("disconnected", (reason) => this.handleDisconnected(reason));
+    this.client.on("disconnected", (reason: any) => this.handleDisconnected(reason));
 
     // Initialize the client
     console.log("🚀 Initializing WhatsApp client...\n");
@@ -64,7 +73,7 @@ export class DeviceLinker {
   /**
    * Handle QR code event
    */
-  async handleQREvent(qr) {
+  async handleQREvent(qr: any) {
     try {
       // Skip QR display if this is a restored session (already linked)
       if (this.sessionStatus === "restore") {
@@ -123,7 +132,7 @@ export class DeviceLinker {
   /**
    * Display QR code in terminal (compact size)
    */
-  displayQRCode(qr) {
+  displayQRCode(qr: any) {
     displayQRInstructions(this.masterNumber);
     
     console.log("╔════════════════════════════════════════════════════════════╗");
@@ -179,7 +188,7 @@ export class DeviceLinker {
   /**
    * Handle authentication failure
    */
-  handleAuthFailure(msg) {
+  handleAuthFailure(msg: any) {
     this.authAttempts++;
 
     console.error("\n" + "━".repeat(60));
@@ -235,7 +244,7 @@ export class DeviceLinker {
   /**
    * Handle disconnected event
    */
-  handleDisconnected(reason) {
+  handleDisconnected(reason: any) {
     console.warn(`\n⚠️  Bot disconnected: ${reason}`);
 
     updateDeviceStatus(this.masterNumber, {

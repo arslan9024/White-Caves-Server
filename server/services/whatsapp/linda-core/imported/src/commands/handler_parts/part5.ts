@@ -24,7 +24,7 @@ import CampaignCommands from '../CampaignCommands.js';
 
 
 export const methodsPart5 = {
-  async handleMuteChat({ msg, args }) {
+  async handleMuteChat({ msg, args }: any) {
     if (args.length < 1) {
       await msg.reply(`Usage: \`!mute-chat <chatId> [duration]\``);
       return;
@@ -32,7 +32,7 @@ export const methodsPart5 = {
     await msg.reply(`🔇 Chat mute feature in development...`);
   },
 
-  async handleUnmuteChat({ msg, args }) {
+  async handleUnmuteChat({ msg, args }: any) {
     if (args.length < 1) {
       await msg.reply(`Usage: \`!unmute-chat <chatId>\``);
       return;
@@ -40,7 +40,7 @@ export const methodsPart5 = {
     await msg.reply(`🔊 Chat unmute feature coming soon!`);
   },
 
-  async handleLabelChat({ msg, args }) {
+  async handleLabelChat({ msg, args }: any) {
     if (args.length < 2) {
       await msg.reply(`Usage: \`!label-chat <chatId> <label>\``);
       return;
@@ -48,11 +48,11 @@ export const methodsPart5 = {
     await msg.reply(`🏷️  Chat labeling feature in progress...`);
   },
 
-  async handleListStarred({ msg }) {
+  async handleListStarred({ msg }: any) {
     await msg.reply(`⭐ Starred messages list coming soon!`);
   },
 
-  async handleBlockContact({ msg, args }) {
+  async handleBlockContact({ msg, args }: any) {
     if (args.length < 1) {
       await msg.reply(`Usage: \`!block <phone>\``);
       return;
@@ -60,7 +60,7 @@ export const methodsPart5 = {
     await msg.reply(`🚫 Contact blocking feature in development...`);
   },
 
-  async handleUnblockContact({ msg, args }) {
+  async handleUnblockContact({ msg, args }: any) {
     if (args.length < 1) {
       await msg.reply(`Usage: \`!unblock <phone>\``);
       return;
@@ -68,11 +68,11 @@ export const methodsPart5 = {
     await msg.reply(`🟢 Contact unblocking feature coming soon!`);
   },
 
-  async handleBlockedList({ msg }) {
+  async handleBlockedList({ msg }: any) {
     await msg.reply(`🚫 Blocked contacts list will be displayed soon!`);
   },
 
-  async handleContactStatus({ msg, args }) {
+  async handleContactStatus({ msg, args }: any) {
     if (args.length < 1) {
       await msg.reply(`Usage: \`!contact-status <phone>\``);
       return;
@@ -80,7 +80,7 @@ export const methodsPart5 = {
     await msg.reply(`📝 Contact status retrieval in progress...`);
   },
 
-  async handleContactInfo({ msg, args }) {
+  async handleContactInfo({ msg, args }: any) {
     if (args.length < 1) {
       await msg.reply(`Usage: \`!contact-info <phone>\``);
       return;
@@ -88,7 +88,7 @@ export const methodsPart5 = {
     await msg.reply(`ℹ️  Detailed contact information coming soon!`);
   },
 
-  async handleCommonGroups({ msg, args }) {
+  async handleCommonGroups({ msg, args }: any) {
     if (args.length < 1) {
       await msg.reply(`Usage: \`!common-groups <phone>\``);
       return;
@@ -96,7 +96,7 @@ export const methodsPart5 = {
     await msg.reply(`👥 Common groups finder in development...`);
   },
 
-  async handleVerifyWhatsApp({ msg, args }) {
+  async handleVerifyWhatsApp({ msg, args }: any) {
     if (args.length < 1) {
       await msg.reply(`Usage: \`!verify-whatsapp <phone>\``);
       return;
@@ -104,7 +104,7 @@ export const methodsPart5 = {
     await msg.reply(`✓ WhatsApp verification feature in progress...`);
   },
 
-  async handleProfilePicture({ msg, args }) {
+  async handleProfilePicture({ msg, args }: any) {
     if (args.length < 1) {
       await msg.reply(`Usage: \`!profile-picture <phone>\``);
       return;
@@ -112,7 +112,7 @@ export const methodsPart5 = {
     await msg.reply(`🖼️  Profile picture retrieval coming soon!`);
   },
 
-  async handleCreateCampaign({ msg, phoneNumber, args, context }) {
+  async handleCreateCampaign({ msg, phoneNumber, args, context }: any) {
     const result = await CampaignCommands.processCommand(
       'create-campaign',
       args,
@@ -124,7 +124,7 @@ export const methodsPart5 = {
     }
   },
 
-  async handleStartCampaign({ msg, phoneNumber, args, context }) {
+  async handleStartCampaign({ msg, phoneNumber, args, context }: any) {
     const result = await CampaignCommands.processCommand(
       'start-campaign',
       args,
@@ -136,7 +136,7 @@ export const methodsPart5 = {
     }
   },
 
-  async handleStopCampaign({ msg, phoneNumber, args, context }) {
+  async handleStopCampaign({ msg, phoneNumber, args, context }: any) {
     const result = await CampaignCommands.processCommand(
       'stop-campaign',
       args,
@@ -148,7 +148,7 @@ export const methodsPart5 = {
     }
   },
 
-  async handleListCampaigns({ msg, phoneNumber, context }) {
+  async handleListCampaigns({ msg, phoneNumber, context }: any) {
     const result = await CampaignCommands.processCommand(
       'list-campaigns',
       [],
@@ -160,7 +160,7 @@ export const methodsPart5 = {
     }
   },
 
-  async handleCampaignStats({ msg, phoneNumber, args, context }) {
+  async handleCampaignStats({ msg, phoneNumber, args, context }: any) {
     const result = await CampaignCommands.processCommand(
       'campaign-stats',
       args,
@@ -172,7 +172,7 @@ export const methodsPart5 = {
     }
   },
 
-  async handleCampaignSchedule({ msg, phoneNumber, args, context }) {
+  async handleCampaignSchedule({ msg, phoneNumber, args, context }: any) {
     const result = await CampaignCommands.processCommand(
       'campaign-schedule',
       args,

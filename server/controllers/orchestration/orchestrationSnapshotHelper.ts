@@ -22,8 +22,8 @@ export function getSnapshotFiles(): string[] {
   }
 
   return readdirSync(ORCHESTRATION_SNAPSHOT_DIR)
-    .filter(fileName => fileName.endsWith('.json'))
-    .sort((left, right) => right.localeCompare(left));
+    .filter((fileName: any) => fileName.endsWith('.json'))
+    .sort((left: any, right: any) => right.localeCompare(left));
 }
 
 export function getSnapshotFilePath(fileName: string): string {
@@ -75,7 +75,7 @@ export function readSnapshotDetail(fileName: string): OrchestrationSnapshotDetai
 }
 
 export function listSnapshotSummaries(): OrchestrationSnapshotSummary[] {
-  return getSnapshotFiles().map(fileName => {
+  return getSnapshotFiles().map((fileName: any) => {
     const fallbackCreatedAt = fileName.replace(/^orch-snapshot-/, '').replace(/\.json$/, '');
     try {
       const filePath = path.join(ORCHESTRATION_SNAPSHOT_DIR, fileName);
@@ -146,7 +146,7 @@ export function restoreSnapshot(fileName?: string): OrchestrationSnapshotSummary
   persistState();
 
   return (
-    listSnapshotSummaries().find(snapshot => snapshot.fileName === targetFile) ?? {
+    listSnapshotSummaries().find((snapshot: any) => snapshot.fileName === targetFile) ?? {
       fileName: targetFile,
       createdAt: '',
       taskCount: orchestrationTasks.length,
@@ -173,15 +173,15 @@ export function buildSnapshotLabelFacets(
 ): SnapshotHistoryFacet[] {
   const counts = new Map<string, number>();
 
-  snapshots.forEach(snapshot => {
+  snapshots.forEach((snapshot: any) => {
     const key = snapshot.label ?? 'unlabeled';
     const existing = counts.get(key) ?? 0;
     counts.set(key, existing + 1);
   });
 
   return Array.from(counts.entries())
-    .map(([label, count]) => ({ label, count }))
-    .sort((left, right) => right.count - left.count);
+    .map(([label, count]: any) => ({ label, count }))
+    .sort((left: any, right: any) => right.count - left.count);
 }
 
 export function buildRestoreRecommendation(input: {

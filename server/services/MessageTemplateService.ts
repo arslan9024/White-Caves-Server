@@ -8,6 +8,8 @@ import { DEFAULT_MESSAGE_TEMPLATES } from './templates/defaultMessageTemplates.j
 import { SCREENING_STATUS } from '../constants/ScoreLevels.js';
 
 class MessageTemplateService {
+  templates: any;
+
   constructor() {
     this.templates = { ...DEFAULT_MESSAGE_TEMPLATES };
   }
@@ -22,7 +24,7 @@ class MessageTemplateService {
   /**
    * Get template by ID
    */
-  getTemplate(templateId) {
+  getTemplate(templateId: any) {
     if (!this.templates[templateId]) {
       throw new Error(`Template not found: ${templateId}`);
     }
@@ -35,12 +37,12 @@ class MessageTemplateService {
    * @param {object} variables - Variables to substitute
    * @returns {string} Rendered message
    */
-  render(templateId, variables = {}) {
+  render(templateId: any, variables: Record<string, any> = {}) {
     const template = this.getTemplate(templateId);
     let message = template.body;
 
     // Replace all {{variable}} with actual values
-    Object.entries(variables).forEach(([key, value]) => {
+    Object.entries(variables).forEach(([key, value]: any) => {
       const regex = new RegExp(`{{${key}}}`, 'g');
       message = message.replace(regex, value || '');
     });
@@ -54,11 +56,11 @@ class MessageTemplateService {
   /**
    * Validate that all required variables are provided
    */
-  validate(templateId, variables = {}) {
+  validate(templateId: any, variables: Record<string, any> = {}) {
     const template = this.getTemplate(templateId);
-    const missing = [];
+    const missing: any[] = [];
 
-    template.variables.forEach(variable => {
+    template.variables.forEach((variable: any) => {
       if (!(variable in variables) || variables[variable] === undefined || variables[variable] === '') {
         missing.push(variable);
       }
@@ -73,7 +75,7 @@ class MessageTemplateService {
   /**
    * Get screening result template with auto-calculated next action
    */
-  renderScreeningResult(candidate, job, score) {
+  renderScreeningResult(candidate: any, job: any, score: any) {
     let nextAction = '';
 
     if (score.screening_status === SCREENING_STATUS.STRONG_MATCH) {
@@ -114,7 +116,7 @@ class MessageTemplateService {
   /**
    * Format screening status for human-readable output
    */
-  formatStatus(status) {
+  formatStatus(status: any) {
     const statusMap = {
       [SCREENING_STATUS.STRONG_MATCH]: 'Strong Match ⭐⭐⭐⭐⭐',
       [SCREENING_STATUS.MODERATE_MATCH]: 'Moderate Match ⭐⭐⭐⭐',
@@ -131,7 +133,7 @@ class MessageTemplateService {
   /**
    * Create custom template (for future DB storage)
    */
-  createTemplate(templateData) {
+  createTemplate(templateData: any) {
     if (!templateData.id || !templateData.body || !templateData.variables) {
       throw new Error('Template must have id, body, and variables');
     }
@@ -151,7 +153,7 @@ class MessageTemplateService {
   /**
    * Update template
    */
-  updateTemplate(templateId, updates) {
+  updateTemplate(templateId: any, updates: any) {
     const template = this.getTemplate(templateId);
     Object.assign(template, updates);
     return template;
@@ -160,7 +162,7 @@ class MessageTemplateService {
   /**
    * Delete template (for custom templates only)
    */
-  deleteTemplate(templateId) {
+  deleteTemplate(templateId: any) {
     // Don't allow deleting default templates
     const defaultTemplates = [
       'screening_result',
@@ -182,7 +184,7 @@ class MessageTemplateService {
   /**
    * Get template variables list
    */
-  getTemplateVariables(templateId) {
+  getTemplateVariables(templateId: any) {
     const template = this.getTemplate(templateId);
     return template.variables;
   }
@@ -190,7 +192,7 @@ class MessageTemplateService {
   /**
    * Preview template with sample data
    */
-  getPreview(templateId) {
+  getPreview(templateId: any) {
     const template = this.getTemplate(templateId);
 
     // Create sample variables
@@ -228,16 +230,16 @@ class MessageTemplateService {
   /**
    * Validate one template against production-readiness rules.
    */
-  validateTemplateForProduction(templateId, options = {}) {
+  validateTemplateForProduction(templateId: any, options: Record<string, any> = {}) {
     const template = this.getTemplate(templateId);
-    const issues = [];
-    const warnings = [];
+    const issues: any[] = [];
+    const warnings: any[] = [];
     const maxBodyLength = options.maxBodyLength || 3500;
 
     const body = template.body || '';
     const bodyLength = body.length;
     const declaredVariables = Array.isArray(template.variables) ? template.variables : [];
-    const bodyVariables = [...new Set((body.match(/{{\s*([a-zA-Z0-9_]+)\s*}}/g) || []).map(token => token.replace(/[{}\s]/g, '')))];
+    const bodyVariables = [...new Set((body.match(/{{\s*([a-zA-Z0-9_]+)\s*}}/g) || []).map((token: any) => token.replace(/[{}\s]/g, '')))];
 
     if (!template.enabled) {
       warnings.push('Template is disabled and will not be used in production sends.');
@@ -251,22 +253,22 @@ class MessageTemplateService {
       issues.push(`Template body exceeds ${maxBodyLength} characters (found ${bodyLength}).`);
     }
 
-    const duplicateVariables = declaredVariables.filter((variable, index) => declaredVariables.indexOf(variable) !== index);
+    const duplicateVariables = declaredVariables.filter((variable: any, index: any) => declaredVariables.indexOf(variable) !== index);
     if (duplicateVariables.length > 0) {
       issues.push(`Duplicate declared variables: ${[...new Set(duplicateVariables)].join(', ')}`);
     }
 
-    const undeclaredBodyVariables = bodyVariables.filter(variable => !declaredVariables.includes(variable));
+    const undeclaredBodyVariables = bodyVariables.filter((variable: any) => !declaredVariables.includes(variable));
     if (undeclaredBodyVariables.length > 0) {
       issues.push(`Variables used in body but not declared: ${undeclaredBodyVariables.join(', ')}`);
     }
 
-    const declaredButUnused = declaredVariables.filter(variable => !bodyVariables.includes(variable));
+    const declaredButUnused = declaredVariables.filter((variable: any) => !bodyVariables.includes(variable));
     if (declaredButUnused.length > 0) {
       warnings.push(`Declared variables not used in template body: ${declaredButUnused.join(', ')}`);
     }
 
-    const sampleVariables = declaredVariables.reduce((accumulator, variable) => {
+    const sampleVariables = declaredVariables.reduce((accumulator: any, variable: any) => {
       accumulator[variable] = `[${variable}]`;
       return accumulator;
     }, {});
@@ -295,9 +297,9 @@ class MessageTemplateService {
   /**
    * Validate all templates and return production readiness summary.
    */
-  validateAllTemplatesForProduction(options = {}) {
-    const validations = this.getAll().map(template => this.validateTemplateForProduction(template.id, options));
-    const invalidTemplates = validations.filter(item => !item.valid).length;
+  validateAllTemplatesForProduction(options: Record<string, any> = {}) {
+    const validations = this.getAll().map((template: any) => this.validateTemplateForProduction(template.id, options));
+    const invalidTemplates = validations.filter((item: any) => !item.valid).length;
 
     return {
       summary: {

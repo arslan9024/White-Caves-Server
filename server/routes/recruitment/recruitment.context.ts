@@ -8,7 +8,7 @@ import { PrismaClient } from '@prisma/client';
 import { CandidateScoringService } from '../../services/CandidateScoringService.js';
 import MessageTemplateService from '../../services/MessageTemplateService.js';
 
-const defaultAuditLogger = (eventType, payload) => {
+const defaultAuditLogger = (eventType: any, payload: any) => {
   console.log(`[RecruitmentAudit] ${eventType}`, payload);
 };
 
@@ -28,7 +28,7 @@ export function __setRecruitmentTestDeps({
   candidateScoringService,
   messageTemplateService,
   auditLogger,
-} = {}) {
+}: Record<string, any> = {}) {
   if (prismaClient) ctx.prisma = prismaClient;
   if (candidateScoringService) ctx.scoringService = candidateScoringService;
   if (messageTemplateService) ctx.templateService = messageTemplateService;
@@ -42,7 +42,7 @@ export function __resetRecruitmentTestDeps() {
   ctx.auditLogger = defaultAuditLogger;
 }
 
-export function logRecruitmentAudit(req, eventType, payload = {}) {
+export function logRecruitmentAudit(req: any, eventType: any, payload: Record<string, any> = {}) {
   try {
     ctx.auditLogger(eventType, {
       at: new Date().toISOString(),
@@ -53,7 +53,7 @@ export function logRecruitmentAudit(req, eventType, payload = {}) {
       method: req.method,
       ...payload,
     });
-  } catch (auditError) {
+  } catch (auditError: any) {
     console.warn('Recruitment audit logging failed:', auditError.message);
   }
 }

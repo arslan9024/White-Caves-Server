@@ -149,7 +149,7 @@ describe('DocumentAutoFill', () => {
     it('should return all auto-fillable entities', () => {
       const entities = getAutoFillableEntities();
       expect(entities).toHaveLength(6);
-      expect(entities.map(e => e.type)).toEqual([
+      expect(entities.map((e: any) => e.type)).toEqual([
         'mou', 'form_f', 'noc', 'commission_invoice', 'viewing_report', 'offer_letter',
       ]);
     });

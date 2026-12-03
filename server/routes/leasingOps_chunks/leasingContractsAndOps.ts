@@ -74,7 +74,7 @@ router.post(
     acquireOptimisticReservationLock(propertyId, expectedVersion, req.user?.id);
 
     const matchedProp = FALLBACK_PUBLIC_RENTALS.find(
-      p => p.id === propertyId || p.slug === propertyId
+      (p: any) => p.id === propertyId || p.slug === propertyId
     );
 
     inMemoryLeasedIds.add(propertyId);
@@ -94,7 +94,7 @@ router.post(
       // in-memory fallback already updated
     }
 
-    const lead = leadId ? inMemoryLeads.find(l => l.id === leadId) : undefined;
+    const lead = leadId ? inMemoryLeads.find((l: any) => l.id === leadId) : undefined;
     if (lead) lead.status = 'CLOSED_WON';
 
     const chequesSchedule = buildChequeSchedule(annualRentAed, chequesCount, startDate);
@@ -208,12 +208,12 @@ router.post(
 
     if (cmd === '/property') {
       const available = FALLBACK_PUBLIC_RENTALS.filter(
-        p => !inMemoryLeasedIds.has(p.id) && !inMemoryLeasedIds.has(p.slug)
+        (p: any) => !inMemoryLeasedIds.has(p.id) && !inMemoryLeasedIds.has(p.slug)
       ).slice(0, 3);
       replyText = [
         '🏡 *VERIFIED AVAILABLE RENTALS (WHITE CAVES DESK)*',
         ...available.map(
-          p =>
+          (p: any) =>
             `• *${p.title}* (${p.subCommunity}, ${p.community}) — AED ${p.annualRentAed.toLocaleString()}/yr (${p.chequesCount} cheques)`
         ),
         'Reply with your preferred option to lock a viewing slot.',

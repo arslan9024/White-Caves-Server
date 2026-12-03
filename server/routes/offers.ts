@@ -58,7 +58,7 @@ router.get(
       where: { userId },
       select: { id: true },
     });
-    const propertyIds = userProperties.map(p => p.id);
+    const propertyIds = userProperties.map((p: any) => p.id);
 
     const offers = await prisma.offer.findMany({
       where: { propertyId: { in: propertyIds } },
@@ -319,7 +319,7 @@ router.patch(
           where: { id: existing.leadId },
           data: { leasingStage: 6, status: 'qualified' },
         })
-        .catch(err => logger.warn('Failed to advance lead stage on offer acceptance', { err }));
+        .catch((err: any) => logger.warn('Failed to advance lead stage on offer acceptance', { err }));
     }
 
     // If rejected, revert lead to stage 2 (Matching) so agent can find alternatives
@@ -329,7 +329,7 @@ router.patch(
           where: { id: existing.leadId },
           data: { leasingStage: 2, status: 'warm' },
         })
-        .catch(err => logger.warn('Failed to revert lead stage on offer rejection', { err }));
+        .catch((err: any) => logger.warn('Failed to revert lead stage on offer rejection', { err }));
     }
 
     logger.info('Offer decision recorded', { userId, offerId: id, decision });

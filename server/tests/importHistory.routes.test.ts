@@ -54,7 +54,7 @@ function getImportTrend(imports) {
     date.setHours(0, 0, 0, 0);
     const nextDate = new Date(date);
     nextDate.setDate(nextDate.getDate() + 1);
-    const count = imports.filter(imp => {
+    const count = imports.filter((imp: any) => {
       const impDate = new Date(imp.createdAt);
       return impDate >= date && impDate < nextDate;
     }).length;
@@ -66,7 +66,7 @@ function getImportTrend(imports) {
 function getHourlyActivity(imports) {
   const activity = [];
   for (let hour = 0; hour < 24; hour++) {
-    const count = imports.filter(imp => {
+    const count = imports.filter((imp: any) => {
       const impDate = new Date(imp.createdAt);
       return impDate.getHours() === hour;
     }).length;
@@ -189,7 +189,7 @@ test('includes _id condition when rawSessionId is valid 24-char hex ObjectId', (
   const q = buildSessionLookupQuery(oid, 'userXYZ');
   const orConditions = q.$and[0].$or;
   assert(orConditions.length === 2, 'should include both sessionId and _id conditions');
-  assert(orConditions.some(c => c._id === oid), '_id condition should be present');
+  assert(orConditions.some((c: any) => c._id === oid), '_id condition should be present');
 });
 
 test('excludes _id condition when rawSessionId is a short non-ObjectId string', () => {
@@ -197,7 +197,7 @@ test('excludes _id condition when rawSessionId is a short non-ObjectId string', 
   const q = buildSessionLookupQuery(sid, 'userXYZ');
   const orConditions = q.$and[0].$or;
   assertEqual(orConditions.length, 1, 'should only include sessionId condition');
-  assert(!orConditions.some(c => c._id), '_id should not be present');
+  assert(!orConditions.some((c: any) => c._id), '_id should not be present');
 });
 
 test('ownership conditions present in result', () => {

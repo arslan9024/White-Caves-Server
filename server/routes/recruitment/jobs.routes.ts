@@ -63,7 +63,7 @@ router.get('/jobs', requireRecruitmentAccess('read'), async (req: any, res: any)
     const { status = 'open', page = 1, limit = 20 } = req.query;
     const skip = (parseInt(page) - 1) * parseInt(limit);
 
-    const filters = {};
+    const filters: Record<string, any> = {};
     if (status) filters.status = status;
 
     const [jobs, total] = await Promise.all([

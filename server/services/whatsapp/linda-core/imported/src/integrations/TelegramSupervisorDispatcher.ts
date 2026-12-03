@@ -6,7 +6,10 @@
  */
 
 export class TelegramSupervisorDispatcher {
-  constructor(config = {}) {
+  botToken: any;
+  chatId: any;
+
+  constructor(config: Record<string, any> = {}) {
     this.botToken = config.botToken || process.env.TELEGRAM_BOT_TOKEN || null;
     this.chatId = config.chatId || process.env.TELEGRAM_SUPERVISOR_CHAT_ID || null;
   }
@@ -20,7 +23,7 @@ export class TelegramSupervisorDispatcher {
    * @param {Object} [alert.metadata]
    * @returns {Object} Telegram send payload
    */
-  formatTelegramPayload(alert) {
+  formatTelegramPayload(alert: any) {
     const icon = alert.severity === 'CRITICAL' ? '🚨' : alert.severity === 'WARNING' ? '⚠️' : '📢';
 
     const text = [

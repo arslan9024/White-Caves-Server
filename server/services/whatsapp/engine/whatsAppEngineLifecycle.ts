@@ -1,6 +1,6 @@
-import { WhatsAppEngineStatus, type WhatsAppChatSummary, type WhatsAppMessage, type WorkerEngineSnapshot } from './whatsAppEngineTypes.js';
+import { WhatsAppEngineStatus, type WhatsAppChatSummary, type WhatsAppMessage } from './whatsAppEngineTypes.js';
 import { formatChatId, normalizeIncomingMessage } from './whatsAppMessageHelpers.js';
-import { isIsolatedWorkerMode, callWorkerRpc } from '../worker/lindaWorkerBridge.js';
+import { isIsolatedWorkerMode, callWorkerRpc, type WorkerEngineSnapshot } from '../worker/lindaWorkerBridge.js';
 import { getSocketServer } from '../../socketServer.js';
 import { isDncOptOutKeyword } from '../campaignGuardrails.fp.js';
 
@@ -62,7 +62,7 @@ export async function disconnectHelper(engine: any): Promise<void> {
         engine.client = null;
         await Promise.race([
           activeClient.destroy(),
-          new Promise<void>(resolve => setTimeout(resolve, 8_000)),
+          new Promise<void>((resolve: any) => setTimeout(resolve, 8_000)),
         ]);
       }
     } catch (err: any) {
@@ -131,7 +131,7 @@ export async function waitUntilConnectedHelper(
 
   const deadline = Date.now() + Math.max(250, timeoutMs);
   while (Date.now() < deadline) {
-    await new Promise(resolve => setTimeout(resolve, pollIntervalMs));
+    await new Promise((resolve: any) => setTimeout(resolve, pollIntervalMs));
     if (typeof engine.isConnected === 'function' && engine.isConnected()) return true;
     if (engine.status === WhatsAppEngineStatus.READY && engine.sessionActive) return true;
   }

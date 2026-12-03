@@ -225,15 +225,15 @@ describe('Vardon Campaign & WhatsApp Multi-Account Dispatch Suite', () => {
     const handled = await linkingService.handleMessage(msg, mockPrimaryClient, '+971505760056');
     expect(handled).toBe(true);
     expect(accounts.has('+971505110636')).toBe(true);
-    expect(sentMessages.some(m => m.text.includes('ABCD-1234'))).toBe(true);
+    expect(sentMessages.some((m: any) => m.text.includes('ABCD-1234'))).toBe(true);
   });
 
   it('scales DAMAC Hills 2 multi-account dispatch from 1/day (cold) up to 12-15/day (warmed-up) with 15s-45s jitter and UAE quiet hours guard', async () => {
     const tmpQuota = path.resolve('data', 'outreach', 'vitest-quota.json');
     const tmpWarmup = path.resolve('data', 'outreach', 'vitest-warmup.json');
     const tmpRegistry = path.resolve('data', 'outreach', 'vitest-registry.json');
-    [tmpQuota, tmpWarmup, tmpRegistry].forEach(f => {
-      if (fs.existsSync(f)) try { fs.unlinkSync(f); } catch (_) {}
+    [tmpQuota, tmpWarmup, tmpRegistry].forEach((f: any) => {
+      if (fs.existsSync(f)) try { fs.unlinkSync(f); } catch (_: any) {}
     });
 
     outreachSafetyController.resume();
@@ -298,8 +298,8 @@ describe('Vardon Campaign & WhatsApp Multi-Account Dispatch Suite', () => {
     expect(activeBatch.status).toBe('BATCH_COMPLETED');
     expect(activeBatch.dispatchedCount).toBe(3);
     // Line 1 (cold) can only send 1, Line 2 (warmed up) handles the rest!
-    const line1Sends = sentByLine.filter(s => s.linePhone === '+971501110001').length;
-    const line2Sends = sentByLine.filter(s => s.linePhone === '+971501110002').length;
+    const line1Sends = sentByLine.filter((s: any) => s.linePhone === '+971501110001').length;
+    const line2Sends = sentByLine.filter((s: any) => s.linePhone === '+971501110002').length;
     expect(line1Sends).toBe(1);
     expect(line2Sends).toBe(2);
 
@@ -323,8 +323,8 @@ describe('Vardon Campaign & WhatsApp Multi-Account Dispatch Suite', () => {
     expect(masterAlerts[0].text).toContain('Vardon 1');
     expect(masterAlerts[0].text).toContain('+971520000001');
 
-    [tmpQuota, tmpWarmup, tmpRegistry].forEach(f => {
-      if (fs.existsSync(f)) try { fs.unlinkSync(f); } catch (_) {}
+    [tmpQuota, tmpWarmup, tmpRegistry].forEach((f: any) => {
+      if (fs.existsSync(f)) try { fs.unlinkSync(f); } catch (_: any) {}
     });
   });
 });

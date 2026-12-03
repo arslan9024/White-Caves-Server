@@ -8,7 +8,9 @@ export class GoldenVisaEligibilityConcierge {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  goldenVisaThresholdAed: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.goldenVisaThresholdAed = options.goldenVisaThresholdAed || 2000000;
   }
 
@@ -26,7 +28,7 @@ export class GoldenVisaEligibilityConcierge {
     totalEquityPaidAed,
     isOffPlan = false,
     hasOqoodOrTitleDeed = true
-  }) {
+  }: any) {
     const meetsPortfolioValue = totalPropertyPortfolioValueAed >= this.goldenVisaThresholdAed;
     const meetsEquityThreshold = totalEquityPaidAed >= this.goldenVisaThresholdAed;
     const isEligible = meetsPortfolioValue && meetsEquityThreshold && hasOqoodOrTitleDeed;

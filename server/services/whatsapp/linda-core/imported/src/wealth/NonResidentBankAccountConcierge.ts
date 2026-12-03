@@ -8,7 +8,9 @@ export class NonResidentBankAccountConcierge {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  bankProfiles: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.bankProfiles = options.bankProfiles || [
       { id: 'ENBD_PRIORITY', name: 'Emirates NBD Priority Banking', minBalanceAed: 100000, processingDays: 14, allowsNonResident: true, requiresPropertyProof: true },
       { id: 'FAB_WEALTH', name: 'First Abu Dhabi Bank (FAB) Wealth', minBalanceAed: 200000, processingDays: 10, allowsNonResident: true, requiresPropertyProof: true },
@@ -24,8 +26,8 @@ export class NonResidentBankAccountConcierge {
    * @param {string} params.homeCountry
    * @returns {Object}
    */
-  matchBankingProvider({ liquidDepositBudgetAed, hasPurchasedPropertyInUae = true, homeCountry }) {
-    const matched = this.bankProfiles.filter(b => liquidDepositBudgetAed >= b.minBalanceAed);
+  matchBankingProvider({ liquidDepositBudgetAed, hasPurchasedPropertyInUae = true, homeCountry }: any) {
+    const matched = this.bankProfiles.filter((b: any) => liquidDepositBudgetAed >= b.minBalanceAed);
     const recommendedBank = matched[0] || this.bankProfiles[this.bankProfiles.length - 1];
 
     return {

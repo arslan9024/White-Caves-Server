@@ -47,7 +47,7 @@ router.get('/sitemap.xml', async (_req: Request, res: Response) => {
     });
 
     const staticUrls = STATIC_PATHS.map(
-      path => `
+      (path: any) => `
   <url>
     <loc>${escapeXml(`${domain}${path}`)}</loc>
     <lastmod>${nowIso}</lastmod>
@@ -57,7 +57,7 @@ router.get('/sitemap.xml', async (_req: Request, res: Response) => {
     );
 
     const propertyUrls = availableProperties.map(
-      property => `
+      (property: any) => `
   <url>
     <loc>${escapeXml(`${domain}/property/${property.id}`)}</loc>
     <lastmod>${(property.updatedAt ?? new Date()).toISOString()}</lastmod>
@@ -78,7 +78,7 @@ router.get('/sitemap.xml', async (_req: Request, res: Response) => {
 
     const fallbackXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${STATIC_PATHS.map(
-      path => `
+      (path: any) => `
   <url>
     <loc>${escapeXml(`${domain}${path}`)}</loc>
     <lastmod>${nowIso}</lastmod>

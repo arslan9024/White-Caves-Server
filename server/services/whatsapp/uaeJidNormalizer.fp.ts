@@ -25,8 +25,8 @@ export function isWithinDubaiBusinessHours(now: Date = new Date()): boolean {
     hour12: false,
   }).formatToParts(now);
 
-  const hour = Number(dubaiParts.find(p => p.type === 'hour')?.value ?? '0');
-  const minute = Number(dubaiParts.find(p => p.type === 'minute')?.value ?? '0');
+  const hour = Number(dubaiParts.find((p: any) => p.type === 'hour')?.value ?? '0');
+  const minute = Number(dubaiParts.find((p: any) => p.type === 'minute')?.value ?? '0');
   const totalMinutes = hour * 60 + minute;
   return totalMinutes >= 9 * 60 && totalMinutes <= 20 * 60 + 30;
 }

@@ -17,7 +17,7 @@ export const getPriceIndex = async (req: AuthRequest, res: Response): Promise<vo
   const normalizedPropertyType = normalizeOptionalText(propertyType);
 
   const benchmarks = await getAreaBenchmarks();
-  const validZones = new Set(benchmarks.map(b => b.zone.toLowerCase()));
+  const validZones = new Set(benchmarks.map((b: any) => b.zone.toLowerCase()));
 
   const normalizedZone = zone?.trim().toLowerCase();
   if (normalizedZone && !validZones.has(normalizedZone)) {
@@ -30,14 +30,14 @@ export const getPriceIndex = async (req: AuthRequest, res: Response): Promise<vo
     orderBy: { snapshotDate: 'desc' },
     distinct: ['area'],
   });
-  const snapshotMap = new Map(latestSnapshots.map(s => [s.area.toLowerCase(), s]));
+  const snapshotMap = new Map(latestSnapshots.map((s: any) => [s.area.toLowerCase(), s]));
 
   let result = benchmarks;
   if (normalizedZone) {
-    result = result.filter(b => b.zone.toLowerCase() === normalizedZone);
+    result = result.filter((b: any) => b.zone.toLowerCase() === normalizedZone);
   }
 
-  const enriched = result.map(b => {
+  const enriched = result.map((b: any) => {
     const snap = snapshotMap.get(b.area.toLowerCase());
     const grossYield =
       b.avgAnnualRent > 0
@@ -69,7 +69,7 @@ export const getMarketTransactions = async (req: AuthRequest, res: Response): Pr
   const since = new Date();
   since.setMonth(since.getMonth() - lookback);
 
-  const where = {
+  const where: Record<string, any> = {
     snapshotDate: { gte: since },
     ...(normalizedArea ? { area: normalizedArea } : {}),
   };
@@ -99,7 +99,7 @@ export const getMarketTransactions = async (req: AuthRequest, res: Response): Pr
     grouped[key].avgSalePrice += s.avgSalePrice;
     grouped[key].records += 1;
   }
-  const monthly = Object.values(grouped).map(g => ({
+  const monthly = Object.values(grouped).map((g: any) => ({
     month: g.month,
     totalVolume: g.totalVolume,
     avgSalePrice: g.records > 0 ? Math.round(g.avgSalePrice / g.records) : 0,
@@ -138,10 +138,10 @@ export const getMarketIndicators = async (req: AuthRequest, res: Response): Prom
     return;
   }
 
-  const avgDaysOnMarket = latest.reduce((s, r) => s + r.daysOnMarket, 0) / latest.length;
-  const absorptionRate = latest.reduce((s, r) => s + r.absorptionRate, 0) / latest.length;
-  const totalNewListings = latest.reduce((s, r) => s + r.newListings, 0);
-  const totalActive = latest.reduce((s, r) => s + r.activeListings, 0);
+  const avgDaysOnMarket = latest.reduce((s: any, r: any) => s + r.daysOnMarket, 0) / latest.length;
+  const absorptionRate = latest.reduce((s: any, r: any) => s + r.absorptionRate, 0) / latest.length;
+  const totalNewListings = latest.reduce((s: any, r: any) => s + r.newListings, 0);
+  const totalActive = latest.reduce((s: any, r: any) => s + r.activeListings, 0);
 
   res.json({
     success: true,

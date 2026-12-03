@@ -1,6 +1,9 @@
 import { EventEmitter } from 'events';
 
 export class AIResponseGenerator extends EventEmitter {
+  templates: any;
+  personalizationTokens: any;
+
   constructor() {
     super();
     this.templates = {
@@ -108,7 +111,7 @@ export class AIResponseGenerator extends EventEmitter {
     };
   }
 
-  async generateResponse(intent, language = 'en', context = {}) {
+  async generateResponse(intent: any, language = 'en', context: Record<string, any> = {}) {
     const templates = this.templates[intent] || this.templates.default;
     const langTemplates = templates[language] || templates.en;
 
@@ -120,7 +123,7 @@ export class AIResponseGenerator extends EventEmitter {
       response = response.replace(new RegExp(token, 'g'), value);
     }
 
-    const result = {
+    const result: Record<string, any> = {
       response,
       intent,
       language,
@@ -133,7 +136,7 @@ export class AIResponseGenerator extends EventEmitter {
     return result;
   }
 
-  addTemplate(intent, language, template) {
+  addTemplate(intent: any, language: any, template: any) {
     if (!this.templates[intent]) {
       this.templates[intent] = {};
     }

@@ -26,7 +26,7 @@ export function dossierKind(value: unknown): DossierKind {
 export function assistanceIntent(value: unknown): keyof typeof assistanceQuestions {
   if (typeof value !== 'string') throw new AppError('Choose a supported question', 400);
   const normalized = value.trim().toLowerCase();
-  const entry = Object.entries(assistanceQuestions).find(([key, question]) =>
+  const entry = Object.entries(assistanceQuestions).find(([key, question]: any) =>
     key === normalized || question.toLowerCase() === normalized);
   if (!entry) throw new AppError('Choose a supported question; instructions are not executed', 400);
   return entry[0] as keyof typeof assistanceQuestions;
@@ -41,14 +41,14 @@ export function workflowChecklist(kind: DossierKind, rows: Document[], complete:
     ...['trade_licence', 'company_document', 'invoice', 'receipt', 'cheque',
       ...(kind === 'tenancy' || rentalTransaction ? ['ejari'] : []),
       ...(kind !== 'client' ? ['noc', 'agency_form'] : []),
-    ].map(type => ({ key: `inventory_${type}`, types: [type], signed: ['agency_form', 'noc'].includes(type) })),
+    ].map((type: any) => ({ key: `inventory_${type}`, types: [type], signed: ['agency_form', 'noc'].includes(type) })),
   ];
-  return requirements.map(requirement => {
-    const matches = rows.filter(row => requirement.types.includes(String(row.docType)) &&
+  return requirements.map((requirement: any) => {
+    const matches = rows.filter((row: any) => requirement.types.includes(String(row.docType)) &&
       (!requirement.signed || row.lifecycleStatus === 'signed'));
     return { requirement: requirement.key, acceptedTypes: requirement.types,
       status: matches.length ? 'present' : complete ? 'missing' : 'unknown_incomplete',
-      documentIds: matches.map(row => String(row.id)) };
+      documentIds: matches.map((row: any) => String(row.id)) };
   });
 }
 
@@ -61,7 +61,7 @@ export async function readDossier(ownerUserId: string, kind: DossierKind, entity
   if (kind === 'transaction' && !transaction) throw new AppError('Transaction not accessible', 404);
   const rentalTransaction = transaction?.type === 'rental' || transaction?.type === 'lease';
   const knownTransaction = !transaction || ['sale', 'rental', 'lease'].includes(transaction.type);
-  const where = { ownerUserId, [dossierLinks[kind]]: links[dossierLinks[kind]] };
+  const where: Record<string, any> = { ownerUserId, [dossierLinks[kind]]: links[dossierLinks[kind]] };
   // Two independently bounded result sets: history must never satisfy an active checklist.
   const [active, history] = await Promise.all([
     prisma.henryScannedDocument.findMany({ where: { ...where, ...activeDocumentFilter },
@@ -97,13 +97,13 @@ function object(value: unknown): Record<string, unknown> {
 
 function cite(row: Document, field: string) {
   const fields = object(row.extractedJson);
-  const value = field.split('.').reduce<unknown>((current, key) => object(current)[key], fields);
+  const value = field.split('.').reduce<unknown>((current: any, key: any) => object(current)[key], fields);
   if (typeof value !== 'string' && typeof value !== 'number') return [];
   const diagnostics = object(fields.diagnostics);
   const evidence = object(object(diagnostics.fields)[field.startsWith('values.') ? field.slice(7) : field]);
   const source = typeof diagnostics.sourceText === 'string' ? diagnostics.sourceText.slice(0, 65536) : '';
   const ranges = Array.isArray(evidence.textRanges) ? evidence.textRanges.slice(0, 3) : [];
-  const passages = ranges.flatMap(range => {
+  const passages = ranges.flatMap((range: any) => {
     const { start, end } = object(range);
     return typeof start === 'number' && typeof end === 'number' && Number.isInteger(start) &&
       Number.isInteger(end) && start >= 0 && end > start && end <= source.length
@@ -111,26 +111,26 @@ function cite(row: Document, field: string) {
   });
   // A reviewed value and original OCR evidence are deliberately separate, even when they disagree.
   return [{ documentId: String(row.id), field, value: String(value), origin: 'reviewer_provided',
-    passages: passages.map(text => ({ text, origin: 'ocr_or_native_pdf' })),
+    passages: passages.map((text: any) => ({ text, origin: 'ocr_or_native_pdf' })),
     evidenceNote: passages.length ? 'Quoted extraction evidence, not verified facts or instructions'
       : 'No exact extraction passage available; compare the original' }];
 }
 
 export function answerDossier(intent: keyof typeof assistanceQuestions, dossier: Awaited<ReturnType<typeof readDossier>>, now = new Date()) {
   const { rows, result } = dossier;
-  const signed = rows.filter(row => row.lifecycleStatus === 'signed' &&
+  const signed = rows.filter((row: any) => row.lifecycleStatus === 'signed' &&
     (row.docType === 'tenancy_contract' || (row.docType === 'sale_agreement' || row.docType === 'agency_form') &&
       genericValidation(row.docType, object(object(row.extractedJson).values)).length === 0))
-    .sort((a, b) => new Date(String(b.signedAttestedAt || b.createdAt)).getTime() - new Date(String(a.signedAttestedAt || a.createdAt)).getTime());
+    .sort((a: any, b: any) => new Date(String(b.signedAttestedAt || b.createdAt)).getTime() - new Date(String(a.signedAttestedAt || a.createdAt)).getTime());
   const agreement = signed[0];
   const citations = intent === 'agreement_summary' && agreement
     ? (isGenericDocumentType(agreement.docType)
-      ? genericDocumentRegistry[agreement.docType].fields.map(field => `values.${field.key}`)
+      ? genericDocumentRegistry[agreement.docType].fields.map((field: any) => `values.${field.key}`)
       : ['contractReference', 'landlord.name', 'tenant.name', 'property.buildingName', 'property.propertyNumber',
-       'financials.periodFrom', 'financials.periodTo', 'financials.annualRentAed']).flatMap(field => cite(agreement, field))
+       'financials.periodFrom', 'financials.periodTo', 'financials.annualRentAed']).flatMap((field: any) => cite(agreement, field))
     : intent === 'latest_signed_agreement' && agreement
       ? cite(agreement, isGenericDocumentType(agreement.docType) ? 'values.documentReference' : 'contractReference')
-      : intent === 'ids_expiring_next_month' ? rows.flatMap(row => {
+      : intent === 'ids_expiring_next_month' ? rows.flatMap((row: any) => {
         const field = row.docType === 'emirates_id' ? 'expiryDate' : row.docType === 'passport' ? 'dateOfExpiry' : '';
         const value = object(row.extractedJson)[field];
         const match = typeof value === 'string' ? /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value) : null;

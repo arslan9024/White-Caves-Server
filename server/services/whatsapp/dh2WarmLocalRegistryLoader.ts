@@ -56,7 +56,7 @@ export function normalizePhoneDigitsSafe(raw: unknown): string {
 
 export function inferCluster(text: unknown, fallbackIndex = 0): string {
   const raw = String(text || '');
-  const matched = DH2_ALL_CLUSTERS.find(c => raw.toLowerCase().includes(c.toLowerCase()));
+  const matched = DH2_ALL_CLUSTERS.find((c: any) => raw.toLowerCase().includes(c.toLowerCase()));
   if (matched) return matched;
   const featured = ['Pacifica', 'Camelia', 'Albizia', 'Basswood', 'Clivia', 'Amargo', 'Vardon', 'Zinnia', 'Mimosa', 'Juniper'];
   return featured[fallbackIndex % featured.length];
@@ -80,7 +80,7 @@ export function loadLocalDh2RegistryContacts(now: Date): Omit<Dh2WarmContact, 'd
   const owners = Array.isArray(ownersDoc?.records) ? ownersDoc.records : [];
   const contacts = Array.isArray(contactsDoc?.records) ? contactsDoc.records : [];
 
-  owners.forEach((o, idx) => {
+  owners.forEach((o: any, idx: any) => {
     const digits = normalizePhoneDigitsSafe(o.primaryPhone || o.phone);
     if (!digits) return;
     const fullName =
@@ -107,7 +107,7 @@ export function loadLocalDh2RegistryContacts(now: Date): Omit<Dh2WarmContact, 'd
     });
   });
 
-  contacts.forEach((c, idx) => {
+  contacts.forEach((c: any, idx: any) => {
     const digits = normalizePhoneDigitsSafe(c.phone);
     if (!digits) return;
     const offsetDays = [22, 55, 82, 110][idx % 4];

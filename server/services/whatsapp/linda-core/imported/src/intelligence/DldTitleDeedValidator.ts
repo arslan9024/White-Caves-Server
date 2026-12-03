@@ -14,7 +14,7 @@ export class DldTitleDeedValidator {
     return /^\d{4}\/\d{4,8}$/.test(clean) || /^\d{6,12}$/.test(clean);
   }
 
-  validateCertificateMetadata({ titleDeedNumber, municipalityNumber, communityCode, propertyType } = {}) {
+  validateCertificateMetadata({ titleDeedNumber, municipalityNumber, communityCode, propertyType }: Record<string, any> = {}) {
     const isValidDeed = this.validateTitleDeedNumber(titleDeedNumber);
     const hasMunicipality = Boolean(municipalityNumber && String(municipalityNumber).length >= 5);
     const hasCommunity = Boolean(communityCode && String(communityCode).length >= 3);

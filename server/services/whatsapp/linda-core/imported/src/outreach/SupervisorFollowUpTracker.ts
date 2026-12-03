@@ -16,7 +16,9 @@ import { phoneKey, maskPhone } from './OwnerPhoneNormalizer.js';
 const logger = new Logger('SupervisorFollowUpTracker');
 
 export class SupervisorFollowUpTracker {
-  constructor(filePath = path.resolve('data', 'outreach', 'pending-followups.json')) {
+    filePath: any;
+  slaHours: any;
+constructor(filePath = path.resolve('data', 'outreach', 'pending-followups.json')) {
     this.filePath = filePath;
     this.slaHours = 24;
   }
@@ -26,13 +28,13 @@ export class SupervisorFollowUpTracker {
       if (fs.existsSync(this.filePath)) {
         return JSON.parse(fs.readFileSync(this.filePath, 'utf8')) || [];
       }
-    } catch (_) {
+    } catch (_: any) {
       /* fallback */
     }
     return [];
   }
 
-  save(items) {
+  save(items: any) {
     try {
       fs.mkdirSync(path.dirname(this.filePath), { recursive: true });
       fs.writeFileSync(this.filePath, JSON.stringify(items, null, 2), 'utf8');
@@ -51,12 +53,12 @@ export class SupervisorFollowUpTracker {
     agentName = '',
     community = 'Damac Hills 2',
     unit = '',
-  }) {
+  }: any) {
     const list = this.load();
     const cleanClient = phoneKey(clientPhone);
 
     // Update existing or add new
-    const existingIdx = list.findIndex((i) => phoneKey(i.clientPhone) === cleanClient);
+    const existingIdx = list.findIndex((i: any) => phoneKey(i.clientPhone) === cleanClient);
     const entry = {
       id: `flw_${Date.now()}_${cleanClient}`,
       ownerName: ownerName || 'Property Owner',
@@ -83,7 +85,7 @@ export class SupervisorFollowUpTracker {
   /**
    * Mark a lead as completed (followed up).
    */
-  markCompleted(clientPhone) {
+  markCompleted(clientPhone: any, _note?: any) {
     const list = this.load();
     const cleanClient = phoneKey(clientPhone);
     let found = false;
@@ -111,8 +113,8 @@ export class SupervisorFollowUpTracker {
     const slaMs = this.slaHours * 60 * 60 * 1000;
 
     return list
-      .filter((i) => i.status === 'pending')
-      .map((item) => {
+      .filter((i: any) => i.status === 'pending')
+      .map((item: any) => {
         const elapsedMs = now - item.assignedAt;
         const elapsedHours = Math.floor(elapsedMs / (60 * 60 * 1000));
         const isOverdue = elapsedMs > slaMs;
@@ -124,7 +126,7 @@ export class SupervisorFollowUpTracker {
           slaLabel: isOverdue ? `⚠️ OVERDUE (${elapsedHours}h)` : `⏳ ${elapsedHours}h / 24h`,
         };
       })
-      .sort((a, b) => b.assignedAt - a.assignedAt);
+      .sort((a: any, b: any) => b.assignedAt - a.assignedAt);
   }
 }
 

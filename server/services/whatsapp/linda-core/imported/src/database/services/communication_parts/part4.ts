@@ -19,9 +19,9 @@ import ContactConsentService from '../../../campaigns/ContactConsentService.js';
 
 
 export const methodsPart4 = {
-  async getTemplateAnalytics(templateId) {
+  async getTemplateAnalytics(templateId: any) {
     try {
-      const template = await CommunicationTemplate.findOne({ templateId });
+      const template: any = await CommunicationTemplate.findOne({ templateId });
       if (!template) {
         return { success: false, error: `Template ${templateId} not found` };
       }
@@ -92,14 +92,14 @@ export const methodsPart4 = {
             active: activeTemplates
           },
           messages: overallStats,
-          topTemplates: topTemplates.map(t => ({
+          topTemplates: topTemplates.map((t: any) => ({
             templateId: t.templateId,
             name: t.name,
             category: t.category,
             totalSent: t.usage.totalSent,
             deliveryRate: t.deliveryRate
           })),
-          recentMessages: recentMessages.map(m => ({
+          recentMessages: recentMessages.map((m: any) => ({
             logId: m.logId,
             recipientPhone: m.recipientPhone,
             templateName: m.templateName,
@@ -113,11 +113,11 @@ export const methodsPart4 = {
     }
   },
 
-  async retryFailedMessages(sendFn, limit = 20) {
+  async retryFailedMessages(sendFn: any, limit = 20) {
     try {
       const failedMessages = await CommunicationLog.getFailedMessages(limit);
 
-      const results = [];
+      const results: any[] = [];
       let retried = 0;
       let queued = 0;
       let stillFailed = 0;
@@ -138,7 +138,7 @@ export const methodsPart4 = {
             queued++;
             results.push({ logId: msg.logId, status: 'queued_for_retry' });
           }
-        } catch (retryError) {
+        } catch (retryError: any) {
           await msg.markFailed(retryError.message, 'RETRY_FAILED');
           stillFailed++;
           results.push({ logId: msg.logId, status: 'retry_failed', error: retryError.message });
@@ -155,7 +155,7 @@ export const methodsPart4 = {
     }
   },
 
-  async processQueue(sendFn, limit = 50, delayMs = 1000) {
+  async processQueue(sendFn: any, limit = 50, delayMs = 1000) {
     try {
       if (typeof sendFn !== 'function') {
         return { success: false, error: 'A send function is required to process queued messages.' };
@@ -168,7 +168,7 @@ export const methodsPart4 = {
       let deferred = 0;
 
       for (const candidate of candidates) {
-        const msg = await CommunicationLog.findOneAndUpdate(
+        const msg: any = await CommunicationLog.findOneAndUpdate(
           { _id: candidate._id, status: 'queued' },
           { $set: { status: 'sending' } },
           { new: true }
@@ -200,9 +200,9 @@ export const methodsPart4 = {
           }
 
           if (delayMs > 0) {
-            await new Promise(resolve => setTimeout(resolve, delayMs));
+            await new Promise((resolve: any) => setTimeout(resolve, delayMs));
           }
-        } catch (sendError) {
+        } catch (sendError: any) {
           // Nothing was sent: the new-conversation budget holds the message for later.
           if (sendError.code === 'DEFERRED') {
             msg.status = 'queued';
@@ -242,7 +242,7 @@ export const methodsPart4 = {
     }
   },
 
-  async expireStaleQueued(maxAgeMs, now = new Date()) {
+  async expireStaleQueued(maxAgeMs: any, now = new Date()) {
     const cutoff = new Date(now.getTime() - maxAgeMs);
     const result = await CommunicationLog.updateMany(
       {
@@ -263,9 +263,9 @@ export const methodsPart4 = {
     return result.modifiedCount || 0;
   },
 
-  detectVariables(content) {
+  detectVariables(content: any) {
     const regex = /\{(\w+)\}/g;
-    const variables = [];
+    const variables: any[] = [];
     const seen = new Set();
     let match;
 
@@ -275,7 +275,7 @@ export const methodsPart4 = {
         seen.add(name);
         variables.push({
           name,
-          displayName: name.replace(/([A-Z])/g, ' $1').replace(/^./, s => s.toUpperCase()).trim(),
+          displayName: name.replace(/([A-Z])/g, ' $1').replace(/^./, (s: any) => s.toUpperCase()).trim(),
           required: true,
           example: ''
         });

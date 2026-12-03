@@ -8,7 +8,9 @@ export class InflationAdjustedReturnTracker {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  benchmarks: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.benchmarks = options.benchmarks || {
       us10YearTreasuryYieldPct: 4.25,
       uaeInflationRatePct: 2.8,
@@ -23,7 +25,7 @@ export class InflationAdjustedReturnTracker {
    * @param {number} propertyReturn.expectedCapitalGrowthPct
    * @returns {Object}
    */
-  compareRealReturns({ netRentalYieldPct, expectedCapitalGrowthPct }) {
+  compareRealReturns({ netRentalYieldPct, expectedCapitalGrowthPct }: any) {
     const nominalTotalReturnPct = netRentalYieldPct + expectedCapitalGrowthPct;
     const realReturnAfterInflationPct = nominalTotalReturnPct - this.benchmarks.uaeInflationRatePct;
     const spreadOverTreasuriesPct = netRentalYieldPct - this.benchmarks.us10YearTreasuryYieldPct;

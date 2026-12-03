@@ -22,7 +22,7 @@ const logger = loggerModule?.logger || loggerModule?.default || loggerModule;
 
 
 export const methodsPart3 = {
-  async detectIntent(message) {
+  async detectIntent(this: any, message: any) {
     try {
       if (!message || (!message.body && !message.text)) {
         return { intent: 'unknown', confidence: 0, alternatives: [] };
@@ -103,7 +103,7 @@ export const methodsPart3 = {
     }
   },
 
-  async getSentimentAnalysis(message) {
+  async getSentimentAnalysis(this: any, message: any) {
     try {
       if (!message || !message.body) {
         return { sentiment: 'neutral', score: 0 };
@@ -122,7 +122,7 @@ export const methodsPart3 = {
     }
   },
 
-  learnFromFeedback(conversationId, feedback) {
+  learnFromFeedback(this: any, conversationId: any, feedback: any) {
     try {
       if (!this.learningEnabled) {
         return { success: false, message: 'Learning is disabled' };
@@ -150,7 +150,7 @@ export const methodsPart3 = {
     }
   },
 
-  getConversationInsights(conversationId) {
+  getConversationInsights(this: any, conversationId: any) {
     const conversation = this.conversations.get(conversationId);
     if (!conversation) {
       return null;
@@ -165,7 +165,7 @@ export const methodsPart3 = {
     };
   },
 
-  isPositiveWord(word) {
+  isPositiveWord(this: any, word: any) {
     const positiveWords = [
       'good', 'great', 'excellent', 'awesome', 'perfect', 'thank', 'thanks', 'happy', 'love', 'amazing',
       'nice', 'wonderful', 'fantastic', 'cool', 'prefer', 'pleasure', 'appreciate', 'brilliant',
@@ -176,7 +176,7 @@ export const methodsPart3 = {
     return positiveWords.includes(word);
   },
 
-  isNegativeWord(word) {
+  isNegativeWord(this: any, word: any) {
     const negativeWords = [
       'bad', 'terrible', 'awful', 'hate', 'poor', 'worst', 'fail', 'error', 'problem', 
       'issue', 'useless', 'broken', 'wrong', 'sick', 'disgusting', 'sad', 'upset', 
@@ -186,7 +186,7 @@ export const methodsPart3 = {
     return negativeWords.includes(word);
   },
 
-  storeMessage(message, botContext) {
+  storeMessage(this: any, message: any, botContext: any) {
     try {
       const conversationId = botContext?.contact?.id || 'unknown';
       const conversation = this.conversations.get(conversationId);
@@ -204,7 +204,7 @@ export const methodsPart3 = {
     }
   },
 
-  updateSentimentThresholds(thresholds) {
+  updateSentimentThresholds(this: any, thresholds: any) {
     if (thresholds.positive !== undefined) {
       this.sentimentThresholds.positive = thresholds.positive;
     }
@@ -213,7 +213,7 @@ export const methodsPart3 = {
     }
   },
 
-  categorizeSentiment(score) {
+  categorizeSentiment(this: any, score: any) {
     if (score >= this.sentimentThresholds.positive) {
       return 'positive';
     }
@@ -225,7 +225,7 @@ export const methodsPart3 = {
     return 'neutral';
   },
 
-  getConversationHistory(conversationId = null) {
+  getConversationHistory(this: any, conversationId = null) {
     try {
       if (conversationId) {
         const conversation = this.conversations.get(conversationId);
@@ -233,7 +233,7 @@ export const methodsPart3 = {
       }
       
       // Return all conversation messages
-      const allMessages = [];
+      const allMessages: any[] = [];
       for (const conversation of this.conversations.values()) {
         if (conversation.messages) {
           allMessages.push(...conversation.messages);

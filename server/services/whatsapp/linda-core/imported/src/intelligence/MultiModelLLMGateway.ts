@@ -9,17 +9,21 @@
 export const LLM_PROVIDERS = Object.freeze(['GEMINI', 'CLAUDE', 'OPENAI']);
 
 export class MultiModelLLMGateway {
-  constructor({ defaultProvider = 'GEMINI', maxRetries = 2 } = {}) {
+  currentProvider: any;
+  maxRetries: any;
+  failureCounts: any;
+
+  constructor({ defaultProvider = 'GEMINI', maxRetries = 2 }: Record<string, any> = {}) {
     this.currentProvider = defaultProvider;
     this.maxRetries = maxRetries;
-    this.failureCounts = new Map(LLM_PROVIDERS.map(p => [p, 0]));
+    this.failureCounts = new Map(LLM_PROVIDERS.map((p: any) => [p, 0]));
   }
 
   selectProvider() {
     return this.currentProvider;
   }
 
-  recordFailure(provider) {
+  recordFailure(provider: any) {
     const current = (this.failureCounts.get(provider) || 0) + 1;
     this.failureCounts.set(provider, current);
 
@@ -35,7 +39,7 @@ export class MultiModelLLMGateway {
     return this.currentProvider;
   }
 
-  recordSuccess(provider) {
+  recordSuccess(provider: any) {
     this.failureCounts.set(provider, 0);
   }
 

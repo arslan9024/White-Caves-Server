@@ -6,7 +6,12 @@
  */
 
 export class CrashLoopBackoffDetector {
-  constructor(config = {}) {
+  windowMs: any;
+  maxCrashesBeforeBackoff: any;
+  baseBackoffSeconds: any;
+  crashTimestamps: any;
+
+  constructor(config: Record<string, any> = {}) {
     this.windowMs = config.windowMs || 60000; // 1 minute window
     this.maxCrashesBeforeBackoff = config.maxCrashesBeforeBackoff || 3;
     this.baseBackoffSeconds = config.baseBackoffSeconds || 10;
@@ -19,7 +24,7 @@ export class CrashLoopBackoffDetector {
    * @returns {{ inCrashLoop: boolean, backoffSeconds: number, crashCount: number }}
    */
   recordCrash(nowMs = Date.now()) {
-    this.crashTimestamps = this.crashTimestamps.filter(t => (nowMs - t) < this.windowMs);
+    this.crashTimestamps = this.crashTimestamps.filter((t: any) => (nowMs - t) < this.windowMs);
     this.crashTimestamps.push(nowMs);
 
     const count = this.crashTimestamps.length;

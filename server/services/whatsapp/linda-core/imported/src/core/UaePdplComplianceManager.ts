@@ -7,6 +7,9 @@
  */
 
 export class UaePdplComplianceManager {
+  consentRecords: any;
+  erasureAuditLog: any;
+
   constructor() {
     this.consentRecords = new Map(); // phone -> { consentDate, optInSource, active }
     this.erasureAuditLog = [];
@@ -17,7 +20,7 @@ export class UaePdplComplianceManager {
    * @param {string} phone
    * @param {string} source - e.g. 'whatsapp_inbound', 'web_form', 'qr_link'
    */
-  recordConsent(phone, source = 'whatsapp_inbound') {
+  recordConsent(phone: any, source = 'whatsapp_inbound') {
     const cleanPhone = (phone || '').replace(/\D/g, '');
     this.consentRecords.set(cleanPhone, {
       consentDate: new Date().toISOString(),
@@ -31,7 +34,7 @@ export class UaePdplComplianceManager {
    * @param {string} phone
    * @returns {boolean}
    */
-  hasActiveConsent(phone) {
+  hasActiveConsent(phone: any) {
     const cleanPhone = (phone || '').replace(/\D/g, '');
     const record = this.consentRecords.get(cleanPhone);
     return Boolean(record && record.active);
@@ -44,7 +47,7 @@ export class UaePdplComplianceManager {
    * @param {string} [reason]
    * @returns {{ erased: boolean, auditId: string, timestamp: string }}
    */
-  processRightToErasure(phone, reason = 'customer_request') {
+  processRightToErasure(phone: any, reason = 'customer_request') {
     const cleanPhone = (phone || '').replace(/\D/g, '');
     const auditId = `pdpl_del_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
     const timestamp = new Date().toISOString();
@@ -77,7 +80,7 @@ export class UaePdplComplianceManager {
    * @param {Object} userData
    * @returns {Object} Portable export format
    */
-  generateDataPortabilityPackage(phone, userData = {}) {
+  generateDataPortabilityPackage(phone: any, userData: Record<string, any> = {}) {
     return {
       pdplExportVersion: '1.0',
       exportedAt: new Date().toISOString(),

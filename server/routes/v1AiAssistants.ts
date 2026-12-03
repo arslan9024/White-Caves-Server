@@ -94,20 +94,20 @@ router.get(
 
     let filtered = [...inMemoryAgents];
     if (department && department !== 'all') {
-      filtered = filtered.filter(a =>
+      filtered = filtered.filter((a: any) =>
         a.department.toLowerCase().includes(String(department).toLowerCase())
       );
     }
     if (status && status !== 'all') {
-      filtered = filtered.filter(a => a.status === status);
+      filtered = filtered.filter((a: any) => a.status === status);
     }
     if (tier && tier !== 'all') {
-      filtered = filtered.filter(a => a.tier === tier);
+      filtered = filtered.filter((a: any) => a.tier === tier);
     }
     if (search && typeof search === 'string') {
       const q = search.toLowerCase();
       filtered = filtered.filter(
-        a =>
+        (a: any) =>
           a.name.toLowerCase().includes(q) ||
           a.role.toLowerCase().includes(q) ||
           a.agentId.toLowerCase().includes(q)
@@ -135,7 +135,7 @@ router.get(
       // Fallback
     }
 
-    const found = inMemoryAgents.find(a => a.id === id || a.agentId === id);
+    const found = inMemoryAgents.find((a: any) => a.id === id || a.agentId === id);
     if (!found) throw new AppError(`AI Assistant with ID '${id}' not found`, 404);
     return res.json({ success: true, data: found });
   })
@@ -153,7 +153,7 @@ router.post(
       throw new AppError('Fields agentId, name, role, and department are required', 400);
     }
 
-    const payload = {
+    const payload: Record<string, any> = {
       agentId,
       name,
       role,
@@ -171,7 +171,7 @@ router.post(
     try {
       if ((prisma as any)?.aiAssistantAgent) {
         // Run inside transaction pathway
-        const created = await prisma.$transaction(async tx => {
+        const created = await prisma.$transaction(async (tx: any) => {
           return await (tx as any).aiAssistantAgent.create({
             data: payload,
           });
@@ -204,7 +204,7 @@ router.put(
 
     try {
       if ((prisma as any)?.aiAssistantAgent) {
-        const updated = await prisma.$transaction(async tx => {
+        const updated = await prisma.$transaction(async (tx: any) => {
           const target = await (tx as any).aiAssistantAgent.findFirst({
             where: { OR: [{ id }, { agentId: id }] },
           });
@@ -223,7 +223,7 @@ router.put(
       if (err instanceof AppError) throw err;
     }
 
-    const idx = inMemoryAgents.findIndex(a => a.id === id || a.agentId === id);
+    const idx = inMemoryAgents.findIndex((a: any) => a.id === id || a.agentId === id);
     if (idx === -1) throw new AppError(`AI Assistant '${id}' not found`, 404);
     inMemoryAgents[idx] = {
       ...inMemoryAgents[idx],
@@ -243,7 +243,7 @@ router.delete(
 
     try {
       if ((prisma as any)?.aiAssistantAgent) {
-        await prisma.$transaction(async tx => {
+        await prisma.$transaction(async (tx: any) => {
           const target = await (tx as any).aiAssistantAgent.findFirst({
             where: { OR: [{ id }, { agentId: id }] },
           });
@@ -258,7 +258,7 @@ router.delete(
       if (err instanceof AppError) throw err;
     }
 
-    const idx = inMemoryAgents.findIndex(a => a.id === id || a.agentId === id);
+    const idx = inMemoryAgents.findIndex((a: any) => a.id === id || a.agentId === id);
     if (idx === -1) throw new AppError(`AI Assistant '${id}' not found`, 404);
     inMemoryAgents.splice(idx, 1);
     return res.json({ success: true, message: `AI Assistant '${id}' successfully deleted` });

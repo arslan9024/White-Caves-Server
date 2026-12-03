@@ -1,8 +1,8 @@
 const logger = {
-  info: (msg) => console.log(`[HealthMonitor] ℹ️  ${msg}`),
-  warn: (msg) => console.log(`[HealthMonitor] ⚠️  ${msg}`),
-  error: (msg) => console.error(`[HealthMonitor] ❌ ${msg}`),
-  debug: (msg) => console.log(`[HealthMonitor] 🐛 ${msg}`)
+  info: (msg: any) => console.log(`[HealthMonitor] ℹ️  ${msg}`),
+  warn: (msg: any) => console.log(`[HealthMonitor] ⚠️  ${msg}`),
+  error: (msg: any) => console.error(`[HealthMonitor] ❌ ${msg}`),
+  debug: (msg: any) => console.log(`[HealthMonitor] 🐛 ${msg}`)
 };
 
 /**
@@ -27,6 +27,11 @@ class ClientHealthMonitor {
   MAX_RECOVERY_ATTEMPTS = 3;
   RECOVERY_COOLDOWN = 5000;             // 5 seconds between recovery attempts
   
+  clients: any;
+  checkIntervals: any;
+  recoveryAttempts: any;
+  healthMetrics: any;
+
   constructor() {
     this.clients = new Map();            // Map of clientId -> health data
     this.checkIntervals = new Map();     // Map of clientId -> interval IDs
@@ -37,7 +42,7 @@ class ClientHealthMonitor {
   /**
    * Register a client for health monitoring
    */
-  registerClient(clientId, client) {
+  registerClient(clientId: any, client: any) {
     try {
       if (!clientId || !client) {
         throw new Error('Missing clientId or client instance');
@@ -76,7 +81,7 @@ class ClientHealthMonitor {
   /**
    * Unregister a client from monitoring
    */
-  unregisterClient(clientId) {
+  unregisterClient(clientId: any) {
     try {
       // Stop health checks
       this.stopHealthChecks(clientId);
@@ -98,7 +103,7 @@ class ClientHealthMonitor {
   /**
    * Start periodic health checks for a client
    */
-  startHealthChecks(clientId) {
+  startHealthChecks(clientId: any) {
     try {
       // Stop existing interval if any
       this.stopHealthChecks(clientId);
@@ -122,7 +127,7 @@ class ClientHealthMonitor {
   /**
    * Stop health checks for a client
    */
-  stopHealthChecks(clientId) {
+  stopHealthChecks(clientId: any) {
     try {
       const intervalId = this.checkIntervals.get(clientId);
       
@@ -142,7 +147,7 @@ class ClientHealthMonitor {
   /**
    * Check health of a client
    */
-  async checkHealth(clientId) {
+  async checkHealth(clientId: any) {
     try {
       const healthData = this.clients.get(clientId);
       
@@ -163,7 +168,7 @@ class ClientHealthMonitor {
       try {
         const url = await Promise.race([
           client.pupPage.url(),
-          new Promise((_, reject) =>
+          new Promise((_: any, reject: any) =>
             setTimeout(() => reject(new Error('Page check timeout')), 5000)
           )
         ]);
@@ -202,7 +207,7 @@ class ClientHealthMonitor {
    * @param {string} clientId - Client identifier
    * @returns {Promise<{healthy: boolean, frameDetached: boolean}>}
    */
-  async preflightHealthCheck(clientId) {
+  async preflightHealthCheck(clientId: any) {
     try {
       const healthData = this.clients.get(clientId);
       
@@ -243,7 +248,7 @@ class ClientHealthMonitor {
               return false;
             }
           })(),
-          new Promise((_, reject) =>
+          new Promise((_: any, reject: any) =>
             setTimeout(() => reject(new Error("Timeout")), 1000)
           )
         ]);
@@ -271,7 +276,7 @@ class ClientHealthMonitor {
 
    * @private
    */
-  async handleUnhealthyClient(clientId, reason) {
+  async handleUnhealthyClient(clientId: any, reason: any) {
     try {
       const healthData = this.clients.get(clientId);
       
@@ -302,7 +307,7 @@ class ClientHealthMonitor {
   /**
    * Attempt to recover unhealthy client
    */
-  async attemptRecovery(clientId, reason) {
+  async attemptRecovery(clientId: any, reason: any) {
     try {
       const healthData = this.clients.get(clientId);
       const recoveryCount = this.recoveryAttempts.get(clientId) || 0;
@@ -325,7 +330,7 @@ class ClientHealthMonitor {
           
           await Promise.race([
             healthData.client.pupPage?.reload({ waitUntil: 'networkidle2' }),
-            new Promise((_, reject) =>
+            new Promise((_: any, reject: any) =>
               setTimeout(() => reject(new Error('Page reload timeout')), 15000)
             )
           ]);
@@ -333,7 +338,7 @@ class ClientHealthMonitor {
           logger.info(`${clientId}: Page reloaded successfully`);
           
           // Wait for WhatsApp to load
-          await new Promise(resolve => setTimeout(resolve, 3000));
+          await new Promise((resolve: any) => setTimeout(resolve, 3000));
           
           healthData.status = 'recovering';
           this.recoveryAttempts.set(clientId, recoveryCount + 1);
@@ -357,7 +362,7 @@ class ClientHealthMonitor {
           return { success: true, strategy: 'reconnect' };
         }
         
-      } catch (strategyError) {
+      } catch (strategyError: any) {
         logger.error(`${clientId}: Recovery strategy failed - ${strategyError.message}`);
         this.recoveryAttempts.set(clientId, recoveryCount + 1);
         
@@ -374,7 +379,7 @@ class ClientHealthMonitor {
    * Record frame detachment error
    * Call this when you catch "detached Frame" error
    */
-  async recordFrameDetachment(clientId, error) {
+  async recordFrameDetachment(clientId: any, error: any) {
     try {
       logger.warn(`${clientId}: Frame detachment detected - ${error.message}`);
       
@@ -390,7 +395,7 @@ class ClientHealthMonitor {
   /**
    * Record successful message send (resets failure count)
    */
-  recordMessageSent(clientId) {
+  recordMessageSent(clientId: any) {
     try {
       const healthData = this.clients.get(clientId);
       
@@ -411,7 +416,7 @@ class ClientHealthMonitor {
    * Record metric for analytics
    * @private
    */
-  recordMetric(clientId, status, reason = null) {
+  recordMetric(clientId: any, status: any, reason = null) {
     try {
       const metrics = this.healthMetrics.get(clientId) || [];
       
@@ -435,7 +440,7 @@ class ClientHealthMonitor {
   /**
    * Get client health status
    */
-  getClientHealth(clientId) {
+  getClientHealth(clientId: any) {
     try {
       const healthData = this.clients.get(clientId);
       
@@ -444,7 +449,7 @@ class ClientHealthMonitor {
       }
       
       const metrics = this.healthMetrics.get(clientId) || [];
-      const healthyMetrics = metrics.filter(m => m.status === 'healthy').length;
+      const healthyMetrics = metrics.filter((m: any) => m.status === 'healthy').length;
       const healthPercentage = metrics.length > 0
         ? (healthyMetrics / metrics.length * 100).toFixed(2)
         : 0;
@@ -480,7 +485,7 @@ class ClientHealthMonitor {
         totalClients: this.clients.size,
         healthyCount: 0,
         unhealthyCount: 0,
-        clients: []
+        clients: [] as any[]
       };
       
       for (const [clientId, healthData] of this.clients) {
@@ -509,7 +514,7 @@ class ClientHealthMonitor {
    * Calculate uptime
    * @private
    */
-  _calculateUptime(registeredAt) {
+  _calculateUptime(registeredAt: any) {
     const uptimeMs = Date.now() - registeredAt;
     const uptimeMinutes = Math.floor(uptimeMs / 60000);
     const uptimeHours = Math.floor(uptimeMinutes / 60);

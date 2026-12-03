@@ -97,13 +97,13 @@ function canonicalClusterName(raw: string, fallbackTab: string): string {
   if (cleaned && /[a-zA-Z]{2,}/.test(cleaned)) {
     return cleaned
       .toLowerCase()
-      .replace(/\b\w/g, c => c.toUpperCase());
+      .replace(/\b\w/g, (c: any) => c.toUpperCase());
   }
   return fallbackTab.trim() || 'DAMAC Hills 2';
 }
 
 function findCol(headers: string[], patterns: RegExp[]): number {
-  return headers.findIndex(h => patterns.some(re => re.test(h)));
+  return headers.findIndex((h: any) => patterns.some((re: any) => re.test(h)));
 }
 
 function cell(row: unknown[], idx: number): string {
@@ -130,8 +130,8 @@ export async function ingestAkoyaOxygenLandlords(options?: {
 
   const spreadsheetTitle = meta.data.properties?.title || 'Akoya-Oxygen-2023-Arslan-only';
   const allTabs = (meta.data.sheets || [])
-    .map(s => s.properties?.title || '')
-    .filter(t => t && !AKOYA_SKIP_TABS.has(t.trim().toLowerCase()));
+    .map((s: any) => s.properties?.title || '')
+    .filter((t: any) => t && !AKOYA_SKIP_TABS.has(t.trim().toLowerCase()));
 
   const seenDigits = new Set<string>();
   const recipients: Dh2LandlordRecipient[] = [];
@@ -154,7 +154,7 @@ export async function ingestAkoyaOxygenLandlords(options?: {
     const rows = res.data.values || [];
     if (rows.length < 2) continue;
 
-    const headers = rows[0].map(c => String(c ?? '').trim().toLowerCase().replace(/\s+/g, ' '));
+    const headers = rows[0].map((c: any) => String(c ?? '').trim().toLowerCase().replace(/\s+/g, ' '));
     const idx = {
       project: findCol(headers, [/^project$/, /^cluster$/, /^community$/]),
       name: findCol(headers, [/^name$/, /^nameen$/, /^owner name$/, /^landlord$/]),

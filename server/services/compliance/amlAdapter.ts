@@ -44,7 +44,7 @@ class InternalAMLProvider implements AMLProvider {
       flags.push('very_high_value_transaction');
     }
 
-    if (HIGH_RISK_NATIONALITY_KEYWORDS.some(keyword => normalizedNationality.includes(keyword))) {
+    if (HIGH_RISK_NATIONALITY_KEYWORDS.some((keyword: any) => normalizedNationality.includes(keyword))) {
       riskScore += 35;
       flags.push('high_risk_nationality');
     }

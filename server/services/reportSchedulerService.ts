@@ -25,7 +25,7 @@ export async function generateExecutiveReportDigest(): Promise<DigestReportData>
     prisma.maintenance.count({ where: { status: 'completed' } }),
   ]);
 
-  const monthlyRevenueAED = activeLeases.reduce((sum, l) => sum + (l.monthlyRent || 0), 0);
+  const monthlyRevenueAED = activeLeases.reduce((sum: any, l: any) => sum + (l.monthlyRent || 0), 0);
   const generatedAt = new Date().toISOString();
 
   return {

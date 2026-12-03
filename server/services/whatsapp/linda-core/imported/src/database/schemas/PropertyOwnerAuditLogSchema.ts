@@ -285,7 +285,7 @@ propertyOwnerAuditLogSchema.index({ alertSent: 1, alertType: 1 });
 // ========================================================================
 
 propertyOwnerAuditLogSchema.virtual('isRecent').get(function() {
-  const daysDiff = (new Date() - this.changedAt) / (1000 * 60 * 60 * 24);
+  const daysDiff = (Date.now() - new Date(this.changedAt).getTime()) / (1000 * 60 * 60 * 24);
   return daysDiff <= 7; // Recent if within last 7 days
 });
 
@@ -302,17 +302,17 @@ propertyOwnerAuditLogSchema.virtual('isVerified').get(function() {
 // ========================================================================
 
 // Prevent modification (immutable log)
-propertyOwnerAuditLogSchema.pre('updateOne', function(next) {
+propertyOwnerAuditLogSchema.pre('updateOne', function(next: any) {
   const error = new Error('Audit logs are immutable and cannot be updated');
   next(error);
 });
 
-propertyOwnerAuditLogSchema.pre('replaceOne', function(next) {
+propertyOwnerAuditLogSchema.pre('replaceOne', function(next: any) {
   const error = new Error('Audit logs are immutable and cannot be modified');
   next(error);
 });
 
-propertyOwnerAuditLogSchema.pre('findByIdAndUpdate', function(next) {
+(propertyOwnerAuditLogSchema as any).pre('findByIdAndUpdate', function(next: any) {
   const error = new Error('Audit logs cannot be updated after creation');
   next(error);
 });
@@ -346,7 +346,7 @@ propertyOwnerAuditLogSchema.methods.getDetailedLog = function() {
     source: this.sourceSystem,
     reason: this.reason,
     description: this.description,
-    changes: this.changedFields.map(field => ({
+    changes: this.changedFields.map((field: any) => ({
       field: field.fieldName,
       oldValue: field.oldValue,
       newValue: field.newValue,
@@ -377,7 +377,7 @@ propertyOwnerAuditLogSchema.methods.flagForReview = function() {
 /**
  * Get audit trail for a record
  */
-propertyOwnerAuditLogSchema.statics.getRecordHistory = function(recordId) {
+propertyOwnerAuditLogSchema.statics.getRecordHistory = function(recordId: any) {
   return this.find({ recordId })
     .sort({ changedAt: -1 })
     .lean();
@@ -386,7 +386,7 @@ propertyOwnerAuditLogSchema.statics.getRecordHistory = function(recordId) {
 /**
  * Get audit trail by user
  */
-propertyOwnerAuditLogSchema.statics.getByUser = function(userId, limit = 50) {
+propertyOwnerAuditLogSchema.statics.getByUser = function(userId: any, limit = 50) {
   return this.find({ performedBy: userId })
     .sort({ changedAt: -1 })
     .limit(limit)
@@ -419,7 +419,7 @@ propertyOwnerAuditLogSchema.statics.getUnverifiedChanges = function() {
 /**
  * Get changes by action type
  */
-propertyOwnerAuditLogSchema.statics.getByAction = function(action, limit = 50) {
+propertyOwnerAuditLogSchema.statics.getByAction = function(action: any, limit = 50) {
   return this.find({ action })
     .sort({ changedAt: -1 })
     .limit(limit)
@@ -429,7 +429,7 @@ propertyOwnerAuditLogSchema.statics.getByAction = function(action, limit = 50) {
 /**
  * Get compliance report
  */
-propertyOwnerAuditLogSchema.statics.getComplianceReport = function(dateRange) {
+propertyOwnerAuditLogSchema.statics.getComplianceReport = function(dateRange: any) {
   const matchStage = {
     changedAt: {
       $gte: dateRange.start,
@@ -468,4 +468,5 @@ propertyOwnerAuditLogSchema.statics.archiveOldLogs = function(retentionDays = 36
 // MODEL EXPORT
 // ========================================================================
 
-export default mongoose.model('PropertyOwnerAuditLog', propertyOwnerAuditLogSchema);
+const PropertyOwnerAuditLog: any = mongoose.model('PropertyOwnerAuditLog', propertyOwnerAuditLogSchema);
+export default PropertyOwnerAuditLog;

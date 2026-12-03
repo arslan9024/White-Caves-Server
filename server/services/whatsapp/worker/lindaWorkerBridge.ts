@@ -59,7 +59,7 @@ function httpRequestJson<T>(
   body?: unknown,
   timeoutMs = 30_000
 ): Promise<T> {
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve: any, reject: any) => {
     const port = getLindaWorkerPort();
     const payload = body !== undefined ? JSON.stringify(body) : undefined;
     const req = http.request(
@@ -73,7 +73,7 @@ function httpRequestJson<T>(
           : undefined,
         timeout: timeoutMs,
       },
-      res => {
+      (res: any) => {
         const chunks: Buffer[] = [];
         res.on('data', (c: Buffer) => chunks.push(c));
         res.on('end', () => {
@@ -191,7 +191,7 @@ function connectSseStream(): void {
 
   const req = http.request(
     { hostname: '127.0.0.1', port, path: '/events', method: 'GET' },
-    res => {
+    (res: any) => {
       res.setEncoding('utf8');
       res.on('data', (chunk: string) => {
         buffer += chunk;
@@ -249,7 +249,7 @@ export async function ensureLindaWorkerRunning(): Promise<void> {
         connectSseStream();
         return;
       }
-      await new Promise(r => setTimeout(r, 250));
+      await new Promise((r: any) => setTimeout(r, 250));
     }
     throw new Error(`Isolated WhatsApp session worker failed to respond on 127.0.0.1:${getLindaWorkerPort()}`);
   })().finally(() => {

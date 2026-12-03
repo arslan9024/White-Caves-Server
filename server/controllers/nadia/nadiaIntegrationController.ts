@@ -126,16 +126,16 @@ export async function searchMaryInventory(req: Request, res: Response): Promise<
 
   type MockProperty = (typeof MOCK_PROPERTIES)[number];
 
-  let results: MockProperty[] = [...MOCK_PROPERTIES].filter(p => p.status === 'available');
+  let results: MockProperty[] = [...MOCK_PROPERTIES].filter((p: any) => p.status === 'available');
 
   if (bedroomsFilter !== undefined) {
-    results = results.filter(p => p.bedrooms === bedroomsFilter);
+    results = results.filter((p: any) => p.bedrooms === bedroomsFilter);
   }
   if (propertyTypeFilter) {
-    results = results.filter(p => p.type === propertyTypeFilter);
+    results = results.filter((p: any) => p.type === propertyTypeFilter);
   }
   if (locationFilter) {
-    results = results.filter(p => p.location.includes(locationFilter as string));
+    results = results.filter((p: any) => p.location.includes(locationFilter as string));
   }
 
   const top3 = results.slice(0, 3);

@@ -46,7 +46,7 @@ export async function diagnoseDh2Parts(parts: Dh2PartNumber[]): Promise<{
   const ledger = loadSentLedger();
   const todayGst = getTodayGstDate();
   const accounts = lindaMultiSimPool.listPoolAccounts();
-  const connectedSims = accounts.filter((a) => a.isConnected);
+  const connectedSims = accounts.filter((a: any) => a.isConnected);
   const globalOutreachPaused = process.env.LINDA_OUTREACH_PAUSED !== 'false';
   const resultParts: Record<string, Dh2PartDiagnostic> = {};
 
@@ -60,8 +60,8 @@ export async function diagnoseDh2Parts(parts: Dh2PartNumber[]): Promise<{
         ? ledger.entries
         : ledger.entries.filter((e: any) => String(e.partId || '').includes('part-6'));
 
-    const sentEntries = ledgerEntries.filter((e) => e.status === 'sent');
-    const failedEntries = ledgerEntries.filter((e) => e.status !== 'sent');
+    const sentEntries = ledgerEntries.filter((e: any) => e.status === 'sent');
+    const failedEntries = ledgerEntries.filter((e: any) => e.status !== 'sent');
     const lastSentEntry = sentEntries[sentEntries.length - 1] as any;
     const lastFailedEntry = failedEntries[failedEntries.length - 1] as any;
 
@@ -125,7 +125,7 @@ export function getDh2PartRecipients(
       : ledger.entries.filter((e: any) => String(e.partId || '').includes('part-6'));
 
   return entries
-    .filter((e) => (mode === 'retry-failed' ? e.status !== 'sent' : e.status !== 'sent'))
+    .filter((e: any) => (mode === 'retry-failed' ? e.status !== 'sent' : e.status !== 'sent'))
     .slice(0, max)
     .map((e: any) => ({
       phone: e.recipientPhone || e.phone || '',
@@ -133,5 +133,5 @@ export function getDh2PartRecipients(
       cluster: e.cluster,
       unitRef: e.unit || e.unitRef,
     }))
-    .filter((r) => Boolean(r.phone));
+    .filter((r: any) => Boolean(r.phone));
 }

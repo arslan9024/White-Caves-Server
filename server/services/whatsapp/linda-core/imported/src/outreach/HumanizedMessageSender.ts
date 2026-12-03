@@ -69,9 +69,9 @@ export function getOrganicGreeting(ownerName = '') {
  * @param {object} [options]
  * @returns {Promise<object>} Message result
  */
-export async function sendHumanizedMessage(client, chatId, text, options = {}) {
+export async function sendHumanizedMessage(client: any, chatId: any, text: any, options: Record<string, any> = {}) {
   const isLid = String(chatId || '').includes('@lid');
-  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const sleep = (ms: any) => new Promise((resolve: any) => setTimeout(resolve, ms));
   const sendOpts = { allowClosedCirclePrompt: true, ...options };
 
   if (!client || typeof client.sendMessage !== 'function') {
@@ -98,7 +98,7 @@ export async function sendHumanizedMessage(client, chatId, text, options = {}) {
       try {
         chat = await client.getChatById(chatId);
         await chat?.sendStateTyping?.();
-      } catch (_) {
+      } catch (_: any) {
         /* best effort */
       }
     }

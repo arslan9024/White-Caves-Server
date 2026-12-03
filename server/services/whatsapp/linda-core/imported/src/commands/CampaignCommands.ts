@@ -19,7 +19,13 @@ import CampaignRateLimiter from '../campaigns/CampaignRateLimiter.js';
 import CampaignScheduler from '../campaigns/CampaignScheduler.js';
 
 class CampaignManager {
-  constructor(logBot) {
+  logBot: any;
+  campaignService: any;
+  contactFilterService: any;
+  rateLimiter: any;
+  scheduler: any;
+
+  constructor(logBot?: any) {
     this.logBot = logBot;
     this.campaignService = null;
     this.contactFilterService = null;
@@ -27,7 +33,7 @@ class CampaignManager {
     this.scheduler = null;
   }
 
-  initialize(deps = {}) {
+  initialize(deps: Record<string, any> = {}) {
     this.campaignService = deps.campaignService || new CampaignService();
     this.contactFilterService = deps.contactFilterService || new ContactFilterService();
     this.rateLimiter = deps.rateLimiter || new CampaignRateLimiter();
@@ -38,7 +44,7 @@ class CampaignManager {
   /**
    * Process campaign commands
    */
-  async processCommand(command, args, context = {}) {
+  async processCommand(command: any, args: any, context: Record<string, any> = {}) {
     try {
       const { client, phoneNumber, isMasterAccount } = context;
 
@@ -85,7 +91,7 @@ class CampaignManager {
    * Create a new campaign
    * Usage: !create-campaign D2Security "name:D2" 
    */
-  async createCampaign(args, context) {
+  async createCampaign(args: any, context: any) {
     const campaignName = args[0];
     const filterExpression = args.slice(1).join(' ') || 'all';
 
@@ -132,7 +138,7 @@ To start: !start-campaign ${campaign.id}`
    * Start campaign execution
    * Usage: !start-campaign <campaign-id>
    */
-  async startCampaign(campaignId, context) {
+  async startCampaign(campaignId: any, context: any) {
     if (!campaignId) {
       return {
         processed: true,
@@ -182,7 +188,7 @@ Use !campaign-stats ${campaignId} to monitor`
    * Stop campaign execution
    * Usage: !stop-campaign <campaign-id>
    */
-  async stopCampaign(campaignId, context) {
+  async stopCampaign(campaignId: any, context: any) {
     if (!campaignId) {
       return {
         processed: true,
@@ -230,7 +236,7 @@ To resume: !start-campaign ${campaignId}`
    * List all campaigns
    * Usage: !list-campaigns
    */
-  async listCampaigns(context) {
+  async listCampaigns(context: any) {
     try {
       const campaigns = await this.campaignService.getAllCampaigns();
 
@@ -274,7 +280,7 @@ To create: !create-campaign "Name" "filter"`
    * Get campaign statistics
    * Usage: !campaign-stats <campaign-id>
    */
-  async getCampaignStats(campaignId, context) {
+  async getCampaignStats(campaignId: any, context: any) {
     if (!campaignId) {
       return {
         processed: true,
@@ -323,7 +329,7 @@ To create: !create-campaign "Name" "filter"`
    * Get campaign schedule
    * Usage: !campaign-schedule <campaign-id>
    */
-  async getCampaignSchedule(campaignId, context) {
+  async getCampaignSchedule(campaignId: any, context: any) {
     if (!campaignId) {
       return {
         processed: true,

@@ -1,5 +1,5 @@
-export async function sendMessageWithReport(validatedContact, WhatsAppBotClient, message) {
-let result={}, SendReport;
+export async function sendMessageWithReport(validatedContact: any, WhatsAppBotClient: any, message: any) {
+let result: Record<string, any>={}, SendReport;
     console.log(`
     The validated contact for the message is ${parseInt(validatedContact)}.
     // The message is here${message}.

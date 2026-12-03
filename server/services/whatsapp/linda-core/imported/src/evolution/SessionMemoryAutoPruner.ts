@@ -8,7 +8,9 @@ export class SessionMemoryAutoPruner {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  retentionTtlMs: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.retentionTtlMs = options.retentionTtlMs || (30 * 24 * 60 * 60 * 1000); // 30 days
   }
 
@@ -18,7 +20,7 @@ export class SessionMemoryAutoPruner {
    * @param {number} [currentTimeMs]
    * @returns {Object}
    */
-  pruneStaleSessions(sessionStore, currentTimeMs = Date.now()) {
+  pruneStaleSessions(sessionStore: any, currentTimeMs = Date.now()) {
     let prunedCount = 0;
     const initialCount = sessionStore.size;
 

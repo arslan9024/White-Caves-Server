@@ -27,7 +27,7 @@ import mongoose from 'mongoose';
 
 
 export const methodsPart3 = {
-  async scanChequeDue() {
+  async scanChequeDue(this: any) {
     try {
       const Tenancy = this._model('PropertyTenancy');
       const Rule = this._model('NotificationRule');
@@ -43,14 +43,14 @@ export const methodsPart3 = {
         const cheques = await Tenancy.findUpcomingCheques(days);
 
         for (const tenancy of cheques) {
-          const upcomingCheques = (tenancy.paymentSchedule?.cheques || []).filter(c => {
+          const upcomingCheques = (tenancy.paymentSchedule?.cheques || []).filter((c: any) => {
             if (c.isPaid) return false;
             const due = new Date(c.chequeDueDate);
             return due >= new Date() && due <= new Date(Date.now() + days * 24 * 60 * 60 * 1000);
           });
 
           for (const cheque of upcomingCheques) {
-            const daysLeft = Math.ceil((new Date(cheque.chequeDueDate) - new Date()) / (1000 * 60 * 60 * 24));
+            const daysLeft = Math.ceil((new Date(cheque.chequeDueDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
 
             const result = await this.createNotification({
               ruleId: rule._id,
@@ -82,7 +82,7 @@ export const methodsPart3 = {
     }
   },
 
-  async scanOverdueInvoices() {
+  async scanOverdueInvoices(this: any) {
     try {
       const Invoice = this._model('Invoice');
       const Rule = this._model('NotificationRule');
@@ -100,7 +100,7 @@ export const methodsPart3 = {
         }).limit(200);
 
         for (const inv of overdue) {
-          const daysOverdue = Math.ceil((new Date() - inv.dueDate) / (1000 * 60 * 60 * 24));
+          const daysOverdue = Math.ceil((Date.now() - new Date(inv.dueDate).getTime()) / (1000 * 60 * 60 * 24));
 
           const result = await this.createNotification({
             ruleId: rule._id,
@@ -132,7 +132,7 @@ export const methodsPart3 = {
     }
   },
 
-  async scanCommissionPending() {
+  async scanCommissionPending(this: any) {
     try {
       const CalcRecord = this._model('CalculationRecord');
       const Rule = this._model('NotificationRule');
@@ -176,7 +176,7 @@ export const methodsPart3 = {
     }
   },
 
-  async processEscalations() {
+  async processEscalations(this: any) {
     try {
       const Notif = this._model('Notification');
       const Rule = this._model('NotificationRule');
@@ -236,12 +236,12 @@ export const methodsPart3 = {
     }
   },
 
-  async suppressForRecipient(phone, triggerType, hours = 24) {
+  async suppressForRecipient(this: any, phone: any, triggerType: any, hours = 24) {
     try {
       const Notif = this._model('Notification');
       if (!Notif) return { success: false, error: 'Model not available' };
 
-      const query = {
+      const query: Record<string, any> = {
         'recipient.phone': phone,
         triggerType,
         status: { $in: ['pending', 'scheduled'] }

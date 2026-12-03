@@ -27,6 +27,10 @@
  */
 
 class IntentClassifier {
+  intents: any;
+  intentsArray: any;
+  confidenceThreshold: any;
+
   constructor() {
     this.intents = {
       PROPERTY_INQUIRY: {
@@ -151,7 +155,7 @@ class IntentClassifier {
    * @param {string} message - Message text
    * @returns {object} - Intent classification with confidence
    */
-  classify(message) {
+  classify(message: any) {
     try {
       if (!message || message.length === 0) {
         return {
@@ -162,13 +166,13 @@ class IntentClassifier {
       }
 
       const lower = message.toLowerCase();
-      const scores = {};
+      const scores: Record<string, any> = {};
 
       // Score each intent
-      for (const [intent, config] of Object.entries(this.intents)) {
+      for (const [intent, config] of Object.entries<any>(this.intents)) {
         // Check block patterns (for SPAM)
         if (intent === "SPAM" && config.blockPatterns) {
-          const blocked = config.blockPatterns.some((pattern) => pattern.test(message));
+          const blocked = config.blockPatterns.some((pattern: any) => pattern.test(message));
           if (blocked) {
             scores[intent] = 1.0; // High confidence spam
             continue;
@@ -191,11 +195,11 @@ class IntentClassifier {
 
       // Find top intent
       const topIntents = Object.entries(scores)
-        .sort(([, a], [, b]) => b - a)
+        .sort(([, a]: any, [, b]: any) => b - a)
         .slice(0, 3); // Top 3 candidates
 
       const [topIntent, topScore] = topIntents[0] || ["OTHER", 0];
-      const alternativeIntents = topIntents.slice(1).map(([intent, score]) => ({
+      const alternativeIntents = topIntents.slice(1).map(([intent, score]: any) => ({
         intent,
         confidence: Math.round(score * 100),
       }));
@@ -237,7 +241,7 @@ class IntentClassifier {
    * @param {string} intent - Intent type
    * @returns {object} - Recommended response strategy
    */
-  getResponseStrategy(intent) {
+  getResponseStrategy(intent: any) {
     const strategies = {
       PROPERTY_INQUIRY: {
         type: "query_results",
@@ -331,7 +335,7 @@ class IntentClassifier {
       },
     };
 
-    return strategies[intent] || strategies.OTHER;
+    return (strategies as Record<string, any>)[intent] || strategies.OTHER;
   }
 
   /**
@@ -339,10 +343,10 @@ class IntentClassifier {
    * @param {array} recentIntents - Recent intents in chronological order
    * @returns {object} - Intent distribution and dominant intent
    */
-  analyzeIntentHistory(recentIntents = []) {
+  analyzeIntentHistory(recentIntents: any[] = []) {
     try {
-      const distribution = {};
-      const transitions = [];
+      const distribution: Record<string, any> = {};
+      const transitions: any[] = [];
 
       for (let i = 0; i < recentIntents.length; i++) {
         const intent = recentIntents[i];
@@ -357,7 +361,7 @@ class IntentClassifier {
         }
       }
 
-      const sorted = Object.entries(distribution).sort(([, a], [, b]) => b - a);
+      const sorted = Object.entries(distribution).sort(([, a]: any, [, b]: any) => b - a);
       const dominantIntent = sorted[0]?.[0] || "OTHER";
       const focusLevel = sorted.length === 1 ? "high" : sorted.length <= 3 ? "medium" : "low";
 
@@ -378,11 +382,11 @@ class IntentClassifier {
   /**
    * PRIVATE: Extract keywords that matched
    */
-  _extractMatchedKeywords(message, intent) {
-    const config = this.intents[intent];
+  _extractMatchedKeywords(message: any, intent: any) {
+    const config: any = this.intents[intent];
     if (!config) return [];
 
-    const matched = [];
+    const matched: any[] = [];
     for (const keyword of config.keywords) {
       if (message.includes(keyword)) {
         matched.push(keyword);

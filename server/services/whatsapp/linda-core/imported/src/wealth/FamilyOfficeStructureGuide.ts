@@ -13,7 +13,7 @@ export class FamilyOfficeStructureGuide {
    * @param {string} [params.jurisdiction='DIFC']
    * @returns {Object}
    */
-  recommendStructure({ portfolioValueAed, primaryObjective = 'succession-planning', jurisdiction = 'DIFC' }) {
+  recommendStructure({ portfolioValueAed, primaryObjective = 'succession-planning', jurisdiction = 'DIFC' }: any) {
     const jur = jurisdiction.toUpperCase().trim() === 'ADGM' ? 'ADGM' : 'DIFC';
     const isFoundationRecommended = portfolioValueAed >= 5000000;
 

@@ -36,7 +36,7 @@ let isShuttingDown = false;
  * @param {Function}    deps.clearAccounts   - () => void  (resets the mutable array)
  * @returns {Function}  gracefulShutdown(signal)
  */
-export function createGracefulShutdown(deps) {
+export function createGracefulShutdown(deps: any) {
   const {
     logBot,
     sessionStateManager,
@@ -73,10 +73,10 @@ export function createGracefulShutdown(deps) {
       stopSessionRecovery?.();
       // Finish any in-flight campaign recipient before closing its client.
       await closeCampaigns?.();
-      await Promise.all([...connectionManagers.values()].map(manager => manager.persistenceQueue));
+      await Promise.all([...connectionManagers.values()].map((manager: any) => manager.persistenceQueue));
       const stateManager = getSessionStateManager();
       if (stateManager) {
-        for (const [phoneNumber, state] of Object.entries(stateManager.state?.accounts || {})) {
+        for (const [phoneNumber, state] of Object.entries<any>(stateManager.state?.accounts || {})) {
           const saved = await stateManager.saveDeviceMetadata(phoneNumber, {
             ...state, isActive: false,
             status: ['logged_out', 'auth_failed'].includes(state.status) ? state.status : 'offline',
@@ -107,7 +107,7 @@ export function createGracefulShutdown(deps) {
           logBot(`  Cleaning up ${phoneNumber}...`, 'info');
           await manager.destroy();
           closedClients.add(manager.client);
-        } catch (_) {
+        } catch (_: any) {
           logBot(`  Warning: Error destroying manager for ${phoneNumber}`, 'warn');
         }
       }
@@ -121,7 +121,7 @@ export function createGracefulShutdown(deps) {
           logBot(`  Disconnecting ${phoneNumber}...`, 'info');
           client.removeAllListeners();
           await client.destroy();
-        } catch (_) {
+        } catch (_: any) {
           logBot(`  Warning: Error closing ${phoneNumber}`, 'warn');
         }
       }
@@ -133,7 +133,7 @@ export function createGracefulShutdown(deps) {
       if (dbCtx && dbCtx.close) {
         try {
           await dbCtx.close();
-        } catch (_) {
+        } catch (_: any) {
           // Ignore database close errors
         }
       }
@@ -156,7 +156,7 @@ export function createGracefulShutdown(deps) {
  * Install SIGINT + SIGTERM listeners.
  * @param {Function} shutdownFn - The function returned by createGracefulShutdown
  */
-export function installShutdownHandlers(shutdownFn) {
+export function installShutdownHandlers(shutdownFn: any) {
   process.on('SIGINT', () => shutdownFn('SIGINT'));
   process.on('SIGTERM', () => shutdownFn('SIGTERM'));
 }

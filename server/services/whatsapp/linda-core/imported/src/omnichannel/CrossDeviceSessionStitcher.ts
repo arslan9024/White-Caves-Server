@@ -8,7 +8,9 @@ export class CrossDeviceSessionStitcher {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  sessionStore: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.sessionStore = new Map(); // handoffToken -> { pagesViewed, device, ip }
   }
 
@@ -17,7 +19,7 @@ export class CrossDeviceSessionStitcher {
    * @param {string} token
    * @param {Object} webMetadata
    */
-  registerWebSession(token, webMetadata) {
+  registerWebSession(token: any, webMetadata: any) {
     this.sessionStore.set(token, {
       ...webMetadata,
       registeredAt: Date.now()
@@ -30,7 +32,7 @@ export class CrossDeviceSessionStitcher {
    * @param {string} textWithToken
    * @returns {Object}
    */
-  stitchSession(phone, textWithToken = '') {
+  stitchSession(phone: any, textWithToken = '') {
     const tokenMatch = textWithToken.match(/WEB-[A-Z0-9]+-[A-Z0-9]+/i);
     const token = tokenMatch ? tokenMatch[0].toUpperCase() : null;
 

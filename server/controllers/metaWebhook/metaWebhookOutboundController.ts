@@ -52,7 +52,7 @@ export const sendMessageHandler = async (req: Request, res: Response) => {
             timestamp: new Date(),
           },
         })
-        .catch(err => console.error(err));
+        .catch((err: any) => console.error(err));
     }
 
     res.json({
@@ -121,7 +121,7 @@ export const sendTemplateHandler = async (req: Request, res: Response) => {
             timestamp: new Date(),
           },
         })
-        .catch(err => console.error(err));
+        .catch((err: any) => console.error(err));
     }
 
     res.json({
@@ -211,7 +211,7 @@ export const sendImageHandler = async (req: Request, res: Response) => {
             timestamp: new Date(),
           },
         })
-        .catch(err => console.error(err));
+        .catch((err: any) => console.error(err));
     }
 
     res.json({

@@ -8,7 +8,10 @@ export class SelfHealingWebhookWatchdog {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  monitoredEndpoints: any;
+  reconnectAttempts: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.monitoredEndpoints = new Map(); // path -> { lastPingMs, isAlive }
     this.reconnectAttempts = 0;
   }
@@ -18,7 +21,7 @@ export class SelfHealingWebhookWatchdog {
    * @param {string} endpointPath
    * @param {number} [timestamp]
    */
-  recordHeartbeat(endpointPath, timestamp = Date.now()) {
+  recordHeartbeat(endpointPath: any, timestamp = Date.now()) {
     this.monitoredEndpoints.set(endpointPath, {
       lastPingMs: timestamp,
       isAlive: true
@@ -32,7 +35,7 @@ export class SelfHealingWebhookWatchdog {
    * @returns {Object}
    */
   auditAndHeal(currentTimeMs = Date.now(), maxSilenceMs = 60000) {
-    const deadEndpoints = [];
+    const deadEndpoints: any[] = [];
 
     for (const [path, info] of this.monitoredEndpoints.entries()) {
       if (currentTimeMs - info.lastPingMs > maxSilenceMs) {

@@ -16,7 +16,7 @@ export class AgentPerformanceScorecard {
    * @param {number} [brokerMetrics.clientNpsScore=9] (0 to 10)
    * @returns {Object}
    */
-  evaluateBroker(brokerMetrics) {
+  evaluateBroker(brokerMetrics: any) {
     const conversionRatePct = brokerMetrics.leadsAssignedCount > 0
       ? (brokerMetrics.dealsClosedCount / brokerMetrics.leadsAssignedCount) * 100
       : 0;

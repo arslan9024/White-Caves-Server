@@ -14,11 +14,22 @@ import { EventEmitter } from 'events';
 import { Logger } from '../core/Logger.js';
 
 class HighAvailabilityMonitor extends EventEmitter {
+  failoverDetectionService: any;
+  failoverOrchestrator: any;
+  loadBalancingService: any;
+  alertThresholds: any;
+  alerts: any;
+  maxAlertsHistory: any;
+  metrics: any;
+  reportingInterval: any;
+  reportingTimer: any;
+  logger: any;
+
   constructor(
-    failoverDetectionService,
-    failoverOrchestrator,
-    loadBalancingService,
-    config = {}
+    failoverDetectionService: any,
+    failoverOrchestrator: any,
+    loadBalancingService: any,
+    config: Record<string, any> = {}
   ) {
     super();
     this.failoverDetectionService = failoverDetectionService;
@@ -57,28 +68,28 @@ class HighAvailabilityMonitor extends EventEmitter {
    */
   _setupEventListeners() {
     // Listen to failover detection events
-    this.failoverDetectionService.on('master-failed', (event) => {
+    this.failoverDetectionService.on('master-failed', (event: any) => {
       this._generateAlert('CRITICAL', 'MASTER_FAILED', event);
     });
 
-    this.failoverDetectionService.on('master-degraded', (event) => {
+    this.failoverDetectionService.on('master-degraded', (event: any) => {
       this._generateAlert('WARNING', 'MASTER_DEGRADED', event);
     });
 
-    this.failoverDetectionService.on('master-recovered', (event) => {
+    this.failoverDetectionService.on('master-recovered', (event: any) => {
       this._generateAlert('INFO', 'MASTER_RECOVERED', event);
     });
 
     // Listen to failover orchestrator events
-    this.failoverOrchestrator.on('failover-started', (event) => {
+    this.failoverOrchestrator.on('failover-started', (event: any) => {
       this._generateAlert('CRITICAL', 'FAILOVER_INITIATED', event);
     });
 
-    this.failoverOrchestrator.on('failover-completed', (event) => {
+    this.failoverOrchestrator.on('failover-completed', (event: any) => {
       this._generateAlert('WARNING', 'FAILOVER_COMPLETED', event);
     });
 
-    this.failoverOrchestrator.on('failover-error', (event) => {
+    this.failoverOrchestrator.on('failover-error', (event: any) => {
       this._generateAlert('CRITICAL', 'FAILOVER_FAILED', event);
     });
   }
@@ -115,7 +126,7 @@ class HighAvailabilityMonitor extends EventEmitter {
    */
   _generateHealthReport() {
     try {
-      const report = this.getHealthReport();
+      const report: any = this.getHealthReport();
       
       // Emit report
       this.emit('health-report', report);
@@ -139,7 +150,7 @@ class HighAvailabilityMonitor extends EventEmitter {
   /**
    * Check alert thresholds
    */
-  _checkThresholds(report) {
+  _checkThresholds(report: any) {
     try {
       // Check queue lengths
       const loadMetrics = this.loadBalancingService.getAllLoadMetrics();
@@ -184,7 +195,7 @@ class HighAvailabilityMonitor extends EventEmitter {
   /**
    * Generate alert
    */
-  _generateAlert(severity, type, data) {
+  _generateAlert(severity: any, type: any, data: any) {
     const alert = {
       id: `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
       severity,
@@ -286,7 +297,7 @@ class HighAvailabilityMonitor extends EventEmitter {
   /**
    * Calculate overall system health score (0-100)
    */
-  _calculateSystemHealth(failoverHealth, loadDistribution, failoverStats) {
+  _calculateSystemHealth(failoverHealth: any, loadDistribution: any, failoverStats: any) {
     let healthScore = 100;
 
     // Deduct for failed masters
@@ -348,14 +359,14 @@ class HighAvailabilityMonitor extends EventEmitter {
    * Get active alerts
    */
   _getActiveAlerts() {
-    return this.alerts.filter(a => !a.acknowledged);
+    return this.alerts.filter((a: any) => !a.acknowledged);
   }
 
   /**
    * Acknowledge alert
    */
-  acknowledgeAlert(alertId) {
-    const alert = this.alerts.find(a => a.id === alertId);
+  acknowledgeAlert(alertId: any) {
+    const alert = this.alerts.find((a: any) => a.id === alertId);
     if (alert) {
       alert.acknowledged = true;
       alert.acknowledgedAt = new Date();
@@ -369,19 +380,19 @@ class HighAvailabilityMonitor extends EventEmitter {
   /**
    * Get alerts filtered by criteria
    */
-  getAlerts(filter = {}) {
+  getAlerts(filter: Record<string, any> = {}) {
     let results = [...this.alerts];
 
     if (filter.severity) {
-      results = results.filter(a => a.severity === filter.severity);
+      results = results.filter((a: any) => a.severity === filter.severity);
     }
 
     if (filter.type) {
-      results = results.filter(a => a.type === filter.type);
+      results = results.filter((a: any) => a.type === filter.type);
     }
 
     if (filter.acknowledged !== undefined) {
-      results = results.filter(a => a.acknowledged === filter.acknowledged);
+      results = results.filter((a: any) => a.acknowledged === filter.acknowledged);
     }
 
     if (filter.limit) {
@@ -395,17 +406,17 @@ class HighAvailabilityMonitor extends EventEmitter {
    * Get alert statistics
    */
   getAlertStats() {
-    const critical = this.alerts.filter(a => a.severity === 'CRITICAL').length;
-    const warning = this.alerts.filter(a => a.severity === 'WARNING').length;
-    const info = this.alerts.filter(a => a.severity === 'INFO').length;
+    const critical = this.alerts.filter((a: any) => a.severity === 'CRITICAL').length;
+    const warning = this.alerts.filter((a: any) => a.severity === 'WARNING').length;
+    const info = this.alerts.filter((a: any) => a.severity === 'INFO').length;
 
     return {
       total: this.alerts.length,
       critical,
       warning,
       info,
-      acknowledged: this.alerts.filter(a => a.acknowledged).length,
-      unacknowledged: this.alerts.filter(a => !a.acknowledged).length,
+      acknowledged: this.alerts.filter((a: any) => a.acknowledged).length,
+      unacknowledged: this.alerts.filter((a: any) => !a.acknowledged).length,
     };
   }
 
@@ -421,19 +432,19 @@ class HighAvailabilityMonitor extends EventEmitter {
       uptime: {
         samples: uptime,
         average: uptime.length > 0 
-          ? uptime.reduce((a, b) => a + b, 0) / uptime.length 
+          ? uptime.reduce((a: any, b: any) => a + b, 0) / uptime.length 
           : 0,
       },
       recoveryTime: {
         samples: recoveryTimes,
         average: recoveryTimes.length > 0
-          ? recoveryTimes.reduce((a, b) => a + b, 0) / recoveryTimes.length
+          ? recoveryTimes.reduce((a: any, b: any) => a + b, 0) / recoveryTimes.length
           : 0,
       },
       messageLatency: {
         samples: latencies,
         average: latencies.length > 0
-          ? latencies.reduce((a, b) => a + b, 0) / latencies.length
+          ? latencies.reduce((a: any, b: any) => a + b, 0) / latencies.length
           : 0,
       },
     };
@@ -442,7 +453,7 @@ class HighAvailabilityMonitor extends EventEmitter {
   /**
    * Record metric
    */
-  recordMetric(type, value) {
+  recordMetric(type: any, value: any) {
     if (type === 'uptime' && this.metrics.uptime) {
       this.metrics.uptime.push(value);
       if (this.metrics.uptime.length > 1000) this.metrics.uptime.shift();

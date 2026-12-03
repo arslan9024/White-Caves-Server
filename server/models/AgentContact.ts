@@ -86,13 +86,13 @@ agentContactSchema.index({ createdAt: -1 });
 agentContactSchema.index({ preferredDate: 1 });
 
 // Methods
-agentContactSchema.methods.markAsViewed = function () {
+agentContactSchema.methods.markAsViewed = function (this: any) {
   this.viewedAt = new Date();
   this.status = 'viewed';
   return this.save();
 };
 
-agentContactSchema.methods.addConversationMessage = function (sender, message, type = 'text') {
+agentContactSchema.methods.addConversationMessage = function (this: any, sender: any, message: any, type = 'text') {
   this.conversationHistory.push({
     timestamp: new Date(),
     sender,
@@ -102,7 +102,7 @@ agentContactSchema.methods.addConversationMessage = function (sender, message, t
   return this.save();
 };
 
-agentContactSchema.methods.calculateResponseTime = function () {
+agentContactSchema.methods.calculateResponseTime = function (this: any) {
   if (this.respondedAt && this.createdAt) {
     this.responseTime = Math.floor((this.respondedAt - this.createdAt) / (1000 * 60)); // in minutes
     return this.save();

@@ -156,15 +156,15 @@ PropertySchema.index({ builtUpArea: 1 });
  * STATICS
  */
 
-PropertySchema.statics.findByPropertyId = function (propertyId) {
+PropertySchema.statics.findByPropertyId = function (propertyId: any) {
   return this.findOne({ propertyId });
 };
 
-PropertySchema.statics.findByCompositeKey = function (clusterId, unitNumber) {
+PropertySchema.statics.findByCompositeKey = function (clusterId: any, unitNumber: any) {
   return this.findOne({ clusterId, unitNumber });
 };
 
-PropertySchema.statics.findByCluster = function (clusterId) {
+PropertySchema.statics.findByCluster = function (clusterId: any) {
   return this.find({ clusterId }).sort({ unitNumber: 1 });
 };
 
@@ -172,15 +172,15 @@ PropertySchema.statics.findActive = function () {
   return this.find({ status: 'active' });
 };
 
-PropertySchema.statics.findByFurnishingStatus = function (furnishingStatusId) {
+PropertySchema.statics.findByFurnishingStatus = function (furnishingStatusId: any) {
   return this.find({ furnishingStatusId });
 };
 
-PropertySchema.statics.findByOccupancyStatus = function (occupancyStatusId) {
+PropertySchema.statics.findByOccupancyStatus = function (occupancyStatusId: any) {
   return this.find({ occupancyStatusId });
 };
 
-PropertySchema.statics.findByAvailabilityStatus = function (availabilityStatusId) {
+PropertySchema.statics.findByAvailabilityStatus = function (availabilityStatusId: any) {
   return this.find({ availabilityStatusIds: availabilityStatusId });
 };
 
@@ -246,7 +246,7 @@ PropertySchema.methods.markAsSold = async function () {
   return this.save();
 };
 
-PropertySchema.methods.setCurrentTenancy = async function (tenancyId, tenantPersonId) {
+PropertySchema.methods.setCurrentTenancy = async function (tenancyId: any, tenantPersonId: any) {
   this.currentTenancyId = tenancyId;
   this.currentTenantPersonId = tenantPersonId;
   return this.save();
@@ -262,7 +262,7 @@ PropertySchema.methods.clearCurrentTenancy = async function () {
  * HOOKS
  */
 
-PropertySchema.pre('save', function (next) {
+PropertySchema.pre('save', function (next: any) {
   // Validate composite key not changing
   if (this.isModified('clusterId') || this.isModified('unitNumber')) {
     // In a real scenario, prevent changes to compositional keys
@@ -270,6 +270,6 @@ PropertySchema.pre('save', function (next) {
   next();
 });
 
-const Property = mongoose.model('Property', PropertySchema);
+const Property: any = mongoose.model('Property', PropertySchema);
 
 export default Property;

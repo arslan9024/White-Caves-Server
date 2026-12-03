@@ -2,7 +2,7 @@ import fs from 'fs/promises';
 import path from 'path';
 import { logger } from '../../utils/logger.js';
 
-export async function listPlansHelper(svc, filter = {}) {
+export async function listPlansHelper(svc: any, filter: Record<string, any> = {}) {
     try {
       const plans = Array.from(svc.plansIndex.values());
 
@@ -10,14 +10,14 @@ export async function listPlansHelper(svc, filter = {}) {
 
       // Filter by status
       if (filter.status) {
-        filtered = filtered.filter(p => p.metadata.status === filter.status);
+        filtered = filtered.filter((p: any) => p.metadata.status === filter.status);
       }
 
       // Filter by tags
       if (filter.tags && filter.tags.length > 0) {
-        filtered = filtered.filter(p => {
+        filtered = filtered.filter((p: any) => {
           const planTags = p.metadata.tags || [];
-          return filter.tags.some(tag => planTags.includes(tag));
+          return filter.tags.some((tag: any) => planTags.includes(tag));
         });
       }
 
@@ -25,7 +25,7 @@ export async function listPlansHelper(svc, filter = {}) {
       if (filter.search) {
         const searchLower = filter.search.toLowerCase();
         const withSearchMatches = await Promise.all(
-          filtered.map(async p => {
+          filtered.map(async (p: any) => {
             let content = '';
             try {
               const parsed = await svc.getParsedPlanFile(p.filepath);
@@ -46,15 +46,15 @@ export async function listPlansHelper(svc, filter = {}) {
           })
         );
 
-        filtered = withSearchMatches.filter(entry => entry.matches).map(entry => entry.plan);
+        filtered = withSearchMatches.filter((entry: any) => entry.matches).map((entry: any) => entry.plan);
       }
 
       // Sort by updated date (newest first)
-      filtered.sort((a, b) => new Date(b.metadata.updated) - new Date(a.metadata.updated));
+      filtered.sort((a: any, b: any) => new Date(b.metadata.updated).getTime() - new Date(a.metadata.updated).getTime());
 
       logger.info(`Listed ${filtered.length} plans`);
 
-      return filtered.map(p => ({
+      return filtered.map((p: any) => ({
         id: p.id,
         filename: p.filename,
         title: p.metadata.title || p.filename,
@@ -74,15 +74,15 @@ export async function listPlansHelper(svc, filter = {}) {
   /**
    * SEARCH - Search within plans
    */
-export async function searchPlansHelper(svc, query) {
+export async function searchPlansHelper(svc: any, query: any) {
     try {
       const plans = Array.from(svc.plansIndex.values());
-      const results = [];
+      const results: any[] = [];
 
       const queryLower = query.toLowerCase();
       const queryTerms = queryLower.split(/\s+/).filter(Boolean);
 
-      for (const plan of plans) {
+      for (const plan of plans as any[]) {
         let score = 0;
         let content = '';
         try {
@@ -98,7 +98,7 @@ export async function searchPlansHelper(svc, query) {
         }
 
         // Tags match
-        if (plan.metadata.tags?.some(tag => tag.toLowerCase().includes(queryLower))) {
+        if (plan.metadata.tags?.some((tag: any) => tag.toLowerCase().includes(queryLower))) {
           score += 5;
         }
 
@@ -113,7 +113,7 @@ export async function searchPlansHelper(svc, query) {
         }
 
         // Partial term matches
-        const termMatches = queryTerms.filter(term => content.includes(term)).length;
+        const termMatches = queryTerms.filter((term: any) => content.includes(term)).length;
         score += termMatches;
 
         if (score > 0) {
@@ -129,7 +129,7 @@ export async function searchPlansHelper(svc, query) {
       }
 
       // Sort by relevance score
-      results.sort((a, b) => b.score - a.score);
+      results.sort((a: any, b: any) => b.score - a.score);
 
       logger.info(`Search "${query}" returned ${results.length} results`);
 
@@ -143,10 +143,10 @@ export async function searchPlansHelper(svc, query) {
   /**
    * MERGE - Merge multiple plans into one
    */
-export async function mergePlansHelper(svc, planIds, outputFilename, metadata = {}) {
+export async function mergePlansHelper(svc: any, planIds: any, outputFilename: any, metadata: Record<string, any> = {}) {
     try {
       let mergedContent = `# Merged Plans\n\nGenerated: ${new Date().toLocaleString()}\n\n`;
-      const sourceMetadata = {
+      const sourceMetadata: { merged_from: any[]; merged_date: string } = {
         merged_from: [],
         merged_date: new Date().toISOString(),
       };
@@ -154,7 +154,7 @@ export async function mergePlansHelper(svc, planIds, outputFilename, metadata = 
       // Collect content from each plan
       for (const planId of planIds) {
         try {
-          const plan = await svc.readPlan(planId);
+          const plan: any = await svc.readPlan(planId);
           mergedContent += `## ${plan.metadata.title || planId}\n\n`;
           mergedContent += plan.content + '\n\n---\n\n';
 
@@ -182,11 +182,11 @@ export async function mergePlansHelper(svc, planIds, outputFilename, metadata = 
   /**
    * Get plan statistics
    */
-export async function getPlanStatsHelper(svc, ) {
+export async function getPlanStatsHelper(svc: any, ) {
     try {
       const plans = Array.from(svc.plansIndex.values());
 
-      const stats = {
+      const stats: Record<string, any> = {
         totalPlans: plans.length,
         byStatus: {},
         byTag: {},
@@ -194,14 +194,14 @@ export async function getPlanStatsHelper(svc, ) {
         averageWords: 0,
       };
 
-      for (const plan of plans) {
+      for (const plan of plans as any[]) {
         // Count by status
         const status = plan.metadata.status || 'draft';
         stats.byStatus[status] = (stats.byStatus[status] || 0) + 1;
 
         // Count by tags
         if (plan.metadata.tags) {
-          plan.metadata.tags.forEach(tag => {
+          plan.metadata.tags.forEach((tag: any) => {
             stats.byTag[tag] = (stats.byTag[tag] || 0) + 1;
           });
         }

@@ -22,7 +22,7 @@ const logger = loggerModule?.logger || loggerModule?.default || loggerModule;
 
 
 export const methodsPart4 = {
-  getUserProfile(userId) {
+  getUserProfile(this: any, userId: any) {
     try {
       const conversation = this.conversations.get(userId);
       
@@ -43,7 +43,7 @@ export const methodsPart4 = {
       // Extract name and company from messages
       let name = null;
       let company = null;
-      const preferences = [];
+      const preferences: any[] = [];
       
       for (const message of messages) {
         if (!message) continue;
@@ -108,7 +108,7 @@ export const methodsPart4 = {
         // Extract preferences
         const prefMatch = text.match(/(?:i\s+prefer|prefer)\s+([^.!?]+)/gi);
         if (prefMatch) {
-          prefMatch.forEach(pref => {
+          prefMatch.forEach((pref: any) => {
             const cleaned = pref.replace(/^(?:i\s+prefer|prefer)\s+/i, '').trim();
             if (cleaned && !preferences.includes(cleaned)) {
               preferences.push(cleaned);
@@ -133,10 +133,10 @@ export const methodsPart4 = {
     }
   },
 
-  getLearningStats() {
+  getLearningStats(this: any) {
     const allConversations = Array.from(this.conversations.values());
-    const conversationsWithFeedback = allConversations.filter(c => c.feedback).length;
-    const averageRating = allConversations.reduce((sum, c) => sum + (c.feedback?.rating || 0), 0) / allConversations.length;
+    const conversationsWithFeedback = allConversations.filter((c: any) => c.feedback).length;
+    const averageRating = Number(allConversations.reduce((sum: any, c: any) => sum + (c.feedback?.rating || 0), 0)) / allConversations.length;
 
     return {
       totalConversations: this.conversations.size,
@@ -148,7 +148,7 @@ export const methodsPart4 = {
     };
   },
 
-  getEngineStats() {
+  getEngineStats(this: any) {
     return {
       conversationsStored: this.conversations.size,
       patternsIdentified: this.conversationPatterns.size,
@@ -157,12 +157,12 @@ export const methodsPart4 = {
     };
   },
 
-  async isReady() {
+  async isReady(this: any) {
     // Engine is ready immediately when instantiated
     return Promise.resolve(true);
   },
 
-  getConversationTopic(contactId) {
+  getConversationTopic(this: any, contactId: any) {
     try {
       if (!contactId) return 'general';
       
@@ -191,13 +191,13 @@ export const methodsPart4 = {
     }
   },
 
-  clearHistory() {
+  clearHistory(this: any) {
     this.conversationHistory = [];
     this.conversations.clear();
     return { success: true, cleared: true };
   },
 
-  getConversationContext(contactId) {
+  getConversationContext(this: any, contactId: any) {
     const conversation = this.conversations.get(contactId);
     if (!conversation) {
       return { 
@@ -221,7 +221,7 @@ export const methodsPart4 = {
     };
   },
 
-  clearConversationHistory(contactId) {
+  clearConversationHistory(this: any, contactId: any) {
     if (contactId) {
       this.conversations.delete(contactId);
       return { success: true, contactId };
@@ -231,7 +231,7 @@ export const methodsPart4 = {
     return { success: true, allCleared: true };
   },
 
-  getTopicHistory(contactId) {
+  getTopicHistory(this: any, contactId: any) {
     const conversation = this.conversations.get(contactId);
     if (!conversation || !conversation.topicHistory) {
       return [];

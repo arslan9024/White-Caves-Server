@@ -31,7 +31,12 @@ const logger = new Logger('CampaignExecutor');
  */
 class CampaignExecutor {
   
-  constructor({ newConversationGuard = null } = {}) {
+  newConversationGuard: any;
+  executionId: any;
+  campaignId: any;
+  results: any;
+
+  constructor({ newConversationGuard = null }: Record<string, any> = {}) {
     this.newConversationGuard = newConversationGuard;
     this.executionId = null;
     this.campaignId = null;
@@ -60,7 +65,7 @@ class CampaignExecutor {
    * 
    * @returns {Object} Execution results
    */
-  async executeCampaign(campaignId, accountPhone, maxMessages = 10, agents = []) {
+  async executeCampaign(campaignId: any, accountPhone: any, maxMessages = 10, agents: any[] = []) {
     try {
       this.executionId = uuidv4();
       this.campaignId = campaignId;
@@ -118,7 +123,7 @@ class CampaignExecutor {
       // ========== STEP 3: Filter contacts ==========
       this._log('Filtering contacts by pattern...');
       
-      const contacts = await ContactFilterService.getCampaignTargets({
+      const contacts = await new contactFilterService().getCampaignTargets({
         namePattern: targetFilters.namePattern,
         tags: targetFilters.tags,
         minInteractions: targetFilters.minInteractions,
@@ -173,7 +178,7 @@ class CampaignExecutor {
           // Get contact details from Google
           let contactName = contact.name;
           try {
-            const contactDetails = await contactLookupHandler.getContact(contact.googleId);
+            const contactDetails: any = await contactLookupHandler.getContact(contact.googleId);
             if (contactDetails?.name) {
               contactName = contactDetails.name;
             }
@@ -214,7 +219,7 @@ class CampaignExecutor {
           this._log(`Sending to recipient ${maskPhone(contact.phone)}...`);
           
           // Send message
-          const sendResult = await sendMessageWithReport(
+          const sendResult: any = await sendMessageWithReport(
             contact.phone,
             agent,
             message
@@ -293,7 +298,7 @@ class CampaignExecutor {
    * Replaces {name}, {phone}, {date}, etc.
    * @private
    */
-  _personalizeMessage(template, data) {
+  _personalizeMessage(template: any, data: any) {
     let message = template;
     
     // Replace placeholders
@@ -319,7 +324,7 @@ class CampaignExecutor {
    * Record execution log entry
    * @private
    */
-  _log(message) {
+  _log(message: any) {
     const logEntry = {
       timestamp: new Date(),
       message
@@ -333,7 +338,7 @@ class CampaignExecutor {
    * Record failure reason
    * @private
    */
-  _recordFailure(contact, reason) {
+  _recordFailure(contact: any, reason: any) {
     this.results.failureReasons.push({
       contact: maskPhone(contact.phone),
       contactName: contact.name,
@@ -382,7 +387,7 @@ class CampaignExecutor {
   }
 }
 
-function maskPhone(phone) {
+function maskPhone(phone: any) {
   const digits = String(phone || '').replace(/\D/g, '');
   return digits.length < 5 ? '[redacted]' : `***${digits.slice(-4)}`;
 }

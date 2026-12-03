@@ -3,7 +3,7 @@ import AnalyticsService from '../../services/AnalyticsService.js';
 
 const router = express.Router();
 
-function registerAnalyticsEndpoint(path, errorLabel, fetcher) {
+function registerAnalyticsEndpoint(path: any, errorLabel: any, fetcher: any) {
   router.get(path, async (req: any, res: any) => {
     try {
       const data = await fetcher(req);
@@ -33,10 +33,10 @@ registerAnalyticsEndpoint('/analytics/occupancy', 'fetch occupancy metrics', () 
 registerAnalyticsEndpoint('/analytics/areas', 'fetch area analytics', () =>
   AnalyticsService.getAllAreaAnalytics()
 );
-registerAnalyticsEndpoint('/analytics/area/:area', 'fetch area analytics', req =>
+registerAnalyticsEndpoint('/analytics/area/:area', 'fetch area analytics', (req: any) =>
   AnalyticsService.getAreaAnalytics(req.params.area)
 );
-registerAnalyticsEndpoint('/analytics/trends', 'fetch trend data', req =>
+registerAnalyticsEndpoint('/analytics/trends', 'fetch trend data', (req: any) =>
   AnalyticsService.getTrendData(req.query.startDate, req.query.endDate)
 );
 registerAnalyticsEndpoint('/analytics/export', 'export dashboard data', () =>

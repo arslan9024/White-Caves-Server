@@ -8,7 +8,7 @@ export async function callGovApiWithTimeout<T>(
   try {
     return await Promise.race([
       fn(),
-      new Promise<never>((_, reject) => {
+      new Promise<never>((_: any, reject: any) => {
         timer = setTimeout(() => reject(new Error(`GOV_API_TIMEOUT_${timeoutMs}MS`)), timeoutMs);
       }),
     ]);

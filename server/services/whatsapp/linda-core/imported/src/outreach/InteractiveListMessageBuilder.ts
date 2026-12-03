@@ -12,7 +12,7 @@ export class InteractiveListMessageBuilder {
     description,
     buttonText = 'View Options',
     sections = [],
-  }) {
+  }: any) {
     if (!title || !description) throw new Error('title and description are required');
     if (!Array.isArray(sections) || sections.length === 0) {
       throw new Error('At least one section is required for list message');
@@ -23,9 +23,9 @@ export class InteractiveListMessageBuilder {
       title,
       description,
       buttonText,
-      sections: sections.map((sec, secIdx) => ({
+      sections: sections.map((sec: any, secIdx: any) => ({
         title: sec.title || `Section ${secIdx + 1}`,
-        rows: (sec.rows || []).map((row, rowIdx) => ({
+        rows: (sec.rows || []).map((row: any, rowIdx: any) => ({
           id: row.id || `row_${secIdx}_${rowIdx}`,
           title: row.title,
           description: row.description || '',
@@ -34,7 +34,7 @@ export class InteractiveListMessageBuilder {
     };
   }
 
-  buildQuickReplyButtons(text, buttons = []) {
+  buildQuickReplyButtons(text: any, buttons: any[] = []) {
     if (!text) throw new Error('text body is required for buttons');
     if (buttons.length > 3) {
       throw new Error('WhatsApp allows maximum 3 quick reply buttons');
@@ -43,7 +43,7 @@ export class InteractiveListMessageBuilder {
     return {
       type: 'quick_reply',
       body: text,
-      buttons: buttons.map((btn, idx) => ({
+      buttons: buttons.map((btn: any, idx: any) => ({
         id: btn.id || `btn_${idx}`,
         displayText: btn.displayText || btn.text,
       })),

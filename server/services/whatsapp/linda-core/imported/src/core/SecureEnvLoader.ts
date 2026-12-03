@@ -6,6 +6,8 @@
  */
 
 export class SecureEnvLoader {
+  placeholderPatterns: any;
+
   constructor() {
     this.placeholderPatterns = [
       'changeme',
@@ -24,10 +26,10 @@ export class SecureEnvLoader {
    * @param {string} value
    * @returns {boolean}
    */
-  isPlaceholder(value) {
+  isPlaceholder(value: any) {
     if (!value || typeof value !== 'string') return true;
     const lower = value.trim().toLowerCase();
-    return this.placeholderPatterns.some(p => lower.includes(p)) || lower.length < 4;
+    return this.placeholderPatterns.some((p: any) => lower.includes(p)) || lower.length < 4;
   }
 
   /**
@@ -36,8 +38,8 @@ export class SecureEnvLoader {
    * @param {Object} [envSource]
    * @returns {{ valid: boolean, errors: Array<string> }}
    */
-  validateEnvironment(requiredKeys = [], envSource = process.env) {
-    const errors = [];
+  validateEnvironment(requiredKeys: any[] = [], envSource = process.env) {
+    const errors: any[] = [];
 
     for (const key of requiredKeys) {
       const val = envSource[key];

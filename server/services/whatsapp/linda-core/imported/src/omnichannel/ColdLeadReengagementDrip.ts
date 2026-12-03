@@ -13,7 +13,7 @@ export class ColdLeadReengagementDrip {
    * @param {number} leadProfile.daysInactive
    * @returns {Object}
    */
-  generateReengagementPayload(leadProfile) {
+  generateReengagementPayload(leadProfile: any) {
     const isReadyForDrip = leadProfile.daysInactive >= 60;
     const comm = leadProfile.preferredCommunity || 'Dubai';
 

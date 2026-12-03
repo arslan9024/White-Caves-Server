@@ -5,9 +5,9 @@ import { sanitizeClientId } from "../sessions/SessionLoginDetector.js";
 
 const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const STATUS_DIR = path.join(PROJECT_ROOT, "data", "device-status");
-const statusPath = number => path.join(STATUS_DIR, `${sanitizeClientId(number)}.json`);
+const statusPath = (number: any) => path.join(STATUS_DIR, `${sanitizeClientId(number)}.json`);
 
-export const createDeviceStatusFile = (number) => {
+export const createDeviceStatusFile = (number: any) => {
   const statusFile = statusPath(number);
   fs.mkdirSync(STATUS_DIR, { recursive: true });
   
@@ -24,7 +24,7 @@ export const createDeviceStatusFile = (number) => {
   return status;
 };
 
-export const getDeviceStatus = (number) => {
+export const getDeviceStatus = (number: any) => {
   try {
     const id = sanitizeClientId(number);
     const candidates = [
@@ -34,7 +34,7 @@ export const getDeviceStatus = (number) => {
         ? [path.join(PROJECT_ROOT, "sessions", `session-${number}`, "device-status.json")]
         : []),
     ];
-    const existing = candidates.find(file => fs.existsSync(file));
+    const existing = candidates.find((file: any) => fs.existsSync(file));
     if (existing) {
       return JSON.parse(fs.readFileSync(existing, "utf8"));
     }
@@ -45,7 +45,7 @@ export const getDeviceStatus = (number) => {
   return null;
 };
 
-export const updateDeviceStatus = (number, updates) => {
+export const updateDeviceStatus = (number: any, updates: any) => {
   const statusFile = statusPath(number);
   
   try {
@@ -63,7 +63,7 @@ export const updateDeviceStatus = (number, updates) => {
   }
 };
 
-export const displayDeviceStatus = (number) => {
+export const displayDeviceStatus = (number: any) => {
   const status = getDeviceStatus(number);
   
   console.log("\n╔════════════════════════════════════════════════════════════╗");
@@ -109,7 +109,7 @@ export const displayDeviceStatus = (number) => {
   }
 };
 
-export const displayAuthenticationSuccess = (number, authMethod) => {
+export const displayAuthenticationSuccess = (number: any, authMethod: any) => {
   console.clear();
   console.log("\n╔════════════════════════════════════════════════════════════╗");
   console.log("║      ✅ DEVICE LINKED SUCCESSFULLY!                       ║");

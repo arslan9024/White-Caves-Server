@@ -55,7 +55,7 @@ export const createTransaction = async (req: Request, res: Response): Promise<vo
 
     const hasVerifiedKyc =
       Array.isArray(linkedLead.tags) &&
-      linkedLead.tags.some(tag => String(tag).toLowerCase() === 'kyc_verified');
+      linkedLead.tags.some((tag: any) => String(tag).toLowerCase() === 'kyc_verified');
 
     if (!hasVerifiedKyc) {
       throw new AppError(
@@ -121,7 +121,7 @@ export const updateTransaction = async (req: Request, res: Response): Promise<vo
   });
 
   // Wrap in Prisma transaction for atomicity (prevent race conditions)
-  const transaction = await prisma.$transaction(async tx => {
+  const transaction = await prisma.$transaction(async (tx: any) => {
     const existing = await tx.transaction.findUnique({ where: { id } });
     if (!existing) throw new AppError('Transaction not found', 404);
 
@@ -224,7 +224,7 @@ export const deleteTransaction = async (req: Request, res: Response): Promise<vo
     throw new AppError('Only managers can delete transactions', 403);
   }
 
-  await prisma.$transaction(async tx => {
+  await prisma.$transaction(async (tx: any) => {
     await tx.transaction.delete({ where: { id } });
 
     await tx.activity.create({

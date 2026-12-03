@@ -1,24 +1,24 @@
 import ContactConsent from '../database/schemas/ContactConsentSchema.js';
 
-function normalizePhone(phoneNumber) {
+function normalizePhone(phoneNumber: any) {
   return typeof phoneNumber === 'string' ? phoneNumber.replace(/\D/g, '') : '';
 }
 
 class ContactConsentService {
-  static async getConsent(phoneNumber) {
+  static async getConsent(phoneNumber: any) {
     const normalized = normalizePhone(phoneNumber);
     if (!normalized) return null;
     return ContactConsent.findOne({ phoneNumber: normalized }).lean();
   }
 
-  static async hasConsent(phoneNumber) {
+  static async hasConsent(phoneNumber: any) {
     const normalized = normalizePhone(phoneNumber);
     if (!normalized) return false;
     const consent = await ContactConsent.findOne({ phoneNumber: normalized }).lean();
     return consent?.status === 'granted';
   }
 
-  static async setConsent(phoneNumber, { granted, source, evidence, updatedBy } = {}) {
+  static async setConsent(phoneNumber: any, { granted, source, evidence, updatedBy }: Record<string, any> = {}) {
     const normalized = normalizePhone(phoneNumber);
     if (normalized.length < 7 || normalized.length > 15) {
       throw new Error('A valid phone number is required.');

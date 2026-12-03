@@ -12,40 +12,40 @@ import path from 'path';
 
 const FILE = /^owners-(\d{4}-\d{2}-\d{2})\.json$/;
 
-export function compactOwners(owners) {
-  return owners.map(owner => ({
+export function compactOwners(owners: any) {
+  return owners.map((owner: any) => ({
     key: owner.key,
     name: owner.name || '',
     projects: owner.projects || [],
-    numbers: (owner.numbers || []).map(number => number.digits),
+    numbers: (owner.numbers || []).map((number: any) => number.digits),
     status: owner.status || '',
     flagged: Boolean(owner.flagged),
   }));
 }
 
 /** Changes from `before` to `after` (compact owner lists). */
-export function diffOwners(before, after) {
+export function diffOwners(before: any, after: any) {
   const byNumber = new Map();
   for (const owner of before) for (const number of owner.numbers) byNumber.set(number, owner);
   const matched = new Set();
-  const diff = { added: [], removed: [], numbersAdded: [], statusChanged: [], newlyFlagged: [] };
+  const diff: any = { added: [], removed: [], numbersAdded: [], statusChanged: [], newlyFlagged: [] };
   for (const owner of after) {
-    const previous = owner.numbers.map(number => byNumber.get(number)).find(Boolean);
+    const previous = owner.numbers.map((number: any) => byNumber.get(number)).find(Boolean);
     if (!previous) {
       diff.added.push(owner);
       continue;
     }
     matched.add(previous);
-    const extra = owner.numbers.filter(number => !previous.numbers.includes(number));
+    const extra = owner.numbers.filter((number: any) => !previous.numbers.includes(number));
     if (extra.length) diff.numbersAdded.push({ owner, numbers: extra });
     if (previous.status !== owner.status) diff.statusChanged.push({ owner, from: previous.status, to: owner.status });
     if (owner.flagged && !previous.flagged) diff.newlyFlagged.push(owner);
   }
-  diff.removed = before.filter(owner => !matched.has(owner));
+  diff.removed = before.filter((owner: any) => !matched.has(owner));
   return diff;
 }
 
-export function diffSummary(diff, previousDay) {
+export function diffSummary(diff: any, previousDay: any) {
   if (!previousDay) return 'First owners snapshot saved; changes are reported from the next day.';
   const parts = [
     `${diff.added.length} new owner(s)`,
@@ -58,29 +58,31 @@ export function diffSummary(diff, previousDay) {
 }
 
 export class OwnerSnapshotStore {
-  constructor({ directory = path.resolve('data', 'outreach', 'snapshots'), keep = 60 } = {}) {
+    directory: any;
+  keep: any;
+constructor({ directory = path.resolve('data', 'outreach', 'snapshots'), keep = 60 }: Record<string, any> = {}) {
     this.directory = directory;
     this.keep = keep;
   }
 
   days() {
     try {
-      return fs.readdirSync(this.directory).map(name => FILE.exec(name)?.[1]).filter(Boolean).sort();
+      return fs.readdirSync(this.directory).map((name: any) => FILE.exec(name)?.[1]).filter(Boolean).sort();
     } catch (error: any) {
       if (error.code === 'ENOENT') return [];
       throw error;
     }
   }
 
-  read(day) {
+  read(day: any) {
     const data = JSON.parse(fs.readFileSync(path.join(this.directory, `owners-${day}.json`), 'utf8'));
     return Array.isArray(data?.owners) ? data.owners : [];
   }
 
   /** Saves today's snapshot and returns the diff to the latest earlier day. */
-  record(owners, day, { title = '' } = {}) {
+  record(owners: any, day: any, { title = '' }: Record<string, any> = {}) {
     const compact = compactOwners(owners);
-    const previousDay = this.days().filter(item => item < day).pop() || null;
+    const previousDay = this.days().filter((item: any) => item < day).pop() || null;
     const diff = previousDay ? diffOwners(this.read(previousDay), compact) : null;
     fs.mkdirSync(this.directory, { recursive: true });
     const file = path.join(this.directory, `owners-${day}.json`);

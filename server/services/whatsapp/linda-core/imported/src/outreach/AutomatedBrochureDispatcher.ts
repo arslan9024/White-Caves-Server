@@ -6,6 +6,8 @@
  */
 
 export class AutomatedBrochureDispatcher {
+  brochureCatalog: any;
+
   constructor() {
     this.brochureCatalog = new Map([
       ['DOWNTOWN-BURJ', { title: 'Burj Crown Luxury Suites', url: 'https://brochures.agency.ae/downtown-burj.pdf', sizeMb: 4.2 }],
@@ -30,7 +32,7 @@ export class AutomatedBrochureDispatcher {
    * @param {string} clientName
    * @returns {string}
    */
-  formatBrochureMessage(brochure, clientName = 'Valued Client') {
+  formatBrochureMessage(brochure: any, clientName = 'Valued Client') {
     return [
       `📁 *Exclusive Brochure: ${brochure.title}*`,
       `Hi ${clientName}, here is the official architectural brochure and floor plan guide you requested:`,

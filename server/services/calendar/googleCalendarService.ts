@@ -19,7 +19,7 @@ export interface GoogleCalendarEventInput {
 const REQUIRED_ENV = ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'GOOGLE_REDIRECT_URI'] as const;
 
 const assertGoogleOauthConfigured = (): void => {
-  const missing = REQUIRED_ENV.filter(key => !process.env[key]);
+  const missing = REQUIRED_ENV.filter((key: any) => !process.env[key]);
   if (missing.length > 0) {
     throw new Error(`Google OAuth not configured. Missing: ${missing.join(', ')}`);
   }

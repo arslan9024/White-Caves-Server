@@ -84,8 +84,8 @@ export async function queryPropertyUnit(input: {
 
   const unitNode = unitMatches[0];
   const directChildren = await listChildNodes(unitNode.id, false, client);
-  const childFolders = directChildren.filter(c => c.mimeType === FOLDER_MIME);
-  const uncategorizedFiles = directChildren.filter(c => c.mimeType !== FOLDER_MIME);
+  const childFolders = directChildren.filter((c: any) => c.mimeType === FOLDER_MIME);
+  const uncategorizedFiles = directChildren.filter((c: any) => c.mimeType !== FOLDER_MIME);
 
   const buckets: Record<UnitSubfolderKey, DriveNode[]> = {
     housePictures: [],
@@ -98,8 +98,8 @@ export async function queryPropertyUnit(input: {
 
   for (const folder of childFolders) {
     const keyName = normalizeNameKey(folder.name);
-    const matchedBucket = (Object.keys(SUBFOLDER_ALIASES) as UnitSubfolderKey[]).find(k =>
-      SUBFOLDER_ALIASES[k].includes(keyName)
+    const matchedBucket = (Object.keys(SUBFOLDER_ALIASES) as UnitSubfolderKey[]).find((k: any) =>
+      (SUBFOLDER_ALIASES as Record<string, any>)[k].includes(keyName)
     );
     const files = await listChildNodes(folder.id, false, client);
     if (matchedBucket) {
@@ -116,14 +116,14 @@ export async function queryPropertyUnit(input: {
     project: { id: projectNode.id, name: projectNode.name },
     unit: { id: unitNode.id, name: unitNode.name },
     duplicateUnitFoldersFound:
-      unitMatches.length > 1 ? unitMatches.map(u => ({ id: u.id, name: u.name })) : [],
+      unitMatches.length > 1 ? unitMatches.map((u: any) => ({ id: u.id, name: u.name })) : [],
     ...buckets,
     customSubfolders,
     uncategorizedFiles,
     photoUrls: buckets.housePictures
-      .filter(f => IMAGE_MIMES.has(f.mimeType))
+      .filter((f: any) => IMAGE_MIMES.has(f.mimeType))
       .map(
-        f =>
+        (f: any) =>
           f.thumbnailLink?.replace(/=s\d+$/, '=s1200') ||
           `https://drive.google.com/uc?export=view&id=${f.id}`
       ),
@@ -161,18 +161,18 @@ export async function auditAreaFormula(
   const client = clientOverride || createInventoryDriveClient();
   const { area, projects } = await listProjectsInArea(areaName, rootFolderId, client);
   const trailingSpaceProjects = projects
-    .filter(p => p.name !== p.name.trim())
-    .map(p => ({ id: p.id, name: p.name }));
+    .filter((p: any) => p.name !== p.name.trim())
+    .map((p: any) => ({ id: p.id, name: p.name }));
   const duplicateProjects = await detectDuplicateFolders(area.id, client);
 
   return {
     area: { id: area.id, name: area.name, hasTrailingSpace: area.name !== area.name.trim() },
     totalProjects: projects.length,
     trailingSpaceProjects,
-    duplicateProjects: duplicateProjects.map(g => ({
+    duplicateProjects: duplicateProjects.map((g: any) => ({
       normalizedName: g.normalizedName,
       count: g.folders.length,
-      ids: g.folders.map(f => f.id),
+      ids: g.folders.map((f: any) => f.id),
     })),
   };
 }

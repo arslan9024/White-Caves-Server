@@ -14,10 +14,10 @@ export class AiVideoWalkthroughGenerator {
    * @param {Array<string>} property.imageUrls
    * @returns {Object} Video rendering storyboard plan
    */
-  generateStoryboard(property = {}) {
+  generateStoryboard(property: Record<string, any> = {}) {
     const { title = 'Dubai Property', priceAed = 0, imageUrls = [] } = property;
 
-    const scenes = imageUrls.slice(0, 5).map((url, idx) => {
+    const scenes = imageUrls.slice(0, 5).map((url: any, idx: any) => {
       let label = 'Living Area';
       if (idx === 0) label = 'Grand Entrance & Architecture';
       else if (idx === 1) label = 'Master Bedroom Suite';

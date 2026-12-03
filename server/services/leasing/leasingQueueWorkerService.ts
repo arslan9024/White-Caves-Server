@@ -111,7 +111,7 @@ export async function processDueQueueBatch(limit = 20, dbOverride?: any) {
         data: { status: 'processed', processedAt: now },
       });
       processedCount++;
-    } catch (sendErr) {
+    } catch (sendErr: any) {
       const retries = Number(payload.retryCount || 0) + 1;
       const errMsg = sendErr instanceof Error ? sendErr.message : String(sendErr);
       log.warn(`Failed sending queued message ${item.id} (attempt ${retries}/${MAX_DELIVERY_RETRIES}):`, errMsg);
@@ -146,7 +146,7 @@ export function startLeasingQueueScheduler(intervalMs = 60_000): void {
     if (workerTickRunning) return;
     workerTickRunning = true;
     void processDueQueueBatch(20)
-      .catch(err => log.warn('Scheduled FollowUpQueue tick failed:', err))
+      .catch((err: any) => log.warn('Scheduled FollowUpQueue tick failed:', err))
       .finally(() => {
         workerTickRunning = false;
       });

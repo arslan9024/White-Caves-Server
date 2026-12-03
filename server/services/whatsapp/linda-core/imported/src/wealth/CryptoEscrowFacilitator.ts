@@ -8,7 +8,10 @@ export class CryptoEscrowFacilitator {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  approvedTokens: any;
+  varaBrokerOtcFeePct: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.approvedTokens = ['USDT', 'USDC', 'BTC', 'ETH'];
     this.varaBrokerOtcFeePct = options.varaBrokerOtcFeePct || 1.25; // Standard 1.25% VARA licensed OTC conversion fee
   }
@@ -21,7 +24,7 @@ export class CryptoEscrowFacilitator {
    * @param {number} [params.tokenSpotPriceUsd=1.0]
    * @returns {Object}
    */
-  facilitateSettlement({ token, targetPropertyPriceAed, tokenSpotPriceUsd = 1.0 }) {
+  facilitateSettlement({ token, targetPropertyPriceAed, tokenSpotPriceUsd = 1.0 }: any) {
     const symbol = (token || 'USDT').toUpperCase().trim();
     const isApprovedToken = this.approvedTokens.includes(symbol);
 

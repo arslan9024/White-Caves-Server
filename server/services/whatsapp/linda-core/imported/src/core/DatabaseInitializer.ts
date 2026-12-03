@@ -16,7 +16,7 @@ import services from './ServiceRegistry.js';
  * Initialize database context and analytics from the organized sheet.
  * @param {Function} logBot - (msg, level) => void
  */
-export async function initializeDatabase(logBot) {
+export async function initializeDatabase(logBot: any) {
   logBot('Initializing database and analytics...', 'info');
 
   try {

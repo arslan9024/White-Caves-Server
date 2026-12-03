@@ -17,12 +17,12 @@ export async function getLeadStats(_req: RouteRequest, res: Response): Promise<v
   ]);
 
   const statusCounts: Record<string, number> = {};
-  byStatus.forEach(s => {
+  byStatus.forEach((s: any) => {
     statusCounts[s.status] = s._count._all;
   });
 
   const sourceCounts: Record<string, number> = {};
-  bySource.forEach(s => {
+  bySource.forEach((s: any) => {
     sourceCounts[s.source] = s._count._all;
   });
 
@@ -72,23 +72,23 @@ export async function getFunnelAnalytics(req: RouteRequest, res: Response): Prom
     where: { createdAt: { gte: since } },
     _count: true,
   });
-  const statusCountMap = Object.fromEntries(grouped.map(g => [g.status, g._count]));
-  const counts = STATUSES.map(s => statusCountMap[s] ?? 0);
-  const total = counts.reduce((sum, c) => sum + c, 0);
+  const statusCountMap = Object.fromEntries(grouped.map((g: any) => [g.status, g._count]));
+  const counts = STATUSES.map((s: any) => statusCountMap[s] ?? 0);
+  const total = counts.reduce((sum: any, c: any) => sum + c, 0);
 
   const viewingLeadIds = await prisma.viewing.findMany({
     where: { createdAt: { gte: since } },
     select: { leadId: true },
     distinct: ['leadId'],
   });
-  const viewingCount = viewingLeadIds.filter(v => v.leadId).length;
+  const viewingCount = viewingLeadIds.filter((v: any) => v.leadId).length;
 
   const offerLeadIds = await prisma.offer.findMany({
     where: { createdAt: { gte: since } },
     select: { leadId: true },
     distinct: ['leadId'],
   });
-  const offerCount = offerLeadIds.filter(o => o.leadId).length;
+  const offerCount = offerLeadIds.filter((o: any) => o.leadId).length;
 
   const wonCount = counts[STATUSES.indexOf('won')];
 
@@ -97,7 +97,7 @@ export async function getFunnelAnalytics(req: RouteRequest, res: Response): Prom
   const wonRate = total > 0 ? Math.round((wonCount / total) * 1000) / 10 : 0;
 
   const stageLabels = ['New', 'Contacted', 'Qualified', 'Viewing Scheduled', 'Offer Made', 'Won'];
-  const stages = stageLabels.map((label, i) => {
+  const stages = stageLabels.map((label: any, i: any) => {
     const count = counts[i] ?? 0;
     const prev = i > 0 ? (counts[i - 1] ?? 0) : count;
     const dropOffPct = prev > 0 ? Math.round(((prev - count) / prev) * 100) : 0;

@@ -12,7 +12,7 @@ export class PdfBrochureDrawerBackend {
    * @param {string} fileName
    * @returns {Object} PDF preview descriptor
    */
-  extractPreviewMetadata(pdfBuffer, fileName = 'brochure.pdf') {
+  extractPreviewMetadata(pdfBuffer: any, fileName = 'brochure.pdf') {
     if (!Buffer.isBuffer(pdfBuffer) || pdfBuffer.length === 0) {
       return { valid: false, fileName, pageCount: 0 };
     }

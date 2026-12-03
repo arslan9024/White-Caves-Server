@@ -120,7 +120,7 @@ export async function listChildNodes(
     includeItemsFromAllDrives: true,
     orderBy: 'folder,name',
   });
-  return (res.data.files || []).map(f => ({
+  return (res.data.files || []).map((f: any) => ({
     id: f.id || '',
     name: f.name || 'Untitled',
     mimeType: f.mimeType || '',
@@ -138,7 +138,7 @@ export async function findMatchingChildFolders(
 ): Promise<DriveNode[]> {
   const children = await listChildNodes(parentId, true, clientOverride);
   const targets = new Set(namesOrAliases.map(normalizeNameKey));
-  return children.filter(c => targets.has(normalizeNameKey(c.name)));
+  return children.filter((c: any) => targets.has(normalizeNameKey(c.name)));
 }
 
 export async function findChildFolderByName(
@@ -196,8 +196,8 @@ export async function detectDuplicateFolders(
     groups.get(key)!.push(folder);
   }
   return Array.from(groups.entries())
-    .filter(([, list]) => list.length > 1)
-    .map(([normalizedName, list]) => ({ normalizedName, folders: list }));
+    .filter(([, list]: any) => list.length > 1)
+    .map(([normalizedName, list]: any) => ({ normalizedName, folders: list }));
 }
 
 export async function mergeFolderListIntoPrimary(input: {

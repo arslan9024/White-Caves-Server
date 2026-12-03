@@ -57,7 +57,7 @@ const HomepageFeatureSchema = new mongoose.Schema({
 HomepageFeatureSchema.index({ dateActive: 1 }, { unique: true });
 HomepageFeatureSchema.index({ isActive: 1, dateActive: -1 });
 
-HomepageFeatureSchema.statics.getTodaysFeatured = async function() {
+HomepageFeatureSchema.statics.getTodaysFeatured = async function(this: any) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const tomorrow = new Date(today);
@@ -69,7 +69,7 @@ HomepageFeatureSchema.statics.getTodaysFeatured = async function() {
   });
 };
 
-HomepageFeatureSchema.statics.getMostRecent = async function() {
+HomepageFeatureSchema.statics.getMostRecent = async function(this: any) {
   return this.findOne({ isActive: true }).sort({ dateActive: -1 });
 };
 

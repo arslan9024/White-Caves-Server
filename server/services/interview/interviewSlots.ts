@@ -1,6 +1,6 @@
 export class InterviewSlotsHelper {
   static generateTimeSlots(count = 5) {
-    const slots = [];
+    const slots: any[] = [];
     const now = new Date();
     let currentDate = new Date(now);
     currentDate.setDate(currentDate.getDate() + 1); // Start from tomorrow
@@ -45,7 +45,7 @@ export class InterviewSlotsHelper {
    * Generate alternative slots (different times)
    */
   static generateAlternativeSlots() {
-    const slots = [];
+    const slots: any[] = [];
     const now = new Date();
     let currentDate = new Date(now);
     currentDate.setDate(currentDate.getDate() + 3); // Start 3 days from now
@@ -88,7 +88,7 @@ export class InterviewSlotsHelper {
   /**
    * Format slot for display
    */
-  static formatSlot(slot) {
+  static formatSlot(slot: any) {
     if (typeof slot === 'string') {
       return slot; // Already formatted
     }
@@ -99,7 +99,7 @@ export class InterviewSlotsHelper {
   /**
    * Format date and time
    */
-  static formatDateTime(dateString) {
+  static formatDateTime(dateString: any) {
     const date = new Date(dateString);
     return date.toLocaleDateString('en-US', {
       timeZone: 'UTC',
@@ -115,7 +115,7 @@ export class InterviewSlotsHelper {
   /**
    * Get day name from date
    */
-  static getDayName(date) {
+  static getDayName(date: any) {
     const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
     return days[date.getDay()];
   }
@@ -132,7 +132,7 @@ export class InterviewSlotsHelper {
   /**
    * Format phone number for WhatsApp
    */
-  static formatPhoneForWhatsApp(phone) {
+  static formatPhoneForWhatsApp(phone: any) {
     if (!phone) return '';
 
     // Remove all non-digits
@@ -162,7 +162,7 @@ export class InterviewSlotsHelper {
   /**
    * Extract decline reason from message
    */
-  static extractDeclineReason(message) {
+  static extractDeclineReason(message: any) {
     if (/busy|don't have time|schedule|can't/i.test(message)) {
       return 'Scheduling conflict';
     }

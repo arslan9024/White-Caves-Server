@@ -6,7 +6,7 @@
 import services from '../../core/ServiceRegistry.js';
 import { OUTPUT_CHUNK_SIZE } from './bridgeConstants.js';
 
-export function normalizePhone(value) {
+export function normalizePhone(value: any) {
   if (!value) {
     return '';
   }
@@ -31,7 +31,7 @@ export function formatUptime(ms = 0) {
   return `${m}m`;
 }
 
-export function calculateHealthScore(device) {
+export function calculateHealthScore(device: any) {
   if (!device) {
     return 0;
   }
@@ -50,7 +50,7 @@ export function calculateHealthScore(device) {
   return Math.min(100, score);
 }
 
-export function isPrimaryMasterLinked(accountConfigManager, deviceLinkedManager) {
+export function isPrimaryMasterLinked(accountConfigManager: any, deviceLinkedManager: any) {
   const acm = accountConfigManager || services.get('accountConfigManager');
   const dm = deviceLinkedManager || services.get('deviceLinkedManager');
   if (!acm || !dm) {
@@ -61,12 +61,12 @@ export function isPrimaryMasterLinked(accountConfigManager, deviceLinkedManager)
 }
 
 /** Run `fn`, capturing console.log output (ANSI stripped) instead of printing it. */
-export async function captureConsoleOutput(fn) {
+export async function captureConsoleOutput(fn: any) {
   const originalLog = console.log;
   const originalClear = console.clear;
-  const lines = [];
+  const lines: any[] = [];
   console.log = (...args) => {
-    const text = args.map((a) => String(a)).join(' ');
+    const text = args.map((a: any) => String(a)).join(' ');
     // eslint-disable-next-line no-control-regex
     lines.push(text.replace(/\x1B\[[0-9;]*m/g, ''));
   };
@@ -81,14 +81,14 @@ export async function captureConsoleOutput(fn) {
 }
 
 /** Split long text into numbered WhatsApp-sized chunks. */
-export function chunkOutput(output, chunkSize = OUTPUT_CHUNK_SIZE) {
+export function chunkOutput(output: any, chunkSize = OUTPUT_CHUNK_SIZE) {
   if (output.length <= chunkSize) {
     return [output];
   }
-  const chunks = [];
+  const chunks: any[] = [];
   for (let i = 0; i < output.length; i += chunkSize) {
     chunks.push(output.slice(i, i + chunkSize));
   }
-  return chunks.map((chunk, i) => `(${i + 1}/${chunks.length}) ${chunk}`);
+  return chunks.map((chunk: any, i: any) => `(${i + 1}/${chunks.length}) ${chunk}`);
 }
 

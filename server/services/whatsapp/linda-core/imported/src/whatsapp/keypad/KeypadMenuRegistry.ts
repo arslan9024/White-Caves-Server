@@ -127,7 +127,7 @@ export const MENUS = {
  * @param {object} menu
  * @returns {string}
  */
-export function formatMenuScreen(menu) {
+export function formatMenuScreen(menu: any) {
   let text = `${menu.title}\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
   if (menu.description) {
     text += `${menu.description}\n\n`;
@@ -152,8 +152,8 @@ export function formatMenuScreen(menu) {
  * @param {string} menuId
  * @returns {object|null}
  */
-export function getMenu(menuId) {
-  return MENUS[menuId] || null;
+export function getMenu(menuId: any) {
+  return (MENUS as Record<string, any>)[menuId] || null;
 }
 
 /**
@@ -162,10 +162,10 @@ export function getMenu(menuId) {
  * @param {string} code
  * @returns {{ menu: object, option: object }|null}
  */
-export function findOptionByCode(code) {
+export function findOptionByCode(code: any) {
   const clean = String(code || '').trim();
   for (const menu of Object.values(MENUS)) {
-    for (const opt of menu.options) {
+    for (const opt of menu.options as any[]) {
       if (opt.code === clean || opt.key === clean) {
         return { menu, option: opt };
       }

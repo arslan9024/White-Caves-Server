@@ -26,7 +26,14 @@
  */
 
 class CircuitBreakerManager {
-  constructor(options = {}) {
+  failureThreshold: any;
+  resetTimeoutMs: any;
+  terminalDashboard: any;
+  circuits: any;
+  stats: any;
+  STATES: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.failureThreshold = options.failureThreshold || 5; // Open after 5 failures
     this.resetTimeoutMs = options.resetTimeoutMs || 30000; // Try recovery after 30 seconds
     this.terminalDashboard = options.terminalDashboard;
@@ -53,7 +60,7 @@ class CircuitBreakerManager {
    * Initialize circuit breaker for an account
    * @param {string} phone - Phone number / endpoint key
    */
-  initializeCircuit(phone) {
+  initializeCircuit(phone: any) {
     if (!phone || typeof phone !== 'string') {
       console.warn('[CircuitBreaker] initializeCircuit called with invalid phone:', phone);
       return;
@@ -75,7 +82,7 @@ class CircuitBreakerManager {
    * Record a successful operation
    * @param {string} phone
    */
-  recordSuccess(phone) {
+  recordSuccess(phone: any) {
     if (!phone || typeof phone !== 'string') return;
     this.initializeCircuit(phone);
     const circuit = this.circuits.get(phone);
@@ -95,7 +102,7 @@ class CircuitBreakerManager {
       }
       this.stats.totalCircuitResets++;
       this.stats.currentOpenCircuits = Array.from(this.circuits.values())
-        .filter(c => c.state === this.STATES.OPEN).length;
+        .filter((c: any) => c.state === this.STATES.OPEN).length;
       
       if (this.terminalDashboard?.updateAccountStatus) {
         this.terminalDashboard.updateAccountStatus(phone, {
@@ -111,7 +118,7 @@ class CircuitBreakerManager {
    * Record a failure
    * @param {string} phone
    */
-  recordFailure(phone) {
+  recordFailure(phone: any) {
     if (!phone || typeof phone !== 'string') return;
     this.initializeCircuit(phone);
     const circuit = this.circuits.get(phone);
@@ -146,7 +153,7 @@ class CircuitBreakerManager {
   /**
    * Schedule recovery test after timeout
    */
-  _scheduleRecoveryTest(phone) {
+  _scheduleRecoveryTest(phone: any) {
     const circuit = this.circuits.get(phone);
 
     if (circuit.resetTimer) {
@@ -171,7 +178,7 @@ class CircuitBreakerManager {
   /**
    * Check if circuit is open (requests should be rejected)
    */
-  isCircuitOpen(phone) {
+  isCircuitOpen(phone: any) {
     this.initializeCircuit(phone);
     const circuit = this.circuits.get(phone);
     return circuit.state === this.STATES.OPEN;
@@ -180,7 +187,7 @@ class CircuitBreakerManager {
   /**
    * Get circuit state for an account
    */
-  getCircuitState(phone) {
+  getCircuitState(phone: any) {
     this.initializeCircuit(phone);
     const circuit = this.circuits.get(phone);
 
@@ -200,7 +207,7 @@ class CircuitBreakerManager {
    * Get all circuit states
    */
   getAllCircuitStates() {
-    const states = [];
+    const states: any[] = [];
     for (const [phone, circuit] of this.circuits) {
       states.push({
         phone,
@@ -219,7 +226,7 @@ class CircuitBreakerManager {
   /**
    * Reset circuit for an account (manual reset)
    */
-  resetCircuit(phone) {
+  resetCircuit(phone: any) {
     const circuit = this.circuits.get(phone);
     if (!circuit) return false;
 
@@ -250,11 +257,11 @@ class CircuitBreakerManager {
    */
   getStatistics() {
     const openCircuits = Array.from(this.circuits.values())
-      .filter(c => c.state === this.STATES.OPEN).length;
+      .filter((c: any) => c.state === this.STATES.OPEN).length;
     const halfOpenCircuits = Array.from(this.circuits.values())
-      .filter(c => c.state === this.STATES.HALF_OPEN).length;
+      .filter((c: any) => c.state === this.STATES.HALF_OPEN).length;
     const closedCircuits = Array.from(this.circuits.values())
-      .filter(c => c.state === this.STATES.CLOSED).length;
+      .filter((c: any) => c.state === this.STATES.CLOSED).length;
 
     return {
       totalCircuits: this.circuits.size,

@@ -61,7 +61,7 @@ export interface ConversationMemoryState {
 export class ConversationMemory {
   private cache: Map<string, ConversationMemoryState>;
   private readonly MAX_HISTORY = 100;
-  private readonly MEMORY_TTL = 24 * 60 * 60 * 1000; // 24 hours
+  private readonly MEMORY_TTL = 24 * 60 * 60 * 1000;
 
   constructor() {
     this.cache = new Map();
@@ -188,7 +188,7 @@ export class ConversationMemory {
     }
 
     // Convert to array and store
-    context.patterns = Array.from(patterns.values()).sort((a, b) => b.frequency - a.frequency);
+    context.patterns = Array.from(patterns.values()).sort((a: any, b: any) => b.frequency - a.frequency);
   }
 
   /**
@@ -218,9 +218,9 @@ export class ConversationMemory {
 
     // Sort by prediction score and return top 3
     return Array.from(predictions.entries())
-      .sort((a, b) => b[1] - a[1])
+      .sort((a: any, b: any) => b[1] - a[1])
       .slice(0, 3)
-      .map(([intent]) => intent);
+      .map(([intent]: any) => intent);
   }
 
   /**
@@ -230,7 +230,7 @@ export class ConversationMemory {
     const now = new Date();
 
     for (const topic of topics) {
-      const existingTheme = context.themes.find((t) => t.topic === topic);
+      const existingTheme = context.themes.find((t: any) => t.topic === topic);
 
       if (existingTheme) {
         existingTheme.frequency += 1;
@@ -248,7 +248,7 @@ export class ConversationMemory {
 
     // Link entities to themes
     for (const theme of context.themes) {
-      const relatedEntities = entities.filter((e) => e.type.toLowerCase().includes(theme.topic));
+      const relatedEntities = entities.filter((e: any) => e.type.toLowerCase().includes(theme.topic));
       theme.relatedEntities = relatedEntities;
     }
   }
@@ -266,19 +266,19 @@ export class ConversationMemory {
     }
 
     // Extract budget preference
-    const prices = entities.filter((e) => e.type === 'PRICE');
+    const prices = entities.filter((e: any) => e.type === 'PRICE');
     if (prices.length > 0) {
       this.setPreference(context, 'BUDGET', prices[0].value, prices[0].confidence, 'STATED');
     }
 
     // Extract location preference
-    const locations = entities.filter((e) => e.type === 'LOCATION');
+    const locations = entities.filter((e: any) => e.type === 'LOCATION');
     if (locations.length > 0) {
       this.setPreference(context, 'LOCATION', locations[0].value, locations[0].confidence, 'STATED');
     }
 
     // Extract bedroom preference
-    const bedrooms = entities.filter((e) => e.type === 'BEDROOMS');
+    const bedrooms = entities.filter((e: any) => e.type === 'BEDROOMS');
     if (bedrooms.length > 0) {
       this.setPreference(context, 'BEDROOMS', bedrooms[0].value, bedrooms[0].confidence, 'STATED');
     }
@@ -294,7 +294,7 @@ export class ConversationMemory {
     confidence: number,
     source: 'STATED' | 'INFERRED' | 'HISTORY'
   ): void {
-    const existingIndex = context.userPreferences.findIndex((p) => p.key === key);
+    const existingIndex = context.userPreferences.findIndex((p: any) => p.key === key);
 
     if (existingIndex === -1) {
       context.userPreferences.push({ key, value, confidence, source });

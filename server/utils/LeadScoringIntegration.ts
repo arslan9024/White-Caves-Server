@@ -56,7 +56,7 @@ export class LeadScoringIntegration {
    * @param {Object} interviewSchedulingService - Service to update
    * @returns {Object} Integration result with routing decisions
    */
-  static integrateWithInterviewScheduling(candidateData, interviewSchedulingService) {
+  static integrateWithInterviewScheduling(candidateData: any, interviewSchedulingService: any) {
     const { leadScore, resumeScore } = candidateData;
 
     if (!leadScore) {
@@ -67,7 +67,15 @@ export class LeadScoringIntegration {
       };
     }
 
-    const decision = {
+    const decision: {
+      candidateId: any;
+      temperature: any;
+      leadScore: any;
+      resumeScore: any;
+      recommendations: any[];
+      autoActions: Array<{ action: string; config: Record<string, boolean | number>; timestamp: Date }>;
+      notes: string[];
+    } = {
       candidateId: candidateData.candidateId,
       temperature: leadScore.leadTemperature,
       leadScore: leadScore.overallScore,
@@ -133,7 +141,7 @@ export class LeadScoringIntegration {
    * @param {String} interactionContext - Context of interaction
    * @returns {Object} Template routing decision
    */
-  static integrateWithMessageRouting(candidateData, interactionContext = 'follow_up') {
+  static integrateWithMessageRouting(candidateData: any, interactionContext = 'follow_up') {
     const { leadScore } = candidateData;
 
     if (!leadScore) {
@@ -144,7 +152,7 @@ export class LeadScoringIntegration {
       };
     }
 
-    const routing = {
+    const routing: any = {
       candidateId: candidateData.candidateId,
       temperature: leadScore.leadTemperature,
       selectedTemplate: null,
@@ -209,7 +217,7 @@ export class LeadScoringIntegration {
    * @param {Object} intentAnalysis - Intent analysis
    * @returns {Object} Adjustment result
    */
-  static adjustResumeScoreBySentiment(resumeScore, conversationMetrics, intentAnalysis) {
+  static adjustResumeScoreBySentiment(resumeScore: any, conversationMetrics: any, intentAnalysis: any) {
     if (!this.INTEGRATION_CONFIG.resumeAdjustment.enabled) {
       return {
         adjusted: false,
@@ -232,7 +240,7 @@ export class LeadScoringIntegration {
     }
 
     let adjustment = 0;
-    const adjustmentReasons = [];
+    const adjustmentReasons: any[] = [];
 
     // Positive adjustments
     if (intentAnalysis?.sentiment > 0.5) {
@@ -276,12 +284,12 @@ export class LeadScoringIntegration {
     };
   }
 
-  static generateComprehensiveAssessment(candidateData) { return generateComprehensiveAssessmentHelper(this.INTEGRATION_CONFIG, candidateData); }
-  static getOverallRecommendation(leadScore) { return getOverallRecommendationHelper(this.INTEGRATION_CONFIG, leadScore); }
-  static identifyStrengths(leadScore, resumeScore) { return identifyStrengthsHelper(this.INTEGRATION_CONFIG, leadScore, resumeScore); }
-  static identifyWeaknesses(leadScore, resumeScore) { return identifyWeaknessesHelper(this.INTEGRATION_CONFIG, leadScore, resumeScore); }
-  static assessCulturalFit(leadScore) { return assessCulturalFitHelper(this.INTEGRATION_CONFIG, leadScore); }
-  static assessRisk(leadScore) { return assessRiskHelper(this.INTEGRATION_CONFIG, leadScore); }
-  static logDecision(context, decision) { return logDecisionHelper(this.INTEGRATION_CONFIG, context, decision); }
+  static generateComprehensiveAssessment(candidateData: any) { return generateComprehensiveAssessmentHelper(this.INTEGRATION_CONFIG, candidateData); }
+  static getOverallRecommendation(leadScore: any) { return getOverallRecommendationHelper(this.INTEGRATION_CONFIG, leadScore); }
+  static identifyStrengths(leadScore: any, resumeScore: any) { return identifyStrengthsHelper(this.INTEGRATION_CONFIG, leadScore, resumeScore); }
+  static identifyWeaknesses(leadScore: any, resumeScore: any) { return identifyWeaknessesHelper(this.INTEGRATION_CONFIG, leadScore, resumeScore); }
+  static assessCulturalFit(leadScore: any) { return assessCulturalFitHelper(this.INTEGRATION_CONFIG, leadScore); }
+  static assessRisk(leadScore: any) { return assessRiskHelper(this.INTEGRATION_CONFIG, leadScore); }
+  static logDecision(context: any, decision: any) { return logDecisionHelper(this.INTEGRATION_CONFIG, context, decision); }
 }
 export default LeadScoringIntegration;

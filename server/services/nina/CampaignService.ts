@@ -4,6 +4,9 @@ import PhoneNumberService from './PhoneNumberService.js';
 import BroadcastManager from './BroadcastManager.js';
 
 class CampaignService {
+  initialized: any;
+  blocklist: any;
+
   constructor() {
     this.initialized = false;
     this.blocklist = [];
@@ -32,8 +35,8 @@ class CampaignService {
     if (result.success) {
       this.blocklist = result.data
         .flat()
-        .map(n => PhoneNumberService.cleanNumber(n))
-        .filter(n => n.length > 0);
+        .map((n: any) => PhoneNumberService.cleanNumber(n))
+        .filter((n: any) => n.length > 0);
       console.log(`CampaignService: Loaded ${this.blocklist.length} blocked numbers`);
     }
   }
@@ -47,10 +50,10 @@ class CampaignService {
     return this.blocklist;
   }
 
-  async addToBlocklist(numbers) {
-    const cleaned = numbers.map(n => PhoneNumberService.cleanNumber(n)).filter(n => n.length > 0);
+  async addToBlocklist(numbers: any) {
+    const cleaned = numbers.map((n: any) => PhoneNumberService.cleanNumber(n)).filter((n: any) => n.length > 0);
     const currentSet = new Set(this.blocklist);
-    const newNumbers = [];
+    const newNumbers: any[] = [];
     for (const n of cleaned) {
       if (!currentSet.has(n)) {
         newNumbers.push(n);
@@ -61,14 +64,14 @@ class CampaignService {
     return newNumbers.length;
   }
 
-  async removeFromBlocklist(numbers) {
-    const cleanedSet = new Set(numbers.map(n => PhoneNumberService.cleanNumber(n)));
+  async removeFromBlocklist(numbers: any) {
+    const cleanedSet = new Set(numbers.map((n: any) => PhoneNumberService.cleanNumber(n)));
     const before = this.blocklist.length;
-    this.blocklist = this.blocklist.filter(n => !cleanedSet.has(n));
+    this.blocklist = this.blocklist.filter((n: any) => !cleanedSet.has(n));
     return before - this.blocklist.length;
   }
 
-  async getProjectNumbers(projectId) {
+  async getProjectNumbers(projectId: any) {
     const project = ProjectService.getProjectById(projectId);
     if (!project) {
       throw new Error('Project not found');
@@ -92,7 +95,7 @@ class CampaignService {
     };
   }
 
-  async createCampaign(config) {
+  async createCampaign(config: any) {
     const project = ProjectService.getProjectById(config.projectId);
     if (!project) {
       throw new Error('Project not found');
@@ -107,7 +110,7 @@ class CampaignService {
     });
 
     const numbers = await this.getProjectNumbers(project.id);
-    const validNumbers = numbers.valid.map(n => n.formatted);
+    const validNumbers = numbers.valid.map((n: any) => n.formatted);
     
     await BroadcastManager.prepareCampaign(
       campaign.id, 
@@ -118,7 +121,7 @@ class CampaignService {
     return campaign;
   }
 
-  async quickCampaign(projectName, message, options = {}) {
+  async quickCampaign(projectName: any, message: any, options: Record<string, any> = {}) {
     const project = ProjectService.getProjectByName(projectName);
     if (!project) {
       throw new Error(`Project "${projectName}" not found`);
@@ -132,23 +135,23 @@ class CampaignService {
     });
   }
 
-  async startCampaign(campaignId, clientPool, onProgress) {
+  async startCampaign(campaignId: any, clientPool: any, onProgress: any) {
     return BroadcastManager.startCampaign(campaignId, clientPool, onProgress);
   }
 
-  pauseCampaign(campaignId) {
+  pauseCampaign(campaignId: any) {
     return BroadcastManager.pauseCampaign(campaignId);
   }
 
-  resumeCampaign(campaignId) {
+  resumeCampaign(campaignId: any) {
     return BroadcastManager.resumeCampaign(campaignId);
   }
 
-  cancelCampaign(campaignId) {
+  cancelCampaign(campaignId: any) {
     return BroadcastManager.cancelCampaign(campaignId);
   }
 
-  getCampaign(campaignId) {
+  getCampaign(campaignId: any) {
     return BroadcastManager.getCampaign(campaignId);
   }
 
@@ -172,7 +175,7 @@ class CampaignService {
     };
   }
 
-  async getProjectSummary(projectId) {
+  async getProjectSummary(projectId: any) {
     const project = ProjectService.getProjectById(projectId);
     if (!project) {
       throw new Error('Project not found');

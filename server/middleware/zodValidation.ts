@@ -10,7 +10,7 @@ export function validateBody<T>(schema: ZodSchema<T>) {
     if (!parsed.success) {
       res.status(422).json({
         error: 'Validation failed',
-        issues: parsed.error.issues.map((i) => ({
+        issues: parsed.error.issues.map((i: any) => ({
           path: i.path.join('.'),
           message: i.message,
         })),

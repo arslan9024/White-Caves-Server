@@ -1,4 +1,5 @@
 import { logger } from '../utils/logger.js';
+import type { PushNotificationPayload, NotificationPreferences, NotificationLog } from './notificationTypes.js';
 
 export async function sendToDeviceHelper(svc: any, 
     userId: string,

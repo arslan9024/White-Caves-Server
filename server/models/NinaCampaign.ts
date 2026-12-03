@@ -70,23 +70,23 @@ const ninaCampaignSchema = new mongoose.Schema({
   }
 });
 
-ninaCampaignSchema.pre('save', function(next) {
+ninaCampaignSchema.pre('save', function(this: any, next: any) {
   this.updatedAt = Date.now();
   next();
 });
 
-ninaCampaignSchema.statics.getActive = function() {
+ninaCampaignSchema.statics.getActive = function(this: any) {
   return this.find({ status: { $in: ['pending', 'ready', 'running', 'paused'] } })
     .sort({ createdAt: -1 });
 };
 
-ninaCampaignSchema.statics.getHistory = function(limit = 50) {
+ninaCampaignSchema.statics.getHistory = function(this: any, limit = 50) {
   return this.find({ status: { $in: ['completed', 'cancelled'] } })
     .sort({ completedAt: -1 })
     .limit(limit);
 };
 
-ninaCampaignSchema.statics.getStats = async function() {
+ninaCampaignSchema.statics.getStats = async function(this: any) {
   const active = await this.countDocuments({ status: { $in: ['pending', 'ready', 'running', 'paused'] } });
   const completed = await this.countDocuments({ status: 'completed' });
   

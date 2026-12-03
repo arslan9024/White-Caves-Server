@@ -13,16 +13,16 @@ import { phoneKey } from './OwnerPhoneNormalizer.js';
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Priority: available/vacant property status first, then Sheet1 owners, then sheet order. */
-export function sortNewItems(items) {
-  return [...items].sort(({ owner: a }, { owner: b }) =>
+export function sortNewItems(items: any) {
+  return [...items].sort(({ owner: a }: any, { owner: b }: any) =>
     a.statusRank - b.statusRank || Number(b.inMain) - Number(a.inMain) || a.order - b.order);
 }
 
 /** Assigns each owner a local day: `perDay` per day and `monthlyLimit` per calendar month. */
-export function scheduleDays(owners, { startAt, timezone, dailyLimit, monthlyLimit, usedInStartMonth = 0, maxDays = 3660 }) {
-  const schedule = [];
+export function scheduleDays(owners: any, { startAt, timezone, dailyLimit, monthlyLimit, usedInStartMonth = 0, maxDays = 3660 }: any) {
+  const schedule: any[] = [];
   if (!owners.length) return schedule;
-  if (dailyLimit <= 0 || monthlyLimit <= 0) return owners.map(owner => ({ owner, day: null }));
+  if (dailyLimit <= 0 || monthlyLimit <= 0) return owners.map((owner: any) => ({ owner, day: null }));
   let at = startAt;
   let month = localDay(timezone, at).slice(0, 7);
   let usedMonth = usedInStartMonth;
@@ -59,20 +59,20 @@ export function scheduleDays(owners, { startAt, timezone, dailyLimit, monthlyLim
 export async function planOutreach({
   owners, projects, account, hasChat, budget, verifyNumber = null, verifyLimit = 20, skipFlagged = true,
   now = budget.now(),
-}) {
+}: any) {
   const { timezone, dailyLimit, monthlyLimit } = budget.config;
-  const existing = [];
-  const skipped = [];
-  const fresh = [];
+  const existing: any[] = [];
+  const skipped: any[] = [];
+  const fresh: any[] = [];
 
   for (const owner of owners) {
-    const project = owner.projects.find(name => projects.includes(name)) || owner.projects[0];
+    const project = owner.projects.find((name: any) => projects.includes(name)) || owner.projects[0];
     const item = { owner, project };
     if (skipFlagged && owner.flagged) {
       skipped.push({ ...item, reason: `do-not-contact: ${owner.flagReason}` });
       continue;
     }
-    const startedByLinda = owner.numbers.find(number => budget.has(account, number.digits));
+    const startedByLinda = owner.numbers.find((number: any) => budget.has(account, number.digits));
     if (startedByLinda) {
       existing.push({ ...item, matched: startedByLinda.digits, via: 'started by Linda' });
       continue;
@@ -90,8 +90,8 @@ export async function planOutreach({
 
   const usage = budget.usage(account, now);
   const ordered = sortNewItems(fresh);
-  const today = [];
-  const waiting = [];
+  const today: any[] = [];
+  const waiting: any[] = [];
   let lookups = 0;
   let verifyError = null;
 
@@ -135,7 +135,7 @@ export async function planOutreach({
   const schedule = scheduleDays(waiting, {
     startAt: tomorrowStart, timezone, dailyLimit, monthlyLimit,
     usedInStartMonth: sameMonth ? usage.usedMonth + today.length : 0,
-  }).map(({ owner: item, day }) => ({ ...item, sendTo: item.owner.bestNumber, day }));
+  }).map(({ owner: item, day }: any) => ({ ...item, sendTo: item.owner.bestNumber, day }));
 
   return {
     generatedAt: now.toISOString(),
@@ -143,9 +143,9 @@ export async function planOutreach({
     projects,
     usage,
     limits: { dailyLimit, monthlyLimit, timezone },
-    today: today.map(item => ({ ...item, day: usage.day })),
-    tomorrow: schedule.filter(item => item.day === tomorrowDay),
-    later: schedule.filter(item => item.day !== tomorrowDay),
+    today: today.map((item: any) => ({ ...item, day: usage.day })),
+    tomorrow: schedule.filter((item: any) => item.day === tomorrowDay),
+    later: schedule.filter((item: any) => item.day !== tomorrowDay),
     existing,
     skipped,
     verification: { lookups, limit: verifyLimit, error: verifyError },

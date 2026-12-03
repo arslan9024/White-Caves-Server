@@ -4,7 +4,7 @@ export function reconcileEscrowBalances(
 ): { ledgerBalanceAed: number; bankBalanceAed: number; varianceAed: number; reconciled: boolean } {
   const ledgerBalanceAed = Number(
     ledgerEntries
-      .reduce((acc, e) => acc + (e.type === 'DEPOSIT' ? e.amountAed : -e.amountAed), 0)
+      .reduce((acc: any, e: any) => acc + (e.type === 'DEPOSIT' ? e.amountAed : -e.amountAed), 0)
       .toFixed(2),
   );
   const bankBalanceAed = Number(bankStatementBalanceAed.toFixed(2));

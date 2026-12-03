@@ -6,6 +6,8 @@
  */
 
 export class ZeroSecretScanner {
+  secretPatterns: any;
+
   constructor() {
     this.secretPatterns = [
       { name: 'OpenAI API Key', regex: /sk-[a-zA-Z0-9]{32,64}/ },
@@ -27,7 +29,7 @@ export class ZeroSecretScanner {
       return { hasSecrets: false, findings: [] };
     }
 
-    const findings = [];
+    const findings: any[] = [];
     for (const pat of this.secretPatterns) {
       if (pat.name === 'Twilio Auth Token') {
         // Only trigger if specifically near token indicators

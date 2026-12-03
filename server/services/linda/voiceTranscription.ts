@@ -106,7 +106,7 @@ function buildMultipartBody(
 
   parts.push(`--${boundary}--${CRLF}`);
 
-  return Buffer.concat(parts.map(p => typeof p === 'string' ? Buffer.from(p) : p));
+  return Buffer.concat(parts.map((p: any) => typeof p === 'string' ? Buffer.from(p) : p));
 }
 
 // ─── Whisper API Call ─────────────────────────────────────────────────────────
@@ -123,7 +123,7 @@ async function callWhisper(input: TranscriptionInput, model: string): Promise<Wh
       'Dubai real estate conversation. May contain property names, AED amounts, area names like Marina, JBR, Downtown.'
   );
 
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve: any, reject: any) => {
     const req = https.request(
       {
         hostname: 'api.openai.com',
@@ -135,7 +135,7 @@ async function callWhisper(input: TranscriptionInput, model: string): Promise<Wh
           'Content-Length': body.length,
         },
       },
-      (res) => {
+      (res: any) => {
         let data = '';
         res.on('data', (chunk: Buffer) => { data += chunk.toString(); });
         res.on('end', () => {

@@ -6,6 +6,8 @@
  */
 
 export class PhoneticKeywordTrigger {
+  triggers: any;
+
   constructor() {
     this.triggers = [
       { id: 'DEPOSIT_READY', pattern: /ready to pay|wire transfer|manager cheque|put deposit/i, priority: 'CRITICAL' },
@@ -21,7 +23,7 @@ export class PhoneticKeywordTrigger {
    * @returns {{ triggered: boolean, matches: Array<Object> }}
    */
   scanTranscript(transcriptText = '') {
-    const matches = [];
+    const matches: any[] = [];
 
     for (const rule of this.triggers) {
       if (rule.pattern.test(transcriptText)) {

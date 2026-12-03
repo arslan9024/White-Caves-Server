@@ -21,7 +21,7 @@ export class CommunityResidentGroupAnnouncementFormatter {
     eventDateText,
     agentContactName,
     agentPhone
-  }) {
+  }: any) {
     return [
       `👋 Good afternoon neighbors in ${communityName},`,
       ``,

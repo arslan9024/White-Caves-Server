@@ -8,7 +8,9 @@ export class PhysicalBillboardQrAttributionEngine {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  billboardCampaigns: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.billboardCampaigns = options.billboardCampaigns || {
       'SZR_DOWNTOWN_01': { location: 'Sheikh Zayed Road (Opposite Trade Centre)', monthlyRentAed: 120000, projectFeatured: 'Downtown Luxury Towers' },
       'ALKHAIL_HILLS_02': { location: 'Al Khail Road (Dubai Hills Exit)', monthlyRentAed: 85000, projectFeatured: 'Dubai Hills Estate Townhouses' },

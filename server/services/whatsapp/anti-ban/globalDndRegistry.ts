@@ -88,7 +88,7 @@ export class GlobalDndRegistry {
    * Returns only the blocked ones.
    */
   filterBlocked(phoneNumbers: string[]): string[] {
-    return phoneNumbers.filter((p) => this.isBlocked(p));
+    return phoneNumbers.filter((p: any) => this.isBlocked(p));
   }
 
   /**

@@ -8,7 +8,9 @@ export class ExitLiquidityDaysOnMarketScorer {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  communityDomBenchmarks: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.communityDomBenchmarks = options.communityDomBenchmarks || {
       'downtown': 28,
       'dubai-marina': 32,
@@ -27,7 +29,7 @@ export class ExitLiquidityDaysOnMarketScorer {
    * @param {number} [params.priceCompetitivenessPct=100] (100 = fair market, 90 = 10% below market)
    * @returns {Object}
    */
-  scoreExitLiquidity({ community, propertyType, priceCompetitivenessPct = 100 }) {
+  scoreExitLiquidity({ community, propertyType, priceCompetitivenessPct = 100 }: any) {
     const slug = (community || '').toLowerCase().trim().replace(/\s+/g, '-');
     const baseDom = this.communityDomBenchmarks[slug] || 40;
 

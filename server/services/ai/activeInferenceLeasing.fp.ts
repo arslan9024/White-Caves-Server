@@ -128,7 +128,7 @@ export function predictReraRenewalTriggers(
     });
   }
 
-  return alerts.sort((a, b) => b.urgencyScore - a.urgencyScore);
+  return alerts.sort((a: any, b: any) => b.urgencyScore - a.urgencyScore);
 }
 
 /**
@@ -172,7 +172,7 @@ export function detectVacancyPriceDrift(
     });
   }
 
-  return alerts.sort((a, b) => b.urgencyScore - a.urgencyScore);
+  return alerts.sort((a: any, b: any) => b.urgencyScore - a.urgencyScore);
 }
 
 /**

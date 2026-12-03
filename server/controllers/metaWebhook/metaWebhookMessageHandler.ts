@@ -247,7 +247,7 @@ export async function handleIncomingMessage(
             timestamp: new Date(),
           },
         })
-        .catch(err => log.error(err));
+        .catch((err: any) => log.error(err));
 
       getSocketServer()?.emitConversationUpdated({
         conversationId: conversation.id,
@@ -285,7 +285,7 @@ export async function handleIncomingMessage(
             timestamp: new Date(),
           },
         })
-        .catch(err => log.error(err));
+        .catch((err: any) => log.error(err));
     }
 
     await prisma.nadiaConversation.update({

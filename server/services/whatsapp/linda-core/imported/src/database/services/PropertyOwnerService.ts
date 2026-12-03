@@ -29,7 +29,7 @@ import { logger } from '../../core/Logger.js';
 /**
  * Generate unique ID
  */
-function generateId(prefix) {
+function generateId(prefix: any) {
   const timestamp = new Date().toISOString().replace(/[-:.]/g, '').slice(0, 14);
   const random = crypto.randomBytes(3).toString('hex').toUpperCase();
   return `${prefix}-${timestamp}-${random}`;
@@ -38,7 +38,7 @@ function generateId(prefix) {
 /**
  * Create audit log entry
  */
-async function createAuditLog(recordType, recordId, action, performedBy, changes = {}) {
+async function createAuditLog(recordType: any, recordId: any, action: any, performedBy: any, changes: Record<string, any> = {}) {
   const auditLog = new PropertyOwnerAuditLog({
     auditId: generateId('AUDIT'),
     recordType,
@@ -68,7 +68,7 @@ export const PropertyOwnerService = {
   /**
    * Create a new property owner
    */
-  async createOwner(ownerData, performedBy = 'system') {
+  async createOwner(this: any, ownerData: any, performedBy = 'system') {
     try {
       if (!ownerData.firstName || !ownerData.lastName || !ownerData.primaryPhone) {
         throw new Error('firstName, lastName, and primaryPhone are required');
@@ -100,14 +100,14 @@ export const PropertyOwnerService = {
   /**
    * Create multiple owners from batch data
    */
-  async createOwnersBatch(ownersData, performedBy = 'system') {
+  async createOwnersBatch(this: any, ownersData: any, performedBy = 'system') {
     try {
       if (!Array.isArray(ownersData) || ownersData.length === 0) {
         throw new Error('ownersData must be a non-empty array');
       }
 
-      const owners = [];
-      const errors = [];
+      const owners: any[] = [];
+      const errors: any[] = [];
 
       for (let i = 0; i < ownersData.length; i++) {
         try {
@@ -137,7 +137,7 @@ export const PropertyOwnerService = {
   /**
    * Create a new property contact
    */
-  async createContact(contactData, performedBy = 'system') {
+  async createContact(this: any, contactData: any, performedBy = 'system') {
     try {
       if (!contactData.firstName || !contactData.primaryPhone || !contactData.contactType) {
         throw new Error('firstName, primaryPhone, and contactType are required');
@@ -171,7 +171,7 @@ export const PropertyOwnerService = {
   /**
    * Link owner to property
    */
-  async linkOwnerToProperty(ownerId, propertyId, linkData = {}, performedBy = 'system') {
+  async linkOwnerToProperty(this: any, ownerId: any, propertyId: any, linkData: Record<string, any> = {}, performedBy = 'system') {
     try {
       if (!ownerId || !propertyId) {
         throw new Error('ownerId and propertyId are required');
@@ -228,7 +228,7 @@ export const PropertyOwnerService = {
   /**
    * Get owner by ID
    */
-  async getOwnerById(ownerId) {
+  async getOwnerById(this: any, ownerId: any) {
     try {
       return await PropertyOwner.findOne({ ownerId });
     } catch (error: any) {
@@ -240,7 +240,7 @@ export const PropertyOwnerService = {
   /**
    * Get owner by phone
    */
-  async getOwnerByPhone(phone) {
+  async getOwnerByPhone(this: any, phone: any) {
     try {
       return await PropertyOwner.findByPhone(phone);
     } catch (error: any) {
@@ -252,7 +252,7 @@ export const PropertyOwnerService = {
   /**
    * Get owner by email
    */
-  async getOwnerByEmail(email) {
+  async getOwnerByEmail(this: any, email: any) {
     try {
       return await PropertyOwner.findByEmail(email);
     } catch (error: any) {
@@ -264,7 +264,7 @@ export const PropertyOwnerService = {
   /**
    * Get all active owners
    */
-  async getAllActiveOwners(skip = 0, limit = 50) {
+  async getAllActiveOwners(this: any, skip = 0, limit = 50) {
     try {
       return await PropertyOwner.find({ status: 'active' })
         .skip(skip)
@@ -279,7 +279,7 @@ export const PropertyOwnerService = {
   /**
    * Search owners by name
    */
-  async searchOwners(query, skip = 0, limit = 50) {
+  async searchOwners(this: any, query: any, skip = 0, limit = 50) {
     try {
       return await PropertyOwner.find(
         { $text: { $search: query } },
@@ -297,7 +297,7 @@ export const PropertyOwnerService = {
   /**
    * Get contact by ID
    */
-  async getContactById(contactId) {
+  async getContactById(this: any, contactId: any) {
     try {
       return await PropertyContact.findOne({ contactId });
     } catch (error: any) {
@@ -309,7 +309,7 @@ export const PropertyOwnerService = {
   /**
    * Get contact by phone
    */
-  async getContactByPhone(phone) {
+  async getContactByPhone(this: any, phone: any) {
     try {
       return await PropertyContact.findByPhone(phone);
     } catch (error: any) {
@@ -318,10 +318,22 @@ export const PropertyOwnerService = {
     }
   },
 
+  async getContactByEmail(this: any, email: any) {
+    try {
+      if (typeof PropertyContact.findByEmail === 'function') {
+        return await PropertyContact.findByEmail(email);
+      }
+      return await PropertyContact.findOne({ email: String(email).toLowerCase().trim() });
+    } catch (error: any) {
+      logger.error('Error getting contact by email:', error);
+      throw error;
+    }
+  },
+
   /**
    * Get all contacts by type
    */
-  async getContactsByType(contactType, skip = 0, limit = 50) {
+  async getContactsByType(this: any, contactType: any, skip = 0, limit = 50) {
     try {
       return await PropertyContact.findByType(contactType)
         .skip(skip)
@@ -336,7 +348,7 @@ export const PropertyOwnerService = {
   /**
    * Get owner's properties
    */
-  async getOwnerProperties(ownerId, skip = 0, limit = 50) {
+  async getOwnerProperties(this: any, ownerId: any, skip = 0, limit = 50) {
     try {
       return await PropertyOwnerProperties.findByOwner(ownerId)
         .skip(skip)
@@ -351,7 +363,7 @@ export const PropertyOwnerService = {
   /**
    * Get property owners
    */
-  async getPropertyOwners(propertyId) {
+  async getPropertyOwners(this: any, propertyId: any) {
     try {
       return await PropertyOwnerProperties.findByProperty(propertyId);
     } catch (error: any) {
@@ -367,7 +379,7 @@ export const PropertyOwnerService = {
   /**
    * Update owner information
    */
-  async updateOwner(ownerId, updateData, performedBy = 'system') {
+  async updateOwner(this: any, ownerId: any, updateData: any, performedBy = 'system') {
     try {
       const before = await PropertyOwner.findOne({ ownerId });
       if (!before) throw new Error('Owner not found');
@@ -384,9 +396,9 @@ export const PropertyOwnerService = {
 
       // Create audit log with field-level changes
       const changedFields = Object.keys(updateData)
-        .map(key => ({
+        .map((key: any) => ({
           fieldName: key,
-          oldValue: before[key],
+          oldValue: (before as Record<string, any>)[key],
           newValue: updateData[key],
           valueType: typeof updateData[key]
         }));
@@ -394,7 +406,7 @@ export const PropertyOwnerService = {
       await createAuditLog('PropertyOwner', ownerId, 'UPDATE', performedBy, {
         changedFields,
         before: before.toObject(),
-        after: updated.toObject(),
+        after: updated?.toObject(),
         reason: 'user_update'
       });
 
@@ -408,7 +420,7 @@ export const PropertyOwnerService = {
   /**
    * Update contact information
    */
-  async updateContact(contactId, updateData, performedBy = 'system') {
+  async updateContact(this: any, contactId: any, updateData: any, performedBy = 'system') {
     try {
       const before = await PropertyContact.findOne({ contactId });
       if (!before) throw new Error('Contact not found');
@@ -424,9 +436,9 @@ export const PropertyOwnerService = {
       );
 
       const changedFields = Object.keys(updateData)
-        .map(key => ({
+        .map((key: any) => ({
           fieldName: key,
-          oldValue: before[key],
+          oldValue: (before as Record<string, any>)[key],
           newValue: updateData[key],
           valueType: typeof updateData[key]
         }));
@@ -434,7 +446,7 @@ export const PropertyOwnerService = {
       await createAuditLog('PropertyContact', contactId, 'UPDATE', performedBy, {
         changedFields,
         before: before.toObject(),
-        after: updated.toObject(),
+        after: updated?.toObject(),
         reason: 'user_update'
       });
 
@@ -448,7 +460,7 @@ export const PropertyOwnerService = {
   /**
    * Update property ownership link
    */
-  async updatePropertyLink(linkId, updateData, performedBy = 'system') {
+  async updatePropertyLink(this: any, linkId: any, updateData: any, performedBy = 'system') {
     try {
       const before = await PropertyOwnerProperties.findOne({ linkId });
       if (!before) throw new Error('Link not found');
@@ -464,9 +476,9 @@ export const PropertyOwnerService = {
       );
 
       const changedFields = Object.keys(updateData)
-        .map(key => ({
+        .map((key: any) => ({
           fieldName: key,
-          oldValue: before[key],
+          oldValue: (before as Record<string, any>)[key],
           newValue: updateData[key],
           valueType: typeof updateData[key]
         }));
@@ -474,7 +486,7 @@ export const PropertyOwnerService = {
       await createAuditLog('PropertyOwnerProperties', linkId, 'UPDATE', performedBy, {
         changedFields,
         before: before.toObject(),
-        after: updated.toObject(),
+        after: updated?.toObject(),
         reason: 'user_update'
       });
 
@@ -492,7 +504,7 @@ export const PropertyOwnerService = {
   /**
    * Archive owner (soft delete)
    */
-  async archiveOwner(ownerId, performedBy = 'system') {
+  async archiveOwner(this: any, ownerId: any, performedBy = 'system') {
     try {
       const updated = await PropertyOwner.findOneAndUpdate(
         { ownerId },
@@ -519,7 +531,7 @@ export const PropertyOwnerService = {
   /**
    * Archive contact (soft delete)
    */
-  async archiveContact(contactId, performedBy = 'system') {
+  async archiveContact(this: any, contactId: any, performedBy = 'system') {
     try {
       const updated = await PropertyContact.findOneAndUpdate(
         { contactId },
@@ -545,7 +557,7 @@ export const PropertyOwnerService = {
   /**
    * Unlink owner from property
    */
-  async unlinkProperty(linkId, performedBy = 'system') {
+  async unlinkProperty(this: any, linkId: any, performedBy = 'system') {
     try {
       const link = await PropertyOwnerProperties.findOne({ linkId });
       if (!link) throw new Error('Link not found');
@@ -589,7 +601,7 @@ export const PropertyOwnerService = {
   /**
    * Verify an owner
    */
-  async verifyOwner(ownerId, verificationMethod = 'document_scan', performedBy = 'system') {
+  async verifyOwner(this: any, ownerId: any, verificationMethod = 'document_scan', performedBy = 'system') {
     try {
       const updated = await PropertyOwner.findOneAndUpdate(
         { ownerId },
@@ -617,7 +629,7 @@ export const PropertyOwnerService = {
   /**
    * Verify a contact
    */
-  async verifyContact(contactId, verificationMethod = 'phone_call', performedBy = 'system') {
+  async verifyContact(this: any, contactId: any, verificationMethod = 'phone_call', performedBy = 'system') {
     try {
       const updated = await PropertyContact.findOneAndUpdate(
         { contactId },
@@ -649,7 +661,7 @@ export const PropertyOwnerService = {
   /**
    * Get owner statistics
    */
-  async getOwnerStatistics() {
+  async getOwnerStatistics(this: any) {
     try {
       return await PropertyOwner.getStatistics();
     } catch (error: any) {
@@ -661,7 +673,7 @@ export const PropertyOwnerService = {
   /**
    * Get contact statistics
    */
-  async getContactStatistics() {
+  async getContactStatistics(this: any) {
     try {
       return await PropertyContact.getStatistics();
     } catch (error: any) {
@@ -673,7 +685,7 @@ export const PropertyOwnerService = {
   /**
    * Get owner's portfolio statistics
    */
-  async getOwnerPortfolioStats(ownerId) {
+  async getOwnerPortfolioStats(this: any, ownerId: any) {
     try {
       return await PropertyOwnerProperties.getPortfolioStats(ownerId);
     } catch (error: any) {
@@ -689,7 +701,7 @@ export const PropertyOwnerService = {
   /**
    * Get audit trail for a record
    */
-  async getAuditTrail(recordId) {
+  async getAuditTrail(this: any, recordId: any) {
     try {
       return await PropertyOwnerAuditLog.getRecordHistory(recordId);
     } catch (error: any) {
@@ -701,7 +713,7 @@ export const PropertyOwnerService = {
   /**
    * Get recent changes
    */
-  async getRecentChanges(days = 7) {
+  async getRecentChanges(this: any, days = 7) {
     try {
       return await PropertyOwnerAuditLog.getRecentChanges(days);
     } catch (error: any) {

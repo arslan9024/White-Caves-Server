@@ -12,7 +12,7 @@ export class TrusteeFeeExpenseLedger {
    * @param {number} [mortgageAmountAed=0]
    * @returns {Object}
    */
-  calculateClosingExpenses(purchasePriceAed, isMortgageFinanced = false, mortgageAmountAed = 0) {
+  calculateClosingExpenses(purchasePriceAed: any, isMortgageFinanced = false, mortgageAmountAed = 0) {
     const dldTransferFeeAed = Math.round(purchasePriceAed * 0.04);
     const trusteeFeeAed = purchasePriceAed >= 500000 ? 4000 : 2000;
     const trusteeFeeVatAed = trusteeFeeAed * 0.05;

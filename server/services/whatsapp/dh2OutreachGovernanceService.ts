@@ -98,7 +98,7 @@ export async function listSuppressedPhones(dbOverride?: any): Promise<Array<{ ph
   } catch (err: any) {
     log.warn('DNC list query skipped:', err instanceof Error ? err.message : err);
   }
-  return Array.from(results.entries()).map(([phone, optedOutAt]) => ({ phone, optedOutAt }));
+  return Array.from(results.entries()).map(([phone, optedOutAt]: any) => ({ phone, optedOutAt }));
 }
 
 export function clearMemoryDncCacheForTests(): void {
@@ -262,7 +262,7 @@ export async function getDueHunterCadenceTouches(now = new Date(), dbOverride?: 
       take: 100,
     })) || [];
 
-    const eligible = [];
+    const eligible: any[] = [];
     for (const row of rows) {
       if (await isPhoneSuppressed(row.entityId, db)) {
         await cancelPendingLandlordCadence(row.entityId, 'dnc_suppressed', db);

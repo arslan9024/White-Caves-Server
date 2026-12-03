@@ -15,12 +15,12 @@
  */
 
 /** Bound browser RPCs so an unresponsive page cannot block readiness or recovery. */
-export async function getLiveConnectionState(client, timeoutMs = 10000) {
+export async function getLiveConnectionState(client: any, timeoutMs = 10000) {
   let timer;
   try {
     return await Promise.race([
       Promise.resolve().then(() => client.getState()),
-      new Promise((_, reject) => {
+      new Promise((_: any, reject: any) => {
         timer = setTimeout(() => reject(new Error('WhatsApp connection check timed out')), timeoutMs);
       }),
     ]);
@@ -34,7 +34,7 @@ export async function getLiveConnectionState(client, timeoutMs = 10000) {
  * @param {string} errorMessage - Error message or code
  * @returns {Object} - {category, severity, recoverable, strategy}
  */
-export function categorizeError(errorMessage) {
+export function categorizeError(errorMessage: any) {
   const msg = (errorMessage || '').toLowerCase();
 
   // Browser/Lock Errors - Recoverable with cleanup
@@ -113,7 +113,16 @@ export function categorizeError(errorMessage) {
  * Manage QR code timeout and auto-regeneration
  */
 export class QRAutoRegenerator {
-  constructor(logFunc, phoneNumber) {
+  log: any;
+  phoneNumber: any;
+  qrStartTime: any;
+  qrTimeoutMs: any;
+  maxRegenerations: any;
+  regenerationAttempts: any;
+  timeoutTimer: any;
+  regenerationCallbacks: any;
+
+  constructor(logFunc: any, phoneNumber: any) {
     this.log = logFunc;
     this.phoneNumber = phoneNumber;
     this.qrStartTime = null;
@@ -130,7 +139,7 @@ export class QRAutoRegenerator {
    * @param {Function} onTimeout - Callback when timeout reached
    * @param {number} timeoutMs - Timeout duration (default 120000)
    */
-  startTracking(onTimeout, timeoutMs = 120000) {
+  startTracking(onTimeout: any, timeoutMs = 120000) {
     this.qrStartTime = Date.now();
     this.qrTimeoutMs = timeoutMs;
     this.regenerationAttempts = 0;
@@ -185,7 +194,7 @@ export class QRAutoRegenerator {
   /**
    * Register callback for when QR regens fail
    */
-  onFallback(callback) {
+  onFallback(callback: any) {
     this.regenerationCallbacks.push(callback);
   }
 
@@ -197,7 +206,7 @@ export class QRAutoRegenerator {
       `[${this.phoneNumber}] Switch to 6-digit pairing code (if available)`,
       'info'
     );
-    this.regenerationCallbacks.forEach(cb => {
+    this.regenerationCallbacks.forEach((cb: any) => {
       try {
         cb();
       } catch (e: any) {
@@ -229,7 +238,14 @@ export class QRAutoRegenerator {
  * Active health checking using actual pings instead of timers
  */
 export class ActiveHealthChecker {
-  constructor(client, logFunc, phoneNumber) {
+    client: any;
+  log: any;
+  phoneNumber: any;
+  checkInterval: any;
+  failureCount: any;
+  maxFailures: any;
+  onStaleDetected: any;
+constructor(client: any, logFunc: any, phoneNumber: any) {
     this.client = client;
     this.log = logFunc;
     this.phoneNumber = phoneNumber;
@@ -245,7 +261,7 @@ export class ActiveHealthChecker {
    * @param {Function} onStale - Callback when connection stale is detected
    * @param {number} intervalMs - Check interval (default 30000)
    */
-  startChecking(onStale, intervalMs = 30000) {
+  startChecking(onStale: any, intervalMs = 30000) {
     if (this.checkInterval) return;
 
     this.onStaleDetected = onStale;

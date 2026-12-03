@@ -22,6 +22,9 @@ const PROJECT_ROOT = path.resolve(__dirname, "../../");
 const SESSIONS_DIR = path.join(PROJECT_ROOT, "sessions");
 
 class DeviceRecoveryManager {
+  recoveryAttempts: any;
+  deviceHeartbeats: any;
+
   constructor() {
     this.recoveryAttempts = new Map(); // Track individual recovery attempts
     this.deviceHeartbeats = new Map(); // Track device last heartbeat
@@ -30,7 +33,7 @@ class DeviceRecoveryManager {
   /**
    * Check if device was previously linked by looking at device-status.json
    */
-  async wasDevicePreviouslyLinked(phoneNumber) {
+  async wasDevicePreviouslyLinked(phoneNumber: any) {
     try {
       const sessionPath = path.join(SESSIONS_DIR, `session-${phoneNumber}`);
       const statusFile = path.join(sessionPath, "device-status.json");
@@ -49,7 +52,7 @@ class DeviceRecoveryManager {
   /**
    * Get device status file
    */
-  getDeviceStatus(phoneNumber) {
+  getDeviceStatus(phoneNumber: any) {
     try {
       const sessionPath = path.join(SESSIONS_DIR, `session-${phoneNumber}`);
       const statusFile = path.join(sessionPath, "device-status.json");
@@ -66,7 +69,7 @@ class DeviceRecoveryManager {
   /**
    * Update device status file with recovery info
    */
-  updateDeviceStatus(phoneNumber, updates) {
+  updateDeviceStatus(phoneNumber: any, updates: any) {
     try {
       const sessionPath = path.join(SESSIONS_DIR, `session-${phoneNumber}`);
       const statusFile = path.join(sessionPath, "device-status.json");
@@ -109,7 +112,7 @@ class DeviceRecoveryManager {
       }
 
       const entries = fs.readdirSync(SESSIONS_DIR, { withFileTypes: true });
-      const devicesToRecover = [];
+      const devicesToRecover: any[] = [];
 
       for (const entry of entries) {
         if (!entry.isDirectory()) continue;
@@ -142,7 +145,7 @@ class DeviceRecoveryManager {
    * Attempt to recover a device by restoring its session
    * Returns: { success, recovered, error }
    */
-  async attemptDeviceRecovery(phoneNumber, options = {}) {
+  async attemptDeviceRecovery(phoneNumber: any, options: Record<string, any> = {}) {
     const maxAttempts = options.maxAttempts || 5;
     const timeout = options.timeout || 30000; // 30 seconds
     const accountId = `account-${phoneNumber}`;
@@ -184,7 +187,7 @@ class DeviceRecoveryManager {
       this.recoveryAttempts.set(accountId, attempts + 1);
 
       // Update session state manager
-      await sessionStateManager.markRecoverySuccess(accountId);
+      await (sessionStateManager as any).markRecoverySuccess(accountId);
 
       // Update device status
       this.updateDeviceStatus(phoneNumber, {
@@ -206,7 +209,7 @@ class DeviceRecoveryManager {
       this.recoveryAttempts.set(accountId, attempts);
 
       // Update session state manager
-      await sessionStateManager.markRecoveryFailed(accountId, error);
+      await (sessionStateManager as any).markRecoveryFailed(accountId, error);
 
       console.log(`  ⚠️  Recovery failed (attempt ${attempts}/${maxAttempts}): ${error.message}`);
 
@@ -222,12 +225,12 @@ class DeviceRecoveryManager {
   /**
    * Reset recovery attempts for a device
    */
-  resetRecoveryAttempts(phoneNumber) {
+  resetRecoveryAttempts(phoneNumber: any) {
     const accountId = `account-${phoneNumber}`;
     this.recoveryAttempts.delete(accountId);
     
     // Also reset in SessionStateManager
-    sessionStateManager.resetRecoveryAttempts(accountId);
+    (sessionStateManager as any).resetRecoveryAttempts(accountId);
     
     return true;
   }
@@ -236,7 +239,7 @@ class DeviceRecoveryManager {
    * Keep device alive by sending periodic heartbeats
    * This prevents the WhatsApp connection from timing out
    */
-  async keepDeviceAlive(client, phoneNumber, options = {}) {
+  async keepDeviceAlive(client: any, phoneNumber: any, options: Record<string, any> = {}) {
     const interval = options.interval || 60000; // 1 minute default
     const accountId = `account-${phoneNumber}`;
 
@@ -247,10 +250,10 @@ class DeviceRecoveryManager {
           this.deviceHeartbeats.set(accountId, new Date().toISOString());
 
           // Update session state
-          const status = sessionStateManager.getAccountState(accountId);
+          const status = (sessionStateManager as any).getAccountState(accountId);
           if (status) {
             status.lastPing = new Date().toISOString();
-            await sessionStateManager.saveAccountState(accountId, status);
+            await (sessionStateManager as any).saveAccountState(accountId, status);
           }
         }
       } catch (error: any) {
@@ -262,7 +265,7 @@ class DeviceRecoveryManager {
   /**
    * Handle device disconnection and attempt recovery
    */
-  async handleDeviceDisconnection(phoneNumber, client, options = {}) {
+  async handleDeviceDisconnection(phoneNumber: any, client: any, options: Record<string, any> = {}) {
     console.log(`\n📡 Device disconnected: ${phoneNumber}`);
     console.log(`   Attempting automatic recovery...`);
 
@@ -296,7 +299,7 @@ class DeviceRecoveryManager {
       const status = {
         timestamp: new Date().toISOString(),
         totalDevices: devicesForRecovery.length,
-        devices: [],
+        devices: [] as any[],
       };
 
       for (const device of devicesForRecovery) {
@@ -338,7 +341,7 @@ class DeviceRecoveryManager {
         recoveryCapableDevices: 0,
         failedRecoveryDevices: 0,
       },
-      devices: status.devices.map((device) => ({
+      devices: status.devices.map((device: any) => ({
         ...device,
         recoveryEligible: device.recoveryAttempts < device.maxRecoveryAttempts,
         recoveryPercentage: ((device.recoveryAttempts / device.maxRecoveryAttempts) * 100).toFixed(1) + "%",
@@ -347,10 +350,10 @@ class DeviceRecoveryManager {
 
     // Calculate summary
     report.summary.recoveryCapableDevices = report.devices.filter(
-      (d) => d.recoveryEligible
+      (d: any) => d.recoveryEligible
     ).length;
     report.summary.failedRecoveryDevices = report.devices.filter(
-      (d) => !d.recoveryEligible
+      (d: any) => !d.recoveryEligible
     ).length;
 
     return report;
@@ -359,13 +362,13 @@ class DeviceRecoveryManager {
   /**
    * Initialize device recovery for all linked devices
    */
-  async initializeAllDeviceRecoveries(clientFactory, options = {}) {
+  async initializeAllDeviceRecoveries(clientFactory: any, options: Record<string, any> = {}) {
     console.log("\n" + "═".repeat(60));
     console.log("🔄 DEVICE RECOVERY: Attempting to restore linked devices...");
     console.log("═".repeat(60) + "\n");
 
     const devicesForRecovery = await this.getDevicesForRecovery();
-    const results = {
+    const results: any = {
       total: devicesForRecovery.length,
       recovered: 0,
       failed: 0,

@@ -14,7 +14,11 @@ export class IncomingMessageDeduplicator {
    * @param {number} [options.ttlMs=600000] - Time to live in ms (default 10 mins)
    * @param {number} [options.maxSize=5000] - Maximum keys retained in memory
    */
-  constructor({ ttlMs = 600000, maxSize = 5000 } = {}) {
+  ttlMs: any;
+  maxSize: any;
+  seen: any;
+
+  constructor({ ttlMs = 600000, maxSize = 5000 }: Record<string, any> = {}) {
     this.ttlMs = ttlMs;
     this.maxSize = maxSize;
     /** @type {Map<string, number>} */
@@ -28,7 +32,7 @@ export class IncomingMessageDeduplicator {
    * @param {string|number} [timestamp] - Message timestamp
    * @returns {string}
    */
-  generateKey(messageId, senderJid = '', timestamp = '') {
+  generateKey(messageId: any, senderJid = '', timestamp = '') {
     if (!messageId) {
       throw new Error('messageId is required to generate deduplication key');
     }
@@ -44,7 +48,7 @@ export class IncomingMessageDeduplicator {
    * @param {string|number} [timestamp]
    * @returns {boolean} True if message is a duplicate, false if new.
    */
-  isDuplicate(messageId, senderJid = '', timestamp = '') {
+  isDuplicate(messageId: any, senderJid = '', timestamp = '') {
     const key = this.generateKey(messageId, senderJid, timestamp);
     const now = Date.now();
 

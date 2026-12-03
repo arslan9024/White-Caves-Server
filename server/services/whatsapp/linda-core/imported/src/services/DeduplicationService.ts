@@ -5,10 +5,10 @@ const logger = new Logger('DeduplicationService');
 const LOCAL_PREFIXES = ['1', '9', '20', '34', '43', '44', '86', '88'];
 
 /** Normalize a phone number to digits (UAE default country code), mirroring validateContactNumber. */
-export function normalizePhone(value) {
+export function normalizePhone(value: any) {
   let digits = String(value ?? '').replace(/\D/g, '').replace(/^0+/, '');
   if (digits.startsWith('9710')) digits = `971${digits.slice(4).replace(/^0+/, '')}`;
-  if (digits.length > 5 && !LOCAL_PREFIXES.some((prefix) => digits.startsWith(prefix))) {
+  if (digits.length > 5 && !LOCAL_PREFIXES.some((prefix: any) => digits.startsWith(prefix))) {
     digits = `971${digits}`;
   }
   const isValid = digits.length >= 8 && digits.length <= 15;
@@ -20,6 +20,9 @@ export function normalizePhone(value) {
 }
 
 class DeduplicationService {
+  phoneValidator: any;
+  stats: any;
+
   constructor() {
     this.phoneValidator = { validatePhoneNumber: normalizePhone };
     this.stats = { normalized: 0, duplicates: 0, merged: 0 };
@@ -29,10 +32,10 @@ class DeduplicationService {
    * STAGE 1: Normalize data across all formats
    * Converts different formats to standard format for comparison
    */
-  normalizeData(rows, columnMap) {
+  normalizeData(rows: any, columnMap: any) {
     logger.debug('STAGE 1: Normalizing data...');
     
-    const normalized = rows.map((row, idx) => {
+    const normalized = rows.map((row: any, idx: any) => {
       const normalized = { ...row, _originalIndex: idx, _normalizedFields: {} };
       
       // Normalize phone numbers
@@ -90,16 +93,16 @@ class DeduplicationService {
    * STAGE 2: Phonetic matching on names
    * Groups similar names together for review
    */
-  phoneticMatch(normalizedRows, columnMap) {
+  phoneticMatch(normalizedRows: any, columnMap: any) {
     logger.debug('STAGE 2: Phonetic matching on names...');
     
-    const groups = {
+    const groups: any = {
       exactGroupName: {}, // Same exact name
       similarGroupName: {}, // Similar names (phonetically)
       otherGroup: []
     };
 
-    normalizedRows.forEach(row => {
+    normalizedRows.forEach((row: any) => {
       const nameHash = row._nameHash || row[columnMap.name];
       const exactKey = row._normalizedFields.name || 'UNKNOWN';
 
@@ -117,13 +120,13 @@ class DeduplicationService {
    * STAGE 3: Exact deduplication
    * Removes exact duplicates based on normalized fields
    */
-  exactDeduplication(normalizedRows, columnMap) {
+  exactDeduplication(normalizedRows: any, columnMap: any) {
     logger.debug('STAGE 3: Exact deduplication...');
     
     const uniqueMap = new Map();
     const duplicateMap = new Map();
 
-    normalizedRows.forEach((row, idx) => {
+    normalizedRows.forEach((row: any, idx: any) => {
       // Create composite key for exact match
       const key = this.createCompositeKey(row, columnMap);
       
@@ -150,10 +153,10 @@ class DeduplicationService {
    * STAGE 4: Fuzzy matching
    * Finds potential duplicates that don't match exactly
    */
-  fuzzyMatching(uniqueRecords, columnMap, similarityThreshold = 0.85) {
+  fuzzyMatching(uniqueRecords: any, columnMap: any, similarityThreshold = 0.85) {
     logger.debug('STAGE 4: Fuzzy matching...');
     
-    const potentialDuplicates = [];
+    const potentialDuplicates: any[] = [];
     const reviewed = new Set();
 
     for (let i = 0; i < uniqueRecords.length; i++) {
@@ -222,10 +225,10 @@ class DeduplicationService {
   /**
    * STAGE 5: Merge and output deduplicated data with scores
    */
-  mergeAndOutput(uniqueRecords, duplicateMap, potentialDuplicates) {
+  mergeAndOutput(uniqueRecords: any, duplicateMap: any, potentialDuplicates: any) {
     logger.debug('STAGE 5: Merging and outputting results...');
     
-    const finalRecords = uniqueRecords.map((record, idx) => {
+    const finalRecords = uniqueRecords.map((record: any, idx: any) => {
       const key = this.createCompositeKey(record, {});
       const duplicateCount = duplicateMap.get(key)?.length || 0;
       const dataQuality = this.calculateDataQuality(record);
@@ -235,7 +238,7 @@ class DeduplicationService {
         _deduplicationStats: {
           exactDuplicatesRemoved: duplicateCount,
           potentialMatches: potentialDuplicates.filter(
-            pd => pd.record1 === record._originalIndex || pd.record2 === record._originalIndex
+            (pd: any) => pd.record1 === record._originalIndex || pd.record2 === record._originalIndex
           ).length,
           dataQualityScore: dataQuality,
           processedAt: new Date().toISOString()
@@ -257,7 +260,7 @@ class DeduplicationService {
   /**
    * FULL PIPELINE: Run complete deduplication
    */
-  async deduplicate(rows, columnMap = {}) {
+  async deduplicate(rows: any, columnMap: Record<string, any> = {}) {
     logger.debug(`🔄 Starting full deduplication pipeline for ${rows.length} rows...`);
     
     // Auto-detect column map if not provided
@@ -289,7 +292,7 @@ class DeduplicationService {
   /**
    * Helper: Create composite key for exact match detection
    */
-  createCompositeKey(row, columnMap) {
+  createCompositeKey(row: any, columnMap: any) {
     const parts = [
       row._normalizedFields.phone || 'NO_PHONE',
       row._normalizedFields.email || 'NO_EMAIL',
@@ -301,7 +304,7 @@ class DeduplicationService {
   /**
    * Helper: Create hash for name (for grouping)
    */
-  createNameHash(name) {
+  createNameHash(name: any) {
     if (!name) return null;
     const cleaned = name
       .toUpperCase()
@@ -313,7 +316,7 @@ class DeduplicationService {
   /**
    * Helper: Compare two phone numbers
    */
-  comparePhones(phone1, phone2) {
+  comparePhones(phone1: any, phone2: any) {
     if (!phone1 || !phone2) return 0;
     if (phone1 === phone2) return 1;
     
@@ -336,7 +339,7 @@ class DeduplicationService {
   /**
    * Helper: Compare string similarity (Levenshtein distance)
    */
-  compareSimilarity(str1, str2, threshold = 0.7) {
+  compareSimilarity(str1: any, str2: any, threshold = 0.7) {
     if (!str1 || !str2) return 0;
     if (str1 === str2) return 1;
 
@@ -353,8 +356,8 @@ class DeduplicationService {
   /**
    * Helper: Levenshtein distance algorithm
    */
-  levenshteinDistance(str1, str2) {
-    const matrix = [];
+  levenshteinDistance(str1: any, str2: any) {
+    const matrix: any[] = [];
 
     for (let i = 0; i <= str2.length; i++) {
       matrix[i] = [i];
@@ -384,14 +387,14 @@ class DeduplicationService {
   /**
    * Helper: Auto-detect columns from header row
    */
-  autoDetectColumns(rows) {
+  autoDetectColumns(rows: any) {
     if (rows.length === 0) return {};
 
     const firstRow = rows[0];
     const keys = Object.keys(firstRow);
-    const columnMap = {};
+    const columnMap: Record<string, any> = {};
 
-    keys.forEach(key => {
+    keys.forEach((key: any) => {
       const lower = key.toLowerCase();
       if (lower.includes('phone') || lower.includes('mobile') || lower.includes('contact')) columnMap.phone = key;
       else if (lower.includes('email') || lower.includes('email_address')) columnMap.email = key;
@@ -406,7 +409,7 @@ class DeduplicationService {
   /**
    * Helper: Calculate data quality score for a record
    */
-  calculateDataQuality(record) {
+  calculateDataQuality(record: any) {
     let score = 0;
     let fields = 0;
 
@@ -425,7 +428,7 @@ class DeduplicationService {
   /**
    * Helper: Format statistics for display
    */
-  formatStats(stats) {
+  formatStats(stats: any) {
     return `
     Normalized Records: ${stats.normalized}
     Exact Duplicates Removed: ${stats.duplicates}

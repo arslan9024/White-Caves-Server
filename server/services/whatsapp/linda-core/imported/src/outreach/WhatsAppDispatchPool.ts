@@ -12,14 +12,18 @@ export class WhatsAppDispatchPool {
    * @param {string[]} [options.accountPhones] - Initial pool of WhatsApp phone numbers
    * @param {number} [options.maxDailyPerAccount] - Maximum outbound daily messages per account
    */
-  constructor({ accountPhones = [], maxDailyPerAccount = 15 } = {}) {
+  maxDailyPerAccount: any;
+  pool: any;
+  currentIndex: any;
+
+  constructor({ accountPhones = [], maxDailyPerAccount = 15 }: Record<string, any> = {}) {
     this.maxDailyPerAccount = maxDailyPerAccount;
     /** @type {Array<{ phone: string, active: boolean, dailyCount: number, lastUsedAt: number }>} */
     this.pool = [];
     this.currentIndex = 0;
 
     if (Array.isArray(accountPhones)) {
-      accountPhones.forEach(phone => this.registerAccount(phone));
+      accountPhones.forEach((phone: any) => this.registerAccount(phone));
     }
   }
 
@@ -27,10 +31,10 @@ export class WhatsAppDispatchPool {
    * Register or activate an account in the dispatch pool
    * @param {string} phone
    */
-  registerAccount(phone) {
+  registerAccount(phone: any) {
     if (!phone) return null;
     const cleanPhone = String(phone).replace(/[^\d+]/g, '');
-    const existing = this.pool.find(acc => acc.phone === cleanPhone);
+    const existing = this.pool.find((acc: any) => acc.phone === cleanPhone);
     if (existing) {
       existing.active = true;
       return existing;
@@ -49,9 +53,9 @@ export class WhatsAppDispatchPool {
    * Deactivate an account (e.g. rate-limited, logged out, or disconnected)
    * @param {string} phone
    */
-  deactivateAccount(phone) {
+  deactivateAccount(phone: any) {
     const cleanPhone = String(phone).replace(/[^\d+]/g, '');
-    const acc = this.pool.find(a => a.phone === cleanPhone);
+    const acc = this.pool.find((a: any) => a.phone === cleanPhone);
     if (acc) acc.active = false;
   }
 
@@ -59,7 +63,7 @@ export class WhatsAppDispatchPool {
    * Get all active accounts that haven't hit their daily ceiling
    */
   getEligibleAccounts() {
-    return this.pool.filter(acc => acc.active && acc.dailyCount < this.maxDailyPerAccount);
+    return this.pool.filter((acc: any) => acc.active && acc.dailyCount < this.maxDailyPerAccount);
   }
 
   /**
@@ -86,7 +90,7 @@ export class WhatsAppDispatchPool {
    * Reset daily message counters across all accounts
    */
   resetDailyCounters() {
-    this.pool.forEach(acc => { acc.dailyCount = 0; });
+    this.pool.forEach((acc: any) => { acc.dailyCount = 0; });
   }
 
   /**
@@ -95,9 +99,9 @@ export class WhatsAppDispatchPool {
   getPoolStatus() {
     return {
       totalAccounts: this.pool.length,
-      activeAccounts: this.pool.filter(a => a.active).length,
+      activeAccounts: this.pool.filter((a: any) => a.active).length,
       eligibleAccounts: this.getEligibleAccounts().length,
-      accounts: this.pool.map(a => ({
+      accounts: this.pool.map((a: any) => ({
         phone: a.phone,
         active: a.active,
         dailyCount: a.dailyCount,

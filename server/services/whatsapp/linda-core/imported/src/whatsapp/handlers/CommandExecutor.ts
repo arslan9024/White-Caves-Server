@@ -13,11 +13,25 @@
  * Phase: 6 M2 Module 1
  */
 
-const loggerModule = require('../../integrations/google/utils/logger.js');
-const logger = loggerModule?.logger || loggerModule?.default || loggerModule;
+import * as loggerModule from '../../integrations/google/utils/logger.js';
+const logger = (loggerModule as any)?.logger || (loggerModule as any)?.default || loggerModule;
 
 class CommandExecutor {
-  constructor(options = {}) {
+  logger: any;
+  commands: any;
+  aliases: any;
+  commandHistory: any;
+  userContexts: any;
+  userCooldowns: any;
+  maxCommandLength: any;
+  commandDelimiter: any;
+  initialized: any;
+  whatsappService: any;
+  contactsService: any;
+  sheetsService: any;
+  conversationEngine: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.logger = options.logger || logger;
     this.commands = new Map();
     this.aliases = new Map(); // Map aliases to command names
@@ -90,7 +104,7 @@ class CommandExecutor {
   /**
    * Register a command
    */
-  registerCommand(commandName, handler) {
+  registerCommand(commandName: any, handler: any) {
     // Handle both (name, handler) and (configObject) signatures
     if (typeof commandName === 'object' && commandName.name) {
       const config = commandName;
@@ -159,11 +173,11 @@ class CommandExecutor {
    * Execute a command
    * Supports both (userId, input) and (commandString, context) signatures
    */
-  async executeCommand(userIdOrCommand, inputOrContext) {
+  async executeCommand(userIdOrCommand: any, inputOrContext: any) {
     try {
       let commandInput;
       let userId;
-      let botContext = {};
+      let botContext: Record<string, any> = {};
 
       // Handle both parameter styles
       if (typeof userIdOrCommand === 'string') {
@@ -228,7 +242,7 @@ class CommandExecutor {
       const requiredPermissions = commandMapping.permissions || [];
       if (requiredPermissions.length > 0) {
         const userPermissions = this.getUserPermissions(botContext);
-        const hasPermission = requiredPermissions.some(perm => userPermissions.includes(perm));
+        const hasPermission = requiredPermissions.some((perm: any) => userPermissions.includes(perm));
         
         if (!hasPermission) {
           return {
@@ -307,7 +321,7 @@ class CommandExecutor {
   /**
    * Handle WhatsApp commands
    */
-  async handleWhatsAppCommand(params) {
+  async handleWhatsAppCommand(params: any) {
     const { subcommand, args, flags } = params;
 
     switch (subcommand?.toLowerCase()) {
@@ -355,7 +369,7 @@ class CommandExecutor {
   /**
    * Handle Google Contacts commands
    */
-  async handleContactsCommand(params) {
+  async handleContactsCommand(params: any) {
     const { subcommand, args, flags } = params;
 
     switch (subcommand?.toLowerCase()) {
@@ -409,7 +423,7 @@ class CommandExecutor {
   /**
    * Handle Google Sheets commands
    */
-  async handleSheetsCommand(params) {
+  async handleSheetsCommand(params: any) {
     const { subcommand, args, flags } = params;
 
     switch (subcommand?.toLowerCase()) {
@@ -457,7 +471,7 @@ class CommandExecutor {
   /**
    * Handle learning commands
    */
-  async handleLearningCommand(params) {
+  async handleLearningCommand(params: any) {
     const { userId, subcommand, args, context } = params;
 
     switch (subcommand?.toLowerCase()) {
@@ -511,7 +525,7 @@ class CommandExecutor {
   /**
    * Handle help command
    */
-  async handleHelpCommand(params) {
+  async handleHelpCommand(params: any) {
     const { args } = params;
 
     const helpText = {
@@ -555,7 +569,7 @@ class CommandExecutor {
       
       // Add help for dynamically registered commands
       for (const [cmdName, cmdConfig] of this.commands.entries()) {
-        if (!helpText[cmdName] && cmdConfig.description) {
+        if (!(helpText as Record<string, any>)[cmdName] && cmdConfig.description) {
           allHelp += `\n${cmdName} - ${cmdConfig.description}`;
         }
       }
@@ -567,10 +581,10 @@ class CommandExecutor {
     }
 
     // Check if it's a static help topic
-    if (helpText[topic]) {
+    if ((helpText as Record<string, any>)[topic]) {
       return {
         success: true,
-        help: helpText[topic]
+        help: (helpText as Record<string, any>)[topic]
       };
     }
 
@@ -593,7 +607,7 @@ class CommandExecutor {
   /**
    * Handle status command
    */
-  async handleStatusCommand(params) {
+  async handleStatusCommand(params: any) {
     const { botContext } = params;
 
     return {
@@ -612,7 +626,7 @@ class CommandExecutor {
   /**
    * Handle version command
    */
-  async handleVersionCommand(params) {
+  async handleVersionCommand(params: any) {
     return {
       success: true,
       version: '1.0.0',
@@ -629,7 +643,7 @@ class CommandExecutor {
   /**
    * Get user permissions from context
    */
-  getUserPermissions(botContext) {
+  getUserPermissions(botContext: any) {
     const permissions = ['user']; // Everyone has 'user' permission
     
     if (botContext?.isAdmin) {
@@ -650,7 +664,7 @@ class CommandExecutor {
   /**
    * Parse command input
    */
-  parseCommand(input) {
+  parseCommand(input: any) {
     const trimmed = input.trim();
     
     // Check for command delimiter
@@ -674,9 +688,9 @@ class CommandExecutor {
     }
 
     const command = parts[0];
-    const args = [];
-    const flags = {};
-    const options = {}; // For mapping flag names
+    const args: any[] = [];
+    const flags: Record<string, any> = {};
+    const options: Record<string, any> = {}; // For mapping flag names
 
     // Parse remaining parts for args and flags
     for (let i = 1; i < parts.length; i++) {
@@ -719,8 +733,8 @@ class CommandExecutor {
   /**
    * Split command respecting quotes
    */
-  splitCommand(input) {
-    const parts = [];
+  splitCommand(input: any) {
+    const parts: any[] = [];
     let current = '';
     let inQuotes = false;
 
@@ -749,8 +763,8 @@ class CommandExecutor {
   /**
    * Parse update arguments
    */
-  parseUpdateArgs(args) {
-    const updates = {};
+  parseUpdateArgs(args: any) {
+    const updates: Record<string, any> = {};
     for (let i = 0; i < args.length; i += 2) {
       if (i + 1 < args.length) {
         updates[args[i]] = args[i + 1];
@@ -762,7 +776,7 @@ class CommandExecutor {
   /**
    * Get or create user context
    */
-  getUserContext(userId) {
+  getUserContext(userId: any) {
     if (!this.userContexts.has(userId)) {
       this.userContexts.set(userId, {
         userId,
@@ -780,7 +794,7 @@ class CommandExecutor {
   /**
    * Record command in history
    */
-  recordCommand(commandRecord) {
+  recordCommand(commandRecord: any) {
     this.commandHistory.push({
       ...commandRecord,
       id: this.generateCommandId()
@@ -797,8 +811,8 @@ class CommandExecutor {
    */
   getStatistics() {
     const total = this.commandHistory.length;
-    const successful = this.commandHistory.filter(cmd => cmd.result === true).length;
-    const failed = this.commandHistory.filter(cmd => cmd.result === false).length;
+    const successful = this.commandHistory.filter((cmd: any) => cmd.result === true).length;
+    const failed = this.commandHistory.filter((cmd: any) => cmd.result === false).length;
     const successRate = total > 0 ? Math.round((successful / total) * 100) : 0;
 
     return {
@@ -822,9 +836,9 @@ class CommandExecutor {
   /**
    * Suggest a command based on intent
    */
-  async suggestCommand(intent) {
+  async suggestCommand(intent: any) {
     try {
-      const suggestions = [];
+      const suggestions: any[] = [];
 
       // Map intents to commands
       const intentMap = {
@@ -836,7 +850,7 @@ class CommandExecutor {
         'unknown': ['help']
       };
 
-      const commandSuggestions = intentMap[intent] || ['help'];
+      const commandSuggestions = (intentMap as Record<string, any>)[intent] || ['help'];
       
       for (const cmdName of commandSuggestions) {
         const command = this.commands.get(cmdName);
@@ -867,7 +881,7 @@ class CommandExecutor {
     let history = this.commandHistory;
 
     if (userId) {
-      history = history.filter(c => c.userId === userId);
+      history = history.filter((c: any) => c.userId === userId);
     }
 
     return history.slice(-limit);
@@ -901,4 +915,4 @@ class CommandExecutor {
   }
 }
 
-module.exports = CommandExecutor;
+export default CommandExecutor;

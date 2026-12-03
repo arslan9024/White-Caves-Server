@@ -13,8 +13,8 @@ export class AutonomousKnowledgeBaseUpdater {
    * @param {Array<{ section: string, content: string }>} report.sections
    * @returns {Object}
    */
-  ingestReport(report) {
-    const nodes = [];
+  ingestReport(report: any) {
+    const nodes: any[] = [];
 
     for (const sec of (report.sections || [])) {
       const words = sec.content.split(/\s+/).length;

@@ -27,7 +27,7 @@ import mongoose from 'mongoose';
 
 
 export const methodsPart4 = {
-  async getStats() {
+  async getStats(this: any) {
     try {
       const Notif = this._model('Notification');
       const Rule = this._model('NotificationRule');
@@ -45,14 +45,14 @@ export const methodsPart4 = {
 
       const totalLogs = Log ? await Log.countDocuments() : 0;
 
-      const byStatus = {};
-      statusCounts.forEach(s => { byStatus[s._id] = s.count; });
+      const byStatus: Record<string, any> = {};
+      statusCounts.forEach((s: any) => { byStatus[s._id] = s.count; });
 
-      const byTrigger = {};
-      triggerCounts.forEach(t => { byTrigger[t._id] = t.count; });
+      const byTrigger: Record<string, any> = {};
+      triggerCounts.forEach((t: any) => { byTrigger[t._id] = t.count; });
 
-      const byChannel = {};
-      channelCounts.forEach(c => { byChannel[c._id] = c.count; });
+      const byChannel: Record<string, any> = {};
+      channelCounts.forEach((c: any) => { byChannel[c._id] = c.count; });
 
       const deliveryRate = totalNotifs > 0
         ? Math.round(((byStatus.sent || 0) + (byStatus.delivered || 0) + (byStatus.read || 0) + (byStatus.acknowledged || 0)) / totalNotifs * 100)
@@ -77,7 +77,7 @@ export const methodsPart4 = {
     }
   },
 
-  async getDeliveryReport(startDate, endDate) {
+  async getDeliveryReport(this: any, startDate: any, endDate: any) {
     try {
       const Notif = this._model('Notification');
       if (!Notif) return { success: false, error: 'Model not available' };
@@ -122,7 +122,7 @@ export const methodsPart4 = {
     }
   },
 
-  async getRecipientHistory(phone, options = {}) {
+  async getRecipientHistory(this: any, phone: any, options: Record<string, any> = {}) {
     try {
       const Notif = this._model('Notification');
       if (!Notif) return { success: false, error: 'Model not available' };
@@ -130,12 +130,12 @@ export const methodsPart4 = {
       const limit = options.limit || 50;
       const notifications = await Notif.findByRecipient(phone, { limit, ...options });
 
-      const stats = {
+      const stats: Record<string, any> = {
         total: notifications.length,
-        sent: notifications.filter(n => ['sent', 'delivered', 'read', 'acknowledged'].includes(n.status)).length,
-        pending: notifications.filter(n => n.status === 'pending').length,
-        failed: notifications.filter(n => n.status === 'failed').length,
-        acknowledged: notifications.filter(n => n.status === 'acknowledged').length
+        sent: notifications.filter((n: any) => ['sent', 'delivered', 'read', 'acknowledged'].includes(n.status)).length,
+        pending: notifications.filter((n: any) => n.status === 'pending').length,
+        failed: notifications.filter((n: any) => n.status === 'failed').length,
+        acknowledged: notifications.filter((n: any) => n.status === 'acknowledged').length
       };
 
       return { success: true, notifications, stats, phone };
@@ -144,14 +144,14 @@ export const methodsPart4 = {
     }
   },
 
-  async getRulePerformance() {
+  async getRulePerformance(this: any) {
     try {
       const Rule = this._model('NotificationRule');
       if (!Rule) return { success: false, error: 'Model not available' };
 
       const rules = await Rule.find({ active: true }).sort({ 'stats.totalSent': -1 });
 
-      const performance = rules.map(r => ({
+      const performance = rules.map((r: any) => ({
         ruleId: r.ruleId,
         name: r.name,
         triggerType: r.trigger?.type,
@@ -170,7 +170,7 @@ export const methodsPart4 = {
     }
   },
 
-  async getQuickStats() {
+  async getQuickStats(this: any) {
     try {
       const statsResult = await this.getStats();
       if (!statsResult.success) return '❌ Could not load notification stats';
@@ -186,16 +186,16 @@ export const methodsPart4 = {
         + `📋 Active Rules: ${s.activeRules}\n`
         + `━━━━━━━━━━━━━━━━━━━\n`
         + `📌 By Type:\n`
-        + Object.entries(s.byTrigger || {}).map(([k, v]) => `  • ${k}: ${v}`).join('\n')
+        + Object.entries(s.byTrigger || {}).map(([k, v]: any) => `  • ${k}: ${v}`).join('\n')
         + `\n━━━━━━━━━━━━━━━━━━━\n`
         + `📡 By Channel:\n`
-        + Object.entries(s.byChannel || {}).map(([k, v]) => `  • ${k}: ${v}`).join('\n');
+        + Object.entries(s.byChannel || {}).map(([k, v]: any) => `  • ${k}: ${v}`).join('\n');
     } catch (error: any) {
       return `❌ Error: ${error.message}`;
     }
   },
 
-  async seedDefaultRules() {
+  async seedDefaultRules(this: any) {
     try {
       const Rule = this._model('NotificationRule');
       if (!Rule) return { success: false, error: 'Model not available' };

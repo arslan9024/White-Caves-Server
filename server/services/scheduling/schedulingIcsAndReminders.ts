@@ -211,7 +211,7 @@ export async function processViewingReminders(): Promise<{
             tags: [{ name: 'type', value: 'viewing_reminder' }],
           });
         }
-      } catch (emailError) {
+      } catch (emailError: any) {
         logger.warn('Failed to send viewing email reminder', { viewingId: viewing.id, error: emailError });
       }
 
@@ -252,7 +252,7 @@ export function startViewingReminderScheduler(): NodeJS.Timeout {
 
   // Run once on startup (after 30s delay)
   setTimeout(() => {
-    processViewingReminders().catch((err) =>
+    processViewingReminders().catch((err: any) =>
       logger.error('Initial viewing reminder check failed', { error: err }),
     );
   }, 30_000);

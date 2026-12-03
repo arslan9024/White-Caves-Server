@@ -90,7 +90,7 @@ router.delete(
     }
 
     const nextImages = (property.images || []).filter(
-      image => typeof image === 'string' && !image.includes(fileName.split('.')[0] || fileName)
+      (image: any) => typeof image === 'string' && !image.includes(fileName.split('.')[0] || fileName)
     );
 
     await prisma.property.update({

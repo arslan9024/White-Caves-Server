@@ -80,7 +80,7 @@ export async function launchWarmSequenceCampaign(input: {
 
   let recipients: Array<{ phone: string; name: string; cluster: string; bedrooms: string }> = [];
   if (Array.isArray(input.recipientsOverride) && input.recipientsOverride.length > 0) {
-    recipients = input.recipientsOverride.map(r => ({
+    recipients = input.recipientsOverride.map((r: any) => ({
       phone: normalizePhoneDigits(r.phone),
       name: r.name || 'Valued Client',
       cluster: r.cluster || input.cluster || 'DAMAC Hills 2',
@@ -95,7 +95,7 @@ export async function launchWarmSequenceCampaign(input: {
       limit: input.limit || 25,
       dbOverride: db,
     });
-    recipients = warm.contacts.map(c => ({
+    recipients = warm.contacts.map((c: any) => ({
       phone: c.phone,
       name: c.name,
       cluster: c.cluster,
@@ -105,7 +105,7 @@ export async function launchWarmSequenceCampaign(input: {
 
   // Dynamic Active Campaign Lines: Include Primary Master (+971505760056) at priority index 0, followed by connected hunters
   const allAccounts = lindaMultiSimPool.listPoolAccounts();
-  const connectedLines = allAccounts.filter(a => {
+  const connectedLines = allAccounts.filter((a: any) => {
     const eng = lindaMultiSimPool.getEngineForAccount(a);
     return eng && eng.isConnected();
   });
@@ -179,7 +179,7 @@ export async function launchWarmSequenceCampaign(input: {
       continue;
     }
 
-    if (delayMs > 0) await new Promise(resolve => setTimeout(resolve, delayMs));
+    if (delayMs > 0) await new Promise((resolve: any) => setTimeout(resolve, delayMs));
     try {
       await engine.sendMessage(cleanTo, audit.sanitizedMessage);
       const entry: CampaignDeliveryLogEntry = { ...baseLog, status: 'sent' };
@@ -225,8 +225,8 @@ export async function launchWarmSequenceCampaign(input: {
     getSocketServer()?.emitLindaCampaignTelemetry({
       campaignName: `${input.sequenceKey} (${input.cluster || 'DAMAC Hills 2'})`,
       status: input.dryRun ? 'dry_run_verified' : 'dispatched',
-      totalDispatched: logs.filter(l => l.status === 'sent' || l.status === 'dry_run').length,
-      skipped: logs.filter(l => l.status === 'dnc_suppressed' || l.status === 'blocked_compliance').length,
+      totalDispatched: logs.filter((l: any) => l.status === 'sent' || l.status === 'dry_run').length,
+      skipped: logs.filter((l: any) => l.status === 'dnc_suppressed' || l.status === 'blocked_compliance').length,
       dailyTarget: recipients.length,
       timestamp: new Date().toISOString(),
     });
@@ -237,10 +237,10 @@ export async function launchWarmSequenceCampaign(input: {
   return {
     sequenceKey: input.sequenceKey,
     totalRecipients: recipients.length,
-    sentCount: logs.filter(l => l.status === 'sent').length,
-    dryRunCount: logs.filter(l => l.status === 'dry_run').length,
-    dncSuppressedCount: logs.filter(l => l.status === 'dnc_suppressed').length,
-    blockedComplianceCount: logs.filter(l => l.status === 'blocked_compliance').length,
+    sentCount: logs.filter((l: any) => l.status === 'sent').length,
+    dryRunCount: logs.filter((l: any) => l.status === 'dry_run').length,
+    dncSuppressedCount: logs.filter((l: any) => l.status === 'dnc_suppressed').length,
+    blockedComplianceCount: logs.filter((l: any) => l.status === 'blocked_compliance').length,
     followUpsScheduled,
     antiBanPolicy: {
       pacingRangeSeconds: [35, 65],

@@ -55,7 +55,7 @@ router.get(
         // Convert images
         const images = (property.images as string[]) || [];
         const imageTags = images
-          .map(img => `<photo>${getOptimizedImageUrl(img)}</photo>`)
+          .map((img: any) => `<photo>${getOptimizedImageUrl(img)}</photo>`)
           .join('\n        ');
 
         // Basic XML mapping
@@ -159,7 +159,7 @@ router.get(
             name: property.user?.name || 'White Caves Team',
             email: property.user?.email || 'contact@whitecaves.ae',
           },
-          images: images.map(img => getOptimizedImageUrl(img)),
+          images: images.map((img: any) => getOptimizedImageUrl(img)),
         });
         totalSynced++;
       } catch (err: any) {

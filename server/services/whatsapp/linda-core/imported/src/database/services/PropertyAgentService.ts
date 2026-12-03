@@ -15,7 +15,7 @@ class PropertyAgentService {
    * Assign agent to property
    * Validates: person exists, property exists, no duplicate assignment
    */
-  static async createListing(listingData) {
+  static async createListing(listingData: any) {
     try {
       // Validate agent exists
       const agent = await Person.findById(listingData.personId);
@@ -44,7 +44,7 @@ class PropertyAgentService {
       const linkId = `AGENT-${new Date().toISOString().split('T')[0].replace(/-/g, '')}-${Math.random().toString(36).substr(2, 5).toUpperCase()}`;
 
       // Create listing
-      const listing = new PropertyAgent({
+      const listing: any = new PropertyAgent({
         linkId,
         personId: listingData.personId,
         propertyId: property._id,
@@ -76,7 +76,7 @@ class PropertyAgentService {
   /**
    * Get agent's active listings
    */
-  static async getAgentListings(personId) {
+  static async getAgentListings(personId: any) {
     try {
       const listings = await PropertyAgent.find({
         personId,
@@ -89,7 +89,7 @@ class PropertyAgentService {
       return {
         success: true,
         count: listings.length,
-        listings: listings.map(l => ({
+        listings: listings.map((l: any) => ({
           linkId: l.linkId,
           propertyId: l.propertyId.propertyId,
           clusterId: l.propertyId.clusterId.clusterId,
@@ -109,7 +109,7 @@ class PropertyAgentService {
   /**
    * Get property agents
    */
-  static async getPropertyAgents(propertyId) {
+  static async getPropertyAgents(propertyId: any) {
     try {
       const property = await Property.findOne({ propertyId });
       if (!property) {
@@ -124,7 +124,7 @@ class PropertyAgentService {
       return {
         success: true,
         count: agents.length,
-        agents: agents.map(a => ({
+        agents: agents.map((a: any) => ({
           linkId: a.linkId,
           personId: a.personId._id,
           firstName: a.personId.firstName,
@@ -144,9 +144,9 @@ class PropertyAgentService {
   /**
    * Record sale transaction
    */
-  static async recordSale(linkId, saleData) {
+  static async recordSale(linkId: any, saleData: any) {
     try {
-      const listing = await PropertyAgent.findOne({ linkId });
+      const listing: any = await PropertyAgent.findOne({ linkId });
       if (!listing) {
         return { success: false, error: 'Listing not found' };
       }
@@ -187,9 +187,9 @@ class PropertyAgentService {
   /**
    * Record rental transaction
    */
-  static async recordRental(linkId, rentalData) {
+  static async recordRental(linkId: any, rentalData: any) {
     try {
-      const listing = await PropertyAgent.findOne({ linkId });
+      const listing: any = await PropertyAgent.findOne({ linkId });
       if (!listing) {
         return { success: false, error: 'Listing not found' };
       }
@@ -229,7 +229,7 @@ class PropertyAgentService {
   /**
    * Get agent performance stats
    */
-  static async getAgentPerformance(personId) {
+  static async getAgentPerformance(personId: any) {
     try {
       const listings = await PropertyAgent.find({
         personId
@@ -238,12 +238,12 @@ class PropertyAgentService {
         populate: { path: 'clusterId' }
       });
 
-      const stats = {
+      const stats: Record<string, any> = {
         totalListings: listings.length,
-        activeListings: listings.filter(l => l.status === 'active').length,
-        soldListings: listings.filter(l => l.status === 'sold').length,
-        leaseListings: listings.filter(l => l.listingType === 'Lease').length,
-        saleListings: listings.filter(l => l.listingType === 'Sale').length,
+        activeListings: listings.filter((l: any) => l.status === 'active').length,
+        soldListings: listings.filter((l: any) => l.status === 'sold').length,
+        leaseListings: listings.filter((l: any) => l.listingType === 'Lease').length,
+        saleListings: listings.filter((l: any) => l.listingType === 'Sale').length,
         totalTransactions: 0,
         totalCommissionsEarned: 0,
         salesTransactions: 0,
@@ -252,7 +252,7 @@ class PropertyAgentService {
       };
 
       // Calculate stats
-      listings.forEach(listing => {
+      listings.forEach((listing: any) => {
         const cluster = listing.propertyId.clusterId.clusterId;
         if (!stats.byCluster[cluster]) {
           stats.byCluster[cluster] = {
@@ -264,7 +264,7 @@ class PropertyAgentService {
         stats.byCluster[cluster].listingCount++;
 
         // Process transactions
-        listing.transactions.forEach(txn => {
+        listing.transactions.forEach((txn: any) => {
           stats.totalTransactions++;
           stats.totalCommissionsEarned += txn.commissionAmount;
           stats.byCluster[cluster].transactionCount++;
@@ -290,9 +290,9 @@ class PropertyAgentService {
   /**
    * Close/end listing
    */
-  static async closeListing(linkId, reason = '') {
+  static async closeListing(linkId: any, reason = '') {
     try {
-      const listing = await PropertyAgent.findOne({ linkId });
+      const listing: any = await PropertyAgent.findOne({ linkId });
       if (!listing) {
         return { success: false, error: 'Listing not found' };
       }
@@ -316,9 +316,9 @@ class PropertyAgentService {
   /**
    * Update commission
    */
-  static async updateCommission(linkId, newCommissionPercentage, notes = '') {
+  static async updateCommission(linkId: any, newCommissionPercentage: any, notes = '') {
     try {
-      const listing = await PropertyAgent.findOne({ linkId });
+      const listing: any = await PropertyAgent.findOne({ linkId });
       if (!listing) {
         return { success: false, error: 'Listing not found' };
       }
@@ -342,9 +342,9 @@ class PropertyAgentService {
   /**
    * Get listing by ID
    */
-  static async findById(linkId) {
+  static async findById(linkId: any) {
     try {
-      const listing = await PropertyAgent.findOne({ linkId })
+      const listing: any = await PropertyAgent.findOne({ linkId })
         .populate('personId')
         .populate({
           path: 'propertyId',
@@ -377,7 +377,7 @@ class PropertyAgentService {
       return {
         success: true,
         count: listings.length,
-        listings: listings.map(l => l.toObject())
+        listings: listings.map((l: any) => l.toObject())
       };
     } catch (error: any) {
       return { success: false, error: error.message };

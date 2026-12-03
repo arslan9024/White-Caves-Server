@@ -22,7 +22,7 @@ export function calculatePdcChequeSchedule(
   const remainder = annualRentAed - baseAmount * validCheques;
   const monthInterval = 12 / validCheques;
 
-  return Array.from({ length: validCheques }, (_, idx) => {
+  return Array.from({ length: validCheques }, (_: any, idx: any) => {
     // Add remainder to first cheque to maintain exact total balance
     const amountAed = idx === 0 ? baseAmount + remainder : baseAmount;
     return {

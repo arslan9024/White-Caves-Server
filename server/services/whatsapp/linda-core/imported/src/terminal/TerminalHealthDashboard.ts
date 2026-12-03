@@ -41,18 +41,48 @@ const APP_VERSION = (() => {
 })();
 
 /** Lay out short cells in as many columns as fit `width`. */
-const gridLines = (cells, width) => {
+const gridLines = (cells: any, width: any) => {
   if (!cells.length) return [];
-  const cellWidth = Math.max(...cells.map(cell => cell.length)) + 2;
+  const cellWidth = Math.max(...cells.map((cell: any) => cell.length)) + 2;
   const columns = Math.max(1, Math.floor((width + 2) / cellWidth));
-  const lines = [];
+  const lines: any[] = [];
   for (let i = 0; i < cells.length; i += columns) {
-    lines.push(cells.slice(i, i + columns).map(cell => cell.padEnd(cellWidth)).join('').trimEnd());
+    lines.push(cells.slice(i, i + columns).map((cell: any) => cell.padEnd(cellWidth)).join('').trimEnd());
   }
   return lines;
 };
 
+
 class TerminalHealthDashboard {
+  [key: string]: any;
+  rl: any;
+  isMonitoring: any;
+  deviceManager: any;
+  accountConfigManager: any;
+  autoRefreshInterval: any;
+  autoRefreshDelay: any;
+  masterPhoneNumber: any;
+  isSelectingLinkingMethod: any;
+  linkingPromptQueue: any;
+  numberMenu: any;
+  linkingChallenges: any;
+  lastDashboard: any;
+  lastCommand: any;
+  lastNotice: any;
+  dashboardRefreshTimer: any;
+  commandRunning: any;
+  layout: any;
+  activeQuestion: any;
+  pairingCodes: any;
+  features: any;
+  playbooks: any;
+  startedAt: any;
+  conversationReporter: any;
+  conversationJobs: any;
+  conversationTimers: any;
+  inboxCountJobs: any;
+  inboxCountAttempts: any;
+
   constructor() {
     this.rl = null;
     this.isMonitoring = false;
@@ -78,7 +108,7 @@ class TerminalHealthDashboard {
     this.playbooks = new TerminalPlaybooks(
       this.numberMenu,
       () => this.accountConfigManager?.getMasterPhoneNumber?.() || this.masterPhoneNumber || null,
-      key => this.features.actionCount(key),
+      (key: any) => this.features.actionCount(key),
     );
     this.startedAt = Date.now();
     this.conversationReporter = null;

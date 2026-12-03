@@ -27,7 +27,7 @@ export const DUBAI_INFRASTRUCTURE_CATALYSTS = Object.freeze({
 export class MasterPlanInfrastructureMapper {
   getCatalystsForCommunity(communityKey = '') {
     const cleanKey = communityKey.toUpperCase().replace(/[^A-Z0-9]/g, '_').trim();
-    const matches = [];
+    const matches: any[] = [];
 
     for (const [projectKey, details] of Object.entries(DUBAI_INFRASTRUCTURE_CATALYSTS)) {
       if (details.beneficiaryCommunities.includes(cleanKey)) {

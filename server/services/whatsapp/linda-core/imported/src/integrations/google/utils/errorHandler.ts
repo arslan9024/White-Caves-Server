@@ -21,7 +21,14 @@ class GoogleApiError extends Error {
    * @param {Object} details - Additional error details
    * @param {number} statusCode - HTTP status code
    */
-  constructor(code, message, details = {}, statusCode = 500) {
+  name: any;
+  code: any;
+  details: any;
+  statusCode: any;
+  timestamp: any;
+  retryable: any;
+
+  constructor(code: any, message: any, details: Record<string, any> = {}, statusCode = 500) {
     super(message);
     this.name = 'GoogleApiError';
     this.code = code;
@@ -81,7 +88,9 @@ class GoogleApiErrorHandler {
    * Initialize error handler
    * @param {Object} options - Configuration options
    */
-  constructor(options = {}) {
+    options: any;
+  errorMetrics: any;
+constructor(options: Record<string, any> = {}) {
     this.options = options;
     this.errorMetrics = {
       total: 0,
@@ -96,7 +105,7 @@ class GoogleApiErrorHandler {
    * @param {Object} context - Error context
    * @returns {GoogleApiError} Handled error
    */
-  handle(error, context = {}) {
+  handle(error: any, context: Record<string, any> = {}) {
     const { service = 'Unknown', method = 'Unknown', retryAttempt = 0 } = context;
 
     logger.error(`API Error occurred`, {
@@ -140,7 +149,7 @@ class GoogleApiErrorHandler {
    * @returns {GoogleApiError} Parsed error
    * @private
    */
-  parseHttpError(error, context = {}) {
+  parseHttpError(error: any, context: Record<string, any> = {}) {
     const statusCode = error.response?.status || 500;
     const responseData = error.response?.data || {};
 
@@ -197,7 +206,7 @@ class GoogleApiErrorHandler {
    * @returns {GoogleApiError} Parsed error
    * @private
    */
-  parseGoogleApiError(error, context = {}) {
+  parseGoogleApiError(error: any, context: Record<string, any> = {}) {
     const errorDetails = error.errors?.[0] || {};
     const code = errorDetails.code;
 
@@ -245,7 +254,7 @@ class GoogleApiErrorHandler {
    * @param {Error} error - Auth error
    * @returns {GoogleApiError} Handled error
    */
-  handleAuthError(error) {
+  handleAuthError(error: any) {
     logger.error('Authentication error', { error: error.message });
 
     return this.handle(error, { service: 'Authentication', method: 'authenticate' });
@@ -256,7 +265,7 @@ class GoogleApiErrorHandler {
    * @param {Error} error - Quota error
    * @returns {GoogleApiError} Handled error
    */
-  handleQuotaError(error) {
+  handleQuotaError(error: any) {
     logger.warn('Quota error', { error: error.message });
 
     return new GoogleApiError(
@@ -273,7 +282,7 @@ class GoogleApiErrorHandler {
    * @param {number} retryAfter - Retry after seconds
    * @returns {GoogleApiError} Handled error
    */
-  handleRateLimitError(error, retryAfter = null) {
+  handleRateLimitError(error: any, retryAfter = null) {
     logger.warn('Rate limit error', { error: error.message, retryAfter });
 
     return new GoogleApiError(
@@ -305,7 +314,7 @@ class GoogleApiErrorHandler {
    * @param {Object} details - Validation details
    * @returns {GoogleApiError} Handled error
    */
-  handleValidationError(message, details = {}) {
+  handleValidationError(message: any, details: Record<string, any> = {}) {
     logger.warn('Validation error', { message, details });
 
     return new GoogleApiError(
@@ -321,7 +330,7 @@ class GoogleApiErrorHandler {
    * @param {GoogleApiError} error - Error to record
    * @private
    */
-  recordError(error) {
+  recordError(error: any) {
     this.errorMetrics.total++;
 
     // Count by code
@@ -380,7 +389,7 @@ class GoogleApiErrorHandler {
    * @param {GoogleApiError} error - Error to check
    * @returns {boolean} True if can retry
    */
-  isRetryable(error) {
+  isRetryable(error: any) {
     if (!(error instanceof GoogleApiError)) {
       return false;
     }
@@ -392,14 +401,14 @@ class GoogleApiErrorHandler {
 // SINGLETON INSTANCE
 // ============================================================================
 
-let errorHandlerInstance = null;
+let errorHandlerInstance: any = null;
 
 /**
  * Get or create error handler instance
  * @param {Object} options - Configuration options
  * @returns {GoogleApiErrorHandler} Error handler instance
  */
-function getErrorHandler(options = {}) {
+function getErrorHandler(options: Record<string, any> = {}) {
   if (!errorHandlerInstance) {
     errorHandlerInstance = new GoogleApiErrorHandler(options);
   }

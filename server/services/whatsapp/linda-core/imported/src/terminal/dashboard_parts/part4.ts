@@ -29,7 +29,7 @@ import OutreachCommand from '../../outreach/OutreachCommand.js';
 import OutreachDailyRunner from '../../outreach/OutreachDailyRunner.js';
 import {
   dedupeLines, intentLines, pickClient, scoreLines, sendSingleMessage, sentimentLines, similarLines, validateLines,
-} from './TerminalFeatureCommands.js';
+} from '../TerminalFeatureCommands.js';
 
 const COMMAND_HINT = 'First: master check | master ready = restore if offline | features = all commands | menu = choose options | help';
 const APP_VERSION = (() => {
@@ -41,22 +41,22 @@ const APP_VERSION = (() => {
 })();
 
 /** Lay out short cells in as many columns as fit `width`. */
-const gridLines = (cells, width) => {
+const gridLines = (cells: any, width: any) => {
   if (!cells.length) return [];
-  const cellWidth = Math.max(...cells.map(cell => cell.length)) + 2;
+  const cellWidth = Math.max(...cells.map((cell: any) => cell.length)) + 2;
   const columns = Math.max(1, Math.floor((width + 2) / cellWidth));
-  const lines = [];
+  const lines: any[] = [];
   for (let i = 0; i < cells.length; i += columns) {
-    lines.push(cells.slice(i, i + columns).map(cell => cell.padEnd(cellWidth)).join('').trimEnd());
+    lines.push(cells.slice(i, i + columns).map((cell: any) => cell.padEnd(cellWidth)).join('').trimEnd());
   }
   return lines;
 };
 
 
 export const methodsPart4 = {
-  async promptForReLink() {
+  async promptForReLink(this: any) {
     const report = accountHealthMonitor.generateDetailedHealthReport();
-    const inactiveAccounts = report.whatsappAccounts.details.filter(a => a.status === 'unhealthy');
+    const inactiveAccounts = report.whatsappAccounts.details.filter((a: any) => a.status === 'unhealthy');
 
     if (inactiveAccounts.length === 0) {
       console.log(`\n✅ All WhatsApp accounts are active. No re-linking needed.\n`);
@@ -68,7 +68,7 @@ export const methodsPart4 = {
     console.log(`${'═'.repeat(60)}`);
     console.log(`\nThe following accounts need to be re-linked:\n`);
     
-    inactiveAccounts.forEach((account, index) => {
+    inactiveAccounts.forEach((account: any, index: any) => {
       console.log(`${index + 1}. ${account.phoneNumber} (Status: ${account.status}, Attempts: ${account.recoveryAttempts})`);
     });
 
@@ -77,19 +77,19 @@ export const methodsPart4 = {
     console.log(`2. View detailed health report`);
     console.log(`3. Cancel\n`);
 
-    return new Promise((resolve) => {
-      this.initializeInput().question('Choose option (1-3): ', async (answer) => {
+    return new Promise((resolve: any) => {
+      this.initializeInput().question('Choose option (1-3): ', async (answer: any) => {
         if (answer === '1') {
           console.log(`\nWhich account to re-link?\n`);
-          inactiveAccounts.forEach((account, index) => {
+          inactiveAccounts.forEach((account: any, index: any) => {
             console.log(`${index + 1}. ${account.phoneNumber}`);
           });
           
-          this.rl.question('\nEnter account number (or press Enter to cancel): ', async (accountChoice) => {
+          this.rl.question('\nEnter account number (or press Enter to cancel): ', async (accountChoice: any) => {
             const idx = parseInt(accountChoice) - 1;
             
             if (idx >= 0 && idx < inactiveAccounts.length) {
-              const selectedAccount = inactiveAccounts[idx];
+              const selectedAccount: any = inactiveAccounts[idx];
               const success = await accountHealthMonitor.promptReLinkAccount(selectedAccount.phoneNumber);
               
               if (success) {
@@ -116,7 +116,7 @@ export const methodsPart4 = {
     });
   },
 
-  startAutoRefresh(onRefresh) {
+  startAutoRefresh(this: any, onRefresh: any) {
     if (this.autoRefreshInterval) {
       clearInterval(this.autoRefreshInterval);
     }
@@ -128,14 +128,14 @@ export const methodsPart4 = {
     }, this.autoRefreshDelay);
   },
 
-  stopAutoRefresh() {
+  stopAutoRefresh(this: any) {
     if (this.autoRefreshInterval) {
       clearInterval(this.autoRefreshInterval);
       this.autoRefreshInterval = null;
     }
   },
 
-  getOutreach(getCampaignWorkspace, onCheckMaster) {
+  getOutreach(this: any, getCampaignWorkspace: any, onCheckMaster: any) {
     if (!this.outreachCommand) {
       this.outreachCommand = new OutreachCommand({
         accountClients: this.accountClients,
@@ -143,13 +143,13 @@ export const methodsPart4 = {
         accountConfigManager: this.accountConfigManager,
         getWorkspace: getCampaignWorkspace,
         guard: this.newConversationGuard || getNewConversationGuard(),
-        ask: question => this.queuedChoice(
+        ask: (question: any) => this.queuedChoice(
           `\n${question}`,
           { '': 'no', n: 'no', no: 'no', y: 'yes', yes: 'yes' },
           'Enter y/yes or n/no.',
           'No answer; skipped.',
           'Skipped.',
-        ).catch(error => {
+        ).catch((error: any) => {
           console.log(`  ${error.message}`);
           return 'no';
         }),
@@ -157,7 +157,7 @@ export const methodsPart4 = {
       this.outreachCommand.daily = new OutreachDailyRunner({
         command: this.outreachCommand,
         ensureMaster: onCheckMaster ? () => onCheckMaster({ recover: true }) : null,
-        notify: message => {
+        notify: (message: any) => {
           this.lastNotice = message;
           this.requestDashboardRefresh?.();
         },
@@ -166,12 +166,12 @@ export const methodsPart4 = {
     return this.outreachCommand;
   },
 
-  safePrompt(preserve = false) {
+  safePrompt(this: any, preserve = false) {
     try {
       if (this.isMonitoring && this.rl && !this.rl.closed) {
         this.rl.prompt(preserve);
       }
-    } catch (_) {
+    } catch (_: any) {
       // Safely ignore if readline interface was closed
     }
   }

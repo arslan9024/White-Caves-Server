@@ -186,12 +186,12 @@ CommunicationTemplateSchema.index({ name: 'text', content: 'text' });
 // VIRTUALS
 // ============================================
 CommunicationTemplateSchema.virtual('deliveryRate').get(function () {
-  if (this.usage.totalSent === 0) return 0;
-  return ((this.usage.totalDelivered / this.usage.totalSent) * 100).toFixed(1);
+  if (!this?.usage || this.usage.totalSent === 0) return 0;
+  return (((this.usage.totalDelivered || 0) / this.usage.totalSent) * 100).toFixed(1);
 });
 
 CommunicationTemplateSchema.virtual('variableNames').get(function () {
-  return this.variables.map(v => v.name);
+  return this.variables.map((v: any) => v.name);
 });
 
 // ============================================
@@ -204,7 +204,7 @@ CommunicationTemplateSchema.virtual('variableNames').get(function () {
  * @param {string} lang - Language ('en' or 'ar')
  * @returns {string} Rendered message content
  */
-CommunicationTemplateSchema.methods.render = function (vars = {}, lang = 'en') {
+CommunicationTemplateSchema.methods.render = function (vars: Record<string, any> = {}, lang = 'en') {
   let text = lang === 'ar' && this.contentArabic ? this.contentArabic : this.content;
 
   for (const variable of this.variables) {
@@ -221,10 +221,10 @@ CommunicationTemplateSchema.methods.render = function (vars = {}, lang = 'en') {
  * @param {Object} vars - Variables to check
  * @returns {{ valid: boolean, missing: string[] }}
  */
-CommunicationTemplateSchema.methods.validateVariables = function (vars = {}) {
+CommunicationTemplateSchema.methods.validateVariables = function (vars: Record<string, any> = {}) {
   const missing = this.variables
-    .filter(v => v.required && !vars[v.name] && !v.defaultValue)
-    .map(v => v.name);
+    .filter((v: any) => v.required && !vars[v.name] && !v.defaultValue)
+    .map((v: any) => v.name);
 
   return {
     valid: missing.length === 0,
@@ -238,7 +238,7 @@ CommunicationTemplateSchema.methods.validateVariables = function (vars = {}) {
  * @returns {string} Preview text
  */
 CommunicationTemplateSchema.methods.preview = function (lang = 'en') {
-  const exampleVars = {};
+  const exampleVars: Record<string, any> = {};
   for (const variable of this.variables) {
     exampleVars[variable.name] = variable.example || `[${variable.displayName}]`;
   }
@@ -249,7 +249,7 @@ CommunicationTemplateSchema.methods.preview = function (lang = 'en') {
 // STATICS
 // ============================================
 
-CommunicationTemplateSchema.statics.findByCategory = function (category) {
+CommunicationTemplateSchema.statics.findByCategory = function (category: any) {
   return this.find({ category, status: 'active' }).sort({ 'usage.totalSent': -1 });
 };
 
@@ -263,7 +263,7 @@ CommunicationTemplateSchema.statics.findMostUsed = function (limit = 10) {
     .limit(limit);
 };
 
-CommunicationTemplateSchema.statics.searchTemplates = function (query) {
+CommunicationTemplateSchema.statics.searchTemplates = function (query: any) {
   return this.find(
     { $text: { $search: query }, status: { $in: ['active', 'draft'] } },
     { score: { $meta: 'textScore' } }
@@ -289,6 +289,6 @@ CommunicationTemplateSchema.pre('save', async function () {
 CommunicationTemplateSchema.set('toJSON', { virtuals: true });
 CommunicationTemplateSchema.set('toObject', { virtuals: true });
 
-const CommunicationTemplate = mongoose.model('CommunicationTemplate', CommunicationTemplateSchema);
+const CommunicationTemplate: any = mongoose.model('CommunicationTemplate', CommunicationTemplateSchema);
 
 export default CommunicationTemplate;

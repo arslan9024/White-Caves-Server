@@ -3,13 +3,13 @@ import AMLAlert from '../../../models/compliance/AMLAlert.js';
 import ComplianceAudit from '../../../models/compliance/ComplianceAudit.js';
 
 export const kycQueryMethods = {
-  async approveKYCProfile(customerId, approvalData, actor) {
+  async approveKYCProfile(customerId: any, approvalData: any, actor: any) {
     const profile = await KYCProfile.findOne({ customerId });
     if (!profile) throw new Error('KYC profile not found');
     
-    const reviewPeriods = { LOW: 365, MEDIUM: 180, HIGH: 90, PROHIBITED: 0 };
+    const reviewPeriods: Record<string, number> = { LOW: 365, MEDIUM: 180, HIGH: 90, PROHIBITED: 0 };
     const expiryDate = new Date();
-    expiryDate.setDate(expiryDate.getDate() + (reviewPeriods[profile.riskAssessment?.category] || 365));
+    expiryDate.setDate(expiryDate.getDate() + (reviewPeriods[profile.riskAssessment?.category || 'LOW'] || 365));
     
     profile.kycStatus = 'approved';
     profile.approvalInfo = {
@@ -20,13 +20,16 @@ export const kycQueryMethods = {
       expiryDate
     };
     profile.nextReviewDate = expiryDate;
-    profile.verificationWorkflow.currentStep = 'onboarding_complete';
-    profile.verificationWorkflow.completedSteps.push('compliance_approval', 'onboarding_complete');
+    if (!profile.verificationWorkflow) {
+      (profile as any).verificationWorkflow = { currentStep: 'onboarding_complete', completedSteps: [] };
+    }
+    profile.verificationWorkflow!.currentStep = 'onboarding_complete';
+    profile.verificationWorkflow!.completedSteps.push('compliance_approval', 'onboarding_complete');
     profile.lastActivityAt = new Date();
     
     await profile.save();
     
-    await ComplianceAudit.logAction({
+    await (ComplianceAudit as any).logAction({
       entityType: 'kyc_profile',
       entityId: customerId,
       action: 'approve',
@@ -46,7 +49,7 @@ export const kycQueryMethods = {
     return profile;
   },
   
-  async rejectKYCProfile(customerId, rejectionData, actor) {
+  async rejectKYCProfile(customerId: any, rejectionData: any, actor: any) {
     const profile = await KYCProfile.findOne({ customerId });
     if (!profile) throw new Error('KYC profile not found');
     
@@ -61,7 +64,7 @@ export const kycQueryMethods = {
     
     await profile.save();
     
-    await ComplianceAudit.logAction({
+    await (ComplianceAudit as any).logAction({
       entityType: 'kyc_profile',
       entityId: customerId,
       action: 'reject',
@@ -80,7 +83,7 @@ export const kycQueryMethods = {
     return profile;
   },
   
-  async createAMLAlert(alertData, actor) {
+  async createAMLAlert(alertData: any, actor: any) {
     const alert = new AMLAlert({
       ...alertData,
       assignedTo: actor?.username || 'henry',
@@ -89,7 +92,7 @@ export const kycQueryMethods = {
     
     await alert.save();
     
-    await ComplianceAudit.logAction({
+    await (ComplianceAudit as any).logAction({
       entityType: 'aml_alert',
       entityId: alert.alertId,
       action: 'alert_create',
@@ -106,23 +109,23 @@ export const kycQueryMethods = {
   
   async getKYCStats() {
     const [statusStats, riskStats, pendingCount, alertStats] = await Promise.all([
-      KYCProfile.getStatsByStatus(),
-      KYCProfile.getStatsByRiskCategory(),
+      (KYCProfile as any).getStatsByStatus(),
+      (KYCProfile as any).getStatsByRiskCategory(),
       KYCProfile.countDocuments({ kycStatus: { $in: ['pending', 'documents_required', 'under_review'] } }),
-      AMLAlert.getAlertStats()
+      (AMLAlert as any).getAlertStats()
     ]);
     
     return {
       profiles: {
-        byStatus: statusStats.reduce((acc, s) => ({ ...acc, [s._id]: s.count }), {}),
-        byRisk: riskStats.reduce((acc, s) => ({ ...acc, [s._id]: s.count }), {}),
+        byStatus: statusStats.reduce((acc: any, s: any) => ({ ...acc, [s._id]: s.count }), {}),
+        byRisk: riskStats.reduce((acc: any, s: any) => ({ ...acc, [s._id]: s.count }), {}),
         pendingVerification: pendingCount
       },
       alerts: alertStats[0] || {}
     };
   },
   
-  async getPendingVerifications(options = {}) {
+  async getPendingVerifications(options: Record<string, any> = {}) {
     return KYCProfile.find({
       kycStatus: { $in: ['pending', 'documents_required', 'under_review', 'edd_required'] }
     })
@@ -131,7 +134,7 @@ export const kycQueryMethods = {
     .select('-documents.fileUrl');
   },
   
-  async getHighRiskProfiles(options = {}) {
+  async getHighRiskProfiles(options: Record<string, any> = {}) {
     return KYCProfile.find({
       'riskAssessment.category': { $in: ['HIGH', 'PROHIBITED'] },
       kycStatus: 'approved'
@@ -140,11 +143,11 @@ export const kycQueryMethods = {
     .limit(options.limit || 50);
   },
   
-  async getOpenAlerts(options = {}) {
-    return AMLAlert.getOpenAlerts(options);
+  async getOpenAlerts(options: Record<string, any> = {}) {
+    return (AMLAlert as any).getOpenAlerts(options);
   },
   
-  async getAuditTrail(entityType, entityId, options = {}) {
-    return ComplianceAudit.getAuditTrail(entityType, entityId, options);
+  async getAuditTrail(entityType: any, entityId: any, options: Record<string, any> = {}) {
+    return (ComplianceAudit as any).getAuditTrail(entityType, entityId, options);
   },
 };

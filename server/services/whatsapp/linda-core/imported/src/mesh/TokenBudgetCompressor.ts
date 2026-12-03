@@ -8,7 +8,9 @@ export class TokenBudgetCompressor {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  fillerPhrases: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.fillerPhrases = [
       /i hope this message finds you well[.,]?/gi,
       /as per your previous query[.,]?/gi,
@@ -23,11 +25,11 @@ export class TokenBudgetCompressor {
    * @param {Array<{ role: string, content: string }>} messages
    * @returns {Object}
    */
-  compressHistory(messages = []) {
+  compressHistory(messages: any[] = []) {
     let originalChars = 0;
     let compressedChars = 0;
 
-    const compressedMessages = messages.map(m => {
+    const compressedMessages = messages.map((m: any) => {
       originalChars += m.content.length;
       let cleaned = m.content;
       for (const rx of this.fillerPhrases) {

@@ -10,7 +10,7 @@ export class SelfConsistencyMajorityVoter {
    * @param {Array<number|string>} candidateOutputs
    * @returns {Object}
    */
-  selectMajorityVote(candidateOutputs = []) {
+  selectMajorityVote(candidateOutputs: any[] = []) {
     if (!candidateOutputs || candidateOutputs.length === 0) {
       throw new Error('Self-consistency voter requires at least 1 candidate output.');
     }

@@ -33,12 +33,12 @@ describe('KYC Service — Wave 41 (W41-002, W41-004)', () => {
     it('returns required items for lease transaction', () => {
       const items = getKycChecklist('lease');
       expect(items).toHaveLength(4);
-      expect(items.some(i => i.code === 'emirates_id_front')).toBe(true);
+      expect(items.some((i: any) => i.code === 'emirates_id_front')).toBe(true);
     });
 
     it('returns required items for sale transaction', () => {
       const items = getKycChecklist('sale');
-      expect(items.some(i => i.code === 'proof_of_funds')).toBe(true);
+      expect(items.some((i: any) => i.code === 'proof_of_funds')).toBe(true);
     });
   });
 

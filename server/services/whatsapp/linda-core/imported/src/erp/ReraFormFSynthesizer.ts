@@ -16,7 +16,7 @@ export class ReraFormFSynthesizer {
    * @param {number} [deal.closingDays=30]
    * @returns {Object}
    */
-  synthesizeFormF(deal) {
+  synthesizeFormF(deal: any) {
     const depositPct = deal.depositPercentage || 10;
     const depositAed = Math.round(deal.agreedPriceAed * (depositPct / 100));
     const closingDays = deal.closingDays || 30;

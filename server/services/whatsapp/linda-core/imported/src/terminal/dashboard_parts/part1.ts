@@ -30,7 +30,7 @@ import OutreachCommand from '../../outreach/OutreachCommand.js';
 import OutreachDailyRunner from '../../outreach/OutreachDailyRunner.js';
 import {
   dedupeLines, intentLines, pickClient, scoreLines, sendSingleMessage, sentimentLines, similarLines, validateLines,
-} from './TerminalFeatureCommands.js';
+} from '../TerminalFeatureCommands.js';
 
 const COMMAND_HINT = 'First: master check | master ready = restore if offline | features = all commands | menu = choose options | help';
 const APP_VERSION = (() => {
@@ -42,24 +42,24 @@ const APP_VERSION = (() => {
 })();
 
 /** Lay out short cells in as many columns as fit `width`. */
-const gridLines = (cells, width) => {
+const gridLines = (cells: any, width: any) => {
   if (!cells.length) return [];
-  const cellWidth = Math.max(...cells.map(cell => cell.length)) + 2;
+  const cellWidth = Math.max(...cells.map((cell: any) => cell.length)) + 2;
   const columns = Math.max(1, Math.floor((width + 2) / cellWidth));
-  const lines = [];
+  const lines: any[] = [];
   for (let i = 0; i < cells.length; i += columns) {
-    lines.push(cells.slice(i, i + columns).map(cell => cell.padEnd(cellWidth)).join('').trimEnd());
+    lines.push(cells.slice(i, i + columns).map((cell: any) => cell.padEnd(cellWidth)).join('').trimEnd());
   }
   return lines;
 };
 
 
 export const methodsPart1 = {
-  headerPanel(masterInfo, devicesLine) {
+  headerPanel(this: any, masterInfo: any, devicesLine: any) {
     const uptime = Math.floor((Date.now() - this.startedAt) / 60000);
     const runtime = `Linda v${APP_VERSION} · Node ${process.version} · PID ${process.pid} · ` +
       `started ${new Date(this.startedAt).toLocaleTimeString()} · uptime ${Math.floor(uptime / 60)}h ${String(uptime % 60).padStart(2, '0')}m`;
-    const job = [...this.conversationJobs.keys()];
+    const job: any = [...this.conversationJobs.keys()];
     const master = masterInfo
       ? `Master: ${masterInfo.phone} · ${masterInfo.online ? 'ONLINE' : masterInfo.status} · ${masterInfo.link}`
       : `Master: ${this.masterPhoneNumber || 'not configured (type 2.1 or 2.2 to link)'}`;
@@ -72,9 +72,9 @@ export const methodsPart1 = {
     };
   },
 
-  conversationLines(onlinePhones = []) {
+  conversationLines(this: any, onlinePhones: any[] = []) {
     if (!this.conversationReporter) return [];
-    const lines = [];
+    const lines: any[] = [];
     for (const { phone } of onlinePhones) {
       const report = this.conversationReporter.get(phone);
       if (this.conversationJobs.has(phone)) {
@@ -89,7 +89,7 @@ export const methodsPart1 = {
     return lines;
   },
 
-  masterSectionLines(info) {
+  masterSectionLines(this: any, info: any) {
     if (!info) {
       const phone = this.accountConfigManager?.getMasterPhoneNumber?.() || this.masterPhoneNumber;
       return [
@@ -108,7 +108,7 @@ export const methodsPart1 = {
       } else if (this.conversationJobs.has(phone)) {
         lines.push(`  Analyzing conversations… ${this.conversationJobs.get(phone).progress || 'reading chat list'}`.trimEnd());
       } else if (report) {
-        lines.push(...conversationSummaryLines(report).map(line => `  ${line}`));
+        lines.push(...conversationSummaryLines(report).map((line: any) => `  ${line}`));
       } else {
         lines.push('  No report yet; it runs automatically after login, or type 8.11 now.');
       }
@@ -133,7 +133,7 @@ export const methodsPart1 = {
     return lines;
   },
 
-  inboxCountLine(phone) {
+  inboxCountLine(this: any, phone: any) {
     const reporter = this.conversationReporter;
     if (!reporter?.counts || !reporter.getCounts) return '';
     const counts = reporter.getCounts(phone);
@@ -149,13 +149,13 @@ export const methodsPart1 = {
       `live, updated ${new Date(counts.at).toLocaleTimeString()}`;
   },
 
-  refreshInboxCounts(phone, { refresh = false } = {}) {
+  refreshInboxCounts(this: any, phone: any, { refresh = false }: Record<string, any> = {}) {
     if (!this.conversationReporter?.counts) return Promise.resolve(null);
     if (this.inboxCountJobs.has(phone)) return this.inboxCountJobs.get(phone);
     this.inboxCountAttempts.add(phone);
-    const job = Promise.resolve()
+    const job: any = Promise.resolve()
       .then(() => this.conversationReporter.counts(phone, { refresh }))
-      .catch(error => {
+      .catch((error: any) => {
         this.lastNotice = `Inbox counts for ${phone} failed: ${error.message}`;
         console.error(this.lastNotice);
         return null;
@@ -168,11 +168,11 @@ export const methodsPart1 = {
     return job;
   },
 
-  setConversationReporter(reporter) {
+  setConversationReporter(this: any, reporter: any) {
     this.conversationReporter = reporter;
   },
 
-  onAccountReady(phone, delayMs = Number(process.env.LINDA_CHAT_REPORT_DELAY_MS) || 8000) {
+  onAccountReady(this: any, phone: any, delayMs = Number(process.env.LINDA_CHAT_REPORT_DELAY_MS) || 8000) {
     if (!this.conversationReporter) return;
     this.inboxCountAttempts.delete(phone);
     const countsTimer = setTimeout(() => this.refreshInboxCounts(phone, { refresh: true }), Math.min(delayMs, 3000));
@@ -187,18 +187,18 @@ export const methodsPart1 = {
     this.conversationTimers.set(phone, timer);
   },
 
-  async runConversationReport(phone, { printTable = false } = {}) {
+  async runConversationReport(this: any, phone: any, { printTable = false }: Record<string, any> = {}) {
     if (!this.conversationReporter) throw new Error('Conversation reports are unavailable');
     if (this.conversationJobs.has(phone)) {
       console.log(`Conversation analysis for ${phone} is already running.`);
       return this.conversationJobs.get(phone).promise;
     }
-    const job = { progress: '' };
+    const job: any = { progress: '' };
     console.log(`📊 Analyzing all conversations for ${phone}…`);
     job.promise = (async () => {
       try {
         const report = await this.conversationReporter.run(phone, {
-          onProgress: (done, total) => {
+          onProgress: (done: any, total: any) => {
             job.progress = `${done}/${total} chats`;
             console.log(`📊 ${phone}: counted messages in ${done}/${total} chats`);
             this.requestDashboardRefresh();
@@ -221,51 +221,51 @@ export const methodsPart1 = {
     return job.promise;
   },
 
-  featurePanel() {
-    const count = command => this.features.actionCount(command);
+  featurePanel(this: any) {
+    const count = (command: any) => this.features.actionCount(command);
     return {
       title: 'FEATURES · SECTIONS [code] ACTIONS ×USES · every code is on the INPUT board',
-      lines: width => [this.features.summaryLine(), ...gridLines(this.sectionTabs(count), width)],
+      lines: (width: any) => [this.features.summaryLine(), ...gridLines(this.sectionTabs(count), width)],
       compactLines: [this.features.summaryLine()],
     };
   },
 
-  sectionTabs(count) {
+  sectionTabs(this: any, count: any) {
     return [
-      ...this.numberMenu.sections(count).map(section => (section.reference
+      ...this.numberMenu.sections(count).map((section: any) => (section.reference
         ? `[${section.code}] WhatsApp !commands (reference)`
         : `[${section.code}] ${section.label.replace(/\s*\(.*\)$/, '')} ${section.actions} ×${section.uses}`)),
       `[P] Playbooks P1-P${PLAYBOOKS.length}`,
     ];
   },
 
-  inputBoard() {
-    const count = command => this.features.actionCount(command);
+  inputBoard(this: any) {
+    const count = (command: any) => this.features.actionCount(command);
     const sections = this.numberMenu.sections(count);
     const footer = 'SERVER INPUT: pair <phone> · 1.16 · p1.1 · 0 back · 00 home · help  ||  AICC-SANCTUM: [6] switch';
     return {
-      lines: width => [
-        ...sections.flatMap(section => (section.reference
+      lines: (width: any) => [
+        ...sections.flatMap((section: any) => (section.reference
           ? [`[${section.code}] ${section.label} - type ${section.code} to browse`]
           : [`[${section.code}] ${section.label.toUpperCase()} · ${section.actions} actions · used ×${section.uses}`,
-            ...gridLines(section.cells, width - 2).map(line => `  ${line}`)])),
+            ...gridLines(section.cells, width - 2).map((line: any) => `  ${line}`)])),
         'PLAYBOOKS · problem → steps · p<n> = show steps · p<n>.<step> = run step',
-        ...this.playbooks.summaryLines().map(line => `  ${line}`),
+        ...this.playbooks.summaryLines().map((line: any) => `  ${line}`),
         footer,
         ...formatLiveLogFooterPanel(width, 12),
       ],
-      compactLines: width => [
-        ...gridLines(sections.map(section => `[${section.code}] ${section.label.replace(/\s*\(.*\)$/, '')} ${section.reference ? '(ref)' : `${section.actions} ×${section.uses}`}`), width),
-        ...gridLines(PLAYBOOKS.map(p => `P${p.id} ${p.problem.replace(/\s*\(.*\)$/, '')} ×${this.features.actionCount(`p${p.id}`)}`), width),
+      compactLines: (width: any) => [
+        ...gridLines(sections.map((section: any) => `[${section.code}] ${section.label.replace(/\s*\(.*\)$/, '')} ${section.reference ? '(ref)' : `${section.actions} ×${section.uses}`}`), width),
+        ...gridLines(PLAYBOOKS.map((p: any) => `P${p.id} ${p.problem.replace(/\s*\(.*\)$/, '')} ×${this.features.actionCount(`p${p.id}`)}`), width),
         `Enlarge the window for every code. ${footer}`,
         ...formatLiveLogFooterPanel(width, 12),
       ],
     };
   },
 
-  printFeatureList() {
+  printFeatureList(this: any) {
     this.numberMenu.refresh(false);
-    for (const line of this.numberMenu.fullListLines(command => this.features.actionCount(command))) console.log(line);
+    for (const line of this.numberMenu.fullListLines((command: any) => this.features.actionCount(command))) console.log(line);
   },
 
   get autoFeatureList() {
@@ -273,17 +273,17 @@ export const methodsPart1 = {
   },
 
   get usePanels() {
-    return process.env.NODE_ENV !== 'test' && this.layout.enabled;
+    return process.env.NODE_ENV !== 'test' && (this as any).layout.enabled;
   },
 
-  inputPanelLines() {
+  inputPanelLines(this: any) {
     if (this.activeQuestion) {
-      return [...this.activeQuestion.split('\n').map(line => line.trimEnd()).filter(Boolean),
+      return [...this.activeQuestion.split('\n').map((line: any) => line.trimEnd()).filter(Boolean),
         '→ Type your answer at the prompt below and press Enter.'];
     }
     if (this.pairingCodes.size) {
       return [
-        ...[...this.pairingCodes].map(([phone, code]) => `Pairing code for ${phone}: ${code}`),
+        ...[...this.pairingCodes].map(([phone, code]: any) => `Pairing code for ${phone}: ${code}`),
         'Phone: WhatsApp > Linked devices > Link a device > Link with phone number instead.',
         'Code delayed, expired, or failed? Type r (or code <phone>) and press Enter for a new code.',
       ];
@@ -291,18 +291,18 @@ export const methodsPart1 = {
     return ['Type a command at the prompt below and press Enter.', COMMAND_HINT];
   },
 
-  inputPanel() {
+  inputPanel(this: any) {
     const title = 'INPUT · YOUR ACTION';
     if (this.activeQuestion || this.pairingCodes.size) return { title, lines: this.inputPanelLines() };
     return { title: `${title} · ALL OPTIONS & PLAYBOOKS`, ...this.inputBoard() };
   },
 
-  renderInputPanel() {
+  renderInputPanel(this: any) {
     if (!this.usePanels) return;
     this.layout.updateInput(this.inputPanel());
   },
 
-  setDeviceManager(deviceManager) {
+  setDeviceManager(this: any, deviceManager: any) {
     if (this.deviceManager && this.deviceStatusListener) {
       for (const event of this.deviceEvents) this.deviceManager.removeListener(event, this.deviceStatusListener);
     }
@@ -312,13 +312,13 @@ export const methodsPart1 = {
     for (const event of this.deviceEvents) deviceManager.on(event, this.deviceStatusListener);
   },
 
-  getAccountsAwaitingPairingCode() {
+  getAccountsAwaitingPairingCode(this: any) {
     return [...(this.connectionManagers?.entries() || [])]
-      .filter(([, manager]) => manager?.isAwaitingPairingCode?.())
-      .map(([phone]) => phone);
+      .filter(([, manager]: any) => manager?.isAwaitingPairingCode?.())
+      .map(([phone]: any) => phone);
   },
 
-  handlePairingCodeInput(input, requestCode) {
+  handlePairingCodeInput(this: any, input: any, requestCode: any) {
     const words = String(input).trim().toLowerCase().split(/\s+/);
     const refresh = ['r', 'refresh', 'new-code'].includes(words[0]) && words.length === 1 ||
       words.join(' ') === 'new code' || words[0] === 'code' && words.length <= 2;
@@ -327,9 +327,9 @@ export const methodsPart1 = {
     // Only intercept while a pairing-code link is waiting; otherwise input keeps its normal meaning.
     if (!waiting.length) return false;
     const requested = words[0] === 'code' ? words[1] : null;
-    const normalize = phone => String(phone).replace(/^\+/, '');
+    const normalize = (phone: any) => String(phone).replace(/^\+/, '');
     const phone = requested
-      ? waiting.find(entry => normalize(entry) === normalize(requested))
+      ? waiting.find((entry: any) => normalize(entry) === normalize(requested))
       : waiting.length === 1 ? waiting[0] : null;
     if (requested && !phone) return false;
     return this.refreshPairingCode(phone, waiting, requestCode);

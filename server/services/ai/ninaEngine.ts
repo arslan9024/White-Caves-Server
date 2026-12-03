@@ -22,7 +22,7 @@ class MockOpenAIProvider implements AIProvider {
     const tokens = response.split(' ');
 
     for (const token of tokens) {
-      await new Promise(r => setTimeout(r, 50));
+      await new Promise((r: any) => setTimeout(r, 50));
       onToken(token + ' ');
     }
   }
@@ -34,7 +34,7 @@ class MockAnthropicProvider implements AIProvider {
     const response = 'This is Anthropic taking over.';
     const tokens = response.split(' ');
     for (const token of tokens) {
-      await new Promise(r => setTimeout(r, 50));
+      await new Promise((r: any) => setTimeout(r, 50));
       onToken(token + ' ');
     }
   }
@@ -130,7 +130,7 @@ export class NinaEngine {
     // Fallback chain
     for (const provider of PROVIDER_CHAIN) {
       try {
-        await provider.streamChat(messages, token => {
+        await provider.streamChat(messages, (token: any) => {
           fullResponse += token;
           onToken(token);
         });

@@ -13,8 +13,8 @@ const execAsync = promisify(exec);
 /**
  * Sleep for a given number of milliseconds
  */
-export function sleep(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
+export function sleep(ms: any) {
+  return new Promise((resolve: any) => setTimeout(resolve, ms));
 }
 
 /**
@@ -92,8 +92,8 @@ export async function fullCleanup() {
 /**
  * Graceful shutdown handler
  */
-export function setupShutdownHandlers(client) {
-  const shutdown = async (signal) => {
+export function setupShutdownHandlers(client: any) {
+  const shutdown = async (signal: any) => {
     console.log(`\n⏹️  ${signal} received, shutting down gracefully...`);
     
     try {
@@ -114,14 +114,14 @@ export function setupShutdownHandlers(client) {
   process.on('SIGHUP', () => shutdown('SIGHUP'));
 
   // Handle uncaught exceptions
-  process.on('uncaughtException', async (error) => {
+  process.on('uncaughtException', async (error: any) => {
     console.error('\n❌ Uncaught Exception:', error);
     await fullCleanup();
     process.exit(1);
   });
 
   // Handle unhandled promise rejections
-  process.on('unhandledRejection', async (reason, promise) => {
+  process.on('unhandledRejection', async (reason: any, promise: any) => {
     console.error('\n❌ Unhandled Rejection at:', promise, 'reason:', reason);
     await fullCleanup();
     process.exit(1);

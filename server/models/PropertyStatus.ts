@@ -73,17 +73,17 @@ PropertyStatusSchema.index({ constructionStage: 1 });
 PropertyStatusSchema.index({ legalStatus: 1 });
 PropertyStatusSchema.index({ lastStatusUpdate: -1 });
 
-PropertyStatusSchema.statics.findByStatus = function (field, value) {
-  const query = {};
+PropertyStatusSchema.statics.findByStatus = function (this: any, field: any, value: any) {
+  const query: Record<string, any> = {};
   query[field] = value;
   return this.find(query).populate('propertyId');
 };
 
-PropertyStatusSchema.statics.findByMultipleStatus = function (filters) {
+PropertyStatusSchema.statics.findByMultipleStatus = function (this: any, filters: any) {
   return this.find(filters).populate('propertyId');
 };
 
-PropertyStatusSchema.methods.updateStatus = function (field, newValue, updatedBy = '', reason = '') {
+PropertyStatusSchema.methods.updateStatus = function (this: any, field: any, newValue: any, updatedBy = '', reason = '') {
   const oldValue = this[field];
   
   if (oldValue !== newValue) {
@@ -101,7 +101,7 @@ PropertyStatusSchema.methods.updateStatus = function (field, newValue, updatedBy
   return this.save();
 };
 
-PropertyStatusSchema.methods.getStatusSummary = function () {
+PropertyStatusSchema.methods.getStatusSummary = function (this: any) {
   return {
     furnishing: this.furnishing,
     occupancyStatus: this.occupancyStatus,

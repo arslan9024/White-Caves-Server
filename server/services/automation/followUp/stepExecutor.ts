@@ -34,7 +34,7 @@ export async function processScheduledSteps(): Promise<ProcessBatchResult> {
 
     try {
       // Find the next pending step
-      const nextStep = sequence.steps.find(s => s.status === 'pending');
+      const nextStep = sequence.steps.find((s: any) => s.status === 'pending');
       if (!nextStep) {
         // No more steps → complete the sequence
         await completeSequence(sequence.id);
@@ -86,7 +86,7 @@ export async function processScheduledSteps(): Promise<ProcessBatchResult> {
 
       // Advance sequence
       const remainingSteps = sequence.steps.filter(
-        s => s.status === 'pending' && s.stepNumber > nextStep.stepNumber
+        (s: any) => s.status === 'pending' && s.stepNumber > nextStep.stepNumber
       );
 
       if (remainingSteps.length === 0) {
@@ -187,7 +187,7 @@ export async function executeStep(
             const waMessageId = await metaClient.sendMessage(normalizedPhone, msgBody);
             message = `WhatsApp sent (${waMessageId})`;
             logger.info(`[FollowUp] WhatsApp sent to ${normalizedPhone}: ${waMessageId}`);
-          } catch (sendErr) {
+          } catch (sendErr: any) {
             status = 'failed';
             errorMessage = sendErr instanceof Error ? sendErr.message : 'WhatsApp send failed';
             message = errorMessage;
@@ -230,7 +230,7 @@ export async function executeStep(
             errorMessage = emailResult.error || 'Email send failed';
             message = errorMessage || 'Email send failed';
           }
-        } catch (emailErr) {
+        } catch (emailErr: any) {
           status = 'failed';
           errorMessage = emailErr instanceof Error ? emailErr.message : 'Email send failed';
           message = errorMessage;

@@ -51,8 +51,8 @@ export async function getPriceTrends(options: {
   const trends: PriceTrend[] = [];
   for (const [key, items] of groups) {
     const [areaName, propType] = key.split('|');
-    const values = items.map(i => i.pricePerSqft).sort((a, b) => a - b);
-    const sum = values.reduce((a, b) => a + b, 0);
+    const values = items.map((i: any) => i.pricePerSqft).sort((a: any, b: any) => a - b);
+    const sum = values.reduce((a: any, b: any) => a + b, 0);
     const median = values.length % 2 === 0
       ? (values[values.length / 2 - 1] + values[values.length / 2]) / 2
       : values[Math.floor(values.length / 2)];
@@ -70,7 +70,7 @@ export async function getPriceTrends(options: {
   }
 
   // Sort by sample size descending for relevance
-  trends.sort((a, b) => b.sampleSize - a.sampleSize);
+  trends.sort((a: any, b: any) => b.sampleSize - a.sampleSize);
 
   logger.info(`[MarketAnalyst] Price trends: ${trends.length} area/type combos from ${properties.length} properties`);
   return trends;
@@ -123,8 +123,8 @@ export async function getRentalYields(options: {
   const yields: RentalYield[] = [];
   for (const [key, items] of groups) {
     const [area, propType] = key.split('|');
-    const avgRent = items.reduce((s, i) => s + i.annualRent, 0) / items.length;
-    const avgValue = items.reduce((s, i) => s + i.propertyValue, 0) / items.length;
+    const avgRent = items.reduce((s: any, i: any) => s + i.annualRent, 0) / items.length;
+    const avgValue = items.reduce((s: any, i: any) => s + i.propertyValue, 0) / items.length;
     const avgYield = (avgRent / avgValue) * 100;
 
     yields.push({
@@ -137,7 +137,7 @@ export async function getRentalYields(options: {
     });
   }
 
-  yields.sort((a, b) => b.avgYield - a.avgYield);
+  yields.sort((a: any, b: any) => b.avgYield - a.avgYield);
 
   logger.info(`[MarketAnalyst] Rental yields: ${yields.length} combos from ${leases.length} leases`);
   return yields;

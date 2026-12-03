@@ -13,7 +13,7 @@ export class SessionFingerprintBinder {
    * @param {Object} req - Express request or mock
    * @returns {string} Hex fingerprint
    */
-  generateFingerprint(req = {}) {
+  generateFingerprint(req: Record<string, any> = {}) {
     const userAgent = req.headers?.['user-agent'] || 'unknown_ua';
     const acceptLanguage = req.headers?.['accept-language'] || 'en';
     const ip = req.ip || req.headers?.['x-forwarded-for'] || req.socket?.remoteAddress || '127.0.0.1';
@@ -31,7 +31,7 @@ export class SessionFingerprintBinder {
    * @param {string} storedFingerprint
    * @returns {{ valid: boolean, currentFingerprint: string }}
    */
-  validateSession(req, storedFingerprint) {
+  validateSession(req: any, storedFingerprint: any) {
     const currentFingerprint = this.generateFingerprint(req);
     const valid = Boolean(storedFingerprint && currentFingerprint === storedFingerprint);
 

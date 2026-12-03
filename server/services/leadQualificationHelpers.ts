@@ -1,5 +1,5 @@
-export function generateReasoningHelper(score, resumeScore, conversationScore, intentScore, temperature) {
-    let reasoning = [];
+export function generateReasoningHelper(score: any, resumeScore: any, conversationScore: any, intentScore: any, temperature: any) {
+    let reasoning: any[] = [];
 
     // Resume assessment
     if (resumeScore >= 80) {
@@ -41,8 +41,8 @@ export function generateReasoningHelper(score, resumeScore, conversationScore, i
    * @param {Object} qualificationAssessment
    * @returns {Array} Recommendations
    */
-export function generateRecommendationsHelper(temperature, primaryIntent, qualificationAssessment) {
-    const recommendations = [];
+export function generateRecommendationsHelper(temperature: any, primaryIntent: any, qualificationAssessment: any) {
+    const recommendations: any[] = [];
 
     if (temperature === 'HOT') {
       recommendations.push({
@@ -76,7 +76,7 @@ export function generateRecommendationsHelper(temperature, primaryIntent, qualif
           action: 'ADDRESS_CONCERNS',
           priority: 'High',
           description: `Address identified concerns: ${qualificationAssessment.concerns
-            .map(c => c.reason)
+            .map((c: any) => c.reason)
             .join(', ')}`
         });
       }
@@ -123,7 +123,7 @@ export function generateRecommendationsHelper(temperature, primaryIntent, qualif
    * @param {Array} scoreHistory - Array of previous LeadScore objects
    * @returns {Object} Trend analysis
    */
-export function analyzeTrendHelper(scoreHistory) {
+export function analyzeTrendHelper(scoreHistory: any) {
     if (!Array.isArray(scoreHistory) || scoreHistory.length < 2) {
       return { trend: 'Insufficient data', direction: null, change: 0 };
     }

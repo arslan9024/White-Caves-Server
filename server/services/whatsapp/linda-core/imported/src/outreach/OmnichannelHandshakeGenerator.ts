@@ -15,7 +15,7 @@ export class OmnichannelHandshakeGenerator {
    * @param {Array<string>} [params.channelPriority] - e.g. ['WHATSAPP', 'SMS', 'EMAIL']
    * @returns {Object} Unified envelope
    */
-  createEnvelope(params) {
+  createEnvelope(params: any) {
     const { recipientPhone, recipientEmail, bodyText, channelPriority = ['WHATSAPP', 'SMS', 'EMAIL'] } = params;
 
     return {

@@ -7,13 +7,16 @@
  */
 
 export class MultiDeviceSyncVerifier {
-  constructor({ maxSyncLagMs = 120000 } = {}) {
+  maxSyncLagMs: any;
+  deviceStates: any;
+
+  constructor({ maxSyncLagMs = 120000 }: Record<string, any> = {}) {
     this.maxSyncLagMs = maxSyncLagMs;
     /** @type {Map<string, Object>} */
     this.deviceStates = new Map();
   }
 
-  recordSyncPulse(sessionId, { isCompanion = true, batteryLevel = null, isPlugged = false, lastSeen = Date.now() } = {}) {
+  recordSyncPulse(sessionId: any, { isCompanion = true, batteryLevel = null, isPlugged = false, lastSeen = Date.now() }: Record<string, any> = {}) {
     if (!sessionId) throw new Error('sessionId is required');
     const state = {
       sessionId,
@@ -27,7 +30,7 @@ export class MultiDeviceSyncVerifier {
     return state;
   }
 
-  getSyncHealth(sessionId) {
+  getSyncHealth(sessionId: any) {
     const state = this.deviceStates.get(sessionId);
     if (!state) {
       return { status: 'UNKNOWN', healthy: false, reason: 'No sync pulses recorded' };

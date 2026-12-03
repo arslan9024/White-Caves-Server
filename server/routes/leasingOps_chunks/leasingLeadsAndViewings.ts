@@ -41,7 +41,7 @@ router.get(
       dbLeads = [];
     }
 
-    const normalizedDb = dbLeads.map(l => ({
+    const normalizedDb = dbLeads.map((l: any) => ({
       id: l.id,
       tenantName: l.tenantName || l.name,
       tenantPhone: l.tenantPhone || l.phone || '+971500000000',
@@ -56,7 +56,7 @@ router.get(
 
     const combined = [...inMemoryLeads];
     for (const item of normalizedDb) {
-      if (!combined.some(c => c.id === item.id)) {
+      if (!combined.some((c: any) => c.id === item.id)) {
         combined.push(item);
       }
     }
@@ -81,7 +81,7 @@ router.post(
     const status = VALID_LEAD_STATUSES.includes(body.status) ? body.status : 'NEW';
     const propertyId = String(body.propertyId || '673a10000000000000000101');
     const matchedProp = FALLBACK_PUBLIC_RENTALS.find(
-      p => p.id === propertyId || p.slug === propertyId
+      (p: any) => p.id === propertyId || p.slug === propertyId
     );
 
     const newLead: Record<string, any> = {
@@ -140,7 +140,7 @@ const patchLeadHandler = asyncHandler(async (req: AuthRequest, res: Response) =>
     throw new AppError(`Invalid lead status. Allowed: ${VALID_LEAD_STATUSES.join(', ')}`, 400);
   }
 
-  const idx = inMemoryLeads.findIndex(l => l.id === leadId);
+  const idx = inMemoryLeads.findIndex((l: any) => l.id === leadId);
   if (idx >= 0) {
     if (nextStatus) inMemoryLeads[idx].status = nextStatus;
     if (notes !== undefined) inMemoryLeads[idx].notes = String(notes);
@@ -185,8 +185,8 @@ router.post(
     const scheduledAt = body.scheduledAt ? new Date(body.scheduledAt) : new Date(Date.now() + 86400000);
     if (!leadId) throw new AppError('leadId is required to schedule a viewing', 400);
 
-    const lead = inMemoryLeads.find(l => l.id === leadId);
-    const prop = FALLBACK_PUBLIC_RENTALS.find(p => p.id === propertyId || p.slug === propertyId);
+    const lead = inMemoryLeads.find((l: any) => l.id === leadId);
+    const prop = FALLBACK_PUBLIC_RENTALS.find((p: any) => p.id === propertyId || p.slug === propertyId);
 
     const viewing: Record<string, any> = {
       id: `view-${Date.now()}`,
@@ -224,7 +224,7 @@ const patchViewingHandler = asyncHandler(async (req: AuthRequest, res: Response)
     throw new AppError(`Invalid viewing status. Allowed: ${VALID_VIEWING_STATUSES.join(', ')}`, 400);
   }
 
-  const viewing = inMemoryViewings.find(v => v.id === viewingId);
+  const viewing = inMemoryViewings.find((v: any) => v.id === viewingId);
   if (!viewing) throw new AppError('Viewing appointment not found', 404);
 
   if (status) viewing.status = status;
@@ -233,7 +233,7 @@ const patchViewingHandler = asyncHandler(async (req: AuthRequest, res: Response)
   viewing.updatedAt = new Date().toISOString();
 
   if (status === 'COMPLETED') {
-    const parentLead = inMemoryLeads.find(l => l.id === viewing.leadId);
+    const parentLead = inMemoryLeads.find((l: any) => l.id === viewing.leadId);
     if (parentLead && parentLead.status === 'VIEWING_SCHEDULED') {
       parentLead.status = 'VIEWING_COMPLETED';
     }

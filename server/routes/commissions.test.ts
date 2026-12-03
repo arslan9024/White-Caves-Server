@@ -39,7 +39,7 @@ const { mockPrisma, requirePermissionMock } = vi.hoisted(() => {
       const userRole = req.user?.role || 'user';
       const resolved = userRole === 'managing_director' ? 'owner' : userRole;
       const perms = ROLE_PERMISSIONS[resolved] || [];
-      const hasAny = requiredPermissions.some(p => perms.includes(p));
+      const hasAny = requiredPermissions.some((p: any) => perms.includes(p));
 
       if (!hasAny) {
         return res.status(403).json({ error: 'Access denied', success: false });

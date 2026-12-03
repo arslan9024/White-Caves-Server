@@ -108,7 +108,7 @@ function clauseBankTranslate(text: string): string {
   let result = text;
   // Longer phrases first to avoid partial replacements
   const sorted = Object.entries(CLAUSE_BANK)
-    .sort((a, b) => b[0].length - a[0].length);
+    .sort((a: any, b: any) => b[0].length - a[0].length);
   for (const [en, ar] of sorted) {
     result = result.replaceAll(en, ar);
   }
@@ -135,7 +135,7 @@ async function openAITranslate(text: string): Promise<string> {
     temperature: 0.1,
   });
 
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve: any, reject: any) => {
     const req = https.request(
       {
         hostname: 'api.openai.com',
@@ -147,7 +147,7 @@ async function openAITranslate(text: string): Promise<string> {
           'Content-Length': Buffer.byteLength(body),
         },
       },
-      (res) => {
+      (res: any) => {
         let data = '';
         res.on('data', (chunk: Buffer) => { data += chunk.toString(); });
         res.on('end', () => {

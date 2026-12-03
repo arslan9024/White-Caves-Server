@@ -116,7 +116,7 @@ export class NinaCampaignAntiBanScheduler {
 
       const dayRecipients: CampaignScheduleDay['recipients'] = [];
       const allocationByAccount: Record<string, number> = {};
-      NINA_HUNTER_FLEET.forEach(a => {
+      NINA_HUNTER_FLEET.forEach((a: any) => {
         allocationByAccount[a.phoneNumber] = 0;
       });
 
@@ -147,10 +147,10 @@ export class NinaCampaignAntiBanScheduler {
         // If today's accounts are all capped, advance to next day
         if (!assignedAcc || (accountRemainingCap.get(assignedAcc.id) || 0) <= 0) {
           // Check if any account has quota left
-          const hasAnyQuota = Array.from(accountRemainingCap.values()).some(v => v > 0);
+          const hasAnyQuota = Array.from(accountRemainingCap.values()).some((v: any) => v > 0);
           if (!hasAnyQuota) break;
           // Pick any account with remaining quota
-          const fallbackAcc = NINA_HUNTER_FLEET.find(a => (accountRemainingCap.get(a.id) || 0) > 0);
+          const fallbackAcc = NINA_HUNTER_FLEET.find((a: any) => (accountRemainingCap.get(a.id) || 0) > 0);
           if (!fallbackAcc) break;
           assignedAcc = fallbackAcc;
         }

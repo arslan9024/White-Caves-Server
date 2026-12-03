@@ -6,7 +6,7 @@
 import { prisma } from '../database.js';
 
 export class CandidateModel {
-  static async create(data) {
+  static async create(data: any) {
     return prisma.candidate.create({
       data: {
         email: data.email,
@@ -24,7 +24,7 @@ export class CandidateModel {
     });
   }
 
-  static async findById(id) {
+  static async findById(id: any) {
     return prisma.candidate.findUnique({
       where: { id },
       include: {
@@ -35,13 +35,13 @@ export class CandidateModel {
     });
   }
 
-  static async findByEmail(email) {
+  static async findByEmail(email: any) {
     return prisma.candidate.findUnique({
       where: { email }
     });
   }
 
-  static async findAll(filters = {}) {
+  static async findAll(filters: Record<string, any> = {}) {
     return prisma.candidate.findMany({
       where: filters,
       include: {
@@ -52,7 +52,7 @@ export class CandidateModel {
     });
   }
 
-  static async update(id, data) {
+  static async update(id: any, data: any) {
     return prisma.candidate.update({
       where: { id },
       data: {
@@ -70,20 +70,20 @@ export class CandidateModel {
     });
   }
 
-  static async delete(id) {
+  static async delete(id: any) {
     return prisma.candidate.delete({
       where: { id }
     });
   }
 
-  static async updateStatus(id, status) {
+  static async updateStatus(id: any, status: any) {
     return prisma.candidate.update({
       where: { id },
       data: { status }
     });
   }
 
-  static async getWithLatestScore(id) {
+  static async getWithLatestScore(id: any) {
     return prisma.candidate.findUnique({
       where: { id },
       include: {

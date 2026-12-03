@@ -1,6 +1,8 @@
 import { EventEmitter } from 'events';
 
 export class AIEntityExtractor extends EventEmitter {
+  patterns: any;
+
   constructor() {
     super();
     this.patterns = {
@@ -35,10 +37,10 @@ export class AIEntityExtractor extends EventEmitter {
     };
   }
 
-  extract(text) {
-    const entities = [];
+  extract(text: any) {
+    const entities: any[] = [];
 
-    for (const [, config] of Object.entries(this.patterns)) {
+    for (const [, config] of Object.entries<any>(this.patterns)) {
       const matches = text.match(config.regex);
       if (matches) {
         for (const match of matches) {
@@ -52,17 +54,17 @@ export class AIEntityExtractor extends EventEmitter {
       }
     }
 
-    entities.sort((a, b) => a.position - b.position);
+    entities.sort((a: any, b: any) => a.position - b.position);
 
     return {
       entities,
       count: entities.length,
-      types: [...new Set(entities.map(e => e.type))],
+      types: [...new Set(entities.map((e: any) => e.type))],
       timestamp: new Date().toISOString()
     };
   }
 
-  normalize(type, value) {
+  normalize(type: any, value: any) {
     switch (type) {
       case 'phone_uae':
         return value.replace(/[\s\-]/g, '').replace(/^00/, '+').replace(/^971/, '+971');

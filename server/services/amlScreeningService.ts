@@ -45,13 +45,13 @@ export async function screenClientForAml(req: AmlScreeningRequest): Promise<AmlS
   let riskScore = 10; // baseline
   const flags: string[] = [];
 
-  const pepMatched = PEP_KEYWORDS.some(k => nameLower.includes(k) || sofLower.includes(k));
+  const pepMatched = PEP_KEYWORDS.some((k: any) => nameLower.includes(k) || sofLower.includes(k));
   if (pepMatched) {
     riskScore += 40;
     flags.push('pep_matched');
   }
 
-  const sanctionsMatched = SANCTIONED_KEYWORDS.some(k => natLower.includes(k));
+  const sanctionsMatched = SANCTIONED_KEYWORDS.some((k: any) => natLower.includes(k));
   if (sanctionsMatched) {
     riskScore += 45;
     flags.push('sanctioned_country_match');

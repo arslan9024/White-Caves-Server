@@ -52,8 +52,8 @@ function pickRandom<T>(arr: readonly T[]): T {
 function findTypoCandidate(words: string[]): number {
   // Only consider words >= 4 chars to make the typo natural
   const candidates = words
-    .map((w, i) => ({ w, i }))
-    .filter(({ w }) => w.length >= 4 && /^[a-zA-Z]+$/.test(w));
+    .map((w: any, i: any) => ({ w, i }))
+    .filter(({ w }: any) => w.length >= 4 && /^[a-zA-Z]+$/.test(w));
 
   if (candidates.length === 0) return -1;
   return pickRandom(candidates).i;
@@ -76,7 +76,7 @@ function corruptWord(word: string): { corrupted: string; original: string } {
   chars[pos] = pickRandom(neighbors);
 
   // Preserve original casing
-  const result = chars.map((c, i) => {
+  const result = chars.map((c: any, i: any) => {
     if (word[i] === word[i].toUpperCase()) {
       return c.toUpperCase();
     }

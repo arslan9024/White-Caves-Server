@@ -29,11 +29,11 @@ const { mockPrisma } = vi.hoisted(() => {
     }),
     findUnique: fn(
       async ({ where }: { where: { id: string } }) =>
-        records.find(r => r['id'] === where.id) ?? null
+        records.find((r: any) => r['id'] === where.id) ?? null
     ),
     update: fn(
       async ({ where, data }: { where: { id: string }; data: Record<string, unknown> }) => {
-        const idx = records.findIndex(r => r['id'] === where.id);
+        const idx = records.findIndex((r: any) => r['id'] === where.id);
         if (idx < 0) return null;
         const updated = { ...records[idx], ...data, updatedAt: new Date() };
         records[idx] = updated;
@@ -41,7 +41,7 @@ const { mockPrisma } = vi.hoisted(() => {
       }
     ),
     delete: fn(async ({ where }: { where: { id: string } }) => {
-      const idx = records.findIndex(r => r['id'] === where.id);
+      const idx = records.findIndex((r: any) => r['id'] === where.id);
       if (idx < 0) return null;
       const [deleted] = records.splice(idx, 1);
       return deleted;

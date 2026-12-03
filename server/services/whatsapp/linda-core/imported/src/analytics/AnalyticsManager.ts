@@ -24,7 +24,17 @@
  */
 
 class AnalyticsManager {
-  constructor(options = {}) {
+  startTime: any;
+  enableLogging: any;
+  metrics: any;
+  windowSize: any;
+  dataRetention: any;
+  counters: any;
+  periods: any;
+  anomalies: any;
+  thresholds: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.startTime = new Date();
     this.enableLogging = options.enableLogging !== false;
     
@@ -133,7 +143,7 @@ class AnalyticsManager {
   /**
    * Record a metric
    */
-  recordMetric(metricName, data = {}) {
+  recordMetric(metricName: any, data: Record<string, any> = {}) {
     try {
       const timestamp = new Date().toISOString();
       const entry = { timestamp, ...data };
@@ -164,7 +174,7 @@ class AnalyticsManager {
 
   // ===== Metric Recording Methods =====
 
-  _recordCacheMetric(metricName, data) {
+  _recordCacheMetric(metricName: any, data: any) {
     const cache = this.metrics.cache;
     
     if (metricName === 'cache.hit') {
@@ -184,7 +194,7 @@ class AnalyticsManager {
     }
   }
 
-  _recordDatabaseMetric(metricName, data) {
+  _recordDatabaseMetric(metricName: any, data: any) {
     const db = this.metrics.database;
     
     if (metricName === 'db.operation' || metricName === 'database.operation') {
@@ -204,11 +214,11 @@ class AnalyticsManager {
 
       // Keep last hour of data
       const oneHourAgo = Date.now() - this.windowSize;
-      db.operations = db.operations.filter(op => new Date(op.timestamp).getTime() > oneHourAgo);
+      db.operations = db.operations.filter((op: any) => new Date(op.timestamp).getTime() > oneHourAgo);
     }
   }
 
-  _recordRelinkMetric(metricName, data) {
+  _recordRelinkMetric(metricName: any, data: any) {
     const relink = this.metrics.relinking;
     
     if (metricName === 'relink.attempt') {
@@ -224,7 +234,7 @@ class AnalyticsManager {
     }
   }
 
-  _recordRecoveryMetric(metricName, data) {
+  _recordRecoveryMetric(metricName: any, data: any) {
     const recovery = this.metrics.recovery;
     
     if (metricName === 'recovery.disconnection') {
@@ -244,7 +254,7 @@ class AnalyticsManager {
     }
   }
 
-  _recordMessageMetric(metricName, data) {
+  _recordMessageMetric(metricName: any, data: any) {
     if (metricName === 'message.received') {
       this.counters.messagesReceived++;
       this.counters.lastMessageTime = new Date().toISOString();
@@ -254,7 +264,7 @@ class AnalyticsManager {
     }
   }
 
-  _recordErrorMetric(metricName, data) {
+  _recordErrorMetric(metricName: any, data: any) {
     this.counters.errorCount++;
     this.counters.lastErrorTime = new Date().toISOString();
     this.metrics.errors.push({
@@ -266,10 +276,10 @@ class AnalyticsManager {
 
     // Keep last hour
     const oneHourAgo = Date.now() - this.windowSize;
-    this.metrics.errors = this.metrics.errors.filter(e => new Date(e.timestamp).getTime() > oneHourAgo);
+    this.metrics.errors = this.metrics.errors.filter((e: any) => new Date(e.timestamp).getTime() > oneHourAgo);
   }
 
-  _recordSystemMetric(metricName, data) {
+  _recordSystemMetric(metricName: any, data: any) {
     if (metricName === 'system.uptime') {
       this.metrics.system.uptime = data.uptime || this._getUptime();
     } else if (metricName === 'system.memory') {
@@ -286,7 +296,7 @@ class AnalyticsManager {
   // ===== Anomaly Detection =====
 
   _checkAnomalies() {
-    const anomalies = [];
+    const anomalies: any[] = [];
     const cache = this.metrics.cache;
     const recovery = this.metrics.recovery;
 
@@ -355,7 +365,7 @@ class AnalyticsManager {
   /**
    * Get metrics for a specific category
    */
-  getMetricsByCategory(category) {
+  getMetricsByCategory(category: any) {
     if (category === 'cache') {
       return this.metrics.cache;
     } else if (category === 'database') {
@@ -450,7 +460,7 @@ class AnalyticsManager {
   /**
    * Record a message event (convenience method for message tracking)
    */
-  recordMessage(phoneNumber, data = {}) {
+  recordMessage(phoneNumber: any, data: Record<string, any> = {}) {
     this.recordMetric('message.sent', {
       phoneNumber,
       ...data
@@ -467,7 +477,7 @@ class AnalyticsManager {
   /**
    * Record an error event (convenience method for error tracking)
    */
-  recordError(phoneNumber, data = {}) {
+  recordError(phoneNumber: any, data: Record<string, any> = {}) {
     this.recordMetric('error.event', {
       phoneNumber,
       ...data
@@ -480,7 +490,7 @@ class AnalyticsManager {
   /**
    * Record a status change event (convenience method for status tracking)
    */
-  recordStatusChange(phoneNumber, data = {}) {
+  recordStatusChange(phoneNumber: any, data: Record<string, any> = {}) {
     this.recordMetric('system.status', {
       phoneNumber,
       ...data
@@ -497,7 +507,7 @@ class AnalyticsManager {
   /**
    * Get account-specific metrics
    */
-  getAccountMetrics(phoneNumber) {
+  getAccountMetrics(phoneNumber: any) {
     return {
       phoneNumber,
       messageCount: this.counters.messagesSent,

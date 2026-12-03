@@ -49,7 +49,7 @@ export async function calculateRevenueForecast(): Promise<ForecastSummary> {
   const ESTIMATED_DEAL_VALUE_AED = 150000; // Average transaction commission / revenue
   const stageCounts: Record<string, number> = {};
 
-  leads.forEach(l => {
+  leads.forEach((l: any) => {
     const status = l.status || 'new';
     stageCounts[status] = (stageCounts[status] || 0) + 1;
   });
@@ -57,7 +57,7 @@ export async function calculateRevenueForecast(): Promise<ForecastSummary> {
   let totalUnweightedVolumeAED = 0;
   let weightedForecastRevenueAED = 0;
 
-  const stageBreakdown = Object.entries(STAGE_PROBABILITIES).map(([stage, probability]) => {
+  const stageBreakdown = Object.entries(STAGE_PROBABILITIES).map(([stage, probability]: any) => {
     const dealCount = stageCounts[stage] || 0;
     const unweightedVolumeAED = dealCount * ESTIMATED_DEAL_VALUE_AED;
     const weightedRevenueAED = unweightedVolumeAED * probability;

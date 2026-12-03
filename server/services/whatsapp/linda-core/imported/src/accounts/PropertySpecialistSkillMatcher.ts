@@ -6,6 +6,8 @@
  */
 
 export class PropertySpecialistSkillMatcher {
+  agentSpecialties: any;
+
   constructor() {
     this.agentSpecialties = new Map();
   }
@@ -20,11 +22,11 @@ export class PropertySpecialistSkillMatcher {
    * @param {number} [profile.maxBudgetAed]
    * @param {boolean} [profile.isOffPlanSpecialist]
    */
-  registerSpecialist(agentId, profile) {
+  registerSpecialist(agentId: any, profile: any) {
     this.agentSpecialties.set(agentId, {
       agentId,
-      communities: (profile.communities || []).map(c => c.toLowerCase()),
-      propertyTypes: (profile.propertyTypes || []).map(p => p.toLowerCase()),
+      communities: (profile.communities || []).map((c: any) => c.toLowerCase()),
+      propertyTypes: (profile.propertyTypes || []).map((p: any) => p.toLowerCase()),
       minBudgetAed: profile.minBudgetAed || 0,
       maxBudgetAed: profile.maxBudgetAed || Infinity,
       isOffPlanSpecialist: Boolean(profile.isOffPlanSpecialist)
@@ -37,18 +39,18 @@ export class PropertySpecialistSkillMatcher {
    * @param {Object} specialist
    * @returns {number} Score from 0 to 100
    */
-  calculateScore(lead, specialist) {
+  calculateScore(lead: any, specialist: any) {
     let score = 0;
 
     // Community match (35 pts)
     const leadComm = (lead.community || '').toLowerCase();
-    if (leadComm && specialist.communities.some(c => leadComm.includes(c) || c.includes(leadComm))) {
+    if (leadComm && specialist.communities.some((c: any) => leadComm.includes(c) || c.includes(leadComm))) {
       score += 35;
     }
 
     // Property Type match (25 pts)
     const leadType = (lead.propertyType || '').toLowerCase();
-    if (leadType && specialist.propertyTypes.some(t => leadType.includes(t) || t.includes(leadType))) {
+    if (leadType && specialist.propertyTypes.some((t: any) => leadType.includes(t) || t.includes(leadType))) {
       score += 25;
     }
 
@@ -80,7 +82,7 @@ export class PropertySpecialistSkillMatcher {
    * @param {Array<string>} [candidateAgentIds] - Optional pool of currently available agents
    * @returns {{ agentId: string, score: number } | null}
    */
-  findBestSpecialist(lead, candidateAgentIds = null) {
+  findBestSpecialist(lead: any, candidateAgentIds: any = null) {
     let bestMatch = null;
     let highestScore = -1;
 

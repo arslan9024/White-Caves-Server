@@ -12,10 +12,10 @@ export class RagVectorCrossEncoderReranker {
    * @param {number} [topK=3]
    * @returns {Object}
    */
-  rerankChunks(query = '', retrievedChunks = [], topK = 3) {
-    const queryTokens = query.toLowerCase().split(/\s+/).filter(w => w.length > 2);
+  rerankChunks(query = '', retrievedChunks: any[] = [], topK = 3) {
+    const queryTokens = query.toLowerCase().split(/\s+/).filter((w: any) => w.length > 2);
 
-    const scored = retrievedChunks.map(chunk => {
+    const scored = retrievedChunks.map((chunk: any) => {
       const chunkLower = chunk.text.toLowerCase();
       let matchCount = 0;
       for (const token of queryTokens) {
@@ -34,7 +34,7 @@ export class RagVectorCrossEncoderReranker {
     });
 
     // Sort descending by hybrid cross-encoder score
-    scored.sort((a, b) => b.hybridRerankScore - a.hybridRerankScore);
+    scored.sort((a: any, b: any) => b.hybridRerankScore - a.hybridRerankScore);
     const topResults = scored.slice(0, topK);
 
     return {

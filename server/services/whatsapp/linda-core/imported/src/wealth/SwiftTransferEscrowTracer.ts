@@ -23,7 +23,7 @@ export class SwiftTransferEscrowTracer {
     escrowIban,
     escrowBankSwift,
     amountAed
-  }) {
+  }: any) {
     const referenceTag = `DP-${projectName.slice(0, 3).toUpperCase()}-${unitNumber.replace(/\s+/g, '')}`;
     const amountUsd = Math.round(amountAed / 3.6725);
 

@@ -15,7 +15,7 @@ import { outreachSafetyController } from '../../outreach/OutreachSafetyControlle
 import { formatValuationReport } from '../../outreach/DamacHills2Intelligence.js';
 import { SupervisorReassignmentManager } from '../../outreach/SupervisorReassignmentManager.js';
 
-export async function runDamacCampaignStatus(clients, acm) {
+export async function runDamacCampaignStatus(clients: any, acm: any) {
   const manager = new DamacHills2CampaignManager();
   const todayQuota = manager.loadQuota();
 
@@ -48,7 +48,7 @@ export async function runDamacCampaignStatus(clients, acm) {
   return text;
 }
 
-export async function runDamacDryRun(clients, acm) {
+export async function runDamacDryRun(clients: any, acm: any) {
   const manager = new DamacHills2CampaignManager({ accountClients: clients, accountConfigManager: acm });
 
   const sampleLead = {
@@ -98,7 +98,7 @@ export function runPendingFollowups() {
     return text + `✅ Zero pending follow-ups! All assigned leads have been contacted.`;
   }
 
-  pending.slice(0, 10).forEach((item, idx) => {
+  pending.slice(0, 10).forEach((item: any, idx: any) => {
     const overdueIcon = item.isOverdue ? '⚠️' : '⏳';
     text += `${idx + 1}. ${overdueIcon} *${item.ownerName}* (${maskPhone(item.clientPhone)})\n`;
     text += `   🏡 ${item.community} ${item.unit ? `(${item.unit})` : ''}\n`;
@@ -122,9 +122,9 @@ export function runSearchOwner(query = '') {
     { name: 'Aquilegia', type: '3BR, 6BR Villas', status: 'Handover complete' },
   ];
 
-  const matched = clean ? clusters.filter((c) => c.name.toLowerCase().includes(clean)) : clusters;
+  const matched = clean ? clusters.filter((c: any) => c.name.toLowerCase().includes(clean)) : clusters;
 
-  matched.forEach((c, idx) => {
+  matched.forEach((c: any, idx: any) => {
     text += `${idx + 1}. 🏡 *${c.name} Cluster*\n`;
     text += `   Types: ${c.type} | Status: ${c.status}\n\n`;
   });
@@ -164,11 +164,11 @@ export function runToggleOutreachPause() {
   }
 }
 
-export function runEveningScorecard(clients, acm) {
+export function runEveningScorecard(clients: any, acm: any) {
   const manager = new DamacHills2CampaignManager();
   const todayQuota = manager.loadQuota();
   const pending = supervisorFollowUpTracker.getPendingAssignments();
-  const overdueCount = pending.filter((p) => p.isOverdue).length;
+  const overdueCount = pending.filter((p: any) => p.isOverdue).length;
 
   let text = (
     `📊 *AGENT DAILY ACTIVITY SCORECARD*\n` +
@@ -225,7 +225,7 @@ export function runBrochureDetails() {
   return SupervisorReassignmentManager.getBrochureDetails();
 }
 
-export async function runTeamBroadcast(message, options = {}) {
+export async function runTeamBroadcast(message: any, options: Record<string, any> = {}) {
   const text = message || 'Reminder: Please ensure all assigned Damac Hills 2 owner follow-ups are completed within 24h.';
   const res = await SupervisorReassignmentManager.broadcastToSubAgents(text, options);
   if (!res.success) {
@@ -239,7 +239,7 @@ export async function runTeamBroadcast(message, options = {}) {
   );
 }
 
-export async function runReassignLead(clientPhone, newAgentPhone, newAgentName) {
+export async function runReassignLead(clientPhone: any, newAgentPhone: any, newAgentName: any) {
   const res = await SupervisorReassignmentManager.reassignLead({
     clientPhone,
     newAgentPhone,

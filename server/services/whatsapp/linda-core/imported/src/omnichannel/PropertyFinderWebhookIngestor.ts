@@ -16,7 +16,7 @@ export class PropertyFinderWebhookIngestor {
    * @param {string} payload.listing_title
    * @returns {Object}
    */
-  ingestPropertyFinderLead(payload) {
+  ingestPropertyFinderLead(payload: any) {
     const rawPhone = (payload.phone || '').replace(/[^0-9+]/g, '');
     let cleanPhone = rawPhone;
     if (cleanPhone.startsWith('05')) cleanPhone = '+971' + cleanPhone.slice(1);

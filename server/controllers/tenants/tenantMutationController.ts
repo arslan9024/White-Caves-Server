@@ -200,7 +200,7 @@ export const deleteTenant = async (req: RouteRequest, res: Response): Promise<vo
     throw new AppError('Only admins or property managers can delete tenant records', 403);
   }
 
-  await prisma.$transaction(async tx => {
+  await prisma.$transaction(async (tx: any) => {
     await tx.tenant.delete({ where: { id } });
 
     await tx.activity.create({

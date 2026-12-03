@@ -8,7 +8,10 @@ export class ShortTermAirbnbRevenuePredictor {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  dtcmPermitAnnualAed: any;
+  operatorRevSharePct: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.dtcmPermitAnnualAed = options.dtcmPermitAnnualAed || 1520;
     this.operatorRevSharePct = options.operatorRevSharePct || 18; // 18% standard holiday home management
   }
@@ -29,7 +32,7 @@ export class ShortTermAirbnbRevenuePredictor {
     highSeasonOccupancyPct = 85,
     lowSeasonOccupancyPct = 55,
     annualUtilitiesAndWifiAed = 18000
-  }) {
+  }: any) {
     const highDaysBooked = 212 * (highSeasonOccupancyPct / 100);
     const lowDaysBooked = 153 * (lowSeasonOccupancyPct / 100);
 

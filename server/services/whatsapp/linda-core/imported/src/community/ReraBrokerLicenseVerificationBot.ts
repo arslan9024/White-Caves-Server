@@ -8,7 +8,9 @@ export class ReraBrokerLicenseVerificationBot {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  knownAgencies: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.knownAgencies = options.knownAgencies || {
       'ORN-12345': { agencyName: 'Apex Prime Real Estate LLC', status: 'ACTIVE', commercialLicense: 'DED-889900' },
       'ORN-99887': { agencyName: 'Elysian Capital Properties', status: 'ACTIVE', commercialLicense: 'DED-776655' }
@@ -23,7 +25,7 @@ export class ReraBrokerLicenseVerificationBot {
    * @param {string} params.brokerName
    * @returns {Object}
    */
-  verifyBrokerCredentials({ brnNumber, ornNumber, brokerName }) {
+  verifyBrokerCredentials({ brnNumber, ornNumber, brokerName }: any) {
     const cleanBrn = (brnNumber || '').toUpperCase().trim();
     const cleanOrn = (ornNumber || '').toUpperCase().trim();
 

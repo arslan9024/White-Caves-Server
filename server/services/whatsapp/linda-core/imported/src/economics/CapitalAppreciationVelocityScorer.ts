@@ -14,7 +14,7 @@ export class CapitalAppreciationVelocityScorer {
    * @param {number} [params.threeMonthRollingChangePct=2.5]
    * @returns {Object}
    */
-  scoreVelocity({ community, currentAvgSqFtAed, priorYearAvgSqFtAed, threeMonthRollingChangePct = 2.5 }) {
+  scoreVelocity({ community, currentAvgSqFtAed, priorYearAvgSqFtAed, threeMonthRollingChangePct = 2.5 }: any) {
     const yoyChangeAed = currentAvgSqFtAed - priorYearAvgSqFtAed;
     const yoyChangePct = priorYearAvgSqFtAed > 0 ? (yoyChangeAed / priorYearAvgSqFtAed) * 100 : 0;
 

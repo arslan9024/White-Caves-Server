@@ -75,7 +75,7 @@ router.post('/webhook/callback', async (req: any, res: any) => {
       });
     }
 
-    const update = {
+    const update: Record<string, any> = {
       status: normalizedStatus,
       signedAt: normalizedStatus === 'signed' ? (signedAt ? new Date(signedAt) : new Date()) : null,
       rejectedAt: normalizedStatus === 'rejected' ? new Date() : null,

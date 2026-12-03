@@ -6,7 +6,7 @@ import { pauseCampaignsOnShutdown } from '../services/whatsapp/lindaCampaignExec
 export function registerGracefulShutdown(
   closeHttp: () => Promise<void>,
   closeDb: () => Promise<void>,
-  onExit: (code: number) => void = (code) => process.exit(code)
+  onExit: (code: number) => void = (code: any) => process.exit(code)
 ): () => Promise<void> {
   let shuttingDown = false;
   const shutdown = async () => {

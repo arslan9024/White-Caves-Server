@@ -21,26 +21,26 @@ const STATUS_RANK = [
 ];
 
 /** "Vardon @ Akoya Oxygen" → "VARDON"; "DAMAC HILLS (2) - CAMELIA" → "CAMELIA"; "." / "0" / "" → UNKNOWN. */
-export function canonicalProject(value) {
+export function canonicalProject(value: any) {
   let text = String(value ?? '').split('@')[0].trim().toUpperCase().replace(/\s+/g, ' ');
-  if (text.includes(' - ')) text = text.split(' - ').pop().trim();
+  if (text.includes(' - ')) text = (text.split(' - ').pop() || '').trim();
   return /[A-Z]/.test(text) ? text : UNKNOWN_PROJECT;
 }
 
-export function statusRank(status) {
+export function statusRank(status: any) {
   const text = String(status ?? '');
   if (!text.trim()) return 3;
-  const match = STATUS_RANK.find(([pattern]) => pattern.test(text));
+  const match = STATUS_RANK.find(([pattern]: any) => pattern.test(text));
   return match ? match[1] : 3;
 }
 
 /** Project names and abbreviations from a "Project | Code | Abbreviate" tab (ProjectsInD2). */
-export function projectAliases(tabs) {
+export function projectAliases(tabs: any) {
   const aliases = new Map();
-  const isProjectTable = tab => /^project$/i.test(String(tab.values?.[0]?.[0] ?? '').trim()) && tab.values.length > 1;
-  const abbreviationColumn = tab => (tab.values?.[0] || []).findIndex(cell => /^abbreviat/i.test(String(cell ?? '').trim()));
-  const table = tabs.find(tab => isProjectTable(tab) && abbreviationColumn(tab) >= 0) ||
-    tabs.find(tab => /^projectsind2$/i.test(String(tab.title ?? '').trim()) && isProjectTable(tab));
+  const isProjectTable = (tab: any) => /^project$/i.test(String(tab.values?.[0]?.[0] ?? '').trim()) && tab.values.length > 1;
+  const abbreviationColumn = (tab: any) => (tab.values?.[0] || []).findIndex((cell: any) => /^abbreviat/i.test(String(cell ?? '').trim()));
+  const table = tabs.find((tab: any) => isProjectTable(tab) && abbreviationColumn(tab) >= 0) ||
+    tabs.find((tab: any) => /^projectsind2$/i.test(String(tab.title ?? '').trim()) && isProjectTable(tab));
   const column = table ? abbreviationColumn(table) : -1;
   for (const row of table?.values?.slice(1) || []) {
     const project = canonicalProject(row[0]);
@@ -53,15 +53,15 @@ export function projectAliases(tabs) {
 }
 
 /** Project for a cluster tab title, e.g. "JNP ALL" → JUNIPER, "R2-M Zinnia" → ZINNIA; otherwise UNKNOWN. */
-export function projectForTab(title, aliases) {
+export function projectForTab(title: any, aliases: any) {
   const tokens = String(title).toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean);
   for (const token of tokens) if (aliases.has(token)) return aliases.get(token);
   return UNKNOWN_PROJECT;
 }
 
-function headerIndex(header) {
-  const names = header.map(cell => String(cell ?? '').trim().toLowerCase().replace(/\s+/g, ' '));
-  const find = (...patterns) => names.findIndex(name => patterns.some(pattern => pattern.test(name)));
+function headerIndex(header: any) {
+  const names = header.map((cell: any) => String(cell ?? '').trim().toLowerCase().replace(/\s+/g, ' '));
+  const find = (...patterns: any[]) => names.findIndex((name: any) => patterns.some((pattern: any) => pattern.test(name)));
   return {
     project: find(/^project$/),
     name: find(/^name$/, /^nameen$/, /^owner name$/),
@@ -75,16 +75,16 @@ function headerIndex(header) {
   };
 }
 
-const cellAt = (row, index) => (index >= 0 ? String(row[index] ?? '').trim() : '');
+const cellAt = (row: any, index: any) => (index >= 0 ? String(row[index] ?? '').trim() : '');
 
-function numbersFrom(entries, rejected) {
-  const numbers = [];
+function numbersFrom(entries: any, rejected: any) {
+  const numbers: any[] = [];
   for (const [raw, role] of entries) {
     if (!String(raw ?? '').trim()) continue;
     const result = normalizeOwnerPhone(raw);
     if (result.ok) {
-      if (!numbers.some(number => number.digits === result.digits)) numbers.push({ digits: result.digits, role, country: result.country });
-    } else if (result.reason !== 'empty') {
+      if (!numbers.some((number: any) => number.digits === result.digits)) numbers.push({ digits: result.digits, role, country: result.country });
+    } else if (result.reason && result.reason !== 'empty') {
       rejected[result.reason] = (rejected[result.reason] || 0) + 1;
     }
   }
@@ -92,14 +92,14 @@ function numbersFrom(entries, rejected) {
 }
 
 /** Rows of one tab → records `{ tab, row, main, project, name, status, responses, numbers }`. */
-export function recordsFromTab(tab, { main = false, aliases = new Map(), rejected = {} } = {}) {
+export function recordsFromTab(tab: any, { main = false, aliases = new Map(), rejected = {} }: Record<string, any> = {}) {
   const values = tab.values || [];
   if (!values.length) return [];
   const header = headerIndex(values[0]);
   const structured = header.mobile >= 0 && (header.name >= 0 || header.project >= 0);
   const tabProject = main ? UNKNOWN_PROJECT : projectForTab(tab.title, aliases);
-  const records = [];
-  values.forEach((row, index) => {
+  const records: any[] = [];
+  values.forEach((row: any, index: any) => {
     if (structured && index === 0) return;
     if (!Array.isArray(row) || !row.length) return;
     const project = structured && header.project >= 0 ? canonicalProject(row[header.project]) : UNKNOWN_PROJECT;
@@ -114,7 +114,7 @@ export function recordsFromTab(tab, { main = false, aliases = new Map(), rejecte
     };
     if (!structured) {
       // Headerless tabs often hold separate lists side by side; each cell is its own contact.
-      for (const number of numbersFrom(row.map(cell => [cell, 'cell']), rejected)) records.push({ ...base, numbers: [number] });
+      for (const number of numbersFrom(row.map((cell: any) => [cell, 'cell']), rejected)) records.push({ ...base, numbers: [number] });
       return;
     }
     const entries = [[cellAt(row, header.mobile), 'mobile'], [cellAt(row, header.secondary), 'secondary'], [cellAt(row, header.phone), 'phone']];
@@ -124,8 +124,10 @@ export function recordsFromTab(tab, { main = false, aliases = new Map(), rejecte
 }
 
 class UnionFind {
+  parent: any;
+
   constructor() { this.parent = new Map(); }
-  find(key) {
+  find(key: any) {
     if (!this.parent.has(key)) this.parent.set(key, key);
     let root = key;
     while (this.parent.get(root) !== root) root = this.parent.get(root);
@@ -136,7 +138,7 @@ class UnionFind {
     }
     return root;
   }
-  union(a, b) {
+  union(a: any, b: any) {
     const ra = this.find(a);
     const rb = this.find(b);
     if (ra !== rb) this.parent.set(rb, ra);
@@ -147,11 +149,11 @@ class UnionFind {
  * @param {Array<{title: string, values: any[][]}>} tabs
  * @returns {{ owners: object[], stats: object, aliases: Map<string,string> }}
  */
-export function extractOwners(tabs, { mainTab = 'Sheet1', skipTabs = DEFAULT_SKIP_TABS } = {}) {
-  const skip = new Set(skipTabs.map(name => name.trim().toLowerCase()));
+export function extractOwners(tabs: any, { mainTab = 'Sheet1', skipTabs = DEFAULT_SKIP_TABS }: Record<string, any> = {}) {
+  const skip = new Set(skipTabs.map((name: any) => name.trim().toLowerCase()));
   const aliases = projectAliases(tabs);
-  const rejected = {};
-  const records = [];
+  const rejected: Record<string, any> = {};
+  const records: any[] = [];
   for (const tab of tabs) {
     const title = String(tab.title ?? '').trim();
     const main = title.toLowerCase() === mainTab.toLowerCase();
@@ -161,13 +163,13 @@ export function extractOwners(tabs, { mainTab = 'Sheet1', skipTabs = DEFAULT_SKI
 
   const uf = new UnionFind();
   for (const record of records) {
-    record.numbers.forEach(number => uf.find(number.digits));
+    record.numbers.forEach((number: any) => uf.find(number.digits));
     for (let i = 1; i < record.numbers.length; i += 1) uf.union(record.numbers[0].digits, record.numbers[i].digits);
   }
 
   const groups = new Map();
   let rowsWithoutNumber = 0;
-  records.forEach((record, order) => {
+  records.forEach((record: any, order: any) => {
     if (!record.numbers.length) {
       if (record.main) rowsWithoutNumber += 1;
       return;
@@ -177,20 +179,20 @@ export function extractOwners(tabs, { mainTab = 'Sheet1', skipTabs = DEFAULT_SKI
     groups.get(root).records.push(record);
   });
 
-  const owners = [...groups.values()].map(({ records: list, order }) => {
+  const owners = [...groups.values()].map(({ records: list, order }: any) => {
     const numbers = new Map();
     for (const record of list) {
       for (const number of record.numbers) {
-        const rank = (record.main ? 0 : 10) + ROLE_RANK[number.role];
+        const rank = (record.main ? 0 : 10) + (ROLE_RANK as Record<string, any>)[number.role];
         const existing = numbers.get(number.digits);
         if (!existing || rank < existing.rank) numbers.set(number.digits, { ...number, rank });
       }
     }
-    const sortedNumbers = [...numbers.values()].sort((a, b) => a.rank - b.rank).map(({ rank, ...number }) => number);
-    const projects = [...new Set(list.map(record => record.project).filter(project => project !== UNKNOWN_PROJECT))];
-    const flagRecord = list.find(record => DO_NOT_CONTACT.test(record.responses));
-    const named = list.find(record => record.main && record.name) || list.find(record => record.name);
-    const status = list.map(record => record.status).filter(Boolean).sort((a, b) => statusRank(a) - statusRank(b))[0] || '';
+    const sortedNumbers = [...numbers.values()].sort((a: any, b: any) => a.rank - b.rank).map(({ rank, ...number }: any) => number);
+    const projects = [...new Set(list.map((record: any) => record.project).filter((project: any) => project !== UNKNOWN_PROJECT))];
+    const flagRecord = list.find((record: any) => DO_NOT_CONTACT.test(record.responses));
+    const named = list.find((record: any) => record.main && record.name) || list.find((record: any) => record.name);
+    const status = list.map((record: any) => record.status).filter(Boolean).sort((a: any, b: any) => Number(statusRank(a)) - Number(statusRank(b)))[0] || '';
     return {
       key: sortedNumbers[0].digits,
       name: named?.name || '',
@@ -199,16 +201,16 @@ export function extractOwners(tabs, { mainTab = 'Sheet1', skipTabs = DEFAULT_SKI
       projects: projects.length ? projects : [UNKNOWN_PROJECT],
       status,
       statusRank: statusRank(status),
-      inMain: list.some(record => record.main),
-      mainRows: [...new Set(list.filter(record => record.main).map(record => record.row))].sort((a, b) => a - b),
+      inMain: list.some((record: any) => record.main),
+      mainRows: [...new Set(list.filter((record: any) => record.main).map((record: any) => record.row))].sort((a: any, b: any) => a - b),
       flagged: Boolean(flagRecord),
       flagReason: flagRecord ? flagRecord.responses.slice(0, 80) : '',
       order,
     };
   });
 
-  const projectCounts = {};
-  for (const owner of owners) for (const project of owner.projects) projectCounts[project] = (projectCounts[project] || 0) + 1;
+  const projectCounts: Record<string, any> = {};
+  for (const owner of owners) for (const project of owner.projects as string[]) projectCounts[project] = (projectCounts[project] || 0) + 1;
   return {
     owners,
     aliases,
@@ -216,7 +218,7 @@ export function extractOwners(tabs, { mainTab = 'Sheet1', skipTabs = DEFAULT_SKI
       tabs: tabs.length,
       records: records.length,
       owners: owners.length,
-      flagged: owners.filter(owner => owner.flagged).length,
+      flagged: owners.filter((owner: any) => owner.flagged).length,
       mainRowsWithoutNumber: rowsWithoutNumber,
       rejected,
       projectCounts,
@@ -225,7 +227,7 @@ export function extractOwners(tabs, { mainTab = 'Sheet1', skipTabs = DEFAULT_SKI
 }
 
 /** Owners that belong to any of `projects` (canonical names, case-insensitive). */
-export function ownersForProjects(owners, projects) {
-  const wanted = new Set(projects.map(project => canonicalProject(project)));
-  return owners.filter(owner => owner.projects.some(project => wanted.has(project)));
+export function ownersForProjects(owners: any, projects: any) {
+  const wanted = new Set(projects.map((project: any) => canonicalProject(project)));
+  return owners.filter((owner: any) => owner.projects.some((project: any) => wanted.has(project)));
 }

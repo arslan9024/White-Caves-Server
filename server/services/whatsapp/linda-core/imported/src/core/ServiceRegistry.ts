@@ -28,6 +28,10 @@
  */
 
 class ServiceRegistry {
+  _services: any;
+  _registeredAt: any;
+  _createdAt: any;
+
   constructor() {
     /** @type {Map<string, any>} */
     this._services = new Map();
@@ -43,7 +47,7 @@ class ServiceRegistry {
    * @param {any}    instance
    * @returns {this}  for chaining
    */
-  register(name, instance) {
+  register(name: any, instance: any) {
     this._services.set(name, instance);
     this._registeredAt.set(name, new Date());
     return this;
@@ -54,7 +58,7 @@ class ServiceRegistry {
    * @param {string} name
    * @returns {any|null}  The service instance, or null if not registered.
    */
-  get(name) {
+  get(name: any) {
     return this._services.get(name) ?? null;
   }
 
@@ -66,7 +70,7 @@ class ServiceRegistry {
    * @returns {any}
    * @throws {Error}  if the service has not been registered
    */
-  getOrThrow(name) {
+  getOrThrow(name: any) {
     const svc = this._services.get(name);
     if (svc === undefined) {
       const registered = this.list().join(', ') || '(none)';
@@ -83,7 +87,7 @@ class ServiceRegistry {
    * @param {string} name
    * @returns {boolean}
    */
-  has(name) {
+  has(name: any) {
     return this._services.has(name);
   }
 
@@ -92,7 +96,7 @@ class ServiceRegistry {
    * @param {string} name
    * @returns {boolean}  true if the service existed and was removed.
    */
-  unregister(name) {
+  unregister(name: any) {
     this._registeredAt.delete(name);
     return this._services.delete(name);
   }
@@ -124,7 +128,7 @@ class ServiceRegistry {
    * }}
    */
   snapshot() {
-    const services = [];
+    const services: any[] = [];
     for (const [name, instance] of this._services) {
       services.push({
         name,

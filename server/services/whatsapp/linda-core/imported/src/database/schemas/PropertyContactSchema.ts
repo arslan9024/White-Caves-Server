@@ -371,7 +371,7 @@ propertyContactSchema.virtual('isAgent').get(function() {
 
 propertyContactSchema.virtual('daysAsContact').get(function() {
   const now = new Date();
-  const daysDiff = Math.floor((now - this.createdAt) / (1000 * 60 * 60 * 24));
+  const daysDiff = Math.floor((now.getTime() - new Date(this.createdAt).getTime()) / (1000 * 60 * 60 * 24));
   return daysDiff;
 });
 
@@ -380,13 +380,13 @@ propertyContactSchema.virtual('daysAsContact').get(function() {
 // ========================================================================
 
 // Update the updatedAt field on save
-propertyContactSchema.pre('save', function(next) {
+propertyContactSchema.pre('save', function(next: any) {
   this.updatedAt = new Date();
   next();
 });
 
 // Compute full name before save
-propertyContactSchema.pre('save', function(next) {
+propertyContactSchema.pre('save', function(next: any) {
   if (this.firstName) {
     this.fullName = this.lastName 
       ? `${this.firstName} ${this.lastName}` 
@@ -473,7 +473,7 @@ propertyContactSchema.methods.updateActivity = function() {
 /**
  * Find contact by phone
  */
-propertyContactSchema.statics.findByPhone = function(phone) {
+propertyContactSchema.statics.findByPhone = function(phone: any) {
   return this.findOne({
     $or: [
       { primaryPhone: phone },
@@ -485,7 +485,7 @@ propertyContactSchema.statics.findByPhone = function(phone) {
 /**
  * Find contact by email
  */
-propertyContactSchema.statics.findByEmail = function(email) {
+propertyContactSchema.statics.findByEmail = function(email: any) {
   return this.findOne({
     $or: [
       { email: email.toLowerCase() },
@@ -514,7 +514,7 @@ propertyContactSchema.statics.findVerified = function() {
 /**
  * Get active contacts by type
  */
-propertyContactSchema.statics.findByType = function(type) {
+propertyContactSchema.statics.findByType = function(type: any) {
   return this.find({ contactType: type, status: 'active' });
 };
 
@@ -528,7 +528,7 @@ propertyContactSchema.statics.getStatistics = function() {
     this.countDocuments(),
     this.countDocuments({ contactType: 'agent' }),
     this.countDocuments({ contactType: 'broker' })
-  ]).then(([active, verified, total, agents, brokers]) => {
+  ]).then(([active, verified, total, agents, brokers]: any) => {
     return {
       totalContacts: total,
       activeContacts: active,
@@ -544,4 +544,5 @@ propertyContactSchema.statics.getStatistics = function() {
 // MODEL EXPORT
 // ========================================================================
 
-export default mongoose.model('PropertyContact', propertyContactSchema);
+const PropertyContact: any = mongoose.model('PropertyContact', propertyContactSchema);
+export default PropertyContact;

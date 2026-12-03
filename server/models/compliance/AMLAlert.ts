@@ -221,7 +221,7 @@ amlAlertSchema.index({ status: 1, severity: 1, createdAt: -1 });
 amlAlertSchema.index({ 'customerSnapshot.name': 'text', description: 'text' });
 amlAlertSchema.index({ dueDate: 1, slaBreached: 1 });
 
-amlAlertSchema.pre('save', function (next) {
+amlAlertSchema.pre('save', function (this: any, next: any) {
   if (!this.alertId) {
     this.alertId = `AML-${Date.now()}-${Math.random().toString(36).substr(2, 6).toUpperCase()}`;
   }
@@ -238,7 +238,7 @@ amlAlertSchema.pre('save', function (next) {
   next();
 });
 
-amlAlertSchema.methods.escalate = function (escalatedBy, escalatedTo, reason) {
+amlAlertSchema.methods.escalate = function (this: any, escalatedBy: any, escalatedTo: any, reason: any) {
   this.status = 'escalated';
   this.escalation = {
     escalatedAt: new Date(),
@@ -255,7 +255,7 @@ amlAlertSchema.methods.escalate = function (escalatedBy, escalatedTo, reason) {
   return this.save();
 };
 
-amlAlertSchema.methods.assignTo = function (assignee, assignedBy, reason = '') {
+amlAlertSchema.methods.assignTo = function (this: any, assignee: any, assignedBy: any, reason = '') {
   this.assignmentHistory.push({
     assignedTo: this.assignedTo,
     assignedBy,
@@ -271,7 +271,7 @@ amlAlertSchema.methods.assignTo = function (assignee, assignedBy, reason = '') {
   return this.save();
 };
 
-amlAlertSchema.methods.close = function (resolvedBy, resolutionType, notes) {
+amlAlertSchema.methods.close = function (this: any, resolvedBy: any, resolutionType: any, notes: any) {
   this.status = resolutionType === 'false_positive' ? 'closed_false_positive' : 'closed_confirmed';
   this.resolution = {
     resolvedAt: new Date(),
@@ -287,7 +287,7 @@ amlAlertSchema.methods.close = function (resolvedBy, resolutionType, notes) {
   return this.save();
 };
 
-amlAlertSchema.methods.fileSTR = function (filedBy, strDetails) {
+amlAlertSchema.methods.fileSTR = function (this: any, filedBy: any, strDetails: any) {
   this.status = 'str_filed';
   this.strDetails = {
     filed: true,
@@ -303,8 +303,8 @@ amlAlertSchema.methods.fileSTR = function (filedBy, strDetails) {
   return this.save();
 };
 
-amlAlertSchema.statics.getOpenAlerts = function (options = {}) {
-  const query = { status: { $in: ['open', 'under_investigation'] } };
+amlAlertSchema.statics.getOpenAlerts = function (this: any, options: Record<string, any> = {}) {
+  const query: Record<string, any> = { status: { $in: ['open', 'under_investigation'] } };
   if (options.severity) query.severity = options.severity;
   if (options.assignedTo) query.assignedTo = options.assignedTo;
 
@@ -313,7 +313,7 @@ amlAlertSchema.statics.getOpenAlerts = function (options = {}) {
     .limit(options.limit || 100);
 };
 
-amlAlertSchema.statics.getAlertStats = function () {
+amlAlertSchema.statics.getAlertStats = function (this: any) {
   return this.aggregate([
     {
       $facet: {

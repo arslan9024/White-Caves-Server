@@ -49,7 +49,10 @@ export const OUTREACH_TEMPLATES = Object.freeze({
 });
 
 export class DynamicOutreachTemplateEngine {
-  constructor({ spintax = spintaxEngine, variableInterpolator = interpolator } = {}) {
+  spintax: any;
+  interpolator: any;
+
+  constructor({ spintax = spintaxEngine, variableInterpolator = interpolator }: Record<string, any> = {}) {
     this.spintax = spintax;
     this.interpolator = variableInterpolator;
   }
@@ -60,8 +63,8 @@ export class DynamicOutreachTemplateEngine {
    * @param {Object} recipientData - Recipient attributes (firstName, cluster, etc.)
    * @returns {{ messageText: string, templateId: string, language: string, variationsAvailable: number }}
    */
-  generateOutreachMessage(templateId, recipientData = {}) {
-    const templateConfig = OUTREACH_TEMPLATES[templateId] || OUTREACH_TEMPLATES.VARDON_VALUATION_EN;
+  generateOutreachMessage(templateId: any, recipientData: Record<string, any> = {}) {
+    const templateConfig = (OUTREACH_TEMPLATES as Record<string, any>)[templateId] || OUTREACH_TEMPLATES.VARDON_VALUATION_EN;
     const interpolated = this.interpolator.interpolate(templateConfig.template, {
       cluster: 'Vardon',
       ...recipientData,

@@ -27,28 +27,28 @@ import {
   InvoicePayment,
   PaymentReceipt,
   ReconciliationLog
-} from '../database/schemas/InvoiceSchema.js';
+} from '../../database/schemas/InvoiceSchema.js';
 
 
 export const methodsPart3 = {
-  async getOverdueInvoices() {
+  async getOverdueInvoices(this: any) {
     try {
       const overdue = await Invoice.findOverdue();
 
       const summary = {
         count: overdue.length,
-        totalOverdue: overdue.reduce((s, i) => s + i.balanceDue, 0),
+        totalOverdue: overdue.reduce((s: any, i: any) => s + i.balanceDue, 0),
         byDaysOverdue: {
-          under7:   overdue.filter(i => (Date.now() - i.dueDate) / 86400000 < 7).length,
-          days7to30: overdue.filter(i => {
+          under7:   overdue.filter((i: any) => (Date.now() - i.dueDate) / 86400000 < 7).length,
+          days7to30: overdue.filter((i: any) => {
             const d = (Date.now() - i.dueDate) / 86400000;
             return d >= 7 && d < 30;
           }).length,
-          days30to90: overdue.filter(i => {
+          days30to90: overdue.filter((i: any) => {
             const d = (Date.now() - i.dueDate) / 86400000;
             return d >= 30 && d < 90;
           }).length,
-          over90: overdue.filter(i => (Date.now() - i.dueDate) / 86400000 >= 90).length
+          over90: overdue.filter((i: any) => (Date.now() - i.dueDate) / 86400000 >= 90).length
         }
       };
 
@@ -58,7 +58,7 @@ export const methodsPart3 = {
     }
   },
 
-  async getUpcomingInvoices(daysAhead = 7) {
+  async getUpcomingInvoices(this: any, daysAhead = 7) {
     try {
       const now   = new Date();
       const until = new Date(now.getTime() + daysAhead * 86400000);
@@ -72,14 +72,14 @@ export const methodsPart3 = {
         success: true,
         upcoming,
         count: upcoming.length,
-        totalDue: upcoming.reduce((s, i) => s + i.balanceDue, 0)
+        totalDue: upcoming.reduce((s: any, i: any) => s + i.balanceDue, 0)
       };
     } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
 
-  async processRecurringInvoices() {
+  async processRecurringInvoices(this: any) {
     try {
       const now = new Date();
       const recurring = await Invoice.find({
@@ -88,7 +88,7 @@ export const methodsPart3 = {
         status: { $nin: ['cancelled', 'written_off'] }
       });
 
-      const generated = [];
+      const generated: any[] = [];
 
       for (const template of recurring) {
         const invoiceNumber = await Invoice.generateInvoiceNumber();
@@ -102,7 +102,7 @@ export const methodsPart3 = {
           propertyId:   template.propertyId,
           tenancyId:    template.tenancyId,
           type:         template.type,
-          lineItems:    template.lineItems.map(li => ({
+          lineItems:    template.lineItems.map((li: any) => ({
             description: li.description,
             amount:      li.amount,
             quantity:    li.quantity,
@@ -139,7 +139,7 @@ export const methodsPart3 = {
     }
   },
 
-  async createRecurringInvoice(data) {
+  async createRecurringInvoice(this: any, data: any) {
     try {
       const invoiceNumber = data.invoiceNumber || await Invoice.generateInvoiceNumber();
       const invoice = new Invoice({
@@ -160,7 +160,7 @@ export const methodsPart3 = {
     }
   },
 
-  _calcNextDate(frequency, fromDate) {
+  _calcNextDate(this: any, frequency: any, fromDate: any) {
     const d = new Date(fromDate);
     switch (frequency) {
       case 'monthly':     d.setMonth(d.getMonth() + 1); break;
@@ -172,7 +172,7 @@ export const methodsPart3 = {
     return d;
   },
 
-  async getRevenueReport(opts = {}) {
+  async getRevenueReport(this: any, opts: Record<string, any> = {}) {
     try {
       const startDate = opts.startDate ? new Date(opts.startDate) : new Date(new Date().getFullYear(), 0, 1);
       const endDate   = opts.endDate   ? new Date(opts.endDate)   : new Date();
@@ -188,7 +188,7 @@ export const methodsPart3 = {
       });
 
       // Revenue by type
-      const byType = {};
+      const byType: Record<string, any> = {};
       for (const inv of invoices) {
         if (!byType[inv.type]) byType[inv.type] = { invoiced: 0, count: 0 };
         byType[inv.type].invoiced += inv.totalAmount;
@@ -196,7 +196,7 @@ export const methodsPart3 = {
       }
 
       // Payments by gateway
-      const byGateway = {};
+      const byGateway: Record<string, any> = {};
       for (const pay of payments) {
         if (!byGateway[pay.gateway]) byGateway[pay.gateway] = { collected: 0, count: 0 };
         byGateway[pay.gateway].collected += pay.amount;
@@ -204,7 +204,7 @@ export const methodsPart3 = {
       }
 
       // Monthly breakdown
-      const monthly = {};
+      const monthly: Record<string, any> = {};
       for (const pay of payments) {
         const key = `${pay.createdAt.getFullYear()}-${String(pay.createdAt.getMonth() + 1).padStart(2, '0')}`;
         if (!monthly[key]) monthly[key] = { collected: 0, count: 0 };
@@ -218,15 +218,15 @@ export const methodsPart3 = {
           period: { start: startDate, end: endDate },
           invoices: {
             total:          invoices.length,
-            totalInvoiced:  invoices.reduce((s, i) => s + i.totalAmount, 0),
-            totalPaid:      invoices.reduce((s, i) => s + i.paidAmount, 0),
-            totalBalance:   invoices.reduce((s, i) => s + i.balanceDue, 0),
-            paidCount:      invoices.filter(i => i.status === 'paid').length,
-            overdueCount:   invoices.filter(i => i.dueDate < new Date() && !['paid', 'cancelled', 'refunded'].includes(i.status)).length
+            totalInvoiced:  invoices.reduce((s: any, i: any) => s + i.totalAmount, 0),
+            totalPaid:      invoices.reduce((s: any, i: any) => s + i.paidAmount, 0),
+            totalBalance:   invoices.reduce((s: any, i: any) => s + i.balanceDue, 0),
+            paidCount:      invoices.filter((i: any) => i.status === 'paid').length,
+            overdueCount:   invoices.filter((i: any) => i.dueDate < new Date() && !['paid', 'cancelled', 'refunded'].includes(i.status)).length
           },
           payments: {
             total:          payments.length,
-            totalCollected: payments.reduce((s, p) => s + p.amount, 0)
+            totalCollected: payments.reduce((s: any, p: any) => s + p.amount, 0)
           },
           byType,
           byGateway,
@@ -238,7 +238,7 @@ export const methodsPart3 = {
     }
   },
 
-  async getOutstandingReport() {
+  async getOutstandingReport(this: any) {
     try {
       const unpaid = await Invoice.find({
         status: { $in: ['draft', 'sent', 'viewed', 'partially_paid', 'overdue'] },
@@ -246,7 +246,7 @@ export const methodsPart3 = {
       }).sort({ dueDate: 1 });
 
       // Group by tenant
-      const byTenant = {};
+      const byTenant: Record<string, any> = {};
       for (const inv of unpaid) {
         const key = inv.tenantPhone || 'unknown';
         if (!byTenant[key]) byTenant[key] = {
@@ -263,10 +263,10 @@ export const methodsPart3 = {
         success: true,
         outstanding: {
           totalInvoices:   unpaid.length,
-          totalOutstanding: unpaid.reduce((s, i) => s + i.balanceDue, 0),
-          overdueCount:    unpaid.filter(i => i.dueDate < new Date()).length,
-          overdueAmount:   unpaid.filter(i => i.dueDate < new Date()).reduce((s, i) => s + i.balanceDue, 0),
-          byTenant:        Object.values(byTenant).sort((a, b) => b.totalDue - a.totalDue)
+          totalOutstanding: unpaid.reduce((s: any, i: any) => s + i.balanceDue, 0),
+          overdueCount:    unpaid.filter((i: any) => i.dueDate < new Date()).length,
+          overdueAmount:   unpaid.filter((i: any) => i.dueDate < new Date()).reduce((s: any, i: any) => s + i.balanceDue, 0),
+          byTenant:        Object.values(byTenant).sort((a: any, b: any) => b.totalDue - a.totalDue)
         }
       };
     } catch (error: any) {
@@ -274,7 +274,7 @@ export const methodsPart3 = {
     }
   },
 
-  async getTenantPaymentHistory(tenantPhone, opts = {}) {
+  async getTenantPaymentHistory(this: any, tenantPhone: any, opts: Record<string, any> = {}) {
     try {
       const invoices = await Invoice.findByTenant(tenantPhone, opts);
       const payments = await InvoicePayment.find({ payerPhone: tenantPhone })
@@ -287,9 +287,9 @@ export const methodsPart3 = {
           phone: tenantPhone,
           invoices:       invoices.length,
           payments:       payments.length,
-          totalInvoiced:  invoices.reduce((s, i) => s + i.totalAmount, 0),
-          totalPaid:      payments.filter(p => p.status === 'completed').reduce((s, p) => s + p.amount, 0),
-          totalBalance:   invoices.reduce((s, i) => s + i.balanceDue, 0)
+          totalInvoiced:  invoices.reduce((s: any, i: any) => s + i.totalAmount, 0),
+          totalPaid:      payments.filter((p: any) => p.status === 'completed').reduce((s: any, p: any) => s + p.amount, 0),
+          totalBalance:   invoices.reduce((s: any, i: any) => s + i.balanceDue, 0)
         },
         invoices,
         payments

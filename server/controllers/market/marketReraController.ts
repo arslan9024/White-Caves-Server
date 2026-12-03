@@ -29,15 +29,15 @@ export const getReraIndex = async (req: AuthRequest, res: Response): Promise<voi
   const baseData = await getReraRentalIndexData();
   let data = baseData.rows;
   if (normalizedArea) {
-    data = data.filter(r => r.area.toLowerCase().includes(normalizedArea.toLowerCase()));
+    data = data.filter((r: any) => r.area.toLowerCase().includes(normalizedArea.toLowerCase()));
   }
   if (normalizedPropertyType) {
     const propertyTypeFilter = normalizedPropertyType.toLowerCase();
-    data = data.filter(r => r.propertyType.toLowerCase() === propertyTypeFilter);
+    data = data.filter((r: any) => r.propertyType.toLowerCase() === propertyTypeFilter);
   }
   if (normalizedBedrooms) {
     const bedroomsFilter = normalizedBedrooms.toLowerCase();
-    data = data.filter(r => r.bedrooms.toLowerCase() === bedroomsFilter);
+    data = data.filter((r: any) => r.bedrooms.toLowerCase() === bedroomsFilter);
   }
 
   res.json({
@@ -60,7 +60,7 @@ export const getCompetitorPricing = async (req: AuthRequest, res: Response): Pro
   let data = await getCompetitorPricingData(benchmarks);
 
   if (normalizedArea) {
-    data = data.filter(row => row.area.toLowerCase().includes(normalizedArea.toLowerCase()));
+    data = data.filter((row: any) => row.area.toLowerCase().includes(normalizedArea.toLowerCase()));
   }
 
   const normalizedPortal = normalizeOptionalText(portal)?.toLowerCase();
@@ -75,7 +75,7 @@ export const getCompetitorPricing = async (req: AuthRequest, res: Response): Pro
         400
       );
     }
-    data = data.filter(row => row.portal === normalizedPortal);
+    data = data.filter((row: any) => row.portal === normalizedPortal);
   }
 
   res.json({

@@ -15,11 +15,11 @@ export class LeadDossierCompiler {
    * @param {string} [params.assignedBroker]
    * @returns {Object} Comprehensive dossier
    */
-  compileDossier(params) {
+  compileDossier(params: any) {
     const { contact = {}, timelineEvents = [], financialProfile = {}, assignedBroker = 'Unassigned' } = params;
 
     const totalEvents = timelineEvents.length;
-    const sortedTimeline = [...timelineEvents].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+    const sortedTimeline = [...timelineEvents].sort((a: any, b: any) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
 
     return {
       dossierId: `dos_${contact.phone ? contact.phone.replace(/\D/g, '') : Date.now()}`,

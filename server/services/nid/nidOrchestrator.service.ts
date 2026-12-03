@@ -111,11 +111,11 @@ export class NidOrchestratorService {
   getTelemetry(): NidTelemetrySnapshot {
     const homeostasis = computeHomeostasisState(this.metrics);
     const topHebbianAgents = Array.from(this.agentRanks.values())
-      .sort((a, b) => b.weight - a.weight)
+      .sort((a: any, b: any) => b.weight - a.weight)
       .slice(0, 5);
     const hotTrails = Array.from(this.hotTrails.values())
-      .filter((t) => t.heat > 0)
-      .sort((a, b) => b.heat - a.heat)
+      .filter((t: any) => t.heat > 0)
+      .sort((a: any, b: any) => b.heat - a.heat)
       .slice(0, 6);
 
     return {

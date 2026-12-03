@@ -98,7 +98,7 @@ export class PdcLedgerService {
   /** Get all cheques for a contract */
   getContractCheques(contractId: string): PdcCheque[] {
     return [...this.cheques.values()].filter(
-      (c) => c.contractId === contractId,
+      (c: any) => c.contractId === contractId,
     );
   }
 
@@ -128,7 +128,7 @@ export class PdcLedgerService {
         });
       }
     }
-    return alerts.sort((a, b) => a.daysUntilDue - b.daysUntilDue);
+    return alerts.sort((a: any, b: any) => a.daysUntilDue - b.daysUntilDue);
   }
 
   /** Compute move-out security deposit reconciliation */
@@ -138,7 +138,7 @@ export class PdcLedgerService {
     deductions: { description: string; amountAed: number }[],
   ): DepositReconciliation {
     const totalDeductionsAed = deductions.reduce(
-      (sum, d) => sum + d.amountAed,
+      (sum: any, d: any) => sum + d.amountAed,
       0,
     );
     const refundAmountAed = Math.max(

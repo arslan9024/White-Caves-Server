@@ -181,7 +181,7 @@ function createApp() {
   });
 
   app.patch('/api/contracts/:id', (req: any, res: any) => {
-    const current = stubContracts.find(item => item.id === req.params.id);
+    const current = stubContracts.find((item: any) => item.id === req.params.id);
     if (!current) return res.status(404).json({ success: false, error: 'Contract not found' });
 
     const nextStatus = req.body?.status;
@@ -217,7 +217,7 @@ function createApp() {
   });
 
   app.delete('/api/contracts/:id', (req: any, res: any) => {
-    const index = stubContracts.findIndex(item => item.id === req.params.id);
+    const index = stubContracts.findIndex((item: any) => item.id === req.params.id);
     if (index < 0) return res.status(404).json({ success: false, error: 'Contract not found' });
     const [deleted] = stubContracts.splice(index, 1);
     res.status(200).json({ success: true, contract: deleted });
@@ -256,7 +256,7 @@ function createApp() {
   app.get('/api/appointments', (req: any, res: any) => {
     const status = typeof req.query.status === 'string' ? req.query.status : undefined;
     const rows = status
-      ? stubAppointments.filter(item => item.status === status)
+      ? stubAppointments.filter((item: any) => item.status === status)
       : stubAppointments;
 
     res.status(200).json({
@@ -267,7 +267,7 @@ function createApp() {
   });
 
   app.patch('/api/appointments/:id', (req: any, res: any) => {
-    const current = stubAppointments.find(item => item.id === req.params.id);
+    const current = stubAppointments.find((item: any) => item.id === req.params.id);
     if (!current) return res.status(404).json({ success: false, error: 'Appointment not found' });
 
     const nextStatus = req.body?.status;
@@ -316,7 +316,7 @@ function createApp() {
   });
 
   app.delete('/api/appointments/:id', (req: any, res: any) => {
-    const index = stubAppointments.findIndex(item => item.id === req.params.id);
+    const index = stubAppointments.findIndex((item: any) => item.id === req.params.id);
     if (index < 0) return res.status(404).json({ success: false, error: 'Appointment not found' });
     const [deleted] = stubAppointments.splice(index, 1);
     res.status(200).json({ success: true, data: deleted });
@@ -326,7 +326,7 @@ function createApp() {
   app.get('/api/tenancy-agreements', (req: any, res: any) => {
     const status = typeof req.query.status === 'string' ? req.query.status : undefined;
     const rows = status
-      ? stubTenancyAgreements.filter(item => item.status === status)
+      ? stubTenancyAgreements.filter((item: any) => item.status === status)
       : stubTenancyAgreements;
 
     res.status(200).json({
@@ -378,7 +378,7 @@ function createApp() {
   });
 
   app.patch('/api/tenancy-agreements/:id', (req: any, res: any) => {
-    const current = stubTenancyAgreements.find(item => item.id === req.params.id);
+    const current = stubTenancyAgreements.find((item: any) => item.id === req.params.id);
     if (!current) {
       return res.status(404).json({ success: false, error: 'Tenancy agreement not found' });
     }
@@ -419,7 +419,7 @@ function createApp() {
   });
 
   app.delete('/api/tenancy-agreements/:id', (req: any, res: any) => {
-    const index = stubTenancyAgreements.findIndex(item => item.id === req.params.id);
+    const index = stubTenancyAgreements.findIndex((item: any) => item.id === req.params.id);
     if (index < 0) {
       return res.status(404).json({ success: false, error: 'Tenancy agreement not found' });
     }

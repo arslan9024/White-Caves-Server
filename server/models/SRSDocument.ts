@@ -15,7 +15,7 @@ const SRSDocumentSchema = new mongoose.Schema({
     type: String,
     required: true,
     unique: true,
-    default: function() {
+    default: function(this: any) {
       return `SRS-${Date.now()}-${Math.random().toString(36).substr(2, 6).toUpperCase()}`;
     }
   },
@@ -120,26 +120,26 @@ SRSDocumentSchema.index({ versionString: 1 });
 SRSDocumentSchema.index({ status: 1 });
 SRSDocumentSchema.index({ createdAt: -1 });
 
-SRSDocumentSchema.virtual('fullVersion').get(function() {
+SRSDocumentSchema.virtual('fullVersion').get(function(this: any) {
   return `${this.version.major}.${this.version.minor}.${this.version.patch}`;
 });
 
-SRSDocumentSchema.pre('save', function(next) {
+SRSDocumentSchema.pre('save', function(this: any, next: any) {
   this.versionString = `${this.version.major}.${this.version.minor}.${this.version.patch}`;
   next();
 });
 
-SRSDocumentSchema.statics.getLatest = function() {
+SRSDocumentSchema.statics.getLatest = function(this: any) {
   return this.findOne({ status: { $ne: 'archived' } }).sort({ createdAt: -1 });
 };
 
-SRSDocumentSchema.statics.getVersionHistory = function() {
+SRSDocumentSchema.statics.getVersionHistory = function(this: any) {
   return this.find({}, 'documentId versionString title status createdAt analysisSnapshot')
     .sort({ createdAt: -1 })
     .limit(50);
 };
 
-SRSDocumentSchema.methods.incrementVersion = function(type = 'patch') {
+SRSDocumentSchema.methods.incrementVersion = function(this: any, type = 'patch') {
   switch(type) {
     case 'major':
       this.version.major++;

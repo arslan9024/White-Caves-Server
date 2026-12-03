@@ -98,15 +98,15 @@ PropertyBuyingSchema.index({ offerDate: -1 });
  * STATICS
  */
 
-PropertyBuyingSchema.statics.findByBuyer = function (personId) {
+PropertyBuyingSchema.statics.findByBuyer = function (personId: any) {
   return this.find({ personId, transactionType: 'buyer' });
 };
 
-PropertyBuyingSchema.statics.findBySeller = function (personId) {
+PropertyBuyingSchema.statics.findBySeller = function (personId: any) {
   return this.find({ personId, transactionType: 'seller' });
 };
 
-PropertyBuyingSchema.statics.findByProperty = function (propertyId) {
+PropertyBuyingSchema.statics.findByProperty = function (propertyId: any) {
   return this.find({ propertyId });
 };
 

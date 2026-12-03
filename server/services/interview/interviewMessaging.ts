@@ -5,10 +5,11 @@ import { WhatsAppMessage, WhatsAppContact } from '../../lib/database.js';
 const prisma = new PrismaClient();
 
 export class InterviewMessagingHelper {
-  async sendInterviewInvitation(candidate, job, session, slots) {
+  [key: string]: any;
+  async sendInterviewInvitation(candidate: any, job: any, session: any, slots: any) {
     try {
       // Format slots for display
-      const slotsText = slots.map((slot, i) => `${i + 1}. ${this.formatSlot(slot)}`).join('\n');
+      const slotsText = slots.map((slot: any, i: any) => `${i + 1}. ${this.formatSlot(slot)}`).join('\n');
 
       const variables = {
         candidate_name: candidate.first_name || candidate.name,
@@ -26,7 +27,7 @@ export class InterviewMessagingHelper {
       // Get or create WhatsApp contact
       const phone = this.formatPhoneForWhatsApp(candidate.whatsapp_phone || candidate.phone);
 
-      let contact = await WhatsAppContact.findOne({ phoneNumber: phone });
+      let contact = await (WhatsAppContact as any).findOne({ phoneNumber: phone });
       if (!contact) {
         contact = new WhatsAppContact({
           phoneNumber: phone,
@@ -75,11 +76,11 @@ export class InterviewMessagingHelper {
    * Process candidate response to interview invitation
    * Detects intent (schedule, interested, reschedule, decline)
    */
-  async sendTimeSlotOptions(session, phoneNumber) {
+  async sendTimeSlotOptions(session: any, phoneNumber: any) {
     try {
       const slots = this.generateTimeSlots(5);
 
-      const slotsText = slots.map((slot, i) => `${i + 1}. ${this.formatSlot(slot)}`).join('\n');
+      const slotsText = slots.map((slot: any, i: any) => `${i + 1}. ${this.formatSlot(slot)}`).join('\n');
 
       const optionsMessage = `
 Great! Here are your available interview slots:
@@ -123,7 +124,7 @@ Reply with your preferred number (1-5) to confirm.
   /**
    * Send support message for questions
    */
-  async sendSupportMessage(session, phoneNumber, questionContent) {
+  async sendSupportMessage(session: any, phoneNumber: any, questionContent: any) {
     try {
       const supportMessage = `
 📞 Good question! 
@@ -169,7 +170,7 @@ Or proceed with scheduling by replying with your preferred time slot number.
   /**
    * Send guide message when intent is unclear
    */
-  async sendGuideMessage(session, phoneNumber) {
+  async sendGuideMessage(session: any, phoneNumber: any) {
     try {
       const guideMessage = `
 😊 I didn't quite understand. Here's what you can do:
@@ -214,7 +215,7 @@ Which would you like to do?
   /**
    * Send interview reminder 24 hours before
    */
-  async sendInterviewReminder(interviewId) {
+  async sendInterviewReminder(interviewId: any) {
     try {
       const interview = await prisma.interview.findUnique({
         where: { id: interviewId },

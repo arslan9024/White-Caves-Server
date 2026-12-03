@@ -2,11 +2,12 @@ import { getOrchestrationAnalyticsHelper, getMostUsedAssistantsHelper } from './
 import { createOrchestrationConfig, simulateAssistantOutput } from './orchestrationConfig.js';
 
 export class AIOrchestrationEngine {
+  [key: string]: any;
   constructor() {
     Object.assign(this, createOrchestrationConfig());
   }
 
-  async orchestrateTask(taskDescription, context = {}) {
+  async orchestrateTask(taskDescription: any, context: Record<string, any> = {}) {
     const orchestrationId = `ORCH-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
     const startTime = Date.now();
 
@@ -23,7 +24,7 @@ export class AIOrchestrationEngine {
       const executionPlan = this._createExecutionPlan(taskCategory, route, context);
 
       // Step 3: Execute assistants (sequentially or parallel)
-      let results = {};
+      let results: Record<string, any> = {};
       
       if (route.parallel) {
         results = await this._executeParallel(executionPlan, orchestrationId);
@@ -62,20 +63,20 @@ export class AIOrchestrationEngine {
   /**
    * Execute assistants in parallel with per-assistant timeout
    */
-  async _executeParallel(executionPlan, orchestrationId) {
+  async _executeParallel(executionPlan: any, orchestrationId: any) {
     const ASSISTANT_TIMEOUT_MS = 15_000;
-    const promises = executionPlan.map(step => {
+    const promises = executionPlan.map((step: any) => {
       const work = this._executeAssistant(step.assistant, step.task, step.input, orchestrationId);
-      const timeout = new Promise((_, reject) =>
+      const timeout = new Promise((_: any, reject: any) =>
         setTimeout(() => reject(new Error(`Assistant ${step.assistant} timed out after ${ASSISTANT_TIMEOUT_MS}ms`)), ASSISTANT_TIMEOUT_MS)
       );
       return Promise.race([work, timeout]);
     });
 
     const results = await Promise.allSettled(promises);
-    const successResults = {};
+    const successResults: Record<string, any> = {};
 
-    results.forEach((result, index) => {
+    results.forEach((result: any, index: any) => {
       const assistant = executionPlan[index].assistant;
       if (result.status === 'fulfilled') {
         successResults[assistant] = result.value;
@@ -91,14 +92,14 @@ export class AIOrchestrationEngine {
   /**
    * Execute assistants sequentially with passOutputAs dependency guard
    */
-  async _executeSequential(executionPlan, orchestrationId) {
-    const successResults = {};
+  async _executeSequential(executionPlan: any, orchestrationId: any) {
+    const successResults: Record<string, any> = {};
 
     for (const step of executionPlan) {
       try {
         const ASSISTANT_TIMEOUT_MS = 15_000;
         const work = this._executeAssistant(step.assistant, step.task, step.input, orchestrationId);
-        const timeout = new Promise((_, reject) =>
+        const timeout = new Promise((_: any, reject: any) =>
           setTimeout(() => reject(new Error(`Assistant ${step.assistant} timed out after ${ASSISTANT_TIMEOUT_MS}ms`)), ASSISTANT_TIMEOUT_MS)
         );
         const result = await Promise.race([work, timeout]);
@@ -106,7 +107,7 @@ export class AIOrchestrationEngine {
 
         // Use output as input for next step if available
         if (step.passOutputAs && successResults[step.assistant]?.output) {
-          const nextStep = executionPlan.find(s => s.inputKey === step.passOutputAs);
+          const nextStep = executionPlan.find((s: any) => s.inputKey === step.passOutputAs);
           if (nextStep) {
             nextStep.input[step.passOutputAs] = successResults[step.assistant].output;
           }
@@ -127,8 +128,8 @@ export class AIOrchestrationEngine {
   /**
    * Execute a single assistant (simulated)
    */
-  async _executeAssistant(assistantId, taskType, input, orchestrationId) {
-    return new Promise(resolve => {
+  async _executeAssistant(assistantId: any, taskType: any, input: any, orchestrationId: any) {
+    return new Promise((resolve: any) => {
       // Simulate assistant work (in real implementation, call actual APIs)
       const processingTime = Math.random() * 2000 + 500; // 500-2500ms
 
@@ -150,11 +151,11 @@ export class AIOrchestrationEngine {
   /**
    * Simulate assistant output (placeholder for real implementation)
    */
-  _simulateAssistantOutput(assistantId, taskType, input) {
+  _simulateAssistantOutput(assistantId: any, taskType: any, input: any) {
     return simulateAssistantOutput(assistantId, taskType, input);
   }
 
-  _categorizeTask(description) {
+  _categorizeTask(description: any) {
     const lowerDesc = description.toLowerCase();
 
     if (lowerDesc.includes('find') && (lowerDesc.includes('property') || lowerDesc.includes('villa'))) {
@@ -181,11 +182,11 @@ export class AIOrchestrationEngine {
   /**
    * Create execution plan for orchestration
    */
-  _createExecutionPlan(taskCategory, route, context) {
-    const plan = [];
+  _createExecutionPlan(taskCategory: any, route: any, context: any) {
+    const plan: any[] = [];
 
     // Add primary assistants
-    route.primary.forEach((assistant, index) => {
+    route.primary.forEach((assistant: any, index: any) => {
       plan.push({
         stepNumber: index + 1,
         assistant,
@@ -203,7 +204,7 @@ export class AIOrchestrationEngine {
   /**
    * Aggregate results from multiple assistants
    */
-  _aggregateResults(results, taskCategory) {
+  _aggregateResults(results: any, taskCategory: any) {
     const aggregated = {
       taskCategory,
       timestamp: new Date(),
@@ -217,7 +218,7 @@ export class AIOrchestrationEngine {
   /**
    * Create human-readable summary of orchestration
    */
-  _createSummary(results, taskCategory) {
+  _createSummary(results: any, taskCategory: any) {
     if (taskCategory === 'FIND_PROPERTY' && results.MARY?.output?.properties) {
       return `Found ${results.MARY.output.properties.length} matching properties. Top match: ${results.MARY.output.properties[0]?.name}`;
     } else if (taskCategory === 'SCHEDULE_VIEWING' && results.LINDA?.output?.scheduled) {
@@ -230,7 +231,7 @@ export class AIOrchestrationEngine {
   /**
    * Get recommended next step
    */
-  _getNextStep(taskCategory, result) {
+  _getNextStep(taskCategory: any, result: any) {
     const nextSteps = {
       'FIND_PROPERTY': 'SCHEDULE_VIEWING',
       'SCHEDULE_VIEWING': 'CALCULATE_FINANCE',
@@ -240,13 +241,13 @@ export class AIOrchestrationEngine {
       'PROCESS_DOCUMENTS': 'SEND_PROPOSAL'
     };
 
-    return nextSteps[taskCategory] || 'Complete';
+    return (nextSteps as Record<string, any>)[taskCategory] || 'Complete';
   }
 
   /**
    * Record orchestration for learning and optimization
    */
-  _recordOrchestration(orchestrationId, taskCategory, route, result, elapsedTime) {
+  _recordOrchestration(orchestrationId: any, taskCategory: any, route: any, result: any, elapsedTime: any) {
     this.orchestrationHistory.push({
       orchestrationId,
       taskCategory,
@@ -272,28 +273,28 @@ export class AIOrchestrationEngine {
   /**
    * Get optimal route based on learning
    */
-  getOptimalRoute(taskCategory) {
+  getOptimalRoute(taskCategory: any) {
     if (!this.routingLearning[taskCategory] || this.routingLearning[taskCategory].length === 0) {
       return this.taskRouterMatrix[taskCategory]?.primary || ['ZOE'];
     }
 
     // Calculate success rate for each route
-    const routes = {};
-    this.routingLearning[taskCategory].forEach(attempt => {
+    const routes: Record<string, any> = {};
+    this.routingLearning[taskCategory].forEach((attempt: any) => {
       if (!routes[attempt.route]) {
         routes[attempt.route] = { successes: 0, total: 0, avgTime: 0, times: [] };
       }
       routes[attempt.route].total++;
       routes[attempt.route].times.push(attempt.time);
       if (attempt.success) routes[attempt.route].successes++;
-      routes[attempt.route].avgTime = routes[attempt.route].times.reduce((a, b) => a + b) / routes[attempt.route].times.length;
+      routes[attempt.route].avgTime = routes[attempt.route].times.reduce((a: any, b: any) => a + b) / routes[attempt.route].times.length;
     });
 
     // Find best route
     let bestRoute = Object.keys(routes)[0];
     let bestScore = 0;
 
-    Object.entries(routes).forEach(([route, stats]) => {
+    Object.entries(routes).forEach(([route, stats]: any) => {
       const successRate = stats.successes / stats.total;
       const speedScore = 1 / (stats.avgTime / 1000); // Higher speed = higher score
       const score = successRate * 0.7 + speedScore * 0.3; // Weight success more
@@ -308,6 +309,6 @@ export class AIOrchestrationEngine {
   }
 
   getAnalytics(taskCategory = null) { return getOrchestrationAnalyticsHelper(this.orchestrationHistory, taskCategory); }
-  _getMostUsedAssistants(history) { return getMostUsedAssistantsHelper(history); }
+  _getMostUsedAssistants(history: any) { return getMostUsedAssistantsHelper(history); }
 }
 // Export both engine classes

@@ -37,7 +37,7 @@ export async function finishDriveOAuth(ownerUserId: string, session: string, inp
   const [nonce, signature] = input.state.split('.');
   if (!nonce || signature !== driveHash(`${ownerUserId}:${nonce}`)) throw new AppError('Invalid Drive authorization state', 400);
   const stateHash = driveHash(input.state);
-  const where = { ownerUserId, stateHash, sessionHash: driveHash(session), expiresAt: { gt: new Date() }, claimed: false };
+  const where: Record<string, any> = { ownerUserId, stateHash, sessionHash: driveHash(session), expiresAt: { gt: new Date() }, claimed: false };
   const state = await prisma.henryDriveOAuthState.findFirst({ where });
   if (!state || (await prisma.henryDriveOAuthState.updateMany({ where: { ...where, id: state.id },
     data: { claimed: true } })).count !== 1)
@@ -52,7 +52,7 @@ export async function finishDriveOAuth(ownerUserId: string, session: string, inp
   if (old?.identity === identity && !tokens.refresh_token) tokens.refresh_token = old.credentials.refresh_token;
   if (!tokens.refresh_token) throw new AppError('Offline Drive consent required. Reconnect and grant read-only access.', 409);
   const payload: DriveConnectionData = { credentials: tokens, identity, roots: [], generation: randomBytes(16).toString('hex') };
-  await prisma.$transaction(async tx => {
+  await prisma.$transaction(async (tx: any) => {
     const consumed = await tx.henryDriveOAuthState.deleteMany({ where: {
       id: state.id, ownerUserId, claimed: true, expiresAt: { gt: new Date() },
     } });
@@ -95,7 +95,7 @@ export async function driveSession(ownerUserId: string) {
 }
 export type DriveSession = Awaited<ReturnType<typeof driveSession>>;
 export async function saveDriveConnection(session: DriveSession, pruneStale = false) {
-  await prisma.$transaction(async tx => {
+  await prisma.$transaction(async (tx: any) => {
     if (pruneStale && (!session.data.scan || session.data.scan.expiresAt <= Date.now()))
       throw new AppError('Drive scan expired; retry indexing', 409);
     const changed = await tx.henryDriveConnection.updateMany({ where: { id: session.row.id,
@@ -107,7 +107,7 @@ export async function saveDriveConnection(session: DriveSession, pruneStale = fa
 }
 export async function disconnectDrive(ownerUserId: string) {
   // Local revocation is immediate even if Google is unavailable. No provider files are touched.
-  await prisma.$transaction(async tx => {
+  await prisma.$transaction(async (tx: any) => {
     await tx.henryDriveConnection.deleteMany({ where: { ownerUserId } });
     await tx.henryDriveSource.deleteMany({ where: { ownerUserId } });
     await tx.henryDriveOAuthState.deleteMany({ where: { ownerUserId } });

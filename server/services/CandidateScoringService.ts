@@ -44,7 +44,7 @@ export class CandidateScoringService {
    * Score a single candidate against a specific job
    * This is the main entry point for scoring
    */
-  static async scoreCandidateForJob(candidateId, jobId, weights = null) {
+  static async scoreCandidateForJob(candidateId: any, jobId: any, weights = null) {
     try {
       // Fetch candidate and job details
       const candidate = await prisma.candidate.findUnique({
@@ -112,7 +112,7 @@ export class CandidateScoringService {
               normalizeCandidateScore(scoreRecord)
             )
           );
-        } catch (whatsappError) {
+        } catch (whatsappError: any) {
           console.warn('Failed to send WhatsApp message:', whatsappError.message);
           // Don't fail the scoring if WhatsApp fails
         }
@@ -128,7 +128,7 @@ export class CandidateScoringService {
   /**
    * Send any recruitment template via WhatsApp
    */
-  static async sendTemplateMessageViaMeta(candidate, templateId, variables, messageType = 'text') {
+  static async sendTemplateMessageViaMeta(candidate: any, templateId: any, variables: any, messageType = 'text') {
     try {
       const phone = candidate.whatsapp_phone || candidate.phone;
       if (!phone) return null;
@@ -137,10 +137,10 @@ export class CandidateScoringService {
       const waId = formattedPhone.replace('+', '') + '@c.us';
       const messageBody = MessageTemplateService.render(templateId, variables);
 
-      let contact = await WhatsAppContact.findOne({ waId });
+      let contact = await (WhatsAppContact as any).findOne({ waId });
 
       if (!contact) {
-        contact = await WhatsAppContact.create({
+        contact = await (WhatsAppContact as any).create({
           waId,
           phoneNumber: formattedPhone,
           name: candidate.first_name || candidate.email,
@@ -153,7 +153,7 @@ export class CandidateScoringService {
         await contact.save();
       }
 
-      const message = await WhatsAppMessage.create({
+      const message = await (WhatsAppMessage as any).create({
         waId,
         phoneNumber: formattedPhone,
         contactName: candidate.first_name || 'Candidate',
@@ -175,7 +175,7 @@ export class CandidateScoringService {
    * Send screening result via WhatsApp
    * Uses the MessageTemplateService to render personalized messages
    */
-  static async sendScoringResultViaMeta(candidate, job, scoreRecord) {
+  static async sendScoringResultViaMeta(candidate: any, job: any, scoreRecord: any) {
     try {
       const variables = {
         candidate_name: candidate.first_name || candidate.email || 'Candidate',
@@ -216,7 +216,7 @@ export class CandidateScoringService {
    * Format phone number to WhatsApp E.164 format
    * Handles various input formats
    */
-  static formatPhoneForWhatsApp(phone) {
+  static formatPhoneForWhatsApp(phone: any) {
     // Remove common formatting characters
     let cleaned = phone.replace(/[\s\-()\.]/g, '');
 
@@ -248,7 +248,7 @@ export class CandidateScoringService {
   static calculateLocationMatchScore = calculateLocationMatchScore;
   static determineScreeningStatus = determineScreeningStatus;
   static generateFeedback = generateFeedback;
-  static async batchScoreCandidatesForJob(jobId, weights = null) {
+  static async batchScoreCandidatesForJob(jobId: any, weights = null) {
     try {
       const job = await prisma.job.findUnique({
         where: { id: jobId },
@@ -264,7 +264,7 @@ export class CandidateScoringService {
         throw new Error('Job not found');
       }
 
-      const scores = [];
+      const scores: any[] = [];
 
       // Score each candidate
       for (const application of job.applications) {
@@ -273,7 +273,7 @@ export class CandidateScoringService {
       }
 
       // Sort by overall score (highest first)
-      scores.sort((a, b) => b.overall_score - a.overall_score);
+      scores.sort((a: any, b: any) => b.overall_score - a.overall_score);
 
       return scores;
     } catch (error: any) {
@@ -286,7 +286,7 @@ export class CandidateScoringService {
    * Get top candidates for a job
    * Returns candidates above a certain score threshold
    */
-  static async getTopCandidatesForJob(jobId, threshold = 75, limit = 10) {
+  static async getTopCandidatesForJob(jobId: any, threshold = 75, limit = 10) {
     try {
       const topCandidates = await prisma.candidateScore.findMany({
         where: {
@@ -312,10 +312,10 @@ export class CandidateScoringService {
    * Update job weights for scoring
    * Allows customization per job or department
    */
-  static async updateJobScoringWeights(jobId, weights) {
+  static async updateJobScoringWeights(jobId: any, weights: any) {
     try {
       // Validate weights sum to 1.0
-      const totalWeight = Object.values(weights).reduce((sum, w) => sum + w, 0);
+      const totalWeight: any = Object.values(weights).reduce((sum: any, w: any) => sum + w, 0);
       if (Math.abs(totalWeight - 1.0) > 0.01) {
         throw new Error('Weights must sum to 1.0');
       }
@@ -325,7 +325,7 @@ export class CandidateScoringService {
         where: { id: jobId },
         data: {
           scoring_weights: JSON.stringify(weights),
-        },
+        } as any,
       });
 
       return weights;

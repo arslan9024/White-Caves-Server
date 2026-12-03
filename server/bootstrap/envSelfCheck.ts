@@ -6,7 +6,7 @@ export function checkRequiredEnvKeys(env: Record<string, string | undefined> = p
   ok: boolean;
   missing: string[];
 } {
-  const missing = REQUIRED_ENV_KEYS.filter((key) => !env[key] || !String(env[key]).trim());
+  const missing = REQUIRED_ENV_KEYS.filter((key: any) => !env[key] || !String(env[key]).trim());
   if (missing.length > 0) {
     logger.warn(`[StartupSelfCheck] Missing required keys in secrets/.env: ${missing.join(', ')}`);
   }

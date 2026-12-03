@@ -22,7 +22,7 @@ const logger = loggerModule?.logger || loggerModule?.default || loggerModule;
 
 
 export const methodsPart5 = {
-  async analyzeContext(messageOrContactId, contactIdParam) {
+  async analyzeContext(this: any, messageOrContactId: any, contactIdParam: any) {
     try {
       // Determine if we're analyzing a message or whole conversation
       let contactId, message;
@@ -56,7 +56,7 @@ export const methodsPart5 = {
       } else {
         // Analyze conversation context
         // Try to resolve pronouns in conversation (e.g., "It" in "I bought a laptop" / "It is very fast")
-        const pronounResolution = [];
+        const pronounResolution: any[] = [];
         const pronouns = ['it', 'he', 'she', 'they', 'them', 'his', 'her', 'their'];
         
         for (let i = 0; i < messages.length; i++) {
@@ -107,10 +107,10 @@ export const methodsPart5 = {
     }
   },
 
-  detectSarcasm(message) {
+  detectSarcasm(this: any, message: any) {
     const text = message.body?.toLowerCase() || message.text?.toLowerCase() || '';
     const sarcasmIndicators = ['oh great', 'just what i needed', 'right', 'sure', 'yeah', 'of course', 'perfect', 'wonderful', 'brilliant'];
-    const foundIndicator = sarcasmIndicators.some(indicator =>
+    const foundIndicator = sarcasmIndicators.some((indicator: any) =>
       text.includes(indicator) && (text.includes('!') || text.includes('?'))
     );
     
@@ -122,8 +122,8 @@ export const methodsPart5 = {
     let confidence = foundIndicator ? 0.85 : 0.2;
     
     if (!hasSarcasm) {
-      const hasNegativeEvent = negativeEvents.some(word => text.includes(word));
-      const hasPositiveWord = positiveWords.some(word => text.includes(word));
+      const hasNegativeEvent = negativeEvents.some((word: any) => text.includes(word));
+      const hasPositiveWord = positiveWords.some((word: any) => text.includes(word));
       if (hasNegativeEvent && hasPositiveWord && (text.includes('!') || text.includes('?'))) {
         hasSarcasm = true;
         confidence = 0.75;
@@ -137,7 +137,7 @@ export const methodsPart5 = {
     };
   },
 
-  suggestResponse(message, contactId) {
+  suggestResponse(this: any, message: any, contactId: any) {
     const suggestions = [
       { text: 'Sure, I can help with that.', score: 0.95 },
       { text: 'I understand. What would you like me to do?', score: 0.85 },
@@ -146,7 +146,7 @@ export const methodsPart5 = {
       { text: 'Could you provide more details?', score: 0.70 }
     ];
     // Sort by score descending
-    suggestions.sort((a, b) => b.score - a.score);
+    suggestions.sort((a: any, b: any) => b.score - a.score);
     
     const templates = [
       'Acknowledge customer concern',
@@ -162,7 +162,7 @@ export const methodsPart5 = {
     };
   },
 
-  getSentimentTrend(contactId, timeWindow = 'day') {
+  getSentimentTrend(this: any, contactId: any, timeWindow = 'day') {
     try {
       const conversation = this.conversations.get(contactId);
       const messages = conversation?.messages || [];
@@ -179,7 +179,7 @@ export const methodsPart5 = {
       }
 
       // Calculate sentiment for each message
-      const sentiments = [];
+      const sentiments: any[] = [];
       for (const msg of messages) {
         const analysis = this.analyzeSentiment([msg]);
         sentiments.push({
@@ -188,9 +188,9 @@ export const methodsPart5 = {
         });
       }
 
-      const positiveCount = sentiments.filter(s => s.sentiment === 'positive').length;
-      const negativeCount = sentiments.filter(s => s.sentiment === 'negative').length;
-      const neutralCount = sentiments.filter(s => s.sentiment === 'neutral').length;
+      const positiveCount = sentiments.filter((s: any) => s.sentiment === 'positive').length;
+      const negativeCount = sentiments.filter((s: any) => s.sentiment === 'negative').length;
+      const neutralCount = sentiments.filter((s: any) => s.sentiment === 'neutral').length;
 
       // Determine trend
       let trend = 'neutral';
@@ -201,10 +201,10 @@ export const methodsPart5 = {
       }
 
       // Build trajectory (sequence of sentiments)
-      const trajectory = sentiments.map(s => s.sentiment);
+      const trajectory = sentiments.map((s: any) => s.sentiment);
 
       // Calculate average sentiment score
-      const average = sentiments.reduce((sum, s) => sum + s.score, 0) / sentiments.length;
+      const average = sentiments.reduce((sum: any, s: any) => sum + s.score, 0) / sentiments.length;
 
       return {
         contactId,
@@ -228,7 +228,7 @@ export const methodsPart5 = {
     }
   },
 
-  isDuplicateMessage(message, contactId) {
+  isDuplicateMessage(this: any, message: any, contactId: any) {
     try {
       const conversation = this.conversations.get(contactId);
       if (!conversation || !conversation.messages) {
@@ -239,7 +239,7 @@ export const methodsPart5 = {
       if (!messageText) return false;
       
       // Check if any previous message is identical
-      return conversation.messages.some(msg => {
+      return conversation.messages.some((msg: any) => {
         const prevText = (msg.body || msg.text || '').toLowerCase().trim();
         return prevText === messageText;
       });
@@ -249,14 +249,14 @@ export const methodsPart5 = {
     }
   },
 
-  getConversationStatistics(customerId) {
+  getConversationStatistics(this: any, customerId: any) {
     try {
       // Get messages from the conversations map
       const conversation = this.conversations.get(customerId);
       const messages = conversation?.messages || [];
       
-      const averageMessageLength = messages.length > 0 ? messages.reduce((s, m) => s + (m.body?.length || 0), 0) / messages.length : 0;
-      const totalCharacters = messages.reduce((s, m) => s + (m.body?.length || 0), 0);
+      const averageMessageLength = messages.length > 0 ? messages.reduce((s: any, m: any) => s + (m.body?.length || 0), 0) / messages.length : 0;
+      const totalCharacters = messages.reduce((s: any, m: any) => s + (m.body?.length || 0), 0);
       
       // Calculate message frequency (messages per hour)
       let messageFrequency = 0;

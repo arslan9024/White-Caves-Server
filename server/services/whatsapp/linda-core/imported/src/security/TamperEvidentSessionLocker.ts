@@ -8,6 +8,8 @@
 import crypto from 'node:crypto';
 
 export class TamperEvidentSessionLocker {
+  sessionManifests: any;
+
   constructor() {
     this.sessionManifests = new Map(); // sessionKey -> { hash, timestamp, fileCount }
   }
@@ -17,9 +19,9 @@ export class TamperEvidentSessionLocker {
    * @param {Array<{ path: string, size: number, mtime: number }>} files
    * @returns {string} SHA-256 hash
    */
-  computeSessionDigest(files = []) {
-    const sorted = [...files].sort((a, b) => a.path.localeCompare(b.path));
-    const payload = sorted.map(f => `${f.path}:${f.size}:${f.mtime}`).join('|');
+  computeSessionDigest(files: any[] = []) {
+    const sorted = [...files].sort((a: any, b: any) => a.path.localeCompare(b.path));
+    const payload = sorted.map((f: any) => `${f.path}:${f.size}:${f.mtime}`).join('|');
     return crypto.createHash('sha256').update(payload).digest('hex');
   }
 
@@ -29,7 +31,7 @@ export class TamperEvidentSessionLocker {
    * @param {Array<Object>} files
    * @returns {string} Registered digest
    */
-  registerSessionBaseline(sessionName, files = []) {
+  registerSessionBaseline(sessionName: any, files: any[] = []) {
     const digest = this.computeSessionDigest(files);
     this.sessionManifests.set(sessionName, {
       digest,
@@ -45,7 +47,7 @@ export class TamperEvidentSessionLocker {
    * @param {Array<Object>} currentFiles
    * @returns {{ intact: boolean, reason?: string }}
    */
-  verifySessionIntegrity(sessionName, currentFiles = []) {
+  verifySessionIntegrity(sessionName: any, currentFiles: any[] = []) {
     const baseline = this.sessionManifests.get(sessionName);
     if (!baseline) {
       return { intact: true, reason: 'No baseline registered yet' };

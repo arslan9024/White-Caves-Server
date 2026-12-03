@@ -30,7 +30,12 @@
 import { google } from 'googleapis';
 
 class GoogleSheetsManager {
-  constructor(googleServiceAccountManager) {
+  gsamManager: any;
+  sheetsAPI: any;
+  currentAccount: any;
+  logger: any;
+
+  constructor(googleServiceAccountManager: any) {
     this.gsamManager = googleServiceAccountManager;
     this.sheetsAPI = null;
     this.currentAccount = null;
@@ -39,10 +44,10 @@ class GoogleSheetsManager {
 
   _createLogger() {
     return {
-      info: (msg, data) => console.log(`📊 [GS] ${msg}`, data ? JSON.stringify(data) : ''),
-      success: (msg, data) => console.log(`✅ [GS] ${msg}`, data ? JSON.stringify(data) : ''),
-      error: (msg, data) => console.error(`❌ [GS] ${msg}`, data ? JSON.stringify(data) : ''),
-      warn: (msg, data) => console.warn(`⚠️  [GS] ${msg}`, data ? JSON.stringify(data) : ''),
+      info: (msg: any, data: any) => console.log(`📊 [GS] ${msg}`, data ? JSON.stringify(data) : ''),
+      success: (msg: any, data: any) => console.log(`✅ [GS] ${msg}`, data ? JSON.stringify(data) : ''),
+      error: (msg: any, data: any) => console.error(`❌ [GS] ${msg}`, data ? JSON.stringify(data) : ''),
+      warn: (msg: any, data: any) => console.warn(`⚠️  [GS] ${msg}`, data ? JSON.stringify(data) : ''),
     };
   }
 
@@ -79,7 +84,7 @@ class GoogleSheetsManager {
   /**
    * Read sheet data
    */
-  async readSheet(spreadsheetId, range = 'Sheet1') {
+  async readSheet(spreadsheetId: any, range = 'Sheet1') {
     try {
       this.logger.info(`Reading sheet`, { spreadsheetId, range });
       
@@ -107,7 +112,7 @@ class GoogleSheetsManager {
   /**
    * Get specific cell value
    */
-  async getCell(spreadsheetId, cell) {
+  async getCell(spreadsheetId: any, cell: any) {
     try {
       const response = await this.readSheet(spreadsheetId, cell);
       if (!response.success || response.data.length === 0) {
@@ -122,14 +127,14 @@ class GoogleSheetsManager {
   /**
    * Search for value in sheet
    */
-  async searchSheet(spreadsheetId, range, searchValue) {
+  async searchSheet(spreadsheetId: any, range: any, searchValue: any) {
     try {
       const response = await this.readSheet(spreadsheetId, range);
       if (!response.success) return response;
 
-      const results = [];
-      response.data.forEach((row, rowIndex) => {
-        row.forEach((cell, colIndex) => {
+      const results: any[] = [];
+      response.data.forEach((row: any, rowIndex: any) => {
+        row.forEach((cell: any, colIndex: any) => {
           if (cell && cell.toString().toLowerCase().includes(searchValue.toLowerCase())) {
             results.push({
               value: cell,
@@ -156,7 +161,7 @@ class GoogleSheetsManager {
   /**
    * Append single row
    */
-  async appendRow(spreadsheetId, sheetName, values) {
+  async appendRow(spreadsheetId: any, sheetName: any, values: any) {
     try {
       this.logger.info(`Appending row to ${sheetName}`, { valueCount: values.length });
       
@@ -180,7 +185,7 @@ class GoogleSheetsManager {
   /**
    * Append multiple rows
    */
-  async appendRows(spreadsheetId, sheetName, rows) {
+  async appendRows(spreadsheetId: any, sheetName: any, rows: any) {
     try {
       this.logger.info(`Appending ${rows.length} rows to ${sheetName}`);
       
@@ -204,7 +209,7 @@ class GoogleSheetsManager {
   /**
    * Create new sheet
    */
-  async createSheet(spreadsheetId, sheetTitle) {
+  async createSheet(spreadsheetId: any, sheetTitle: any) {
     try {
       this.logger.info(`Creating sheet: ${sheetTitle}`);
       
@@ -237,7 +242,7 @@ class GoogleSheetsManager {
   /**
    * Update single cell
    */
-  async updateCell(spreadsheetId, cellReference, value) {
+  async updateCell(spreadsheetId: any, cellReference: any, value: any) {
     try {
       this.logger.info(`Updating cell ${cellReference}`, { value });
       
@@ -261,7 +266,7 @@ class GoogleSheetsManager {
   /**
    * Update range
    */
-  async updateRange(spreadsheetId, range, values) {
+  async updateRange(spreadsheetId: any, range: any, values: any) {
     try {
       this.logger.info(`Updating range ${range}`);
       
@@ -285,7 +290,7 @@ class GoogleSheetsManager {
   /**
    * Clear range
    */
-  async clearRange(spreadsheetId, range) {
+  async clearRange(spreadsheetId: any, range: any) {
     try {
       this.logger.info(`Clearing range ${range}`);
       
@@ -307,7 +312,7 @@ class GoogleSheetsManager {
   /**
    * Delete row by index
    */
-  async deleteRow(spreadsheetId, sheetName, rowIndex) {
+  async deleteRow(spreadsheetId: any, sheetName: any, rowIndex: any) {
     try {
       this.logger.info(`Deleting row ${rowIndex} from ${sheetName}`);
       
@@ -316,7 +321,7 @@ class GoogleSheetsManager {
         spreadsheetId,
       });
 
-      const sheet = metadata.data.sheets.find(s => s.properties.title === sheetName);
+      const sheet = metadata.data.sheets.find((s: any) => s.properties.title === sheetName);
       if (!sheet) {
         throw new Error(`Sheet "${sheetName}" not found`);
       }
@@ -354,7 +359,7 @@ class GoogleSheetsManager {
   /**
    * Delete sheet
    */
-  async deleteSheet(spreadsheetId, sheetName) {
+  async deleteSheet(spreadsheetId: any, sheetName: any) {
     try {
       this.logger.info(`Deleting sheet: ${sheetName}`);
       
@@ -363,7 +368,7 @@ class GoogleSheetsManager {
         spreadsheetId,
       });
 
-      const sheet = metadata.data.sheets.find(s => s.properties.title === sheetName);
+      const sheet = metadata.data.sheets.find((s: any) => s.properties.title === sheetName);
       if (!sheet) {
         throw new Error(`Sheet "${sheetName}" not found`);
       }
@@ -397,13 +402,13 @@ class GoogleSheetsManager {
   /**
    * Get spreadsheet metadata
    */
-  async getMetadata(spreadsheetId) {
+  async getMetadata(spreadsheetId: any) {
     try {
       const response = await this.sheetsAPI.spreadsheets.get({
         spreadsheetId,
       });
 
-      const sheets = response.data.sheets.map(s => ({
+      const sheets = response.data.sheets.map((s: any) => ({
         name: s.properties.title,
         id: s.properties.sheetId,
         rowCount: s.properties.gridProperties.rowCount,
@@ -424,11 +429,11 @@ class GoogleSheetsManager {
   /**
    * Get sheet names
    */
-  async getSheetNames(spreadsheetId) {
+  async getSheetNames(spreadsheetId: any) {
     try {
       const metadata = await this.getMetadata(spreadsheetId);
       if (!metadata.success) return metadata;
-      return { success: true, sheets: metadata.sheets.map(s => s.name) };
+      return { success: true, sheets: metadata.sheets.map((s: any) => s.name) };
     } catch (error: any) {
       return { success: false, error: error.message };
     }

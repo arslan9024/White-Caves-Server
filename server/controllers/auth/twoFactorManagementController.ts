@@ -84,7 +84,7 @@ export const enable2faHandler =   asyncHandler(async (req: AuthRequest, res: Res
 
     // Generate backup codes and hash them
     const plainCodes = generateBackupCodes(8);
-    const hashedCodes = await Promise.all(plainCodes.map(c => bcrypt.hash(c, BCRYPT_ROUNDS)));
+    const hashedCodes = await Promise.all(plainCodes.map((c: any) => bcrypt.hash(c, BCRYPT_ROUNDS)));
 
     await db.user.update({
       where: { id: userId },

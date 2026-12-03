@@ -6,7 +6,10 @@
  */
 
 export class ZombieBrowserReaper {
-  constructor(config = {}) {
+  safeProcessNames: any;
+  strictlyForbiddenTargets: any;
+
+  constructor(config: Record<string, any> = {}) {
     this.safeProcessNames = ['chrome.exe', 'chromium.exe', 'chrome', 'chromium', 'google-chrome'];
     this.strictlyForbiddenTargets = ['node.exe', 'node', 'npm', 'nodemon', 'pwsh.exe', 'bash'];
   }
@@ -16,17 +19,17 @@ export class ZombieBrowserReaper {
    * @param {string} processName
    * @returns {boolean}
    */
-  isSafeToReap(processName) {
+  isSafeToReap(processName: any) {
     if (!processName || typeof processName !== 'string') return false;
     const lower = processName.trim().toLowerCase();
 
     // Zero tolerance: reject any node runtime process
-    if (this.strictlyForbiddenTargets.some(f => lower === f || lower.startsWith(f))) {
+    if (this.strictlyForbiddenTargets.some((f: any) => lower === f || lower.startsWith(f))) {
       return false;
     }
 
     // Must explicitly match known browser binaries
-    return this.safeProcessNames.some(s => lower === s || lower.endsWith(s));
+    return this.safeProcessNames.some((s: any) => lower === s || lower.endsWith(s));
   }
 
   /**
@@ -46,8 +49,8 @@ export class ZombieBrowserReaper {
    * @param {Array<{ pid: number, name: string, memoryMb?: number }>} processes
    * @returns {Array<{ pid: number, name: string }>} Safe termination list
    */
-  filterSafeZombieProcesses(processes = []) {
-    return processes.filter(p => this.isSafeToReap(p.name));
+  filterSafeZombieProcesses(processes: any[] = []) {
+    return processes.filter((p: any) => this.isSafeToReap(p.name));
   }
 }
 

@@ -16,11 +16,18 @@
  * Phase: 6 M2 Module 1
  */
 
-const loggerModule = require('../../integrations/google/utils/logger.js');
-const logger = loggerModule?.logger || loggerModule?.default || loggerModule;
+import * as loggerModule from '../../integrations/google/utils/logger.js';
+const logger = (loggerModule as any)?.logger || (loggerModule as any)?.default || loggerModule;
 
 class MessageTemplateEngine {
-  constructor(options = {}) {
+  templates: any;
+  templateHistory: any;
+  defaultLocale: any;
+  variablePattern: any;
+  conditionPattern: any;
+  initialized: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.templates = new Map();
     this.templateHistory = [];
     this.defaultLocale = options.defaultLocale || 'en-US';
@@ -103,7 +110,7 @@ class MessageTemplateEngine {
   /**
    * Create a new template
    */
-  createTemplate(templateConfig) {
+  createTemplate(templateConfig: any) {
     try {
       const templateId = templateConfig.id || templateConfig.name || this.generateTemplateId();
       const template = {
@@ -132,7 +139,7 @@ class MessageTemplateEngine {
   /**
    * Register a template (alias for createTemplate)
    */
-  registerTemplate(templateConfig) {
+  registerTemplate(templateConfig: any) {
     try {
       const templateId = templateConfig.id || templateConfig.name || this.generateTemplateId();
       const template = {
@@ -161,8 +168,8 @@ class MessageTemplateEngine {
   /**
    * Extract variables from template content
    */
-  extractVariables(content) {
-    const variables = [];
+  extractVariables(content: any) {
+    const variables: any[] = [];
     const matches = content.match(this.variablePattern);
     
     if (matches) {
@@ -181,7 +188,7 @@ class MessageTemplateEngine {
    * Render template with variable substitution
    * Supports both (templateId, variables) and (templateObject) signatures
    */
-  renderTemplate(templateIdOrObject, variables = {}) {
+  renderTemplate(templateIdOrObject: any, variables: Record<string, any> = {}) {
     try {
       let template;
       let templateId;
@@ -230,7 +237,7 @@ class MessageTemplateEngine {
       content = this.processConditionals(content, finalVariables);
 
       // Handle variable substitution
-      content = content.replace(this.variablePattern, (match, varName) => {
+      content = content.replace(this.variablePattern, (match: any, varName: any) => {
         return finalVariables[varName] !== undefined ? finalVariables[varName] : match;
       });
 
@@ -260,8 +267,8 @@ class MessageTemplateEngine {
   /**
    * Process conditional blocks in template
    */
-  processConditionals(content, variables) {
-    return content.replace(this.conditionPattern, (match, condition, blockContent) => {
+  processConditionals(content: any, variables: any) {
+    return content.replace(this.conditionPattern, (match: any, condition: any, blockContent: any) => {
       return variables[condition] ? blockContent : '';
     });
   }
@@ -269,14 +276,14 @@ class MessageTemplateEngine {
   /**
    * Render batch templates for multiple recipients
    */
-  async renderBatchTemplates(templateId, recipients) {
+  async renderBatchTemplates(templateId: any, recipients: any) {
     try {
       const template = this.templates.get(templateId);
       if (!template) {
         throw new Error(`Template not found: ${templateId}`);
       }
 
-      const results = [];
+      const results: any[] = [];
       const startTime = Date.now();
 
       for (const recipient of recipients) {
@@ -315,7 +322,7 @@ class MessageTemplateEngine {
   /**
    * Get template by ID
    */
-  getTemplate(templateId) {
+  getTemplate(templateId: any) {
     const template = this.templates.get(templateId);
     if (!template) {
       return null;
@@ -336,7 +343,7 @@ class MessageTemplateEngine {
   /**
    * Update template
    */
-  updateTemplate(templateId, updates) {
+  updateTemplate(templateId: any, updates: any) {
     try {
       const template = this.templates.get(templateId);
       if (!template) {
@@ -370,7 +377,7 @@ class MessageTemplateEngine {
   /**
    * Delete template
    */
-  deleteTemplate(templateId) {
+  deleteTemplate(templateId: any) {
     try {
       if (!this.templates.has(templateId)) {
         throw new Error(`Template not found: ${templateId}`);
@@ -389,19 +396,19 @@ class MessageTemplateEngine {
   /**
    * List all templates
    */
-  listTemplates(filter = {}) {
+  listTemplates(filter: Record<string, any> = {}) {
     let templates = Array.from(this.templates.values());
 
     // Apply filters
     if (filter.category) {
-      templates = templates.filter(t => t.category === filter.category);
+      templates = templates.filter((t: any) => t.category === filter.category);
     }
 
     if (filter.locale) {
-      templates = templates.filter(t => t.locale === filter.locale);
+      templates = templates.filter((t: any) => t.locale === filter.locale);
     }
 
-    return templates.map(t => ({
+    return templates.map((t: any) => ({
       id: t.id,
       name: t.name,
       category: t.category,
@@ -414,13 +421,13 @@ class MessageTemplateEngine {
   /**
    * Get template usage statistics
    */
-  getTemplateStats(templateId) {
+  getTemplateStats(templateId: any) {
     const template = this.templates.get(templateId);
     if (!template) {
       return null;
     }
 
-    const releventHistory = this.templateHistory.filter(h => h.templateId === templateId);
+    const releventHistory = this.templateHistory.filter((h: any) => h.templateId === templateId);
 
     return {
       templateId,
@@ -436,7 +443,7 @@ class MessageTemplateEngine {
   /**
    * Validate template syntax
    */
-  validateTemplate(content) {
+  validateTemplate(content: any) {
     try {
       // Check for mismatched braces
       const openBraces = (content.match(/\{\{/g) || []).length;
@@ -478,10 +485,10 @@ class MessageTemplateEngine {
     return {
       totalTemplates: this.templates.size,
       totalRenderCalls: this.templateHistory.length,
-      categories: Array.from(new Set(Array.from(this.templates.values()).map(t => t.category))),
-      locales: Array.from(new Set(Array.from(this.templates.values()).map(t => t.locale))),
+      categories: Array.from(new Set(Array.from(this.templates.values()).map((t: any) => t.category))),
+      locales: Array.from(new Set(Array.from(this.templates.values()).map((t: any) => t.locale))),
       mostUsedTemplate: this.getMostUsedTemplate(),
-      averageVariablesPerTemplate: (Array.from(this.templates.values()).reduce((sum, t) => sum + t.variables.length, 0) / this.templates.size).toFixed(2)
+      averageVariablesPerTemplate: (Number(Array.from(this.templates.values()).reduce((sum: any, t: any) => sum + t.variables.length, 0)) / this.templates.size).toFixed(2)
     };
   }
 
@@ -513,4 +520,4 @@ class MessageTemplateEngine {
   }
 }
 
-module.exports = MessageTemplateEngine;
+export default MessageTemplateEngine;

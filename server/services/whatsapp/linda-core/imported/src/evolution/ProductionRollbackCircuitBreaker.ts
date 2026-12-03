@@ -8,7 +8,11 @@ export class ProductionRollbackCircuitBreaker {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  maxErrorRatePct: any;
+  totalRequests: any;
+  totalErrors: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.maxErrorRatePct = options.maxErrorRatePct || 2.0; // 2% error rate threshold
     this.totalRequests = 0;
     this.totalErrors = 0;
@@ -19,7 +23,7 @@ export class ProductionRollbackCircuitBreaker {
    * @param {boolean} isSuccess
    * @returns {Object}
    */
-  recordOutcome(isSuccess) {
+  recordOutcome(isSuccess: any) {
     this.totalRequests++;
     if (!isSuccess) this.totalErrors++;
 

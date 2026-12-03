@@ -16,7 +16,7 @@ export class EventBasedOpenHouseBroadcaster {
    * @param {string} clientName
    * @returns {string} Client-facing invitation
    */
-  formatInvitation(event, clientName = 'Valued Client') {
+  formatInvitation(event: any, clientName = 'Valued Client') {
     const { community, date, timeWindow, unitDescription } = event;
 
     return [

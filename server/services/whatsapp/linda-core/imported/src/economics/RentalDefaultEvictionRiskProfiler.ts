@@ -19,7 +19,7 @@ export class RentalDefaultEvictionRiskProfiler {
     annualRentAed = 100000,
     chequeCount = 1,
     employmentSector = 'multinational-corporate'
-  }) {
+  }: any) {
     let riskPoints = 10; // Baseline low risk
 
     // Cheque count risk: 1-cheque is lowest risk, 4-6 cheques higher

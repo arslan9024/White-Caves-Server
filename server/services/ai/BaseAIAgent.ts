@@ -132,7 +132,7 @@ export abstract class BaseAIAgent {
         if (attempt <= maxRetries) {
           const delayMs = baseDelayMs * Math.pow(2, attempt - 1);
           if (delayMs > 0) {
-            await new Promise((resolve) => setTimeout(resolve, delayMs));
+            await new Promise((resolve: any) => setTimeout(resolve, delayMs));
           }
         }
       }

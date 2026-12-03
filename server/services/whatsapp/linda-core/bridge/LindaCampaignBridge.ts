@@ -23,8 +23,8 @@ export class LindaCampaignBridge {
 
   async dispatch(payload: LindaCampaignDispatchPayload): Promise<LindaCampaignDispatchSummary> {
     const results = await this.client.broadcastMessage(payload.recipients, payload.message);
-    const sent = results.filter(r => !r.error).length;
-    const failed = results.filter(r => !!r.error).length;
+    const sent = results.filter((r: any) => !r.error).length;
+    const failed = results.filter((r: any) => !!r.error).length;
 
     const summary: LindaCampaignDispatchSummary = {
       campaignId: payload.campaignId,

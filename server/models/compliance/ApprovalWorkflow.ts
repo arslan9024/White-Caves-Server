@@ -217,18 +217,19 @@ ApprovalWorkflowSchema.index({ createdAt: 1 });
 ApprovalWorkflowSchema.index({ documentId: 1 });
 
 // Middleware: Update updatedAt on save
-ApprovalWorkflowSchema.pre('save', function(next) {
+ApprovalWorkflowSchema.pre('save', function(next: any) {
   this.updatedAt = new Date();
   
   // Calculate progress percentage
   const totalStages = this.stages.length;
-  const completedStages = this.stages.filter(s => s.status !== 'pending').length;
+  const completedStages = this.stages.filter((s: any) => s.status !== 'pending').length;
   this.progressPercentage = (completedStages / totalStages) * 100;
   
   // Check if overdue
-  if (this.sla.dueDate && new Date() > this.sla.dueDate && this.overallStatus !== 'completed') {
-    this.sla.isOverdue = true;
-    this.sla.overdayCount = Math.floor((new Date() - this.sla.dueDate) / (1000 * 60 * 60 * 24));
+  const sla = this.sla;
+  if (sla?.overdueDate && Date.now() > sla.overdueDate.getTime() && this.overallStatus !== 'completed') {
+    sla.isOverdue = true;
+    sla.overdayCount = Math.floor((Date.now() - sla.overdueDate.getTime()) / (1000 * 60 * 60 * 24));
   }
   
   next();

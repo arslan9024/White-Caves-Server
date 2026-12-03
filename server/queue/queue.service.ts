@@ -111,7 +111,7 @@ export class MessageQueueService extends EventEmitter {
     }
 
     // Check if worker has available concurrency
-    const processingCount = Array.from(this.processingTasks.values()).filter(id => {
+    const processingCount = Array.from(this.processingTasks.values()).filter((id: any) => {
       const task = this.tasks.get(id);
       return task?.type === nextTask!.type;
     }).length;
@@ -240,7 +240,7 @@ export class MessageQueueService extends EventEmitter {
    * Retry task from DLQ
    */
   public async retryFromDLQ(taskId: string): Promise<boolean> {
-    const index = this.deadLetterQueue.findIndex(t => t.id === taskId);
+    const index = this.deadLetterQueue.findIndex((t: any) => t.id === taskId);
     if (index === -1) {
       return false;
     }
@@ -314,7 +314,7 @@ export class MessageQueueService extends EventEmitter {
 
     const startTime = Date.now();
     while (this.processingTasks.size > 0 && Date.now() - startTime < timeoutMs) {
-      await new Promise(resolve => setTimeout(resolve, 100));
+      await new Promise((resolve: any) => setTimeout(resolve, 100));
     }
 
     if (this.processingTasks.size > 0) {

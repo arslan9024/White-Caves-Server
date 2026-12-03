@@ -60,11 +60,11 @@ export interface SessionLockCleanResult extends SessionLockScanResult {
 }
 
 export const defaultSessionLockFsAdapter: SessionLockFsAdapter = {
-  existsSync: (targetPath) => fs.existsSync(targetPath),
-  readdirSync: (dirPath) => fs.readdirSync(dirPath),
-  isDirectorySync: (targetPath) => fs.statSync(targetPath).isDirectory(),
-  statMtimeMsSync: (targetPath) => fs.statSync(targetPath).mtimeMs,
-  unlinkSync: (targetPath) => fs.unlinkSync(targetPath),
+  existsSync: (targetPath: any) => fs.existsSync(targetPath),
+  readdirSync: (dirPath: any) => fs.readdirSync(dirPath),
+  isDirectorySync: (targetPath: any) => fs.statSync(targetPath).isDirectory(),
+  statMtimeMsSync: (targetPath: any) => fs.statSync(targetPath).mtimeMs,
+  unlinkSync: (targetPath: any) => fs.unlinkSync(targetPath),
 };
 
 export function isLockFileName(fileName: string): boolean {
@@ -190,8 +190,8 @@ export function scanSessionLocks(
     thresholdMs,
     scannedAtMs,
     locks,
-    staleLocks: locks.filter((lock) => lock.stale),
-    activeLocks: locks.filter((lock) => !lock.stale),
+    staleLocks: locks.filter((lock: any) => lock.stale),
+    activeLocks: locks.filter((lock: any) => !lock.stale),
     errors,
   };
 }

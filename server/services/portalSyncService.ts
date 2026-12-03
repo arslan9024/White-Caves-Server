@@ -28,7 +28,7 @@ export async function generatePropertyFinderXml(): Promise<string> {
   });
 
   const xmlItems = properties
-    .map(p => {
+    .map((p: any) => {
       const refNo = escapeXml(p.id);
       const title = escapeXml(p.title || 'Luxury Dubai Property');
       const desc = escapeXml(p.description || '');
@@ -70,7 +70,7 @@ export async function generateBayutXml(): Promise<string> {
   });
 
   const xmlItems = properties
-    .map(p => {
+    .map((p: any) => {
       const refNo = escapeXml(p.id);
       const title = escapeXml(p.title || 'Luxury Property');
       const desc = escapeXml(p.description || '');

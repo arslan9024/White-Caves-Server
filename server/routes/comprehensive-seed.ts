@@ -50,9 +50,9 @@ router.post('/all', async (req: any, res: any) => {
     
     const departments = await Department.find({});
     const deptMap = new Map();
-    departments.forEach(d => {
+    departments.forEach((d: any) => {
       deptMap.set(d.code, d._id);
-      Object.entries(DEPARTMENT_CODE_MAP).forEach(([key, code]) => {
+      Object.entries(DEPARTMENT_CODE_MAP).forEach(([key, code]: any) => {
         if (d.code === code) deptMap.set(key, d._id);
       });
     });
@@ -60,7 +60,7 @@ router.post('/all', async (req: any, res: any) => {
     console.log('📝 Seeding employees...');
     await Employee.deleteMany({}, { session });
     for (const emp of EMPLOYEES_DEMO) {
-      const deptId = deptMap.get(emp.department) || deptMap.get(DEPARTMENT_CODE_MAP[emp.department]);
+      const deptId = deptMap.get(emp.department) || deptMap.get((DEPARTMENT_CODE_MAP as Record<string, any>)[emp.department]);
       const employee = new Employee({
         ...emp,
         department: deptId || null,
@@ -117,7 +117,7 @@ router.post('/all', async (req: any, res: any) => {
     console.log('📋 Seeding tenancy deals...');
     await TenancyDeal.deleteMany({}, { session });
     for (const dealData of TENANCY_DEALS_DEMO) {
-      const timeline = [{
+      const timeline: Array<{ stage: string; status: string; timestamp: Date; actor: string; notes?: string }> = [{
         stage: 'inquiry',
         status: 'completed',
         timestamp: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000),
@@ -192,7 +192,7 @@ router.post('/all', async (req: any, res: any) => {
     console.log('💰 Seeding sales deals...');
     await SalesDeal.deleteMany({}, { session });
     for (const dealData of SALES_DEALS_DEMO) {
-      const timeline = [{
+      const timeline: Array<{ stage: string; status: string; timestamp: Date; actor: string; notes?: string }> = [{
         stage: 'lead',
         status: 'completed',
         timestamp: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),

@@ -54,12 +54,12 @@ const LEASING_AGENT_NAMES = [
 export function buildDaisyLeasingHierarchy() {
   const baseChain = ['md-arslan-malik', 'zoe', 'clara', 'daisy-leasing'];
 
-  const assistantManagers: AssistantManagerBranch[] = ASSISTANT_MANAGER_SPECS.map((spec, idx) => {
+  const assistantManagers: AssistantManagerBranch[] = ASSISTANT_MANAGER_SPECS.map((spec: any, idx: any) => {
     const amgrId = `amgr-05-2-${spec.num}`;
     const amgrCode = `AMGR-05-2-${spec.num}`;
     const cleanName = spec.name.replace('AIMalak', 'AI Malak');
 
-    const supervisors: SanctumSubordinateNode[] = SUPERVISOR_FIRST_NAMES.map((firstName, sIdx) => {
+    const supervisors: SanctumSubordinateNode[] = SUPERVISOR_FIRST_NAMES.map((firstName: any, sIdx: any) => {
       const supNum = sIdx + 1;
       const supId = `sup-05-2-${spec.num}-${supNum}`;
       return {
@@ -105,7 +105,7 @@ export function buildDaisyLeasingHierarchy() {
     clusterFocus: 'All DAMAC Hills 2 Clusters (10-SIM Squad)',
   };
 
-  const leasingAgents: SanctumSubordinateNode[] = LEASING_AGENT_NAMES.map((rawName, idx) => {
+  const leasingAgents: SanctumSubordinateNode[] = LEASING_AGENT_NAMES.map((rawName: any, idx: any) => {
     const sim = CANONICAL_10_SIM_FLEET[idx];
     const clean = rawName.replace('AINajwa', 'AI Najwa');
     return {
@@ -126,7 +126,7 @@ export function buildDaisyLeasingHierarchy() {
     };
   });
 
-  const totalSupervisors = assistantManagers.reduce((sum, a) => sum + a.supervisors.length, 0);
+  const totalSupervisors = assistantManagers.reduce((sum: any, a: any) => sum + a.supervisors.length, 0);
 
   return {
     managingDirector: {

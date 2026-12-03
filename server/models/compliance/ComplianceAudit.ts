@@ -139,7 +139,7 @@ complianceAuditSchema.index({ entityType: 1, entityId: 1, timestamp: -1 });
 complianceAuditSchema.index({ 'customerInfo.customerId': 1, timestamp: -1 });
 complianceAuditSchema.index({ 'complianceFlags.amlRelevant': 1, timestamp: -1 });
 
-complianceAuditSchema.pre('save', function (next) {
+complianceAuditSchema.pre('save', function (this: any, next: any) {
   if (!this.auditId) {
     this.auditId = `AUD-${Date.now()}-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
   }
@@ -170,7 +170,7 @@ complianceAuditSchema.pre('save', function (next) {
   next();
 });
 
-complianceAuditSchema.statics.logAction = async function (params) {
+complianceAuditSchema.statics.logAction = async function (this: any, params: any) {
   const {
     entityType,
     entityId,
@@ -216,8 +216,8 @@ complianceAuditSchema.statics.logAction = async function (params) {
   return audit.save();
 };
 
-complianceAuditSchema.statics.getAuditTrail = function (entityType, entityId, options = {}) {
-  const query = { entityType, entityId };
+complianceAuditSchema.statics.getAuditTrail = function (this: any, entityType: any, entityId: any, options: Record<string, any> = {}) {
+  const query: Record<string, any> = { entityType, entityId };
   if (options.startDate) query.timestamp = { $gte: options.startDate };
   if (options.endDate) query.timestamp = { ...query.timestamp, $lte: options.endDate };
   if (options.action) query.action = options.action;
@@ -227,8 +227,8 @@ complianceAuditSchema.statics.getAuditTrail = function (entityType, entityId, op
     .limit(options.limit || 100);
 };
 
-complianceAuditSchema.statics.getUserActivity = function (userId, options = {}) {
-  const query = { 'actor.userId': userId };
+complianceAuditSchema.statics.getUserActivity = function (this: any, userId: any, options: Record<string, any> = {}) {
+  const query: Record<string, any> = { 'actor.userId': userId };
   if (options.startDate) query.timestamp = { $gte: options.startDate };
   if (options.endDate) query.timestamp = { ...query.timestamp, $lte: options.endDate };
 
@@ -237,7 +237,7 @@ complianceAuditSchema.statics.getUserActivity = function (userId, options = {}) 
     .limit(options.limit || 100);
 };
 
-complianceAuditSchema.statics.getComplianceReport = function (startDate, endDate) {
+complianceAuditSchema.statics.getComplianceReport = function (this: any, startDate: any, endDate: any) {
   return this.aggregate([
     {
       $match: {
@@ -276,8 +276,8 @@ complianceAuditSchema.statics.getComplianceReport = function (startDate, endDate
   ]);
 };
 
-complianceAuditSchema.statics.searchAuditLogs = function (searchParams) {
-  const query = {};
+complianceAuditSchema.statics.searchAuditLogs = function (this: any, searchParams: any) {
+  const query: Record<string, any> = {};
 
   if (searchParams.entityType) query.entityType = searchParams.entityType;
   if (searchParams.entityId) query.entityId = searchParams.entityId;
@@ -302,7 +302,7 @@ complianceAuditSchema.statics.searchAuditLogs = function (searchParams) {
   return Promise.all([
     this.find(query).sort({ timestamp: -1 }).skip(skip).limit(limit),
     this.countDocuments(query),
-  ]).then(([logs, total]) => ({
+  ]).then(([logs, total]: any) => ({
     logs,
     total,
     page,

@@ -6,7 +6,7 @@ export class TieredRateLimiter {
   private readonly maxKeys = 10_000;
 
   allow(key: string, limit: number, windowMs = 60_000, nowMs = Date.now()): boolean {
-    const recent = (this.hits.get(key) ?? []).filter((t) => nowMs - t < windowMs);
+    const recent = (this.hits.get(key) ?? []).filter((t: any) => nowMs - t < windowMs);
     if (recent.length === 0 && this.hits.size >= this.maxKeys) {
       const oldestKey = this.hits.keys().next().value;
       if (oldestKey !== undefined) this.hits.delete(oldestKey);

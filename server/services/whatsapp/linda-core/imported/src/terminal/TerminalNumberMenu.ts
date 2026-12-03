@@ -1,15 +1,24 @@
 import registry from '../commands/LindaCommandRegistry.js';
 import services from '../core/ServiceRegistry.js';
 
-const action = (label, command, fields = [], extra = {}) => ({ label, command, fields, ...extra });
-const field = (label, defaultValue, pattern) => ({ label, defaultValue, pattern });
+const action = (label: any, command: any, fields: any[] = [], extra: Record<string, any> = {}) => ({ label, command, fields, ...extra });
+const field = (label: any, defaultValue?: any, pattern?: any) => ({ label, defaultValue, pattern });
 const phoneField = field('Phone number including country code', undefined, /^\+?[1-9]\d{6,14}$/);
 const spreadsheetField = field('Spreadsheet ID (no spaces)', undefined, /^\S+$/);
 const numberField = field('Number (digits, optional +)', undefined, /^\+?\d{5,15}$/);
 const sheetField = field('Sheet name (no spaces)', undefined, /^\S+$/);
 
 export default class TerminalNumberMenu {
-  constructor(dashboard, output = console.log) {
+  [key: string]: any;
+    summary: any;
+  catalogNode: any;
+dashboard: any;
+  output: any;
+  path: any;
+  pending: any;
+  root: any;
+
+  constructor(dashboard: any, output = console.log) {
     this.dashboard = dashboard;
     this.output = output;
     this.path = [];
@@ -22,10 +31,10 @@ export default class TerminalNumberMenu {
     const devices = this.dashboard.deviceManager?.getAllDevices() || [];
     const commands = registry.getAllCommands();
     const handler = services.get('commandHandler');
-    const categories = [...new Set(commands.map(command => command.category))].sort();
-    const knownPhones = new Set(accounts.map(account => account.phoneNumber));
-    const entries = [...accounts, ...devices.filter(device => !knownPhones.has(device.phoneNumber))];
-    const accountNodes = entries.map(account => {
+    const categories = [...new Set(commands.map((command: any) => command.category))].sort();
+    const knownPhones = new Set(accounts.map((account: any) => account.phoneNumber));
+    const entries = [...accounts, ...devices.filter((device: any) => !knownPhones.has(device.phoneNumber))];
+    const accountNodes = entries.map((account: any) => {
       const phone = account.phoneNumber;
       const role = ['primary', 'master'].includes(account.role) ? 'master' : 'servant';
       const manager = this.dashboard.connectionManagers?.get(phone);
@@ -51,7 +60,7 @@ export default class TerminalNumberMenu {
               field('Message sample limit (1-500)', '100', /^(?:[1-9]\d?|[1-4]\d{2}|500)$/),
             ]),
           ] },
-        ].map(item => ({ ...item, phone })),
+        ].map((item: any) => ({ ...item, phone })),
       };
     });
     this.summary = `Accounts: ${accounts.length} | Devices: ${devices.length} | WhatsApp commands: ${commands.length}`;
@@ -112,11 +121,11 @@ export default class TerminalNumberMenu {
           action('Campaigns (terminal only; headless sending)', 'campaigns'),
           action('All features: numbered list with counters', 'features'),
         ] },
-        { label: `WhatsApp command catalog (${commands.length}; reference only)`, children: categories.map(category => ({
+        { label: `WhatsApp command catalog (${commands.length}; reference only)`, children: categories.map((category: any) => ({
           label: category,
-          children: commands.filter(command => command.category === category)
-            .sort((a, b) => a.name.localeCompare(b.name))
-            .map(command => ({
+          children: commands.filter((command: any) => command.category === category)
+            .sort((a: any, b: any) => a.name.localeCompare(b.name))
+            .map((command: any) => ({
               label: `!${command.name}${command.enabled ? '' : ' [disabled]'}`,
               info: [
                 command.description, `Usage: ${command.usage}`,
@@ -177,8 +186,8 @@ export default class TerminalNumberMenu {
       ],
     };
     this.catalogNode = this.root.children[6];
-    const terminalActions = this.root.children.filter(node => node !== this.catalogNode)
-      .reduce((total, node) => total + this.countActions(node), 0);
+    const terminalActions = this.root.children.filter((node: any) => node !== this.catalogNode)
+      .reduce((total: any, node: any) => total + this.countActions(node), 0);
     this.summary += ` | Terminal actions: ${terminalActions}`;
     this.path = [];
     this.pending = null;
@@ -189,10 +198,10 @@ export default class TerminalNumberMenu {
    * Every menu entry with its dotted code (type the code to run it), e.g. `1.13`, `8.2`.
    * `count(command)` returns a usage counter shown as ×n; the WhatsApp catalog is collapsed.
    */
-  fullListLines(count = null) {
+  fullListLines(count: any = null) {
     if (!this.root) this.refresh(false);
     const lines = ['LINDA · ALL FEATURES · type a code (e.g. 8.2) and press Enter', this.summary];
-    const walk = (node, prefix) => node.children.forEach((child, index) => {
+    const walk = (node: any, prefix: any) => node.children.forEach((child: any, index: any) => {
       const codePath = [...prefix, index + 1];
       const code = codePath.join('.');
       const pad = '  '.repeat(prefix.length);
@@ -205,7 +214,7 @@ export default class TerminalNumberMenu {
       } else if (child.info) {
         lines.push(`${pad}${code}  ${child.label} (info)`);
       } else {
-        const args = child.fields.length ? ` ${child.fields.map(f => f.defaultValue === undefined ? '<…>' : '[…]').join(' ')}` : '';
+        const args = child.fields.length ? ` ${child.fields.map((f: any) => f.defaultValue === undefined ? '<…>' : '[…]').join(' ')}` : '';
         const uses = count ? `  ×${count(child.command)}` : '';
         lines.push(`${pad}${code}  ${child.label}  → ${child.command}${args}${uses}`);
       }
@@ -216,12 +225,12 @@ export default class TerminalNumberMenu {
   }
 
   /** Short `code command ×n` cells for the pinned FEATURES panel (no per-account or catalog entries). */
-  gridCells(count = () => 0) {
+  gridCells(count: (cmd?: any) => number = () => 0) {
     if (!this.root) this.refresh(false);
-    const cells = [];
-    this.root.children.forEach((section, s) => {
+    const cells: any[] = [];
+    this.root.children.forEach((section: any, s: any) => {
       if (section === this.catalogNode) return;
-      section.children.forEach((child, i) => {
+      section.children.forEach((child: any, i: any) => {
         if (child.children || child.info) return;
         cells.push(`${s + 1}.${i + 1} ${child.command} ×${count(child.command)}`);
       });
@@ -233,15 +242,15 @@ export default class TerminalNumberMenu {
    * Top-level sections for the INPUT board: `{ code, label, uses, actions, cells }` where each
    * cell is `code command ×n` (submenus show `code ▸label`). The WhatsApp catalog has no cells.
    */
-  sections(count = () => 0) {
+  sections(count: (cmd?: any) => number = () => 0) {
     if (!this.root) this.refresh(false);
-    return this.root.children.map((section, s) => {
+    return this.root.children.map((section: any, s: any) => {
       const code = String(s + 1);
       if (section === this.catalogNode) {
         return { code, label: section.label, uses: 0, actions: 0, cells: [], reference: true };
       }
       let uses = 0;
-      const cells = section.children.map((child, i) => {
+      const cells = section.children.map((child: any, i: any) => {
         const childCode = `${code}.${i + 1}`;
         if (child.children) return `${childCode} ▸${child.label.replace(/\s*\(.*\)$/, '')} (${child.children.length})`;
         if (child.info) return `${childCode} ${child.label}`;
@@ -253,18 +262,18 @@ export default class TerminalNumberMenu {
     });
   }
 
-  nodeAt(path) {
-    return path.reduce((node, number) => node?.children?.[number - 1], this.root);
+  nodeAt(path: any) {
+    return path.reduce((node: any, number: any) => node?.children?.[number - 1], this.root);
   }
 
-  countActions(node) {
-    return node.children ? node.children.reduce((sum, child) => sum + this.countActions(child), 0) : 1;
+  countActions(node: any) {
+    return node.children ? node.children.reduce((sum: any, child: any) => sum + this.countActions(child), 0) : 1;
   }
 
   render() {
     const node = this.nodeAt(this.path);
     this.output(`\n${node.label}\n${this.summary}`);
-    node.children.forEach((child, index) => {
+    node.children.forEach((child: any, index: any) => {
       const code = [...this.path, index + 1].join('.');
       const counts = child.children
         ? ` [${child.children.length} items; ${this.countActions(child)} actions/references]` : '';
@@ -280,16 +289,16 @@ export default class TerminalNumberMenu {
     this.output(`${next.label}${next.defaultValue !== undefined ? ` [${next.defaultValue || 'optional'}]` : ''} (0 cancels):`);
   }
 
-  finishAction(item, values) {
+  finishAction(item: any, values: any) {
     if (item.phone) {
       const accounts = this.dashboard.accountConfigManager?.getAllAccounts() || [];
       const devices = this.dashboard.deviceManager?.getAllDevices() || [];
-      if (![...accounts, ...devices].some(account => account.phoneNumber === item.phone)) {
+      if (![...accounts, ...devices].some((account: any) => account.phoneNumber === item.phone)) {
         this.output('That account/device is no longer available. Type menu to refresh the list.');
         return { handled: true };
       }
     }
-    const command = [item.command, ...values].filter(value => value !== '').join(' ');
+    const command = [item.command, ...values].filter((value: any) => value !== '').join(' ');
     if (item.confirm) {
       this.pending = { confirmation: command };
       this.output(`Confirm "${command}": 1 = execute, 0 = cancel`);
@@ -299,7 +308,7 @@ export default class TerminalNumberMenu {
     return { handled: true, command };
   }
 
-  handleInput(input) {
+  handleInput(input: any) {
     const text = input.trim();
     if (this.pending) {
       if (text === '0' || text.toLowerCase() === 'cancel') {
@@ -357,7 +366,7 @@ export default class TerminalNumberMenu {
       return { handled: true };
     }
     const selectedPath = text.includes('.') ? text.split('.').map(Number) : [...this.path, Number(text)];
-    if (selectedPath.some(number => !Number.isSafeInteger(number) || number < 1)) {
+    if (selectedPath.some((number: any) => !Number.isSafeInteger(number) || number < 1)) {
       this.output('Invalid number code. Type menu to view available choices.');
       return { handled: true };
     }

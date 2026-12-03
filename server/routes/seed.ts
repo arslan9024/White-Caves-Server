@@ -25,7 +25,7 @@ router.post('/organization', async (req: any, res: any) => {
     console.log('Cleared existing data');
 
     const departmentMap = new Map();
-    const departments = [];
+    const departments: any[] = [];
     
     for (const dept of DEPARTMENTS_SEED) {
       const department = new Department(dept);
@@ -36,7 +36,7 @@ router.post('/organization', async (req: any, res: any) => {
     console.log(`Created ${departments.length} departments`);
 
     const assistantMap = new Map();
-    const assistants = [];
+    const assistants: any[] = [];
     
     for (const asst of ASSISTANTS_SEED) {
       const departmentId = departmentMap.get(asst.departmentCode);
@@ -56,7 +56,7 @@ router.post('/organization', async (req: any, res: any) => {
     }
     console.log(`Created ${assistants.length} AI assistants`);
 
-    const teams = [];
+    const teams: any[] = [];
     for (const tm of TEAMS_SEED) {
       const departmentId = departmentMap.get(tm.departmentCode);
       if (!departmentId) {
@@ -74,7 +74,7 @@ router.post('/organization', async (req: any, res: any) => {
     }
     console.log(`Created ${teams.length} teams`);
 
-    const services = [];
+    const services: any[] = [];
     for (const svc of SERVICES_SEED) {
       const departmentId = departmentMap.get(svc.departmentCode);
       const assistantId = assistantMap.get(svc.assistantCode);
@@ -193,7 +193,7 @@ router.post('/full', async (req: any, res: any) => {
     console.log('Cleared existing data');
 
     const departmentMap = new Map();
-    const departments = [];
+    const departments: any[] = [];
     
     for (const dept of DEPARTMENTS_SEED) {
       const department = new Department(dept);
@@ -204,7 +204,7 @@ router.post('/full', async (req: any, res: any) => {
     console.log(`Created ${departments.length} departments`);
 
     const assistantMap = new Map();
-    const assistants = [];
+    const assistants: any[] = [];
     
     for (const asst of ASSISTANTS_SEED) {
       const departmentId = departmentMap.get(asst.departmentCode);
@@ -222,7 +222,7 @@ router.post('/full', async (req: any, res: any) => {
     console.log(`Created ${assistants.length} AI assistants`);
 
     const employeeMap = new Map();
-    const employees = [];
+    const employees: any[] = [];
     
     for (const emp of EMPLOYEES_SEED) {
       const departmentId = departmentMap.get(emp.departmentCode);
@@ -249,7 +249,7 @@ router.post('/full', async (req: any, res: any) => {
     }
     console.log(`Created ${employees.length} employees`);
 
-    const teams = [];
+    const teams: any[] = [];
     for (const tm of TEAMS_SEED) {
       const departmentId = departmentMap.get(tm.departmentCode);
       if (!departmentId) continue;
@@ -264,12 +264,12 @@ router.post('/full', async (req: any, res: any) => {
     }
     console.log(`Created ${teams.length} teams`);
 
-    const services = [];
+    const services: any[] = [];
     for (const svc of SERVICES_FULL_SEED) {
       const departmentId = departmentMap.get(svc.departmentCode);
       if (!departmentId) continue;
       
-      const { departmentCode, aiAssistants, ...serviceData } = svc;
+      const { departmentCode, aiAssistants: _aiAssistants, ...serviceData } = svc as any;
       const service = new Service({
         ...serviceData,
         department: departmentId

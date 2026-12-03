@@ -41,7 +41,7 @@ export async function getHRData(): Promise<Record<string, unknown>> {
   };
 
   // Employee distribution by role (for chart)
-  const employeesByDepartment = usersByRole.slice(0, 6).map((row, i) => ({
+  const employeesByDepartment = usersByRole.slice(0, 6).map((row: any, i: any) => ({
     label: roleLabels[row.role] || row.role,
     value: row._count._all,
     color: COLORS[i % COLORS.length],
@@ -49,7 +49,7 @@ export async function getHRData(): Promise<Record<string, unknown>> {
 
   // Attendance trend — use a proxy: active leads per month as engagement metric
   const attendanceTrend = await Promise.all(
-    months.map(async ({ label, start, end }) => {
+    months.map(async ({ label, start, end }: any) => {
       const count = await prisma.activity.count({
         where: { createdAt: { gte: start, lte: end } },
       });
@@ -60,7 +60,7 @@ export async function getHRData(): Promise<Record<string, unknown>> {
   // Quarterly hires — approximate from createdAt quarters
   const now = new Date();
   const hiresLastQuarter = await Promise.all(
-    [3, 2, 1].map(async (quarterAgo, idx) => {
+    [3, 2, 1].map(async (quarterAgo: any, idx: any) => {
       const qEnd = new Date(now.getFullYear(), now.getMonth() - (quarterAgo - 1) * 3, 0);
       const qStart = new Date(now.getFullYear(), now.getMonth() - quarterAgo * 3, 1);
       const count = await prisma.user.count({
@@ -124,7 +124,7 @@ export async function getHRData(): Promise<Record<string, unknown>> {
       inactiveRecords: 0,
       lastUpdated: new Date().toISOString(),
     },
-    trends: attendanceTrend.map(m => ({ date: m.label, value: m.value, label: m.label })),
+    trends: attendanceTrend.map((m: any) => ({ date: m.label, value: m.value, label: m.label })),
     lastFetch: Date.now(),
   };
 }

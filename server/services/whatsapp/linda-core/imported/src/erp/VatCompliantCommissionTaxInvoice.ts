@@ -8,7 +8,11 @@ export class VatCompliantCommissionTaxInvoice {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  agencyTrn: any;
+  agencyNameEn: any;
+  agencyNameAr: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.agencyTrn = options.agencyTrn || '100234567800003';
     this.agencyNameEn = options.agencyNameEn || 'PowerAgent Real Estate Brokerage LLC';
     this.agencyNameAr = options.agencyNameAr || 'باور إيجنت للوساطة العقارية ذ.م.م';
@@ -23,7 +27,7 @@ export class VatCompliantCommissionTaxInvoice {
    * @param {number} invoiceParams.commissionAmountNetAed
    * @returns {Object}
    */
-  generateTaxInvoice(invoiceParams) {
+  generateTaxInvoice(invoiceParams: any) {
     const net = invoiceParams.commissionAmountNetAed;
     const vatAmountAed = Math.round(net * 0.05 * 100) / 100;
     const grossTotalAed = Math.round((net + vatAmountAed) * 100) / 100;

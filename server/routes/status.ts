@@ -28,7 +28,7 @@ router.get('/owners/follow-up-list', async (req: any, res: any) => {
   try {
     const { status = 'follow-up-due', limit = 50 } = req.query;
 
-    let query = {};
+    let query: Record<string, any> = {};
     if (status !== 'all') {
       query.contactStatus = status;
     }
@@ -52,7 +52,7 @@ router.put('/owners/:ownerId/contact-status', async (req: any, res: any) => {
     // Schema validation enforced for payload
     const { contactStatus } = req.body;
 
-    let status = await OwnerContactStatus.findOne({ ownerId });
+    let status: any = await OwnerContactStatus.findOne({ ownerId });
     if (!status) {
       status = new OwnerContactStatus({ ownerId });
     }
@@ -74,7 +74,7 @@ router.post('/owners/:ownerId/record-contact', async (req: any, res: any) => {
     const { ownerId } = req.params;
     const { type, outcome, notes, nextFollowUp } = req.body;
 
-    let status = await OwnerContactStatus.findOne({ ownerId });
+    let status: any = await OwnerContactStatus.findOne({ ownerId });
     if (!status) {
       status = new OwnerContactStatus({ ownerId });
     }
@@ -104,7 +104,7 @@ router.post('/owners/:ownerId/mark-interested', async (req: any, res: any) => {
   try {
     const { ownerId } = req.params;
 
-    let status = await OwnerContactStatus.findOne({ ownerId });
+    let status: any = await OwnerContactStatus.findOne({ ownerId });
     if (!status) {
       status = new OwnerContactStatus({ ownerId });
     }
@@ -124,7 +124,7 @@ router.post('/owners/:ownerId/mark-not-interested', async (req: any, res: any) =
     const { ownerId } = req.params;
     const { reason = '' } = req.body;
 
-    let status = await OwnerContactStatus.findOne({ ownerId });
+    let status: any = await OwnerContactStatus.findOne({ ownerId });
     if (!status) {
       status = new OwnerContactStatus({ ownerId });
     }
@@ -160,7 +160,7 @@ router.get('/inventory/by-status', async (req: any, res: any) => {
   try {
     const { furnishing, occupancy, market, construction, legal } = req.query;
 
-    const filters = {};
+    const filters: Record<string, any> = {};
     if (furnishing) filters.furnishing = furnishing;
     if (occupancy) filters.occupancyStatus = occupancy;
     if (market) filters.marketAvailability = market;
@@ -184,7 +184,7 @@ router.put('/inventory/:propertyId/status-update', async (req: any, res: any) =>
     const { propertyId } = req.params;
     const { field, value, updatedBy, reason } = req.body;
 
-    let status = await PropertyStatus.findOne({ propertyId });
+    let status: any = await PropertyStatus.findOne({ propertyId });
     if (!status) {
       status = new PropertyStatus({ propertyId });
     }
@@ -204,7 +204,7 @@ router.get('/inventory/:propertyId/status-summary', async (req: any, res: any) =
   try {
     const { propertyId } = req.params;
 
-    const status = await PropertyStatus.findOne({ propertyId })
+    const status: any = await PropertyStatus.findOne({ propertyId })
       .populate('propertyId');
 
     if (!status) {

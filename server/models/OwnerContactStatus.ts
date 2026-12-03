@@ -80,11 +80,11 @@ OwnerContactStatusSchema.index({ nextFollowUpDate: 1 });
 OwnerContactStatusSchema.index({ primaryPhone: 1 });
 OwnerContactStatusSchema.index({ primaryEmail: 1 });
 
-OwnerContactStatusSchema.statics.findByContactStatus = function (status) {
+OwnerContactStatusSchema.statics.findByContactStatus = function (this: any, status: any) {
   return this.find({ contactStatus: status }).populate('ownerId');
 };
 
-OwnerContactStatusSchema.statics.findOverdueFollowUps = function () {
+OwnerContactStatusSchema.statics.findOverdueFollowUps = function (this: any) {
   const now = new Date();
   return this.find({
     nextFollowUpDate: { $lt: now },
@@ -92,11 +92,11 @@ OwnerContactStatusSchema.statics.findOverdueFollowUps = function () {
   }).populate('ownerId');
 };
 
-OwnerContactStatusSchema.statics.findNeverContacted = function () {
+OwnerContactStatusSchema.statics.findNeverContacted = function (this: any) {
   return this.find({ contactStatus: 'never-contacted' }).populate('ownerId');
 };
 
-OwnerContactStatusSchema.methods.recordContact = function (type, outcome = '', notes = '', nextFollowUp = null) {
+OwnerContactStatusSchema.methods.recordContact = function (this: any, type: any, outcome = '', notes = '', nextFollowUp = null) {
   this.contactHistory.push({
     type,
     date: new Date(),
@@ -118,19 +118,19 @@ OwnerContactStatusSchema.methods.recordContact = function (type, outcome = '', n
   return this.save();
 };
 
-OwnerContactStatusSchema.methods.markAsInterested = function () {
+OwnerContactStatusSchema.methods.markAsInterested = function (this: any) {
   this.contactStatus = 'interested';
   return this.save();
 };
 
-OwnerContactStatusSchema.methods.markAsNotInterested = function (reason = '') {
+OwnerContactStatusSchema.methods.markAsNotInterested = function (this: any, reason = '') {
   this.contactStatus = 'not-interested';
   this.dnd_reason = reason;
   this.doNotContact = true;
   return this.save();
 };
 
-OwnerContactStatusSchema.methods.markFollowUpComplete = function () {
+OwnerContactStatusSchema.methods.markFollowUpComplete = function (this: any) {
   this.contactStatus = 'follow-up-complete';
   return this.save();
 };

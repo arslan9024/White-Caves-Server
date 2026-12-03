@@ -13,6 +13,14 @@
  */
 
 class ReactionMemoryStore {
+    cleanupTimer: any;
+reactions: any;
+  groupEvents: any;
+  messageMetadata: any;
+  MAX_REACTIONS: any;
+  MAX_GROUP_EVENTS: any;
+  MAX_MESSAGES: any;
+
   constructor() {
     // Store reactions by message ID
     this.reactions = new Map();
@@ -39,7 +47,7 @@ class ReactionMemoryStore {
    * @param {Object} reaction - WhatsApp reaction object
    * @returns {Object} - Tracked reaction record
    */
-  trackReaction(reaction) {
+  trackReaction(reaction: any) {
     try {
       const messageId = reaction.msg?.id?.id || reaction.msg?.id || reaction.msgId?._serialized || reaction.msgId?.id || reaction.id?._serialized || 'unknown';
       const emoji = reaction.reaction;
@@ -60,7 +68,7 @@ class ReactionMemoryStore {
 
       // Add or update reaction
       const existingReaction = msgReactions.reactions.find(
-        (r) => r.from === from && r.emoji === emoji
+        (r: any) => r.from === from && r.emoji === emoji
       );
 
       if (existingReaction) {
@@ -116,7 +124,7 @@ class ReactionMemoryStore {
    * @param {string} messageId - Message ID
    * @returns {Array} - Array of reactions
    */
-  getReactionsForMessage(messageId) {
+  getReactionsForMessage(messageId: any) {
     try {
       const msgReactions = this.reactions.get(messageId);
       if (!msgReactions) {
@@ -135,7 +143,7 @@ class ReactionMemoryStore {
    * @param {Array} reactions - Array of reactions
    * @returns {Object} - Sentiment analysis
    */
-  calculateSentiment(reactions) {
+  calculateSentiment(reactions: any) {
     try {
       const POSITIVE_EMOJIS = ['👍', '👏', '😂', '❤️', '😍', '🎉', '✨', '🙏', '😁'];
       const NEGATIVE_EMOJIS = ['👎', '🤮', '😡', '😤', '😞', '😭', '🚫', '⛔', '💔'];
@@ -144,7 +152,7 @@ class ReactionMemoryStore {
       let negativeCount = 0;
       let neutralCount = 0;
 
-      reactions.forEach((reaction) => {
+      reactions.forEach((reaction: any) => {
         if (POSITIVE_EMOJIS.includes(reaction.emoji)) {
           positiveCount += reaction.count || 1;
         } else if (NEGATIVE_EMOJIS.includes(reaction.emoji)) {
@@ -185,7 +193,7 @@ class ReactionMemoryStore {
    * @param {Object} eventData - Event metadata
    * @returns {Object} - Tracked event record
    */
-  trackGroupEvent(groupId, eventType, eventData) {
+  trackGroupEvent(groupId: any, eventType: any, eventData: any) {
     try {
       if (!this.groupEvents.has(groupId)) {
         this.groupEvents.set(groupId, {
@@ -232,7 +240,7 @@ class ReactionMemoryStore {
    * @param {string} groupId - Group ID
    * @returns {Array} - Array of group events
    */
-  getGroupEvents(groupId) {
+  getGroupEvents(groupId: any) {
     try {
       const groupHistory = this.groupEvents.get(groupId);
       if (!groupHistory) {
@@ -284,8 +292,8 @@ class ReactionMemoryStore {
   _pruneOldestReactions() {
     try {
       // Sort by lastUpdated and remove oldest 10%
-      const sorted = Array.from(this.reactions.entries())
-        .sort((a, b) => a[1].lastUpdated - b[1].lastUpdated);
+      const sorted: any[] = Array.from(this.reactions.entries())
+        .sort((a: any, b: any) => a[1].lastUpdated - b[1].lastUpdated);
 
       const remove = Math.ceil(this.MAX_REACTIONS * 0.1);
       for (let i = 0; i < remove; i++) {
@@ -307,8 +315,8 @@ class ReactionMemoryStore {
   _pruneOldestGroupEvents() {
     try {
       // Sort by creation time and remove oldest 10%
-      const sorted = Array.from(this.groupEvents.entries())
-        .sort((a, b) => a[1].createdAt - b[1].createdAt);
+      const sorted: any[] = Array.from(this.groupEvents.entries())
+        .sort((a: any, b: any) => a[1].createdAt - b[1].createdAt);
 
       const remove = Math.ceil(this.MAX_GROUP_EVENTS * 0.1);
       for (let i = 0; i < remove; i++) {

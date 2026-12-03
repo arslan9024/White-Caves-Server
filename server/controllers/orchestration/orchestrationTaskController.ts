@@ -19,7 +19,7 @@ export const getTasks = asyncHandler(async (req: RouteRequest, res: Response) =>
   const assistantId = typeof req.query.assistantId === 'string' ? req.query.assistantId : null;
 
   const filtered = assistantId
-    ? orchestrationTasks.filter(task => task.assistantId === assistantId)
+    ? orchestrationTasks.filter((task: any) => task.assistantId === assistantId)
     : orchestrationTasks;
 
   res.json({ success: true, data: filtered.slice(0, 50) });
@@ -48,7 +48,7 @@ export const createTask = asyncHandler(async (req: RouteRequest, res: Response) 
   }
 
   const profile = Object.values(ASSISTANT_EXECUTION_PROFILES).find(
-    candidate => candidate.id === assistantId
+    (candidate: any) => candidate.id === assistantId
   );
   if (!profile) {
     throw new AppError(`Unknown assistant '${assistantId}'`, 404);
@@ -93,7 +93,7 @@ export const updateTaskState = asyncHandler(async (req: RouteRequest, res: Respo
     throw new AppError(`Invalid task state '${state}'`, 400);
   }
 
-  const task = orchestrationTasks.find(item => item.id === id);
+  const task = orchestrationTasks.find((item: any) => item.id === id);
   if (!task) {
     throw new AppError('Task not found', 404);
   }

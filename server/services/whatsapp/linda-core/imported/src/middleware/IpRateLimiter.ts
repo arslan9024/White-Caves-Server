@@ -6,7 +6,11 @@
  */
 
 export class IpRateLimiter {
-  constructor(config = {}) {
+  windowMs: any;
+  maxRequests: any;
+  hits: any;
+
+  constructor(config: Record<string, any> = {}) {
     this.windowMs = config.windowMs || 60 * 1000; // 1 minute default
     this.maxRequests = config.maxRequests || 60; // 60 requests per minute
     this.hits = new Map(); // ip -> Array<timestamp>
@@ -18,7 +22,7 @@ export class IpRateLimiter {
    * @param {number} [customLimit]
    * @returns {{ allowed: boolean, remaining: number, resetMs: number }}
    */
-  check(ip, customLimit) {
+  check(ip: any, customLimit: any) {
     if (!ip) return { allowed: true, remaining: this.maxRequests, resetMs: 0 };
 
     const limit = customLimit || this.maxRequests;
@@ -26,7 +30,7 @@ export class IpRateLimiter {
     const timestamps = this.hits.get(ip) || [];
 
     // Filter out timestamps outside window
-    const validTimestamps = timestamps.filter(t => (now - t) < this.windowMs);
+    const validTimestamps = timestamps.filter((t: any) => (now - t) < this.windowMs);
 
     if (validTimestamps.length >= limit) {
       const oldest = validTimestamps[0];
@@ -49,7 +53,7 @@ export class IpRateLimiter {
    * Express middleware factory
    * @param {number} [customLimit]
    */
-  middleware(customLimit) {
+  middleware(customLimit: any) {
     return (req: any, res: any, next: any) => {
       const ip = req.ip || req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown';
       const result = this.check(ip, customLimit);

@@ -24,7 +24,12 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const BOTS_CONFIG_FILE = path.join(__dirname, '..', '..', 'config', 'bots-config.json');
 
 export class AccountConfigManager {
-  constructor(logBotFn) {
+  [key: string]: any;
+  logBot: any;
+  config: any;
+  masterAccountId: any;
+
+  constructor(logBotFn: any) {
     this.logBot = logBotFn || console.log;
     this.config = null;
     this.masterAccountId = null;
@@ -46,8 +51,8 @@ export class AccountConfigManager {
       this.config = JSON.parse(data);
 
       // Find master account
-      const masterBot = Object.values(this.config.whatsappBots || {}).find(
-        bot => bot.role === 'primary' || bot.role === 'master'
+      const masterBot: any = Object.values(this.config.whatsappBots || {}).find(
+        (bot: any) => bot.role === 'primary' || bot.role === 'master'
       );
       this.masterAccountId = masterBot?.id || null;
 
@@ -77,7 +82,7 @@ export class AccountConfigManager {
   /**
    * Add a new WhatsApp account
    */
-  async addAccount(accountData) {
+  async addAccount(accountData: any) {
     try {
       // Validate required fields
       const { phone, displayName, accountId, description, role } = accountData;
@@ -97,8 +102,8 @@ export class AccountConfigManager {
       }
 
       // Check if phone already used
-      const existingPhone = Object.values(this.config.whatsappBots || {}).find(
-        bot => bot.phoneNumber === phone
+      const existingPhone: any = Object.values(this.config.whatsappBots || {}).find(
+        (bot: any) => bot.phoneNumber === phone
       );
       if (existingPhone) {
         return { success: false, error: `Phone number ${phone} already in use by ${existingPhone.displayName}` };
@@ -153,9 +158,9 @@ export class AccountConfigManager {
   /**
    * Remove an account
    */
-  async removeAccount(accountId) {
+  async removeAccount(accountId: any) {
     try {
-      const account = this.getAccount(accountId);
+      const account: any = this.getAccount(accountId);
       if (!account) {
         return { success: false, error: `Account ${accountId} not found` };
       }
@@ -167,7 +172,7 @@ export class AccountConfigManager {
 
       // Find and delete the account
       let found = false;
-      for (const [key, bot] of Object.entries(this.config.whatsappBots)) {
+      for (const [key, bot] of Object.entries<any>(this.config.whatsappBots)) {
         if (bot.id === accountId) {
           delete this.config.whatsappBots[key];
           found = true;
@@ -197,26 +202,26 @@ export class AccountConfigManager {
   /**
    * Get account by ID
    */
-  getAccount(accountId) {
-    return Object.values(this.config.whatsappBots || {}).find(bot => bot.id === accountId);
+  getAccount(accountId: any) {
+    return Object.values(this.config.whatsappBots || {}).find((bot: any) => bot.id === accountId);
   }
 
   /**
    * Get account by phone number
    */
-  getAccountByPhone(phone) {
+  _legacyGetAccountByPhone(phone: any) {
     return Object.values(this.config.whatsappBots || {}).find(
-      bot => bot.phoneNumber === phone
+      (bot: any) => bot.phoneNumber === phone
     );
   }
 
   /**
    * Update account status
    */
-  async updateAccountStatus(accountId, status) {
+  async updateAccountStatus(accountId: any, status: any) {
     try {
       let found = false;
-      for (const bot of Object.values(this.config.whatsappBots || {})) {
+      for (const bot of Object.values<any>(this.config.whatsappBots || {})) {
         if (bot.id === accountId) {
           bot.status = status;
           bot.lastSync = new Date().toISOString();
@@ -239,10 +244,10 @@ export class AccountConfigManager {
   /**
    * Enable account
    */
-  async enableAccount(accountId) {
+  async enableAccount(accountId: any) {
     try {
       let found = false;
-      for (const bot of Object.values(this.config.whatsappBots || {})) {
+      for (const bot of Object.values<any>(this.config.whatsappBots || {})) {
         if (bot.id === accountId) {
           bot.enabled = true;
           found = true;
@@ -255,7 +260,7 @@ export class AccountConfigManager {
       }
 
       await this.saveConfig();
-      return { success: true, message: `Account enabled: ${this.getAccount(accountId).displayName}` };
+      return { success: true, message: `Account enabled: ${(this.getAccount(accountId) as any)?.displayName}` };
     } catch (error: any) {
       return { success: false, error: error.message };
     }
@@ -264,10 +269,10 @@ export class AccountConfigManager {
   /**
    * Disable account
    */
-  async disableAccount(accountId) {
+  async disableAccount(accountId: any) {
     try {
       let found = false;
-      for (const bot of Object.values(this.config.whatsappBots || {})) {
+      for (const bot of Object.values<any>(this.config.whatsappBots || {})) {
         if (bot.id === accountId) {
           bot.enabled = false;
           found = true;
@@ -280,7 +285,7 @@ export class AccountConfigManager {
       }
 
       await this.saveConfig();
-      return { success: true, message: `Account disabled: ${this.getAccount(accountId).displayName}` };
+      return { success: true, message: `Account disabled: ${(this.getAccount(accountId) as any)?.displayName}` };
     } catch (error: any) {
       return { success: false, error: error.message };
     }
@@ -297,25 +302,25 @@ export class AccountConfigManager {
    * Get enabled accounts
    */
   getEnabledAccounts() {
-    return Object.values(this.config.whatsappBots || {}).filter(bot => bot.enabled !== false);
+    return Object.values(this.config.whatsappBots || {}).filter((bot: any) => bot.enabled !== false);
   }
 
   /**
    * Get master account
    */
-  getMasterAccount() {
+  getMasterAccount(): any {
     return Object.values(this.config.whatsappBots || {}).find(
-      bot => bot.role === 'primary' || bot.role === 'master'
+      (bot: any) => bot.role === 'primary' || bot.role === 'master'
     );
   }
 
   /**
    * Set account as master (primary)
    */
-  async setMasterAccount(accountId) {
+  async setMasterAccount(accountId: any) {
     try {
       // Remove primary from all
-      for (const bot of Object.values(this.config.whatsappBots || {})) {
+      for (const bot of Object.values<any>(this.config.whatsappBots || {})) {
         if (bot.role === 'primary') {
           bot.role = 'secondary';
         }
@@ -323,7 +328,7 @@ export class AccountConfigManager {
 
       // Set as primary
       let found = false;
-      for (const bot of Object.values(this.config.whatsappBots || {})) {
+      for (const bot of Object.values<any>(this.config.whatsappBots || {})) {
         if (bot.id === accountId) {
           bot.role = 'primary';
           this.masterAccountId = accountId;
@@ -337,7 +342,7 @@ export class AccountConfigManager {
       }
 
       await this.saveConfig();
-      const account = this.getAccount(accountId);
+      const account: any = this.getAccount(accountId);
       return { success: true, message: `Master account set to: ${account.displayName}` };
     } catch (error: any) {
       return { success: false, error: error.message };
@@ -347,7 +352,7 @@ export class AccountConfigManager {
   /**
    * Validate phone number format
    */
-  isValidPhoneNumber(phone) {
+  isValidPhoneNumber(phone: any) {
     // UAE format: +971XXXXXXXXX (9 digits after 971)
     const cleanPhone = phone.replace(/\D/g, '');
     return cleanPhone.length === 12 && cleanPhone.startsWith('971');
@@ -364,7 +369,7 @@ export class AccountConfigManager {
   /**
    * Sanitize account key for JSON
    */
-  sanitizeKey(name) {
+  sanitizeKey(name: any) {
     return name
       .replace(/[^a-zA-Z0-9]/g, '')
       .substring(0, 30) || ('account_' + Date.now());
@@ -382,7 +387,7 @@ export class AccountConfigManager {
    */
   getLinkedAccounts() {
     return Object.values(this.config.whatsappBots || {}).filter(
-      bot => bot.status === 'active' || bot.status === 'linked'
+      (bot: any) => bot.status === 'active' || bot.status === 'linked'
     );
   }
 
@@ -391,14 +396,14 @@ export class AccountConfigManager {
    */
   getPendingAccounts() {
     return Object.values(this.config.whatsappBots || {}).filter(
-      bot => bot.status === 'pending' || !bot.status
+      (bot: any) => bot.status === 'pending' || !bot.status
     );
   }
 
   /**
    * Format account for display
    */
-  formatAccountForDisplay(account) {
+  formatAccountForDisplay(account: any) {
     const statusIcon = account.status === 'active' ? '✅' : '⏳';
     const roleIcon = account.role === 'primary' ? '👑' : '📱';
     
@@ -422,7 +427,7 @@ export class AccountConfigManager {
     console.log(`Pending: ${this.getPendingAccounts().length}`);
     console.log(`Master: ${this.getMasterAccount()?.displayName || 'Not set'}\n`);
 
-    accounts.forEach((account, idx) => {
+    accounts.forEach((account: any, idx: any) => {
       const statusIcon = account.status === 'active' ? '✅' : '⏳';
       const roleIcon = account.role === 'primary' ? '👑' : '📱';
       console.log(`${idx + 1}. ${roleIcon} ${account.displayName}`);
@@ -436,7 +441,7 @@ export class AccountConfigManager {
    */
   getAllMasterAccounts() {
     const accounts = this.getAllAccounts();
-    return accounts.filter(acc => acc.role === 'primary' || acc.role === 'master');
+    return accounts.filter((acc: any) => acc.role === 'primary' || acc.role === 'master');
   }
 
   /**
@@ -444,19 +449,19 @@ export class AccountConfigManager {
    */
   getAllServantAccounts() {
     const accounts = this.getAllAccounts();
-    return accounts.filter(acc => acc.role === 'secondary' || acc.role === 'servant');
+    return accounts.filter((acc: any) => acc.role === 'secondary' || acc.role === 'servant');
   }
 
   /**
    * NEW FEATURE: Find account by phone number
    */
-  getAccountByPhone(phoneNumber) {
+  getAccountByPhone(phoneNumber: any) {
     const accounts = this.getAllAccounts();
     if (!phoneNumber) return null;
     
     // Normalize phone number for comparison (remove + if present)
     const normalizedPhone = String(phoneNumber).replace(/^\+/, '');
-    return accounts.find(acc => {
+    return accounts.find((acc: any) => {
       const accPhone = String(acc.phoneNumber).replace(/^\+/, '');
       return accPhone === normalizedPhone;
     });
@@ -465,7 +470,7 @@ export class AccountConfigManager {
   /**
    * NEW FEATURE: Add a master account
    */
-  async addMasterAccount(phone, displayName) {
+  async addMasterAccount(phone: any, displayName: any) {
     if (!phone) throw new Error('Phone number required');
     
     const accountData = {
@@ -482,7 +487,7 @@ export class AccountConfigManager {
   /**
    * NEW FEATURE: Add a servant account
    */
-  async addServantAccount(phone, displayName) {
+  async addServantAccount(phone: any, displayName: any) {
     if (!phone) throw new Error('Phone number required');
     
     const accountData = {
@@ -499,8 +504,8 @@ export class AccountConfigManager {
   /**
    * NEW FEATURE: Switch to a different master account by phone
    */
-  async switchMasterAccount(phoneNumber) {
-    const account = this.getAccountByPhone(phoneNumber);
+  async switchMasterAccount(phoneNumber: any) {
+    const account: any = this.getAccountByPhone(phoneNumber);
     if (!account) {
       this.logBot(`Account not found: ${phoneNumber}`, 'error');
       return false;
@@ -512,7 +517,7 @@ export class AccountConfigManager {
     }
 
     // Update all accounts: remove primary from others, set on target
-    for (const bot of Object.values(this.config.whatsappBots || {})) {
+    for (const bot of Object.values(this.config.whatsappBots || {}) as any[]) {
       if (bot.id === account.id) {
         bot.role = 'primary';
       } else if (bot.role === 'primary') {
@@ -537,7 +542,7 @@ export class AccountConfigManager {
     if (masters.length === 0) {
       console.log('  (none)');
     } else {
-      masters.forEach((acc, idx) => {
+      masters.forEach((acc: any, idx: any) => {
         const status = acc.status === 'active' ? '✅' : '⏳';
         console.log(`  ${idx + 1}. ${acc.displayName} - ${acc.phoneNumber} [${status}]`);
       });
@@ -547,7 +552,7 @@ export class AccountConfigManager {
     if (servants.length === 0) {
       console.log('  (none)');
     } else {
-      servants.forEach((acc, idx) => {
+      servants.forEach((acc: any, idx: any) => {
         const status = acc.status === 'active' ? '✅' : '⏳';
         console.log(`  ${idx + 1}. ${acc.displayName} - ${acc.phoneNumber} [${status}]`);
       });
@@ -558,14 +563,14 @@ export class AccountConfigManager {
   /**
    * NEW FEATURE: Validate and update master account by phone
    */
-  validateMasterPhone(phoneNumber) {
+  validateMasterPhone(phoneNumber: any) {
     if (!phoneNumber) return null;
-    const account = this.getAccountByPhone(phoneNumber);
+    const account: any = this.getAccountByPhone(phoneNumber);
     
     if (!account) {
       this.logBot(`❌ Master account not found: ${phoneNumber}`, 'error');
       this.logBot(`   Available masters:`, 'info');
-      this.getAllMasterAccounts().forEach(m => {
+      this.getAllMasterAccounts().forEach((m: any) => {
         this.logBot(`   • ${m.phoneNumber}`, 'info');
       });
       return null;

@@ -17,12 +17,21 @@
  * Phase: 6 M2 Module 1
  */
 
-const loggerModule = require('../../integrations/google/utils/logger.js');
-const logger = loggerModule?.logger || loggerModule?.default || loggerModule;
-const EventEmitter = require('events');
+import * as loggerModule from '../../integrations/google/utils/logger.js';
+const logger = (loggerModule as any)?.logger || (loggerModule as any)?.default || loggerModule;
+import { EventEmitter } from 'events';
 
 class MessageBatchProcessor extends EventEmitter {
-  constructor(options = {}) {
+  batches: any;
+  processingBatches: any;
+  maxConcurrentBatches: any;
+  maxMessagesPerBatch: any;
+  rateLimit: any;
+  retryPolicy: any;
+  metrics: any;
+  initialized: any;
+
+  constructor(options: Record<string, any> = {}) {
     super();
     
     this.batches = new Map();
@@ -66,7 +75,7 @@ class MessageBatchProcessor extends EventEmitter {
   /**
    * Create a new batch
    */
-  createBatch(batchConfig) {
+  createBatch(batchConfig: any) {
     try {
       const batchId = batchConfig.id || this.generateBatchId();
       const batch = {
@@ -103,7 +112,7 @@ class MessageBatchProcessor extends EventEmitter {
   /**
    * Add messages to batch
    */
-  addMessagesToBatch(batchId, messages) {
+  addMessagesToBatch(batchId: any, messages: any) {
     try {
       const batch = this.batches.get(batchId);
       if (!batch) {
@@ -153,7 +162,7 @@ class MessageBatchProcessor extends EventEmitter {
    * Process a batch
    * Supports both (batchId, handler) and (messagesArray, options, botContext) signatures
    */
-  async processBatch(batchIdOrMessages, messageHandlerOrOptions, botContext) {
+  async processBatch(batchIdOrMessages: any, messageHandlerOrOptions: any, botContext?: any) {
     try {
       let batchId;
       let batch;
@@ -182,7 +191,7 @@ class MessageBatchProcessor extends EventEmitter {
         batch = this.batches.get(batchId);
 
         // Add messages to batch
-        batch.messages = messages.map((msg, idx) => ({
+        batch.messages = messages.map((msg: any, idx: any) => ({
           id: msg.id || `msg_${idx}`,
           content: msg.content || msg.body || '',
           name: msg.name,
@@ -229,7 +238,7 @@ class MessageBatchProcessor extends EventEmitter {
   /**
    * Process a batch by ID (internal method)
    */
-  async _processBatchById(batchId, messageHandler) {
+  async _processBatchById(batchId: any, messageHandler: any) {
     try {
       const batch = this.batches.get(batchId);
       if (!batch) {
@@ -315,7 +324,7 @@ class MessageBatchProcessor extends EventEmitter {
    * High-level batch processing (convenience method for integration tests)
    * Creates, adds messages, and processes a batch
    */
-  async processBatchMessages(messages, options = {}, botContext = null) {
+  async processBatchMessages(messages: any, options: Record<string, any> = {}, botContext = null) {
     try {
       if (!Array.isArray(messages) || messages.length === 0) {
         return { success: false, processed: 0, errors: ['No messages provided'] };
@@ -333,11 +342,11 @@ class MessageBatchProcessor extends EventEmitter {
       this.addMessagesToBatch(batchId, messages);
 
       // Process batch with a simple message handler
-      const messageHandler = async (message) => {
+      const messageHandler = async (message: any) => {
         return { status: 'sent', messageId: message.id };
       };
 
-      const processResult = await this.processBatch(batchId, messageHandler);
+      const processResult: any = await this.processBatch(batchId, messageHandler);
 
       return {
         success: true,
@@ -361,7 +370,7 @@ class MessageBatchProcessor extends EventEmitter {
   /**
    * Send message with retry logic
    */
-  async sendMessageWithRetry(message, messageHandler, attempt = 0) {
+  async sendMessageWithRetry(message: any, messageHandler: any, attempt = 0): Promise<any> {
     try {
       const result = await messageHandler(message);
       return { status: 'sent', result };
@@ -392,7 +401,7 @@ class MessageBatchProcessor extends EventEmitter {
   /**
    * Get batch status
    */
-  getBatchStatus(batchId) {
+  getBatchStatus(batchId: any) {
     const batch = this.batches.get(batchId);
     if (!batch) {
       return null;
@@ -415,19 +424,19 @@ class MessageBatchProcessor extends EventEmitter {
   /**
    * List all batches
    */
-  listBatches(filter = {}) {
+  listBatches(filter: Record<string, any> = {}) {
     let batches = Array.from(this.batches.values());
 
     // Apply filters
     if (filter.status) {
-      batches = batches.filter(b => b.status === filter.status);
+      batches = batches.filter((b: any) => b.status === filter.status);
     }
 
     if (filter.priority) {
-      batches = batches.filter(b => b.priority === filter.priority);
+      batches = batches.filter((b: any) => b.priority === filter.priority);
     }
 
-    return batches.map(b => ({
+    return batches.map((b: any) => ({
       id: b.id,
       name: b.name,
       status: b.status,
@@ -440,7 +449,7 @@ class MessageBatchProcessor extends EventEmitter {
   /**
    * Get batch details
    */
-  getBatchDetails(batchId) {
+  getBatchDetails(batchId: any) {
     const batch = this.batches.get(batchId);
     if (!batch) {
       return null;
@@ -451,7 +460,7 @@ class MessageBatchProcessor extends EventEmitter {
       name: batch.name,
       status: batch.status,
       priority: batch.priority,
-      messages: batch.messages.map(m => ({
+      messages: batch.messages.map((m: any) => ({
         id: m.id,
         status: m.status,
         attempts: m.attempts,
@@ -469,7 +478,7 @@ class MessageBatchProcessor extends EventEmitter {
   /**
    * Cancel batch processing
    */
-  cancelBatch(batchId) {
+  cancelBatch(batchId: any) {
     try {
       const batch = this.batches.get(batchId);
       if (!batch) {
@@ -509,7 +518,7 @@ class MessageBatchProcessor extends EventEmitter {
   /**
    * Create rate limiter
    */
-  createRateLimiter(rps) {
+  createRateLimiter(rps: any) {
     const interval = 1000 / rps;
     let lastTime = 0;
 
@@ -530,7 +539,7 @@ class MessageBatchProcessor extends EventEmitter {
   /**
    * Calculate exponential backoff delay
    */
-  calculateBackoffDelay(attempt) {
+  calculateBackoffDelay(attempt: any) {
     const delay = this.retryPolicy.initialDelay * Math.pow(
       this.retryPolicy.backoffMultiplier,
       attempt
@@ -542,8 +551,8 @@ class MessageBatchProcessor extends EventEmitter {
   /**
    * Utility delay function
    */
-  delay(ms) {
-    return new Promise(resolve => setTimeout(resolve, ms));
+  delay(ms: any) {
+    return new Promise((resolve: any) => setTimeout(resolve, ms));
   }
 
   /**
@@ -567,9 +576,9 @@ class MessageBatchProcessor extends EventEmitter {
     return {
       totalBatches: this.batches.size,
       activeBatches: this.processingBatches.size,
-      pendingBatches: Array.from(this.batches.values()).filter(b => b.status === 'pending').length,
-      processingBatches: Array.from(this.batches.values()).filter(b => b.status === 'processing').length,
-      completedBatches: Array.from(this.batches.values()).filter(b => b.status === 'completed').length,
+      pendingBatches: Array.from(this.batches.values()).filter((b: any) => b.status === 'pending').length,
+      processingBatches: Array.from(this.batches.values()).filter((b: any) => b.status === 'processing').length,
+      completedBatches: Array.from(this.batches.values()).filter((b: any) => b.status === 'completed').length,
       metrics: this.getMetrics()
     };
   }
@@ -592,4 +601,4 @@ class MessageBatchProcessor extends EventEmitter {
   }
 }
 
-module.exports = MessageBatchProcessor;
+export default MessageBatchProcessor;

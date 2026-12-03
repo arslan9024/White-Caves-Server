@@ -11,9 +11,9 @@ class CompliancePolicyService {
   /**
    * Create a new compliance policy
    */
-  async createPolicy(policyData, createdBy, ipAddress) {
+  async createPolicy(policyData: any, createdBy: any, ipAddress: any) {
     try {
-      const policy = new CompliancePolicy({
+      const policy: any = new CompliancePolicy({
         ...policyData,
         createdBy,
         status: 'draft',
@@ -39,9 +39,9 @@ class CompliancePolicyService {
   /**
    * Update policy content
    */
-  async updatePolicyContent(policyId, newContent, updatedBy, ipAddress) {
+  async updatePolicyContent(policyId: any, newContent: any, updatedBy: any, ipAddress: any) {
     try {
-      const policy = await CompliancePolicy.findById(policyId);
+      const policy: any = await CompliancePolicy.findById(policyId);
       if (!policy) throw new Error('Policy not found');
 
       // Save current version to history
@@ -76,9 +76,9 @@ class CompliancePolicyService {
   /**
    * Submit policy for review
    */
-  async submitForReview(policyId, submittedBy, comments, ipAddress) {
+  async submitForReview(policyId: any, submittedBy: any, comments: any, ipAddress: any) {
     try {
-      const policy = await CompliancePolicy.findById(policyId);
+      const policy: any = await CompliancePolicy.findById(policyId);
       if (!policy) throw new Error('Policy not found');
 
       if (policy.status !== 'draft') {
@@ -111,7 +111,7 @@ class CompliancePolicyService {
   /**
    * Create approval workflow for policy
    */
-  async createApprovalWorkflow(policyId, policyType, submittedBy) {
+  async createApprovalWorkflow(policyId: any, policyType: any, submittedBy: any) {
     try {
       // Define approval stages based on policy type
       const stages = [
@@ -173,9 +173,9 @@ class CompliancePolicyService {
   /**
    * Approve a policy stage
    */
-  async approveStage(policyId, stageIndex, approverId, approverName, ipAddress) {
+  async approveStage(policyId: any, stageIndex: any, approverId: any, approverName: any, ipAddress: any) {
     try {
-      const policy = await CompliancePolicy.findById(policyId);
+      const policy: any = await CompliancePolicy.findById(policyId);
       if (!policy) throw new Error('Policy not found');
 
       const workflow = await ApprovalWorkflow.findOne({ documentId: policyId });
@@ -213,7 +213,7 @@ class CompliancePolicyService {
         policy.lastReviewDate = new Date();
 
         // Add approval chain entry
-        const approvalEntry = policy.approvalChain.find(a => a.stage === stage.stageName.toLowerCase().replace(' ', '_'));
+        const approvalEntry = policy.approvalChain.find((a: any) => a.stage === stage.stageName.toLowerCase().replace(' ', '_'));
         if (approvalEntry) {
           approvalEntry.status = 'approved';
           approvalEntry.approverName = approverName;
@@ -254,9 +254,9 @@ class CompliancePolicyService {
   /**
    * Reject a policy stage
    */
-  async rejectStage(policyId, stageIndex, rejectorId, rejectorName, rejectionReason, ipAddress) {
+  async rejectStage(policyId: any, stageIndex: any, rejectorId: any, rejectorName: any, rejectionReason: any, ipAddress: any) {
     try {
-      const policy = await CompliancePolicy.findById(policyId);
+      const policy: any = await CompliancePolicy.findById(policyId);
       if (!policy) throw new Error('Policy not found');
 
       const workflow = await ApprovalWorkflow.findOne({ documentId: policyId });
@@ -314,11 +314,11 @@ class CompliancePolicyService {
   /**
    * Sign a policy (digital signature)
    */
-  async signPolicy(policyId, stageIndex, signerName, signerId, signatureData, ipAddress) { return signPolicyHelper(policyId, stageIndex, signerName, signerId, signatureData, ipAddress); }
-  async publishPolicy(policyId, publishedBy, ipAddress) { return publishPolicyHelper(policyId, publishedBy, ipAddress); }
-  async generatePDF(policyId) { return generatePDFHelper(policyId); }
-  async getVersionHistory(policyId) { return getVersionHistoryHelper(policyId); }
-  async archivePolicy(policyId, reason, archivedBy, ipAddress) { return archivePolicyHelper(policyId, reason, archivedBy, ipAddress); }
+  async signPolicy(policyId: any, stageIndex: any, signerName: any, signerId: any, signatureData: any, ipAddress: any, deviceInfo: any = null) { return signPolicyHelper(policyId, stageIndex, signerName, signerId, signatureData, ipAddress, deviceInfo); }
+  async publishPolicy(policyId: any, publishedBy: any, ipAddress: any) { return publishPolicyHelper(policyId, publishedBy, ipAddress); }
+  async generatePDF(policyId: any) { return generatePDFHelper(policyId); }
+  async getVersionHistory(policyId: any) { return getVersionHistoryHelper(policyId); }
+  async archivePolicy(policyId: any, reason: any, archivedBy: any, ipAddress: any) { return archivePolicyHelper(policyId, reason, archivedBy, ipAddress); }
   async getComplianceStatus() { return getComplianceStatusHelper(); }
 }
 

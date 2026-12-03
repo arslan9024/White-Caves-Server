@@ -103,7 +103,7 @@ const whatsAppLeadSchema = new mongoose.Schema(
         enum: ['positive', 'neutral', 'negative'],
       },
       intent: String,
-      entities: mongoose.Schema.Mixed,
+      entities: mongoose.Schema.Types.Mixed,
       lastAnalyzedAt: Date,
     },
 
@@ -162,7 +162,7 @@ whatsAppLeadSchema.index({ propertyIds: 1 });
 whatsAppLeadSchema.index({ createdAt: -1 });
 
 // Method to add message to conversation history
-whatsAppLeadSchema.methods.addMessage = function (message) {
+whatsAppLeadSchema.methods.addMessage = function (this: any, message: any) {
   this.conversationHistory.push({
     timestamp: new Date(),
     ...message,
@@ -173,7 +173,7 @@ whatsAppLeadSchema.methods.addMessage = function (message) {
 };
 
 // Method to update NLP analysis
-whatsAppLeadSchema.methods.updateNLPAnalysis = function (analysis) {
+whatsAppLeadSchema.methods.updateNLPAnalysis = function (this: any, analysis: any) {
   this.nlpAnalysis = {
     ...this.nlpAnalysis,
     ...analysis,
@@ -183,13 +183,13 @@ whatsAppLeadSchema.methods.updateNLPAnalysis = function (analysis) {
 };
 
 // Method to calculate lead score
-whatsAppLeadSchema.methods.calculateLeadScore = function () {
+whatsAppLeadSchema.methods.calculateLeadScore = function (this: any) {
   let score = 0;
 
   // Recent interaction (up to 20 points)
   if (this.lastInteractionDate) {
     const hoursSinceLastInteraction =
-      (new Date() - this.lastInteractionDate) / (1000 * 60 * 60);
+      (Date.now() - new Date(this.lastInteractionDate).getTime()) / (1000 * 60 * 60);
     if (hoursSinceLastInteraction < 24) score += 20;
     else if (hoursSinceLastInteraction < 7 * 24) score += 10;
   }
@@ -217,7 +217,7 @@ whatsAppLeadSchema.methods.calculateLeadScore = function () {
 };
 
 // Method to determine engagement level
-whatsAppLeadSchema.methods.updateEngagementLevel = function () {
+whatsAppLeadSchema.methods.updateEngagementLevel = function (this: any) {
   if (this.leadScore >= 70) this.engagementLevel = 'hot';
   else if (this.leadScore >= 40) this.engagementLevel = 'warm';
   else this.engagementLevel = 'cold';

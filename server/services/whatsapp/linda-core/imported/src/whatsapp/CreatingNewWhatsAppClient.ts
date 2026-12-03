@@ -8,14 +8,14 @@ const { LocalAuth, Client } = pkg;
 /**
  * Sleep for a given number of milliseconds
  */
-function sleep(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
+function sleep(ms: any) {
+  return new Promise((resolve: any) => setTimeout(resolve, ms));
 }
 
 /**
  * Create WhatsApp client with retry logic for browser lock issues
  */
-export async function CreatingNewWhatsAppClient(ClientID, retryCount = 0) {
+export async function CreatingNewWhatsAppClient(ClientID: any, retryCount = 0) {
   const MAX_RETRIES = 3;
   const RETRY_DELAY = 2000; // 2 seconds
 
@@ -32,7 +32,7 @@ export async function CreatingNewWhatsAppClient(ClientID, retryCount = 0) {
 
   try {
     // Configure Puppeteer to use system Chrome or Chromium
-    const puppeteerArgs = {
+    const puppeteerArgs: any = {
       headless: 'new',  // FIX: Use new headless mode (Chrome 112+) instead of boolean
       timeout: 30000,  // 30 second timeout for browser launch
       protocolTimeout: 180000,  // 180 second timeout for protocol commands
@@ -96,7 +96,7 @@ export async function CreatingNewWhatsAppClient(ClientID, retryCount = 0) {
         'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
         path.join(process.env.ProgramFiles || '', 'Google\\Chrome\\Application\\chrome.exe'),
         path.join(process.env['ProgramFiles(x86)'] || '', 'Google\\Chrome\\Application\\chrome.exe')
-      ].filter((p) => p && p.length > 0);
+      ].filter((p: any) => p && p.length > 0);
       
       // Check each path and use the first one that exists
       for (const chromePath of possibleChromePaths) {
@@ -132,11 +132,11 @@ export async function CreatingNewWhatsAppClient(ClientID, retryCount = 0) {
       // NEW: Page load wait settings to prevent premature closure
       waitForNavigation: { waitUntil: 'networkidle0', timeout: 90000 },  // Wait for network to be mostly idle
       defaultNavigationTimeout: 120000,  // 60 second timeout for page navigation
-      defaultTimeout: 60000  // 30 second timeout for general operations
-    });
+      defaultTimeout: 60000
+    } as any);
 
     // Add comprehensive error handlers to catch Puppeteer/Protocol errors
-    RegisteredAgentWAClient.on('error', (error) => {
+    RegisteredAgentWAClient.on('error', (error: any) => {
       const msg = error.message || String(error);
       
       // Log non-fatal protocol errors but don't crash
@@ -150,7 +150,7 @@ export async function CreatingNewWhatsAppClient(ClientID, retryCount = 0) {
     });
     
     // Add disconnect handler for recovery
-    RegisteredAgentWAClient.on('disconnected', (reason) => {
+    RegisteredAgentWAClient.on('disconnected', (reason: any) => {
       // Suppress disconnect logs unless critical
       if (reason && !reason.includes('LOGOUT') && !reason.includes('RESTART')) {
         console.warn(`📊 Client disconnected (${ClientID}): ${reason}`);
@@ -158,7 +158,7 @@ export async function CreatingNewWhatsAppClient(ClientID, retryCount = 0) {
     });
     
     // Suppress unnecessary warnings from whatsapp-web.js
-    RegisteredAgentWAClient.on('warn', (msg) => {
+    RegisteredAgentWAClient.on('warn', (msg: any) => {
       // Filter out common non-critical warnings
       if (!msg.includes('Requesting')) {
         console.warn(`⚠️  Client warning: ${msg}`);
@@ -172,7 +172,7 @@ export async function CreatingNewWhatsAppClient(ClientID, retryCount = 0) {
           const { DeviceFingerprintEmulator } = await import('../anti-ban/DeviceFingerprintEmulator.js');
           await DeviceFingerprintEmulator.apply(RegisteredAgentWAClient.pupPage);
         }
-      } catch (_) {}
+      } catch (_: any) {}
     });
 
     return RegisteredAgentWAClient;

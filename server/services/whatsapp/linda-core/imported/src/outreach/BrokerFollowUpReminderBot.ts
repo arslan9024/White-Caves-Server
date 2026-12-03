@@ -6,7 +6,9 @@
  */
 
 export class BrokerFollowUpReminderBot {
-  constructor(config = {}) {
+  staleThresholdHours: any;
+
+  constructor(config: Record<string, any> = {}) {
     this.staleThresholdHours = config.staleThresholdHours || 48;
   }
 
@@ -16,11 +18,11 @@ export class BrokerFollowUpReminderBot {
    * @param {Date} [referenceDate]
    * @returns {Array<Object>}
    */
-  findDormantAssignments(leadAssignments = [], referenceDate = new Date()) {
+  findDormantAssignments(leadAssignments: any[] = [], referenceDate = new Date()) {
     const thresholdMs = this.staleThresholdHours * 60 * 60 * 1000;
     const refMs = referenceDate.getTime();
 
-    return leadAssignments.filter(item => {
+    return leadAssignments.filter((item: any) => {
       if (['closed', 'lost', 'rejected'].includes((item.dealStage || '').toLowerCase())) {
         return false;
       }
@@ -34,7 +36,7 @@ export class BrokerFollowUpReminderBot {
    * @param {Object} item
    * @returns {string} Formatted reminder
    */
-  formatBrokerNudge(item) {
+  formatBrokerNudge(item: any) {
     const { brokerName, clientName, clientPhone, lastActivityAt, propertyRef } = item;
     const hoursSince = Math.round((Date.now() - new Date(lastActivityAt).getTime()) / (1000 * 60 * 60));
 

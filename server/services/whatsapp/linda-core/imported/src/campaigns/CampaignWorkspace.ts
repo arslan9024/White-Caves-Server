@@ -9,7 +9,7 @@ const MAX_FILE_BYTES = 12 * 1024 * 1024;
 const RESERVED_COLUMNS = new Set(['__proto__', 'prototype', 'constructor']);
 const PHONE_COLUMNS = ['phone', 'phone_number', 'number', 'mobile', 'whatsapp'];
 
-export function sendingDelay(campaign) {
+export function sendingDelay(campaign: any) {
   const maximum = campaign.intervalMaxMs ?? campaign.intervalMs;
   return (
     campaign.intervalMs +
@@ -17,15 +17,15 @@ export function sendingDelay(campaign) {
   );
 }
 
-export function normalizeRecipients(rows) {
+export function normalizeRecipients(rows: any) {
   if (!Array.isArray(rows) || rows.length > MAX_CONTACTS) {
     throw new Error(`Import must contain at most ${MAX_CONTACTS} contacts.`);
   }
   const seen = new Set();
-  const contacts = [];
-  const rejected = [];
+  const contacts: any[] = [];
+  const rejected: any[] = [];
   let duplicates = 0;
-  rows.forEach((row, index) => {
+  rows.forEach((row: any, index: any) => {
     if (!row || typeof row !== 'object' || Array.isArray(row)) {
       rejected.push({
         row: index + 2,
@@ -35,13 +35,13 @@ export function normalizeRecipients(rows) {
     }
     const values = Object.fromEntries(
       Object.entries(row)
-        .map(([key, value]) => [
+        .map(([key, value]: any) => [
           key.trim().toLowerCase().replace(/\s+/g, '_'),
           String(value ?? '').trim(),
         ])
-        .filter(([key]) => key && !RESERVED_COLUMNS.has(key)),
+        .filter(([key]: any) => key && !RESERVED_COLUMNS.has(key)),
     );
-    const rawPhone = PHONE_COLUMNS.map(key => values[key]).find(Boolean) || '';
+    const rawPhone = PHONE_COLUMNS.map((key: any) => values[key]).find(Boolean) || '';
     const phone = rawPhone.replace(/[\s()+.-]/g, '').replace(/^00/, '');
     if (!/^[1-9]\d{6,14}$/.test(phone)) {
       rejected.push({
@@ -74,7 +74,7 @@ export function normalizeRecipients(rows) {
   return { contacts, rejected, duplicates };
 }
 
-export function parseContactFile(name, data) {
+export function parseContactFile(name: any, data: any) {
   if (typeof name !== 'string' || !/\.(csv|xlsx)$/i.test(name)) {
     throw new Error('Choose a CSV or .xlsx file.');
   }
@@ -113,7 +113,7 @@ export function timeOfDayGreeting(now = new Date(), timezone = process.env.WORK_
   return hour < 12 ? 'Good Morning' : hour < 17 ? 'Good Afternoon' : 'Good Evening';
 }
 
-export function personalize(template, contact) {
+export function personalize(template: any, contact: any) {
   const values = {
     greeting: timeOfDayGreeting(),
     ...contact.values,
@@ -121,7 +121,7 @@ export function personalize(template, contact) {
     phone: contact.phone,
     date: new Date().toISOString().slice(0, 10),
   };
-  return template.replace(/\{([a-zA-Z][a-zA-Z0-9_]*)\}/g, (_, key) => {
+  return template.replace(/\{([a-zA-Z][a-zA-Z0-9_]*)\}/g, (_: any, key: any) => {
     const value = values[key.toLowerCase()];
     if (value === undefined || value === '') {
       throw new Error(
@@ -132,8 +132,8 @@ export function personalize(template, contact) {
   });
 }
 
-export function exportCampaignResults(campaign) {
-  const cell = value => {
+export function exportCampaignResults(campaign: any) {
+  const cell = (value: any) => {
     const text = String(value ?? '');
     return `"${(/^[=+\-@\t\r]/.test(text) ? "'" : '') + text.replace(/"/g, '""')}"`;
   };
@@ -147,7 +147,7 @@ export function exportCampaignResults(campaign) {
       'sent_at',
       'delivery_unknown',
     ],
-    ...campaign.contacts.map(contact => [
+    ...campaign.contacts.map((contact: any) => [
       contact.name,
       contact.phone,
       contact.group,
@@ -157,10 +157,21 @@ export function exportCampaignResults(campaign) {
       contact.deliveryUnknown ? 'yes' : 'no',
     ]),
   ];
-  return rows.map(row => row.map(cell).join(',')).join('\r\n');
+  return rows.map((row: any) => row.map(cell).join(',')).join('\r\n');
 }
 
 export default class CampaignWorkspace {
+  directory: any;
+  accounts: any;
+  sendRecipient: any;
+  checkRecipient: any;
+  log: any;
+  workingHours: any;
+  campaigns: any;
+  jobs: any;
+  waiters: any;
+  file: any;
+
   constructor({
     directory,
     accounts,
@@ -168,7 +179,7 @@ export default class CampaignWorkspace {
     checkRecipient,
     log = console.error,
     workingHours = null,
-  }) {
+  }: any) {
     this.directory = directory;
     this.accounts = accounts;
     this.sendRecipient = sendRecipient;
@@ -216,15 +227,15 @@ export default class CampaignWorkspace {
     );
   }
 
-  get(id) {
-    const campaign = this.campaigns.find(item => item.id === id);
+  get(id: any) {
+    const campaign = this.campaigns.find((item: any) => item.id === id);
     if (!campaign) {
       throw new Error('Campaign not found.');
     }
     return campaign;
   }
 
-  summary(campaign) {
+  summary(campaign: any) {
     const counts = {
       total: campaign.contacts.length,
       selected: 0,
@@ -269,7 +280,7 @@ export default class CampaignWorkspace {
         counts.sent +
         counts.failed +
         campaign.contacts.filter(
-          contact => contact.selected && contact.status === 'not_sent',
+          (contact: any) => contact.selected && contact.status === 'not_sent',
         ).length,
       incomplete:
         counts.pending > 0 || counts.sending > 0 || counts.unknown > 0,
@@ -278,7 +289,7 @@ export default class CampaignWorkspace {
     };
   }
 
-  saveDraft(input, id) {
+  saveDraft(input: any, id: any) {
     const existing = id ? this.get(id) : null;
     if (existing && (existing.startedAt || this.jobs.has(id))) {
       throw new Error(
@@ -311,7 +322,7 @@ export default class CampaignWorkspace {
         'Sending interval maximum must be between the minimum and 3600 seconds.',
       );
     }
-    const rows = input.contacts?.map(contact => ({
+    const rows = input.contacts?.map((contact: any) => ({
       ...contact.values,
       phone: contact.phone,
       name: contact.name,
@@ -349,7 +360,7 @@ export default class CampaignWorkspace {
     return campaign;
   }
 
-  addAttachment(id, { name, mime, data }) {
+  addAttachment(id: any, { name, mime, data }: any) {
     const campaign = this.get(id);
     if (campaign.startedAt) {
       throw new Error('Attachments cannot change after sending starts.');
@@ -373,8 +384,8 @@ export default class CampaignWorkspace {
       .basename(String(name || ''))
       .replace(/[^\w. -]/g, '_')
       .slice(0, 120);
-    const extension = filename.split('.').pop().toLowerCase();
-    if (!types[extension] || mime !== types[extension]) {
+    const extension = (filename.split('.').pop() || '').toLowerCase();
+    if (!(types as Record<string, any>)[extension] || mime !== (types as Record<string, any>)[extension]) {
       throw new Error(
         'Unsupported attachment type. Use JPG, PNG, WebP, MP4, PDF, TXT, DOCX or XLSX.',
       );
@@ -397,25 +408,25 @@ export default class CampaignWorkspace {
     return attachment;
   }
 
-  removeAttachment(id, attachmentId) {
+  removeAttachment(id: any, attachmentId: any) {
     const campaign = this.get(id);
     if (campaign.startedAt) {
       throw new Error('Attachments cannot change after sending starts.');
     }
     const attachment = campaign.attachments.find(
-      item => item.id === attachmentId,
+      (item: any) => item.id === attachmentId,
     );
     if (!attachment) {
       throw new Error('Attachment not found.');
     }
     fs.unlinkSync(path.join(this.directory, 'attachments', attachment.id));
     campaign.attachments = campaign.attachments.filter(
-      item => item !== attachment,
+      (item: any) => item !== attachment,
     );
     this.persist();
   }
 
-  start(id) {
+  start(id: any) {
     const campaign = this.get(id);
     if (campaign.status === 'running') {
       throw new Error('Campaign is already running.');
@@ -428,18 +439,18 @@ export default class CampaignWorkspace {
         'Add message text or at least one attachment before sending.',
       );
     }
-    if ([...this.jobs.keys()].some(key => key !== id)) {
+    if ([...this.jobs.keys()].some((key: any) => key !== id)) {
       throw new Error('Pause the currently running campaign first.');
     }
     if (
       !this.accounts().some(
-        account => account.phone === campaign.accountPhone && account.active,
+        (account: any) => account.phone === campaign.accountPhone && account.active,
       )
     ) {
       throw new Error('Select an active linked WhatsApp account.');
     }
     const pending = campaign.contacts.filter(
-      contact => contact.selected && contact.status === 'pending',
+      (contact: any) => contact.selected && contact.status === 'pending',
     );
     if (!pending.length) {
       throw new Error('No pending selected recipients remain.');
@@ -454,7 +465,7 @@ export default class CampaignWorkspace {
     this.waiters.get(id)?.();
     if (!this.jobs.has(id)) {
       const job = this.run(campaign)
-        .catch(error => {
+        .catch((error: any) => {
           if (campaign.status !== 'stopped') {
             campaign.status = 'paused';
           }
@@ -462,7 +473,7 @@ export default class CampaignWorkspace {
           this.log(`Campaign ${campaign.name} paused: ${error.message}`);
           try {
             this.persist();
-          } catch (saveError) {
+          } catch (saveError: any) {
             campaign.error += `; state could not be saved: ${saveError.message}`;
             this.log(campaign.error);
           }
@@ -473,7 +484,7 @@ export default class CampaignWorkspace {
     return this.summary(campaign);
   }
 
-  pause(id) {
+  pause(id: any) {
     const campaign = this.get(id);
     if (campaign.status !== 'running') {
       throw new Error('Campaign is not running.');
@@ -485,7 +496,7 @@ export default class CampaignWorkspace {
     return this.summary(campaign);
   }
 
-  stop(id) {
+  stop(id: any) {
     const campaign = this.get(id);
     if (!['running', 'paused'].includes(campaign.status)) {
       throw new Error('Only running or paused campaigns can stop.');
@@ -497,7 +508,7 @@ export default class CampaignWorkspace {
     return this.summary(campaign);
   }
 
-  async delete(id) {
+  async delete(id: any) {
     const campaign = this.get(id);
     if (['running', 'paused'].includes(campaign.status)) {
       this.stop(id);
@@ -505,7 +516,7 @@ export default class CampaignWorkspace {
     await this.jobs.get(id);
     // Persist removal before deleting files so a failed save retains a usable task.
     const previous = this.campaigns;
-    this.campaigns = this.campaigns.filter(item => item.id !== id);
+    this.campaigns = this.campaigns.filter((item: any) => item.id !== id);
     try {
       this.persist();
     } catch (error: any) {
@@ -519,7 +530,7 @@ export default class CampaignWorkspace {
     }
   }
 
-  async wait(campaign) {
+  async wait(campaign: any) {
     // setTimeout overflows above ~24.8 days; long waits are re-armed by the run loop.
     const delay = Math.min(
       24 * 60 * 60 * 1000,
@@ -528,7 +539,7 @@ export default class CampaignWorkspace {
     if (!delay) {
       return;
     }
-    await new Promise(resolve => {
+    await new Promise((resolve: any) => {
       const timer = setTimeout(done, delay);
       const waiters = this.waiters;
       function done() {
@@ -540,10 +551,10 @@ export default class CampaignWorkspace {
     });
   }
 
-  async run(campaign) {
+  async run(campaign: any) {
     while (campaign.status === 'running') {
       const pending = campaign.contacts.filter(
-        item => item.selected && item.status === 'pending',
+        (item: any) => item.selected && item.status === 'pending',
       );
       if (!pending.length) {
         campaign.status = 'completed';
@@ -552,11 +563,11 @@ export default class CampaignWorkspace {
         return;
       }
       const contact = pending.find(
-        item => !(item.deferredUntil > Date.now()),
+        (item: any) => !(item.deferredUntil > Date.now()),
       );
       if (!contact) {
         // Every remaining recipient waits for the new-conversation budget.
-        const resumeAt = Math.min(...pending.map(item => item.deferredUntil));
+        const resumeAt = Math.min(...pending.map((item: any) => item.deferredUntil));
         if (campaign.nextSendAt !== resumeAt) {
           campaign.nextSendAt = resumeAt;
           this.persist();
@@ -605,7 +616,7 @@ export default class CampaignWorkspace {
         continue;
       }
       const text = personalize(campaign.template, contact);
-      const attachments = campaign.attachments.map(attachment => ({
+      const attachments = campaign.attachments.map((attachment: any) => ({
         ...attachment,
         data: fs
           .readFileSync(path.join(this.directory, 'attachments', attachment.id))

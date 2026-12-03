@@ -277,7 +277,7 @@ commissionRuleSchema.pre('save', function () {
 
   // Validate revenue share splits total to 100%
   if (this.type === 'revenue_share' && this.revenueShareConfig?.splits) {
-    const totalPercent = this.revenueShareConfig.splits.reduce((sum, s) => sum + s.percent, 0);
+    const totalPercent = this.revenueShareConfig.splits.reduce((sum: any, s: any) => sum + s.percent, 0);
     if (Math.abs(totalPercent - 100) > 0.01) {
       throw new Error(`Revenue share splits must total 100%, got ${totalPercent}%`);
     }
@@ -302,7 +302,7 @@ commissionRuleSchema.methods.isCurrentlyActive = function () {
 /**
  * Check if this rule applies to a specific transaction
  */
-commissionRuleSchema.methods.appliesTo = function (transaction) {
+commissionRuleSchema.methods.appliesTo = function (transaction: any) {
   // Check property type
   if (this.appliesToPropertyTypes.length > 0) {
     if (!transaction.propertyType || !this.appliesToPropertyTypes.includes(transaction.propertyType)) {

@@ -10,8 +10,8 @@ export class RegulatoryComplianceAutoAuditor {
    * @param {Array<{ messageId: string, text: string }>} messages
    * @returns {Object}
    */
-  auditCompliance(messages = []) {
-    const violations = [];
+  auditCompliance(messages: any[] = []) {
+    const violations: any[] = [];
     const prohibitedPromises = [
       { trigger: /guaranteed\s+(?:roi|return|profit)/i, rule: 'UAE Consumer Protection: No guaranteed financial returns may be promised.' },
       { trigger: /100%\s+risk[\s-]free/i, rule: 'DLD Advertising Ethics: Real estate investments cannot be described as risk-free.' },

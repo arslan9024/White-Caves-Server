@@ -14,7 +14,7 @@ export class BroadcastListEngagementScorer {
    * @param {number} contactMetrics.linkClicksCount
    * @returns {Object}
    */
-  scoreContactEngagement({ phone, broadcastsSentCount, repliesCount, linkClicksCount }) {
+  scoreContactEngagement({ phone, broadcastsSentCount, repliesCount, linkClicksCount }: any) {
     if (broadcastsSentCount === 0) {
       return { phone, engagementScore: 100, tier: 'NEW_UNTESTED', shouldPrune: false };
     }

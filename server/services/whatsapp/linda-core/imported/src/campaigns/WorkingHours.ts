@@ -9,7 +9,7 @@
 const DEFAULTS = Object.freeze({ start: '09:00', end: '20:00', timezone: 'Asia/Dubai' });
 const DAY_MINUTES = 24 * 60;
 
-function parseTime(value, { allowEndOfDay = false } = {}) {
+function parseTime(value: any, { allowEndOfDay = false }: Record<string, any> = {}) {
   const match = /^(\d{1,2})(?::([0-5]\d))?$/.exec(String(value ?? '').trim());
   if (!match) return null;
   const minutes = Number(match[1]) * 60 + Number(match[2] || 0);
@@ -17,7 +17,7 @@ function parseTime(value, { allowEndOfDay = false } = {}) {
   return minutes <= max ? minutes : null;
 }
 
-function validTimezone(timezone) {
+function validTimezone(timezone: any) {
   try {
     new Intl.DateTimeFormat('en-US', { timeZone: timezone });
     return true;
@@ -26,7 +26,7 @@ function validTimezone(timezone) {
   }
 }
 
-const format = minutes =>
+const format = (minutes: any) =>
   `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 
 /**
@@ -34,7 +34,7 @@ const format = minutes =>
  * (09:00–20:00 Asia/Dubai) and are listed in `warnings` so the terminal can show them.
  */
 export function workingHoursConfig(env = process.env) {
-  const warnings = [];
+  const warnings: any[] = [];
   let startMinute = parseTime(env.WORK_HOURS_START ?? DEFAULTS.start);
   let endMinute = parseTime(env.WORK_HOURS_END ?? DEFAULTS.end, { allowEndOfDay: true });
   if (startMinute === null || endMinute === null || startMinute === endMinute) {
@@ -52,7 +52,7 @@ export function workingHoursConfig(env = process.env) {
   return { startMinute, endMinute, timezone, warnings };
 }
 
-function localTime(timezone, now) {
+function localTime(timezone: any, now: any) {
   const parts = Object.fromEntries(
     new Intl.DateTimeFormat('en-US', {
       timeZone: timezone,
@@ -62,25 +62,25 @@ function localTime(timezone, now) {
       second: '2-digit',
     })
       .formatToParts(now)
-      .map(part => [part.type, Number(part.value)]),
+      .map((part: any) => [part.type, Number(part.value)]),
   );
   return { minute: parts.hour * 60 + parts.minute, second: parts.second };
 }
 
-export function isWithinWorkingHours(config, now = new Date()) {
+export function isWithinWorkingHours(config: any, now = new Date()) {
   const { minute } = localTime(config.timezone, now);
   const { startMinute: start, endMinute: end } = config;
   return start < end ? minute >= start && minute < end : minute >= start || minute < end;
 }
 
 /** Milliseconds until the window opens; 0 when sending is allowed now. */
-export function msUntilWorkingHours(config, now = new Date()) {
+export function msUntilWorkingHours(config: any, now = new Date()) {
   if (isWithinWorkingHours(config, now)) return 0;
   const { minute, second } = localTime(config.timezone, now);
   const minutes = (config.startMinute - minute + DAY_MINUTES) % DAY_MINUTES;
   return Math.max(1000, (minutes * 60 - second) * 1000);
 }
 
-export function describeWorkingHours(config) {
+export function describeWorkingHours(config: any) {
   return `${format(config.startMinute)}-${format(config.endMinute)} ${config.timezone}`;
 }

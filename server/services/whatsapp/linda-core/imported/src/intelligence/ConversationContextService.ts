@@ -9,6 +9,10 @@
  */
 
 export class ConversationContextService {
+  contexts: any;
+  maxContextDepth: any;
+  ttlMs: any;
+
   constructor(maxContextDepth = 10, ttlMs = 86400000) {
     this.contexts = new Map();  // phoneNumber -> context object
     this.maxContextDepth = maxContextDepth;
@@ -18,7 +22,7 @@ export class ConversationContextService {
   /**
    * Get or create context for a conversation
    */
-  getContext(phoneNumber) {
+  getContext(phoneNumber: any) {
     if (!this.contexts.has(phoneNumber)) {
       this.contexts.set(phoneNumber, {
         phoneNumber,
@@ -48,7 +52,7 @@ export class ConversationContextService {
   /**
    * Update context with new message
    */
-  updateContext(phoneNumber, messageObj) {
+  updateContext(phoneNumber: any, messageObj: any) {
     try {
       const context = this.getContext(phoneNumber);
       
@@ -93,12 +97,12 @@ export class ConversationContextService {
           context.extractedEntities.phones = [
             ...new Set([
               ...context.extractedEntities.phones,
-              ...messageObj.entities.phones.map(p => p.value),
+              ...messageObj.entities.phones.map((p: any) => p.value),
             ])
           ];
         }
         if (messageObj.entities.properties) {
-          messageObj.entities.properties.forEach(prop => {
+          messageObj.entities.properties.forEach((prop: any) => {
             if (prop.project && !context.extractedEntities.projects.includes(prop.project)) {
               context.extractedEntities.projects.push(prop.project);
             }
@@ -117,7 +121,7 @@ export class ConversationContextService {
   /**
    * Get conversation summary
    */
-  getSummary(phoneNumber) {
+  getSummary(phoneNumber: any) {
     try {
       const context = this.getContext(phoneNumber);
       
@@ -140,7 +144,7 @@ export class ConversationContextService {
   /**
    * Get sentiment trend analysis
    */
-  getSentimentTrend(phoneNumber) {
+  getSentimentTrend(phoneNumber: any) {
     try {
       const context = this.getContext(phoneNumber);
       const trends = context.sentimentTrend;
@@ -155,7 +159,7 @@ export class ConversationContextService {
       };
 
       for (const trend of recentTrends) {
-        counts[trend.sentiment] = (counts[trend.sentiment] || 0) + 1;
+        (counts as Record<string, any>)[trend.sentiment] = ((counts as Record<string, any>)[trend.sentiment] || 0) + 1;
       }
 
       if (counts.positive > counts.negative) {
@@ -174,7 +178,7 @@ export class ConversationContextService {
   /**
    * Get recent topic
    */
-  getRecentTopic(phoneNumber) {
+  getRecentTopic(phoneNumber: any) {
     try {
       const context = this.getContext(phoneNumber);
       if (context.messages.length === 0) return null;
@@ -196,7 +200,7 @@ export class ConversationContextService {
   /**
    * Get recent messages (for context window)
    */
-  getRecentMessages(phoneNumber, limit = 5) {
+  getRecentMessages(phoneNumber: any, limit = 5) {
     try {
       const context = this.getContext(phoneNumber);
       return context.messages.slice(-limit);
@@ -209,14 +213,14 @@ export class ConversationContextService {
   /**
    * Get user interests based on message history
    */
-  getUserInterests(phoneNumber) {
+  getUserInterests(phoneNumber: any) {
     try {
       const context = this.getContext(phoneNumber);
       const interests = new Set();
       
       // Infer from extracted entities
-      context.extractedEntities.properties.forEach(p => interests.add(p));
-      context.extractedEntities.projects.forEach(p => interests.add(p));
+      context.extractedEntities.properties.forEach((p: any) => interests.add(p));
+      context.extractedEntities.projects.forEach((p: any) => interests.add(p));
       
       // Infer from topics
       if (context.currentTopic) {
@@ -233,14 +237,14 @@ export class ConversationContextService {
   /**
    * Check if conversation needs follow-up
    */
-  needsFollowUp(phoneNumber) {
+  needsFollowUp(phoneNumber: any) {
     try {
       const context = this.getContext(phoneNumber);
       if (context.messages.length === 0) return false;
 
       const lastMsg = context.messages[context.messages.length - 1];
       const now = new Date();
-      const hoursSinceLastMsg = (now - lastMsg.timestamp) / (1000 * 60 * 60);
+      const hoursSinceLastMsg = (now.getTime() - new Date(lastMsg.timestamp).getTime()) / (1000 * 60 * 60);
 
       // Follow up if > 24 hours and no resolution
       return hoursSinceLastMsg > 24 && context.currentTopic;
@@ -253,7 +257,7 @@ export class ConversationContextService {
   /**
    * Update user preferences
    */
-  updateUserPreferences(phoneNumber, preferences) {
+  updateUserPreferences(phoneNumber: any, preferences: any) {
     try {
       const context = this.getContext(phoneNumber);
       context.userProfile.preferences = {
@@ -271,7 +275,7 @@ export class ConversationContextService {
   /**
    * Clear context for a conversation
    */
-  clearContext(phoneNumber) {
+  clearContext(phoneNumber: any) {
     try {
       this.contexts.delete(phoneNumber);
       console.log(`✅ Context cleared for ${phoneNumber}`);
@@ -288,7 +292,7 @@ export class ConversationContextService {
   cleanup() {
     try {
       const now = Date.now();
-      const toDelete = [];
+      const toDelete: any[] = [];
 
       for (const [phoneNumber, context] of this.contexts) {
         if (now - context.lastUpdated > this.ttlMs) {

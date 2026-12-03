@@ -21,6 +21,10 @@
  */
 
 export class GroupEventHandler {
+  db: any;
+  logger: any;
+  groupEventsCollection: any;
+
   constructor(mongoDb = null) {
     this.db = mongoDb;
     this.logger = console;
@@ -32,13 +36,13 @@ export class GroupEventHandler {
    * Called when a member joins group
    * @param {GroupNotification} notification - Join notification
    */
-  async handleGroupJoin(notification) {
+  async handleGroupJoin(notification: any) {
     try {
       this.logger.log(`\n👥 [GROUP JOIN]`);
       this.logger.log(`Group: ${notification.chatId}`);
       this.logger.log(`Members joined: ${notification.contact.length}`);
 
-      notification.contact.forEach((contact) => {
+      notification.contact.forEach((contact: any) => {
         this.logger.log(`  ➕ ${contact.number} (${contact.pushname || 'Unknown'})`);
       });
 
@@ -47,7 +51,7 @@ export class GroupEventHandler {
         await this._logGroupEvent({
           eventType: 'join',
           groupId: notification.chatId,
-          members: notification.contact.map((c) => c.number),
+          members: notification.contact.map((c: any) => c.number),
           timestamp: new Date(),
         });
       }
@@ -63,13 +67,13 @@ export class GroupEventHandler {
    * Called when a member leaves group
    * @param {GroupNotification} notification - Leave notification
    */
-  async handleGroupLeave(notification) {
+  async handleGroupLeave(notification: any) {
     try {
       this.logger.log(`\n👤 [GROUP LEAVE]`);
       this.logger.log(`Group: ${notification.chatId}`);
       this.logger.log(`Members left: ${notification.contact.length}`);
 
-      notification.contact.forEach((contact) => {
+      notification.contact.forEach((contact: any) => {
         this.logger.log(`  ➖ ${contact.number} (${contact.pushname || 'Unknown'})`);
       });
 
@@ -77,7 +81,7 @@ export class GroupEventHandler {
         await this._logGroupEvent({
           eventType: 'leave',
           groupId: notification.chatId,
-          members: notification.contact.map((c) => c.number),
+          members: notification.contact.map((c: any) => c.number),
           timestamp: new Date(),
         });
       }
@@ -93,7 +97,7 @@ export class GroupEventHandler {
    * Called when group info changes (name, description, picture)
    * @param {GroupNotification} notification - Update notification
    */
-  async handleGroupUpdate(notification) {
+  async handleGroupUpdate(notification: any) {
     try {
       this.logger.log(`\n📝 [GROUP UPDATE]`);
       this.logger.log(`Group: ${notification.chatId}`);
@@ -129,14 +133,14 @@ export class GroupEventHandler {
    * Called when member is promoted/demoted to admin
    * @param {GroupNotification} notification - Admin change notification
    */
-  async handleGroupAdminChange(notification) {
+  async handleGroupAdminChange(notification: any) {
     try {
       this.logger.log(`\n⭐ [GROUP ADMIN CHANGE]`);
       this.logger.log(`Group: ${notification.chatId}`);
 
       const action = notification.type === 'promote' ? 'Promoted' : 'Demoted';
 
-      notification.contact.forEach((contact) => {
+      notification.contact.forEach((contact: any) => {
         this.logger.log(`  ${action}: ${contact.number} (${contact.pushname || 'Unknown'})`);
       });
 
@@ -145,7 +149,7 @@ export class GroupEventHandler {
           eventType: 'admin_change',
           action: notification.type,
           groupId: notification.chatId,
-          members: notification.contact.map((c) => c.number),
+          members: notification.contact.map((c: any) => c.number),
           timestamp: new Date(),
         });
       }
@@ -161,7 +165,7 @@ export class GroupEventHandler {
    * Called when someone requests to join group
    * @param {GroupNotification} notification - Membership request notification
    */
-  async handleMembershipRequest(notification) {
+  async handleMembershipRequest(notification: any) {
     try {
       this.logger.log(`\n🔔 [MEMBERSHIP REQUEST]`);
       this.logger.log(`Group: ${notification.chatId}`);
@@ -187,7 +191,7 @@ export class GroupEventHandler {
    * @param {string} groupId - Group ID
    * @returns {Promise<Array>} Group events
    */
-  async getGroupEvents(groupId) {
+  async getGroupEvents(groupId: any) {
     try {
       if (!this.db) {
         return [];
@@ -213,7 +217,7 @@ export class GroupEventHandler {
    * @param {string} groupId - Group ID
    * @returns {Promise<Object>} Group summary
    */
-  async getGroupSummary(groupId) {
+  async getGroupSummary(groupId: any) {
     try {
       if (!this.db) {
         return null;
@@ -225,11 +229,11 @@ export class GroupEventHandler {
       const summary = {
         groupId,
         totalEvents: events.length,
-        joins: events.filter((e) => e.eventType === 'join').length,
-        leaves: events.filter((e) => e.eventType === 'leave').length,
-        updates: events.filter((e) => e.eventType === 'update').length,
-        adminChanges: events.filter((e) => e.eventType === 'admin_change').length,
-        membershipRequests: events.filter((e) => e.eventType === 'membership_request').length,
+        joins: events.filter((e: any) => e.eventType === 'join').length,
+        leaves: events.filter((e: any) => e.eventType === 'leave').length,
+        updates: events.filter((e: any) => e.eventType === 'update').length,
+        adminChanges: events.filter((e: any) => e.eventType === 'admin_change').length,
+        membershipRequests: events.filter((e: any) => e.eventType === 'membership_request').length,
         lastActivity: events[0]?.timestamp || null,
       };
 
@@ -249,7 +253,7 @@ export class GroupEventHandler {
    * Log group event to database
    * @private
    */
-  async _logGroupEvent(eventData) {
+  async _logGroupEvent(eventData: any) {
     try {
       if (!this.db) return;
 

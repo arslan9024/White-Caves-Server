@@ -15,6 +15,8 @@
  */
 
 class MessageEnhancementService {
+  logger: any;
+
   constructor() {
     this.logger = console;
   }
@@ -25,7 +27,7 @@ class MessageEnhancementService {
    * @param {string} newContent - New message content
    * @returns {Promise<Message>} Updated message
    */
-  async editMessage(message, newContent) {
+  async editMessage(message: any, newContent: any) {
     try {
       if (!message || !message.edit) {
         throw new Error("Message object doesn't support editing");
@@ -46,7 +48,7 @@ class MessageEnhancementService {
    * @param {boolean} deleteForEveryone - Delete for all participants
    * @returns {Promise<boolean>} Success status
    */
-  async deleteMessage(message, deleteForEveryone = false) {
+  async deleteMessage(message: any, deleteForEveryone = false) {
     try {
       if (!message || !message.delete) {
         throw new Error("Message object doesn't support deletion");
@@ -67,7 +69,7 @@ class MessageEnhancementService {
    * @param {string} emoji - Emoji string (❤️, 😂, 😮, 😢, 🙏, 🔥)
    * @returns {Promise<boolean>} Success status
    */
-  async addReaction(message, emoji) {
+  async addReaction(message: any, emoji: any) {
     try {
       if (!message || !message.react) {
         throw new Error("Message object doesn't support reactions");
@@ -93,7 +95,7 @@ class MessageEnhancementService {
    * @param {Message} message - WhatsApp message object
    * @returns {Promise<Array>} Array of reaction objects
    */
-  async getReactions(message) {
+  async getReactions(message: any) {
     try {
       if (!message) {
         throw new Error("Message object is required");
@@ -126,7 +128,7 @@ class MessageEnhancementService {
    * @param {Chat} targetChat - Target chat object
    * @returns {Promise<Message>} Forwarded message
    */
-  async forwardMessage(message, targetChat) {
+  async forwardMessage(message: any, targetChat: any) {
     try {
       if (!message || !message.forward) {
         throw new Error("Message object doesn't support forwarding");
@@ -150,7 +152,7 @@ class MessageEnhancementService {
    * @param {Message} message - WhatsApp message object
    * @returns {Promise<Message>} Quoted message object
    */
-  async getQuotedMessage(message) {
+  async getQuotedMessage(message: any) {
     try {
       if (!message) {
         throw new Error("Message object is required");
@@ -185,7 +187,7 @@ class MessageEnhancementService {
    * @param {number} duration - Duration in seconds (0 = permanent)
    * @returns {Promise<boolean>} Success status
    */
-  async pinMessage(message, duration = 0) {
+  async pinMessage(message: any, duration = 0) {
     try {
       if (!message || !message.pin) {
         throw new Error("Message object doesn't support pinning");
@@ -205,7 +207,7 @@ class MessageEnhancementService {
    * @param {Message} message - WhatsApp message object
    * @returns {Promise<boolean>} Success status
    */
-  async unpinMessage(message) {
+  async unpinMessage(message: any) {
     try {
       if (!message || !message.unpin) {
         throw new Error("Message object doesn't support unpinning");
@@ -225,7 +227,7 @@ class MessageEnhancementService {
    * @param {Message} message - WhatsApp message object
    * @returns {Promise<boolean>} Success status
    */
-  async starMessage(message) {
+  async starMessage(message: any) {
     try {
       if (!message || !message.star) {
         throw new Error("Message object doesn't support starring");
@@ -245,7 +247,7 @@ class MessageEnhancementService {
    * @param {Message} message - WhatsApp message object
    * @returns {Promise<boolean>} Success status
    */
-  async unstarMessage(message) {
+  async unstarMessage(message: any) {
     try {
       if (!message || !message.unstar) {
         throw new Error("Message object doesn't support unstarring");
@@ -265,7 +267,7 @@ class MessageEnhancementService {
    * @param {Message} message - WhatsApp message object
    * @returns {Array} Array of mentioned user IDs
    */
-  getMentions(message) {
+  getMentions(message: any) {
     try {
       if (!message) {
         throw new Error("Message object is required");
@@ -285,7 +287,7 @@ class MessageEnhancementService {
    * @param {Message} message - WhatsApp message object
    * @returns {boolean} Has media status
    */
-  hasMedia(message) {
+  hasMedia(message: any) {
     return message?.hasMedia || false;
   }
 
@@ -294,7 +296,7 @@ class MessageEnhancementService {
    * @param {Message} message - WhatsApp message object
    * @returns {Object} Message metadata
    */
-  getMessageInfo(message) {
+  getMessageInfo(message: any) {
     try {
       return {
         id: message.id?.id || 'unknown',
@@ -318,7 +320,7 @@ class MessageEnhancementService {
 }
 
 // Export singleton instance
-let instance = null;
+let instance: any = null;
 export function getMessageEnhancementService() {
   if (!instance) {
     instance = new MessageEnhancementService();

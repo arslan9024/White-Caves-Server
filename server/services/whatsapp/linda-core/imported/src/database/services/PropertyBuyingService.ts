@@ -12,11 +12,12 @@ import ValidationHelper from '../ValidationHelper.js';
 import QueryHelper from '../QueryHelper.js';
 
 class PropertyBuyingService {
+  [key: string]: any;
   /**
    * Create new buying record
    * Validates: buyer exists, property exists, seller exists
    */
-  static async createBuyingRecord(buyingData) {
+  static async createBuyingRecord(buyingData: any) {
     try {
       // Validate buyer exists
       const buyer = await Person.findById(buyingData.buyerId);
@@ -40,7 +41,7 @@ class PropertyBuyingService {
       const linkId = `BUY-${new Date().toISOString().split('T')[0].replace(/-/g, '')}-${Math.random().toString(36).substr(2, 5).toUpperCase()}`;
 
       // Create buying record
-      const record = new PropertyBuying({
+      const record: any = new PropertyBuying({
         linkId,
         buyerId: buyingData.buyerId,
         sellerId: buyingData.sellerId,
@@ -76,7 +77,7 @@ class PropertyBuyingService {
   /**
    * Get buyer's purchase history
    */
-  static async getBuyerPurchases(buyerId) {
+  static async getBuyerPurchases(buyerId: any) {
     try {
       const purchases = await PropertyBuying.find({
         buyerId
@@ -88,7 +89,7 @@ class PropertyBuyingService {
       return {
         success: true,
         count: purchases.length,
-        purchases: purchases.map(p => ({
+        purchases: purchases.map((p: any) => ({
           linkId: p.linkId,
           propertyId: p.propertyId.propertyId,
           clusterId: p.propertyId.clusterId.clusterId,
@@ -108,7 +109,7 @@ class PropertyBuyingService {
   /**
    * Get seller's sale history
    */
-  static async getSellerSales(sellerId) {
+  static async getSellerSales(sellerId: any) {
     try {
       const sales = await PropertyBuying.find({
         sellerId
@@ -120,7 +121,7 @@ class PropertyBuyingService {
       return {
         success: true,
         count: sales.length,
-        sales: sales.map(s => ({
+        sales: sales.map((s: any) => ({
           linkId: s.linkId,
           propertyId: s.propertyId.propertyId,
           clusterId: s.propertyId.clusterId.clusterId,
@@ -139,7 +140,7 @@ class PropertyBuyingService {
   /**
    * Get property sales history
    */
-  static async getPropertySalesHistory(propertyId) {
+  static async getPropertySalesHistory(propertyId: any) {
     try {
       const property = await Property.findOne({ propertyId });
       if (!property) {
@@ -153,7 +154,7 @@ class PropertyBuyingService {
       return {
         success: true,
         count: sales.length,
-        sales: sales.map(s => ({
+        sales: sales.map((s: any) => ({
           linkId: s.linkId,
           buyerName: `${s.buyerId.firstName} ${s.buyerId.lastName}`,
           sellerName: `${s.sellerId.firstName} ${s.sellerId.lastName}`,
@@ -170,9 +171,9 @@ class PropertyBuyingService {
   /**
    * Record payment
    */
-  static async recordPayment(linkId, paymentData) {
+  static async recordPayment(linkId: any, paymentData: any) {
     try {
-      const record = await PropertyBuying.findOne({ linkId });
+      const record: any = await PropertyBuying.findOne({ linkId });
       if (!record) {
         return { success: false, error: 'Buying record not found' };
       }
@@ -211,9 +212,9 @@ class PropertyBuyingService {
   /**
    * Get payment status
    */
-  static async getPaymentStatus(linkId) {
+  static async getPaymentStatus(linkId: any) {
     try {
-      const record = await PropertyBuying.findOne({ linkId });
+      const record: any = await PropertyBuying.findOne({ linkId });
       if (!record) {
         return { success: false, error: 'Buying record not found' };
       }
@@ -229,7 +230,7 @@ class PropertyBuyingService {
           remainingBalance,
           paymentPercentage: paymentPercentage.toFixed(2),
           paymentCount: record.payments.length,
-          payments: record.payments.map(p => ({
+          payments: record.payments.map((p: any) => ({
             date: p.paymentDate,
             amount: p.amount,
             type: p.paymentType,
@@ -245,9 +246,9 @@ class PropertyBuyingService {
   /**
    * Complete transaction and create ownership
    */
-  static async completeTransaction(linkId) {
+  static async completeTransaction(linkId: any) {
     try {
-      const record = await PropertyBuying.findOne({ linkId });
+      const record: any = await PropertyBuying.findOne({ linkId });
       if (!record) {
         return { success: false, error: 'Buying record not found' };
       }
@@ -293,14 +294,14 @@ class PropertyBuyingService {
   /**
    * Get purchasing power analysis
    */
-  static async getPurchasingPower(buyerId) {
+  static async getPurchasingPower(buyerId: any) {
     try {
       const purchases = await PropertyBuying.find({
         buyerId,
         status: { $ne: 'cancelled' }
       });
 
-      const stats = {
+      const stats: Record<string, any> = {
         totalPurchases: purchases.length,
         totalInvested: 0,
         totalDownPayments: 0,
@@ -311,7 +312,7 @@ class PropertyBuyingService {
         pendingTransactions: 0
       };
 
-      purchases.forEach(purchase => {
+      purchases.forEach((purchase: any) => {
         stats.totalInvested += purchase.purchasePrice;
         stats.totalDownPayments += purchase.downPayment;
         stats.totalMortgageAmount += purchase.mortgageAmount;
@@ -337,14 +338,14 @@ class PropertyBuyingService {
   /**
    * Get mortgage analysis
    */
-  static async getMortgageAnalysis(buyerId) {
+  static async getMortgageAnalysis(buyerId: any) {
     try {
       const mortgaged = await PropertyBuying.find({
         buyerId,
         mortgageAmount: { $gt: 0 }
       });
 
-      const stats = {
+      const stats: Record<string, any> = {
         totalMortgages: mortgaged.length,
         totalMortgageAmount: 0,
         totalDownPayments: 0,
@@ -353,7 +354,7 @@ class PropertyBuyingService {
         byProvider: {}
       };
 
-      mortgaged.forEach(purchase => {
+      mortgaged.forEach((purchase: any) => {
         stats.totalMortgageAmount += purchase.mortgageAmount;
         stats.totalDownPayments += purchase.downPayment;
         stats.avgMortgageRate += purchase.mortgageRate;
@@ -386,7 +387,7 @@ class PropertyBuyingService {
   /**
    * Get buying record by ID
    */
-  static async findById(linkId) {
+  static async findById(linkId: any) {
     try {
       const buying = await PropertyBuying.findOne({ linkId })
         .populate('buyerId')
@@ -409,7 +410,7 @@ class PropertyBuyingService {
   /**
    * Get all buying records
    */
-  static async getAll(filter = {}, limit = 100) {
+  static async getAll(filter: Record<string, any> = {}, limit = 100) {
     try {
       const records = await PropertyBuying.find(filter)
         .populate('buyerId')
@@ -423,7 +424,7 @@ class PropertyBuyingService {
       return {
         success: true,
         count: records.length,
-        records: records.map(r => r.toObject())
+        records: records.map((r: any) => r.toObject())
       };
     } catch (error: any) {
       return { success: false, error: error.message };

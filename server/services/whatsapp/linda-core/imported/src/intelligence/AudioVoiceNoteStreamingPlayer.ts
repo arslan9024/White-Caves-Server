@@ -6,7 +6,10 @@
  */
 
 export class AudioVoiceNoteStreamingPlayer {
-  constructor(config = {}) {
+  supportedMimeTypes: any;
+  maxStreamSizeBytes: any;
+
+  constructor(config: Record<string, any> = {}) {
     this.supportedMimeTypes = ['audio/ogg; codecs=opus', 'audio/mp4', 'audio/mpeg', 'audio/wav'];
     this.maxStreamSizeBytes = config.maxStreamSizeBytes || 25 * 1024 * 1024; // 25MB
   }
@@ -17,7 +20,7 @@ export class AudioVoiceNoteStreamingPlayer {
    * @param {string} mimeType
    * @returns {{ canStream: boolean, headers: Object, sizeBytes: number }}
    */
-  prepareAudioStream(audioBuffer, mimeType = 'audio/ogg; codecs=opus') {
+  prepareAudioStream(audioBuffer: any, mimeType = 'audio/ogg; codecs=opus') {
     if (!Buffer.isBuffer(audioBuffer) || audioBuffer.length === 0) {
       return { canStream: false, headers: {}, sizeBytes: 0 };
     }

@@ -1,21 +1,21 @@
-const positiveInteger = (value, maximum, label) => {
+const positiveInteger = (value: any, maximum: any, label: any) => {
   if (!/^[1-9]\d*$/.test(String(value)) || Number(value) > maximum) {
     throw new Error(`${label} must be an integer between 1 and ${maximum}`);
   }
   return Number(value);
 };
-const safeLabel = value => String(value).replace(/[\x00-\x1f\x7f-\x9f]/g, ' ').slice(0, 100);
-const envInteger = (name, fallback, maximum) => {
+const safeLabel = (value: any) => String(value).replace(/[\x00-\x1f\x7f-\x9f]/g, ' ').slice(0, 100);
+const envInteger = (name: any, fallback: any, maximum: any) => {
   const value = Number(process.env[name]);
   return Number.isSafeInteger(value) && value > 0 ? Math.min(value, maximum) : fallback;
 };
-const preview = message => {
+const preview = (message: any) => {
   if (!message) return '';
   const body = String(message.body || '').replace(/[\x00-\x1f\x7f-\x9f]+/g, ' ').replace(/\s+/g, ' ').trim();
   if (body) return body.length > 48 ? `${body.slice(0, 47)}…` : body;
   return message.hasMedia ? `[${message.type || 'media'}]` : `[${message.type || 'message'}]`;
 };
-const timeAgo = (seconds, now = Date.now()) => {
+const timeAgo = (seconds: any, now = Date.now()) => {
   if (!seconds) return 'unknown time';
   const diff = Math.max(0, Math.round(now / 1000 - seconds));
   if (diff < 60) return 'just now';
@@ -23,10 +23,10 @@ const timeAgo = (seconds, now = Date.now()) => {
   if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
   return `${Math.floor(diff / 86400)}d ago`;
 };
-const formatCount = entry => (entry.messages === null ? '?' : `${entry.messages}${entry.capped ? '+' : ''}`);
-const isConversationId = id => typeof id === 'string' && /@(c\.us|g\.us|lid)$/.test(id);
-const unreadOf = chat => Math.max(0, Number(chat?.unreadCount) || 0);
-const applyEntry = (totals, entry, sign) => {
+const formatCount = (entry: any) => (entry.messages === null ? '?' : `${entry.messages}${entry.capped ? '+' : ''}`);
+const isConversationId = (id: any) => typeof id === 'string' && /@(c\.us|g\.us|lid)$/.test(id);
+const unreadOf = (chat: any) => Math.max(0, Number(chat?.unreadCount) || 0);
+const applyEntry = (totals: any, entry: any, sign: any) => {
   totals.totalChats += sign;
   if (entry.group) totals.groups += sign;
   else totals.people += sign;
@@ -35,7 +35,7 @@ const applyEntry = (totals, entry, sign) => {
 };
 
 /** Short summary lines of a conversation report for the OUTPUT panel. */
-export function conversationSummaryLines(report, { top = 5, now = Date.now() } = {}) {
+export function conversationSummaryLines(report: any, { top = 5, now = Date.now() }: Record<string, any> = {}) {
   if (!report) return [];
   const last = report.last;
   const lines = [
@@ -46,9 +46,9 @@ export function conversationSummaryLines(report, { top = 5, now = Date.now() } =
       `${last.lastFromMe === null ? '' : last.lastFromMe ? 'you: ' : 'them: '}${last.lastPreview || '(no preview)'} · ${formatCount(last)} msgs` :
       'Last conversation: none',
   ];
-  const ranked = report.entries.filter(entry => entry.messages !== null).slice(0, top);
+  const ranked = report.entries.filter((entry: any) => entry.messages !== null).slice(0, top);
   if (ranked.length) {
-    lines.push(`Recent chats (messages each): ${ranked.map(entry => `#${entry.number} ${entry.name.slice(0, 18)} ${formatCount(entry)}`).join(' | ')}`);
+    lines.push(`Recent chats (messages each): ${ranked.map((entry: any) => `#${entry.number} ${entry.name.slice(0, 18)} ${formatCount(entry)}`).join(' | ')}`);
   }
   lines.push(`Report ${new Date(report.generatedAt).toLocaleTimeString()} · ${(report.durationMs / 1000).toFixed(1)}s · ` +
     `count limit ${report.perChatLimit}/chat${report.skippedChats ? ` · ${report.skippedChats} chats not counted` : ''} · full list: convos`);
@@ -56,7 +56,7 @@ export function conversationSummaryLines(report, { top = 5, now = Date.now() } =
 }
 
 /** Full per-conversation table for the `convos` command. */
-export function conversationReportLines(report, { now = Date.now() } = {}) {
+export function conversationReportLines(report: any, { now = Date.now() }: Record<string, any> = {}) {
   if (!report) return ['No conversation report yet. Run: convos [phone]'];
   const lines = [`CONVERSATION REPORT | ${report.phone}`, ...conversationSummaryLines(report, { top: 0, now }), ''];
   lines.push(`${'#'.padStart(4)}  ${'Chat'.padEnd(32)} ${'Msgs'.padStart(6)} ${'In'.padStart(5)} ${'Out'.padStart(5)} ${'Unread'.padStart(6)}  Last activity`);
@@ -70,7 +70,16 @@ export function conversationReportLines(report, { now = Date.now() } = {}) {
 }
 
 export class TerminalConversationAnalysis {
-  constructor({ accountClients, getFlowDeps, output = console.log, onInboxChange = null }) {
+  accountClients: any;
+  getFlowDeps: any;
+  output: any;
+  snapshots: any;
+  reports: any;
+  inboxes: any;
+  listenedClients: any;
+  onInboxChange: any;
+
+  constructor({ accountClients, getFlowDeps, output = console.log, onInboxChange = null }: any) {
     this.accountClients = accountClients;
     this.getFlowDeps = getFlowDeps;
     this.output = output;
@@ -81,12 +90,12 @@ export class TerminalConversationAnalysis {
     this.onInboxChange = onInboxChange;
   }
 
-  async connected(requestedPhone) {
+  async connected(requestedPhone: any) {
     const deps = this.getFlowDeps();
     const configs = deps.sharedContext.accountConfigManager;
     const requested = requestedPhone || configs?.getMasterPhoneNumber();
     if (!requested) throw new Error('Configure a master account before inspecting conversations');
-    const phone = configs?.getAllAccounts().find(account =>
+    const phone = configs?.getAllAccounts().find((account: any) =>
       account.phoneNumber.replace(/^\+/, '') === requested.replace(/^\+/, ''))?.phoneNumber || requested;
     const client = this.accountClients.get(phone);
     if (!client || deps.connectionManagers.get(phone)?.state !== 'CONNECTED' ||
@@ -96,17 +105,17 @@ export class TerminalConversationAnalysis {
     return { phone, client };
   }
 
-  async list(phoneNumber, requestedPage = '1') {
+  async list(phoneNumber: any, requestedPage = '1') {
     const page = positiveInteger(requestedPage, 10000, 'Page');
     const { phone, client } = await this.connected(phoneNumber);
     let snapshot = this.snapshots.get(phone);
     if (page === 1) {
-      const chats = [...await client.getChats()].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+      const chats = [...await client.getChats()].sort((a: any, b: any) => (b.timestamp || 0) - (a.timestamp || 0));
       if (this.accountClients.get(phone) !== client || this.getFlowDeps().connectionManagers.get(phone)?.state !== 'CONNECTED') {
         throw new Error('Account connection changed while listing chats; retry after recovery');
       }
       const seen = new Set();
-      const entries = [];
+      const entries: any[] = [];
       for (const chat of chats) {
         const id = chat.id?._serialized;
         if (!id || seen.has(id) || !/@(c\.us|g\.us|lid)$/.test(id)) continue;
@@ -129,7 +138,7 @@ export class TerminalConversationAnalysis {
     return snapshot.entries.length;
   }
 
-  async analyze(phoneNumber, requestedNumber, requestedLimit = '100') {
+  async analyze(phoneNumber: any, requestedNumber: any, requestedLimit = '100') {
     const number = positiveInteger(requestedNumber, 1000000, 'Chat number');
     const limit = positiveInteger(requestedLimit, 500, 'Message limit');
     const { phone, client } = await this.connected(phoneNumber);
@@ -143,17 +152,17 @@ export class TerminalConversationAnalysis {
       throw new Error('Account connection changed during analysis; retry with a fresh chats list');
     }
     const seen = new Set();
-    const messages = fetched.filter(message => {
+    const messages = fetched.filter((message: any) => {
       const id = message.id?._serialized;
       if (!id || seen.has(id)) return false;
       seen.add(id);
       return true;
-    }).slice(-limit).sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
-    const incoming = messages.filter(message => !message.fromMe).length;
+    }).slice(-limit).sort((a: any, b: any) => (a.timestamp || 0) - (b.timestamp || 0));
+    const incoming = messages.filter((message: any) => !message.fromMe).length;
     const report = {
       messages: messages.length, incoming, outgoing: messages.length - incoming,
-      media: messages.filter(message => message.hasMedia).length,
-      incomingQuestions: messages.filter(message => !message.fromMe && /\?/.test(message.body || '')).length,
+      media: messages.filter((message: any) => message.hasMedia).length,
+      incomingQuestions: messages.filter((message: any) => !message.fromMe && /\?/.test(message.body || '')).length,
       latestDirection: messages.length ? (messages.at(-1).fromMe ? 'outgoing' : 'incoming') : 'none',
     };
     this.output([
@@ -172,12 +181,12 @@ export class TerminalConversationAnalysis {
    * number of messages per chat (counted up to `perChatLimit`; `capped` marks "or more").
    * Chat numbers match the `chats` list, so `analyze <phone> <n>` works afterwards.
    */
-  async overview(phoneNumber, {
+  async overview(phoneNumber: any, {
     perChatLimit = envInteger('LINDA_CHAT_REPORT_LIMIT', 200, 5000),
     maxChats = envInteger('LINDA_CHAT_REPORT_MAX_CHATS', 500, 100000),
     concurrency = 3,
     onProgress = null,
-  } = {}) {
+  }: Record<string, any> = {}) {
     const { phone, client } = await this.connected(phoneNumber);
     const startedAt = Date.now();
     const stillConnected = () => this.accountClients.get(phone) === client &&
@@ -185,15 +194,15 @@ export class TerminalConversationAnalysis {
     const chats = await client.getChats();
     if (!stillConnected()) throw new Error('Account connection changed while reading chats; retry after recovery');
     const seen = new Set();
-    const valid = [];
+    const valid: any[] = [];
     for (const chat of chats) {
       const id = chat.id?._serialized;
       if (!id || seen.has(id) || !/@(c\.us|g\.us|lid)$/.test(id)) continue;
       seen.add(id);
       valid.push(chat);
     }
-    valid.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-    const entries = valid.map((chat, index) => ({
+    valid.sort((a: any, b: any) => (b.timestamp || 0) - (a.timestamp || 0));
+    const entries = valid.map((chat: any, index: any) => ({
       number: index + 1,
       id: chat.id._serialized,
       name: safeLabel(chat.name || chat.id.user || chat.id._serialized),
@@ -207,7 +216,7 @@ export class TerminalConversationAnalysis {
       outgoing: 0,
       capped: false,
     }));
-    this.snapshots.set(phone, { client, entries: entries.map(({ id, name, group }) => ({ id, name, group })) });
+    this.snapshots.set(phone, { client, entries: entries.map(({ id, name, group }: any) => ({ id, name, group })) });
 
     const toCount = entries.slice(0, maxChats);
     let next = 0;
@@ -218,16 +227,17 @@ export class TerminalConversationAnalysis {
         try {
           const fetched = await valid[entry.number - 1].fetchMessages({ limit: perChatLimit });
           const ids = new Set();
-          const messages = fetched.filter(message => {
+          const messages = fetched.filter((message: any) => {
             const id = message.id?._serialized;
             if (!id) return true;
             if (ids.has(id)) return false;
             ids.add(id);
             return true;
           });
-          entry.messages = messages.length;
-          entry.outgoing = messages.filter(message => message.fromMe).length;
-          entry.incoming = entry.messages - entry.outgoing;
+          const msgCount = messages.length;
+          entry.outgoing = messages.filter((message: any) => message.fromMe).length;
+          entry.messages = msgCount;
+          entry.incoming = msgCount - entry.outgoing;
           entry.capped = fetched.length >= perChatLimit;
         } catch {
           entry.messages = null;
@@ -239,25 +249,25 @@ export class TerminalConversationAnalysis {
     };
     await Promise.all(Array.from({ length: Math.max(1, Math.min(concurrency, toCount.length)) }, worker));
 
-    const counted = toCount.filter(entry => entry.messages !== null);
+    const counted = toCount.filter((entry: any) => entry.messages !== null);
     const report = {
       phone,
       generatedAt: Date.now(),
       durationMs: Date.now() - startedAt,
       perChatLimit,
       totalChats: entries.length,
-      individualChats: entries.filter(entry => !entry.group).length,
-      groupChats: entries.filter(entry => entry.group).length,
-      unreadChats: entries.filter(entry => entry.unread > 0).length,
-      unreadMessages: entries.reduce((sum, entry) => sum + entry.unread, 0),
+      individualChats: entries.filter((entry: any) => !entry.group).length,
+      groupChats: entries.filter((entry: any) => entry.group).length,
+      unreadChats: entries.filter((entry: any) => entry.unread > 0).length,
+      unreadMessages: entries.reduce((sum: any, entry: any) => sum + entry.unread, 0),
       countedChats: counted.length,
       skippedChats: entries.length - counted.length,
-      totalMessages: counted.reduce((sum, entry) => sum + entry.messages, 0),
-      incoming: counted.reduce((sum, entry) => sum + entry.incoming, 0),
-      outgoing: counted.reduce((sum, entry) => sum + entry.outgoing, 0),
-      cappedChats: counted.filter(entry => entry.capped).length,
+      totalMessages: counted.reduce((sum: any, entry: any) => sum + entry.messages, 0),
+      incoming: counted.reduce((sum: any, entry: any) => sum + entry.incoming, 0),
+      outgoing: counted.reduce((sum: any, entry: any) => sum + entry.outgoing, 0),
+      cappedChats: counted.filter((entry: any) => entry.capped).length,
       last: entries[0] || null,
-      busiest: [...counted].sort((a, b) => b.messages - a.messages)[0] || null,
+      busiest: [...counted].sort((a: any, b: any) => b.messages - a.messages)[0] || null,
       entries,
     };
     this.reports.set(phone, report);
@@ -274,11 +284,11 @@ export class TerminalConversationAnalysis {
    *   chat_removed(chat) → drop the chat from both totals
    * Totals are kept as running sums, so each event adjusts them by the per-chat delta.
    */
-  async counts(phoneNumber, { refresh = false } = {}) {
+  async counts(phoneNumber: any, { refresh = false }: Record<string, any> = {}) {
     const { phone, client } = await this.connected(phoneNumber);
     const existing = this.inboxes.get(phone);
     if (existing?.client === client && (existing.loading || !refresh)) return existing.loading || existing.totals;
-    const inbox = {
+    const inbox: any = {
       client, chats: new Map(), ready: false, touched: new Set(), discovered: new Set(),
       totals: { phone, at: Date.now(), totalChats: 0, people: 0, groups: 0, unreadChats: 0, unreadMessages: 0 },
     };
@@ -320,15 +330,15 @@ export class TerminalConversationAnalysis {
     return inbox.loading;
   }
 
-  listenForInboxChanges(phone, client) {
+  listenForInboxChanges(phone: any, client: any) {
     if (this.listenedClients.has(client) || typeof client.on !== 'function') return;
     this.listenedClients.add(client);
     const current = () => {
-      const inbox = this.inboxes.get(phone);
+      const inbox: any = this.inboxes.get(phone);
       return inbox?.client === client && this.accountClients.get(phone) === client &&
         this.getFlowDeps().connectionManagers.get(phone)?.state === 'CONNECTED' ? inbox : null;
     };
-    const update = (inbox, id, change) => {
+    const update = (inbox: any, id: any, change: any) => {
       const before = inbox.chats.get(id);
       const after = change(before);
       if (before?.group === after?.group && before?.unread === after?.unread) return;
@@ -342,18 +352,18 @@ export class TerminalConversationAnalysis {
       inbox.totals.at = Date.now();
       if (inbox.ready) this.onInboxChange?.(phone, inbox.totals);
     };
-    client.on('unread_count', chat => {
-      const inbox = current();
+    client.on('unread_count', (chat: any) => {
+      const inbox: any = current();
       const id = chat?.id?._serialized;
       if (!inbox || !isConversationId(id)) return;
       if (!inbox.ready) inbox.touched.add(id);
-      update(inbox, id, before => ({
+      update(inbox, id, (before: any) => ({
         group: before?.group ?? (chat.isGroup === true || id.endsWith('@g.us')),
         unread: unreadOf(chat),
       }));
     });
-    const discover = message => {
-      const inbox = current();
+    const discover = (message: any) => {
+      const inbox: any = current();
       const remote = message?.id?.remote;
       const id = remote?._serialized || remote || (message?.fromMe ? message?.to : message?.from);
       if (!inbox || !isConversationId(id)) return;
@@ -365,8 +375,8 @@ export class TerminalConversationAnalysis {
     };
     client.on('message', discover);
     client.on('message_create', discover);
-    client.on('chat_removed', chat => {
-      const inbox = current();
+    client.on('chat_removed', (chat: any) => {
+      const inbox: any = current();
       const id = chat?.id?._serialized;
       if (!inbox || !isConversationId(id)) return;
       if (!inbox.ready) inbox.touched.add(id);
@@ -374,7 +384,7 @@ export class TerminalConversationAnalysis {
     });
   }
 
-  getCounts(phone) {
+  getCounts(phone: any) {
     if (!phone) return null;
     const bare = String(phone).replace(/^\+/, '');
     for (const [key, inbox] of this.inboxes) {
@@ -385,7 +395,7 @@ export class TerminalConversationAnalysis {
     return null;
   }
 
-  getReport(phone) {
+  getReport(phone: any) {
     if (!phone) return null;
     if (this.reports.has(phone)) return this.reports.get(phone);
     const bare = String(phone).replace(/^\+/, '');
@@ -393,7 +403,7 @@ export class TerminalConversationAnalysis {
     return null;
   }
 
-  clear(phone) {
+  clear(phone: any) {
     this.snapshots.delete(phone);
     this.reports.delete(phone);
     this.inboxes.delete(phone);

@@ -21,7 +21,7 @@ export function respondFailure(
 
 export const notImplemented =
   (feature: string, backendRoute: string): RequestHandler =>
-  (_req, res) => {
+  (_req: any, res: any) => {
     res.status(501).json({
       success: false,
       error: 'NOT_IMPLEMENTED_ON_SERVERLESS',

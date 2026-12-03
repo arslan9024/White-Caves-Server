@@ -21,7 +21,7 @@ export class SupplyWaveImpactAnalyzer {
     upcomingHandoverUnits,
     currentAverageRentAed,
     annualAbsorptionCapacityUnits = 3000
-  }) {
+  }: any) {
     const supplyExpansionPct = existingStockUnits > 0 ? (upcomingHandoverUnits / existingStockUnits) * 100 : 0;
     const oversupplyRatio = annualAbsorptionCapacityUnits > 0 ? upcomingHandoverUnits / annualAbsorptionCapacityUnits : 1;
 

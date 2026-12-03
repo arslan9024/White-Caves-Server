@@ -16,7 +16,7 @@ import GorahaContactVerificationService from '../../integrations/goraha/GorahaCo
 /**
  * Handle administrative slash commands (/admin ...)
  */
-export async function handleAdminCommand(msg, { adminConfigModule, analyticsModule, getAllConnectionDiagnostics }) {
+export async function handleAdminCommand(msg: any, { adminConfigModule, analyticsModule, getAllConnectionDiagnostics }: any) {
   const isAdmin = adminConfigModule.verifyAdminAccess(msg.from).authorized;
   if (!isAdmin) {
     await msg.reply('❌ Not authorized for admin commands');
@@ -43,7 +43,7 @@ export async function handleAdminCommand(msg, { adminConfigModule, analyticsModu
       }
       case 'list-perms': {
         const perms = adminConfigModule.listPermissions(msg.from);
-        await msg.reply(`👤 Your permissions:\n${Object.entries(perms).map(([k, v]) => `${k}: ${v ? '✅' : '❌'}`).join('\n')}`);
+        await msg.reply(`👤 Your permissions:\n${Object.entries(perms).map(([k, v]: any) => `${k}: ${v ? '✅' : '❌'}`).join('\n')}`);
         break;
       }
       case 'get-health': {
@@ -93,7 +93,7 @@ export async function handleAdminCommand(msg, { adminConfigModule, analyticsModu
 /**
  * Handle report slash commands (/report ...)
  */
-export async function handleReportCommand(msg, reportGeneratorModule) {
+export async function handleReportCommand(msg: any, reportGeneratorModule: any) {
   const parts = msg.body.split(' ');
   const reportType = parts[1]?.toLowerCase();
 
@@ -132,7 +132,7 @@ export async function handleReportCommand(msg, reportGeneratorModule) {
 /**
  * Handle dashboard slash command (/dashboard)
  */
-export async function handleDashboardCommand(msg, analyticsModule) {
+export async function handleDashboardCommand(msg: any, analyticsModule: any) {
   try {
     const snapshot = analyticsModule.getDashboardSnapshot();
     await msg.reply(`📊 ANALYTICS DASHBOARD
@@ -151,7 +151,7 @@ export async function handleDashboardCommand(msg, analyticsModule) {
 /**
  * Handle Goraha verification (!verify-goraha)
  */
-export async function handleGorahaVerification(msg, client, gorahaRef, logBot) {
+export async function handleGorahaVerification(msg: any, client: any, gorahaRef: any, logBot: any) {
   logBot('📌 Goraha verification requested', 'info');
 
   try {
@@ -187,7 +187,7 @@ export async function handleGorahaVerification(msg, client, gorahaRef, logBot) {
       const numbersList = gorahaRef.current.getNumbersSansWhatsApp();
       if (numbersList.length > 0 && numbersList.length <= 10) {
         resultMessage += '\nNumbers without WhatsApp:\n';
-        numbersList.forEach((item, idx) => {
+        numbersList.forEach((item: any, idx: any) => {
           resultMessage += `${idx + 1}. ${item.name}: ${item.number}\n`;
         });
       } else if (numbersList.length > 10) {

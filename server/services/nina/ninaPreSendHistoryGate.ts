@@ -97,7 +97,7 @@ async function checkGorahaContacts(digits: string): Promise<{ isSaved: boolean; 
     path.resolve(process.cwd(), '..', 'secrets', 'google', 'goraha-key.json'),
     path.resolve(process.cwd(), '..', 'secrets', 'goraha-key.json'),
   ];
-  const keyPath = keyPaths.find(p => fs.existsSync(p));
+  const keyPath = keyPaths.find((p: any) => fs.existsSync(p));
 
   // If no key on disk, fall back to env var
   let credentials: Record<string, unknown> | null = null;
@@ -183,7 +183,7 @@ export async function evaluatePreSend(
 
   // 4. Determine scenario and assigned account
   if (hasWhatsAppHistory && historicAccountId) {
-    const account = NINA_HUNTER_FLEET.find(a => a.id === historicAccountId) || PRIMARY_MASTER_ACCOUNT;
+    const account = NINA_HUNTER_FLEET.find((a: any) => a.id === historicAccountId) || PRIMARY_MASTER_ACCOUNT;
     return {
       phone: rawPhone,
       scenario: 'SCENARIO_A_HISTORIC_THREAD',

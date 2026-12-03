@@ -200,7 +200,7 @@ describe('Auth Routes — /api/auth', () => {
       expect(res.status).toBe(204);
       expect(res.headers['cache-control']).toBe('no-store');
       expect(
-        setCookie?.some(cookie => cookie.startsWith('csrf_token=') && cookie.includes('Path=/'))
+        setCookie?.some((cookie: any) => cookie.startsWith('csrf_token=') && cookie.includes('Path=/'))
       ).toBe(true);
     });
   });

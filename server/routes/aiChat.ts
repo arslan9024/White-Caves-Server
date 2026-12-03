@@ -93,7 +93,7 @@ router.post(
     }
 
     const validMessages = messages.filter(
-      message => message && typeof message.role === 'string' && typeof message.content === 'string'
+      (message: any) => message && typeof message.role === 'string' && typeof message.content === 'string'
     );
 
     if (validMessages.length === 0) {

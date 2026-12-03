@@ -6,6 +6,8 @@
  */
 
 export class SpeechToIntentFastMatcher {
+  intentRules: any;
+
   constructor() {
     this.intentRules = [
       { intent: 'BOOK_VIEWING', regex: /viewing|visit|see the unit|inspect|open house|tomorrow|weekend/i },

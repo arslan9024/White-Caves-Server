@@ -7,7 +7,7 @@
 import services from '../../core/ServiceRegistry.js';
 
 export const recoveryMethods = {
-  async autoRecoverPrimaryMaster() {
+  async autoRecoverPrimaryMaster(this: any) {
     if (this.recoveryInProgress) {
       this.logBot('⚠️ Recovery already in progress, skipping...', 'warn');
       return false;
@@ -34,7 +34,7 @@ export const recoveryMethods = {
   },
 
   /** One recovery attempt. Returns true/false to stop, undefined to keep retrying. */
-  async _recoveryAttempt(masterPhone, attempt) {
+  async _recoveryAttempt(this: any, masterPhone: any, attempt: any) {
     if (await this.isPrimaryMasterConnected(masterPhone)) {
       this.botActive = true;
       return true;
@@ -78,12 +78,12 @@ export const recoveryMethods = {
     }
     if (attempt + 1 < this.recoveryRetries) {
       this.logBot(`⏳ Waiting ${this.recoveryDelay}ms before next attempt...`, 'info');
-      await new Promise(resolve => setTimeout(resolve, this.recoveryDelay));
+      await new Promise((resolve: any) => setTimeout(resolve, this.recoveryDelay));
     }
     return undefined;
   },
 
-  async _finishFailedRecovery(masterPhone) {
+  async _finishFailedRecovery(this: any, masterPhone: any) {
     if (await this.isPrimaryMasterConnected(masterPhone)) {
       this.botActive = true;
       return true;
@@ -95,7 +95,7 @@ export const recoveryMethods = {
   },
 
   /** Handle session loss - triggers automatic recovery. */
-  handleSessionLoss(masterPhone) {
+  handleSessionLoss(this: any, masterPhone: any) {
     const phone = masterPhone ||
       (this.accountConfigManager || services.get('accountConfigManager'))?.getMasterPhoneNumber();
     if (!phone) {
@@ -105,12 +105,12 @@ export const recoveryMethods = {
 
     this.botActive = false;
     this.logBot('❌ Primary master session lost. Starting auto-recovery...', 'error');
-    this.autoRecoverPrimaryMaster().catch(err => {
+    this.autoRecoverPrimaryMaster().catch((err: any) => {
       this.logBot(`❌ Recovery error: ${err.message}`, 'error');
     });
   },
 
-  async notifyAdmin(message) {
+  async notifyAdmin(this: any, message: any) {
     try {
       if (this.adminPhone && this.deviceLinkedManager?.sendWhatsAppMessage) {
         await this.deviceLinkedManager.sendWhatsAppMessage(this.adminPhone, message);

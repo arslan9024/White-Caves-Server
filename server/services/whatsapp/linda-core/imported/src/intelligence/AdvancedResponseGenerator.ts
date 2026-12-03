@@ -8,6 +8,9 @@
  */
 
 export class AdvancedResponseGenerator {
+  templates: any;
+  fallbackResponses: any;
+
   constructor() {
     this.templates = {
       greeting: [
@@ -63,7 +66,7 @@ export class AdvancedResponseGenerator {
   /**
    * Generate response based on message and context
    */
-  async generateResponse(message, context = {}) {
+  async generateResponse(message: any, context: Record<string, any> = {}) {
     try {
       // Layer 1: Check if context has suggestion
       if (context.suggestedResponse && context.responseConfidence > 0.75) {
@@ -127,7 +130,7 @@ export class AdvancedResponseGenerator {
   /**
    * Inject extracted entities into template
    */
-  injectEntities(template, entities = {}) {
+  injectEntities(template: any, entities: Record<string, any> = {}) {
     try {
       let result = template;
 
@@ -150,7 +153,7 @@ export class AdvancedResponseGenerator {
   /**
    * Adapt response for negative sentiment
    */
-  adaptForNegativeSentiment(response) {
+  adaptForNegativeSentiment(response: any) {
     return response
       .replace(/!$/, '?, 😔')
       .replace(/\?/, '? I\'m here to help.')
@@ -160,7 +163,7 @@ export class AdvancedResponseGenerator {
   /**
    * Adapt response for positive sentiment
    */
-  adaptForPositiveSentiment(response) {
+  adaptForPositiveSentiment(response: any) {
     if (!response.includes('😊') && !response.includes('🙌')) {
       response += ' 😊';
     }
@@ -170,7 +173,7 @@ export class AdvancedResponseGenerator {
   /**
    * Calculate response confidence score
    */
-  calculateConfidence(message, context = {}) {
+  calculateConfidence(message: any, context: Record<string, any> = {}) {
     try {
       let score = 0.5;  // base
 
@@ -204,14 +207,14 @@ export class AdvancedResponseGenerator {
   /**
    * Select random item from array
    */
-  selectRandom(array) {
+  selectRandom(array: any) {
     return array[Math.floor(Math.random() * array.length)];
   }
 
   /**
    * Add custom template group
    */
-  addTemplates(intent, templates) {
+  addTemplates(intent: any, templates: any) {
     try {
       if (!Array.isArray(templates)) {
         console.warn('⚠️ Templates must be an array');
@@ -229,14 +232,14 @@ export class AdvancedResponseGenerator {
   /**
    * Get template suggestions for intent
    */
-  getTemplates(intent) {
+  getTemplates(intent: any) {
     return this.templates[intent] || null;
   }
 
   /**
    * Generate response with quality scoring
    */
-  async generateWithQualityScore(message, context = {}) {
+  async generateWithQualityScore(message: any, context: Record<string, any> = {}) {
     try {
       const response = await this.generateResponse(message, context);
       
@@ -258,7 +261,7 @@ export class AdvancedResponseGenerator {
   /**
    * Score response relevance to message intent
    */
-  scoreRelevance(response, message) {
+  scoreRelevance(response: any, message: any) {
     try {
       if (!message.intent) return 0.5;
 
@@ -269,8 +272,8 @@ export class AdvancedResponseGenerator {
         'appreciation': ['thank', 'help', 'welcome'],
       };
 
-      const words = intentWords[message.intent] || [];
-      const matchCount = words.filter(w => response.toLowerCase().includes(w)).length;
+      const words = (intentWords as Record<string, any>)[message.intent] || [];
+      const matchCount = words.filter((w: any) => response.toLowerCase().includes(w)).length;
       
       return Math.min((matchCount / Math.max(words.length, 1)) * 0.9 + 0.1, 1.0);
     } catch (error: any) {
@@ -281,7 +284,7 @@ export class AdvancedResponseGenerator {
   /**
    * Score response completeness
    */
-  scoreCompleteness(response, message) {
+  scoreCompleteness(response: any, message: any) {
     try {
       const hasEntities = response.match(/\{[^}]+\}/g) === null;  // All placeholders filled
       const isLongEnough = response.length > 10;
@@ -297,7 +300,7 @@ export class AdvancedResponseGenerator {
   /**
    * Score tone match with message sentiment
    */
-  scoreTone(response, message) {
+  scoreTone(response: any, message: any) {
     try {
       if (!message.sentiment) return 0.5;
 
@@ -320,7 +323,7 @@ export class AdvancedResponseGenerator {
   /**
    * Score response naturalness
    */
-  scoreNaturalness(response) {
+  scoreNaturalness(response: any) {
     try {
       let score = 0.5;
 

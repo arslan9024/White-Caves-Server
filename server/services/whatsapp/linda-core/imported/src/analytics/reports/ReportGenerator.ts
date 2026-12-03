@@ -18,7 +18,13 @@ import getSafeLogger from '../../core/SafeLogger.js';
 const logger = getSafeLogger('ReportGenerator');
 
 class ReportGenerator {
-  constructor(config = {}) {
+  reportsPath: any;
+  templatesPath: any;
+  archivePath: any;
+  reportTemplates: any;
+  generatedReports: any;
+
+  constructor(config: Record<string, any> = {}) {
     this.reportsPath = config.reportsPath || './data/app/reports';
     this.templatesPath = config.templatesPath || './config/report-templates.json';
     this.archivePath = config.archivePath || './data/app/report-archive';
@@ -76,7 +82,7 @@ class ReportGenerator {
   /**
    * Generate daily report
    */
-  generateDailyReport(analyticsData = null, options = {}) {
+  generateDailyReport(analyticsData = null, options: Record<string, any> = {}) {
     try {
       // Use default data if none provided
       const data = analyticsData || {
@@ -129,7 +135,7 @@ class ReportGenerator {
   /**
    * Generate weekly report
    */
-  generateWeeklyReport(analyticsData = null, options = {}) {
+  generateWeeklyReport(analyticsData = null, options: Record<string, any> = {}) {
     try {
       const data = analyticsData || {
         metrics: {
@@ -193,7 +199,7 @@ class ReportGenerator {
   /**
    * Generate monthly business report
    */
-  async generateMonthlyReport(analyticsData, businessData = {}) {
+  async generateMonthlyReport(analyticsData: any, businessData: Record<string, any> = {}) {
     try {
       const report = {
         id: `report-monthly-${Date.now()}`,
@@ -269,7 +275,7 @@ class ReportGenerator {
   /**
    * Export report to JSON
    */
-  exportJSON(report) {
+  exportJSON(report: any) {
     try {
       return JSON.stringify(report, null, 2);
     } catch (error: any) {
@@ -281,7 +287,7 @@ class ReportGenerator {
   /**
    * Export report to CSV
    */
-  exportCSV(report) {
+  exportCSV(report: any) {
     try {
       let csv = `Report Type,${report.type}\n`;
       csv += `Generated At,${report.generatedAt}\n`;
@@ -289,7 +295,7 @@ class ReportGenerator {
 
       if (report.summary) {
         csv += 'Summary\n';
-        Object.entries(report.summary).forEach(([key, value]) => {
+        Object.entries(report.summary).forEach(([key, value]: any) => {
           csv += `${key},${value}\n`;
         });
       }
@@ -298,7 +304,7 @@ class ReportGenerator {
         csv += '\nMetrics\n';
         csv += 'Handler,Invocations,Avg Time,Success Rate\n';
         const handlers = report.topHandlers || [];
-        handlers.forEach(h => {
+        handlers.forEach((h: any) => {
           csv += `${h.name},${h.invocations},${h.avgTime}ms,${h.successRate}%\n`;
         });
       }
@@ -313,7 +319,7 @@ class ReportGenerator {
   /**
    * Get report by ID
    */
-  getReport(reportId) {
+  getReport(reportId: any) {
     try {
       const reportPath = path.join(this.reportsPath, `${reportId}.json`);
       if (fs.existsSync(reportPath)) {
@@ -332,17 +338,17 @@ class ReportGenerator {
   listReports(type = null, limit = 50) {
     try {
       const files = fs.readdirSync(this.reportsPath)
-        .filter(f => f.endsWith('.json'))
+        .filter((f: any) => f.endsWith('.json'))
         .sort()
         .reverse();
 
-      let reports = files.map(f => {
+      let reports = files.map((f: any) => {
         const report = JSON.parse(fs.readFileSync(path.join(this.reportsPath, f), 'utf8'));
         return { id: report.id, type: report.type, generatedAt: report.generatedAt };
       });
 
       if (type) {
-        reports = reports.filter(r => r.type === type);
+        reports = reports.filter((r: any) => r.type === type);
       }
 
       return reports.slice(0, limit);
@@ -382,7 +388,7 @@ class ReportGenerator {
 
   // ===== PRIVATE HELPER METHODS =====
 
-  async _persistReport(report) {
+  async _persistReport(report: any) {
     try {
       const fileName = `${report.id}.json`;
       const filePath = path.join(this.reportsPath, fileName);
@@ -395,7 +401,7 @@ class ReportGenerator {
     }
   }
 
-  _getDateRange(period) {
+  _getDateRange(period: any) {
     const today = new Date();
     const start = new Date(today);
 
@@ -410,55 +416,55 @@ class ReportGenerator {
     }
   }
 
-  _getTopItems(items, limit = 5) {
+  _getTopItems(items: any, limit = 5) {
     return Object.entries(items)
-      .sort((a, b) => b[1] - a[1])
+      .sort((a: any, b: any) => b[1] - a[1])
       .slice(0, limit)
-      .map(([name, count]) => ({ name, count }));
+      .map(([name, count]: any) => ({ name, count }));
   }
 
-  _getTopHandlers(handlers, limit = 5) {
+  _getTopHandlers(handlers: any, limit = 5) {
     return Object.values(handlers)
-      .sort((a, b) => b.invocations - a.invocations)
+      .sort((a: any, b: any) => b.invocations - a.invocations)
       .slice(0, limit)
-      .map(h => ({ name: h.name, invocations: h.invocations, avgTime: h.averageTime.toFixed(0), successRate: ((h.successCount / h.invocations) * 100).toFixed(0) }));
+      .map((h: any) => ({ name: h.name, invocations: h.invocations, avgTime: h.averageTime.toFixed(0), successRate: ((h.successCount / h.invocations) * 100).toFixed(0) }));
   }
 
-  _summarizeHandlerPerformance(handlers) {
+  _summarizeHandlerPerformance(handlers: any) {
     const total = Object.values(handlers).length;
-    const avgResponse = Object.values(handlers).reduce((sum, h) => sum + h.averageTime, 0) / total;
+    const avgResponse = Number(Object.values(handlers).reduce((sum: any, h: any) => sum + h.averageTime, 0)) / total;
     return { totalHandlers: total, avgResponseTime: avgResponse.toFixed(2) };
   }
 
-  _getMostCommonErrors(analyticsData, limit = 5) {
+  _getMostCommonErrors(analyticsData: any, limit = 5) {
     return []; // Would be implemented with actual error data
   }
 
-  _calculateEngagementScore(analyticsData) {
+  _calculateEngagementScore(analyticsData: any) {
     const users = Object.keys(analyticsData.metrics.messages.byUser).length;
     const messages = analyticsData.metrics.messages.total;
     return Math.min((messages / users / 10) * 100, 100).toFixed(0);
   }
 
-  _calculateEngagementRate(analyticsData) {
+  _calculateEngagementRate(analyticsData: any) {
     // Placeholder implementation
     return '75%';
   }
 
-  _countReturningUsers(analyticsData) {
+  _countReturningUsers(analyticsData: any) {
     // Placeholder
     return Math.floor(Object.keys(analyticsData.metrics.messages.byUser).length * 0.6);
   }
 
-  _getTopUsers(userMetrics, limit = 10) {
+  _getTopUsers(userMetrics: any, limit = 10) {
     return Object.entries(userMetrics)
-      .sort((a, b) => b[1] - a[1])
+      .sort((a: any, b: any) => b[1] - a[1])
       .slice(0, limit)
-      .map(([userId, count]) => ({ userId, messageCount: count }));
+      .map(([userId, count]: any) => ({ userId, messageCount: count }));
   }
 
-  _generateTrendData(type, days = 7) {
-    const data = [];
+  _generateTrendData(type: any, days = 7) {
+    const data: any[] = [];
     for (let i = days; i >= 0; i--) {
       const date = new Date();
       date.setDate(date.getDate() - i);
@@ -470,7 +476,7 @@ class ReportGenerator {
     return data;
   }
 
-  _generateTrendChart(type) {
+  _generateTrendChart(type: any) {
     // Simple text-based chart representation
     return {
       type: 'line',

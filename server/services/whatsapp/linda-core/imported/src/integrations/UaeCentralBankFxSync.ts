@@ -6,7 +6,12 @@
  */
 
 export class UaeCentralBankFxSync {
-  constructor(config = {}) {
+  pegRateUsd: any;
+  ratesCache: any;
+  lastSyncTimestamp: any;
+  cacheTtlMs: any;
+
+  constructor(config: Record<string, any> = {}) {
     this.pegRateUsd = 3.6725;
     this.ratesCache = new Map();
     this.lastSyncTimestamp = null;
@@ -33,7 +38,7 @@ export class UaeCentralBankFxSync {
    * Updates rates from ingestion payload (CBUAE XML / JSON feed)
    * @param {Array<{currency: string, aedPerUnit: number}>} rateEntries
    */
-  ingestCbRates(rateEntries) {
+  ingestCbRates(rateEntries: any) {
     if (!Array.isArray(rateEntries)) {
       throw new Error('rateEntries must be an array');
     }
@@ -58,7 +63,7 @@ export class UaeCentralBankFxSync {
    * @param {string} targetCurrency
    * @returns {{ targetCurrency: string, convertedAmount: number, rate: number }}
    */
-  convertAedTo(amountAed, targetCurrency) {
+  convertAedTo(amountAed: any, targetCurrency: any) {
     const curr = (targetCurrency || 'USD').toUpperCase();
     const rate = this.ratesCache.get(curr);
     if (!rate) {

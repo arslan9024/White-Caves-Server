@@ -27,11 +27,11 @@ import {
   InvoicePayment,
   PaymentReceipt,
   ReconciliationLog
-} from '../database/schemas/InvoiceSchema.js';
+} from '../../database/schemas/InvoiceSchema.js';
 
 
 export const methodsPart4 = {
-  async getQuickStats() {
+  async getQuickStats(this: any) {
     try {
       const [totalInv, paidInv, overdueInv, draftInv] = await Promise.all([
         Invoice.countDocuments({}),
@@ -88,7 +88,7 @@ export const methodsPart4 = {
     }
   },
 
-  async _initiateGateway(gateway, payment, invoice) {
+  async _initiateGateway(this: any, gateway: any, payment: any, invoice: any) {
     // Placeholder — override per gateway in production
     switch (gateway) {
       case 'paytabs':
@@ -100,7 +100,7 @@ export const methodsPart4 = {
     }
   },
 
-  async _initiatePayTabs(payment, invoice) {
+  async _initiatePayTabs(this: any, payment: any, invoice: any) {
     // PayTabs integration placeholder
     // In production: call PayTabs API to create payment page
     // Return: { redirectUrl: 'https://secure.paytabs.com/payment/...' }
@@ -111,7 +111,7 @@ export const methodsPart4 = {
     };
   },
 
-  async _initiateStripe(payment, invoice) {
+  async _initiateStripe(this: any, payment: any, invoice: any) {
     // Stripe integration placeholder
     // In production: call Stripe API to create checkout session
     // Return: { redirectUrl: 'https://checkout.stripe.com/...' }

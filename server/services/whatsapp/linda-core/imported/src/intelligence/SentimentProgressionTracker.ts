@@ -7,13 +7,16 @@
  */
 
 export class SentimentProgressionTracker {
-  constructor({ historyWindow = 10 } = {}) {
+  historyWindow: any;
+  chatHistories: any;
+
+  constructor({ historyWindow = 10 }: Record<string, any> = {}) {
     this.historyWindow = historyWindow;
     /** @type {Map<string, Array<{ score: number, timestamp: number }>>} */
     this.chatHistories = new Map();
   }
 
-  recordScore(chatId, score = 0, now = Date.now()) {
+  recordScore(chatId: any, score = 0, now = Date.now()) {
     if (!chatId) throw new Error('chatId is required');
     if (!this.chatHistories.has(chatId)) {
       this.chatHistories.set(chatId, []);
@@ -27,11 +30,11 @@ export class SentimentProgressionTracker {
     return this.getTrajectory(chatId);
   }
 
-  getTrajectory(chatId) {
+  getTrajectory(chatId: any) {
     const list = this.chatHistories.get(chatId) || [];
     if (!list.length) return { trajectory: 'NEUTRAL', average: 0, delta: 0, count: 0 };
 
-    const average = list.reduce((acc, item) => acc + item.score, 0) / list.length;
+    const average = list.reduce((acc: any, item: any) => acc + item.score, 0) / list.length;
     const delta = list.length > 1 ? list[list.length - 1].score - list[0].score : 0;
 
     let trajectory = 'STABLE';

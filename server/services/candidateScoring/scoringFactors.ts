@@ -1,4 +1,5 @@
 import { SCORE_THRESHOLDS, SCREENING_STATUS } from '../../constants/ScoreLevels.js';
+import { ResumeParserService } from '../ResumeParserService.js';
 
 const SKILL_CATEGORIES = {
   expert: { min_years: 5, weight: 1.0 },
@@ -7,20 +8,20 @@ const SKILL_CATEGORIES = {
   junior: { min_years: 0, weight: 0.5 },
 };
 
-export function calculateSkillsScore(candidate, job) {
+export function calculateSkillsScore(candidate: any, job: any) {
     try {
       // Parse candidate resume to extract skills
       const resumeData = ResumeParserService.parseResumeText(candidate.resume_text || '');
-      const candidateSkills = resumeData.skills.map(s => s.toLowerCase());
+      const candidateSkills = resumeData.skills.map((s: any) => s.toLowerCase());
 
       // Parse job required skills
-      const requiredSkills = (job.required_skills || []).map(s => s.toLowerCase());
+      const requiredSkills = (job.required_skills || []).map((s: any) => s.toLowerCase());
 
       if (requiredSkills.length === 0) return 50; // Default if no requirements specified
 
       // Calculate skill match percentage
-      const matchedSkills = requiredSkills.filter(skill =>
-        candidateSkills.some(cSkill => cSkill.includes(skill) || skill.includes(cSkill))
+      const matchedSkills = requiredSkills.filter((skill: any) =>
+        candidateSkills.some((cSkill: any) => cSkill.includes(skill) || skill.includes(cSkill))
       );
 
       const skillMatchPercentage = (matchedSkills.length / requiredSkills.length) * 100;
@@ -40,7 +41,7 @@ export function calculateSkillsScore(candidate, job) {
    * Calculate Experience Level Score (0-100)
    * Based on years of experience vs. job requirements
    */
-export function calculateExperienceScore(candidate, job) {
+export function calculateExperienceScore(candidate: any, job: any) {
     try {
       // Extract experience from resume
       const resumeData = ResumeParserService.parseResumeText(candidate.resume_text || '');
@@ -48,7 +49,7 @@ export function calculateExperienceScore(candidate, job) {
 
       // Calculate total years of relevant experience
       let totalYears = 0;
-      experiences.forEach(exp => {
+      experiences.forEach((exp: any) => {
         const durationMatch = exp.duration?.match(/(\d+)/);
         if (durationMatch) {
           totalYears += parseInt(durationMatch[1]);
@@ -88,7 +89,7 @@ export function calculateExperienceScore(candidate, job) {
    * Calculate Education Fit Score (0-100)
    * Based on degree type and field of study
    */
-export function calculateEducationScore(candidate, job) {
+export function calculateEducationScore(candidate: any, job: any) {
     try {
       // Extract education from resume
       const resumeData = ResumeParserService.parseResumeText(candidate.resume_text || '');
@@ -110,14 +111,14 @@ export function calculateEducationScore(candidate, job) {
         certificate: 40,
       };
 
-      educations.forEach(edu => {
+      educations.forEach((edu: any) => {
         // Extract degree type
         const degreeText = edu.degree.toLowerCase();
         let degreeScore = 40; // Default
 
-        Object.keys(degreeValues).forEach(degree => {
+        Object.keys(degreeValues).forEach((degree: any) => {
           if (degreeText.includes(degree)) {
-            degreeScore = degreeValues[degree];
+            degreeScore = (degreeValues as Record<string, any>)[degree];
           }
         });
 
@@ -158,7 +159,7 @@ export function calculateEducationScore(candidate, job) {
    * Calculate Cultural Fit Score (0-100)
    * Based on indicators in resume (values, interests, previous roles)
    */
-export function calculateCulturalFitScore(candidate, job) {
+export function calculateCulturalFitScore(candidate: any, job: any) {
     try {
       const resumeText = (candidate.resume_text || '').toLowerCase();
 
@@ -184,7 +185,7 @@ export function calculateCulturalFitScore(candidate, job) {
         'dynamic',
       ];
 
-      const positiveMatches = positiveIndicators.filter(indicator =>
+      const positiveMatches = positiveIndicators.filter((indicator: any) =>
         resumeText.includes(indicator)
       ).length;
 
@@ -196,7 +197,7 @@ export function calculateCulturalFitScore(candidate, job) {
 
       if (descriptionKeywords.length > 0) {
         const alignmentScore = descriptionKeywords.filter(
-          keyword => resumeText.includes(keyword) && keyword.length > 4
+          (keyword: any) => resumeText.includes(keyword) && keyword.length > 4
         ).length;
 
         culturalScore += Math.min(alignmentScore * 2, 15); // Max +15
@@ -204,7 +205,7 @@ export function calculateCulturalFitScore(candidate, job) {
 
       // Negative indicators that might reduce score
       const redFlags = ['fired', 'terminated', 'lawsuit', 'scandal'];
-      const redFlagMatches = redFlags.filter(flag => resumeText.includes(flag)).length;
+      const redFlagMatches = redFlags.filter((flag: any) => resumeText.includes(flag)).length;
 
       culturalScore -= redFlagMatches * 10;
 
@@ -219,7 +220,7 @@ export function calculateCulturalFitScore(candidate, job) {
    * Calculate Location Match Score (0-100)
    * Based on geographic alignment with job location
    */
-export function calculateLocationMatchScore(candidate, job) {
+export function calculateLocationMatchScore(candidate: any, job: any) {
     try {
       const candidateLocation = (candidate.location || '').toLowerCase().trim();
       const jobLocation = (job.location || '').toLowerCase().trim();
@@ -238,8 +239,8 @@ export function calculateLocationMatchScore(candidate, job) {
       const candidateParts = candidateLocation.split(/[,\s]+/);
       const jobParts = jobLocation.split(/[,\s]+/);
 
-      const matchedParts = candidateParts.filter(part =>
-        jobParts.some(jobPart => jobPart === part)
+      const matchedParts = candidateParts.filter((part: any) =>
+        jobParts.some((jobPart: any) => jobPart === part)
       ).length;
 
       if (matchedParts > 0) {
@@ -278,7 +279,7 @@ export function calculateLocationMatchScore(candidate, job) {
   /**
    * Determine screening status based on overall score
    */
-export function determineScreeningStatus(score) {
+export function determineScreeningStatus(score: any) {
     if (score >= SCORE_THRESHOLDS.EXCELLENT) return SCREENING_STATUS.STRONG_MATCH;
     if (score >= SCORE_THRESHOLDS.STRONG) return SCREENING_STATUS.MODERATE_MATCH;
     if (score >= SCORE_THRESHOLDS.FAIR) return SCREENING_STATUS.WEAK_MATCH;
@@ -288,8 +289,8 @@ export function determineScreeningStatus(score) {
   /**
    * Generate human-readable feedback based on factor scores
    */
-export function generateFeedback(scores) {
-    const feedback = [];
+export function generateFeedback(scores: any) {
+    const feedback: any[] = [];
 
     // Skills feedback
     if (scores.skills >= 85) {

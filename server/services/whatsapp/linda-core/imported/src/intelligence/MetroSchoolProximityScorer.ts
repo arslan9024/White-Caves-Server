@@ -17,7 +17,7 @@ export const COMMUNITY_TRANSIT_PROFILES = Object.freeze({
 export class MetroSchoolProximityScorer {
   getProximityScore(communityName = '') {
     const key = communityName.toUpperCase().replace(/[^A-Z0-9]/g, '_').replace(/_+/g, '_').trim();
-    const profile = COMMUNITY_TRANSIT_PROFILES[key];
+    const profile = (COMMUNITY_TRANSIT_PROFILES as Record<string, any>)[key];
 
     if (!profile) {
       return { community: communityName, hasDirectMetro: false, transitConvenienceScore: 50 };

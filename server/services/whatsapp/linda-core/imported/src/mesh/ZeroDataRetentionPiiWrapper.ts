@@ -16,7 +16,7 @@ export class ZeroDataRetentionPiiWrapper {
 
     // Redact UAE Phone numbers (+971 50 123 4567, 0501234567, etc.)
     const phoneRegex = /(?:\+971|00971|0)?(?:50|51|52|54|55|56|58|2|3|4|6|7|9)\d{7}/g;
-    sanitized = sanitized.replace(phoneRegex, (match) => {
+    sanitized = sanitized.replace(phoneRegex, (match: any) => {
       const token = `[CLIENT_PHONE_${substitutionMap.size + 1}]`;
       substitutionMap.set(token, match);
       return token;
@@ -24,7 +24,7 @@ export class ZeroDataRetentionPiiWrapper {
 
     // Redact Emirates ID format: 784-XXXX-XXXXXXX-X
     const eidRegex = /784-\d{4}-\d{7}-\d{1}/g;
-    sanitized = sanitized.replace(eidRegex, (match) => {
+    sanitized = sanitized.replace(eidRegex, (match: any) => {
       const token = `[CLIENT_EID_${substitutionMap.size + 1}]`;
       substitutionMap.set(token, match);
       return token;
@@ -32,7 +32,7 @@ export class ZeroDataRetentionPiiWrapper {
 
     // Redact email addresses
     const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
-    sanitized = sanitized.replace(emailRegex, (match) => {
+    sanitized = sanitized.replace(emailRegex, (match: any) => {
       const token = `[CLIENT_EMAIL_${substitutionMap.size + 1}]`;
       substitutionMap.set(token, match);
       return token;

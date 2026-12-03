@@ -27,7 +27,7 @@ export const db =
 if (typeof (db as unknown as { $on?: unknown }).$on === 'function') {
   (db as unknown as { $on: (event: string, cb: (e: { duration: number; query: string }) => void) => void }).$on(
     'query',
-    (e) => {
+    (e: any) => {
       if (e.duration > SLOW_QUERY_THRESHOLD_MS) {
         console.warn(`[SlowQuery >${SLOW_QUERY_THRESHOLD_MS}ms]`, {
           durationMs: e.duration,

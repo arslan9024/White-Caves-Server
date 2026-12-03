@@ -6,7 +6,10 @@
  */
 
 export class MediaBrandingWatermarker {
-  constructor(config = {}) {
+  agencyName: any;
+  reraOrn: any;
+
+  constructor(config: Record<string, any> = {}) {
     this.agencyName = config.agencyName || 'Linda Real Estate LLC';
     this.reraOrn = config.reraOrn || 'ORN-12345';
   }
@@ -19,7 +22,7 @@ export class MediaBrandingWatermarker {
    * @param {string} [brokerName]
    * @returns {Object} Image overlay parameters
    */
-  generateWatermarkSpec(imageMeta = {}, brokerName = 'Linda Operations') {
+  generateWatermarkSpec(imageMeta: Record<string, any> = {}, brokerName = 'Linda Operations') {
     const width = imageMeta.width || 1200;
     const height = imageMeta.height || 800;
 

@@ -52,7 +52,7 @@ export function scheduleWithJitter<T>(
   stdMs: number = DEFAULT_STD_MS,
 ): Promise<T> {
   const delay = gaussianDelay(meanMs, stdMs);
-  return new Promise<T>((resolve, reject) => {
+  return new Promise<T>((resolve: any, reject: any) => {
     setTimeout(async () => {
       try {
         const result = await fn();

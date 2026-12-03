@@ -8,7 +8,11 @@ export class OffPlanFlippingArbitrageScanner {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  minPaidPercentage: any;
+  transferFeeRate: any;
+  adminFeeAed: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.minPaidPercentage = options.minPaidPercentage || 30; // Standard DLD NOC requirement for resale
     this.transferFeeRate = options.transferFeeRate || 0.04; // 4% DLD fee
     this.adminFeeAed = options.adminFeeAed || 5000;
@@ -23,7 +27,7 @@ export class OffPlanFlippingArbitrageScanner {
    * @param {number} params.holdingPeriodMonths
    * @returns {Object}
    */
-  evaluateFlippingArbitrage({ originalPriceAed, percentPaid, currentMarketPriceAed, holdingPeriodMonths = 12 }) {
+  evaluateFlippingArbitrage({ originalPriceAed, percentPaid, currentMarketPriceAed, holdingPeriodMonths = 12 }: any) {
     const isEligibleForResale = percentPaid >= this.minPaidPercentage;
     const equityInvested = originalPriceAed * (percentPaid / 100);
     const grossSpread = currentMarketPriceAed - originalPriceAed;

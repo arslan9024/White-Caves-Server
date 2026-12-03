@@ -28,7 +28,7 @@ export class PropertyDataLoader {
   }
 
   async loadMany(ids: string[]): Promise<any[]> {
-    const uncached = ids.filter((id) => !this.cache.has(id));
+    const uncached = ids.filter((id: any) => !this.cache.has(id));
     if (uncached.length > 0) {
       const fetched = await safeDbQuery(async () => {
         return (db.property as any).findMany({ where: { id: { in: uncached } } });
@@ -37,7 +37,7 @@ export class PropertyDataLoader {
         this.cache.set(p.id, p);
       }
     }
-    return ids.map((id) => this.cache.get(id)).filter(Boolean);
+    return ids.map((id: any) => this.cache.get(id)).filter(Boolean);
   }
 
   clear(): void {
@@ -232,7 +232,7 @@ export const resolvers = {
         { id: 'CHQ-006', amount: 30000, dueDate: '2026-05-01', status: 'BOUNCED' },
       ];
       if (status) {
-        cheques = cheques.filter(c => c.status === status);
+        cheques = cheques.filter((c: any) => c.status === status);
       }
       return cheques;
     },

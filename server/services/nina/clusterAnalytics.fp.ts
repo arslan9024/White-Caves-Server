@@ -19,7 +19,7 @@ export function computeClusterBreakdown(
     if (r.converted) cur.converted += 1;
     map.set(cluster, cur);
   }
-  return Array.from(map.entries()).map(([cluster, s]) => ({
+  return Array.from(map.entries()).map(([cluster, s]: any) => ({
     cluster,
     sent: s.sent,
     replied: s.replied,

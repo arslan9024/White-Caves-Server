@@ -19,6 +19,6 @@ export function validateSupervisorChain(labels: Partial<SupervisorChainLabels>):
     'assistantManagerId',
     'supervisorId',
   ];
-  const missing = required.filter((k) => !labels[k] || !String(labels[k]).trim());
+  const missing = required.filter((k: any) => !(labels as Record<string, any>)[k] || !String((labels as Record<string, any>)[k]).trim());
   return { valid: missing.length === 0, missing };
 }

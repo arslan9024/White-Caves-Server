@@ -136,7 +136,7 @@ export async function getEjariTracking(req: AuthRequest, res: Response): Promise
   const expiryWindow = new Date();
   expiryWindow.setDate(expiryWindow.getDate() + days);
 
-  const data = leases.map(lease => {
+  const data = leases.map((lease: any) => {
     const expiry = lease.ejariExpiryDate ? lease.ejariExpiryDate.getTime() : null;
     const daysToExpiry =
       expiry !== null ? Math.ceil((expiry - now) / (1000 * 60 * 60 * 24)) : null;
@@ -161,11 +161,11 @@ export async function getEjariTracking(req: AuthRequest, res: Response): Promise
 
   const summary = {
     total: data.length,
-    pending: data.filter(i => i.ejariStatus === 'pending').length,
-    registered: data.filter(i => i.ejariStatus === 'registered').length,
-    expired: data.filter(i => i.ejariStatus === 'expired').length,
-    cancelled: data.filter(i => i.ejariStatus === 'cancelled').length,
-    expiringSoon: data.filter(i => i.isExpiringSoon).length,
+    pending: data.filter((i: any) => i.ejariStatus === 'pending').length,
+    registered: data.filter((i: any) => i.ejariStatus === 'registered').length,
+    expired: data.filter((i: any) => i.ejariStatus === 'expired').length,
+    cancelled: data.filter((i: any) => i.ejariStatus === 'cancelled').length,
+    expiringSoon: data.filter((i: any) => i.isExpiringSoon).length,
   };
 
   res.status(200).json({
@@ -230,25 +230,25 @@ export async function getLeasePnl(req: AuthRequest, res: Response): Promise<void
   const endMs = lease.endDate.getTime();
   const durationMonths = Math.max(1, Math.round((endMs - startMs) / (1000 * 60 * 60 * 24 * 30)));
 
-  const clearedPDC = lease.pdcSchedule.filter(p => p.status === 'cleared');
-  const rentCollected = clearedPDC.reduce((s, p) => s + p.amount, 0);
+  const clearedPDC = lease.pdcSchedule.filter((p: any) => p.status === 'cleared');
+  const rentCollected = clearedPDC.reduce((s: any, p: any) => s + p.amount, 0);
 
   const commissions = await prisma.commission.findMany({
     where: { propertyId: lease.propertyId },
     select: { amount: true, status: true, type: true },
   });
-  const totalCommission = commissions.reduce((s, c) => s + c.amount, 0);
+  const totalCommission = commissions.reduce((s: any, c: any) => s + c.amount, 0);
   const paidCommission = commissions
-    .filter(c => c.status === 'paid')
-    .reduce((s, c) => s + c.amount, 0);
+    .filter((c: any) => c.status === 'paid')
+    .reduce((s: any, c: any) => s + c.amount, 0);
 
   const maintenance = await prisma.maintenance.findMany({
     where: { propertyId: lease.propertyId },
     select: { cost: true, status: true },
   });
   const maintenanceCost = maintenance
-    .filter(m => m.status === 'completed')
-    .reduce((s, m) => s + (m.cost || 0), 0);
+    .filter((m: any) => m.status === 'completed')
+    .reduce((s: any, m: any) => s + (m.cost || 0), 0);
 
   const annualRent = lease.monthlyRent * 12;
   const grossIncomeProjected = lease.monthlyRent * durationMonths;
@@ -257,9 +257,9 @@ export async function getLeasePnl(req: AuthRequest, res: Response): Promise<void
   const pdcSummary = {
     total: lease.pdcSchedule.length,
     cleared: clearedPDC.length,
-    pending: lease.pdcSchedule.filter(p => p.status === 'pending').length,
-    presented: lease.pdcSchedule.filter(p => p.status === 'presented').length,
-    bounced: lease.pdcSchedule.filter(p => p.status === 'bounced').length,
+    pending: lease.pdcSchedule.filter((p: any) => p.status === 'pending').length,
+    presented: lease.pdcSchedule.filter((p: any) => p.status === 'presented').length,
+    bounced: lease.pdcSchedule.filter((p: any) => p.status === 'bounced').length,
   };
 
   res.json({

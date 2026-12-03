@@ -7,12 +7,15 @@
  */
 
 export class WhisperVoicePreProcessor {
-  constructor({ maxDurationSeconds = 120, maxSizeBytes = 25000000 } = {}) {
+  maxDurationSeconds: any;
+  maxSizeBytes: any;
+
+  constructor({ maxDurationSeconds = 120, maxSizeBytes = 25000000 }: Record<string, any> = {}) {
     this.maxDurationSeconds = maxDurationSeconds;
     this.maxSizeBytes = maxSizeBytes;
   }
 
-  validateAudio(buffer, mimeType = '') {
+  validateAudio(buffer: any, mimeType = '') {
     if (!buffer || !(buffer instanceof Buffer)) {
       return { valid: false, reason: 'INVALID_BUFFER' };
     }
@@ -34,7 +37,7 @@ export class WhisperVoicePreProcessor {
     };
   }
 
-  formatTranscriptionPayload(fileBuffer, language = 'auto') {
+  formatTranscriptionPayload(fileBuffer: any, language = 'auto') {
     const val = this.validateAudio(fileBuffer, 'audio/ogg');
     if (!val.valid) throw new Error(`Cannot format payload: ${val.reason}`);
 

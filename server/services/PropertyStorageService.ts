@@ -83,8 +83,8 @@ export class PropertyStorageService {
           fullName: payload.ownerName ?? 'Unknown Owner',
           primaryPhoneE164: normalizedPhone,
           secondaryPhones: (payload.ownerSecondaryPhones ?? [])
-            .map((p) => normalizePhoneE164(p))
-            .filter((p): p is string => Boolean(p)),
+            .map((p: any) => normalizePhoneE164(p))
+            .filter((p: any): p is string => Boolean(p)),
           email: payload.ownerEmail ?? null,
           responseStatusCode,
         } as any,
@@ -92,7 +92,7 @@ export class PropertyStorageService {
       landlordProfileId = profile.id;
     }
 
-    const data = {
+    const data: Record<string, any> = {
       userId: payload.userId ?? '000000000000000000000000',
       pNumber: payload.pNumber ?? null,
       title: payload.title,

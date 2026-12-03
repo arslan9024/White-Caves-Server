@@ -31,7 +31,7 @@ describe('complianceEngine - tenancy_contract', () => {
   it('flags TC-001 when leaseStartDate is missing', () => {
     const data = { ...valid, leaseStartDate: undefined };
     const report = evaluateCompliance('tenancy_contract', data);
-    const r = report.results.find(r => r.ruleId === 'TC-001');
+    const r = report.results.find((r: any) => r.ruleId === 'TC-001');
     expect(r?.passed).toBe(false);
     expect(r?.severity).toBe('error');
   });
@@ -39,14 +39,14 @@ describe('complianceEngine - tenancy_contract', () => {
   it('flags TC-005 when ejari acknowledgement is false', () => {
     const data = { ...valid, ejariAcknowledged: false };
     const report = evaluateCompliance('tenancy_contract', data);
-    const r = report.results.find(r => r.ruleId === 'TC-005');
+    const r = report.results.find((r: any) => r.ruleId === 'TC-005');
     expect(r?.passed).toBe(false);
   });
 
   it('passes TC-005 when ejariNumber is provided instead of ejariAcknowledged', () => {
     const data = { ...valid, ejariAcknowledged: undefined, ejariNumber: 'EJARI-12345' };
     const report = evaluateCompliance('tenancy_contract', data);
-    const r = report.results.find(r => r.ruleId === 'TC-005');
+    const r = report.results.find((r: any) => r.ruleId === 'TC-005');
     expect(r?.passed).toBe(true);
   });
 });
@@ -60,7 +60,7 @@ describe('complianceEngine - addendum', () => {
       originalContractRef: 'TC-001', documentDate: '2026-01-01', rentIncreasePercent: 25,
     };
     const report = evaluateCompliance('addendum', data);
-    const r = report.results.find(r => r.ruleId === 'AD-002');
+    const r = report.results.find((r: any) => r.ruleId === 'AD-002');
     expect(r?.passed).toBe(false);
     expect(r?.severity).toBe('warning');
   });
@@ -71,7 +71,7 @@ describe('complianceEngine - addendum', () => {
       originalContractRef: 'TC-001', documentDate: '2026-01-01', rentIncreasePercent: 20,
     };
     const report = evaluateCompliance('addendum', data);
-    const r = report.results.find(r => r.ruleId === 'AD-002');
+    const r = report.results.find((r: any) => r.ruleId === 'AD-002');
     expect(r?.passed).toBe(true);
   });
 
@@ -82,7 +82,7 @@ describe('complianceEngine - addendum', () => {
       noticeDate: '2026-11-01', leaseEndDate: '2026-12-31', // 60 days gap — less than 90
     };
     const report = evaluateCompliance('addendum', data);
-    const r = report.results.find(r => r.ruleId === 'AD-003');
+    const r = report.results.find((r: any) => r.ruleId === 'AD-003');
     expect(r?.passed).toBe(false);
   });
 
@@ -93,7 +93,7 @@ describe('complianceEngine - addendum', () => {
       noticeDate: '2026-09-01', leaseEndDate: '2026-12-31', // 121 days gap
     };
     const report = evaluateCompliance('addendum', data);
-    const r = report.results.find(r => r.ruleId === 'AD-003');
+    const r = report.results.find((r: any) => r.ruleId === 'AD-003');
     expect(r?.passed).toBe(true);
   });
 });
@@ -107,7 +107,7 @@ describe('complianceEngine - booking_form', () => {
       buyerPhone: '+971501234567', agreementDate: '2026-01-01',
     };
     const report = evaluateCompliance('booking_form', data);
-    const r = report.results.find(r => r.ruleId === 'BF-001');
+    const r = report.results.find((r: any) => r.ruleId === 'BF-001');
     expect(r?.passed).toBe(false);
     expect(r?.severity).toBe('error');
   });
@@ -119,7 +119,7 @@ describe('complianceEngine - booking_form', () => {
       buyerEmiratesId: '784-1990-1234567-1',
     };
     const report = evaluateCompliance('booking_form', data);
-    const r = report.results.find(r => r.ruleId === 'BF-003');
+    const r = report.results.find((r: any) => r.ruleId === 'BF-003');
     expect(r?.passed).toBe(true);
   });
 });
@@ -134,7 +134,7 @@ describe('complianceEngine - invoice', () => {
       vatApplicable: true, // No TRN
     };
     const report = evaluateCompliance('invoice', data);
-    const r = report.results.find(r => r.ruleId === 'INV-002');
+    const r = report.results.find((r: any) => r.ruleId === 'INV-002');
     expect(r?.passed).toBe(false);
   });
 
@@ -145,7 +145,7 @@ describe('complianceEngine - invoice', () => {
       vatApplicable: false,
     };
     const report = evaluateCompliance('invoice', data);
-    const r = report.results.find(r => r.ruleId === 'INV-002');
+    const r = report.results.find((r: any) => r.ruleId === 'INV-002');
     expect(r?.passed).toBe(true);
   });
 });
@@ -155,7 +155,7 @@ describe('complianceEngine - invoice', () => {
 describe('complianceEngine utilities', () => {
   it('getRulesForTemplate returns only applicable rules', () => {
     const rules = getRulesForTemplate('key_handover');
-    const ruleIds = rules.map(r => r.ruleId);
+    const ruleIds = rules.map((r: any) => r.ruleId);
     expect(ruleIds).toContain('UC-001'); // Universal
     expect(ruleIds).toContain('KH-001'); // Key handover specific
     expect(ruleIds).not.toContain('TC-001'); // Tenancy only

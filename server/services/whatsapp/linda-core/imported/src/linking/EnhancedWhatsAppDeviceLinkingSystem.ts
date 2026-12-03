@@ -27,7 +27,16 @@ import { SessionStateManager } from '../sessions/SessionStateManager.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 class EnhancedWhatsAppDeviceLinkingSystem {
-  constructor(logBotFn, sessionStateManager = null) {
+  logBot: any;
+  sessionStateManager: any;
+  linkingState: any;
+  qrTimeouts: any;
+  recoveryAttempts: any;
+  maxQRAttempts: any;
+  qrTimeout: any;
+  retryConfig: any;
+
+  constructor(logBotFn: any, sessionStateManager = null) {
     this.logBot = logBotFn || console.log;
     this.sessionStateManager = sessionStateManager || new SessionStateManager(logBotFn);
     this.linkingState = new Map(); // phoneNumber -> { status, attempts, qrData, startTime }
@@ -46,7 +55,7 @@ class EnhancedWhatsAppDeviceLinkingSystem {
   /**
    * STAGE 1: Pre-linking diagnostics
    */
-  async runPreLinkingDiagnostics(phoneNumber) {
+  async runPreLinkingDiagnostics(phoneNumber: any) {
     this.logBot(`[Linking] Running pre-linking diagnostics for ${phoneNumber}...`, 'debug');
     
     try {
@@ -90,7 +99,7 @@ class EnhancedWhatsAppDeviceLinkingSystem {
   /**
    * STAGE 2: Display QR code with enhanced UX
    */
-  async displayQRCodeEnhanced(phoneNumber, qrData, client) {
+  async displayQRCodeEnhanced(phoneNumber: any, qrData: any, client: any) {
     try {
       if (!qrData) {
         this.logBot(`[Linking] ❌ No QR data provided`, 'error');
@@ -126,7 +135,7 @@ class EnhancedWhatsAppDeviceLinkingSystem {
   /**
    * Display professional QR banner
    */
-  displayQRBanner(phoneNumber, attemptNum, ipAddress) {
+  displayQRBanner(phoneNumber: any, attemptNum: any, ipAddress: any) {
     const border = '╔════════════════════════════════════════════════════════╗';
     const border2 = '╚════════════════════════════════════════════════════════╝';
     const divider = '║    ' + '─'.repeat(50) + '    ║';
@@ -153,7 +162,7 @@ ${border2}
   /**
    * Start QR countdown timer
    */
-  startQRCountdown(phoneNumber, timeoutMs) {
+  startQRCountdown(phoneNumber: any, timeoutMs: any) {
     const startTime = Date.now();
     const state = this.linkingState.get(phoneNumber) || {};
 
@@ -182,7 +191,7 @@ ${border2}
   /**
    * Visual progress bar
    */
-  getProgressBar(current, total) {
+  getProgressBar(current: any, total: any) {
     const filled = Math.round((current / total) * 20);
     const empty = 20 - filled;
     return `[${('█'.repeat(filled) + '░'.repeat(empty))}] ${Math.round((current / total) * 100)}%`;
@@ -191,8 +200,8 @@ ${border2}
   /**
    * STAGE 3: Monitor for authentication
    */
-  async monitorAuthentication(phoneNumber, client, timeoutMs = 60000) {
-    return new Promise((resolve) => {
+  async monitorAuthentication(phoneNumber: any, client: any, timeoutMs = 60000) {
+    return new Promise((resolve: any) => {
       const startTime = Date.now();
       
       // Set up authentication listener
@@ -231,7 +240,7 @@ ${border2}
   /**
    * STAGE 4: Verify device state after linking
    */
-  async verifyDeviceState(phoneNumber, client) {
+  async verifyDeviceState(phoneNumber: any, client: any) {
     try {
       if (!client) {
         return { verified: false, reason: 'NO_CLIENT' };
@@ -256,7 +265,7 @@ ${border2}
   /**
    * STAGE 5: Save verified device state to session
    */
-  async saveVerifiedDeviceState(phoneNumber, client, metadata = {}) {
+  async saveVerifiedDeviceState(phoneNumber: any, client: any, metadata: Record<string, any> = {}) {
     try {
       const diagnostics = await this.runPreLinkingDiagnostics(phoneNumber);
       
@@ -280,7 +289,7 @@ ${border2}
   /**
    * STAGE 6: Intelligent error recovery with 6-level healing
    */
-  async recoverFromLinkingError(phoneNumber, client, error) {
+  async recoverFromLinkingError(phoneNumber: any, client: any, error: any) {
     try {
       const recoveryCount = (this.recoveryAttempts.get(phoneNumber) || 0) + 1;
       this.recoveryAttempts.set(phoneNumber, recoveryCount);
@@ -332,7 +341,7 @@ ${border2}
           level: 6,
           name: 'Wait for system stability',
           action: async () => {
-            await new Promise(r => setTimeout(r, 5000));
+            await new Promise((r: any) => setTimeout(r, 5000));
             return true;
           }
         }
@@ -359,7 +368,7 @@ ${border2}
   /**
    * Complete linking workflow
    */
-  async linkDeviceComplete(phoneNumber, client, metadata = {}) {
+  async linkDeviceComplete(phoneNumber: any, client: any, metadata: Record<string, any> = {}) {
     this.logBot(`\n${'═'.repeat(60)}`, 'info');
     this.logBot(`🔗 INITIATING COMPLETE DEVICE LINKING WORKFLOW`, 'info');
     this.logBot(`${'═'.repeat(60)}\n`, 'info');
@@ -384,7 +393,7 @@ ${border2}
         }
 
         // STAGE 3: Monitor authentication
-        const authResult = await this.monitorAuthentication(phoneNumber, client, this.qrTimeout);
+        const authResult: any = await this.monitorAuthentication(phoneNumber, client, this.qrTimeout);
         if (!authResult.authenticated) {
           if (attempt < this.retryConfig.maxAttempts) {
             throw new Error('Authentication timeout - will retry with new QR');
@@ -434,7 +443,7 @@ ${border2}
             this.retryConfig.maxDelay
           );
           this.logBot(`⏳ Waiting ${delay / 1000}s before retry...`, 'info');
-          await new Promise(r => setTimeout(r, delay));
+          await new Promise((r: any) => setTimeout(r, delay));
         }
       }
     }
@@ -491,7 +500,7 @@ ${border2}
   /**
    * Helper: Clear session folder
    */
-  async clearSessionFolder(phoneNumber) {
+  async clearSessionFolder(phoneNumber: any) {
     try {
       const sessionPath = path.join(__dirname, `../../.whatsapp-sessions/session-${phoneNumber}`);
       if (fs.existsSync(sessionPath)) {
@@ -505,7 +514,7 @@ ${border2}
   /**
    * Helper: Reset client state
    */
-  resetClientState(client) {
+  resetClientState(client: any) {
     if (client) {
       client._authenticated = false;
       client._initializing = false;
@@ -516,11 +525,11 @@ ${border2}
    * Get linking statistics
    */
   getStatistics() {
-    const stats = {
+    const stats: Record<string, any> = {
       totalAttempts: this.linkingState.size,
-      successfulLinks: Array.from(this.linkingState.values()).filter(s => s.status === 'LINKED').length,
-      avgAttemptsPerDevice: Array.from(this.linkingState.values()).reduce((sum, s) => sum + (s.attempts || 0), 0) / Math.max(this.linkingState.size, 1),
-      recoveryInvocations: Array.from(this.recoveryAttempts.values()).reduce((a, b) => a + b, 0)
+      successfulLinks: Array.from(this.linkingState.values()).filter((s: any) => s.status === 'LINKED').length,
+      avgAttemptsPerDevice: Number(Array.from(this.linkingState.values()).reduce((sum: any, s: any) => sum + (s.attempts || 0), 0)) / Math.max(this.linkingState.size, 1),
+      recoveryInvocations: Array.from(this.recoveryAttempts.values()).reduce((a: any, b: any) => a + b, 0)
     };
 
     return {

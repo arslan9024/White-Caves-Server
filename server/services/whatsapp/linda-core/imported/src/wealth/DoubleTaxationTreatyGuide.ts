@@ -8,7 +8,9 @@ export class DoubleTaxationTreatyGuide {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  treatyDatabase: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.treatyDatabase = options.treatyDatabase || {
       'UK': { treatyInForce: true, rentalIncomeRule: 'Situs of Property (Taxed in UK if UK resident; no withholding in UAE)', capitalGains: 'Exempt from UAE CGT; UK CGT applies based on non-resident status', taxResidencyCertificateBenefit: 'Mitigates dual tax residency friction' },
       'FRANCE': { treatyInForce: true, rentalIncomeRule: 'Taxed only in UAE (Treaty Article 6 exemption method gives French tax credit)', capitalGains: 'Exempt from French tax under France-UAE treaty with proper residency', taxResidencyCertificateBenefit: 'High - total French tax elimination with UAE TRC' },
@@ -23,7 +25,7 @@ export class DoubleTaxationTreatyGuide {
    * @param {string} countryOfTaxResidency
    * @returns {Object}
    */
-  assessTreatyProfile(countryOfTaxResidency) {
+  assessTreatyProfile(countryOfTaxResidency: any) {
     const code = (countryOfTaxResidency || '').toUpperCase().trim();
     const profile = this.treatyDatabase[code] || {
       treatyInForce: true,

@@ -277,7 +277,7 @@ export class NinaService {
         return false;
       })();
 
-      const timeoutPromise = new Promise<boolean>(resolve => setTimeout(() => resolve(false), 500));
+      const timeoutPromise = new Promise<boolean>((resolve: any) => setTimeout(() => resolve(false), 500));
       return await Promise.race([dbPromise, timeoutPromise]);
     } catch (err: any) {
       console.warn('[Nina] Database lead creation notice:', err);
@@ -290,7 +290,7 @@ export class NinaService {
    */
   public static initWhatsAppListener(): void {
     const client = getWhatsAppEngine('nina-md-primary');
-    client.on('message', async (msg) => {
+    client.on('message', async (msg: any) => {
       if (msg.isFromMe || !msg.body) return;
 
       console.log(`[Nina] Processing inbound WhatsApp message from ${msg.from}...`);

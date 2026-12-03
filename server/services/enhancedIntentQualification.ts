@@ -3,7 +3,7 @@
    * @param {String} message
    * @returns {String}
    */
-export function extractDeclineReasonHelper(cls, message) {
+export function extractDeclineReasonHelper(cls: any, message: any) {
     if (/busy|don't have time|schedule|can't|conflict|not free/i.test(message)) {
       return 'Scheduling conflict';
     }
@@ -30,7 +30,7 @@ export function extractDeclineReasonHelper(cls, message) {
    * @param {Array} messages - Array of message objects with content
    * @returns {Object} Qualification assessment
    */
-export function assessQualificationHelper(cls, messages) {
+export function assessQualificationHelper(cls: any, messages: any) {
     if (!Array.isArray(messages) || messages.length === 0) {
       return {
         qualificationLevel: 'Unknown',
@@ -42,10 +42,10 @@ export function assessQualificationHelper(cls, messages) {
 
     let positiveSignals = 0;
     let concerns = 0;
-    let signals = [];
-    let concerns_list = [];
+    let signals: any[] = [];
+    let concerns_list: any[] = [];
 
-    messages.forEach((msg, index) => {
+    messages.forEach((msg: any, index: any) => {
       const intent = cls.detectIntent(msg.content || '', messages.slice(Math.max(0, index - 3), index));
       
       // Positive qualification signals

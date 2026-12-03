@@ -68,7 +68,7 @@ describe('AI Linda — DH2 Warm Contacts, Privacy/DLD Sequences & E2E Triage', (
     expect(summary.tenantFollowUpCount).toBeGreaterThanOrEqual(2);
     expect(summary.sources.HENRY_DRIVE_TENANCY).toBe(4);
 
-    const khalid = summary.contacts.find(c => c.name === 'Khalid Al Mansoori');
+    const khalid = summary.contacts.find((c: any) => c.name === 'Khalid Al Mansoori');
     expect(khalid).toMatchObject({
       role: 'LANDLORD',
       category: 'LANDLORD_RETENTION_RENEWAL',
@@ -76,7 +76,7 @@ describe('AI Linda — DH2 Warm Contacts, Privacy/DLD Sequences & E2E Triage', (
       cluster: 'Pacifica',
     });
 
-    const elena = summary.contacts.find(c => c.name === 'Elena Rossi');
+    const elena = summary.contacts.find((c: any) => c.name === 'Elena Rossi');
     expect(elena).toMatchObject({
       role: 'TENANT',
       category: 'TENANT_FOLLOWUP',

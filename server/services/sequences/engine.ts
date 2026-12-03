@@ -56,7 +56,7 @@ export async function enqueueSequence(
     return;
   }
 
-  const queueEntries = sequence.steps.map(step => {
+  const queueEntries = sequence.steps.map((step: any) => {
     const scheduledAt = new Date(anchorDate.getTime());
     scheduledAt.setDate(scheduledAt.getDate() + step.dayDelay);
 

@@ -7,7 +7,7 @@
  */
 
 export class DocuSignWebhookReceiver {
-  parseSignatureEvent(webhookPayload = {}) {
+  parseSignatureEvent(webhookPayload: Record<string, any> = {}) {
     const event = webhookPayload.event || webhookPayload.status; // 'envelope-completed' | 'completed' | 'declined'
     const envelopeId = webhookPayload.data?.envelopeId || webhookPayload.envelopeId || 'unknown';
 

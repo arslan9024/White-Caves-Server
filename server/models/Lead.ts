@@ -87,27 +87,27 @@ LeadSchema.index({ score: -1 });
 LeadSchema.index({ source: 1 });
 LeadSchema.index({ 'assignedAgent.id': 1 });
 
-LeadSchema.statics.getLeadsByStatus = function() {
+LeadSchema.statics.getLeadsByStatus = function(this: any) {
   return this.aggregate([
     { $match: { isActive: true } },
     { $group: { _id: '$status', count: { $sum: 1 } } }
   ]);
 };
 
-LeadSchema.statics.getLeadsBySource = function() {
+LeadSchema.statics.getLeadsBySource = function(this: any) {
   return this.aggregate([
     { $match: { isActive: true } },
     { $group: { _id: '$source', count: { $sum: 1 } } }
   ]);
 };
 
-LeadSchema.statics.getConversionRate = async function() {
+LeadSchema.statics.getConversionRate = async function(this: any) {
   const total = await this.countDocuments({ isActive: true });
   const converted = await this.countDocuments({ status: 'converted', isActive: true });
   return total > 0 ? ((converted / total) * 100).toFixed(1) : 0;
 };
 
-LeadSchema.statics.getAverageScore = function() {
+LeadSchema.statics.getAverageScore = function(this: any) {
   return this.aggregate([
     { $match: { isActive: true, score: { $gt: 0 } } },
     { $group: { _id: null, avgScore: { $avg: '$score' } } }

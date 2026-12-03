@@ -7,7 +7,7 @@
  */
 
 export class MongoChangeStreamsFilter {
-  categorizeChangeEvent(changeDoc = {}) {
+  categorizeChangeEvent(changeDoc: Record<string, any> = {}) {
     const opType = changeDoc.operationType; // 'insert' | 'update' | 'replace' | 'delete'
     const collection = changeDoc.ns?.coll || 'unknown';
 

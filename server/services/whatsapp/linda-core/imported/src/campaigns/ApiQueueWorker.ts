@@ -24,7 +24,7 @@ import { getNewConversationGuard } from '../outreach/MasterChatDirectory.js';
 
 export const API_QUEUE_LIMIT_ID = 'api-queue';
 
-const numberFromEnv = (value, fallback) => {
+const numberFromEnv = (value: any, fallback: any) => {
   const parsed = Number(value);
   return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
 };
@@ -40,7 +40,13 @@ export function apiQueueWorkerConfig(env = process.env) {
 }
 
 export default class ApiQueueWorker {
-  constructor({
+  [key: string]: any;
+    timer: any;
+  running: any;
+  inFlight: any;
+  lastState: any;
+  stats: any;
+constructor({
     accountClients,
     accountConfigManager,
     logBot = () => {},
@@ -53,7 +59,7 @@ export default class ApiQueueWorker {
     workingHours = workingHoursConfig(),
     now = () => new Date(),
     newConversationGuard = getNewConversationGuard(),
-  }) {
+  }: any) {
     Object.assign(this, {
       accountClients, accountConfigManager, logBot, config, service,
       rateLimiter, limits, isDatabaseReady, random, workingHours, now,
@@ -73,7 +79,7 @@ export default class ApiQueueWorker {
     }
     if (this.running) return true;
     this.running = true;
-    this.workingHours.warnings?.forEach(warning => this.logBot(warning, 'warn'));
+    this.workingHours.warnings?.forEach((warning: any) => this.logBot(warning, 'warn'));
     this.logBot(
       `API queue worker on: 1 message every ${this.config.minIntervalMs / 1000}-${this.config.maxIntervalMs / 1000}s via the master account, working hours ${describeWorkingHours(this.workingHours)}.`,
       'info',
@@ -89,11 +95,11 @@ export default class ApiQueueWorker {
     await this.inFlight;
   }
 
-  schedule(delayMs) {
+  schedule(delayMs: any) {
     if (!this.running) return;
     this.timer = setTimeout(() => {
       this.inFlight = this.tick()
-        .catch(error => this.report('error', `API queue worker error: ${error.message}`, 'error'))
+        .catch((error: any) => this.report('error', `API queue worker error: ${error.message}`, 'error'))
         .finally(() => {
           this.inFlight = null;
           const { minIntervalMs, maxIntervalMs } = this.config;
@@ -104,7 +110,7 @@ export default class ApiQueueWorker {
   }
 
   // Logs only when the worker's state changes, to keep the terminal quiet.
-  report(state, message, level = 'info') {
+  report(state: any, message: any, level = 'info') {
     if (this.lastState === state) return;
     this.lastState = state;
     this.logBot(message, level);
@@ -150,7 +156,7 @@ export default class ApiQueueWorker {
     }
 
     const result = await this.service.processQueue(
-      (phone, content, message) => this.send(client, masterPhone, phone, content, message),
+      (phone: any, content: any, message: any) => this.send(client, masterPhone, phone, content, message),
       1,
       0,
     );
@@ -171,10 +177,10 @@ export default class ApiQueueWorker {
     return { status: 'processed', ...result.stats };
   }
 
-  async send(client, masterPhone, recipientPhone, content, message = null) {
+  async send(client: any, masterPhone: any, recipientPhone: any, content: any, message: any = null) {
     const digits = String(recipientPhone || '').replace(/\D/g, '');
     if (digits.length < 8 || digits.length > 15) {
-      const error = new Error(`Invalid recipient number: ${recipientPhone}`);
+      const error: any = new Error(`Invalid recipient number: ${recipientPhone}`);
       error.code = 'INVALID_RECIPIENT';
       throw error;
     }
@@ -189,7 +195,7 @@ export default class ApiQueueWorker {
       const dueAt = new Date(message?.scheduledFor || message?.queuedAt || this.now());
       // Same rule as stale messages: never hold an API request longer than maxAge.
       const tooLate = deferUntil.getTime() - dueAt.getTime() > this.config.maxAgeMs;
-      const error = new Error(
+      const error: any = new Error(
         tooLate
           ? `New-conversation limit: ${budget.reason}; cancelled because the next slot (${deferUntil.toISOString()}) is beyond the queue age limit.`
           : `New-conversation limit: ${budget.reason}; deferred until ${deferUntil.toISOString()}.`,
@@ -202,16 +208,16 @@ export default class ApiQueueWorker {
     try {
       result = await client.sendMessage(`${digits}@c.us`, content);
       if (!result?.id) throw new Error('WhatsApp did not acknowledge the message.');
-    } catch (sendError) {
+    } catch (sendError: any) {
       this.rateLimiter.recordOutcome(masterPhone, false);
-      const error = new Error(`${sendError.message} Delivery unknown; check WhatsApp before resending.`);
+      const error: any = new Error(`${sendError.message} Delivery unknown; check WhatsApp before resending.`);
       error.code = 'DELIVERY_UNKNOWN';
       throw error;
     }
     this.rateLimiter.recordOutcome(masterPhone, true);
     // The message is already delivered; a counter failure must not mark it failed (that would invite a resend).
     await this.limits.incrementDailySent(API_QUEUE_LIMIT_ID, masterPhone)
-      .catch(error => this.logBot(`API queue: daily counter update failed: ${error.message}`, 'error'));
+      .catch((error: any) => this.logBot(`API queue: daily counter update failed: ${error.message}`, 'error'));
     return result;
   }
 }

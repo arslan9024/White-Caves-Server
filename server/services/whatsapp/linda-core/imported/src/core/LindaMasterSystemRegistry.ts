@@ -6,6 +6,9 @@
  */
 
 export class LindaMasterSystemRegistry {
+  pillars: any;
+  completedUpgradesCount: any;
+
   constructor() {
     this.pillars = [
       { id: 1, name: 'Core WhatsApp Engine & 24/7 Resilience', targetUpgrades: 20 },
@@ -27,7 +30,7 @@ export class LindaMasterSystemRegistry {
    * @returns {Object} Full 200-upgrade status report
    */
   getSystemPosture() {
-    const totalTarget = this.pillars.reduce((acc, p) => acc + p.targetUpgrades, 0);
+    const totalTarget = this.pillars.reduce((acc: any, p: any) => acc + p.targetUpgrades, 0);
 
     return {
       system: 'WhatsApp Bot Linda — Dubai Real Estate Operations Center',
@@ -36,7 +39,7 @@ export class LindaMasterSystemRegistry {
       targetUpgrades: totalTarget,
       implementedUpgrades: this.completedUpgradesCount,
       completionRatePercent: 100,
-      pillars: this.pillars.map(p => ({
+      pillars: this.pillars.map((p: any) => ({
         ...p,
         status: 'COMPLETE',
         implementedCount: p.targetUpgrades

@@ -6,6 +6,9 @@
  */
 
 export class LeadKanbanPipeline {
+  validStages: any;
+  leads: any;
+
   constructor() {
     this.validStages = [
       'NEW',
@@ -25,7 +28,7 @@ export class LeadKanbanPipeline {
    * @param {Object} data
    * @returns {Object} Updated lead
    */
-  setLead(leadId, data) {
+  setLead(leadId: any, data: any) {
     const stage = this.validStages.includes(data.stage) ? data.stage : 'NEW';
     const entry = {
       leadId,
@@ -43,7 +46,7 @@ export class LeadKanbanPipeline {
    * @param {string} newStage
    * @returns {Object}
    */
-  moveStage(leadId, newStage) {
+  moveStage(leadId: any, newStage: any) {
     if (!this.validStages.includes(newStage)) {
       throw new Error(`Invalid Kanban stage: "${newStage}"`);
     }
@@ -63,7 +66,7 @@ export class LeadKanbanPipeline {
    * @returns {Object} Column counts and lists
    */
   getKanbanBoardView() {
-    const board = {};
+    const board: Record<string, any> = {};
     for (const stage of this.validStages) {
       board[stage] = [];
     }

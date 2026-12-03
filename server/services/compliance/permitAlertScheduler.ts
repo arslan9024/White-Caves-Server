@@ -168,7 +168,7 @@ export function startPermitAlertScheduler(daysAhead = 30): NodeJS.Timeout {
   );
 
   setTimeout(() => {
-    runPermitAlertSchedulerTick(daysAhead).catch(err =>
+    runPermitAlertSchedulerTick(daysAhead).catch((err: any) =>
       logger.error('Initial permit alert check failed', { error: err })
     );
   }, 60_000);

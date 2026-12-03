@@ -17,12 +17,12 @@ export const AMENITY_COMMUNITY_MAP = Object.freeze({
 export class CommunityAmenitiesIndex {
   findCommunitiesForAmenity(amenityKeyword = '') {
     const key = amenityKeyword.toUpperCase().trim();
-    return AMENITY_COMMUNITY_MAP[key] || [];
+    return (AMENITY_COMMUNITY_MAP as Record<string, any>)[key] || [];
   }
 
   getAmenitiesForCommunity(communityKey = '') {
     const cleanKey = communityKey.toUpperCase().replace(/[^A-Z0-9]/g, '_').trim();
-    const found = [];
+    const found: any[] = [];
 
     for (const [amenity, communities] of Object.entries(AMENITY_COMMUNITY_MAP)) {
       if (communities.includes(cleanKey)) {

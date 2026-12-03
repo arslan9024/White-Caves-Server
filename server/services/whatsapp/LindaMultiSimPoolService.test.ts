@@ -10,7 +10,7 @@ describe('LindaMultiSimPoolService (10-SIM Fleet Rotation & DH2 Inbound Routing)
   it('registers all 10 canonical White Caves WhatsApp lines (1 Primary Master + 9 Hunter SIMs)', () => {
     const accounts = lindaMultiSimPool.listPoolAccounts();
     expect(accounts.length).toBeGreaterThanOrEqual(10);
-    const phones = accounts.map(a => a.phoneNumber);
+    const phones = accounts.map((a: any) => a.phoneNumber);
     expect(phones).toContain(PRIMARY_MASTER_PHONE);
     expect(phones).toContain('+971503869886');
     expect(phones).toContain('+971505110636');
@@ -47,7 +47,7 @@ describe('LindaMultiSimPoolService (10-SIM Fleet Rotation & DH2 Inbound Routing)
     });
     expect(res.total).toBe(5);
     expect(res.dryRunCount).toBe(5);
-    const assignedSims = new Set(res.plan.map(p => p.assignedSim));
+    const assignedSims = new Set(res.plan.map((p: any) => p.assignedSim));
     expect(assignedSims.size).toBe(5);
     expect(assignedSims.has(PRIMARY_MASTER_PHONE)).toBe(false);
   });

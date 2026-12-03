@@ -23,7 +23,16 @@
  */
 
 class UptimeTracker {
-  constructor(options = {}) {
+  enableLogging: any;
+  slaTarget: any;
+  startTime: any;
+  accounts: any;
+  system: any;
+  sla: any;
+  windowSize: any;
+  retentionDays: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.enableLogging = options.enableLogging !== false;
     this.slaTarget = options.slaTarget || 0.99; // 99% SLA
     this.startTime = new Date();
@@ -76,7 +85,7 @@ class UptimeTracker {
   /**
    * Register a new account for tracking
    */
-  registerAccount(accountId) {
+  registerAccount(accountId: any) {
     if (!this.accounts.has(accountId)) {
       this.accounts.set(accountId, {
         accountId,
@@ -103,7 +112,7 @@ class UptimeTracker {
   /**
    * Record account coming online
    */
-  recordAccountOnline(accountId) {
+  recordAccountOnline(accountId: any) {
     this.registerAccount(accountId);
     const account = this.accounts.get(accountId);
     
@@ -134,7 +143,7 @@ class UptimeTracker {
   /**
    * Record account going offline/downtime
    */
-  recordAccountDowntime(accountId, reason = 'Unknown') {
+  recordAccountDowntime(accountId: any, reason = 'Unknown') {
     this.registerAccount(accountId);
     const account = this.accounts.get(accountId);
     
@@ -170,14 +179,14 @@ class UptimeTracker {
   /**
    * Update downtime duration when account comes back online
    */
-  _updateDowntimeDuration(accountId) {
+  _updateDowntimeDuration(accountId: any) {
     const account = this.accounts.get(accountId);
     if (account && account.downtimeEvents.length > 0) {
       const lastEvent = account.downtimeEvents[account.downtimeEvents.length - 1];
       const duration = (Date.now() - new Date(lastEvent.timestamp).getTime()) / 1000 / 60;
       lastEvent.duration = Math.round(duration);
       account.downtimeMinutes = Math.round(
-        account.downtimeEvents.reduce((sum, e) => sum + e.duration, 0)
+        account.downtimeEvents.reduce((sum: any, e: any) => sum + e.duration, 0)
       );
       account.avgDowntimeMinutes = Math.round(
         account.downtimeMinutes / account.totalDowntimes
@@ -222,8 +231,8 @@ class UptimeTracker {
    * Calculate system uptime percentage
    */
   _calculateSystemUptime() {
-    const totalDowntimeMinutes = Array.from(this.accounts.values())
-      .reduce((sum, acc) => sum + (acc.downtimeMinutes || 0), 0);
+    const totalDowntimeMinutes: any = Array.from(this.accounts.values())
+      .reduce((sum: any, acc: any) => sum + (acc.downtimeMinutes || 0), 0);
 
     const runtimeMinutes = (Date.now() - this.system.startTime.getTime()) / 1000 / 60;
     const uptimeMinutes = runtimeMinutes - totalDowntimeMinutes;
@@ -254,7 +263,7 @@ class UptimeTracker {
   /**
    * Get account uptime report
    */
-  getAccountUptimeReport(accountId) {
+  getAccountUptimeReport(accountId: any) {
     if (!this.accounts.has(accountId)) {
       return null;
     }
@@ -298,7 +307,7 @@ class UptimeTracker {
   getSystemUptimeReport() {
     this._updateSystemStatus();
 
-    const onlineAccounts = Array.from(this.accounts.values()).filter(a => a.online).length;
+    const onlineAccounts = Array.from(this.accounts.values()).filter((a: any) => a.online).length;
 
     return {
       timestamp: new Date().toISOString(),
@@ -334,18 +343,18 @@ class UptimeTracker {
    * Get all accounts uptime summary
    */
   getAllAccountsSummary() {
-    const summary = [];
+    const summary: any[] = [];
     for (const [accountId, account] of this.accounts) {
       const report = this.getAccountUptimeReport(accountId);
       summary.push(report);
     }
-    return summary.sort((a, b) => parseFloat(b.uptime.percentage) - parseFloat(a.uptime.percentage));
+    return summary.sort((a: any, b: any) => parseFloat(b.uptime.percentage) - parseFloat(a.uptime.percentage));
   }
 
   /**
    * Format duration in ms to readable string
    */
-  _formatDuration(ms) {
+  _formatDuration(ms: any) {
     const seconds = Math.floor((ms / 1000) % 60);
     const minutes = Math.floor((ms / (1000 * 60)) % 60);
     const hours = Math.floor((ms / (1000 * 60 * 60)) % 24);
@@ -374,7 +383,7 @@ class UptimeTracker {
    * Get critical alerts
    */
   getCriticalAlerts() {
-    const alerts = [];
+    const alerts: any[] = [];
 
     // System offline
     if (this.system.lastStatus === 'offline') {

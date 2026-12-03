@@ -145,7 +145,7 @@ offPlanProjectSchema.index({ reraPermitNumber: 1 });
 offPlanProjectSchema.index({ priceRange: 1 });
 offPlanProjectSchema.index({ status: 1, featured: -1, priority: -1 });
 
-offPlanProjectSchema.pre('save', function(next) {
+offPlanProjectSchema.pre('save', function(next: any) {
   if (!this.slug && this.name) {
     this.slug = this.name.toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')

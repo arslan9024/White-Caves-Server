@@ -6,12 +6,15 @@
  */
 
 export class DynamicLogLevelSwitcher {
+  levels: any;
+  currentLevel: any;
+
   constructor(initialLevel = 'info') {
     this.levels = { debug: 10, info: 20, warn: 30, error: 40 };
     this.currentLevel = this.normalizeLevel(initialLevel);
   }
 
-  normalizeLevel(level) {
+  normalizeLevel(level: any) {
     const l = String(level).toLowerCase();
     return this.levels[l] ? l : 'info';
   }
@@ -21,7 +24,7 @@ export class DynamicLogLevelSwitcher {
    * @param {string} newLevel
    * @returns {{ success: boolean, previousLevel: string, currentLevel: string }}
    */
-  setLevel(newLevel) {
+  setLevel(newLevel: any) {
     const prev = this.currentLevel;
     this.currentLevel = this.normalizeLevel(newLevel);
     return {
@@ -36,7 +39,7 @@ export class DynamicLogLevelSwitcher {
    * @param {string} level
    * @returns {boolean}
    */
-  shouldLog(level) {
+  shouldLog(level: any) {
     const targetWeight = this.levels[this.normalizeLevel(level)];
     const currentWeight = this.levels[this.currentLevel];
     return targetWeight >= currentWeight;

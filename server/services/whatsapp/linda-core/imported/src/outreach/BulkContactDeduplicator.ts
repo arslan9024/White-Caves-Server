@@ -20,7 +20,7 @@ export class BulkContactDeduplicator {
    * @param {Array<Object>} contacts
    * @returns {{ uniqueContacts: Array<Object>, duplicateCount: number }}
    */
-  deduplicate(contacts = []) {
+  deduplicate(contacts: any[] = []) {
     const seen = new Map();
     let duplicateCount = 0;
 

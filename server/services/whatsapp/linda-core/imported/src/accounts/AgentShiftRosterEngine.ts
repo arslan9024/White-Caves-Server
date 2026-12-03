@@ -6,7 +6,10 @@
  */
 
 export class AgentShiftRosterEngine {
-  constructor(config = {}) {
+  agentsRoster: any;
+  timezone: any;
+
+  constructor(config: Record<string, any> = {}) {
     this.agentsRoster = new Map();
     this.timezone = config.timezone || 'Asia/Dubai';
   }
@@ -21,7 +24,7 @@ export class AgentShiftRosterEngine {
    * @param {Array<number>} schedule.workingDays - e.g. [1, 2, 3, 4, 5] (Mon-Fri)
    * @param {Array<string>} [schedule.leaves] - ISO Date strings
    */
-  registerAgent(agentId, schedule) {
+  registerAgent(agentId: any, schedule: any) {
     this.agentsRoster.set(agentId, {
       agentId,
       name: schedule.name || agentId,
@@ -39,7 +42,7 @@ export class AgentShiftRosterEngine {
    * @param {Date} [targetDate]
    * @returns {boolean}
    */
-  isAgentAvailable(agentId, targetDate = new Date()) {
+  isAgentAvailable(agentId: any, targetDate = new Date()) {
     const agent = this.agentsRoster.get(agentId);
     if (!agent) return false;
 
@@ -68,7 +71,7 @@ export class AgentShiftRosterEngine {
    * @returns {Array<Object>}
    */
   getAvailableAgents(targetDate = new Date()) {
-    const available = [];
+    const available: any[] = [];
     for (const [id, agent] of this.agentsRoster.entries()) {
       if (this.isAgentAvailable(id, targetDate)) {
         available.push(agent);

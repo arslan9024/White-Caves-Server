@@ -77,7 +77,7 @@ DeveloperSchema.index({ developerName: 'text', contactEmail: 'text' });
  * STATICS
  */
 
-DeveloperSchema.statics.findByName = function (name) {
+DeveloperSchema.statics.findByName = function (name: any) {
   return this.findOne({ developerName: new RegExp(name, 'i') });
 };
 
@@ -85,7 +85,7 @@ DeveloperSchema.statics.getActive = function () {
   return this.find({ status: 'active' }).sort({ developerName: 1 });
 };
 
-DeveloperSchema.statics.getSearchResults = function (query) {
+DeveloperSchema.statics.getSearchResults = function (query: any) {
   return this.find({ $text: { $search: query } }).limit(10);
 };
 

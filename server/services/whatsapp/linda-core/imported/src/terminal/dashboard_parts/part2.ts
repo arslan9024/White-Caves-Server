@@ -29,7 +29,7 @@ import OutreachCommand from '../../outreach/OutreachCommand.js';
 import OutreachDailyRunner from '../../outreach/OutreachDailyRunner.js';
 import {
   dedupeLines, intentLines, pickClient, scoreLines, sendSingleMessage, sentimentLines, similarLines, validateLines,
-} from './TerminalFeatureCommands.js';
+} from '../TerminalFeatureCommands.js';
 
 const COMMAND_HINT = 'First: master check | master ready = restore if offline | features = all commands | menu = choose options | help';
 const APP_VERSION = (() => {
@@ -41,20 +41,20 @@ const APP_VERSION = (() => {
 })();
 
 /** Lay out short cells in as many columns as fit `width`. */
-const gridLines = (cells, width) => {
+const gridLines = (cells: any, width: any) => {
   if (!cells.length) return [];
-  const cellWidth = Math.max(...cells.map(cell => cell.length)) + 2;
+  const cellWidth = Math.max(...cells.map((cell: any) => cell.length)) + 2;
   const columns = Math.max(1, Math.floor((width + 2) / cellWidth));
-  const lines = [];
+  const lines: any[] = [];
   for (let i = 0; i < cells.length; i += columns) {
-    lines.push(cells.slice(i, i + columns).map(cell => cell.padEnd(cellWidth)).join('').trimEnd());
+    lines.push(cells.slice(i, i + columns).map((cell: any) => cell.padEnd(cellWidth)).join('').trimEnd());
   }
   return lines;
 };
 
 
 export const methodsPart2 = {
-  async refreshPairingCode(phone, waiting, requestCode) {
+  async refreshPairingCode(this: any, phone: any, waiting: any, requestCode: any) {
     if (!phone) {
       console.log(`Several accounts are linking. Use: code <phone> (${waiting.join(', ')})`);
       return true;
@@ -75,7 +75,7 @@ export const methodsPart2 = {
     return true;
   },
 
-  setLinkingChallenge(phoneNumber, active, details = {}) {
+  setLinkingChallenge(this: any, phoneNumber: any, active: any, details: Record<string, any> = {}) {
     if (active) this.linkingChallenges.add(phoneNumber);
     else this.linkingChallenges.delete(phoneNumber);
     if (active && details.kind === 'code' && details.code) this.pairingCodes.set(phoneNumber, details.code);
@@ -85,7 +85,7 @@ export const methodsPart2 = {
     else this.renderInputPanel();
   },
 
-  recordNotice(message, level = 'info') {
+  recordNotice(this: any, message: any, level = 'info') {
     if (!this.isMonitoring || this.isSelectingLinkingMethod || this.linkingChallenges.size) return false;
     if (message.trim() && ['error', 'warn', 'ready', 'success'].includes(level)) {
       this.lastNotice = message.replace(/\s+/g, ' ').slice(0, 180);
@@ -94,7 +94,7 @@ export const methodsPart2 = {
     return true;
   },
 
-  requestDashboardRefresh() {
+  requestDashboardRefresh(this: any) {
     if (!this.isMonitoring || this.dashboardRefreshTimer) return;
     this.dashboardRefreshTimer = setTimeout(() => {
       this.dashboardRefreshTimer = null;
@@ -102,26 +102,26 @@ export const methodsPart2 = {
     }, 100);
   },
 
-  refreshDashboard(force = false) {
+  refreshDashboard(this: any, force = false) {
     if (!this.isMonitoring || this.commandRunning || this.isSelectingLinkingMethod ||
         this.numberMenu.pending || this.linkingChallenges.size || this.isCampaignMenuActive?.()) return;
     this.displayHealthDashboard(force);
   },
 
-  setAccountConfigManager(accountConfigManager) {
+  setAccountConfigManager(this: any, accountConfigManager: any) {
     this.accountConfigManager = accountConfigManager;
   },
 
-  setMasterPhoneNumber(phoneNumber) {
+  setMasterPhoneNumber(this: any, phoneNumber: any) {
     this.masterPhoneNumber = phoneNumber;
   },
 
-  setConnectionSources(accountClients, connectionManagers) {
+  setConnectionSources(this: any, accountClients: any, connectionManagers: any) {
     this.accountClients = accountClients;
     this.connectionManagers = connectionManagers;
   },
 
-  async showMasterSelection(onRelinkMaster) {
+  async showMasterSelection(this: any, onRelinkMaster: any) {
     try {
       if (!this.accountConfigManager) {
         console.log(`\n❌ Account manager not available\n`);
@@ -129,7 +129,7 @@ export const methodsPart2 = {
       }
 
       // Get all master accounts
-      const masterAccounts = this.accountConfigManager.getAllAccounts?.()?.filter(a => a.role === 'master') || [];
+      const masterAccounts = this.accountConfigManager.getAllAccounts?.()?.filter((a: any) => a.role === 'master') || [];
       
       if (masterAccounts.length === 0) {
         console.log(`\n⚠️  No master accounts found.\n`);
@@ -151,7 +151,7 @@ export const methodsPart2 = {
       console.log(`\n📱 Available Master Accounts:`);
       console.log(`  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
       
-      masterAccounts.forEach((account, index) => {
+      masterAccounts.forEach((account: any, index: any) => {
         console.log(`  [${index + 1}] ${account.displayName}`);
         console.log(`       └─ Phone: ${account.phoneNumber}`);
         if (account.servants && account.servants.length > 0) {
@@ -167,7 +167,7 @@ export const methodsPart2 = {
     }
   },
 
-  initializeInput() {
+  initializeInput(this: any) {
     if (!this.rl) {
       this.rl = readline.createInterface({
         input: process.stdin,
@@ -178,7 +178,7 @@ export const methodsPart2 = {
     return this.rl;
   },
 
-  selectLinkingMethod(phoneNumber) {
+  selectLinkingMethod(this: any, phoneNumber: any) {
     return this.queuedChoice(
       `\nLink ${phoneNumber}\n  [1] Pairing code (default)\n  [2] QR code\nChoose 1/code or 2/qr [1], or cancel: `,
       { '': 'code', 1: 'code', code: 'code', 2: 'qr', qr: 'qr' },
@@ -188,7 +188,7 @@ export const methodsPart2 = {
     );
   },
 
-  selectMasterActivation(phoneNumber) {
+  selectMasterActivation(this: any, phoneNumber: any) {
     return this.queuedChoice(
       `\nMaster ${phoneNumber} is offline\n  [1] Reconnect saved linked session (default, no relink)\n` +
         '  [2] Relink with pairing code\n  [3] Relink with QR code\nChoose 1/reconnect, 2/code or 3/qr [1], or cancel: ',
@@ -199,7 +199,7 @@ export const methodsPart2 = {
     );
   },
 
-  queuedChoice(question, choices, invalidText, timeoutText, cancelText) {
+  queuedChoice(this: any, question: any, choices: any, invalidText: any, timeoutText: any, cancelText: any) {
     const select = async () => {
       const input = this.rl?.input || process.stdin;
       if (this.rl?.closed || input.destroyed || input.readable === false) {
@@ -216,7 +216,7 @@ export const methodsPart2 = {
         : question;
       try {
         while (true) {
-          const answer = await new Promise((resolve, reject) => {
+          const answer = await new Promise<string>((resolve: any, reject: any) => {
             const onClose = () => {
               clearTimeout(timer);
               reject(new Error('Linking selection cancelled: terminal closed'));
@@ -232,7 +232,7 @@ export const methodsPart2 = {
             const q = rl.question(
               prompt,
               { signal: controller.signal },
-              (input) => {
+              (input: any) => {
                 clearTimeout(timer);
                 rl.removeListener('close', onClose);
                 resolve(input.trim().toLowerCase());
@@ -241,7 +241,7 @@ export const methodsPart2 = {
             if (q && typeof q.catch === 'function') q.catch(() => {});
           });
           if (Object.hasOwn(choices, answer)) {
-            return choices[answer];
+            return (choices as Record<string, any>)[answer];
           }
           if (answer === 'cancel') {
             throw new Error(cancelText);

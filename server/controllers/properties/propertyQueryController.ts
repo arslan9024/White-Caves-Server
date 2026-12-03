@@ -15,7 +15,7 @@ export async function listProperties(req: Request, res: Response): Promise<void>
   const userId = req.user?.id ?? 'anon';
   const queryKey = Object.keys(req.query)
     .sort()
-    .map(k => `${k}=${req.query[k]}`)
+    .map((k: any) => `${k}=${req.query[k]}`)
     .join('&');
   const cacheKey = `properties:list:${userId}:${queryKey}`;
 
@@ -177,11 +177,11 @@ export async function listProperties(req: Request, res: Response): Promise<void>
     }
   }
 
-  const payload = {
+  const payload: Record<string, any> = {
     success: true,
     data: (() => {
       const VALID_INTENTS = new Set(['buy', 'rent', 'invest']);
-      return properties.map(p => {
+      return properties.map((p: any) => {
         let intentScore = 0;
         if (intent !== undefined && VALID_INTENTS.has(intent)) {
           if (intent === 'buy') {
@@ -241,7 +241,7 @@ export async function getFacets(_req: Request, res: Response): Promise<void> {
     ]);
 
     const furnishing: Record<string, number> = { furnished: 0, unfurnished: 0 };
-    furnishingGroups.forEach(g => {
+    furnishingGroups.forEach((g: any) => {
       if (g.furnished) furnishing['furnished'] = g._count._all;
       else furnishing['unfurnished'] = g._count._all;
     });
@@ -256,7 +256,7 @@ export async function getFacets(_req: Request, res: Response): Promise<void> {
       'off-plan': 0,
       'under-construction': 0,
     };
-    handoverGroups.forEach(g => {
+    handoverGroups.forEach((g: any) => {
       const label = stageReverseMap[g.inventoryStage ?? 'draft_collected'];
       if (label) handoverStage[label] = (handoverStage[label] ?? 0) + g._count._all;
     });

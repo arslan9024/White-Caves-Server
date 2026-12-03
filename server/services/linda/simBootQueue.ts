@@ -37,7 +37,7 @@ export async function bootSimsStaggered(
   sims: SimBootConfig[],
   healthCheck: (simId: string) => Promise<boolean>,
 ): Promise<SimBootResult[]> {
-  const sorted = [...sims].sort((a, b) => (a.isPrimary ? -1 : b.isPrimary ? 1 : 0));
+  const sorted = [...sims].sort((a: any, b: any) => (a.isPrimary ? -1 : b.isPrimary ? 1 : 0));
   const results: SimBootResult[] = [];
 
   for (let i = 0; i < sorted.length; i++) {
@@ -46,7 +46,7 @@ export async function bootSimsStaggered(
 
     if (delay > 0) {
       log.info(`Waiting ${delay}ms before booting SIM ${sim.label} (${sim.simId})...`);
-      await new Promise(resolve => setTimeout(resolve, delay));
+      await new Promise((resolve: any) => setTimeout(resolve, delay));
     }
 
     const bootStart = Date.now();
@@ -77,7 +77,7 @@ export async function bootSimsStaggered(
     }
   }
 
-  const readyCount = results.filter(r => r.status === 'READY').length;
+  const readyCount = results.filter((r: any) => r.status === 'READY').length;
   log.info(`SIM Boot Complete: ${readyCount}/${sorted.length} SIMs READY`);
   return results;
 }

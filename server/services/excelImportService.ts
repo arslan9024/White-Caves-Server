@@ -72,25 +72,25 @@ export const STATUS_MAPPING = {
   Reserved: 'reserved',
 };
 
-function normalizeHeader(header) {
+function normalizeHeader(header: any) {
   return String(header || '')
     .trim()
     .replace(/[\s_-]+/g, ' ')
     .toUpperCase();
 }
 
-function resolveMappedField(header) {
+function resolveMappedField(header: any) {
   const normalized = normalizeHeader(header);
   return (
-    COLUMN_MAPPING[header] ||
-    COLUMN_MAPPING[normalized] ||
-    COLUMN_MAPPING[normalized.replace(/\s+/g, '')] ||
+    (COLUMN_MAPPING as Record<string, any>)[header] ||
+    (COLUMN_MAPPING as Record<string, any>)[normalized] ||
+    (COLUMN_MAPPING as Record<string, any>)[normalized.replace(/\s+/g, '')] ||
     null
   );
 }
 
-function normalizeRow(rawRow) {
-  const normalizedRow = {};
+function normalizeRow(rawRow: any) {
+  const normalizedRow: Record<string, any> = {};
 
   for (const [header, value] of Object.entries(rawRow || {})) {
     const mappedField = resolveMappedField(header);
@@ -102,16 +102,16 @@ function normalizeRow(rawRow) {
   const normalizedStatusKey = statusRaw ? String(statusRaw).trim() : '';
   const normalizedStatusUpper = normalizedStatusKey.toUpperCase();
 
-  if (normalizedStatusKey && STATUS_MAPPING[normalizedStatusKey]) {
-    normalizedRow.status = STATUS_MAPPING[normalizedStatusKey];
-  } else if (normalizedStatusUpper && STATUS_MAPPING[normalizedStatusUpper]) {
-    normalizedRow.status = STATUS_MAPPING[normalizedStatusUpper];
+  if (normalizedStatusKey && (STATUS_MAPPING as Record<string, any>)[normalizedStatusKey]) {
+    normalizedRow.status = (STATUS_MAPPING as Record<string, any>)[normalizedStatusKey];
+  } else if (normalizedStatusUpper && (STATUS_MAPPING as Record<string, any>)[normalizedStatusUpper]) {
+    normalizedRow.status = (STATUS_MAPPING as Record<string, any>)[normalizedStatusUpper];
   }
 
   return normalizedRow;
 }
 
-function normalizeCellValue(cell) {
+function normalizeCellValue(cell: any) {
   if (cell === null || cell === undefined) return '';
   if (cell instanceof Date) return cell.toISOString();
   if (typeof cell === 'object') {
@@ -119,7 +119,7 @@ function normalizeCellValue(cell) {
     if ('text' in cell && typeof cell.text === 'string') return cell.text.trim();
     if ('richText' in cell && Array.isArray(cell.richText)) {
       return cell.richText
-        .map(part => part.text)
+        .map((part: any) => part.text)
         .join('')
         .trim();
     }
@@ -128,8 +128,8 @@ function normalizeCellValue(cell) {
   return String(cell).trim();
 }
 
-function buildColumnMapping(rows, headers = []) {
-  const mapping = {};
+function buildColumnMapping(rows: any, headers: any[] = []) {
+  const mapping: Record<string, any> = {};
 
   for (const header of headers) {
     const mappedField = resolveMappedField(header);
@@ -149,7 +149,7 @@ function buildColumnMapping(rows, headers = []) {
   return mapping;
 }
 
-async function loadWorkbookFromFile(filePath) {
+async function loadWorkbookFromFile(filePath: any) {
   const workbook = new ExcelJS.Workbook();
 
   // Use csv.readFile for .csv files, xlsx.readFile for Excel files
@@ -162,18 +162,18 @@ async function loadWorkbookFromFile(filePath) {
   return workbook;
 }
 
-function worksheetToObjects(worksheet) {
+function worksheetToObjects(worksheet: any) {
   const headerRow = worksheet.getRow(1);
-  const headers = [];
+  const headers: any[] = [];
 
   for (let col = 1; col <= headerRow.cellCount; col += 1) {
     headers.push(normalizeCellValue(headerRow.getCell(col).value));
   }
 
-  const rows = [];
+  const rows: any[] = [];
   for (let rowNumber = 2; rowNumber <= worksheet.rowCount; rowNumber += 1) {
     const row = worksheet.getRow(rowNumber);
-    const rowObject = {};
+    const rowObject: Record<string, any> = {};
     let hasValues = false;
 
     for (let col = 1; col <= headers.length; col += 1) {
@@ -190,7 +190,7 @@ function worksheetToObjects(worksheet) {
   return { headers, rows };
 }
 
-export async function parseExcelFile(filePath, options = {}) {
+export async function parseExcelFile(filePath: any, options: Record<string, any> = {}) {
   const { sheetName, previewLimit = 20 } = options;
 
   if (sheetName !== undefined && sheetName !== null && typeof sheetName !== 'string') {
@@ -205,7 +205,7 @@ export async function parseExcelFile(filePath, options = {}) {
   }
 
   const workbook = await loadWorkbookFromFile(filePath);
-  const sheets = workbook.worksheets.map(sheet => sheet.name);
+  const sheets = workbook.worksheets.map((sheet: any) => sheet.name);
 
   if (sheets.length === 0) {
     throw new Error('Import file does not contain any worksheets');
@@ -239,7 +239,7 @@ export async function parseExcelFile(filePath, options = {}) {
   };
 }
 
-export async function getAllSheetData(filePath) {
+export async function getAllSheetData(filePath: any) {
   if (!fs.existsSync(filePath)) {
     throw new Error(`Import file not found: ${filePath}`);
   }
@@ -250,7 +250,7 @@ export async function getAllSheetData(filePath) {
     throw new Error('Import file does not contain any worksheets');
   }
 
-  return workbook.worksheets.map(worksheet => {
+  return workbook.worksheets.map((worksheet: any) => {
     const { rows } = worksheetToObjects(worksheet);
     return {
       sheetName: worksheet.name,
@@ -259,7 +259,7 @@ export async function getAllSheetData(filePath) {
   });
 }
 
-export async function validateData(rows = []) {
+export async function validateData(rows: any[] = []) {
   return {
     totalRows: rows.length,
     validRows: rows.filter(Boolean).length,
@@ -267,7 +267,7 @@ export async function validateData(rows = []) {
   };
 }
 
-export async function importData(rows = []) {
+export async function importData(rows: any[] = []) {
   return {
     imported: rows.length,
     skipped: 0,

@@ -60,14 +60,24 @@ export class FeatureCatalog {
   /**
    * @param {{file?: string|null}} options - file=null disables persistence (tests).
    */
-  constructor({ file = process.env.NODE_ENV === 'test' ? null : DEFAULT_FILE } = {}) {
+  file: any;
+  features: any;
+  byCommand: any;
+  counts: any;
+  actionCounts: any;
+  sessionCounts: any;
+  lastUsed: any;
+  saveTimer: any;
+  dirty: any;
+
+  constructor({ file = process.env.NODE_ENV === 'test' ? null : DEFAULT_FILE }: Record<string, any> = {}) {
     this.file = file;
     this.features = FEATURES;
     this.byCommand = new Map();
     for (const feature of FEATURES) {
       for (const key of [feature.command, ...(feature.aliases || [])]) this.byCommand.set(key, feature);
     }
-    this.counts = new Map(FEATURES.map(feature => [feature.id, 0]));
+    this.counts = new Map(FEATURES.map((feature: any) => [feature.id, 0]));
     this.actionCounts = new Map();
     this.sessionCounts = new Map();
     this.lastUsed = null;
@@ -119,13 +129,13 @@ export class FeatureCatalog {
     }
   }
 
-  get(idOrCommand) {
-    if (typeof idOrCommand === 'number') return this.features.find(feature => feature.id === idOrCommand) || null;
+  get(idOrCommand: any) {
+    if (typeof idOrCommand === 'number') return this.features.find((feature: any) => feature.id === idOrCommand) || null;
     return this.byCommand.get(String(idOrCommand).toLowerCase()) || null;
   }
 
   /** Count one use of a command. Returns the matching feature or null. */
-  record(command) {
+  record(command: any) {
     const feature = this.get(command);
     if (!feature) return null;
     this.counts.set(feature.id, this.counts.get(feature.id) + 1);
@@ -139,22 +149,22 @@ export class FeatureCatalog {
    * Counter key for a full command line: phone numbers are dropped and aliases mapped,
    * so `relink master +971...` and menu code `1.9` share the key `relink master`.
    */
-  actionKey(line) {
-    const tokens = String(line).trim().toLowerCase().split(/\s+/).filter(token => token && !/^\+?\d{6,}$/.test(token));
+  actionKey(line: any) {
+    const tokens = String(line).trim().toLowerCase().split(/\s+/).filter((token: any) => token && !/^\+?\d{6,}$/.test(token));
     if (!tokens.length) return '';
     const first = this.get(tokens[0])?.command || tokens[0];
     return MULTI_WORD.has(first) && /^[a-z][a-z-]*$/.test(tokens[1] || '') ? `${first} ${tokens[1]}` : first;
   }
 
   /** Count one use of a full command line (per menu action). */
-  recordInput(line) {
+  recordInput(line: any) {
     const key = this.actionKey(line);
     if (!key) return;
     this.actionCounts.set(key, (this.actionCounts.get(key) || 0) + 1);
     this.save();
   }
 
-  actionCount(line) {
+  actionCount(line: any) {
     return this.actionCounts.get(this.actionKey(line)) || 0;
   }
 
@@ -162,7 +172,7 @@ export class FeatureCatalog {
    * Translate `f7 args`, `#7 args` or `F7` into the real command line.
    * Returns null when the input is not a feature shortcut.
    */
-  resolve(input) {
+  resolve(input: any) {
     const match = /^(?:f|#)(\d{1,3})(?:\s+(.*))?$/i.exec(String(input).trim());
     if (!match) return null;
     const feature = this.get(Number(match[1]));
@@ -181,8 +191,8 @@ export class FeatureCatalog {
       total += count;
       if (count) used++;
     }
-    const session = [...this.sessionCounts.values()].reduce((sum, count) => sum + count, 0);
-    return { features: this.features.length, used, total, session, restored: this.features.filter(f => f.restored).length };
+    const session = [...this.sessionCounts.values()].reduce((sum: any, count: any) => sum + count, 0);
+    return { features: this.features.length, used, total, session, restored: this.features.filter((f: any) => f.restored).length };
   }
 
   summaryLine() {
@@ -193,19 +203,19 @@ export class FeatureCatalog {
 
   /** Compact multi-column grid of `F<id> command ×count`, fitted to `width` characters. */
   gridLines(width = 100) {
-    const cells = this.features.map(feature => `F${feature.id} ${feature.command}${feature.restored ? '*' : ''} ×${this.counts.get(feature.id)}`);
-    const cellWidth = Math.max(...cells.map(cell => cell.length)) + 2;
+    const cells = this.features.map((feature: any) => `F${feature.id} ${feature.command}${feature.restored ? '*' : ''} ×${this.counts.get(feature.id)}`);
+    const cellWidth = Math.max(...cells.map((cell: any) => cell.length)) + 2;
     const columns = Math.max(1, Math.floor((width + 2) / cellWidth));
-    const lines = [];
+    const lines: any[] = [];
     for (let i = 0; i < cells.length; i += columns) {
-      lines.push(cells.slice(i, i + columns).map(cell => cell.padEnd(cellWidth)).join('').trimEnd());
+      lines.push(cells.slice(i, i + columns).map((cell: any) => cell.padEnd(cellWidth)).join('').trimEnd());
     }
     return lines;
   }
 
   /** Full list grouped by category, for the `features` command. */
   listLines() {
-    const lines = [];
+    const lines: any[] = [];
     let category = '';
     for (const feature of this.features) {
       if (feature.category !== category) {

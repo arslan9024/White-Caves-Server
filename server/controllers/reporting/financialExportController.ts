@@ -88,15 +88,15 @@ export async function getLeasingDashboard(req: Request, res: Response): Promise<
     }),
   ]);
 
-  const mrr = activeLeases.reduce((s, l) => s + l.monthlyRent, 0);
+  const mrr = activeLeases.reduce((s: any, l: any) => s + l.monthlyRent, 0);
 
-  const totalCommission = commissions.reduce((s, c) => s + c.amount, 0);
+  const totalCommission = commissions.reduce((s: any, c: any) => s + c.amount, 0);
   const paidCommission = commissions
-    .filter(c => c.status === 'paid')
-    .reduce((s, c) => s + c.amount, 0);
+    .filter((c: any) => c.status === 'paid')
+    .reduce((s: any, c: any) => s + c.amount, 0);
   const pendingCommission = commissions
-    .filter(c => c.status === 'pending')
-    .reduce((s, c) => s + c.amount, 0);
+    .filter((c: any) => c.status === 'pending')
+    .reduce((s: any, c: any) => s + c.amount, 0);
 
   const totalRentCollected = pdcCleared._sum.amount || 0;
   const totalExpenses = (maintenanceCosts._sum.cost || 0) + totalCommission;

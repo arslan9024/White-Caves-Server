@@ -13,7 +13,7 @@ export class HolidayHomeVsEjariComparator {
     occupancyRatePercent = 75,
     annualEjariRentAed,
     shortTermManagementFeePercent = 18, // DTCM licensing + operator cut
-  }) {
+  }: any) {
     // 1. Short-term (Holiday Home) model
     const annualDays = 365;
     const occupiedNights = Math.round(annualDays * (occupancyRatePercent / 100));

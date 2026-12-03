@@ -21,7 +21,7 @@ import {
 export const importUpload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 10 * 1024 * 1024 }, // 10 MB
-  fileFilter: (_req, file, cb) => {
+  fileFilter: (_req: any, file: any, cb: any) => {
     const ok =
       file.mimetype === 'text/csv' ||
       file.mimetype === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' ||
@@ -54,7 +54,7 @@ async function readImportRows(
   const headerRow = worksheet.getRow(1);
   const headers = Array.from(
     { length: worksheet.columnCount },
-    (_, index) => spreadsheetCellText(headerRow.getCell(index + 1))?.trim() ?? ''
+    (_: any, index: any) => spreadsheetCellText(headerRow.getCell(index + 1))?.trim() ?? ''
   );
   if (!headers.some(Boolean)) throw new AppError('File contains no header row', 400);
 
@@ -156,8 +156,8 @@ export async function importLeadsFile(req: Request, res: Response): Promise<void
     });
   }
 
-  const candidateEmails = candidates.map(c => c.email).filter(Boolean) as string[];
-  const candidatePhones = candidates.map(c => c.phone).filter(Boolean) as string[];
+  const candidateEmails = candidates.map((c: any) => c.email).filter(Boolean) as string[];
+  const candidatePhones = candidates.map((c: any) => c.phone).filter(Boolean) as string[];
 
   const existing = await prisma.lead.findMany({
     where: {
@@ -169,11 +169,11 @@ export async function importLeadsFile(req: Request, res: Response): Promise<void
     select: { email: true, phone: true },
   });
 
-  const existingEmails = new Set(existing.map(e => e.email).filter(Boolean));
-  const existingPhones = new Set(existing.map(e => e.phone).filter(Boolean));
+  const existingEmails = new Set(existing.map((e: any) => e.email).filter(Boolean));
+  const existingPhones = new Set(existing.map((e: any) => e.phone).filter(Boolean));
 
   const toInsert = candidates.filter(
-    c => !(c.email && existingEmails.has(c.email)) && !(c.phone && existingPhones.has(c.phone))
+    (c: any) => !(c.email && existingEmails.has(c.email)) && !(c.phone && existingPhones.has(c.phone))
   );
   const duplicates = candidates.length - toInsert.length;
 

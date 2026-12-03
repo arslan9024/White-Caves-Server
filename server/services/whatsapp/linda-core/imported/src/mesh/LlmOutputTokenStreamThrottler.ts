@@ -14,8 +14,8 @@ export class LlmOutputTokenStreamThrottler {
   chunkIntoHumanBubbles(fullText = '', maxCharsPerBubble = 280) {
     if (!fullText) return { bubbles: [], totalBubbles: 0, estimatedReadingTimeSeconds: 0 };
 
-    const paragraphs = fullText.split(/\n\n+/).filter(p => p.trim().length > 0);
-    const bubbles = [];
+    const paragraphs = fullText.split(/\n\n+/).filter((p: any) => p.trim().length > 0);
+    const bubbles: any[] = [];
 
     for (const para of paragraphs) {
       if (para.length <= maxCharsPerBubble) {
@@ -43,7 +43,7 @@ export class LlmOutputTokenStreamThrottler {
 
     return {
       totalBubbles: bubbles.length,
-      bubbles: bubbles.map((b, idx) => ({
+      bubbles: bubbles.map((b: any, idx: any) => ({
         bubbleIndex: idx + 1,
         text: b,
         typingDelayBeforeSendMs: Math.min(3000, Math.max(800, b.length * 15))

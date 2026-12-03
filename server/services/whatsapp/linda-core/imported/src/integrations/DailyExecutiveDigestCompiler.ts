@@ -16,7 +16,7 @@ export class DailyExecutiveDigestCompiler {
     unsubscribes = 0,
     apiCostUsd = 0.0,
     topCommunity = 'DAMAC Hills 2',
-  }) {
+  }: any) {
     return {
       reportTitle: `LINDA 24/7 EXECUTIVE DIGEST — ${dateStr}`,
       date: dateStr,

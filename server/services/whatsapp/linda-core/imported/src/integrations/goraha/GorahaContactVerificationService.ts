@@ -21,6 +21,11 @@ import { validateContactNumber } from '../../shared/validateContactNumber.js';
 import ContactsSyncService from '../../services/ContactsSyncService.js';
 
 class GorahaContactVerificationService {
+  whatsAppClient: any;
+  googleBridge: any;
+  initialized: any;
+  stats: any;
+
   constructor(whatsAppClient = null) {
     this.whatsAppClient = whatsAppClient; // Can be set later
     this.googleBridge = null;
@@ -69,7 +74,7 @@ class GorahaContactVerificationService {
   /**
    * Set the WhatsApp client for presence checking
    */
-  setWhatsAppClient(client) {
+  setWhatsAppClient(client: any) {
     this.whatsAppClient = client;
   }
 
@@ -98,11 +103,11 @@ class GorahaContactVerificationService {
   /**
    * Extract all phone numbers from a contact
    */
-  _extractPhoneNumbers(contact) {
-    const phones = [];
+  _extractPhoneNumbers(contact: any) {
+    const phones: any[] = [];
     
     if (contact.phoneNumbers && Array.isArray(contact.phoneNumbers)) {
-      contact.phoneNumbers.forEach(phoneEntry => {
+      contact.phoneNumbers.forEach((phoneEntry: any) => {
         if (phoneEntry.value) {
           phones.push({
             raw: phoneEntry.value,
@@ -119,7 +124,7 @@ class GorahaContactVerificationService {
   /**
    * Validate a phone number using existing validation
    */
-  _validatePhoneNumber(rawNumber) {
+  _validatePhoneNumber(rawNumber: any) {
     try {
       // Extract only digits
       const cleaned = String(rawNumber)
@@ -147,7 +152,7 @@ class GorahaContactVerificationService {
   /**
    * Check if a WhatsApp number has an active WhatsApp account
    */
-  async checkWhatsAppPresence(phoneNumber) {
+  async checkWhatsAppPresence(phoneNumber: any) {
     if (!this.whatsAppClient) {
       console.warn('⚠️  WhatsApp client not set - cannot check presence');
       return { hasWhatsApp: null, error: 'Client not initialized' };
@@ -195,7 +200,7 @@ class GorahaContactVerificationService {
    * @param {Object} options - Verification options
    * @returns {Promise<Object>} - Verification report
    */
-  async verifyAllContacts(options = {}) {
+  async verifyAllContacts(options: Record<string, any> = {}) {
     const {
       autoFetch = true,
       checkWhatsApp = true,
@@ -223,7 +228,7 @@ class GorahaContactVerificationService {
       console.log('╚═══════════════════════════════════════════════════════════════╝\n');
 
       // Step 1: Fetch contacts
-      let contacts = [];
+      let contacts: any[] = [];
       if (autoFetch) {
         contacts = await this.fetchGorahaContacts();
       }
@@ -278,7 +283,7 @@ class GorahaContactVerificationService {
           console.log(`   ✅ Valid: ${validation.formatted}`);
 
           // Check WhatsApp presence if client is available
-          let whatsAppStatus = { hasWhatsApp: null };
+          let whatsAppStatus: any = { hasWhatsApp: null };
           if (checkWhatsApp && this.whatsAppClient) {
             whatsAppStatus = await this.checkWhatsAppPresence(validation.formatted);
             
@@ -356,7 +361,7 @@ class GorahaContactVerificationService {
   /**
    * Print verification report
    */
-  printReport(report) {
+  printReport(report: any) {
     console.log('\n╔═══════════════════════════════════════════════════════════════╗');
     console.log('║               GORAHA VERIFICATION REPORT                      ║');
     console.log('╚═══════════════════════════════════════════════════════════════╝\n');
@@ -376,7 +381,7 @@ class GorahaContactVerificationService {
       console.log('\n⚠️  NUMBERS WITHOUT WHATSAPP:');
       console.log(`\nTotal: ${numbersSansWhatsApp.length} number(s)\n`);
       
-      numbersSansWhatsApp.forEach((item, idx) => {
+      numbersSansWhatsApp.forEach((item: any, idx: any) => {
         console.log(`${idx + 1}. ${item.name}`);
         console.log(`   📱 ${item.number} (${item.type})`);
         console.log(`   Number: ${item.numberOnly}`);
@@ -391,7 +396,7 @@ class GorahaContactVerificationService {
   /**
    * Save verification results
    */
-  async _saveVerificationResults(report) {
+  async _saveVerificationResults(report: any) {
     try {
       // Create a timestamp-based filename
       const timestamp = new Date().toISOString().replace(/[:.]/g, '-');

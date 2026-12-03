@@ -3,7 +3,7 @@
  * Handles message sending with retry logic
  */
 export class MessageSendingUtility {
-  static async sendMessage(messageData, service, options = {}) {
+  static async sendMessage(messageData: any, service: any, options: Record<string, any> = {}) {
     const { retries = 3, delayMs = 1000, logPrefix = '📨' } = options;
     for (let attempt = 1; attempt <= retries; attempt++) {
       try {
@@ -15,7 +15,7 @@ export class MessageSendingUtility {
         console.error(`❌ Attempt ${attempt} failed: ${error.message}`);
         if (attempt < retries) {
           const waitTime = delayMs * attempt;
-          await new Promise(resolve => setTimeout(resolve, waitTime));
+          await new Promise((resolve: any) => setTimeout(resolve, waitTime));
         } else {
           throw new Error(`Failed after ${retries} attempts: ${error.message}`);
         }
@@ -23,7 +23,7 @@ export class MessageSendingUtility {
     }
   }
 
-  static buildMetadata(type, context) {
+  static buildMetadata(type: any, context: any) {
     return { messageType: type, timestamp: new Date(), context, version: '1.0' };
   }
 }

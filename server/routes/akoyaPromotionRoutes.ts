@@ -40,7 +40,7 @@ router.post(
 
     const now = new Date();
     const results = await Promise.all(
-      units.map(async (unit) => {
+      units.map(async (unit: any) => {
         const result = GorahaAkoyaPromotionService.promoteToHotInventory(unit);
         let vaultId: string | null = null;
 
@@ -116,7 +116,7 @@ router.post(
               id: vaultId || slug,
               ownerPhone: cleanPhone, // stripped inside sanitizePublicProperty
             });
-            const existingIdx = inMemoryProperties.findIndex((p) => p.slug === sanitized.slug);
+            const existingIdx = inMemoryProperties.findIndex((p: any) => p.slug === sanitized.slug);
             if (existingIdx >= 0) {
               inMemoryProperties[existingIdx] = sanitized;
             } else {
@@ -129,8 +129,8 @@ router.post(
       })
     );
 
-    const hotCount = results.filter((r) => r.isHotInventory).length;
-    const persistedCount = results.filter((r) => r.vaultId).length;
+    const hotCount = results.filter((r: any) => r.isHotInventory).length;
+    const persistedCount = results.filter((r: any) => r.vaultId).length;
     if (hotCount > 0) {
       await invalidatePropertyCache().catch(() => undefined);
     }

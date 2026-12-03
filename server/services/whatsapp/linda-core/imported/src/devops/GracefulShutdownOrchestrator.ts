@@ -6,7 +6,11 @@
  */
 
 export class GracefulShutdownOrchestrator {
-  constructor(config = {}) {
+  timeoutMs: any;
+  cleanupTasks: any;
+  isShuttingDown: any;
+
+  constructor(config: Record<string, any> = {}) {
     this.timeoutMs = config.timeoutMs || 10000; // 10s maximum graceful wait
     this.cleanupTasks = [];
     this.isShuttingDown = false;
@@ -17,7 +21,7 @@ export class GracefulShutdownOrchestrator {
    * @param {string} name
    * @param {Function} asyncFn
    */
-  registerCleanupTask(name, asyncFn) {
+  registerCleanupTask(name: any, asyncFn: any) {
     this.cleanupTasks.push({ name, asyncFn });
   }
 
@@ -31,14 +35,14 @@ export class GracefulShutdownOrchestrator {
     }
     this.isShuttingDown = true;
 
-    const completed = [];
-    const failed = [];
+    const completed: any[] = [];
+    const failed: any[] = [];
 
     for (const task of this.cleanupTasks) {
       try {
         await Promise.race([
           task.asyncFn(),
-          new Promise((_, reject) => setTimeout(() => reject(new Error('Task timeout')), this.timeoutMs))
+          new Promise((_: any, reject: any) => setTimeout(() => reject(new Error('Task timeout')), this.timeoutMs))
         ]);
         completed.push(task.name);
       } catch (err: any) {

@@ -58,13 +58,13 @@ ZoeConversationSchema.index({ userId: 1, createdAt: -1 });
 ZoeConversationSchema.index({ sessionId: 1, createdAt: 1 });
 ZoeConversationSchema.index({ intent: 1 });
 
-ZoeConversationSchema.statics.getSessionHistory = async function(sessionId, limit = 10) {
+ZoeConversationSchema.statics.getSessionHistory = async function(this: any, sessionId: any, limit = 10) {
   return this.find({ sessionId })
     .sort({ createdAt: -1 })
     .limit(limit);
 };
 
-ZoeConversationSchema.statics.getUserHistory = async function(userId, limit = 50) {
+ZoeConversationSchema.statics.getUserHistory = async function(this: any, userId: any, limit = 50) {
   return this.find({ userId })
     .sort({ createdAt: -1 })
     .limit(limit);

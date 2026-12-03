@@ -59,7 +59,7 @@ Confidence: include a "confidence" field from 0.0 to 1.0 indicating overall extr
           extractedData = parsed;
         }
       }
-    } catch (ollamaError) {
+    } catch (ollamaError: any) {
       clearTimeout(timeout);
       console.warn(
         '[Henry OCR] Ollama unavailable:',

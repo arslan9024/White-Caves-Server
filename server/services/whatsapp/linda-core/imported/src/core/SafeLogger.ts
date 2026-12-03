@@ -10,6 +10,9 @@
  */
 
 class SafeLogger {
+  context: any;
+  useGlobalLogger: any;
+
   constructor(context = 'Linda') {
     this.context = context;
     this.useGlobalLogger = false;
@@ -18,12 +21,16 @@ class SafeLogger {
   /**
    * Try to use global logger, fallback to console
    */
-  log(level, message) {
+  log(level: any, message: any, ...args: any[]) {
+    const formattedMessage = args.length
+      ? `${message} ${args.map((a: any) => (a instanceof Error ? a.message : typeof a === 'object' ? JSON.stringify(a) : String(a))).join(' ')}`
+      : message;
     try {
       // Try to use global logger if available
-      if (typeof global !== 'undefined' && global.logger && typeof global.logger[level.toLowerCase()] === 'function') {
+      const g = global as any;
+      if (typeof global !== 'undefined' && g.logger && typeof g.logger[level.toLowerCase()] === 'function') {
         this.useGlobalLogger = true;
-        global.logger[level.toLowerCase()](message);
+        g.logger[level.toLowerCase()](formattedMessage);
         return;
       }
     } catch (e: any) {
@@ -32,35 +39,36 @@ class SafeLogger {
 
     // Fallback to console
     const timestamp = new Date().toLocaleTimeString();
-    const prefix = {
+    const prefixMap: Record<string, string> = {
       'ERROR': '❌',
       'WARN': '⚠️ ',
       'INFO': 'ℹ️ ',
       'DEBUG': '🔍',
       'TRACE': '📍'
-    }[level] || 'ℹ️ ';
+    };
+    const prefix = prefixMap[String(level)] || 'ℹ️ ';
 
-    console.log(`[${timestamp}] ${prefix} [${this.context}] ${message}`);
+    console.log(`[${timestamp}] ${prefix} [${this.context}] ${formattedMessage}`);
   }
 
-  error(msg) {
-    this.log('ERROR', msg);
+  error(msg: any, ...args: any[]) {
+    this.log('ERROR', msg, ...args);
   }
 
-  warn(msg) {
-    this.log('WARN', msg);
+  warn(msg: any, ...args: any[]) {
+    this.log('WARN', msg, ...args);
   }
 
-  info(msg) {
-    this.log('INFO', msg);
+  info(msg: any, ...args: any[]) {
+    this.log('INFO', msg, ...args);
   }
 
-  debug(msg) {
-    this.log('DEBUG', msg);
+  debug(msg: any, ...args: any[]) {
+    this.log('DEBUG', msg, ...args);
   }
 
-  trace(msg) {
-    this.log('TRACE', msg);
+  trace(msg: any, ...args: any[]) {
+    this.log('TRACE', msg, ...args);
   }
 }
 

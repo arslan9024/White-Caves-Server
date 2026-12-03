@@ -12,7 +12,7 @@ export class GoogleContactsTwoWaySync {
    * @param {Array<string>} [customLabels]
    * @returns {Object} Google People API resource
    */
-  formatGoogleContactResource(lead, customLabels = ['BotLinda_Lead']) {
+  formatGoogleContactResource(lead: any, customLabels = ['BotLinda_Lead']) {
     const { name = 'Buyer', phone = '', email = '', community, budgetAed } = lead;
     const nameParts = name.trim().split(/\s+/);
     const givenName = nameParts[0] || 'Buyer';
@@ -25,7 +25,7 @@ export class GoogleContactsTwoWaySync {
       phoneNumbers: [{ value: phone, type: 'mobile' }],
       emailAddresses: email ? [{ value: email, type: 'work' }] : [],
       biographies: [{ value: bioNote, contentType: 'TEXT_PLAIN' }],
-      userDefined: customLabels.map(label => ({ key: 'label', value: label }))
+      userDefined: customLabels.map((label: any) => ({ key: 'label', value: label }))
     };
   }
 }

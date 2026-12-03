@@ -13,6 +13,7 @@ router.post('/generate-srs', async (req: any, res: any) => {
       includeDiagrams = true,
       includeCompliance = true,
       includeArabic = false,
+      preferredProvider,
     // Schema validation enforced for payload
     } = req.body;
     
@@ -35,7 +36,7 @@ router.post('/generate-srs', async (req: any, res: any) => {
     
     const generationTime = Date.now() - startTime;
     
-    const latestDoc = await SRSDocument.getLatest();
+    const latestDoc = await (SRSDocument as any).getLatest();
     const newVersion = latestDoc 
       ? { 
           major: latestDoc.version.major, 
@@ -141,7 +142,7 @@ router.get('/srs/:documentId', async (req: any, res: any) => {
 
 router.get('/srs-latest', async (req: any, res: any) => {
   try {
-    const document = await SRSDocument.getLatest();
+    const document = await (SRSDocument as any).getLatest();
     
     if (!document) {
       return res.json({ 
@@ -196,12 +197,12 @@ router.get('/scan-actions', async (req: any, res: any) => {
     const analysis = await codeAnalysisService.performFullAnalysis();
     
     const actionCatalog = analysis.files
-      .filter(f => f.eventHandlers && f.eventHandlers.length > 0)
-      .map(f => ({
+      .filter((f: any) => f.eventHandlers && f.eventHandlers.length > 0)
+      .map((f: any) => ({
         component: f.componentName,
         path: f.path,
         type: f.type,
-        actions: f.eventHandlers.map(h => ({
+        actions: f.eventHandlers.map((h: any) => ({
           type: h.type,
           handler: h.handler,
           isInline: h.isInlineFunction,
@@ -212,11 +213,11 @@ router.get('/scan-actions', async (req: any, res: any) => {
     
     const summary = {
       totalComponents: actionCatalog.length,
-      totalActions: actionCatalog.reduce((sum, c) => sum + c.actions.length, 0),
-      implemented: actionCatalog.reduce((sum, c) => 
-        sum + c.actions.filter(a => !a.isPlaceholder).length, 0),
-      placeholders: actionCatalog.reduce((sum, c) => 
-        sum + c.actions.filter(a => a.isPlaceholder).length, 0),
+      totalActions: actionCatalog.reduce((sum: any, c: any) => sum + c.actions.length, 0),
+      implemented: actionCatalog.reduce((sum: any, c: any) => 
+        sum + c.actions.filter((a: any) => !a.isPlaceholder).length, 0),
+      placeholders: actionCatalog.reduce((sum: any, c: any) => 
+        sum + c.actions.filter((a: any) => a.isPlaceholder).length, 0),
       byType: analysis.eventHandlers.byType
     };
     

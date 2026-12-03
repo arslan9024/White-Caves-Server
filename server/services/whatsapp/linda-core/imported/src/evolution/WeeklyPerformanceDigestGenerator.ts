@@ -16,7 +16,7 @@ export class WeeklyPerformanceDigestGenerator {
    * @param {string} metrics.topPerformingBrokerName
    * @returns {Object}
    */
-  generateWeeklyDigest(metrics) {
+  generateWeeklyDigest(metrics: any) {
     const conversionPct = metrics.totalLeads > 0 ? (metrics.dealsClosed / metrics.totalLeads) * 100 : 0;
 
     const digestText = [

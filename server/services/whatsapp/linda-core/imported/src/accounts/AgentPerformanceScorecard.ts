@@ -6,6 +6,8 @@
  */
 
 export class AgentPerformanceScorecard {
+  agentStats: any;
+
   constructor() {
     this.agentStats = new Map();
   }
@@ -15,7 +17,7 @@ export class AgentPerformanceScorecard {
    * @param {string} agentId
    * @returns {Object}
    */
-  getOrCreateStats(agentId) {
+  getOrCreateStats(agentId: any) {
     if (!this.agentStats.has(agentId)) {
       this.agentStats.set(agentId, {
         agentId,
@@ -35,7 +37,7 @@ export class AgentPerformanceScorecard {
    * @param {string} agentId
    * @param {number} responseMinutes
    */
-  recordResponseTime(agentId, responseMinutes) {
+  recordResponseTime(agentId: any, responseMinutes: any) {
     const st = this.getOrCreateStats(agentId);
     st.leadsAssigned++;
     st.totalResponseMinutes += responseMinutes;
@@ -49,7 +51,7 @@ export class AgentPerformanceScorecard {
    * @param {string} agentId
    * @param {'viewing'|'deal'} type
    */
-  recordConversion(agentId, type) {
+  recordConversion(agentId: any, type: any) {
     const st = this.getOrCreateStats(agentId);
     if (type === 'viewing') st.viewingsBooked++;
     if (type === 'deal') st.dealsClosed++;
@@ -60,7 +62,7 @@ export class AgentPerformanceScorecard {
    * @param {string} agentId
    * @returns {Object} Performance metrics and composite score
    */
-  calculateScorecard(agentId) {
+  calculateScorecard(agentId: any) {
     const st = this.getOrCreateStats(agentId);
     if (st.leadsAssigned === 0) {
       return { agentId, compositeScore: 50, avgResponseMinutes: 0, slaComplianceRate: 100 };

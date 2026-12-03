@@ -78,9 +78,9 @@ let cronTimer: NodeJS.Timeout | null = null;
 export const rentReminderCron = {
   start(intervalMs = 24 * 60 * 60 * 1000) {
     if (cronTimer) return;
-    processRentReminders().catch(err => logger.error('Rent reminder cron initial run error', err));
+    processRentReminders().catch((err: any) => logger.error('Rent reminder cron initial run error', err));
     cronTimer = setInterval(() => {
-      processRentReminders().catch(err => logger.error('Rent reminder cron interval error', err));
+      processRentReminders().catch((err: any) => logger.error('Rent reminder cron interval error', err));
     }, intervalMs);
     logger.info('Rent reminder cron started', { intervalMs });
   },

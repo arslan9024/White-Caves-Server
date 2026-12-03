@@ -48,7 +48,7 @@ function createMockDrive() {
         if (!node) throw new Error(`Missing ${fileId}`);
         if (requestBody?.name) node.name = requestBody.name;
         if (requestBody?.trashed) node.trashed = true;
-        if (removeParents) node.parents = node.parents.filter(p => p !== removeParents);
+        if (removeParents) node.parents = node.parents.filter((p: any) => p !== removeParents);
         if (addParents && !node.parents.includes(addParents)) node.parents.push(addParents);
         return { data: node };
       }),

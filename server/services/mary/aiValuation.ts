@@ -100,7 +100,7 @@ const SIX_MONTHS_MS = 6 * 30 * 24 * 3600 * 1000;
 
 function getComparables(input: ValuationInput): DLDTransaction[] {
   const cutoff = new Date(Date.now() - SIX_MONTHS_MS);
-  return SAMPLE_DLD_TRANSACTIONS.filter(t =>
+  return SAMPLE_DLD_TRANSACTIONS.filter((t: any) =>
     t.community.toLowerCase()    === input.community.toLowerCase() &&
     t.propertyType               === input.propertyType &&
     Math.abs(t.bedrooms - input.bedrooms) <= 1 &&
@@ -110,7 +110,7 @@ function getComparables(input: ValuationInput): DLDTransaction[] {
 
 function median(values: number[]): number {
   if (values.length === 0) return 0;
-  const sorted = [...values].sort((a, b) => a - b);
+  const sorted = [...values].sort((a: any, b: any) => a - b);
   const mid    = Math.floor(sorted.length / 2);
   return sorted.length % 2
     ? sorted[mid]!
@@ -165,14 +165,14 @@ export function valuateProperty(
   if (comps.length === 0) {
     // Fallback: use all transactions for same property type (any community)
     const fallbackComps = SAMPLE_DLD_TRANSACTIONS.filter(
-      t => t.propertyType === input.propertyType &&
+      (t: any) => t.propertyType === input.propertyType &&
            Math.abs(t.bedrooms - input.bedrooms) <= 1
     );
-    medianPsf   = median(fallbackComps.map(t => t.pricePerSqft));
+    medianPsf   = median(fallbackComps.map((t: any) => t.pricePerSqft));
     warningNote = `No direct comparable transactions found for "${input.community}" in last 6 months. Used cross-community estimate.`;
     if (medianPsf === 0) medianPsf = 1200; // absolute fallback
   } else {
-    medianPsf = median(comps.map(t => t.pricePerSqft));
+    medianPsf = median(comps.map((t: any) => t.pricePerSqft));
   }
 
   const adj              = adjustmentFactor(input);

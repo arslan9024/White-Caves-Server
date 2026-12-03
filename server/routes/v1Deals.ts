@@ -21,15 +21,15 @@ router.get(
     let result = [...inMemoryDeals];
 
     if (status && typeof status === 'string' && status !== 'ALL') {
-      result = result.filter(d => d.status === status);
+      result = result.filter((d: any) => d.status === status);
     }
     if (dealType && typeof dealType === 'string' && dealType !== 'ALL') {
-      result = result.filter(d => d.dealType === dealType);
+      result = result.filter((d: any) => d.dealType === dealType);
     }
     if (search && typeof search === 'string') {
       const q = search.toLowerCase();
       result = result.filter(
-        d =>
+        (d: any) =>
           d.title.toLowerCase().includes(q) ||
           d.id.toLowerCase().includes(q) ||
           d.dealNumber.toLowerCase().includes(q) ||
@@ -47,7 +47,7 @@ router.get(
   requirePermission('view_deals'),
   asyncHandler(async (req: Request, res: Response) => {
     const { id } = req.params;
-    const deal = inMemoryDeals.find(d => d.id === id || d._id === id || d.dealNumber === id);
+    const deal = inMemoryDeals.find((d: any) => d.id === id || d._id === id || d.dealNumber === id);
     if (!deal) {
       return res.status(404).json({ success: false, error: `Deal with ID ${id} not found.` });
     }
@@ -109,7 +109,7 @@ router.patch(
   asyncHandler(async (req: Request, res: Response) => {
     const { id } = req.params;
     const { status } = req.body;
-    const deal = inMemoryDeals.find(d => d.id === id || d._id === id);
+    const deal = inMemoryDeals.find((d: any) => d.id === id || d._id === id);
     if (!deal) {
       return res.status(404).json({ success: false, error: `Deal ${id} not found.` });
     }

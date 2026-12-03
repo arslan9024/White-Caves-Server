@@ -10,7 +10,7 @@ class DocumentValidationService {
    * - Duplicate detection
    * - Risk scoring
    */
-  static async validateDocument(documentData, userId, documentType) {
+  static async validateDocument(documentData: any, userId: any, documentType: any) {
     try {
       logger.info(`Validating document for user ${userId}: ${documentType}`);
 
@@ -48,7 +48,7 @@ class DocumentValidationService {
   /**
    * Validate data format based on document type
    */
-  static validateDataFormat(documentData, validation) {
+  static validateDataFormat(documentData: any, validation: any) {
     const fields = documentData.extractedFields || {};
 
     if (documentData.documentType === 'emirates_id') {
@@ -66,7 +66,7 @@ class DocumentValidationService {
         validation.errors.push('Date of birth is required');
       } else {
         const dob = new Date(fields.dateOfBirth);
-        const age = (new Date() - dob) / (365.25 * 24 * 60 * 60 * 1000);
+        const age = (Date.now() - dob.getTime()) / (365.25 * 24 * 60 * 60 * 1000);
         if (age < 18) {
           validation.errors.push('Individual must be at least 18 years old');
         }
@@ -107,7 +107,7 @@ class DocumentValidationService {
   /**
    * Validate dates and expiry
    */
-  static validateDatesAndExpiry(documentData, validation) {
+  static validateDatesAndExpiry(documentData: any, validation: any) {
     const fields = documentData.extractedFields || {};
     const today = new Date();
 
@@ -119,7 +119,7 @@ class DocumentValidationService {
           validation.errors.push('Document has expired');
           validation.riskScore += 30;
         } else {
-          const daysUntilExpiry = Math.floor((expiryDate - today) / (1000 * 60 * 60 * 24));
+          const daysUntilExpiry = Math.floor((expiryDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
           if (daysUntilExpiry < 30) {
             validation.warnings.push(`Document expires in ${daysUntilExpiry} days`);
             validation.riskScore += 15;
@@ -134,7 +134,7 @@ class DocumentValidationService {
     if (fields.dateOfBirth) {
       try {
         const dob = new Date(fields.dateOfBirth);
-        const age = (today - dob) / (365.25 * 24 * 60 * 60 * 1000);
+        const age = (today.getTime() - dob.getTime()) / (365.25 * 24 * 60 * 60 * 1000);
 
         if (age < 18) {
           validation.errors.push('Individual must be 18 years or older');
@@ -157,7 +157,7 @@ class DocumentValidationService {
   /**
    * Check for duplicate documents
    */
-  static async checkForDuplicates(documentData, userId, documentType, validation) {
+  static async checkForDuplicates(documentData: any, userId: any, documentType: any, validation: any) {
     try {
       const fields = documentData.extractedFields || {};
       let queryField = null;
@@ -196,7 +196,7 @@ class DocumentValidationService {
   /**
    * Calculate risk score
    */
-  static calculateRiskScore(documentData, validation) {
+  static calculateRiskScore(documentData: any, validation: any) {
     const fields = documentData.extractedFields || {};
 
     // Base score from other validations (already added)
@@ -205,7 +205,7 @@ class DocumentValidationService {
     // Check for high-risk countries
     if (fields.nationality) {
       const highRiskCountries = ['NK', 'IR', 'SY', 'CU', 'KP'];
-      if (highRiskCountries.some(country => 
+      if (highRiskCountries.some((country: any) => 
         fields.nationality.toUpperCase().includes(country)
       )) {
         score += 25;
@@ -216,7 +216,7 @@ class DocumentValidationService {
     if (fields.firstName && fields.lastName) {
       const name = (fields.firstName + ' ' + fields.lastName).toLowerCase();
       const suspiciousPatterns = ['test', 'fake', 'dummy', 'invalid', 'sample'];
-      if (suspiciousPatterns.some(pattern => name.includes(pattern))) {
+      if (suspiciousPatterns.some((pattern: any) => name.includes(pattern))) {
         score += 40;
       }
     }
@@ -244,7 +244,7 @@ class DocumentValidationService {
   /**
    * Generate recommendations based on validation
    */
-  static generateRecommendations(documentData, validation) {
+  static generateRecommendations(documentData: any, validation: any) {
     const fields = documentData.extractedFields || {};
 
     if (validation.riskScore >= 50) {
@@ -263,7 +263,7 @@ class DocumentValidationService {
 
     if (fields.expiryDate) {
       const expiryDate = new Date(fields.expiryDate);
-      const daysUntilExpiry = Math.floor((expiryDate - new Date()) / (1000 * 60 * 60 * 24));
+      const daysUntilExpiry = Math.floor((expiryDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
       if (daysUntilExpiry < 90 && daysUntilExpiry >= 0) {
         validation.recommendations.push('Document will expire soon - plan for renewal');
       }
@@ -273,7 +273,7 @@ class DocumentValidationService {
   /**
    * Verify document authenticity (Static fallback for future ML integration)
    */
-  static async verifyDocumentAuthenticity(documentPath, documentType) {
+  static async verifyDocumentAuthenticity(documentPath: any, documentType: any) {
     try {
       // This is a Static fallback for future document authentication
       // Could integrate with third-party services or ML models
@@ -296,8 +296,8 @@ class DocumentValidationService {
     }
   }
 
-  static async checkSanctionsAndWatchlists(documentData) { return checkSanctionsAndWatchlistsHelper(this, documentData); }
-  static generateComplianceReport(documentData, validation, authenticity, screening) { return generateComplianceReportHelper(this, documentData, validation, authenticity, screening); }
-  static getNextSteps(validation, screening) { return getNextStepsHelper(this, validation, screening); }
+  static async checkSanctionsAndWatchlists(documentData: any) { return checkSanctionsAndWatchlistsHelper(this, documentData); }
+  static generateComplianceReport(documentData: any, validation: any, authenticity: any, screening: any) { return generateComplianceReportHelper(this, documentData, validation, authenticity, screening); }
+  static getNextSteps(validation: any, screening: any) { return getNextStepsHelper(this, validation, screening); }
 }
 export default DocumentValidationService;

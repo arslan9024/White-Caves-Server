@@ -6,6 +6,8 @@
  */
 
 export class TerminalSecretMasker {
+  replacement: any;
+
   constructor() {
     this.replacement = '[***PROTECTED_SECRET***]';
   }

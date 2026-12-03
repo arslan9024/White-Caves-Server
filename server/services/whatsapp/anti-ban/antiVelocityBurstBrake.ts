@@ -70,7 +70,7 @@ export class AntiVelocityBurstBrake {
     if (!status.blocked) return;
 
     if (status.retryAfterMs > 0) {
-      await new Promise<void>((resolve) =>
+      await new Promise<void>((resolve: any) =>
         setTimeout(resolve, status.retryAfterMs + 50),
       );
     }

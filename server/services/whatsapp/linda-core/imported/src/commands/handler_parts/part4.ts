@@ -24,7 +24,7 @@ import CampaignCommands from '../CampaignCommands.js';
 
 
 export const methodsPart4 = {
-  async handleSetMaster({ msg, args }) {
+  async handleSetMaster({ msg, args }: any) {
     const accountConfigManager = services.get('accountConfigManager');
     if (!accountConfigManager) {
       await msg.reply(`❌ Account manager not initialized`);
@@ -57,7 +57,7 @@ export const methodsPart4 = {
     }
   },
 
-  async handleEnableAccount({ msg, args }) {
+  async handleEnableAccount({ msg, args }: any) {
     const accountConfigManager = services.get('accountConfigManager');
     if (!accountConfigManager) {
       await msg.reply(`❌ Account manager not initialized`);
@@ -83,7 +83,7 @@ export const methodsPart4 = {
     }
   },
 
-  async handleDisableAccount({ msg, args }) {
+  async handleDisableAccount({ msg, args }: any) {
     const accountConfigManager = services.get('accountConfigManager');
     if (!accountConfigManager) {
       await msg.reply(`❌ Account manager not initialized`);
@@ -109,7 +109,7 @@ export const methodsPart4 = {
     }
   },
 
-  async handleEditMessage({ msg, args }) {
+  async handleEditMessage({ msg, args }: any) {
     const messageEnhancementService = services.get('messageEnhancementService');
     if (!messageEnhancementService) {
       await msg.reply(`❌ Message enhancement service not available`);
@@ -128,7 +128,7 @@ export const methodsPart4 = {
     }
   },
 
-  async handleDeleteMessage({ msg, args }) {
+  async handleDeleteMessage({ msg, args }: any) {
     if (args.length < 1) {
       await msg.reply(`Usage: \`!delete-msg <messageId> [everyone]\``);
       return;
@@ -136,7 +136,7 @@ export const methodsPart4 = {
     await msg.reply(`🗑️  Message deletion not yet implemented in this version`);
   },
 
-  async handleReactMessage({ msg, args }) {
+  async handleReactMessage({ msg, args }: any) {
     if (args.length < 2) {
       await msg.reply(`Usage: \`!react <messageId> <emoji>\``);
       return;
@@ -151,7 +151,7 @@ export const methodsPart4 = {
     }
   },
 
-  async handleGetReactions({ msg, args }) {
+  async handleGetReactions({ msg, args }: any) {
     if (args.length < 1) {
       await msg.reply(`Usage: \`!get-reactions <messageId>\``);
       return;
@@ -159,7 +159,7 @@ export const methodsPart4 = {
     await msg.reply(`📊 Reaction retrieval not yet implemented in this version`);
   },
 
-  async handleForwardMessage({ msg, args }) {
+  async handleForwardMessage({ msg, args }: any) {
     if (args.length < 2) {
       await msg.reply(`Usage: \`!forward-msg <messageId> <chatId>\``);
       return;
@@ -167,7 +167,7 @@ export const methodsPart4 = {
     await msg.reply(`➡️  Message forwarding not yet implemented in this version`);
   },
 
-  async handlePinMessage({ msg, args }) {
+  async handlePinMessage({ msg, args }: any) {
     if (args.length < 1) {
       await msg.reply(`Usage: \`!pin-msg <messageId>\``);
       return;
@@ -175,7 +175,7 @@ export const methodsPart4 = {
     await msg.reply(`📌 Message pinning not yet implemented in this version`);
   },
 
-  async handleUnpinMessage({ msg, args }) {
+  async handleUnpinMessage({ msg, args }: any) {
     if (args.length < 1) {
       await msg.reply(`Usage: \`!unpin-msg <messageId>\``);
       return;
@@ -183,7 +183,7 @@ export const methodsPart4 = {
     await msg.reply(`📍 Message unpinning not yet implemented in this version`);
   },
 
-  async handleStarMessage({ msg, args }) {
+  async handleStarMessage({ msg, args }: any) {
     if (args.length < 1) {
       await msg.reply(`Usage: \`!star-msg <messageId>\``);
       return;
@@ -191,11 +191,11 @@ export const methodsPart4 = {
     await msg.reply(`⭐ Message starring not yet implemented in this version`);
   },
 
-  async handleReactionStats({ msg, args }) {
+  async handleReactionStats({ msg, args }: any) {
     await msg.reply(`📊 Reaction stats will show emoji breakdown and sentiment analysis soon!`);
   },
 
-  async handleCreateGroup({ msg, args }) {
+  async handleCreateGroup({ msg, args }: any) {
     if (args.length < 2) {
       await msg.reply(`Usage: \`!create-group <name> <phone1> <phone2> ...\``);
       return;
@@ -203,7 +203,7 @@ export const methodsPart4 = {
     await msg.reply(`✅ Group creation feature is ready! Awaiting whatsapp-web.js integration.`);
   },
 
-  async handleAddGroupMembers({ msg, args }) {
+  async handleAddGroupMembers({ msg, args }: any) {
     if (args.length < 2) {
       await msg.reply(`Usage: \`!add-group <groupId> <phone1> <phone2> ...\``);
       return;
@@ -211,7 +211,7 @@ export const methodsPart4 = {
     await msg.reply(`👥 Adding group members... Backend integration in progress.`);
   },
 
-  async handleRemoveGroupMembers({ msg, args }) {
+  async handleRemoveGroupMembers({ msg, args }: any) {
     if (args.length < 2) {
       await msg.reply(`Usage: \`!remove-group <groupId> <phone>\``);
       return;
@@ -219,7 +219,7 @@ export const methodsPart4 = {
     await msg.reply(`👤 Removing member... Feature implementation coming soon.`);
   },
 
-  async handlePromoteAdmin({ msg, args }) {
+  async handlePromoteAdmin({ msg, args }: any) {
     if (args.length < 2) {
       await msg.reply(`Usage: \`!promote-admin <groupId> <phone>\``);
       return;
@@ -227,7 +227,7 @@ export const methodsPart4 = {
     await msg.reply(`⭐ Member promotion ready! Implementation in progress.`);
   },
 
-  async handleDemoteAdmin({ msg, args }) {
+  async handleDemoteAdmin({ msg, args }: any) {
     if (args.length < 2) {
       await msg.reply(`Usage: \`!demote-admin <groupId> <phone>\``);
       return;
@@ -235,7 +235,7 @@ export const methodsPart4 = {
     await msg.reply(`📍 Member demotion ready! Implementation in progress.`);
   },
 
-  async handleGroupInfo({ msg, args }) {
+  async handleGroupInfo({ msg, args }: any) {
     if (args.length < 1) {
       await msg.reply(`Usage: \`!group-info <groupId>\``);
       return;
@@ -243,7 +243,7 @@ export const methodsPart4 = {
     await msg.reply(`ℹ️  Group information retrieval coming soon!`);
   },
 
-  async handleGroupInvite({ msg, args }) {
+  async handleGroupInvite({ msg, args }: any) {
     if (args.length < 1) {
       await msg.reply(`Usage: \`!group-invite <groupId>\``);
       return;
@@ -251,7 +251,7 @@ export const methodsPart4 = {
     await msg.reply(`🔗 Group invite link generation in progress...`);
   },
 
-  async handleGroupMembers({ msg, args }) {
+  async handleGroupMembers({ msg, args }: any) {
     if (args.length < 1) {
       await msg.reply(`Usage: \`!group-members <groupId>\``);
       return;
@@ -259,7 +259,7 @@ export const methodsPart4 = {
     await msg.reply(`👥 Group members list coming soon!`);
   },
 
-  async handleMembershipRequests({ msg, args }) {
+  async handleMembershipRequests({ msg, args }: any) {
     if (args.length < 1) {
       await msg.reply(`Usage: \`!approval-requests <groupId>\``);
       return;
@@ -267,7 +267,7 @@ export const methodsPart4 = {
     await msg.reply(`🔔 Membership request handling in development...`);
   },
 
-  async handleApproveRequest({ msg, args }) {
+  async handleApproveRequest({ msg, args }: any) {
     if (args.length < 2) {
       await msg.reply(`Usage: \`!approve-request <groupId> <userId>\``);
       return;
@@ -275,7 +275,7 @@ export const methodsPart4 = {
     await msg.reply(`✅ Request approval feature coming soon!`);
   },
 
-  async handlePinChat({ msg, args }) {
+  async handlePinChat({ msg, args }: any) {
     if (args.length < 1) {
       await msg.reply(`Usage: \`!pin-chat <chatId>\``);
       return;
@@ -283,7 +283,7 @@ export const methodsPart4 = {
     await msg.reply(`📌 Chat pinning feature in development...`);
   },
 
-  async handleUnpinChat({ msg, args }) {
+  async handleUnpinChat({ msg, args }: any) {
     if (args.length < 1) {
       await msg.reply(`Usage: \`!unpin-chat <chatId>\``);
       return;
@@ -291,7 +291,7 @@ export const methodsPart4 = {
     await msg.reply(`📍 Chat unpinning feature coming soon!`);
   },
 
-  async handleArchiveChat({ msg, args }) {
+  async handleArchiveChat({ msg, args }: any) {
     if (args.length < 1) {
       await msg.reply(`Usage: \`!archive-chat <chatId>\``);
       return;
@@ -299,7 +299,7 @@ export const methodsPart4 = {
     await msg.reply(`📦 Chat archiving feature in progress...`);
   },
 
-  async handleUnarchiveChat({ msg, args }) {
+  async handleUnarchiveChat({ msg, args }: any) {
     if (args.length < 1) {
       await msg.reply(`Usage: \`!unarchive-chat <chatId>\``);
       return;

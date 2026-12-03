@@ -1,6 +1,10 @@
 import { EventEmitter } from 'events';
 
 export class AIIntentClassifier extends EventEmitter {
+  intents: any;
+  arabicIntents: any;
+  contextPatterns: any;
+
   constructor() {
     super();
     this.intents = {
@@ -86,22 +90,22 @@ export class AIIntentClassifier extends EventEmitter {
     ];
   }
 
-  async classifyIntent(message) {
+  async classifyIntent(message: any) {
     const lowerMessage = message.toLowerCase();
-    const results = [];
+    const results: any[] = [];
 
-    for (const [intent, config] of Object.entries(this.intents)) {
-      const matches = config.keywords.filter(kw => lowerMessage.includes(kw));
+    for (const [intent, config] of Object.entries<any>(this.intents)) {
+      const matches = config.keywords.filter((kw: any) => lowerMessage.includes(kw));
       if (matches.length > 0) {
         const confidence = Math.min(0.95, 0.4 + (matches.length * 0.12 * config.weight));
         results.push({ intent, confidence, matchedKeywords: matches, language: 'english' });
       }
     }
 
-    for (const [intent, config] of Object.entries(this.arabicIntents)) {
-      const matches = config.keywords.filter(kw => message.includes(kw));
+    for (const [intent, config] of Object.entries<any>(this.arabicIntents)) {
+      const matches = config.keywords.filter((kw: any) => message.includes(kw));
       if (matches.length > 0) {
-        const existing = results.find(r => r.intent === intent);
+        const existing = results.find((r: any) => r.intent === intent);
         if (existing) {
           existing.confidence = Math.min(0.98, existing.confidence + 0.15);
           existing.language = 'bilingual';
@@ -118,14 +122,14 @@ export class AIIntentClassifier extends EventEmitter {
 
     for (const { pattern, intent, boost } of this.contextPatterns) {
       if (pattern.test(message)) {
-        const existing = results.find(r => r.intent === intent);
+        const existing = results.find((r: any) => r.intent === intent);
         if (existing) {
           existing.confidence = Math.min(0.98, existing.confidence + boost);
         }
       }
     }
 
-    results.sort((a, b) => b.confidence - a.confidence);
+    results.sort((a: any, b: any) => b.confidence - a.confidence);
     this.emit('classification', { message, results });
 
     return {
@@ -137,12 +141,12 @@ export class AIIntentClassifier extends EventEmitter {
     };
   }
 
-  addCustomIntent(name, keywords, weight = 1.0) {
+  addCustomIntent(name: any, keywords: any, weight = 1.0) {
     this.intents[name] = { keywords, weight };
     return true;
   }
 
-  removeIntent(name) {
+  removeIntent(name: any) {
     if (this.intents[name]) {
       delete this.intents[name];
       return true;

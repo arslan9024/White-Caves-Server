@@ -226,7 +226,7 @@ export function extractPreferences(text: string): ExtractedPreferences {
   const moveIn = extractMoveIn(text);
 
   const extractedCount = [cluster, budget, bedrooms, moveIn].filter(
-    (value) => value !== null,
+    (value: any) => value !== null,
   ).length;
 
   return {

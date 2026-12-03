@@ -8,7 +8,10 @@
 import crypto from 'node:crypto';
 
 export class AudioCacheEdgeManager {
-  constructor(config = {}) {
+  cache: any;
+  ttlMs: any;
+
+  constructor(config: Record<string, any> = {}) {
     this.cache = new Map(); // hashKey -> { buffer, mimeType, createdAt, hits }
     this.ttlMs = config.ttlMs || 24 * 60 * 60 * 1000; // 24 hours
   }
@@ -19,7 +22,7 @@ export class AudioCacheEdgeManager {
    * @param {string} voiceId
    * @returns {string} SHA-256 hash key
    */
-  generateKey(text, voiceId) {
+  generateKey(text: any, voiceId: any) {
     const raw = `${text.trim()}|${voiceId}`;
     return crypto.createHash('sha256').update(raw).digest('hex');
   }
@@ -31,7 +34,7 @@ export class AudioCacheEdgeManager {
    * @param {Buffer} buffer
    * @param {string} [mimeType]
    */
-  put(text, voiceId, buffer, mimeType = 'audio/ogg; codecs=opus') {
+  put(text: any, voiceId: any, buffer: any, mimeType = 'audio/ogg; codecs=opus') {
     const key = this.generateKey(text, voiceId);
     this.cache.set(key, {
       buffer,
@@ -48,7 +51,7 @@ export class AudioCacheEdgeManager {
    * @param {string} voiceId
    * @returns {Object|null}
    */
-  get(text, voiceId) {
+  get(text: any, voiceId: any) {
     const key = this.generateKey(text, voiceId);
     const entry = this.cache.get(key);
     if (!entry) return null;

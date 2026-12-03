@@ -27,11 +27,11 @@ import mongoose from 'mongoose';
 
 
 export const methodsPart1 = {
-  _model(name) {
+  _model(this: any, name: any) {
     try { return mongoose.model(name); } catch { return null; }
   },
 
-  async createRule(data) {
+  async createRule(this: any, data: any) {
     try {
       const Rule = this._model('NotificationRule');
       if (!Rule) return { success: false, error: 'NotificationRule model not available' };
@@ -44,7 +44,7 @@ export const methodsPart1 = {
     }
   },
 
-  async getRule(id) {
+  async getRule(this: any, id: any) {
     try {
       const Rule = this._model('NotificationRule');
       if (!Rule) return { success: false, error: 'Model not available' };
@@ -63,12 +63,12 @@ export const methodsPart1 = {
     }
   },
 
-  async listRules(filters = {}) {
+  async listRules(this: any, filters: Record<string, any> = {}) {
     try {
       const Rule = this._model('NotificationRule');
       if (!Rule) return { success: false, error: 'Model not available' };
 
-      const query = {};
+      const query: Record<string, any> = {};
       if (filters.active !== undefined) query.active = filters.active;
       if (filters.triggerType) query['trigger.type'] = filters.triggerType;
       if (filters.priority) query.priority = filters.priority;
@@ -87,7 +87,7 @@ export const methodsPart1 = {
     }
   },
 
-  async updateRule(id, updates) {
+  async updateRule(this: any, id: any, updates: any) {
     try {
       const Rule = this._model('NotificationRule');
       if (!Rule) return { success: false, error: 'Model not available' };
@@ -107,7 +107,7 @@ export const methodsPart1 = {
     }
   },
 
-  async deleteRule(id) {
+  async deleteRule(this: any, id: any) {
     try {
       const Rule = this._model('NotificationRule');
       if (!Rule) return { success: false, error: 'Model not available' };
@@ -123,7 +123,7 @@ export const methodsPart1 = {
     }
   },
 
-  async toggleRule(id) {
+  async toggleRule(this: any, id: any) {
     try {
       const res = await this.getRule(id);
       if (!res.success) return res;
@@ -136,7 +136,7 @@ export const methodsPart1 = {
     }
   },
 
-  async createNotification(data) {
+  async createNotification(this: any, data: any) {
     try {
       const Notif = this._model('Notification');
       if (!Notif) return { success: false, error: 'Notification model not available' };
@@ -173,7 +173,7 @@ export const methodsPart1 = {
     }
   },
 
-  async getNotification(id) {
+  async getNotification(this: any, id: any) {
     try {
       const Notif = this._model('Notification');
       if (!Notif) return { success: false, error: 'Model not available' };
@@ -189,12 +189,12 @@ export const methodsPart1 = {
     }
   },
 
-  async listNotifications(filters = {}) {
+  async listNotifications(this: any, filters: Record<string, any> = {}) {
     try {
       const Notif = this._model('Notification');
       if (!Notif) return { success: false, error: 'Model not available' };
 
-      const query = {};
+      const query: Record<string, any> = {};
       if (filters.status) query.status = filters.status;
       if (filters.triggerType) query.triggerType = filters.triggerType;
       if (filters.recipientPhone) query['recipient.phone'] = filters.recipientPhone;
@@ -217,7 +217,7 @@ export const methodsPart1 = {
     }
   },
 
-  async cancelNotification(id, reason) {
+  async cancelNotification(this: any, id: any, reason: any) {
     try {
       const res = await this.getNotification(id);
       if (!res.success) return res;
@@ -238,7 +238,7 @@ export const methodsPart1 = {
     }
   },
 
-  async acknowledgeNotification(id) {
+  async acknowledgeNotification(this: any, id: any) {
     try {
       const res = await this.getNotification(id);
       if (!res.success) return res;
@@ -254,7 +254,7 @@ export const methodsPart1 = {
     }
   },
 
-  async snoozeNotification(id, hours = 4) {
+  async snoozeNotification(this: any, id: any, hours = 4) {
     try {
       const res = await this.getNotification(id);
       if (!res.success) return res;

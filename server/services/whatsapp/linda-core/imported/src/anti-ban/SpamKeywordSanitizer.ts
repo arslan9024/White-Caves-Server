@@ -19,14 +19,16 @@ export const HIGH_RISK_SPAM_WORDS = Object.freeze([
 ]);
 
 export class SpamKeywordSanitizer {
-  constructor({ keywords = HIGH_RISK_SPAM_WORDS } = {}) {
+  keywords: any;
+
+  constructor({ keywords = HIGH_RISK_SPAM_WORDS }: Record<string, any> = {}) {
     this.keywords = [...keywords];
   }
 
   scan(text = '') {
     if (!text || typeof text !== 'string') return { safe: true, detected: [] };
     const lower = text.toLowerCase();
-    const detected = this.keywords.filter(kw => lower.includes(kw));
+    const detected = this.keywords.filter((kw: any) => lower.includes(kw));
 
     return {
       safe: detected.length === 0,

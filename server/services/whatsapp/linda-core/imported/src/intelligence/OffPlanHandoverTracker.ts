@@ -7,12 +7,14 @@
  */
 
 export class OffPlanHandoverTracker {
+  projects: any;
+
   constructor() {
     /** @type {Map<string, Object>} */
     this.projects = new Map();
   }
 
-  registerProject(projectName, { developer, completionQuarter = 'Q4 2026', constructionPercent = 0, escrowBank = 'ENBD' } = {}) {
+  registerProject(projectName: any, { developer, completionQuarter = 'Q4 2026', constructionPercent = 0, escrowBank = 'ENBD' }: Record<string, any> = {}) {
     if (!projectName) throw new Error('projectName is required');
     const project = {
       projectName,
@@ -27,12 +29,12 @@ export class OffPlanHandoverTracker {
     return project;
   }
 
-  getProject(projectName) {
+  getProject(projectName: any) {
     if (!projectName) return null;
     return this.projects.get(projectName.toLowerCase()) || null;
   }
 
-  isDelayed(projectName, targetQuarter = 'Q4 2026') {
+  isDelayed(projectName: any, targetQuarter = 'Q4 2026') {
     const proj = this.getProject(projectName);
     if (!proj) return false;
     return proj.completionQuarter > targetQuarter;

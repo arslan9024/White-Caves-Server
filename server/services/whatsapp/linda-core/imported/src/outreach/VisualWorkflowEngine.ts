@@ -12,7 +12,7 @@ export class VisualWorkflowEngine {
    * @param {Object} lead
    * @returns {boolean}
    */
-  evaluateCondition(condition, lead) {
+  evaluateCondition(condition: any, lead: any) {
     if (!condition) return true;
     const actual = lead[condition.field];
 
@@ -31,8 +31,8 @@ export class VisualWorkflowEngine {
    * @param {Object} lead
    * @returns {Array<Object>} Executable planned actions
    */
-  planWorkflowExecution(workflowNodes = [], lead = {}) {
-    const plannedActions = [];
+  planWorkflowExecution(workflowNodes: any[] = [], lead: Record<string, any> = {}) {
+    const plannedActions: any[] = [];
 
     for (const node of workflowNodes) {
       if (node.type === 'condition') {

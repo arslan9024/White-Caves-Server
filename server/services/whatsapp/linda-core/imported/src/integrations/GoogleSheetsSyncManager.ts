@@ -18,7 +18,14 @@ import { maskPhone, phoneKey } from '../outreach/OwnerPhoneNormalizer.js';
 const logger = new Logger('GoogleSheetsSyncManager');
 
 export class GoogleSheetsSyncManager {
-  constructor(options = {}) {
+  sheetSource: any;
+  syncQueue: any;
+  isSyncing: any;
+  maxBatchSize: any;
+  debounceMs: any;
+  debounceTimer: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.sheetSource = options.sheetSource || null;
     this.syncQueue = [];
     this.isSyncing = false;
@@ -38,12 +45,12 @@ export class GoogleSheetsSyncManager {
    * @param {string} [update.community] - Matched Dubai community
    * @returns {Promise<{ queued: boolean, pendingCount: number }>}
    */
-  async queueLeadUpdate({ phone, status, tier = '', notes = '', community = '' }) {
+  async queueLeadUpdate({ phone, status, tier = '', notes = '', community = '' }: any) {
     if (!phone) {
       return { queued: false, reason: 'missing_phone' };
     }
 
-    const payload = {
+    const payload: Record<string, any> = {
       phone,
       phoneKey: phoneKey(phone),
       status,
@@ -72,7 +79,7 @@ export class GoogleSheetsSyncManager {
   _scheduleFlush() {
     if (this.debounceTimer) clearTimeout(this.debounceTimer);
     this.debounceTimer = setTimeout(() => {
-      this.flushQueue().catch((err) => {
+      this.flushQueue().catch((err: any) => {
         logger.warn(`Debounced queue flush error: ${err.message}`);
       });
     }, this.debounceMs);

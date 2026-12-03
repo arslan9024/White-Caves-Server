@@ -90,7 +90,7 @@ router.get('/list', async (req: any, res: any) => {
     // This endpoint should be protected by authentication middleware
     const { days = 7 } = req.query;
 
-    const errors = [];
+    const errors: any[] = [];
     const today = new Date();
 
     // Read error logs from past N days
@@ -102,9 +102,9 @@ router.get('/list', async (req: any, res: any) => {
 
       if (fs.existsSync(logFile)) {
         const content = fs.readFileSync(logFile, 'utf8');
-        const lines = content.trim().split('\n').filter(line => line);
+        const lines = content.trim().split('\n').filter((line: any) => line);
         
-        lines.forEach(line => {
+        lines.forEach((line: any) => {
           try {
             errors.push(JSON.parse(line));
           } catch (e: any) {
@@ -117,8 +117,8 @@ router.get('/list', async (req: any, res: any) => {
     res.json({
       success: true,
       count: errors.length,
-      errors: errors.sort((a, b) => 
-        new Date(b.timestamp) - new Date(a.timestamp)
+      errors: errors.sort((a: any, b: any) => 
+        new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
       )
     });
   } catch (error: any) {
@@ -137,7 +137,7 @@ router.get('/list', async (req: any, res: any) => {
 router.get('/stats', async (req: any, res: any) => {
   try {
     const { days = 7 } = req.query;
-    const errors = [];
+    const errors: any[] = [];
     const today = new Date();
 
     // Read error logs from past N days
@@ -149,9 +149,9 @@ router.get('/stats', async (req: any, res: any) => {
 
       if (fs.existsSync(logFile)) {
         const content = fs.readFileSync(logFile, 'utf8');
-        const lines = content.trim().split('\n').filter(line => line);
+        const lines = content.trim().split('\n').filter((line: any) => line);
         
-        lines.forEach(line => {
+        lines.forEach((line: any) => {
           try {
             errors.push(JSON.parse(line));
           } catch (e: any) {
@@ -162,7 +162,7 @@ router.get('/stats', async (req: any, res: any) => {
     }
 
     // Calculate statistics
-    const stats = {
+    const stats: Record<string, any> = {
       totalErrors: errors.length,
       errorsByEnvironment: {},
       errorsByPage: {},
@@ -175,7 +175,7 @@ router.get('/stats', async (req: any, res: any) => {
     };
 
     // Aggregate by environment
-    errors.forEach(err => {
+    errors.forEach((err: any) => {
       const env = err.environment || 'unknown';
       stats.errorsByEnvironment[env] = (stats.errorsByEnvironment[env] || 0) + 1;
 
@@ -191,15 +191,15 @@ router.get('/stats', async (req: any, res: any) => {
 
     // 300% Acceleration Protocol: O(n) Object.fromEntries instead of O(n^2) spread accumulator
     stats.errorsByEnvironment = Object.fromEntries(
-      Object.entries(stats.errorsByEnvironment).sort(([, a], [, b]) => b - a)
+      Object.entries(stats.errorsByEnvironment).sort(([, a]: any, [, b]: any) => b - a)
     );
 
     stats.errorsByPage = Object.fromEntries(
-      Object.entries(stats.errorsByPage).sort(([, a], [, b]) => b - a)
+      Object.entries(stats.errorsByPage).sort(([, a]: any, [, b]: any) => b - a)
     );
 
     stats.errorsByMessage = Object.fromEntries(
-      Object.entries(stats.errorsByMessage).sort(([, a], [, b]) => b - a)
+      Object.entries(stats.errorsByMessage).sort(([, a]: any, [, b]: any) => b - a)
     );
 
     res.json({

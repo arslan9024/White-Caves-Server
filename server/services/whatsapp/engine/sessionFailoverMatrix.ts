@@ -78,8 +78,8 @@ export class SessionFailoverMatrix extends EventEmitter {
     }
 
     const candidates = [...this.sessions.values()]
-      .filter((s) => s.healthy)
-      .sort((a, b) => a.priority - b.priority);
+      .filter((s: any) => s.healthy)
+      .sort((a: any, b: any) => a.priority - b.priority);
 
     const elected = candidates[0] ?? null;
     this.activeId = elected?.clientId ?? null;

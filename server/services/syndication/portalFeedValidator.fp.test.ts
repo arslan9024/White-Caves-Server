@@ -35,9 +35,9 @@ describe('portalFeedValidator.fp', () => {
     expect(hasValidTrakheesiPermit(listings[2], now)).toBe(false);
 
     const result = validatePortalFeedListings(listings, now);
-    expect(result.validListings.map(l => l.id)).toEqual(['prop-valid']);
+    expect(result.validListings.map((l: any) => l.id)).toEqual(['prop-valid']);
     expect(result.excludedIds).toEqual(['prop-missing', 'prop-expired']);
     expect(result.expiringWithin14Days).toHaveLength(2);
-    expect(result.expiringWithin14Days.map(a => a.type)).toEqual(['TRAKHEESI', 'FORM_A']);
+    expect(result.expiringWithin14Days.map((a: any) => a.type)).toEqual(['TRAKHEESI', 'FORM_A']);
   });
 });

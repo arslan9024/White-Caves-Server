@@ -16,20 +16,31 @@ import { Logger } from '../core/Logger.js';
 
 const logger = new Logger('DailyMasterGreetingService');
 
-function sleep(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
+function sleep(ms: any) {
+  return new Promise((resolve: any) => setTimeout(resolve, ms));
 }
 
 export class DailyMasterGreetingService {
-  constructor(options = {}) {
+  cronSchedule: any;
+  timezone: any;
+  accountConfigManager: any;
+  accountClients: any;
+  sharedContext: any;
+  logBot: any;
+  sendIntervalMs: any;
+  task: any;
+  isRunning: any;
+  lastRunResult: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.cronSchedule = options.cronSchedule || process.env.DAILY_GREETING_CRON || '0 9 * * *';
     this.timezone = options.timezone || process.env.DAILY_GREETING_TIMEZONE || 'Asia/Dubai';
     this.accountConfigManager = options.accountConfigManager || null;
     this.accountClients = options.accountClients || null;
     this.sharedContext = options.sharedContext || null;
-    this.logBot = options.logBot || ((msg, level = 'info') => {
-      if (typeof logger[level] === 'function') {
-        logger[level](msg);
+    this.logBot = options.logBot || ((msg: any, level = 'info') => {
+      if (typeof (logger as Record<string, any>)[level] === 'function') {
+        (logger as Record<string, any>)[level](msg);
       } else {
         logger.info(msg);
       }
@@ -46,7 +57,7 @@ export class DailyMasterGreetingService {
     return { acm, clients };
   }
 
-  formatGreetingMessage(recipientName, dateStr, timeStr) {
+  formatGreetingMessage(recipientName: any, dateStr: any, timeStr: any) {
     const namePart = recipientName ? ` ${recipientName}` : '';
     return `🌅 *Good Morning${namePart}!* 🇦🇪\n\n` +
       `Wishing you a productive and successful day ahead in Dubai!\n` +
@@ -57,7 +68,7 @@ export class DailyMasterGreetingService {
       `✨ _Have a wonderful day ahead!_`;
   }
 
-  async sendGreetingsNow(options = {}) {
+  async sendGreetingsNow(options: Record<string, any> = {}) {
     const { acm, clients } = this.getDependencies();
     if (!acm) {
       this.logBot('Daily greetings skipped: AccountConfigManager not available', 'warn');
@@ -105,7 +116,7 @@ export class DailyMasterGreetingService {
 
     this.logBot(`🚀 Initiating Dubai daily greetings to ${allMasters.length} master accounts at ${dubaiTimeStr}...`, 'info');
 
-    const results = [];
+    const results: any[] = [];
     for (const master of allMasters) {
       const phoneDigits = String(master.phoneNumber || '').replace(/\D/g, '');
       if (!phoneDigits) continue;
@@ -127,7 +138,7 @@ export class DailyMasterGreetingService {
       }
     }
 
-    const sentCount = results.filter(r => r.success).length;
+    const sentCount = results.filter((r: any) => r.success).length;
     this.lastRunResult = {
       timestamp: new Date().toISOString(),
       sentCount,
@@ -147,7 +158,7 @@ export class DailyMasterGreetingService {
 
     this.logBot(`⏰ Scheduling Daily Master Greetings [Cron: "${this.cronSchedule}", Timezone: "${this.timezone}"]`, 'info');
 
-    this.task = cron.schedule(
+    this.task = (cron.schedule as any)(
       this.cronSchedule,
       async () => {
         try {

@@ -7,13 +7,15 @@ import crypto from 'crypto';
 import { signatureWorkflows } from './signature/signatureWorkflows.js';
 import { signatureHelpers } from './signature/signatureHelpers.js';
 
+
 class SignatureService {
+  [key: string]: any;
   /**
    * Validate signature authenticity
    * @param {Object} signatureData - Signature data to validate
    * @returns {boolean} Whether signature is valid
    */
-  validateSignature(signatureData) {
+  validateSignature(signatureData: any) {
     try {
       // Check required fields
       if (!signatureData.imageData || !signatureData.hash) {
@@ -39,7 +41,7 @@ class SignatureService {
    * @param {Object} signer - Signer information
    * @returns {Object} Token and signing data
    */
-  generateSignatureToken(contractId, signer) {
+  generateSignatureToken(contractId: any, signer: any) {
     try {
       // Generate secure random token
       const token = crypto.randomBytes(32).toString('hex');
@@ -69,7 +71,7 @@ class SignatureService {
    * @param {Object} signatureData - Signature image and metadata
    * @returns {Promise<Object>} Recorded signature
    */
-  async recordSignature(contractId, signatureId, signatureData) {
+  async recordSignature(contractId: any, signatureId: any, signatureData: any) {
     try {
       const signature = await ContractSignature.findById(signatureId);
       if (!signature) {
@@ -77,7 +79,7 @@ class SignatureService {
       }
 
       // Check expiration
-      if (new Date() > signature.expiresAt) {
+      if (signature?.expiresAt && new Date() > signature.expiresAt) {
         signature.status = 'expired';
         await signature.save();
         throw new Error('Signature request expired');
@@ -120,16 +122,16 @@ class SignatureService {
    * @param {String} contractId - Contract ID
    * @returns {Promise<Object>} Signature status
    */
-  async getSignatureStatus(contractId) {
+  async getSignatureStatus(contractId: any) {
     try {
       const signatures = await ContractSignature.find({
         contractId,
       }).lean();
 
       const totalRequired = 2; // Default: tenant + landlord
-      const signed = signatures.filter(s => s.status === 'signed').length;
-      const pending = signatures.filter(s => s.status === 'pending').length;
-      const expired = signatures.filter(s => s.status === 'expired').length;
+      const signed = signatures.filter((s: any) => s.status === 'signed').length;
+      const pending = signatures.filter((s: any) => s.status === 'pending').length;
+      const expired = signatures.filter((s: any) => s.status === 'expired').length;
 
       return {
         contractId,
@@ -138,7 +140,7 @@ class SignatureService {
         pending,
         expired,
         complete: signed >= totalRequired,
-        signatures: signatures.map(s => ({
+        signatures: signatures.map((s: any) => ({
           id: s._id,
           signer: s.signedBy?.email,
           role: s.signedBy?.role,
@@ -157,7 +159,7 @@ class SignatureService {
    * @param {String} userAgent - User agent string
    * @returns {String} Platform name
    */
-  detectPlatform(userAgent) {
+  detectPlatform(userAgent: any) {
     if (!userAgent) return 'Unknown';
     if (userAgent.includes('Windows')) return 'Windows';
     if (userAgent.includes('Mac')) return 'macOS';
@@ -172,7 +174,7 @@ class SignatureService {
    * @param {String} userAgent - User agent string
    * @returns {String} Browser name
    */
-  detectBrowser(userAgent) {
+  detectBrowser(userAgent: any) {
     if (!userAgent) return 'Unknown';
     if (userAgent.includes('Chrome')) return 'Chrome';
     if (userAgent.includes('Safari') && !userAgent.includes('Chrome')) return 'Safari';
@@ -187,12 +189,12 @@ class SignatureService {
    * @param {String} signatureId - Signature ID
    * @returns {Promise<boolean>} Whether request is still valid
    */
-  async isSigningRequestValid(signatureId) {
+  async isSigningRequestValid(signatureId: any) {
     try {
       const signature = await ContractSignature.findById(signatureId);
       if (!signature) return false;
       if (signature.status !== 'pending') return false;
-      if (new Date() > signature.expiresAt) {
+      if (signature?.expiresAt && new Date() > signature.expiresAt) {
         signature.status = 'expired';
         await signature.save();
         return false;
@@ -209,7 +211,7 @@ class SignatureService {
    * @param {String} userEmail - User email
    * @returns {Promise<Array>} Pending signatures
    */
-  async getPendingSignatures(userEmail) {
+  async getPendingSignatures(userEmail: any) {
     try {
       const signatures = await ContractSignature.find({
         'signedBy.email': userEmail,
@@ -229,7 +231,7 @@ class SignatureService {
    * @param {String} signatureId - Signature ID
    * @returns {Promise<void>}
    */
-  async sendSignatureReminder(signatureId) {
+  async sendSignatureReminder(signatureId: any) {
     try {
       const signature = await ContractSignature.findById(signatureId).populate('contractId');
       if (!signature) {
@@ -241,19 +243,19 @@ class SignatureService {
       const html = wrapInBrandedTemplate(
         `
           <h2>Signature Reminder</h2>
-          <p>Dear ${signature.signedBy.name || 'Valued Client'}, your contract signature is still pending.</p>
-          <p>Please sign contract <strong>${signature.contractId.contractNumber || signature.contractId._id}</strong> using the secure link below.</p>
+          <p>Dear ${signature?.signedBy?.name || 'Valued Client'}, your contract signature is still pending.</p>
+          <p>Please sign contract <strong>${(signature.contractId as any).contractNumber || signature.contractId._id}</strong> using the secure link below.</p>
           <p><a class="cta" href="${signingLink}">Review & Sign Contract</a></p>
-          <p>This link expires on: ${signature.expiresAt.toLocaleString()}</p>
+          <p>This link expires on: ${signature?.expiresAt?.toLocaleString() || ''}</p>
         `,
         { preheader: 'Your White Caves contract signature is still pending' }
       );
 
       await sendEmailTracked({
-        to: signature.signedBy.email,
-        subject: `Reminder: Contract signature pending (${signature.contractId.contractNumber || signature.contractId._id})`,
+        to: signature?.signedBy?.email || '',
+        subject: `Reminder: Contract signature pending (${(signature.contractId as any).contractNumber || signature.contractId._id})`,
         html,
-        text: `Dear ${signature.signedBy.name || 'Valued Client'}, your contract signature is still pending. Review and sign: ${signingLink}`,
+        text: `Dear ${signature?.signedBy?.name || 'Valued Client'}, your contract signature is still pending. Review and sign: ${signingLink}`,
         tags: [
           { name: 'type', value: 'contract_signature_reminder' },
           { name: 'contractId', value: String(signature.contractId._id) },
@@ -271,14 +273,14 @@ class SignatureService {
    * @param {Array<String>} contractIds - Contract IDs
    * @returns {Promise<Object>} Signature data keyed by contract ID
    */
-  async getBulkSignatureStatus(contractIds) {
+  async getBulkSignatureStatus(contractIds: any) {
     try {
       const signatures = await ContractSignature.find({
         contractId: { $in: contractIds },
       }).lean();
 
-      const result = {};
-      contractIds.forEach(id => {
+      const result: Record<string, any> = {};
+      contractIds.forEach((id: any) => {
         result[id] = {
           total: 0,
           signed: 0,
@@ -287,8 +289,8 @@ class SignatureService {
         };
       });
 
-      signatures.forEach(sig => {
-        const contractId = sig.contractId.toString();
+      signatures.forEach((sig: any) => {
+        const contractId: any = sig.contractId.toString();
         result[contractId].total++;
         if (sig.status === 'signed') {
           result[contractId].signed++;

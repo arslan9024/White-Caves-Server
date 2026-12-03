@@ -15,6 +15,9 @@
  */
 
 class GroupManagementService {
+  botManager: any;
+  logger: any;
+
   constructor(botManager = null) {
     this.botManager = botManager;
     this.logger = console;
@@ -27,7 +30,7 @@ class GroupManagementService {
    * @param {Object} options - Additional options {description, picture}
    * @returns {Promise<Chat>} Created group chat object
    */
-  async createGroup(title, phoneNumbers = [], options = {}) {
+  async createGroup(title: any, phoneNumbers: any[] = [], options: Record<string, any> = {}) {
     try {
       if (!this.botManager || !this.botManager.client) {
         throw new Error("Bot manager with WhatsApp client required");
@@ -71,7 +74,7 @@ class GroupManagementService {
    * @param {Array<string>} phoneNumbers - Phone numbers to add
    * @returns {Promise<boolean>} Success status
    */
-  async addParticipants(group, phoneNumbers) {
+  async addParticipants(group: any, phoneNumbers: any) {
     try {
       if (!group || !group.addParticipants) {
         throw new Error("Valid group object required");
@@ -96,7 +99,7 @@ class GroupManagementService {
    * @param {Array<string>} phoneNumbers - Phone numbers to remove
    * @returns {Promise<boolean>} Success status
    */
-  async removeParticipants(group, phoneNumbers) {
+  async removeParticipants(group: any, phoneNumbers: any) {
     try {
       if (!group || !group.removeParticipants) {
         throw new Error("Valid group object required");
@@ -121,7 +124,7 @@ class GroupManagementService {
    * @param {Array<string>} phoneNumbers - Phone numbers to promote
    * @returns {Promise<boolean>} Success status
    */
-  async promoteToAdmin(group, phoneNumbers) {
+  async promoteToAdmin(group: any, phoneNumbers: any) {
     try {
       if (!group || !group.promoteParticipants) {
         throw new Error("Valid group object required");
@@ -146,7 +149,7 @@ class GroupManagementService {
    * @param {Array<string>} phoneNumbers - Phone numbers to demote
    * @returns {Promise<boolean>} Success status
    */
-  async demoteFromAdmin(group, phoneNumbers) {
+  async demoteFromAdmin(group: any, phoneNumbers: any) {
     try {
       if (!group || !group.demoteParticipants) {
         throw new Error("Valid group object required");
@@ -171,7 +174,7 @@ class GroupManagementService {
    * @param {string} newName - New group name
    * @returns {Promise<boolean>} Success status
    */
-  async setGroupName(group, newName) {
+  async setGroupName(group: any, newName: any) {
     try {
       if (!group || !group.setSubject) {
         throw new Error("Valid group object required");
@@ -196,7 +199,7 @@ class GroupManagementService {
    * @param {string} description - Group description
    * @returns {Promise<boolean>} Success status
    */
-  async setGroupDescription(group, description) {
+  async setGroupDescription(group: any, description: any) {
     try {
       if (!group || !group.setDescription) {
         throw new Error("Valid group object required");
@@ -217,7 +220,7 @@ class GroupManagementService {
    * @param {MessageMedia} media - Image media object
    * @returns {Promise<boolean>} Success status
    */
-  async setGroupPicture(group, media) {
+  async setGroupPicture(group: any, media: any) {
     try {
       if (!group || !group.setPicture) {
         throw new Error("Valid group object required");
@@ -241,7 +244,7 @@ class GroupManagementService {
    * @param {Chat} group - Group chat object
    * @returns {Promise<string>} Invite code/link
    */
-  async getInviteCode(group) {
+  async getInviteCode(group: any) {
     try {
       if (!group || !group.getInviteCode) {
         throw new Error("Valid group object required");
@@ -261,7 +264,7 @@ class GroupManagementService {
    * @param {Chat} group - Group chat object
    * @returns {Promise<boolean>} Success status
    */
-  async revokeInviteCode(group) {
+  async revokeInviteCode(group: any) {
     try {
       if (!group || !group.revokeInvite) {
         throw new Error("Valid group object required");
@@ -281,7 +284,7 @@ class GroupManagementService {
    * @param {Chat} group - Group chat object
    * @returns {Promise<Array>} Pending request objects
    */
-  async getMembershipRequests(group) {
+  async getMembershipRequests(group: any) {
     try {
       if (!group || !group.getGroupMembershipRequests) {
         throw new Error("Valid group object required");
@@ -302,7 +305,7 @@ class GroupManagementService {
    * @param {Array<string>} requestIds - Request IDs to approve
    * @returns {Promise<boolean>} Success status
    */
-  async approveMembershipRequest(group, requestIds) {
+  async approveMembershipRequest(group: any, requestIds: any) {
     try {
       if (!group || !group.approveGroupMembershipRequests) {
         throw new Error("Valid group object required");
@@ -327,7 +330,7 @@ class GroupManagementService {
    * @param {Array<string>} requestIds - Request IDs to reject
    * @returns {Promise<boolean>} Success status
    */
-  async rejectMembershipRequest(group, requestIds) {
+  async rejectMembershipRequest(group: any, requestIds: any) {
     try {
       if (!group || !group.rejectGroupMembershipRequests) {
         throw new Error("Valid group object required");
@@ -351,7 +354,7 @@ class GroupManagementService {
    * @param {Chat} group - Group chat object
    * @returns {Array} Array of participant objects
    */
-  getGroupMembers(group) {
+  getGroupMembers(group: any) {
     try {
       if (!group || !group.participants) {
         throw new Error("Valid group object required");
@@ -371,7 +374,7 @@ class GroupManagementService {
    * @param {Chat} group - Group chat object
    * @returns {Object} Group information
    */
-  getGroupInfo(group) {
+  getGroupInfo(group: any) {
     try {
       if (!group) {
         throw new Error("Valid group object required");
@@ -381,7 +384,7 @@ class GroupManagementService {
         name: group.name,
         id: group.id,
         participantCount: group.participants?.length || 0,
-        admins: group.participants?.filter((p) => p.isAdmin).length || 0,
+        admins: group.participants?.filter((p: any) => p.isAdmin).length || 0,
         owner: group.owner,
         description: group.description || 'N/A',
         timestamp: group.groupMetadata?.creation || null,
@@ -397,7 +400,7 @@ class GroupManagementService {
    * @param {Chat} group - Group chat object
    * @returns {Promise<boolean>} Success status
    */
-  async leaveGroup(group) {
+  async leaveGroup(group: any) {
     try {
       if (!group || !group.leave) {
         throw new Error("Valid group object required");

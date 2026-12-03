@@ -36,7 +36,7 @@ export function dailyDefaults(env = process.env) {
   };
 }
 
-export function renderOutreachMessage(template, item, { now = new Date(), timezone } = {}) {
+export function renderOutreachMessage(template: any, item: any, { now = new Date(), timezone }: Record<string, any> = {}) {
   return template
     .replace(/\{greeting\}/g, timeOfDayGreeting(now, timezone))
     .replace(/\{project\}/g, projectLabel(item.project))
@@ -44,7 +44,13 @@ export function renderOutreachMessage(template, item, { now = new Date(), timezo
 }
 
 export default class OutreachDailyRunner {
-  constructor({
+  [key: string]: any;
+    state: any;
+  running: any;
+  timer: any;
+  attempts: any;
+  sending: any;
+constructor({
     command,
     ensureMaster = null,
     file = path.resolve('data', 'outreach', 'daily.json'),
@@ -53,12 +59,12 @@ export default class OutreachDailyRunner {
     print = console.log,
     notify = null,
     now = () => new Date(),
-    sleep = ms => new Promise(resolve => setTimeout(resolve, ms)),
+    sleep = (ms: any) => new Promise((resolve: any) => setTimeout(resolve, ms)),
     random = Math.random,
     tickMs = 5 * MINUTE,
     retryMs = 30 * MINUTE,
     maxAttemptsPerDay = 4,
-  }) {
+  }: any) {
     Object.assign(this, {
       command, ensureMaster, file, defaults, hours, print, notify, now, sleep, random,
       tickMs, retryMs, maxAttemptsPerDay,
@@ -75,7 +81,7 @@ export default class OutreachDailyRunner {
 
   load() {
     if (this.state) return this.state;
-    let saved = {};
+    let saved: Record<string, any> = {};
     try {
       saved = JSON.parse(fs.readFileSync(this.file, 'utf8')) || {};
     } catch (error: any) {
@@ -105,7 +111,7 @@ export default class OutreachDailyRunner {
   }
 
   /** `outreach auto` | `outreach auto off` | `outreach auto draft|send <projects>` */
-  configure(args = []) {
+  configure(args: any[] = []) {
     const state = this.load();
     const [action = '', ...rest] = args;
     const choice = action.toLowerCase();
@@ -130,7 +136,7 @@ export default class OutreachDailyRunner {
   }
 
   /** Manual run of one mode now (terminal: outreach daily | outreach send-today). */
-  async runNow(mode, projectsInput = '') {
+  async runNow(mode: any, projectsInput = '') {
     const projects = projectsInput.trim() || this.load().projects;
     if (!projects) {
       throw new Error(`Usage: outreach ${mode === 'send' ? 'send-today' : 'daily'} <project…>  (or set a project with outreach auto)`);
@@ -138,7 +144,7 @@ export default class OutreachDailyRunner {
     return this.run(mode, projects, { manual: true });
   }
 
-  async run(mode, projects, { manual = false } = {}) {
+  async run(mode: any, projects: any, { manual = false }: Record<string, any> = {}) {
     if (this.running || this.sending) throw new Error('A daily outreach run is already in progress.');
     if (!isWithinWorkingHours(this.hours, this.now())) {
       const minutes = Math.ceil(msUntilWorkingHours(this.hours, this.now()) / MINUTE);
@@ -149,20 +155,20 @@ export default class OutreachDailyRunner {
     this.running = (async () => {
       const plan = await this.command.plan(projects, { draft: mode === 'draft', writeSheet: true });
       if (!plan) throw new Error(`No known project in "${projects}".`);
-      const record = {
+      const record: any = {
         day, mode, projects: plan.projects.join(', '), at: this.now().toISOString(),
         today: plan.totals.today, held: plan.totals.waiting, existing: plan.totals.existing,
         csv: plan.csv, draft: plan.draft?.name || null,
       };
       if (mode === 'send') {
-        record.sending = plan.today.filter(item => item.verified).length;
+        record.sending = plan.today.filter((item: any) => item.verified).length;
         // Sends are spaced minutes apart; run them in the background so the terminal stays free.
         this.sending = this.sendPlanned(plan)
-          .then(result => {
+          .then((result: any) => {
             Object.assign(record, result, { result: `sent ${result.sent}, not sent ${result.notSent}` });
             this.finish(record);
           })
-          .catch(error => {
+          .catch((error: any) => {
             Object.assign(record, { result: `send failed: ${error.message}` });
             this.finish(record);
           })
@@ -183,7 +189,7 @@ export default class OutreachDailyRunner {
     }
   }
 
-  finish(record) {
+  finish(record: any) {
     const state = this.load();
     state.lastRun = record;
     this.save();
@@ -191,16 +197,16 @@ export default class OutreachDailyRunner {
   }
 
   /** Sends today's verified picks through the new-conversation guard, inside working hours. */
-  async sendPlanned(plan) {
+  async sendPlanned(plan: any) {
     const { master, client } = this.command.masterClient();
     const { template, gapMinMs, gapMaxMs } = this.defaults;
     const timezone = this.hours.timezone;
-    const picks = plan.today.filter(item => item.verified);
+    const picks = plan.today.filter((item: any) => item.verified);
     const unverified = plan.today.length - picks.length;
     if (unverified) this.print(`${unverified} unverified owner(s) are left for a manual check.`);
-    const sent = [];
-    const notSent = plan.today.filter(item => !item.verified).map(item => ({ item, reason: 'unverified' }));
-    const stop = (index, reason) => {
+    const sent: any[] = [];
+    const notSent = plan.today.filter((item: any) => !item.verified).map((item: any) => ({ item, reason: 'unverified' }));
+    const stop = (index: any, reason: any) => {
       for (const item of picks.slice(index)) notSent.push({ item, reason });
       this.print(`Stopped: ${reason}.`);
     };

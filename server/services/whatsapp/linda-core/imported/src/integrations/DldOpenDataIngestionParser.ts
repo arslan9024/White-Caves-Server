@@ -6,7 +6,9 @@
  */
 
 export class DldOpenDataIngestionParser {
-  constructor(config = {}) {
+  minValidAmount: any;
+
+  constructor(config: Record<string, any> = {}) {
     this.minValidAmount = config.minValidAmount || 100000;
   }
 
@@ -15,7 +17,7 @@ export class DldOpenDataIngestionParser {
    * @param {Object} rawRecord
    * @returns {Object|null}
    */
-  parseRecord(rawRecord) {
+  parseRecord(rawRecord: any) {
     if (!rawRecord) return null;
 
     const txDate = rawRecord.instance_date || rawRecord.date || rawRecord.transaction_date;
@@ -48,10 +50,10 @@ export class DldOpenDataIngestionParser {
    * @param {Array<Object>} records
    * @returns {Object} Aggregated area performance statistics
    */
-  aggregateBatch(records) {
+  aggregateBatch(records: any) {
     if (!Array.isArray(records)) return { totalProcessed: 0, validRecords: 0, areas: {} };
 
-    const areasMap = {};
+    const areasMap: Record<string, any> = {};
     let totalWorth = 0;
     let validCount = 0;
 

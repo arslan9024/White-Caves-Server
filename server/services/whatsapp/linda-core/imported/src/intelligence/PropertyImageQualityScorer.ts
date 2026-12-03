@@ -7,7 +7,7 @@
  */
 
 export class PropertyImageQualityScorer {
-  scoreImageMeta({ width = 0, height = 0, sizeBytes = 0, format = 'jpg' } = {}) {
+  scoreImageMeta({ width = 0, height = 0, sizeBytes = 0, format = 'jpg' }: Record<string, any> = {}) {
     let score = 50;
 
     // 1. Resolution score
@@ -33,11 +33,11 @@ export class PropertyImageQualityScorer {
     };
   }
 
-  selectTopImages(images = [], limit = 3) {
+  selectTopImages(images: any[] = [], limit = 3) {
     if (!Array.isArray(images)) return [];
     return [...images]
-      .map(img => ({ ...img, quality: this.scoreImageMeta(img) }))
-      .sort((a, b) => b.quality.score - a.quality.score)
+      .map((img: any) => ({ ...img, quality: this.scoreImageMeta(img) }))
+      .sort((a: any, b: any) => b.quality.score - a.quality.score)
       .slice(0, limit);
   }
 }

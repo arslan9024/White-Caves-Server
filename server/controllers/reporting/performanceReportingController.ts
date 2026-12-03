@@ -16,7 +16,7 @@ export async function getPropertyAging(_req: Request, res: Response): Promise<vo
   });
 
   const now = Date.now();
-  const aging = properties.map(p => {
+  const aging = properties.map((p: any) => {
     const daysOnMarket = Math.floor((now - p.createdAt.getTime()) / 86400000);
     return { id: p.id, title: p.title, location: p.location, price: p.price, daysOnMarket };
   });
@@ -40,7 +40,7 @@ export async function getPropertyAging(_req: Request, res: Response): Promise<vo
 
   const avgDaysOnMarket =
     aging.length > 0
-      ? Math.round(aging.reduce((s, a) => s + a.daysOnMarket, 0) / aging.length)
+      ? Math.round(aging.reduce((s: any, a: any) => s + a.daysOnMarket, 0) / aging.length)
       : 0;
 
   res.status(200).json({
@@ -48,8 +48,8 @@ export async function getPropertyAging(_req: Request, res: Response): Promise<vo
     data: {
       totalAvailable: properties.length,
       avgDaysOnMarket,
-      buckets: buckets.map(({ label, count }) => ({ label, count })),
-      staleProperties: aging.filter(a => a.daysOnMarket > 90).slice(0, 10),
+      buckets: buckets.map(({ label, count }: any) => ({ label, count })),
+      staleProperties: aging.filter((a: any) => a.daysOnMarket > 90).slice(0, 10),
     },
   });
 }
@@ -92,7 +92,7 @@ export async function getAgentPerformance(req: Request, res: Response): Promise<
   const total = await prisma.user.count({ where: agentWhere });
 
   const agentPerformance = await Promise.all(
-    agents.map(async agent => {
+    agents.map(async (agent: any) => {
       const leadWhere: Record<string, unknown> = { assignedToId: agent.id };
       if (Object.keys(dateFilter).length) leadWhere.createdAt = dateFilter;
       if (stage) leadWhere.status = stage;
@@ -131,7 +131,7 @@ export async function getAgentPerformance(req: Request, res: Response): Promise<
     })
   );
 
-  agentPerformance.sort((a, b) => b.totalCommission - a.totalCommission);
+  agentPerformance.sort((a: any, b: any) => b.totalCommission - a.totalCommission);
 
   res.status(200).json({
     success: true,

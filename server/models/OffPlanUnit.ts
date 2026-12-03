@@ -106,14 +106,15 @@ offPlanUnitSchema.index({ propertyType: 1, bedrooms: 1 });
 offPlanUnitSchema.index({ price: 1 });
 offPlanUnitSchema.index({ buyer: 1 });
 
-offPlanUnitSchema.pre('save', function(next) {
-  if (this.size.builtUp) {
-    this.size.total = this.size.builtUp + (this.size.balcony || 0) + 
-                      (this.size.terrace || 0) + (this.size.garden || 0);
+offPlanUnitSchema.pre('save', function(next: any) {
+  const size = this.size;
+  if (size?.builtUp) {
+    size.total = size.builtUp + (size.balcony || 0) +
+                 (size.terrace || 0) + (size.garden || 0);
   }
   
-  if (this.price && this.size.builtUp) {
-    this.pricePerSqft = Math.round(this.price / this.size.builtUp);
+  if (this.price && size?.builtUp) {
+    this.pricePerSqft = Math.round(this.price / size.builtUp);
   }
   
   this.outstandingBalance = this.price - (this.totalPaid || 0);

@@ -15,7 +15,7 @@ import {
 } from './tenancy/tenancyContractNotifications.js';
 
 class TenancyContractService {
-  async createDraft(agentId, formData) {
+  async createDraft(agentId: any, formData: any) {
     try {
       const contract = new TenancyContract({
         agentId,
@@ -48,7 +48,7 @@ class TenancyContractService {
     }
   }
 
-  async updateDraft(contractId, updatedData) {
+  async updateDraft(contractId: any, updatedData: any) {
     try {
       const contract = await TenancyContract.findById(contractId);
       if (!contract) throw new Error('Contract not found');
@@ -69,11 +69,11 @@ class TenancyContractService {
     }
   }
 
-  validateFormData(contract) {
+  validateFormData(contract: any) {
     return validateTenancyContractData(contract);
   }
 
-  async generatePDF(contractId, agentId) {
+  async generatePDF(contractId: any, agentId: any) {
     try {
       const contract = await TenancyContract.findById(contractId);
       if (!contract) throw new Error('Contract not found');
@@ -84,7 +84,7 @@ class TenancyContractService {
       }
 
       const templatePath = path.join(__dirname, '../templates/ejari-template.pdf');
-      const pdfBuffer = !fs.existsSync(templatePath)
+      const pdfBuffer: any = !fs.existsSync(templatePath)
         ? await this._createPDFFromScratch(contract)
         : await this._fillEJARITemplate(templatePath, contract);
 
@@ -122,21 +122,21 @@ class TenancyContractService {
     }
   }
 
-  async _createPDFFromScratch(contract) {
+  async _createPDFFromScratch(contract: any) {
     return createTenancyPdfFromScratch(contract);
   }
 
-  async _fillEJARITemplate(templatePath, contract) {
+  async _fillEJARITemplate(templatePath: any, contract: any) {
     return fillEjariTemplate(templatePath, contract);
   }
 
-  async _uploadPdfToFirebase(pdfBuffer, fileName) {
+  async _uploadPdfToFirebase(pdfBuffer: any, fileName: any) {
     return uploadTenancyPdfToFirebase(pdfBuffer, fileName);
   }
 
-  async requestSignatures(contractId, agentId) {
+  async requestSignatures(contractId: any, agentId: any) {
     try {
-      const contract = await TenancyContract.findById(contractId);
+      const contract: any = await TenancyContract.findById(contractId);
       if (!contract) throw new Error('Contract not found');
       if (!contract.pdfDocument?.pdfUrl) {
         throw new Error('PDF must be generated before requesting signatures');
@@ -173,13 +173,13 @@ class TenancyContractService {
     }
   }
 
-  _getSignatureEmailTemplate(party, contract, signUrl) {
+  _getSignatureEmailTemplate(party: any, contract: any, signUrl: any) {
     return getSignatureEmailTemplate(party, contract, signUrl);
   }
 
-  async recordSignature(token, signatureData, ipAddress, userAgent) {
+  async recordSignature(token: any, signatureData: any, ipAddress: any, userAgent: any) {
     try {
-      const contract = await TenancyContract.findOne({
+      const contract: any = await TenancyContract.findOne({
         $or: [
           { 'signatures.landlordSignature.signatureToken': token },
           { 'signatures.tenantSignature.signatureToken': token },
@@ -222,9 +222,9 @@ class TenancyContractService {
     }
   }
 
-  async getContractForSigning(token) {
+  async getContractForSigning(token: any) {
     try {
-      const contract = await TenancyContract.findOne({
+      const contract: any = await TenancyContract.findOne({
         $or: [
           { 'signatures.landlordSignature.signatureToken': token },
           { 'signatures.tenantSignature.signatureToken': token },
@@ -249,9 +249,9 @@ class TenancyContractService {
     }
   }
 
-  async getContractStatus(contractId) {
+  async getContractStatus(contractId: any) {
     try {
-      const contract = await TenancyContract.findById(contractId);
+      const contract: any = await TenancyContract.findById(contractId);
       if (!contract) throw new Error('Contract not found');
 
       return {
@@ -269,13 +269,13 @@ class TenancyContractService {
     }
   }
 
-  async _notifyFullySignedContract(contract) {
+  async _notifyFullySignedContract(contract: any) {
     return notifyFullySignedContract(contract);
   }
 
-  async _addAuditEntry(contractId, action, performedBy, details, ipAddress) {
+  async _addAuditEntry(contractId: any, action: any, performedBy: any, details: any, ipAddress: any) {
     try {
-      const contract = await TenancyContract.findById(contractId);
+      const contract: any = await TenancyContract.findById(contractId);
       if (contract) {
         contract.addAuditEntry(action, performedBy, details, ipAddress);
         await contract.save();
@@ -285,7 +285,7 @@ class TenancyContractService {
     }
   }
 
-  async downloadContract(contractId) {
+  async downloadContract(contractId: any) {
     try {
       const contract = await TenancyContract.findById(contractId);
       if (!contract) throw new Error('Contract not found');
@@ -299,9 +299,9 @@ class TenancyContractService {
     }
   }
 
-  async listContractsByAgent(agentId, filters = {}) {
+  async listContractsByAgent(agentId: any, filters: Record<string, any> = {}) {
     try {
-      const query = { agentId };
+      const query: Record<string, any> = { agentId };
       if (filters.status) query.status = filters.status;
       if (filters.propertyId) query['propertyInfo.propertyId'] = filters.propertyId;
 

@@ -52,6 +52,6 @@ function computeReadDelay(message: ReadableMessage): number {
  */
 export async function emulateReadDelay(message: ReadableMessage): Promise<number> {
   const delay = computeReadDelay(message);
-  await new Promise<void>((resolve) => setTimeout(resolve, delay));
+  await new Promise<void>((resolve: any) => setTimeout(resolve, delay));
   return delay;
 }

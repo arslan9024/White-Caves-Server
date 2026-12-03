@@ -8,7 +8,7 @@ afterEach(async () => {
   await Promise.all(
     ownedServers
       .splice(0)
-      .filter(server => server.listening)
+      .filter((server: any) => server.listening)
       .map(
         server =>
           new Promise<void>((resolve, reject) => {

@@ -7,7 +7,9 @@
  */
 
 export class DubaiCadenceCurves {
-  constructor({ timezone = 'Asia/Dubai' } = {}) {
+  timezone: any;
+
+  constructor({ timezone = 'Asia/Dubai' }: Record<string, any> = {}) {
     this.timezone = timezone;
   }
 
@@ -20,12 +22,12 @@ export class DubaiCadenceCurves {
     return parseInt(formatter.format(date), 10);
   }
 
-  isPrayerOrLunchBreak(hour) {
+  isPrayerOrLunchBreak(hour: any) {
     // 13:00 - 14:00 (Dhuhr & Lunch), 16:30 - 17:00 (Asr)
     return hour === 13;
   }
 
-  getMultiplierForHour(hour) {
+  getMultiplierForHour(hour: any) {
     if (hour < 8 || hour >= 21) return 0.0; // Quiet hours
     if (this.isPrayerOrLunchBreak(hour)) return 0.35; // Slowdown
     if (hour >= 9 && hour <= 12) return 1.0; // Peak morning

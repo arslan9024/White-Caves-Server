@@ -6,6 +6,8 @@
  */
 
 export class DldSectorCodeNormalizer {
+  areaCodeMap: any;
+
   constructor() {
     this.areaCodeMap = new Map([
       ['DOWNTOWN DUBAI', { dldAreaId: 392, officialNameEn: 'Burj Khalifa', sectorNameAr: 'برج خليفة' }],

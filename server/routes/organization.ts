@@ -12,7 +12,7 @@ router.use(employeesAndStatsRoutes);
 router.get('/departments', async (req: any, res: any) => {
   try {
     const { status, search, populate } = req.query;
-    let query = {};
+    let query: Record<string, any> = {};
     
     if (status) query.status = status;
     if (search) {
@@ -85,7 +85,7 @@ router.put('/departments/:id', async (req: any, res: any) => {
 router.get('/assistants', async (req: any, res: any) => {
   try {
     const { department, status, search, accessLevel } = req.query;
-    let query = { isActive: true };
+    let query: Record<string, any> = { isActive: true };
     
     if (department) query.department = department;
     if (status) query.status = status;
@@ -162,7 +162,7 @@ router.put('/assistants/:id/status', async (req: any, res: any) => {
 router.get('/teams', async (req: any, res: any) => {
   try {
     const { department, status, search } = req.query;
-    let query = {};
+    let query: Record<string, any> = {};
     
     if (department) query.department = department;
     if (status) query.status = status;
@@ -201,7 +201,7 @@ router.get('/teams/:id', async (req: any, res: any) => {
 router.get('/services', async (req: any, res: any) => {
   try {
     const { category, department, status, search, targetAudience, isPublic } = req.query;
-    let query = {};
+    let query: Record<string, any> = {};
     
     if (category) query.category = category;
     if (department) query.department = department;
@@ -267,7 +267,7 @@ router.get('/search', async (req: any, res: any) => {
     }
     
     const searchQuery = { $text: { $search: q } };
-    const results = {};
+    const results: Record<string, any> = {};
     
     if (!type || type === 'all' || type === 'departments') {
       results.departments = await Department.find(searchQuery)
@@ -296,7 +296,7 @@ router.get('/search', async (req: any, res: any) => {
         .limit(10);
     }
     
-    const totalCount = Object.values(results).reduce((sum, arr) => sum + (arr?.length || 0), 0);
+    const totalCount = Object.values(results).reduce((sum: any, arr: any) => sum + (arr?.length || 0), 0);
     
     res.json({ success: true, data: results, count: totalCount, query: q });
   } catch (error: any) {

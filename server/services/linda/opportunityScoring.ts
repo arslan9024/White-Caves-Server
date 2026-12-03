@@ -140,8 +140,8 @@ export function scoreUrgency(message: string, timeline?: string): number {
   const lowerTimeline = (timeline ?? '').toLowerCase();
   const combined = `${lowerMsg} ${lowerTimeline}`;
 
-  if (URGENCY_SIGNALS_HIGH.some(s => combined.includes(s))) return 25;
-  if (URGENCY_SIGNALS_MEDIUM.some(s => combined.includes(s))) return 15;
+  if (URGENCY_SIGNALS_HIGH.some((s: any) => combined.includes(s))) return 25;
+  if (URGENCY_SIGNALS_MEDIUM.some((s: any) => combined.includes(s))) return 15;
   if (combined.includes('3 months') || combined.includes('quarter')) return 10;
   if (combined.includes('6 months') || combined.includes('half year')) return 5;
   return 3; // Baseline — any enquiry shows some urgency
@@ -158,7 +158,7 @@ export function scoreBudget(
   const lowerMsg = message.toLowerCase();
   let score = 0;
 
-  if (BUDGET_SIGNALS_STRONG.some(s => lowerMsg.includes(s))) {
+  if (BUDGET_SIGNALS_STRONG.some((s: any) => lowerMsg.includes(s))) {
     score += 20;
   }
 
@@ -223,7 +223,7 @@ export function scoreProjectInterest(message: string, preferredAreas?: string[])
   let score = 0;
 
   for (const [, signals] of Object.entries(PROJECT_INTEREST_SIGNALS)) {
-    if (signals.some(s => lowerMsg.includes(s))) {
+    if (signals.some((s: any) => lowerMsg.includes(s))) {
       score += 10;
       break; // First matching project cluster
     }
@@ -231,15 +231,15 @@ export function scoreProjectInterest(message: string, preferredAreas?: string[])
 
   // Preferred areas from profile
   if (preferredAreas && preferredAreas.length > 0) {
-    const areaBonus = preferredAreas.some(area =>
-      Object.values(PROJECT_INTEREST_SIGNALS).flat().some(s => area.toLowerCase().includes(s))
+    const areaBonus = preferredAreas.some((area: any) =>
+      Object.values(PROJECT_INTEREST_SIGNALS).flat().some((s: any) => area.toLowerCase().includes(s))
     );
     if (areaBonus) score += 5;
   }
 
   // Specific property type interest
   const typeKeywords = ['villa', 'apartment', 'penthouse', 'townhouse', '1br', '2br', '3br', '4br', 'studio', 'duplex'];
-  if (typeKeywords.some(k => lowerMsg.includes(k))) score += 5;
+  if (typeKeywords.some((k: any) => lowerMsg.includes(k))) score += 5;
 
   return Math.min(score, 20);
 }
@@ -263,7 +263,7 @@ export function scoreReadiness(message: string, leadStage?: string, dealType?: L
 
   // Deal type specificity in message
   for (const [, signals] of Object.entries(DEAL_TYPE_SIGNALS)) {
-    if (signals.some(s => lowerMsg.includes(s))) {
+    if (signals.some((s: any) => lowerMsg.includes(s))) {
       score += 3;
       break;
     }
@@ -279,7 +279,7 @@ export function scoreReadiness(message: string, leadStage?: string, dealType?: L
  */
 export function hasNegativeSignals(message: string): boolean {
   const lowerMsg = message.toLowerCase();
-  return NEGATIVE_SIGNALS.some(s => lowerMsg.includes(s));
+  return NEGATIVE_SIGNALS.some((s: any) => lowerMsg.includes(s));
 }
 
 /**

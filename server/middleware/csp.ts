@@ -106,7 +106,7 @@ export const createCspMiddleware = (options?: {
 /**
  * Standard CSP middleware used in Express app pipeline.
  */
-export const cspMiddleware: RequestHandler = (req, res, next) => {
+export const cspMiddleware: RequestHandler = (req: any, res: any, next: any) => {
   return createCspMiddleware()(req, res, next);
 };
 

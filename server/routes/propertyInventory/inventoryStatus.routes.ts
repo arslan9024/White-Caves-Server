@@ -92,7 +92,7 @@ router.post('/:propertyId/grant-access', async (req: any, res: any) => {
         assignedAgents: [{ agentId, accessLevel, grantedAt: new Date(), grantedBy }],
       });
     } else {
-      const existingAgent = inventory.assignedAgents.find(a => a.agentId.toString() === agentId);
+      const existingAgent = inventory.assignedAgents.find((a: any) => a.agentId.toString() === agentId);
       if (existingAgent) {
         existingAgent.accessLevel = accessLevel;
       } else {

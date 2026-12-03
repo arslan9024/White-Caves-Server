@@ -108,26 +108,26 @@ const signatureAuditSchema = new mongoose.Schema(
 );
 
 // Statics
-signatureAuditSchema.statics.log = async function(auditData) {
+signatureAuditSchema.statics.log = async function(this: any, auditData: any) {
   const audit = new this(auditData);
   return audit.save();
 };
 
-signatureAuditSchema.statics.getContractAudit = async function(contractId) {
+signatureAuditSchema.statics.getContractAudit = async function(this: any, contractId: any) {
   return this.find({ contractId })
     .populate('actor', 'name email')
     .populate('signerId', 'name email')
     .sort({ createdAt: -1 });
 };
 
-signatureAuditSchema.statics.getSignerAudit = async function(signerId) {
+signatureAuditSchema.statics.getSignerAudit = async function(this: any, signerId: any) {
   return this.find({ signerId })
     .populate('actor', 'name email')
     .sort({ createdAt: -1 });
 };
 
-signatureAuditSchema.statics.getActionLog = async function(action, contractId = null) {
-  const query = { action };
+signatureAuditSchema.statics.getActionLog = async function(this: any, action: any, contractId = null) {
+  const query: Record<string, any> = { action };
   if (contractId) {
     query.contractId = contractId;
   }
@@ -138,8 +138,8 @@ signatureAuditSchema.statics.getActionLog = async function(action, contractId = 
     .sort({ createdAt: -1 });
 };
 
-signatureAuditSchema.statics.getCriticalEvents = async function(contractId = null) {
-  const query = { severity: 'critical' };
+signatureAuditSchema.statics.getCriticalEvents = async function(this: any, contractId = null) {
+  const query: Record<string, any> = { severity: 'critical' };
   if (contractId) {
     query.contractId = contractId;
   }
@@ -149,8 +149,8 @@ signatureAuditSchema.statics.getCriticalEvents = async function(contractId = nul
     .sort({ createdAt: -1 });
 };
 
-signatureAuditSchema.statics.getFailedActions = async function(contractId = null) {
-  const query = { result: 'failure' };
+signatureAuditSchema.statics.getFailedActions = async function(this: any, contractId = null) {
+  const query: Record<string, any> = { result: 'failure' };
   if (contractId) {
     query.contractId = contractId;
   }
@@ -160,7 +160,7 @@ signatureAuditSchema.statics.getFailedActions = async function(contractId = null
     .sort({ createdAt: -1 });
 };
 
-signatureAuditSchema.statics.logTokenCreated = async function(contractId, signerId, signerType, tokenId, actor) {
+signatureAuditSchema.statics.logTokenCreated = async function(this: any, contractId: any, signerId: any, signerType: any, tokenId: any, actor: any) {
   return this.log({
     contractId,
     signerId,
@@ -176,7 +176,7 @@ signatureAuditSchema.statics.logTokenCreated = async function(contractId, signer
   });
 };
 
-signatureAuditSchema.statics.logEmailSent = async function(contractId, signerId, signerType, actor) {
+signatureAuditSchema.statics.logEmailSent = async function(this: any, contractId: any, signerId: any, signerType: any, actor: any) {
   return this.log({
     contractId,
     signerId,
@@ -192,7 +192,7 @@ signatureAuditSchema.statics.logEmailSent = async function(contractId, signerId,
   });
 };
 
-signatureAuditSchema.statics.logSignatureCompleted = async function(contractId, signerId, signerType, contractSignatureId) {
+signatureAuditSchema.statics.logSignatureCompleted = async function(this: any, contractId: any, signerId: any, signerType: any, contractSignatureId: any) {
   return this.log({
     contractId,
     contractSignatureId,
@@ -209,7 +209,7 @@ signatureAuditSchema.statics.logSignatureCompleted = async function(contractId, 
   });
 };
 
-signatureAuditSchema.statics.logContractFullySigned = async function(contractId) {
+signatureAuditSchema.statics.logContractFullySigned = async function(this: any, contractId: any) {
   return this.log({
     contractId,
     action: 'contract_fully_signed',

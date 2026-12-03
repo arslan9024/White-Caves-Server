@@ -109,7 +109,7 @@ export async function handleCommand(trimmed: string): Promise<void> {
       pushUniqueOutput('INFO', `Enter phone number for new ${st.selectedCategory.toUpperCase()} account:`);
       return;
     }
-    const filtered = st.selectedCategory === 'all' ? accounts : accounts.filter(a => a.role === st.selectedCategory);
+    const filtered = st.selectedCategory === 'all' ? accounts : accounts.filter((a: any) => a.role === st.selectedCategory);
     const selectedIdx = parseInt(trimmed, 10);
     if (!Number.isNaN(selectedIdx) && selectedIdx >= 1 && selectedIdx <= filtered.length) {
       const targetAcc = filtered[selectedIdx - 1];
@@ -230,13 +230,13 @@ export async function handleCommand(trimmed: string): Promise<void> {
     st.suppressedDuplicates = 0;
     pushUniqueOutput('INFO', 'Server & Agent output feeds cleared.');
   } else if (cmd === 'status') {
-    const online = accounts.filter(a => a.isConnected).length;
+    const online = accounts.filter((a: any) => a.isConnected).length;
     pushUniqueOutput('OK', `Status: ${online}/${accounts.length} SIM(s) connected.`);
   } else if (cmd === 'health') {
     const mem = process.memoryUsage();
     pushUniqueOutput('SYS', `Up ${formatUptime(Date.now() - st.startedAt)} | RSS ${Math.round(mem.rss / 1024 / 1024)}MB | Load ${os.loadavg()[0].toFixed(2)}`);
   } else if (cmd === 'sim') {
-    pushUniqueOutput('INFO', accounts.map(a => `${a.id}:${a.isConnected ? 'ON' : 'OFF'}(S${a.messagesSent}/R${a.messagesReceived})`).join(' | '));
+    pushUniqueOutput('INFO', accounts.map((a: any) => `${a.id}:${a.isConnected ? 'ON' : 'OFF'}(S${a.messagesSent}/R${a.messagesReceived})`).join(' | '));
   } else if (cmd === 'p') {
     const targetPhone = (rest[0] || primary.phoneNumber).replace(/\D/g, '');
     try { const res = await lindaMultiSimPool.requestAccountPairingCode(targetPhone); pushUniqueOutput('PAIR', `+${targetPhone} pairing code: ${res.pairingCode}`); }

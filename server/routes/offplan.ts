@@ -12,7 +12,7 @@ router.get('/projects', async (req: any, res: any) => {
       featured, page = 1, limit = 20, sort = '-createdAt'
     } = req.query;
 
-    const filter = { status: 'active' };
+    const filter: Record<string, any> = { status: 'active' };
     
     if (area) filter['location.area'] = { $regex: area, $options: 'i' };
     if (developer) filter.developer = { $regex: developer, $options: 'i' };
@@ -131,7 +131,7 @@ router.get('/projects/:projectId/units', async (req: any, res: any) => {
   try {
     const { status, propertyType, bedrooms, minPrice, maxPrice, floor } = req.query;
     
-    const filter = { projectId: req.params.projectId };
+    const filter: Record<string, any> = { projectId: req.params.projectId };
     
     if (status) filter.status = status;
     if (propertyType) filter.propertyType = propertyType;
@@ -148,9 +148,9 @@ router.get('/projects/:projectId/units', async (req: any, res: any) => {
     
     const summary = {
       total: units.length,
-      available: units.filter(u => u.status === 'available').length,
-      reserved: units.filter(u => u.status === 'reserved').length,
-      sold: units.filter(u => u.status === 'sold').length
+      available: units.filter((u: any) => u.status === 'available').length,
+      reserved: units.filter((u: any) => u.status === 'reserved').length,
+      sold: units.filter((u: any) => u.status === 'sold').length
     };
     
     res.json({ units, summary });

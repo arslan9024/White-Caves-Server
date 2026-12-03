@@ -54,7 +54,7 @@ router.get(
     const supervisorSeatCode =
       typeof req.query.supervisorSeatCode === 'string' ? req.query.supervisorSeatCode : undefined;
     const items = [...manualTeamStore.values()].filter(
-      t => !supervisorSeatCode || t.supervisorSeatCode === supervisorSeatCode
+      (t: any) => !supervisorSeatCode || t.supervisorSeatCode === supervisorSeatCode
     );
     res.json({ success: true, count: items.length, data: items });
   })
@@ -114,7 +114,7 @@ router.patch(
     };
     let employeeIds = [...existing.employeeIds];
     const nextMax = maxMembers !== undefined ? maxMembers : existing.maxMembers;
-    if (removeEmployeeId) employeeIds = employeeIds.filter(id => id !== removeEmployeeId);
+    if (removeEmployeeId) employeeIds = employeeIds.filter((id: any) => id !== removeEmployeeId);
     if (addEmployeeId && !employeeIds.includes(addEmployeeId)) {
       if (typeof nextMax === 'number' && employeeIds.length >= nextMax) {
         throw new AppError(`Manual team '${existing.teamCode}' has reached quota (${nextMax})`, 400);

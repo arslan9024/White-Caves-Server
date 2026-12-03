@@ -13,8 +13,8 @@ export class AudioQualityBooster {
    * @param {boolean} [options.normalizeVolume]
    * @returns {string} FFmpeg audio filter parameter
    */
-  buildEnhancementFilter(options = {}) {
-    const filters = [];
+  buildEnhancementFilter(options: Record<string, any> = {}) {
+    const filters: any[] = [];
 
     if (options.deNoise ?? true) {
       // High-pass filter to remove low-frequency vehicle rumble + noise gate
@@ -35,7 +35,7 @@ export class AudioQualityBooster {
    * @param {number} durationSeconds
    * @returns {Object} Quality health analysis
    */
-  inspectAudioHealth(sizeBytes, durationSeconds) {
+  inspectAudioHealth(sizeBytes: any, durationSeconds: any) {
     const bitrateKbps = durationSeconds > 0 ? Math.round(((sizeBytes * 8) / durationSeconds) / 1000) : 0;
     const isOptimal = bitrateKbps >= 24 && bitrateKbps <= 96;
 

@@ -45,7 +45,7 @@ test('Single-pass stats accumulation is efficient', () => {
   const items = Array(1000).fill({ status: 'scheduled' });
   const start = performance.now();
   const stats = { scheduled: 0 };
-  items.forEach(i => { if (i.status === 'scheduled') stats.scheduled++; });
+  items.forEach((i: any) => { if (i.status === 'scheduled') stats.scheduled++; });
   const time = performance.now() - start;
   assert(time < 100, 'Should complete in <100ms');
 });

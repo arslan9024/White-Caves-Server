@@ -84,31 +84,31 @@ PropertyAgentSchema.index({ personId: 1, status: 1 });
  * STATICS
  */
 
-PropertyAgentSchema.statics.findByAgent = function (personId) {
+PropertyAgentSchema.statics.findByAgent = function (personId: any) {
   return this.find({ personId, status: 'active' })
     .populate('propertyId');
 };
 
-PropertyAgentSchema.statics.findByProperty = function (propertyId) {
+PropertyAgentSchema.statics.findByProperty = function (propertyId: any) {
   return this.find({ propertyId, status: 'active' })
     .populate('personId');
 };
 
-PropertyAgentSchema.statics.findByRole = function (role) {
+PropertyAgentSchema.statics.findByRole = function (role: any) {
   return this.find({ agentRole: role, status: 'active' });
 };
 
-PropertyAgentSchema.statics.findSellingAgents = function (propertyId) {
+PropertyAgentSchema.statics.findSellingAgents = function (propertyId: any) {
   return this.find({ propertyId, agentRole: 'selling_agent', status: 'active' })
     .populate('personId');
 };
 
-PropertyAgentSchema.statics.findBuyingAgents = function (propertyId) {
+PropertyAgentSchema.statics.findBuyingAgents = function (propertyId: any) {
   return this.find({ propertyId, agentRole: 'buying_agent', status: 'active' })
     .populate('personId');
 };
 
-PropertyAgentSchema.statics.findRentalAgents = function (propertyId) {
+PropertyAgentSchema.statics.findRentalAgents = function (propertyId: any) {
   return this.find({ propertyId, agentRole: 'rental_agent', status: 'active' })
     .populate('personId');
 };
@@ -124,7 +124,7 @@ PropertyAgentSchema.virtual('isActive').get(function () {
 PropertyAgentSchema.virtual('roleDisplayName').get(function () {
   return this.agentRole
     .split('_')
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .map((word: any) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
 });
 

@@ -7,7 +7,7 @@
  */
 
 export class SlackOperationsNotifier {
-  formatLeadAlertBlock({ leadName, phone, community, budgetAed, agentAssigned }) {
+  formatLeadAlertBlock({ leadName, phone, community, budgetAed, agentAssigned }: any) {
     return {
       text: `New Qualified Lead: ${leadName} (${(budgetAed || 0).toLocaleString()} AED)`,
       blocks: [

@@ -36,14 +36,14 @@ export const ORCHESTRATION_SNAPSHOT_DIR = path.join(process.cwd(), 'logs', 'orch
 
 export function computeMetrics(tasks: OrchestrationTask[]): OrchestrationMetrics {
   const totalTasks = tasks.length;
-  const queuedTasks = tasks.filter(task => task.state === 'queued').length;
-  const runningTasks = tasks.filter(task => task.state === 'running').length;
-  const doneTasks = tasks.filter(task => task.state === 'done').length;
-  const failedTasks = tasks.filter(task => task.state === 'failed').length;
-  const blockedTasks = tasks.filter(task => task.state === 'blocked').length;
-  const premiumTasks = tasks.filter(task => task.requestedTier === 'premium').length;
-  const standardTasks = tasks.filter(task => task.requestedTier === 'standard').length;
-  const freeTasks = tasks.filter(task => task.requestedTier === 'free').length;
+  const queuedTasks = tasks.filter((task: any) => task.state === 'queued').length;
+  const runningTasks = tasks.filter((task: any) => task.state === 'running').length;
+  const doneTasks = tasks.filter((task: any) => task.state === 'done').length;
+  const failedTasks = tasks.filter((task: any) => task.state === 'failed').length;
+  const blockedTasks = tasks.filter((task: any) => task.state === 'blocked').length;
+  const premiumTasks = tasks.filter((task: any) => task.requestedTier === 'premium').length;
+  const standardTasks = tasks.filter((task: any) => task.requestedTier === 'standard').length;
+  const freeTasks = tasks.filter((task: any) => task.requestedTier === 'free').length;
 
   return {
     totalTasks,

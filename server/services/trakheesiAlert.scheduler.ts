@@ -28,7 +28,7 @@ export class TrakheesiAlertScheduler {
       const daysLeft = Math.ceil(diffMs / (24 * 60 * 60 * 1000));
       if (daysLeft <= 0) continue;
 
-      const matchedWindow = ALERT_WINDOWS.find((w) => daysLeft <= w && daysLeft > (w === 1 ? 0 : w === 7 ? 1 : w === 14 ? 7 : 14));
+      const matchedWindow = ALERT_WINDOWS.find((w: any) => daysLeft <= w && daysLeft > (w === 1 ? 0 : w === 7 ? 1 : w === 14 ? 7 : 14));
       if (matchedWindow) {
         alerts.push({
           propertyId: rec.propertyId,

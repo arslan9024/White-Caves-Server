@@ -1,6 +1,6 @@
 import express from 'express';
 import mongoose from 'mongoose';
-import auth from '../../middleware/auth.ts';
+import auth from '../../middleware/auth.js';
 import ImportSession from '../../models/ImportSession.js';
 import PropertyInventory from '../../models/PropertyInventory.js';
 import OwnerPropertyMapping from '../../models/OwnerPropertyMapping.js';
@@ -24,7 +24,7 @@ router.get('/inventory/import/history', auth, async (req: any, res: any) => {
       });
     }
 
-    if (!Number.isInteger(parsedLimit) || parsedLimit <= 0) {
+    if (parsedLimit === null || !Number.isInteger(parsedLimit) || parsedLimit <= 0) {
       return res.status(400).json({
         success: false,
         error: 'Invalid limit query param: expected a positive integer',
@@ -38,7 +38,7 @@ router.get('/inventory/import/history', auth, async (req: any, res: any) => {
       });
     }
 
-    if (!Number.isInteger(parsedOffset) || parsedOffset < 0) {
+    if (parsedOffset === null || !Number.isInteger(parsedOffset) || parsedOffset < 0) {
       return res.status(400).json({
         success: false,
         error: 'Invalid offset query param: expected a non-negative integer',
@@ -46,13 +46,13 @@ router.get('/inventory/import/history', auth, async (req: any, res: any) => {
     }
 
     // Build query
-    const query = buildOwnershipQuery(userId);
+    const query: any = buildOwnershipQuery(userId);
     if (status && status !== '') {
       query.status = status;
     }
 
     // Build sort
-    let sortObj = { createdAt: -1 };
+    let sortObj: Record<string, 1 | -1> = { createdAt: -1 };
     if (sortBy === 'date-asc') {
       sortObj = { createdAt: 1 };
     } else if (sortBy === 'size') {
@@ -68,7 +68,7 @@ router.get('/inventory/import/history', auth, async (req: any, res: any) => {
       .skip(parsedOffset)
       .lean();
 
-    const imports = importsRaw.map(item => ({
+    const imports = importsRaw.map((item: any) => ({
       ...item,
       sessionId: item.sessionId || String(item._id),
     }));
@@ -108,7 +108,7 @@ router.get('/inventory/import/session/:sessionId', auth, async (req: any, res: a
       });
     }
 
-    const session = await ImportSession.findOne(
+    const session: any = await ImportSession.findOne(
       buildSessionLookupQuery(req.params.sessionId, userId)
     ).lean();
 
@@ -147,7 +147,7 @@ router.get('/inventory/import/session/:sessionId/errors', auth, async (req: any,
       });
     }
 
-    const session = await ImportSession.findOne(
+    const session: any = await ImportSession.findOne(
       buildSessionLookupQuery(req.params.sessionId, userId)
     ).lean();
 

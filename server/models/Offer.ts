@@ -3,7 +3,7 @@
  * Replacement: prisma/schema.prisma + src/lib/prisma.ts
  * Do NOT add new fields here. Use Prisma schema instead.
  */
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const OfferSchema = new mongoose.Schema(
   {
@@ -163,4 +163,4 @@ OfferSchema.index({ agentId: 1 });
 OfferSchema.index({ status: 1 });
 OfferSchema.index({ createdAt: -1 });
 
-module.exports = mongoose.model('Offer', OfferSchema);
+export default mongoose.model('Offer', OfferSchema);

@@ -160,7 +160,7 @@ router.get(
 
     res.status(200).json({
       success: true,
-      data: messages.map(m => ({
+      data: messages.map((m: any) => ({
         id: m.id,
         type: m.action,
         description: m.description,
@@ -212,12 +212,12 @@ router.get(
     // Deduplicate by leadId, keeping most recent
     const seen = new Set<string>();
     const conversations = recentComms
-      .filter(c => {
+      .filter((c: any) => {
         if (!c.leadId || seen.has(c.leadId)) return false;
         seen.add(c.leadId);
         return true;
       })
-      .map(c => ({
+      .map((c: any) => ({
         leadId: c.leadId,
         lead: c.lead,
         lastMessage: c.description,

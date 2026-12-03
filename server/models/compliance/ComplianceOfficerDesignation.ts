@@ -233,7 +233,7 @@ ComplianceOfficerDesignationSchema.index({ designationStatus: 1 });
 ComplianceOfficerDesignationSchema.index({ appointmentDate: 1 });
 
 // Middleware: Update updatedAt on save
-ComplianceOfficerDesignationSchema.pre('save', function(next) {
+ComplianceOfficerDesignationSchema.pre('save', function(next: any) {
   this.updatedAt = new Date();
   next();
 });

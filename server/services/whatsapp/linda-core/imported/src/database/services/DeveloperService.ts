@@ -14,7 +14,7 @@ class DeveloperService {
    * Create new developer
    * Validates: required fields, unique name
    */
-  static async create(developerData) {
+  static async create(developerData: any) {
     try {
       // Check if developer already exists
       const existing = await Developer.findOne({
@@ -65,7 +65,7 @@ class DeveloperService {
   /**
    * Get developer's clusters/projects
    */
-  static async getDeveloperProjects(developerId) {
+  static async getDeveloperProjects(developerId: any) {
     try {
       const developer = await Developer.findOne({ developerId });
       if (!developer) {
@@ -79,7 +79,7 @@ class DeveloperService {
       return {
         success: true,
         count: clusters.length,
-        projects: clusters.map(c => ({
+        projects: clusters.map((c: any) => ({
           clusterId: c.clusterId,
           name: c.name,
           arabicName: c.arabicName,
@@ -97,7 +97,7 @@ class DeveloperService {
   /**
    * Get developer portfolio statistics
    */
-  static async getPortfolioStats(developerId) {
+  static async getPortfolioStats(developerId: any) {
     try {
       const developer = await Developer.findOne({ developerId });
       if (!developer) {
@@ -108,7 +108,7 @@ class DeveloperService {
         developerId: developer._id
       });
 
-      const stats = {
+      const stats: Record<string, any> = {
         totalProjects: clusters.length,
         totalUnits: 0,
         byStatus: {
@@ -147,7 +147,7 @@ class DeveloperService {
   /**
    * Update developer info
    */
-  static async update(developerId, updateData) {
+  static async update(developerId: any, updateData: any) {
     try {
       const developer = await Developer.findOne({ developerId });
       if (!developer) {
@@ -160,9 +160,9 @@ class DeveloperService {
         'description', 'specialization', 'rating', 'notes'
       ];
 
-      allowedFields.forEach(field => {
+      allowedFields.forEach((field: any) => {
         if (updateData[field] !== undefined) {
-          developer[field] = updateData[field];
+          (developer as Record<string, any>)[field] = updateData[field];
         }
       });
 
@@ -181,7 +181,7 @@ class DeveloperService {
   /**
    * Get developer by ID
    */
-  static async findById(developerId) {
+  static async findById(developerId: any) {
     try {
       const developer = await Developer.findOne({ developerId });
 
@@ -205,7 +205,7 @@ class DeveloperService {
       return {
         success: true,
         count: developers.length,
-        developers: developers.map(d => d.toObject())
+        developers: developers.map((d: any) => d.toObject())
       };
     } catch (error: any) {
       return { success: false, error: error.message };
@@ -215,7 +215,7 @@ class DeveloperService {
   /**
    * Search developers
    */
-  static async search(query, limit = 50) {
+  static async search(query: any, limit = 50) {
     try {
       const developers = await Developer.find({
         $or: [
@@ -228,7 +228,7 @@ class DeveloperService {
       return {
         success: true,
         count: developers.length,
-        developers: developers.map(d => d.toObject())
+        developers: developers.map((d: any) => d.toObject())
       };
     } catch (error: any) {
       return { success: false, error: error.message };
@@ -238,14 +238,14 @@ class DeveloperService {
   /**
    * Get by type
    */
-  static async getByType(type) {
+  static async getByType(type: any) {
     try {
       const developers = await Developer.find({ type });
 
       return {
         success: true,
         count: developers.length,
-        developers: developers.map(d => d.toObject())
+        developers: developers.map((d: any) => d.toObject())
       };
     } catch (error: any) {
       return { success: false, error: error.message };
@@ -268,7 +268,7 @@ class DeveloperService {
         success: true,
         stats: {
           total,
-          byType: byType.reduce((acc, item) => {
+          byType: byType.reduce((acc: any, item: any) => {
             acc[item._id || 'Unknown'] = item.count;
             return acc;
           }, {})

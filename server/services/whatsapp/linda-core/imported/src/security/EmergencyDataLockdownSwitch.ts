@@ -6,6 +6,11 @@
  */
 
 export class EmergencyDataLockdownSwitch {
+  isLockedDown: any;
+  lockdownReason: any;
+  lockdownTimestamp: any;
+  authorizedOperators: any;
+
   constructor() {
     this.isLockedDown = false;
     this.lockdownReason = null;
@@ -19,7 +24,7 @@ export class EmergencyDataLockdownSwitch {
    * @param {string} reason
    * @returns {{ success: boolean, message: string }}
    */
-  engageLockdown(operator, reason = 'Suspected security incident') {
+  engageLockdown(operator: any, reason = 'Suspected security incident') {
     if (!this.authorizedOperators.has(operator)) {
       throw new Error(`Unauthorized operator "${operator}" attempted emergency lockdown.`);
     }
@@ -40,7 +45,7 @@ export class EmergencyDataLockdownSwitch {
    * @param {string} operator
    * @returns {{ success: boolean, message: string }}
    */
-  disengageLockdown(operator) {
+  disengageLockdown(operator: any) {
     if (!this.authorizedOperators.has(operator)) {
       throw new Error(`Unauthorized operator "${operator}" attempted to lift lockdown.`);
     }

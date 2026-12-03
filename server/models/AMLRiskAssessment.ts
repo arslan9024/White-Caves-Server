@@ -128,7 +128,7 @@ const amlRiskAssessmentSchema = new mongoose.Schema({
   expiresAt: Date
 }, { timestamps: true });
 
-amlRiskAssessmentSchema.methods.calculateRiskScore = function() {
+amlRiskAssessmentSchema.methods.calculateRiskScore = function(this: any) {
   let totalScore = 0;
   const checks = this.dubaiSpecificChecks;
   

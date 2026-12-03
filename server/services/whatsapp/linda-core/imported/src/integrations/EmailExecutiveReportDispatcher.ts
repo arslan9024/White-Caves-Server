@@ -12,7 +12,7 @@ export class EmailExecutiveReportDispatcher {
    * @param {string} recipientEmail
    * @returns {Object} Structured email payload
    */
-  compileEmailReport(metrics, recipientEmail = 'principals@agency.ae') {
+  compileEmailReport(metrics: any, recipientEmail = 'principals@agency.ae') {
     const {
       date = new Date().toISOString().split('T')[0],
       totalInquiries = 0,

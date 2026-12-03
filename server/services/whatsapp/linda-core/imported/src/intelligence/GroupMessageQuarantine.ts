@@ -7,7 +7,11 @@
  */
 
 export class GroupMessageQuarantine {
-  constructor({ botJid = '971500000000@c.us' } = {}) {
+  botJid: any;
+  quarantined: any;
+  maxQuarantine: any;
+
+  constructor({ botJid = '971500000000@c.us' }: Record<string, any> = {}) {
     this.botJid = botJid;
     /** @type {Array<Object>} */
     this.quarantined = [];
@@ -18,7 +22,7 @@ export class GroupMessageQuarantine {
     return typeof jid === 'string' && jid.endsWith('@g.us');
   }
 
-  shouldProcessGroupMessage(message) {
+  shouldProcessGroupMessage(message: any) {
     if (!message || !this.isGroupJid(message.from)) {
       return { process: true, reason: 'DIRECT_CHAT' };
     }
@@ -34,7 +38,7 @@ export class GroupMessageQuarantine {
     return { process: false, reason: 'QUARANTINED_GROUP_NOISE' };
   }
 
-  _quarantine(msg) {
+  _quarantine(msg: any) {
     if (this.quarantined.length >= this.maxQuarantine) {
       this.quarantined.shift();
     }

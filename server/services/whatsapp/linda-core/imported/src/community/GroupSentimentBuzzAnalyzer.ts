@@ -11,7 +11,7 @@ export class GroupSentimentBuzzAnalyzer {
    * @param {string} projectKeyword (e.g. 'Palm Jebel Ali', 'Oasis')
    * @returns {Object}
    */
-  analyzeProjectBuzz(messages = [], projectKeyword = '') {
+  analyzeProjectBuzz(messages: any[] = [], projectKeyword = '') {
     const kw = (projectKeyword || '').toLowerCase().trim();
     let mentions = 0;
     let positiveSentimentCount = 0;
@@ -24,8 +24,8 @@ export class GroupSentimentBuzzAnalyzer {
       const lower = (msg.text || '').toLowerCase();
       if (lower.includes(kw)) {
         mentions++;
-        if (positiveSignals.some(s => lower.includes(s))) positiveSentimentCount++;
-        if (skepticalSignals.some(s => lower.includes(s))) skepticismCount++;
+        if (positiveSignals.some((s: any) => lower.includes(s))) positiveSentimentCount++;
+        if (skepticalSignals.some((s: any) => lower.includes(s))) skepticismCount++;
       }
     }
 

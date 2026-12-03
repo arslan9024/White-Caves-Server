@@ -26,7 +26,7 @@ export class SyntheticAdversarialPersonaSimulator {
       }
     };
 
-    const selected = scenarios[personaType] || scenarios['AGGRESSIVE_BARGAINER'];
+    const selected = (scenarios as Record<string, any>)[personaType] || scenarios['AGGRESSIVE_BARGAINER'];
 
     return {
       personaType,

@@ -2,6 +2,12 @@ import { EventEmitter } from 'events';
 import crypto from 'crypto';
 
 class EncryptedSessionStorage extends EventEmitter {
+  algorithm: any;
+  keyLength: any;
+  ivLength: any;
+  tagLength: any;
+  encryptionKey: any;
+
   constructor() {
     super();
     this.algorithm = 'aes-256-gcm';
@@ -15,7 +21,7 @@ class EncryptedSessionStorage extends EventEmitter {
     return crypto.randomBytes(this.keyLength).toString('hex').slice(0, 32);
   }
 
-  encrypt(data) {
+  encrypt(data: any) {
     try {
       const iv = crypto.randomBytes(this.ivLength);
       const cipher = crypto.createCipheriv(
@@ -40,7 +46,7 @@ class EncryptedSessionStorage extends EventEmitter {
     }
   }
 
-  decrypt(encryptedData) {
+  decrypt(encryptedData: any) {
     try {
       const decipher = crypto.createDecipheriv(
         this.algorithm,
@@ -60,19 +66,21 @@ class EncryptedSessionStorage extends EventEmitter {
     }
   }
 
-  hashSensitiveData(data) {
+  hashSensitiveData(data: any) {
     return crypto.createHash('sha256').update(data).digest('hex');
   }
 }
 
 class AccessAuditLogger extends EventEmitter {
-  constructor() {
+    logs: any;
+  maxLogs: any;
+constructor() {
     super();
     this.logs = [];
     this.maxLogs = 10000;
   }
 
-  log(action, userId, details = {}) {
+  log(action: any, userId: any, details: Record<string, any> = {}) {
     const entry = {
       id: crypto.randomUUID(),
       timestamp: new Date().toISOString(),
@@ -99,30 +107,30 @@ class AccessAuditLogger extends EventEmitter {
     return this.logs.slice(0, limit);
   }
 
-  getLogsByUser(userId, limit = 50) {
-    return this.logs.filter(log => log.userId === userId).slice(0, limit);
+  getLogsByUser(userId: any, limit = 50) {
+    return this.logs.filter((log: any) => log.userId === userId).slice(0, limit);
   }
 
-  getLogsByAction(action, limit = 50) {
-    return this.logs.filter(log => log.action === action).slice(0, limit);
+  getLogsByAction(action: any, limit = 50) {
+    return this.logs.filter((log: any) => log.action === action).slice(0, limit);
   }
 
   getSuspiciousActivity() {
     const now = Date.now();
     const oneHourAgo = now - (60 * 60 * 1000);
     
-    const recentLogs = this.logs.filter(log => new Date(log.timestamp).getTime() > oneHourAgo);
+    const recentLogs = this.logs.filter((log: any) => new Date(log.timestamp).getTime() > oneHourAgo);
     
-    const userAttempts = {};
-    recentLogs.forEach(log => {
+    const userAttempts: Record<string, any> = {};
+    recentLogs.forEach((log: any) => {
       if (log.status === 'failed') {
         userAttempts[log.userId] = (userAttempts[log.userId] || 0) + 1;
       }
     });
 
     return Object.entries(userAttempts)
-      .filter(([_, count]) => count >= 5)
-      .map(([userId, count]) => ({
+      .filter(([_, count]: any) => count >= 5)
+      .map(([userId, count]: any) => ({
         userId,
         failedAttempts: count,
         risk: count >= 10 ? 'high' : 'medium'
@@ -131,7 +139,9 @@ class AccessAuditLogger extends EventEmitter {
 }
 
 class RoleBasedAccessControl extends EventEmitter {
-  constructor() {
+    roles: any;
+  users: any;
+constructor() {
     super();
     this.roles = {
       admin: {
@@ -155,7 +165,7 @@ class RoleBasedAccessControl extends EventEmitter {
     this.users = new Map();
   }
 
-  assignRole(userId, role) {
+  assignRole(userId: any, role: any) {
     if (!this.roles[role]) {
       throw new Error(`Invalid role: ${role}`);
     }
@@ -163,12 +173,12 @@ class RoleBasedAccessControl extends EventEmitter {
     this.emit('roleAssigned', { userId, role });
   }
 
-  removeRole(userId) {
+  removeRole(userId: any) {
     this.users.delete(userId);
     this.emit('roleRemoved', { userId });
   }
 
-  hasPermission(userId, permission) {
+  hasPermission(userId: any, permission: any) {
     const userRole = this.users.get(userId);
     if (!userRole) return false;
 
@@ -179,12 +189,12 @@ class RoleBasedAccessControl extends EventEmitter {
     return role.permissions.includes(permission);
   }
 
-  getUserRole(userId) {
+  getUserRole(userId: any) {
     return this.users.get(userId);
   }
 
   getAllUsers() {
-    return Array.from(this.users.entries()).map(([userId, data]) => ({
+    return Array.from(this.users.entries()).map(([userId, data]: any) => ({
       userId,
       ...data
     }));
@@ -192,13 +202,15 @@ class RoleBasedAccessControl extends EventEmitter {
 }
 
 class SessionManager extends EventEmitter {
-  constructor() {
+    sessions: any;
+  maxSessionAge: any;
+constructor() {
     super();
     this.sessions = new Map();
     this.maxSessionAge = 24 * 60 * 60 * 1000;
   }
 
-  createSession(userId) {
+  createSession(userId: any) {
     const sessionId = crypto.randomUUID();
     const session = {
       id: sessionId,
@@ -213,7 +225,7 @@ class SessionManager extends EventEmitter {
     return session;
   }
 
-  validateSession(sessionId) {
+  validateSession(sessionId: any) {
     const session = this.sessions.get(sessionId);
     if (!session) return { valid: false, reason: 'Session not found' };
     
@@ -226,7 +238,7 @@ class SessionManager extends EventEmitter {
     return { valid: true, session };
   }
 
-  destroySession(sessionId) {
+  destroySession(sessionId: any) {
     const session = this.sessions.get(sessionId);
     if (session) {
       this.sessions.delete(sessionId);
@@ -235,7 +247,7 @@ class SessionManager extends EventEmitter {
   }
 
   getActiveSessions() {
-    return Array.from(this.sessions.values()).filter(s => Date.now() < s.expiresAt);
+    return Array.from(this.sessions.values()).filter((s: any) => Date.now() < s.expiresAt);
   }
 
   cleanupExpiredSessions() {

@@ -164,7 +164,7 @@ router.post(
  * List available email templates
  */
 router.get('/templates', requirePermission('view_leads'), (_req: Request, res: Response) => {
-  const templates = Object.keys(EMAIL_TEMPLATES).map(key => ({
+  const templates = Object.keys(EMAIL_TEMPLATES).map((key: any) => ({
     name: key,
     description: getTemplateDescription(key),
   }));

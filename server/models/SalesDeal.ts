@@ -134,7 +134,7 @@ salesDealSchema.index({ status: 1 });
 salesDealSchema.index({ dealType: 1 });
 salesDealSchema.index({ 'broker.agentId': 1 });
 
-salesDealSchema.statics.generateDealNumber = async function(type) {
+salesDealSchema.statics.generateDealNumber = async function(this: any, type: any) {
   const count = await this.countDocuments({ dealType: type });
   const year = new Date().getFullYear();
   const prefix = type === 'off_plan' ? 'OP' : type === 'secondary' ? 'SC' : 'RS';

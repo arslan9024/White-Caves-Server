@@ -29,7 +29,7 @@ import OutreachCommand from '../../outreach/OutreachCommand.js';
 import OutreachDailyRunner from '../../outreach/OutreachDailyRunner.js';
 import {
   dedupeLines, intentLines, pickClient, scoreLines, sendSingleMessage, sentimentLines, similarLines, validateLines,
-} from './TerminalFeatureCommands.js';
+} from '../TerminalFeatureCommands.js';
 
 const COMMAND_HINT = 'First: master check | master ready = restore if offline | features = all commands | menu = choose options | help';
 const APP_VERSION = (() => {
@@ -41,20 +41,20 @@ const APP_VERSION = (() => {
 })();
 
 /** Lay out short cells in as many columns as fit `width`. */
-const gridLines = (cells, width) => {
+const gridLines = (cells: any, width: any) => {
   if (!cells.length) return [];
-  const cellWidth = Math.max(...cells.map(cell => cell.length)) + 2;
+  const cellWidth = Math.max(...cells.map((cell: any) => cell.length)) + 2;
   const columns = Math.max(1, Math.floor((width + 2) / cellWidth));
-  const lines = [];
+  const lines: any[] = [];
   for (let i = 0; i < cells.length; i += columns) {
-    lines.push(cells.slice(i, i + columns).map(cell => cell.padEnd(cellWidth)).join('').trimEnd());
+    lines.push(cells.slice(i, i + columns).map((cell: any) => cell.padEnd(cellWidth)).join('').trimEnd());
   }
   return lines;
 };
 
 
 export const methodsPart5 = {
-  async startInteractiveMonitoring(callbacks = {}) {
+  async startInteractiveMonitoring(this: any, callbacks: Record<string, any> = {}) {
     this.initializeInput();
     this.isMonitoring = true;
 
@@ -101,7 +101,7 @@ export const methodsPart5 = {
       this.refreshDashboard();
     });
 
-    this.rl.on('line', async (input) => {
+    this.rl.on('line', async (input: any) => {
       if (this.isSelectingLinkingMethod) {
         return;
       }
@@ -172,7 +172,7 @@ export const methodsPart5 = {
       }
 
       // Helper function to extract display name with quoted string support
-      const extractDisplayName = (originalInput, phoneNumber) => {
+      const extractDisplayName = (originalInput: any, phoneNumber: any) => {
         // Find the phone number in the original input
         const phoneIndex = originalInput.indexOf(phoneNumber);
         if (phoneIndex === -1) return '';
@@ -500,14 +500,14 @@ export const methodsPart5 = {
                 break;
               }
 
-              accounts.forEach((account, index) => {
+              accounts.forEach((account: any, index: any) => {
                 const device = this.deviceManager.getDevice(account.phoneNumber);
-                const statusSymbol = device ? ({
+                const statusSymbol = device ? (({
                   'linked': '✅',
                   'linking': '⏳',
                   'error': '❌',
                   'unlinked': '❌'
-                }[device.status] || '❓') : '❓';
+                } as Record<string, string>)[device.status] || '❓') : '❓';
 
                 const onlineSymbol = device?.isOnline ? '🟢' : '🔴';
                 const uptime = device?.uptime ? `${Math.floor(device.uptime / 60)}m` : '--';

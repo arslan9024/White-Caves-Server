@@ -18,7 +18,12 @@ import getSafeLogger from './SafeLogger.js';
 const logger = getSafeLogger('AdminConfigInterface');
 
 class AdminConfigInterface {
-  constructor(config = {}) {
+  configPath: any;
+  auditLogPath: any;
+  config: any;
+  auditLog: any;
+
+  constructor(config: Record<string, any> = {}) {
     this.configPath = config.configPath || './data/app/admin-config.json';
     this.auditLogPath = config.auditLogPath || './data/app/admin-audit.json';
 
@@ -88,7 +93,7 @@ class AdminConfigInterface {
   /**
    * Verify admin credentials
    */
-  verifyAdminAccess(adminId) {
+  verifyAdminAccess(adminId: any) {
     try {
       const isAdmin = this.config.users.admins.includes(adminId);
 
@@ -107,7 +112,7 @@ class AdminConfigInterface {
   /**
    * Enable/disable handler dynamically
    */
-  async configureHandler(handlerName, enabled = true, settings = {}) {
+  async configureHandler(handlerName: any, enabled = true, settings: Record<string, any> = {}) {
     try {
       const handlerConfig = {
         name: handlerName,
@@ -146,7 +151,7 @@ class AdminConfigInterface {
   /**
    * Manage feature flags
    */
-  async setFeatureFlag(featureName, enabled = true, metadata = {}) {
+  async setFeatureFlag(featureName: any, enabled = true, metadata: Record<string, any> = {}) {
     try {
       const featureConfig = {
         name: featureName,
@@ -176,7 +181,7 @@ class AdminConfigInterface {
   /**
    * Add/remove admin user
    */
-  async manageAdmin(userId, action = 'add') {
+  async manageAdmin(userId: any, action = 'add') {
     try {
       if (action === 'add') {
         if (!this.config.users.admins.includes(userId)) {
@@ -184,7 +189,7 @@ class AdminConfigInterface {
           this._logAudit('ADMIN_ADDED', `User ${userId} granted admin access`, { userId });
         }
       } else if (action === 'remove') {
-        this.config.users.admins = this.config.users.admins.filter(u => u !== userId);
+        this.config.users.admins = this.config.users.admins.filter((u: any) => u !== userId);
         this._logAudit('ADMIN_REMOVED', `User ${userId} revoked admin access`, { userId });
       }
 
@@ -199,7 +204,7 @@ class AdminConfigInterface {
   /**
    * Manage user whitelist/blacklist
    */
-  async manageUserList(userId, listType = 'whitelist', action = 'add') {
+  async manageUserList(userId: any, listType = 'whitelist', action = 'add') {
     try {
       const list = listType === 'whitelist' 
         ? this.config.users.whitelist 
@@ -229,7 +234,7 @@ class AdminConfigInterface {
   /**
    * Update message template
    */
-  async updateMessageTemplate(templateName, content, variables = []) {
+  async updateMessageTemplate(templateName: any, content: any, variables: any[] = []) {
     try {
       this.config.messaging.templates[templateName] = {
         content,
@@ -251,7 +256,7 @@ class AdminConfigInterface {
   /**
    * Configure rate limiting
    */
-  async configureRateLimit(maxMessagesPerMinute, enabled = true) {
+  async configureRateLimit(maxMessagesPerMinute: any, enabled = true) {
     try {
       this.config.security.rateLimit = {
         enabled,
@@ -295,21 +300,21 @@ class AdminConfigInterface {
   /**
    * Check if handler is enabled
    */
-  isHandlerEnabled(handlerName) {
+  isHandlerEnabled(handlerName: any) {
     return this.config.handlers.enabled[handlerName] !== undefined;
   }
 
   /**
    * Check if feature is enabled
    */
-  isFeatureEnabled(featureName) {
+  isFeatureEnabled(featureName: any) {
     return this.config.features.enabled[featureName] !== undefined;
   }
 
   /**
    * Check user authorization
    */
-  isUserAuthorized(userId, actionType = 'message') {
+  _legacyIsUserAuthorized(userId: any, actionType = 'message') {
     try {
       // Check blacklist first
       if (this.config.users.blacklist.includes(userId)) {
@@ -331,20 +336,20 @@ class AdminConfigInterface {
   /**
    * Get audit log
    */
-  getAuditLog(limit = 100, filter = {}) {
+  getAuditLog(limit = 100, filter: Record<string, any> = {}) {
     try {
       let logs = [...this.auditLog];
 
       if (filter.action) {
-        logs = logs.filter(l => l.action === filter.action);
+        logs = logs.filter((l: any) => l.action === filter.action);
       }
 
       if (filter.startDate) {
-        logs = logs.filter(l => new Date(l.timestamp) >= new Date(filter.startDate));
+        logs = logs.filter((l: any) => new Date(l.timestamp) >= new Date(filter.startDate));
       }
 
       if (filter.endDate) {
-        logs = logs.filter(l => new Date(l.timestamp) <= new Date(filter.endDate));
+        logs = logs.filter((l: any) => new Date(l.timestamp) <= new Date(filter.endDate));
       }
 
       return logs.slice(-limit).reverse();
@@ -359,7 +364,7 @@ class AdminConfigInterface {
    */
   async persistConfig() {
     try {
-      const data = {
+      const data: Record<string, any> = {
         config: this.config,
         lastUpdated: new Date().toISOString()
       };
@@ -383,7 +388,7 @@ class AdminConfigInterface {
   /**
    * Log audit event
    */
-  _logAudit(action, description, metadata = {}) {
+  _logAudit(action: any, description: any, metadata: Record<string, any> = {}) {
     try {
       const auditEntry = {
         timestamp: new Date().toISOString(),
@@ -408,7 +413,7 @@ class AdminConfigInterface {
   /**
    * Toggle handler on/off (wrapper for configureHandler)
    */
-  toggleHandler(handlerName) {
+  toggleHandler(handlerName: any) {
     const isCurrentlyEnabled = this.config.handlers.enabled[handlerName] !== undefined;
     this.configureHandler(handlerName, !isCurrentlyEnabled);
     return { enabled: !isCurrentlyEnabled };
@@ -417,7 +422,7 @@ class AdminConfigInterface {
   /**
    * Check if user is authorized
    */
-  isUserAuthorized(phoneNumber) {
+  isUserAuthorized(phoneNumber: any) {
     return this.config.users.whitelist.includes(phoneNumber) || 
            !this.config.users.blacklist.includes(phoneNumber);
   }
@@ -425,7 +430,7 @@ class AdminConfigInterface {
   /**
    * List user permissions
    */
-  listPermissions(userId) {
+  listPermissions(userId: any) {
     const isAdmin = this.config.users.admins.includes(userId);
     const userRole = this.config.users.roles[userId] || 'user';
     

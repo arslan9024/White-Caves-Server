@@ -13,7 +13,9 @@ export class MultiSessionProxyTunnel {
    * @param {Object} [options]
    * @param {Object<string, string>} [options.sessionProxies] - Predefined map of sessionId -> proxyURL
    */
-  constructor({ sessionProxies = {} } = {}) {
+  proxyMap: any;
+
+  constructor({ sessionProxies = {} }: Record<string, any> = {}) {
     /** @type {Map<string, string>} */
     this.proxyMap = new Map(Object.entries(sessionProxies));
   }
@@ -25,7 +27,7 @@ export class MultiSessionProxyTunnel {
    * @param {string} proxyUrl
    * @returns {boolean}
    */
-  validateProxyUrl(proxyUrl) {
+  validateProxyUrl(proxyUrl: any) {
     if (!proxyUrl || typeof proxyUrl !== 'string') return false;
     try {
       const parsed = new URL(proxyUrl);
@@ -41,7 +43,7 @@ export class MultiSessionProxyTunnel {
    * @param {string} sessionId
    * @param {string} proxyUrl
    */
-  assignProxy(sessionId, proxyUrl) {
+  assignProxy(sessionId: any, proxyUrl: any) {
     if (!sessionId || typeof sessionId !== 'string') {
       throw new Error('Valid sessionId is required');
     }
@@ -57,7 +59,7 @@ export class MultiSessionProxyTunnel {
    * @param {string} sessionId
    * @returns {string|null}
    */
-  getProxy(sessionId) {
+  getProxy(sessionId: any) {
     return this.proxyMap.get(sessionId) || null;
   }
 
@@ -67,7 +69,7 @@ export class MultiSessionProxyTunnel {
    * @param {string} sessionId
    * @returns {string[]} Chromium args array (e.g. ['--proxy-server=...'])
    */
-  getPuppeteerProxyArgs(sessionId) {
+  getPuppeteerProxyArgs(sessionId: any) {
     const proxy = this.getProxy(sessionId);
     if (!proxy) return [];
     return [`--proxy-server=${proxy}`];
@@ -77,7 +79,7 @@ export class MultiSessionProxyTunnel {
    * Clears assigned proxy for a session.
    * @param {string} sessionId
    */
-  removeProxy(sessionId) {
+  removeProxy(sessionId: any) {
     this.proxyMap.delete(sessionId);
   }
 

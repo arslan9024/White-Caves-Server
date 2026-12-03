@@ -21,6 +21,18 @@ import { messageValidationService, rateLimiter } from '../services/MessageValida
 import crypto from 'crypto';
 
 export class Phase17Orchestrator {
+  persistence: any;
+  deduplicator: any;
+  normalizer: any;
+  extractor: any;
+  emotions: any;
+  actions: any;
+  context: any;
+  responses: any;
+  validator: any;
+  rateLimiter: any;
+  stats: any;
+
   constructor() {
     this.persistence = messagePersistenceService;
     this.deduplicator = messageDeduplicator;
@@ -66,7 +78,7 @@ export class Phase17Orchestrator {
   /**
    * Process message through full pipeline
    */
-  async processMessage(msg) {
+  async processMessage(msg: any) {
     try {
       const startTime = Date.now();
       const conversationId = this.generateConversationId(msg.from);
@@ -179,7 +191,7 @@ export class Phase17Orchestrator {
   /**
    * Handle message action (reaction, edit, delete, etc)
    */
-  async handleAction(actionData) {
+  async handleAction(actionData: any) {
     try {
       const action = {
         actionId: crypto.randomUUID(),
@@ -218,13 +230,13 @@ export class Phase17Orchestrator {
   /**
    * Simple sentiment analysis
    */
-  analyzeSentiment(text) {
+  analyzeSentiment(text: any) {
     const positiveWords = ['good', 'great', 'awesome', 'excellent', 'yes', 'thank', 'love', '👍', '😊', '❤️', '🙏'];
     const negativeWords = ['bad', 'terrible', 'awful', 'no', 'hate', 'problem', '😠', '😭', '❌'];
     
     const lowerText = text.toLowerCase();
-    const positiveCount = positiveWords.filter(w => lowerText.includes(w)).length;
-    const negativeCount = negativeWords.filter(w => lowerText.includes(w)).length;
+    const positiveCount = positiveWords.filter((w: any) => lowerText.includes(w)).length;
+    const negativeCount = negativeWords.filter((w: any) => lowerText.includes(w)).length;
 
     if (positiveCount > negativeCount) return 'positive';
     if (negativeCount > positiveCount) return 'negative';
@@ -234,7 +246,7 @@ export class Phase17Orchestrator {
   /**
    * Simple intent analysis
    */
-  analyzeIntent(text) {
+  analyzeIntent(text: any) {
     const lowerText = text.toLowerCase();
 
     if (/hello|hi|hey|greet/.test(lowerText)) return 'greeting';
@@ -249,7 +261,7 @@ export class Phase17Orchestrator {
   /**
    * Generate conversation ID from sender
    */
-  generateConversationId(phoneNumber) {
+  generateConversationId(phoneNumber: any) {
     // Format: CONV_<phone>_<date>
     const date = new Date().toISOString().split('T')[0];
     return `CONV_${phoneNumber}_${date}`;

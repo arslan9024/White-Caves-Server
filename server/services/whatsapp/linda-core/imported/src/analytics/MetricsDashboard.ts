@@ -23,7 +23,10 @@
  */
 
 class MetricsDashboard {
-  constructor(analyticsManager, uptimeTracker) {
+  analytics: any;
+  uptime: any;
+
+  constructor(analyticsManager: any, uptimeTracker: any) {
     this.analytics = analyticsManager;
     this.uptime = uptimeTracker;
   }
@@ -269,15 +272,15 @@ class MetricsDashboard {
 
   // ===== Helper Methods =====
 
-  _createHeader(title) {
+  _createHeader(title: any) {
     return '═'.repeat(80) + '\n' + title.padEnd(80) + '\n' + '═'.repeat(80);
   }
 
-  _createSection(title) {
+  _createSection(title: any) {
     return '─'.repeat(80) + '\n' + title + '\n' + '─'.repeat(80);
   }
 
-  _createBar(value, max, length = 20) {
+  _createBar(value: any, max: any, length = 20) {
     const percentage = Math.min(100, (value / max) * 100);
     const filled = Math.round((percentage / 100) * length);
     const empty = length - filled;
@@ -290,7 +293,7 @@ class MetricsDashboard {
     return this._colorize(`[${bar}]`, color);
   }
 
-  _colorize(text, color) {
+  _colorize(text: any, color: any) {
     const colors = {
       red: '\x1b[31m',
       green: '\x1b[32m',
@@ -302,7 +305,7 @@ class MetricsDashboard {
       reset: '\x1b[0m'
     };
     
-    return `${colors[color] || colors.white}${text}${colors.reset}`;
+    return `${(colors as Record<string, any>)[color] || colors.white}${text}${colors.reset}`;
   }
 }
 

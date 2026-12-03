@@ -16,6 +16,10 @@
  */
 
 class ChatOrganizationService {
+  db: any;
+  logger: any;
+  chatSettingsCollection: any;
+
   constructor(mongoDb = null) {
     this.db = mongoDb;
     this.logger = console;
@@ -27,7 +31,7 @@ class ChatOrganizationService {
    * @param {Chat} chat - Chat object
    * @returns {Promise<boolean>} Success status
    */
-  async pinChat(chat) {
+  async pinChat(chat: any) {
     try {
       if (!chat || !chat.pin) {
         throw new Error("Valid chat object required");
@@ -53,7 +57,7 @@ class ChatOrganizationService {
    * @param {Chat} chat - Chat object
    * @returns {Promise<boolean>} Success status
    */
-  async unpinChat(chat) {
+  async unpinChat(chat: any) {
     try {
       if (!chat || !chat.unpin) {
         throw new Error("Valid chat object required");
@@ -78,7 +82,7 @@ class ChatOrganizationService {
    * @param {Chat} chat - Chat object
    * @returns {Promise<boolean>} Success status
    */
-  async archiveChat(chat) {
+  async archiveChat(chat: any) {
     try {
       if (!chat || !chat.archive) {
         throw new Error("Valid chat object required");
@@ -103,7 +107,7 @@ class ChatOrganizationService {
    * @param {Chat} chat - Chat object
    * @returns {Promise<boolean>} Success status
    */
-  async unarchiveChat(chat) {
+  async unarchiveChat(chat: any) {
     try {
       if (!chat || !chat.unarchive) {
         throw new Error("Valid chat object required");
@@ -129,7 +133,7 @@ class ChatOrganizationService {
    * @param {number} duration - Mute duration in seconds (0 = indefinite)
    * @returns {Promise<boolean>} Success status
    */
-  async muteChat(chat, duration = 0) {
+  async muteChat(chat: any, duration = 0) {
     try {
       if (!chat || !chat.mute) {
         throw new Error("Valid chat object required");
@@ -158,7 +162,7 @@ class ChatOrganizationService {
    * @param {Chat} chat - Chat object
    * @returns {Promise<boolean>} Success status
    */
-  async unmuteChat(chat) {
+  async unmuteChat(chat: any) {
     try {
       if (!chat || !chat.unmute) {
         throw new Error("Valid chat object required");
@@ -183,7 +187,7 @@ class ChatOrganizationService {
    * @param {Chat} chat - Chat object
    * @returns {Promise<boolean>} Success status
    */
-  async markUnread(chat) {
+  async markUnread(chat: any) {
     try {
       if (!chat || !chat.markUnread) {
         throw new Error("Valid chat object required");
@@ -204,7 +208,7 @@ class ChatOrganizationService {
    * @param {Chat} chat - Chat object
    * @returns {Promise<boolean>} Success status
    */
-  async deleteChat(chat) {
+  async deleteChat(chat: any) {
     try {
       if (!chat || !chat.delete) {
         throw new Error("Valid chat object required");
@@ -225,7 +229,7 @@ class ChatOrganizationService {
    * @param {Chat} chat - Chat object
    * @returns {Promise<boolean>} Success status
    */
-  async clearChat(chat) {
+  async clearChat(chat: any) {
     try {
       if (!chat || !chat.clearMessages) {
         throw new Error("Valid chat object required");
@@ -246,7 +250,7 @@ class ChatOrganizationService {
    * @param {Chat} chat - Chat object
    * @returns {Promise<boolean>} Success status
    */
-  async markChatSeen(chat) {
+  async markChatSeen(chat: any) {
     try {
       if (!chat || !chat.sendSeen) {
         throw new Error("Valid chat object required");
@@ -268,7 +272,7 @@ class ChatOrganizationService {
    * @param {string} label - Label name
    * @returns {Promise<boolean>} Success status
    */
-  async addLabel(chat, label) {
+  async addLabel(chat: any, label: any) {
     try {
       if (!chat || !label) {
         throw new Error("Chat and label are required");
@@ -298,7 +302,7 @@ class ChatOrganizationService {
    * @param {string} label - Label name
    * @returns {Promise<boolean>} Success status
    */
-  async removeLabel(chat, label) {
+  async removeLabel(chat: any, label: any) {
     try {
       if (!chat || !label) {
         throw new Error("Chat and label are required");
@@ -307,7 +311,7 @@ class ChatOrganizationService {
       if (this.db) {
         const setting = await this._getChatSetting(chat.id);
         let labels = setting?.labels || [];
-        labels = labels.filter((l) => l !== label);
+        labels = labels.filter((l: any) => l !== label);
 
         await this._saveChatSetting(chat.id, { labels });
         this.logger.log(`🏷️  Label "${label}" removed from chat`);
@@ -325,7 +329,7 @@ class ChatOrganizationService {
    * @param {string} label - Label name
    * @returns {Promise<Array>} Chats with label
    */
-  async getChatsByLabel(label) {
+  async getChatsByLabel(label: any) {
     try {
       if (!this.db || !label) {
         throw new Error("Database and label required");
@@ -347,7 +351,7 @@ class ChatOrganizationService {
    * @param {Chat} chat - Chat object
    * @returns {Promise<Object>} Chat settings
    */
-  async getChatSettings(chat) {
+  async getChatSettings(chat: any) {
     try {
       if (!chat) {
         throw new Error("Chat object required");
@@ -395,7 +399,7 @@ class ChatOrganizationService {
    * Get chat setting from database
    * @private
    */
-  async _getChatSetting(chatId) {
+  async _getChatSetting(chatId: any) {
     try {
       if (!this.db) return null;
 
@@ -411,7 +415,7 @@ class ChatOrganizationService {
    * Save chat setting to database
    * @private
    */
-  async _saveChatSetting(chatId, data) {
+  async _saveChatSetting(chatId: any, data: any) {
     try {
       if (!this.db) return;
 

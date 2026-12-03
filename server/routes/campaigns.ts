@@ -92,8 +92,8 @@ router.get(
   asyncHandler(async (req: Request, res: Response) => {
     const rawParts = String(req.query.parts || '1,6')
       .split(',')
-      .map((p) => resolveDh2Part(p))
-      .filter((v, i, a) => a.indexOf(v) === i) as Dh2PartNumber[];
+      .map((p: any) => resolveDh2Part(p))
+      .filter((v: any, i: any, a: any) => a.indexOf(v) === i) as Dh2PartNumber[];
 
     const data = await diagnoseDh2Parts(rawParts.length ? rawParts : ['1', '6']);
     res.status(200).json({ success: true, data });
@@ -155,10 +155,10 @@ router.get(
   asyncHandler(async (_req: Request, res: Response) => {
     const ledger = loadSentLedger();
     const todayGst = getTodayGstDate();
-    const todayEntries = ledger.entries.filter(e => e.dateGst === todayGst);
-    const failedEntries = ledger.entries.filter(e => e.status !== 'sent');
+    const todayEntries = ledger.entries.filter((e: any) => e.dateGst === todayGst);
+    const failedEntries = ledger.entries.filter((e: any) => e.status !== 'sent');
     const accounts = lindaMultiSimPool.listPoolAccounts();
-    const connectedSims = accounts.filter(a => a.isConnected).map(a => a.phoneNumber);
+    const connectedSims = accounts.filter((a: any) => a.isConnected).map((a: any) => a.phoneNumber);
 
     res.status(200).json({
       success: true,
@@ -171,8 +171,8 @@ router.get(
         connectedSimsCount: connectedSims.length,
         totalSimsCount: accounts.length,
         totalLedgerEntries: ledger.entries.length,
-        todaySentCount: todayEntries.filter(e => e.status === 'sent').length,
-        todayFailedCount: todayEntries.filter(e => e.status !== 'sent').length,
+        todaySentCount: todayEntries.filter((e: any) => e.status === 'sent').length,
+        todayFailedCount: todayEntries.filter((e: any) => e.status !== 'sent').length,
         totalFailedCount: failedEntries.length,
         recentFailures: failedEntries.slice(-10),
       },
@@ -193,7 +193,7 @@ router.post(
 
     const ledger = loadSentLedger();
     const failedRecipients = ledger.entries
-      .filter(e => e.status !== 'sent')
+      .filter((e: any) => e.status !== 'sent')
       .slice(0, Math.max(1, Math.min(100, Number(limit) || 20)))
       .map((e: any) => ({
         phone: e.recipientPhone || e.phone || '',

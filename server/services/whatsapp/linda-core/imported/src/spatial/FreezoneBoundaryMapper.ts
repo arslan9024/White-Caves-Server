@@ -6,6 +6,8 @@
  */
 
 export class FreezoneBoundaryMapper {
+  freezones: any;
+
   constructor() {
     this.freezones = {
       'DIFC': { legalSystem: 'Common Law (DIFC Courts)', foreignCompanyAllowed: true, registrationAuthority: 'DIFC Registrar' },

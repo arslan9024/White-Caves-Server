@@ -55,7 +55,7 @@ export async function buildCampaignAudience(filter: AudienceFilter = {}): Promis
     where: { consent: false },
     select: { phone: true },
   });
-  const optedOutPhones = new Set(optedOut.map(o => o.phone.replace(/[^0-9]/g, '')));
+  const optedOutPhones = new Set(optedOut.map((o: any) => o.phone.replace(/[^0-9]/g, '')));
   const validLeads: Array<{ id: string; phone: string; name: string | null }> = [];
 
   for (const lead of leads) {

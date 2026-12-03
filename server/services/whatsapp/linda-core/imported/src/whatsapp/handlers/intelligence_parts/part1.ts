@@ -22,7 +22,7 @@ const logger = loggerModule?.logger || loggerModule?.default || loggerModule;
 
 
 export const methodsPart1 = {
-  async initialize() {
+  async initialize(this: any) {
     try {
       this.initialized = true;
       logger.info('Conversation Intelligence Engine initialized successfully');
@@ -33,7 +33,7 @@ export const methodsPart1 = {
     }
   },
 
-  async processMessage(message, botContext) {
+  async processMessage(this: any, message: any, botContext: any) {
     try {
       const messageText = message?.body || message?.text;
       if (!message || !messageText) {
@@ -46,7 +46,7 @@ export const methodsPart1 = {
         };
       }
 
-      const tokens = messageText.toLowerCase().split(/\s+/).filter(t => t.length > 0);
+      const tokens = messageText.toLowerCase().split(/\s+/).filter((t: any) => t.length > 0);
       const sentiment = this.analyzeSentiment([message]);
       const topics = this.extractTopics([message]);
       const intents = this.recognizeIntents([message]);
@@ -82,7 +82,7 @@ export const methodsPart1 = {
     }
   },
 
-  initializeTopicKeywords() {
+  initializeTopicKeywords(this: any) {
     return {
       greeting: ['hello', 'hi', 'hey', 'greetings', 'welcome', 'good morning', 'good afternoon', 'good evening'],
       contact: ['contact', 'phone', 'number', 'email', 'address', 'reach', 'call', 'message', 'whatsapp'],
@@ -95,7 +95,7 @@ export const methodsPart1 = {
     };
   },
 
-  analyzeConversation(conversationId, messages) {
+  analyzeConversation(this: any, conversationId: any, messages: any) {
     try {
       const analysis = {
         conversationId,
@@ -115,7 +115,7 @@ export const methodsPart1 = {
       this.conversations.set(conversationId, {
         messages,
         analysis,
-        topicHistory: messages.map((msg, index) => {
+        topicHistory: messages.map((msg: any, index: any) => {
           let topic = 'general';
           if (msg.body || msg.text) {
             const text = (msg.body || msg.text).toLowerCase();
@@ -143,11 +143,11 @@ export const methodsPart1 = {
     }
   },
 
-  analyzeSentiment(messages) {
+  analyzeSentiment(this: any, messages: any) {
     // Handle both single message and array of messages
     const messageArray = Array.isArray(messages) ? messages : [messages];
     
-    const sentiments = messageArray.map(msg => {
+    const sentiments = messageArray.map((msg: any) => {
       const text = msg.body?.toLowerCase() || msg.text?.toLowerCase() || '';
       const words = text.split(/\s+/);
 
@@ -186,12 +186,12 @@ export const methodsPart1 = {
       };
     });
 
-    const averageSentiment = sentiments.reduce((sum, s) => sum + s.sentiment, 0) / sentiments.length;
+    const averageSentiment = sentiments.reduce((sum: any, s: any) => sum + s.sentiment, 0) / sentiments.length;
     const category = this.categorizeSentiment(averageSentiment);
     
     // Calculate confidence based on word count and sentiment strength
     let confidence = 0.3; // Default low confidence
-    const totalWords = sentiments.reduce((sum, s) => sum + s.wordCount, 0);
+    const totalWords = sentiments.reduce((sum: any, s: any) => sum + s.wordCount, 0);
     if (totalWords > 2) {
       confidence = Math.min(0.9, 0.4 + (totalWords * 0.1));
     }
@@ -203,18 +203,18 @@ export const methodsPart1 = {
       confidence: confidence,  // ← ADD: Confidence field for tests
       details: sentiments,
       sentiments: sentiments,  // ← ADD: For tests that expect this field
-      positive: sentiments.filter(s => s.category === 'positive').length,
-      neutral: sentiments.filter(s => s.category === 'neutral').length,
-      negative: sentiments.filter(s => s.category === 'negative').length
+      positive: sentiments.filter((s: any) => s.category === 'positive').length,
+      neutral: sentiments.filter((s: any) => s.category === 'neutral').length,
+      negative: sentiments.filter((s: any) => s.category === 'negative').length
     };
   },
 
-  extractTopics(messages) {
-    const topics = {};
-    const text = messages.map(m => (m.body || m.text || '').toLowerCase()).join(' ');
+  extractTopics(this: any, messages: any) {
+    const topics: Record<string, any> = {};
+    const text = messages.map((m: any) => (m.body || m.text || '').toLowerCase()).join(' ');
 
-    for (const [topic, keywords] of Object.entries(this.topicKewords)) {
-      const matches = keywords.filter(kw => text.includes(kw)).length;
+    for (const [topic, keywords] of Object.entries<any>(this.topicKewords)) {
+      const matches = keywords.filter((kw: any) => text.includes(kw)).length;
       if (matches > 0) {
         topics[topic] = {
           count: matches,
@@ -224,18 +224,18 @@ export const methodsPart1 = {
     }
 
     const sortedTopics = Object.entries(topics)
-      .sort((a, b) => b[1].count - a[1].count)
-      .map(([topic, data]) => ({ topic, ...data }));
+      .sort((a: any, b: any) => b[1].count - a[1].count)
+      .map(([topic, data]: any) => ({ topic, ...data }));
 
     return sortedTopics.length > 0 ? sortedTopics : [];
   },
 
-  recognizeIntents(messages) {
-    const intents = [];
+  recognizeIntents(this: any, messages: any) {
+    const intents: any[] = [];
 
     for (const message of messages) {
       const text = (message.body || message.text || '').toLowerCase();
-      const detected = {
+      const detected: any = {
         messageId: message.id,
         intents: []
       };

@@ -132,7 +132,7 @@ export const scheduleViewing = async (req: AuthRequest, res: Response): Promise<
 
   // Fire-and-forget notification (don't block response)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  sendViewingNotification(viewing as any, 'created').catch(err =>
+  sendViewingNotification(viewing as any, 'created').catch((err: any) =>
     logger.warn('Failed to send viewing creation notification', { err })
   );
 
@@ -239,7 +239,7 @@ export const updateViewing = async (req: AuthRequest, res: Response): Promise<vo
   // Send notification on status change
   if (status === 'confirmed' || status === 'cancelled') {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    sendViewingNotification(updated as any, status).catch(err =>
+    sendViewingNotification(updated as any, status).catch((err: any) =>
       logger.warn('Failed to send viewing status notification', { err })
     );
   }

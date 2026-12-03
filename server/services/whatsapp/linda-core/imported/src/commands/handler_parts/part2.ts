@@ -24,22 +24,22 @@ import CampaignCommands from '../CampaignCommands.js';
 
 
 export const methodsPart2 = {
-  async handleDirectLink({ msg, cmdInfo }) {
+  async handleDirectLink(this: any, { msg, cmdInfo }: any) {
     const sender = msg.from?.endsWith('@g.us') ? msg.author : msg.from;
     const acm = services.get('accountConfigManager');
     const masterPhones = (acm?.getAllMasterAccounts?.() || [])
-      .map(acc => acc.phoneNumber?.replace(/^\+/, ''))
+      .map((acc: any) => acc.phoneNumber?.replace(/^\+/, ''))
       .filter(Boolean);
     if (!masterPhones.length) {
       const single = acm?.getMasterPhoneNumber()?.replace(/^\+/, '');
       if (single) masterPhones.push(single);
     }
-    const masterJids = masterPhones.flatMap(p => [`${p}@c.us`, `${p}@s.whatsapp.net`]);
+    const masterJids = masterPhones.flatMap((p: any) => [`${p}@c.us`, `${p}@s.whatsapp.net`]);
     let authorized = msg.fromMe === true || masterJids.includes(sender);
 
     if (!authorized && msg.from?.endsWith('@g.us')) {
       const chat = await msg.getChat();
-      const participant = sender && chat.isGroup && chat.participants?.find(member =>
+      const participant = sender && chat.isGroup && chat.participants?.find((member: any) =>
         member.id?._serialized === sender
       );
       authorized = Boolean(participant && (participant.isAdmin || participant.isSuperAdmin));
@@ -60,7 +60,7 @@ export const methodsPart2 = {
     }
   },
 
-  isAuthenticated(phoneNumber) {
+  isAuthenticated(this: any, phoneNumber: any) {
     if (!this.sessionAuth.has(phoneNumber)) {
       return false;
     }
@@ -70,7 +70,7 @@ export const methodsPart2 = {
     return (Date.now() - authData.timestamp) < 3600000;
   },
 
-  authenticateUser(phoneNumber, password) {
+  authenticateUser(this: any, phoneNumber: any, password: any) {
     // TODO: Integrate with actual auth mechanism
     // For now, simple password check
     const adminPassword = process.env.LINDA_ADMIN_PASSWORD || 'linda123';
@@ -86,7 +86,7 @@ export const methodsPart2 = {
     return false;
   },
 
-  trackUsage(command) {
+  trackUsage(this: any, command: any) {
     this.usageStats.totalCommands++;
 
     // Track by command
@@ -101,7 +101,7 @@ export const methodsPart2 = {
     }
   },
 
-  getUsageStats() {
+  getUsageStats(this: any) {
     const uptime = Date.now() - this.usageStats.startTime.getTime();
     return {
       ...this.usageStats,
@@ -110,7 +110,7 @@ export const methodsPart2 = {
     };
   },
 
-  formatUptime(ms) {
+  formatUptime(this: any, ms: any) {
     const seconds = Math.floor(ms / 1000);
     const minutes = Math.floor(seconds / 60);
     const hours = Math.floor(minutes / 60);
@@ -122,7 +122,7 @@ export const methodsPart2 = {
     return `${seconds}s`;
   },
 
-  async handleDailyGreetings({ msg }) {
+  async handleDailyGreetings(this: any, { msg }: any) {
     const greetingService = services.get('dailyMasterGreetingService');
     if (!greetingService) {
       await msg.reply('⚠️ Daily Master Greeting Service is not available.');
@@ -137,11 +137,11 @@ export const methodsPart2 = {
     }
   },
 
-  async handlePing({ msg }) {
+  async handlePing(this: any, { msg }: any) {
     await msg.reply('🏓 pong!');
   },
 
-  async handleStatus({ msg, context }) {
+  async handleStatus(this: any, { msg, context }: any) {
     const stats = this.getUsageStats();
     const masterPhone = services.get('accountConfigManager')?.getMasterPhoneNumber();
     const isMaster = context.phoneNumber === masterPhone;
@@ -161,7 +161,7 @@ export const methodsPart2 = {
     await msg.reply(statusText);
   },
 
-  async handleHelp({ msg, args, context }) {
+  async handleHelp(this: any, { msg, args, context }: any) {
     const masterPhone = services.get('accountConfigManager')?.getMasterPhoneNumber();
     const isMaster = context?.phoneNumber === masterPhone;
     
@@ -175,7 +175,7 @@ export const methodsPart2 = {
       for (const category of this.registry.getCategories()) {
         const commands = this.registry.getCommandsByCategory(category);
         helpText += `**${category.toUpperCase()}**\n`;
-        commands.forEach(cmd => {
+        commands.forEach((cmd: any) => {
           helpText += `• \`!${cmd.name}\` - ${cmd.description}\n`;
         });
         helpText += `\n`;
@@ -198,7 +198,7 @@ export const methodsPart2 = {
       helpText += `**Usage:**\n\`${cmd.usage}\`\n\n`;
       helpText += `**Help:**\n${cmd.helpText}\n\n`;
       helpText += `**Examples:**\n`;
-      cmd.examples.forEach(example => {
+      cmd.examples.forEach((example: any) => {
         helpText += `\`${example}\`\n`;
       });
 
@@ -210,7 +210,7 @@ export const methodsPart2 = {
     }
   },
 
-  async handleListDevices({ msg, context }) {
+  async handleListDevices(this: any, { msg, context }: any) {
     const deviceManager = services.get('deviceLinkedManager');
     if (!deviceManager) {
       await msg.reply(`⚠️ Device manager not initialized`);
@@ -224,7 +224,7 @@ export const methodsPart2 = {
     }
 
     let text = `\n📱 **LINKED DEVICES** (${devices.length})\n\n`;
-    devices.forEach((device, idx) => {
+    devices.forEach((device: any, idx: any) => {
       text += `${idx + 1}. ${device.displayName || device.phoneNumber}\n`;
       text += `   Phone: ${device.phoneNumber}\n`;
       text += `   Status: ${device.status || 'unknown'}\n`;
@@ -234,7 +234,7 @@ export const methodsPart2 = {
     await msg.reply(text);
   },
 
-  async handleDeviceStatus({ msg, args, context }) {
+  async handleDeviceStatus(this: any, { msg, args, context }: any) {
     if (args.length === 0) {
       await msg.reply(`Usage: \`!device-status <phone-number>\``);
       return;
@@ -264,7 +264,7 @@ export const methodsPart2 = {
     await msg.reply(text);
   },
 
-  async handleLearn({ msg, args }) {
+  async handleLearn(this: any, { msg, args }: any) {
     if (args.length === 0) {
       await msg.reply(
         `Learn from conversations!\n\n` +
@@ -283,7 +283,7 @@ export const methodsPart2 = {
       return;
     }
 
-    const [question, answer] = fullMessage.split('=>').map(s => s.trim());
+    const [question, answer] = fullMessage.split('=>').map((s: any) => s.trim());
 
     await this.learner.logLearning({
       question,

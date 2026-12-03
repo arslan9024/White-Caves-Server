@@ -60,7 +60,7 @@ test('Detects "schedule" intent with number selection', () => {
 
 test('Detects "interested" intent with keywords', () => {
   const messages = ['schedule please', 'yes', 'ready', 'book it', 'confirm'];
-  messages.forEach(msg => {
+  messages.forEach((msg: any) => {
     const intent = InterviewSchedulingService.detectInterviewIntent(msg);
     assert(intent.type === 'interested', `Should detect intent for: ${msg}`);
   });
@@ -68,7 +68,7 @@ test('Detects "interested" intent with keywords', () => {
 
 test('Detects "reschedule" intent with variation keywords', () => {
   const messages = ['reschedule', 'different time', 'change slot', 'another time'];
-  messages.forEach(msg => {
+  messages.forEach((msg: any) => {
     const intent = InterviewSchedulingService.detectInterviewIntent(msg);
     assert(intent.type === 'reschedule', `Should detect reschedule for: ${msg}`);
   });
@@ -82,7 +82,7 @@ test('Detects "decline" intent with rejection keywords', () => {
 
 test('Detects "question" intent for support requests', () => {
   const messages = ['when?', 'where?', 'tell me more', 'how does this work?'];
-  messages.forEach(msg => {
+  messages.forEach((msg: any) => {
     const intent = InterviewSchedulingService.detectInterviewIntent(msg);
     assert(intent.type === 'question', `Should detect question for: ${msg}`);
   });
@@ -123,7 +123,7 @@ test('Slots are scheduled for future dates only', () => {
   const slots = InterviewSchedulingService.generateTimeSlots(5);
   const now = new Date();
   
-  slots.forEach(slot => {
+  slots.forEach((slot: any) => {
     const slotDate = new Date(slot.start);
     assert(slotDate > now, 'Slot should be in future');
     assert(slotDate.getDate() >= now.getDate() + 1 || slotDate.getMonth() > now.getMonth(), 'Should be tomorrow or later');
@@ -133,7 +133,7 @@ test('Slots are scheduled for future dates only', () => {
 test('Skips weekends in slot generation', () => {
   const slots = InterviewSchedulingService.generateTimeSlots(20);
   
-  slots.forEach(slot => {
+  slots.forEach((slot: any) => {
     const slotDate = new Date(slot.start);
     const dayOfWeek = slotDate.getDay();
     assert(dayOfWeek !== 0 && dayOfWeek !== 6, 'Should not schedule on weekends');
@@ -143,7 +143,7 @@ test('Skips weekends in slot generation', () => {
 test('Slots have valid time properties', () => {
   const slots = InterviewSchedulingService.generateTimeSlots(3);
   
-  slots.forEach(slot => {
+  slots.forEach((slot: any) => {
     assert(slot.start, 'Should have start time');
     assert(slot.end, 'Should have end time');
     assert(slot.day, 'Should have day name');
@@ -155,7 +155,7 @@ test('Slots have valid time properties', () => {
 test('Each slot is 45 minutes long', () => {
   const slots = InterviewSchedulingService.generateTimeSlots(3);
   
-  slots.forEach(slot => {
+  slots.forEach((slot: any) => {
     const start = new Date(slot.start);
     const end = new Date(slot.end);
     const durationMs = end - start;
@@ -235,7 +235,7 @@ test('Preserves already correct UAE numbers', () => {
 
 test('Formats numbers with various separators', () => {
   const variants = ['050-1234-567', '050 123 4567', '+971 50 123 4567'];
-  variants.forEach(phone => {
+  variants.forEach((phone: any) => {
     const formatted = InterviewSchedulingService.formatPhoneForWhatsApp(phone);
     assert(formatted.startsWith('+971'), `Should format ${phone} correctly`);
   });
@@ -318,7 +318,7 @@ test('Simulates multiple candidates with different responses', () => {
     { message: 'when?', expectedType: 'question' }
   ];
 
-  responses.forEach(resp => {
+  responses.forEach((resp: any) => {
     const intent = InterviewSchedulingService.detectInterviewIntent(resp.message);
     assert(intent.type === resp.expectedType, `Message "${resp.message}" should be ${resp.expectedType}`);
   });
@@ -331,7 +331,7 @@ console.log('-'.repeat(70));
 test('All slots are during business hours', () => {
   const slots = InterviewSchedulingService.generateTimeSlots(10);
   
-  slots.forEach(slot => {
+  slots.forEach((slot: any) => {
     const date = new Date(slot.start);
     const hour = date.getHours();
     
@@ -343,7 +343,7 @@ test('All slots are during business hours', () => {
 test('No slots scheduled before 9 AM', () => {
   const slots = InterviewSchedulingService.generateTimeSlots(15);
   
-  slots.forEach(slot => {
+  slots.forEach((slot: any) => {
     const date = new Date(slot.start);
     assert(date.getHours() >= 9, 'Should not schedule before 9 AM');
   });
@@ -352,7 +352,7 @@ test('No slots scheduled before 9 AM', () => {
 test('No slots scheduled after 5 PM', () => {
   const slots = InterviewSchedulingService.generateTimeSlots(15);
   
-  slots.forEach(slot => {
+  slots.forEach((slot: any) => {
     const date = new Date(slot.start);
     // Accounting for 45-min slot duration
     assert(date.getHours() <= 16, 'Should not schedule after 4:15 PM (5 PM - 45 mins)');
@@ -424,7 +424,7 @@ test('Handles very long messages', () => {
 
 test('Handles messages with special characters', () => {
   const messages = ['1!', '#2', '$schedule', '!@#decline'];
-  messages.forEach(msg => {
+  messages.forEach((msg: any) => {
     const intent = InterviewSchedulingService.detectInterviewIntent(msg);
     assert(intent.type, `Should handle special chars in: ${msg}`);
   });
@@ -437,7 +437,7 @@ test('Handles case-insensitive intent detection', () => {
     { msg: 'DECLINE', type: 'decline' }
   ];
 
-  variations.forEach(v => {
+  variations.forEach((v: any) => {
     const intent = InterviewSchedulingService.detectInterviewIntent(v.msg);
     assert(intent.type === v.type, `Should handle case-insensitive: ${v.msg}`);
   });
@@ -445,7 +445,7 @@ test('Handles case-insensitive intent detection', () => {
 
 test('Handles slot numbers with text', () => {
   const messages = ['1 please', 'I choose 2', 'slot 3', 'option 4'];
-  messages.forEach(msg => {
+  messages.forEach((msg: any) => {
     const intent = InterviewSchedulingService.detectInterviewIntent(msg);
     // These should be detected as 'unsure' since they include extra text
     assert(intent.type, `Should handle text with numbers: ${msg}`);
@@ -461,7 +461,7 @@ test('Generates consistent number of alternative slots', () => {
 
 test('Slot generation never produces duplicates', () => {
   const slots = InterviewSchedulingService.generateTimeSlots(10);
-  const uniqueDates = new Set(slots.map(s => s.start));
+  const uniqueDates = new Set(slots.map((s: any) => s.start));
   
   assert(uniqueDates.size === slots.length, 'Should not have duplicate slots');
 });

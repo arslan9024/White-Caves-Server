@@ -18,6 +18,8 @@ export const OPT_OUT_TRIGGERS = Object.freeze([
 ]);
 
 export class AutonomousUnsubscribeHandler {
+  optOutList: any;
+
   constructor() {
     /** @type {Set<string>} */
     this.optOutList = new Set();
@@ -26,10 +28,10 @@ export class AutonomousUnsubscribeHandler {
   isOptOutIntent(messageText = '') {
     if (!messageText || typeof messageText !== 'string') return false;
     const clean = messageText.toLowerCase().trim();
-    return OPT_OUT_TRIGGERS.some(trigger => clean === trigger || clean.startsWith(trigger));
+    return OPT_OUT_TRIGGERS.some((trigger: any) => clean === trigger || clean.startsWith(trigger));
   }
 
-  processOptOut(phone, messageText) {
+  processOptOut(phone: any, messageText: any) {
     if (!phone) throw new Error('phone is required');
     if (this.isOptOutIntent(messageText)) {
       this.optOutList.add(phone);
@@ -42,7 +44,7 @@ export class AutonomousUnsubscribeHandler {
     return { unsubscribed: false, phone };
   }
 
-  isUnsubscribed(phone) {
+  isUnsubscribed(phone: any) {
     return this.optOutList.has(phone);
   }
 }

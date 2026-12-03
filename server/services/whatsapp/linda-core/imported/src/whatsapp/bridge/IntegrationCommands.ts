@@ -14,7 +14,7 @@ const SHEETS_ACTIONS = {
 };
 
 export const integrationCommands = {
-  async handleGoraha(msg, args = [], callbacks = null) {
+  async handleGoraha(msg: any, args: any[] = [], callbacks: any = null) {
     if (!callbacks || !callbacks.onGorahaStatusRequested) {
       await msg.reply('❌ Goraha command not available (callbacks missing).');
       return;
@@ -43,7 +43,7 @@ export const integrationCommands = {
     await msg.reply('✅ Goraha status requested.');
   },
 
-  async handleAnalytics(msg, args = [], callbacks = null) {
+  async handleAnalytics(msg: any, args: any[] = [], callbacks: any = null) {
     if (!callbacks || !callbacks.onAnalyticsReportRequested) {
       await msg.reply('❌ Analytics command not available (callbacks missing).');
       return;
@@ -63,7 +63,7 @@ export const integrationCommands = {
     await msg.reply(`✅ Analytics requested: ${type}`);
   },
 
-  async handleSheets(msg, args = [], callbacks = null) {
+  async handleSheets(msg: any, args: any[] = [], callbacks: any = null) {
     if (!args.length) {
       await msg.reply('📄 Google Sheets usage: read|add|update|delete|search|info');
       return;
@@ -73,7 +73,7 @@ export const integrationCommands = {
       await msg.reply('❌ Google Sheets command not available (callbacks missing).');
       return;
     }
-    const action = SHEETS_ACTIONS[sub.toLowerCase()];
+    const action = (SHEETS_ACTIONS as Record<string, any>)[sub.toLowerCase()];
     if (!action) {
       await msg.reply(`❌ Unknown sheets sub-command: ${sub}`);
       return;

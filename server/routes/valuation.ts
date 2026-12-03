@@ -87,7 +87,7 @@ export function runAvm(input: AvmInput): AvmResult {
     'tennis court',
     'beach access',
   ];
-  const amenityCount = (input.amenities ?? []).filter(a =>
+  const amenityCount = (input.amenities ?? []).filter((a: any) =>
     premiumAmenities.includes(a.toLowerCase())
   ).length;
   const amenityPremium = Math.min(amenityCount * 0.02, 0.15);

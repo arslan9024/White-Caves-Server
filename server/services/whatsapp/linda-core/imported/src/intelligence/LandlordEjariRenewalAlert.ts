@@ -7,11 +7,13 @@
  */
 
 export class LandlordEjariRenewalAlert {
-  constructor({ noticeThresholdDays = 90 } = {}) {
+  noticeThresholdDays: any;
+
+  constructor({ noticeThresholdDays = 90 }: Record<string, any> = {}) {
     this.noticeThresholdDays = noticeThresholdDays;
   }
 
-  evaluateContract(expiryDateString, now = new Date()) {
+  evaluateContract(expiryDateString: any, now = new Date()) {
     if (!expiryDateString) return { status: 'NO_EXPIRY_DATE', needsNotice: false };
     const expiry = new Date(expiryDateString);
     const msDiff = expiry.getTime() - now.getTime();

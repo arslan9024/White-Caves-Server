@@ -112,7 +112,7 @@ export class NinaAreaTargetManager {
     const outreachDir = path.resolve(process.cwd(), 'data/outreach');
     if (fs.existsSync(outreachDir)) {
       try {
-        const files = fs.readdirSync(outreachDir).filter(f => f.endsWith('.csv'));
+        const files = fs.readdirSync(outreachDir).filter((f: any) => f.endsWith('.csv'));
         for (const file of files) {
           const lines = fs.readFileSync(path.join(outreachDir, file), 'utf8').split('\n').filter(Boolean).slice(1);
           for (const line of lines) {
@@ -134,7 +134,7 @@ export class NinaAreaTargetManager {
     const snapshotsDir = path.resolve(process.cwd(), 'data/outreach/snapshots');
     if (fs.existsSync(snapshotsDir)) {
       try {
-        const snapFiles = fs.readdirSync(snapshotsDir).filter(f => f.endsWith('.json'));
+        const snapFiles = fs.readdirSync(snapshotsDir).filter((f: any) => f.endsWith('.json'));
         for (const sFile of snapFiles) {
           const doc = JSON.parse(fs.readFileSync(path.join(snapshotsDir, sFile), 'utf8'));
           const owners = Array.isArray(doc?.owners) ? doc.owners : [];
@@ -168,7 +168,7 @@ export class NinaAreaTargetManager {
    * Initializes or refreshes the standard area campaigns with exact counted targets.
    */
   public getOrCreateAreaCampaign(area: GeographicArea): AreaCampaignTarget {
-    const existing = this.loadAllCampaigns().find(c => c.area === area);
+    const existing = this.loadAllCampaigns().find((c: any) => c.area === area);
     if (existing) return existing;
 
     const countResult = area === 'DAMAC_HILLS_2'
@@ -231,12 +231,12 @@ export class NinaAreaTargetManager {
     partId?: string
   ): AreaCampaignTarget {
     const campaigns = this.loadAllCampaigns();
-    const target = campaigns.find(c => c.campaignId === campaignId);
+    const target = campaigns.find((c: any) => c.campaignId === campaignId);
     if (!target) throw new Error(`Campaign ${campaignId} not found`);
 
     if (partId) {
       // Isolated Part Control: Changes ONLY this specific sub-part target
-      const part = target.parts.find(p => p.partId === partId);
+      const part = target.parts.find((p: any) => p.partId === partId);
       if (!part) throw new Error(`Campaign part ${partId} not found`);
       part.status = status;
     } else {
@@ -260,7 +260,7 @@ export class NinaAreaTargetManager {
   }
 
   private saveCampaign(campaign: AreaCampaignTarget): void {
-    const list = this.loadAllCampaigns().filter(c => c.campaignId !== campaign.campaignId);
+    const list = this.loadAllCampaigns().filter((c: any) => c.campaignId !== campaign.campaignId);
     list.push(campaign);
     this.saveAllCampaigns(list);
   }

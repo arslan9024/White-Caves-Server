@@ -7,7 +7,7 @@
  */
 
 export class SalesforcePropertyCloudMapper {
-  mapLeadSObject({ fullName = 'Investor', phone, email, community, budgetAed }) {
+  mapLeadSObject({ fullName = 'Investor', phone, email, community, budgetAed }: any) {
     return {
       attributes: { type: 'Lead' },
       LastName: fullName,
@@ -21,7 +21,7 @@ export class SalesforcePropertyCloudMapper {
     };
   }
 
-  mapOpportunitySObject({ opportunityName, accountId, stageName = 'Qualification', amountAed = 0 }) {
+  mapOpportunitySObject({ opportunityName, accountId, stageName = 'Qualification', amountAed = 0 }: any) {
     return {
       attributes: { type: 'Opportunity' },
       Name: opportunityName,

@@ -16,7 +16,9 @@ import { Logger } from '../core/Logger.js';
 const logger = new Logger('OutreachSafetyController');
 
 export class OutreachSafetyController {
-  constructor(options = {}) {
+  stateFile: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.stateFile = options.stateFile || path.resolve('data', 'outreach', 'safety-state.json');
   }
 
@@ -26,7 +28,7 @@ export class OutreachSafetyController {
         const raw = JSON.parse(fs.readFileSync(this.stateFile, 'utf8'));
         return raw;
       }
-    } catch (_) {}
+    } catch (_: any) {}
     return { paused: false, pausedAt: null, reason: null };
   }
 

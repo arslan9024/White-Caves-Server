@@ -13,7 +13,7 @@ export class GoogleBusinessProfileChatBridge {
    * @param {string} gbpEvent.text
    * @returns {Object}
    */
-  processGoogleMessage(gbpEvent) {
+  processGoogleMessage(gbpEvent: any) {
     const textLower = (gbpEvent.text || '').toLowerCase();
     const isLocationInquiry = textLower.includes('location') || textLower.includes('office') || textLower.includes('address') || textLower.includes('where');
 

@@ -8,7 +8,9 @@ export class CommercialOfficeYieldCalculator {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  commercialVatRatePct: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.commercialVatRatePct = options.commercialVatRatePct || 5.0; // 5% UAE VAT applies to commercial real estate
   }
 
@@ -30,7 +32,7 @@ export class CommercialOfficeYieldCalculator {
     fitOutContributionAed = 0,
     leaseTermYears = 3,
     district = 'DIFC'
-  }) {
+  }: any) {
     const annualFitOutAmortizationAed = leaseTermYears > 0 ? fitOutContributionAed / leaseTermYears : 0;
     const netOperatingIncomeAed = annualBaseRentAed - annualServiceChargeAed - annualFitOutAmortizationAed;
     const grossYieldPct = purchasePriceAed > 0 ? (annualBaseRentAed / purchasePriceAed) * 100 : 0;

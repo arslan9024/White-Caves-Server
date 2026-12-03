@@ -15,9 +15,9 @@ export class BrokerWhisperCoachGenerator {
    * @param {number} [context.budgetAed]
    * @returns {Object} Coaching bullet points and closing tactics
    */
-  generateWhisperAdvice(context = {}) {
+  generateWhisperAdvice(context: Record<string, any> = {}) {
     const { objectionType, developer, community, budgetAed } = context;
-    const tips = [];
+    const tips: any[] = [];
     let closingRecommendation = 'Suggest a 15-minute Google Meet to review live inventory layout.';
 
     if (objectionType === 'price') {

@@ -275,8 +275,8 @@ router.post(
         'onboarding_welcome',
         {
           ...onboarding,
-          checklist_items: onboarding.checklist_items.map(item => `• ${item}`).join('\n'),
-          training_modules: onboarding.training_modules.map(item => `• ${item}`).join('\n'),
+          checklist_items: onboarding.checklist_items.map((item: any) => `• ${item}`).join('\n'),
+          training_modules: onboarding.training_modules.map((item: any) => `• ${item}`).join('\n'),
         },
         'onboarding_welcome'
       );

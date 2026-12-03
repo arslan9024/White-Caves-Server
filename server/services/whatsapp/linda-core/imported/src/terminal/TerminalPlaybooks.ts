@@ -68,24 +68,27 @@ export class TerminalPlaybooks {
    * @param {() => string|null} masterPhone
    * @param {(key:string) => number} count - usage counter for `p<n>`.
    */
-  constructor(menu, masterPhone = () => null, count = () => 0) {
+    menu: any;
+  masterPhone: any;
+  count: any;
+constructor(menu: any, masterPhone: any = () => null, count: any = () => 0) {
     this.menu = menu;
     this.masterPhone = masterPhone;
     this.count = count;
   }
 
-  get(id) {
-    return PLAYBOOKS.find(playbook => playbook.id === id) || null;
+  get(id: any) {
+    return PLAYBOOKS.find((playbook: any) => playbook.id === id) || null;
   }
 
   /** The menu command behind a step code, e.g. `1.16` → `recover`. */
-  menuCommand(code) {
+  menuCommand(code: any) {
     if (!this.menu.root) this.menu.refresh(false);
     return this.menu.nodeAt(code.split('.').map(Number))?.command || '?';
   }
 
   /** Ready-to-run command for a step, or null when the menu code must ask for values. */
-  stepCommand(step) {
+  stepCommand(step: any) {
     if (!step.command) return null;
     const master = this.masterPhone();
     if (step.command.includes('{master}') && !master) return null;
@@ -94,14 +97,14 @@ export class TerminalPlaybooks {
 
   /** One line per playbook: `P1 Restore master ×2: 1.16 recover → 1.9 relink master → 2.1 link-code`. */
   summaryLines() {
-    return PLAYBOOKS.map(playbook => `P${playbook.id} ${playbook.problem} ×${this.count(`p${playbook.id}`)}: ${
-      playbook.steps.map(step => `${step.code} ${this.menuCommand(step.code)}`).join(' → ')}`);
+    return PLAYBOOKS.map((playbook: any) => `P${playbook.id} ${playbook.problem} ×${this.count(`p${playbook.id}`)}: ${
+      playbook.steps.map((step: any) => `${step.code} ${this.menuCommand(step.code)}`).join(' → ')}`);
   }
 
-  detailLines(playbook) {
+  detailLines(playbook: any) {
     return [
       `P${playbook.id} · ${playbook.problem} · runs ×${this.count(`p${playbook.id}`)}`,
-      ...playbook.steps.map((step, index) => {
+      ...playbook.steps.map((step: any, index: any) => {
         const ready = this.stepCommand(step);
         return `  p${playbook.id}.${index + 1}  [${step.code}] ${ready || `${this.menuCommand(step.code)} (asks for values)`} - ${step.note}`;
       }),
@@ -113,10 +116,10 @@ export class TerminalPlaybooks {
    * Resolve `p`, `playbooks`, `p<n>` or `p<n>.<step>`.
    * Returns null (not a playbook input), `{ lines }` to print, or `{ input, id }` to execute.
    */
-  resolve(text) {
+  resolve(text: any) {
     const value = String(text).trim();
     if (/^(?:p|playbooks?)$/i.test(value)) {
-      return { lines: ['LINDA PLAYBOOKS · problem → numbered steps · p<n> = details · p<n>.<step> = run', ...PLAYBOOKS.flatMap(p => this.detailLines(p))] };
+      return { lines: ['LINDA PLAYBOOKS · problem → numbered steps · p<n> = details · p<n>.<step> = run', ...PLAYBOOKS.flatMap((p: any) => this.detailLines(p))] };
     }
     const match = PATTERN.exec(value);
     if (!match) return null;

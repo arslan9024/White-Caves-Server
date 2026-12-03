@@ -7,11 +7,13 @@
  */
 
 export class ViewingBookingLinkGenerator {
-  constructor({ baseUrl = 'https://cal.com/linda-advisory/viewing' } = {}) {
+  baseUrl: any;
+
+  constructor({ baseUrl = 'https://cal.com/linda-advisory/viewing' }: Record<string, any> = {}) {
     this.baseUrl = baseUrl;
   }
 
-  generateBookingUrl({ clientName, clientPhone, clientEmail, community }) {
+  generateBookingUrl({ clientName, clientPhone, clientEmail, community }: any) {
     const url = new URL(this.baseUrl);
     if (clientName) url.searchParams.set('name', clientName);
     if (clientPhone) url.searchParams.set('phone', clientPhone);
@@ -20,7 +22,7 @@ export class ViewingBookingLinkGenerator {
     return url.toString();
   }
 
-  formatViewingInvitation(clientName, bookingUrl) {
+  formatViewingInvitation(clientName: any, bookingUrl: any) {
     return `Hi ${clientName || 'there'}! You can select your preferred day and time for the on-site property tour directly on our schedule calendar here: ${bookingUrl}\nOur property specialist will meet you at the community gate.`;
   }
 }

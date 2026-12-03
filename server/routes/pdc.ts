@@ -23,7 +23,7 @@ export interface PdcBounceIncident {
 
 export const pdcRegistry = new Map<string, PdcBounceIncident>();
 
-pdcRouter.use((_req: Request, res: Response, next) => {
+pdcRouter.use((_req: Request, res: Response, next: any) => {
   if (process.env.NODE_ENV === 'production') {
     return res.status(503).json({
       success: false,

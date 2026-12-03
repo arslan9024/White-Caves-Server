@@ -28,7 +28,7 @@ export const getAgents = async (req: RouteRequest, res: Response): Promise<void>
   // Build cache key from stable query params
   const queryKey = Object.keys(req.query)
     .sort()
-    .map(k => `${k}=${req.query[k]}`)
+    .map((k: any) => `${k}=${req.query[k]}`)
     .join('&');
   const cacheKey = `agents:list:${queryKey}`;
   const cached = await cacheService.get(cacheKey);
@@ -85,7 +85,7 @@ export const getAgents = async (req: RouteRequest, res: Response): Promise<void>
   ]);
 
   // Batch-fetch performance data to avoid N+1 queries
-  const agentIds = agents.map(a => a.id);
+  const agentIds = agents.map((a: any) => a.id);
 
   const [wonLeadsCounts, totalLeadsCounts, commissionSums] = await Promise.all([
     prisma.lead.groupBy({
@@ -106,12 +106,12 @@ export const getAgents = async (req: RouteRequest, res: Response): Promise<void>
   ]);
 
   // Build lookup maps for O(1) access
-  const wonMap = new Map(wonLeadsCounts.map(r => [r.assignedToId, r._count]));
-  const totalMap = new Map(totalLeadsCounts.map(r => [r.assignedToId, r._count]));
-  const commissionMap = new Map(commissionSums.map(r => [r.agentId, r._sum.amount || 0]));
+  const wonMap = new Map(wonLeadsCounts.map((r: any) => [r.assignedToId, r._count]));
+  const totalMap = new Map(totalLeadsCounts.map((r: any) => [r.assignedToId, r._count]));
+  const commissionMap = new Map(commissionSums.map((r: any) => [r.agentId, r._sum.amount || 0]));
 
   // Enrich with performance data (no additional queries)
-  const enriched = agents.map(agent => {
+  const enriched = agents.map((agent: any) => {
     const wonLeads = wonMap.get(agent.id) || 0;
     const totalLeads = totalMap.get(agent.id) || 0;
     const revenue = commissionMap.get(agent.id) || 0;
@@ -130,7 +130,7 @@ export const getAgents = async (req: RouteRequest, res: Response): Promise<void>
     };
   });
 
-  const payload = {
+  const payload: Record<string, any> = {
     success: true,
     data: enriched,
     pagination: { page: pageNum, pageSize: limit, total, totalPages: Math.ceil(total / limit) },
@@ -158,7 +158,7 @@ export const getAgentStats = async (req: RouteRequest, res: Response): Promise<v
   ]);
 
   const deptCounts: Record<string, number> = {};
-  byDepartment.forEach(d => {
+  byDepartment.forEach((d: any) => {
     deptCounts[d.department || 'Unassigned'] = d._count._all;
   });
 

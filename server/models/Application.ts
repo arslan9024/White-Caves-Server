@@ -6,7 +6,7 @@
 import { prisma } from '../database.js';
 
 export class ApplicationModel {
-  static async create(data) {
+  static async create(data: any) {
     return prisma.application.create({
       data: {
         candidate_id: data.candidate_id,
@@ -21,7 +21,7 @@ export class ApplicationModel {
     });
   }
 
-  static async findById(id) {
+  static async findById(id: any) {
     return prisma.application.findUnique({
       where: { id },
       include: {
@@ -31,7 +31,7 @@ export class ApplicationModel {
     });
   }
 
-  static async findByJobAndCandidate(jobId, candidateId) {
+  static async findByJobAndCandidate(jobId: any, candidateId: any) {
     return prisma.application.findFirst({
       where: {
         job_id: jobId,
@@ -40,7 +40,7 @@ export class ApplicationModel {
     });
   }
 
-  static async findAll(filters = {}) {
+  static async findAll(filters: Record<string, any> = {}) {
     return prisma.application.findMany({
       where: filters,
       include: {
@@ -51,7 +51,7 @@ export class ApplicationModel {
     });
   }
 
-  static async findByJobId(jobId) {
+  static async findByJobId(jobId: any) {
     return prisma.application.findMany({
       where: { job_id: jobId },
       include: {
@@ -61,7 +61,7 @@ export class ApplicationModel {
     });
   }
 
-  static async findByCandidateId(candidateId) {
+  static async findByCandidateId(candidateId: any) {
     return prisma.application.findMany({
       where: { candidate_id: candidateId },
       include: {
@@ -71,14 +71,14 @@ export class ApplicationModel {
     });
   }
 
-  static async updateStatus(id, status) {
+  static async updateStatus(id: any, status: any) {
     return prisma.application.update({
       where: { id },
       data: { status }
     });
   }
 
-  static async updateWhatsAppStatus(id, msgId) {
+  static async updateWhatsAppStatus(id: any, msgId: any) {
     return prisma.application.update({
       where: { id },
       data: {
@@ -88,7 +88,7 @@ export class ApplicationModel {
     });
   }
 
-  static async update(id, data) {
+  static async update(id: any, data: any) {
     return prisma.application.update({
       where: { id },
       data: {
@@ -100,13 +100,13 @@ export class ApplicationModel {
     });
   }
 
-  static async delete(id) {
+  static async delete(id: any) {
     return prisma.application.delete({
       where: { id }
     });
   }
 
-  static async getApplicationsByStatus(status) {
+  static async getApplicationsByStatus(status: any) {
     return prisma.application.findMany({
       where: { status },
       include: {
@@ -116,7 +116,7 @@ export class ApplicationModel {
     });
   }
 
-  static async countByStatus(status) {
+  static async countByStatus(status: any) {
     return prisma.application.count({
       where: { status }
     });

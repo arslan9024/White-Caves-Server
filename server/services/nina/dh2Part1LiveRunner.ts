@@ -77,8 +77,8 @@ export interface Part1RunnerDeps {
 function defaultIsPart1Running(): boolean {
   const mgr = new NinaAreaTargetManager();
   const campaigns = mgr.loadAllCampaigns();
-  const dh2 = campaigns.find(c => c.campaignId === 'camp-damac-hills-2');
-  const part1 = dh2?.parts?.find(p => p.partId === 'part-1-discovery-greeting');
+  const dh2 = campaigns.find((c: any) => c.campaignId === 'camp-damac-hills-2');
+  const part1 = dh2?.parts?.find((p: any) => p.partId === 'part-1-discovery-greeting');
   return part1?.status === 'running';
 }
 
@@ -107,7 +107,7 @@ function defaultGetConnectedEngine(senderPhone: string) {
 
 function getDailyCapForSim(simPhone: string): number {
   const clean = normalizePhoneDigits(simPhone);
-  return NINA_HUNTER_FLEET.find(a => a.digits === clean)?.dailyNewConvLimit ?? 12;
+  return NINA_HUNTER_FLEET.find((a: any) => a.digits === clean)?.dailyNewConvLimit ?? 12;
 }
 
 /**
@@ -119,9 +119,9 @@ export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1
   const sentLogPath = deps.sentLogPath || DEFAULT_SENT_LOG_PATH();
   const ledger = loadSentLedger(sentLogPath);
 
-  const todayEntries = ledger.entries.filter(e => e.dateGst === todayGst);
-  const todaySent = todayEntries.filter(e => e.status === 'sent');
-  const todayFailed = todayEntries.filter(e => e.status !== 'sent');
+  const todayEntries = ledger.entries.filter((e: any) => e.dateGst === todayGst);
+  const todaySent = todayEntries.filter((e: any) => e.status === 'sent');
+  const todayFailed = todayEntries.filter((e: any) => e.status !== 'sent');
 
   const isRunning = deps.isPart1Running ? deps.isPart1Running() : defaultIsPart1Running();
   if (!isRunning) {
@@ -144,7 +144,7 @@ export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1
     return { action: 'skipped_daily_cap', reason: `Fleet daily anti-ban cap (${fleetDailyCap}) reached for ${todayGst}`, todaySentCount: todaySent.length, todayFailedCount: todayFailed.length };
   }
 
-  const alreadyProcessed = new Set(ledger.entries.map(e => e.phoneDigits));
+  const alreadyProcessed = new Set(ledger.entries.map((e: any) => e.phoneDigits));
   const simSentToday = new Map<string, number>();
   for (const e of todaySent) {
     const k = normalizePhoneDigits(e.senderSim);
@@ -212,8 +212,8 @@ export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1
     let engine = getEngine(targetSenderSim);
     if (!engine && !historyCheck.historicLineFound) {
       const candidates = NINA_HUNTER_FLEET
-        .filter(a => (simSentToday.get(a.digits) || 0) < a.dailyNewConvLimit)
-        .sort((a, b) => (simSentToday.get(a.digits) || 0) - (simSentToday.get(b.digits) || 0));
+        .filter((a: any) => (simSentToday.get(a.digits) || 0) < a.dailyNewConvLimit)
+        .sort((a: any, b: any) => (simSentToday.get(a.digits) || 0) - (simSentToday.get(b.digits) || 0));
       for (const cand of candidates) {
         const candEngine = getEngine(cand.phoneNumber);
         if (candEngine) {
@@ -272,10 +272,10 @@ export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1
       await engine.sendMessage(cleanTo, draft.messageBody);
       ledger.entries.push({ phoneDigits: cleanTo, recipientPhone: draft.recipientPhone, senderSim: engine.phone, ownerName: draft.ownerName, cluster: draft.cluster, stage: draft.lifecycleStage, status: 'sent', dateGst: todayGst, timestampIso: now.toISOString() });
       saveSentLedger(ledger, sentLogPath);
-      (deps.updateCompletedCount || defaultUpdateCompletedCount)(ledger.entries.filter(e => e.status === 'sent').length);
+      (deps.updateCompletedCount || defaultUpdateCompletedCount)(ledger.entries.filter((e: any) => e.status === 'sent').length);
       await recordLog(buildPart1DeliveryEntry(now, cleanTo, draft, engine.phone, 'sent', historyCheck.reason));
       const updatedTodaySent = todaySent.length + 1;
-      const simsUsed = Array.from(new Set([...todaySent.map(e => e.senderSim), engine.phone])).join(', ');
+      const simsUsed = Array.from(new Set([...todaySent.map((e: any) => e.senderSim), engine.phone])).join(', ');
       await syncSummary({ dateGst: todayGst, totalOutbound: updatedTodaySent + todayFailed.length, deliveredSent: updatedTodaySent, failedBlocked: todayFailed.length, activeSimsUsed: simsUsed });
       log.info(`[DH2 Part 1] ✓ SENT via ${engine.phone} -> ${draft.recipientPhone} (${draft.cluster}) | Today: ${updatedTodaySent}/${fleetDailyCap}`);
       return { action: 'sent', recipientPhone: draft.recipientPhone, senderSim: engine.phone, todaySentCount: updatedTodaySent, todayFailedCount: todayFailed.length };
@@ -284,7 +284,7 @@ export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1
       ledger.entries.push({ phoneDigits: cleanTo, recipientPhone: draft.recipientPhone, senderSim: engine.phone, ownerName: draft.ownerName, cluster: draft.cluster, stage: draft.lifecycleStage, status: 'failed', dateGst: todayGst, timestampIso: now.toISOString(), error: errMsg });
       saveSentLedger(ledger, sentLogPath);
       await recordLog(buildPart1DeliveryEntry(now, cleanTo, draft, engine.phone, 'error', errMsg));
-      const simsUsed = Array.from(new Set([...todaySent.map(e => e.senderSim), engine.phone])).join(', ');
+      const simsUsed = Array.from(new Set([...todaySent.map((e: any) => e.senderSim), engine.phone])).join(', ');
       await syncSummary({ dateGst: todayGst, totalOutbound: todaySent.length + todayFailed.length + 1, deliveredSent: todaySent.length, failedBlocked: todayFailed.length + 1, activeSimsUsed: simsUsed });
       log.warn(`[DH2 Part 1] ✗ FAILED via ${engine.phone} -> ${draft.recipientPhone}: ${errMsg}`);
       return { action: 'failed', recipientPhone: draft.recipientPhone, senderSim: engine.phone, reason: errMsg, todaySentCount: todaySent.length, todayFailedCount: todayFailed.length + 1 };

@@ -7,12 +7,12 @@
  */
 
 export class CustomAudienceSegmenter {
-  filterAudience(contacts = [], { minBudget = 0, maxBudget = Infinity, targetCommunities = [], minDaysDormant = 0, now = Date.now() } = {}) {
+  filterAudience(contacts: any[] = [], { minBudget = 0, maxBudget = Infinity, targetCommunities = [], minDaysDormant = 0, now = Date.now() }: Record<string, any> = {}) {
     if (!Array.isArray(contacts)) return [];
 
-    const normCommunities = (targetCommunities || []).map(c => c.toUpperCase().trim());
+    const normCommunities = (targetCommunities || []).map((c: any) => c.toUpperCase().trim());
 
-    return contacts.filter(contact => {
+    return contacts.filter((contact: any) => {
       // 1. Budget check
       const budget = contact.budgetAed || 0;
       if (budget < minBudget || budget > maxBudget) return false;

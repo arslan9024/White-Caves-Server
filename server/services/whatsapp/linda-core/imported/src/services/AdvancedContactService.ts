@@ -17,6 +17,11 @@
  */
 
 class AdvancedContactService {
+  botManager: any;
+  db: any;
+  logger: any;
+  blockedCollection: any;
+
   constructor(botManager = null, mongoDb = null) {
     this.botManager = botManager;
     this.db = mongoDb;
@@ -29,7 +34,7 @@ class AdvancedContactService {
    * @param {Contact} contact - Contact object to block
    * @returns {Promise<boolean>} Success status
    */
-  async blockContact(contact) {
+  async blockContact(contact: any) {
     try {
       if (!contact || !contact.block) {
         throw new Error("Valid contact object required");
@@ -55,7 +60,7 @@ class AdvancedContactService {
    * @param {Contact} contact - Contact object to unblock
    * @returns {Promise<boolean>} Success status
    */
-  async unblockContact(contact) {
+  async unblockContact(contact: any) {
     try {
       if (!contact || !contact.unblock) {
         throw new Error("Valid contact object required");
@@ -80,7 +85,7 @@ class AdvancedContactService {
    * @param {Contact} contact - Contact object
    * @returns {boolean} Block status
    */
-  isBlocked(contact) {
+  isBlocked(contact: any) {
     try {
       if (!contact) {
         throw new Error("Contact object required");
@@ -100,7 +105,7 @@ class AdvancedContactService {
    * @param {Contact} contact - Contact object
    * @returns {Promise<string>} Contact's about text
    */
-  async getContactStatus(contact) {
+  async getContactStatus(contact: any) {
     try {
       if (!contact || !contact.getAbout) {
         throw new Error("Valid contact object required");
@@ -120,7 +125,7 @@ class AdvancedContactService {
    * @param {Contact} contact - Contact object
    * @returns {Promise<string>} Profile picture URL
    */
-  async getProfilePicture(contact) {
+  async getProfilePicture(contact: any) {
     try {
       if (!contact || !contact.getProfilePicUrl) {
         throw new Error("Valid contact object required");
@@ -140,7 +145,7 @@ class AdvancedContactService {
    * @param {Contact} contact - Contact object
    * @returns {Promise<Array>} Array of common group chats
    */
-  async getCommonGroups(contact) {
+  async getCommonGroups(contact: any) {
     try {
       if (!contact || !contact.getCommonGroups) {
         throw new Error("Valid contact object required");
@@ -160,7 +165,7 @@ class AdvancedContactService {
    * @param {Contact} contact - Contact object
    * @returns {Promise<Chat>} One-on-one chat object
    */
-  async getChat(contact) {
+  async getChat(contact: any) {
     try {
       if (!contact || !contact.getChat) {
         throw new Error("Valid contact object required");
@@ -180,7 +185,7 @@ class AdvancedContactService {
    * @param {string} phoneNumber - Phone number to check
    * @returns {Promise<boolean>} Registration status
    */
-  async isRegisteredOnWhatsApp(phoneNumber) {
+  async isRegisteredOnWhatsApp(phoneNumber: any) {
     try {
       if (!this.botManager || !this.botManager.client) {
         throw new Error("Bot manager with client required");
@@ -204,7 +209,7 @@ class AdvancedContactService {
    * @param {Contact} contact - Contact object
    * @returns {Promise<number>} Device count
    */
-  async getDeviceCount(contact) {
+  async getDeviceCount(contact: any) {
     try {
       if (!contact) {
         throw new Error("Contact object required");
@@ -232,7 +237,7 @@ class AdvancedContactService {
    * @param {Contact} contact - Contact object
    * @returns {boolean} Business status
    */
-  isBusinessAccount(contact) {
+  isBusinessAccount(contact: any) {
     try {
       if (!contact) {
         throw new Error("Contact object required");
@@ -254,7 +259,7 @@ class AdvancedContactService {
    * @param {Contact} contact - Contact object
    * @returns {boolean} Enterprise status
    */
-  isEnterpriseAccount(contact) {
+  isEnterpriseAccount(contact: any) {
     try {
       if (!contact) {
         throw new Error("Contact object required");
@@ -295,7 +300,7 @@ class AdvancedContactService {
    * @param {Contact} contact - Contact object
    * @returns {Promise<Object>} Complete contact info
    */
-  async getContactInfo(contact) {
+  async getContactInfo(contact: any) {
     try {
       if (!contact) {
         throw new Error("Contact object required");
@@ -330,7 +335,7 @@ class AdvancedContactService {
    * @param {string} phoneNumber - Phone number to verify
    * @returns {Promise<Object>} Verification result
    */
-  async verifyContactBeforeSending(phoneNumber) {
+  async verifyContactBeforeSending(phoneNumber: any) {
     try {
       if (!phoneNumber) {
         throw new Error("Phone number required");
@@ -388,7 +393,7 @@ class AdvancedContactService {
    * Log blocked/unblocked contact to database
    * @private
    */
-  async _logBlockedContact(contact, isBlocked) {
+  async _logBlockedContact(contact: any, isBlocked: any) {
     try {
       if (!this.db) return;
 

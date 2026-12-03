@@ -199,7 +199,7 @@ export async function getOverdueCollectionQueue(req: AuthRequest, res: Response)
   });
 
   const now = Date.now();
-  const data = overdueItems.map(item => ({
+  const data = overdueItems.map((item: any) => ({
     id: item.id,
     leaseId: item.leaseId,
     chequeNumber: item.chequeNumber,
@@ -218,8 +218,8 @@ export async function getOverdueCollectionQueue(req: AuthRequest, res: Response)
     data,
     summary: {
       total: data.length,
-      bounced: data.filter(i => i.status === 'bounced').length,
-      overduePending: data.filter(i => i.status === 'pending').length,
+      bounced: data.filter((i: any) => i.status === 'bounced').length,
+      overduePending: data.filter((i: any) => i.status === 'pending').length,
     },
   });
 }

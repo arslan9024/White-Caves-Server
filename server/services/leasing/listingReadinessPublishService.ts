@@ -157,11 +157,11 @@ export interface PortalFeedProperty {
 export function generateBayutPropertyFinderXmlFeed(properties: PortalFeedProperty[]): string {
   const timestamp = new Date().toISOString();
   const itemsXml = properties
-    .map(p => {
+    .map((p: any) => {
       const ref = escapeXml(`WC-DH2-${p.unitNumber || p.id.slice(-6)}`);
       const rent = Number(p.annualRentAed || p.price || 0);
       const photos = (p.images || [])
-        .map(url => `      <url last_updated="${escapeXml(timestamp)}">${escapeXml(url)}</url>`)
+        .map((url: any) => `      <url last_updated="${escapeXml(timestamp)}">${escapeXml(url)}</url>`)
         .join('\n');
       return `  <property last_update="${escapeXml(timestamp)}">
     <reference_number>${ref}</reference_number>
@@ -200,7 +200,7 @@ ${itemsXml}
 export function generatePortalCsvFeed(properties: PortalFeedProperty[]): string {
   const header = 'reference_number,purpose,type,community,sub_community,unit_number,bedrooms,bathrooms,sqft,annual_rent_aed,title,primary_photo,web_url';
   const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const rows = properties.map(p =>
+  const rows = properties.map((p: any) =>
     [
       `WC-DH2-${p.unitNumber || p.id.slice(-6)}`,
       'RENT',

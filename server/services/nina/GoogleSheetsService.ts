@@ -1,6 +1,10 @@
 import { google } from 'googleapis';
 
-class GoogleSheetsService {
+export class GoogleSheetsService {
+  auth: any;
+  sheetsApi: any;
+  initialized: any;
+
   constructor() {
     this.auth = null;
     this.sheetsApi = null;
@@ -19,12 +23,11 @@ class GoogleSheetsService {
         return false;
       }
 
-      this.auth = new google.auth.JWT(
-        clientEmail,
-        null,
-        privateKey,
-        ['https://www.googleapis.com/auth/spreadsheets']
-      );
+      this.auth = new google.auth.JWT({
+        email: clientEmail,
+        key: privateKey,
+        scopes: ['https://www.googleapis.com/auth/spreadsheets']
+      });
       
       await this.auth.authorize();
       this.sheetsApi = google.sheets({ version: 'v4', auth: this.auth });
@@ -41,7 +44,7 @@ class GoogleSheetsService {
     return this.initialized;
   }
 
-  async getSheetData(spreadsheetId, range = 'Sheet1') {
+  async getSheetData(spreadsheetId: any, range = 'Sheet1') {
     try {
       const response = await this.sheetsApi.spreadsheets.values.get({
         spreadsheetId,
@@ -58,7 +61,7 @@ class GoogleSheetsService {
     }
   }
 
-  async getRow(spreadsheetId, rowIndex, range = 'Sheet1') {
+  async getRow(spreadsheetId: any, rowIndex: any, range = 'Sheet1') {
     try {
       const fullRange = `${range}!${rowIndex}:${rowIndex}`;
       const response = await this.sheetsApi.spreadsheets.values.get({
@@ -75,7 +78,7 @@ class GoogleSheetsService {
     }
   }
 
-  async appendRow(spreadsheetId, values, range = 'Sheet1!A:Z') {
+  async appendRow(spreadsheetId: any, values: any, range = 'Sheet1!A:Z') {
     try {
       const response = await this.sheetsApi.spreadsheets.values.append({
         spreadsheetId,
@@ -95,7 +98,7 @@ class GoogleSheetsService {
     }
   }
 
-  async updateRow(spreadsheetId, rowIndex, values, range = 'Sheet1') {
+  async updateRow(spreadsheetId: any, rowIndex: any, values: any, range = 'Sheet1') {
     try {
       const fullRange = `${range}!A${rowIndex}:Z${rowIndex}`;
       const response = await this.sheetsApi.spreadsheets.values.update({
@@ -116,17 +119,17 @@ class GoogleSheetsService {
     }
   }
 
-  async searchInSheet(spreadsheetId, searchTerm, columnIndex = null) {
+  async searchInSheet(spreadsheetId: any, searchTerm: any, columnIndex = null) {
     try {
       const result = await this.getSheetData(spreadsheetId);
       if (!result.success) return result;
 
-      const matches = result.data.filter((row, idx) => {
+      const matches = result.data.filter((row: any, idx: any) => {
         if (idx === 0) return false;
         if (columnIndex !== null) {
           return row[columnIndex]?.toString().toLowerCase().includes(searchTerm.toLowerCase());
         }
-        return row.some(cell => cell?.toString().toLowerCase().includes(searchTerm.toLowerCase()));
+        return row.some((cell: any) => cell?.toString().toLowerCase().includes(searchTerm.toLowerCase()));
       });
 
       return {
@@ -140,15 +143,15 @@ class GoogleSheetsService {
     }
   }
 
-  async getColumnData(spreadsheetId, columnIndex, range = 'Sheet1') {
+  async getColumnData(spreadsheetId: any, columnIndex: any, range = 'Sheet1') {
     try {
       const result = await this.getSheetData(spreadsheetId, range);
       if (!result.success) return result;
 
       const columnData = result.data
         .slice(1)
-        .map(row => row[columnIndex])
-        .filter(val => val !== undefined && val !== null && val !== '');
+        .map((row: any) => row[columnIndex])
+        .filter((val: any) => val !== undefined && val !== null && val !== '');
 
       return {
         success: true,

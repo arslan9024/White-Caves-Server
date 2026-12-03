@@ -15,12 +15,14 @@ export const QUALIFICATION_STEPS = Object.freeze([
 ]);
 
 export class DialogueTreeBranchTracker {
+  leadTrees: any;
+
   constructor() {
     /** @type {Map<string, { currentStepIndex: number, facts: Object }>} */
     this.leadTrees = new Map();
   }
 
-  advanceStep(leadJid, stepName, fact = {}) {
+  advanceStep(leadJid: any, stepName: any, fact: Record<string, any> = {}) {
     if (!leadJid) throw new Error('leadJid is required');
     const existing = this.leadTrees.get(leadJid) || { currentStepIndex: 0, facts: {} };
     const stepIdx = QUALIFICATION_STEPS.indexOf(stepName);
@@ -35,7 +37,7 @@ export class DialogueTreeBranchTracker {
     return this.getStatus(leadJid);
   }
 
-  getStatus(leadJid) {
+  getStatus(leadJid: any) {
     const data = this.leadTrees.get(leadJid) || { currentStepIndex: 0, facts: {} };
     const nextStep = QUALIFICATION_STEPS[data.currentStepIndex] || 'FULLY_QUALIFIED';
     return {

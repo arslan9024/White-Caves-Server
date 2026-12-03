@@ -27,7 +27,11 @@ export const REVIVAL_TEMPLATES = [
 ];
 
 export class DeadLeadReviverCampaign {
-  constructor(options = {}) {
+  inactivityThresholdDays: any;
+  maxRevivalsPerDay: any;
+  historyAuditor: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.inactivityThresholdDays = options.inactivityThresholdDays || 30;
     this.maxRevivalsPerDay = options.maxRevivalsPerDay || 2;
     this.historyAuditor = options.historyAuditor || null;
@@ -42,7 +46,7 @@ export class DeadLeadReviverCampaign {
    * @param {string} [lead.status]
    * @returns {{ eligible: boolean, reason: string }}
    */
-  evaluateEligibility(lead) {
+  evaluateEligibility(lead: any) {
     if (!lead || !lead.phone) {
       return { eligible: false, reason: 'missing_phone' };
     }
@@ -94,7 +98,7 @@ export class DeadLeadReviverCampaign {
    * @param {object} [options]
    * @returns {Promise<{ sent: boolean, reason?: string, message?: string }>}
    */
-  async reviveLead(client, lead, options = {}) {
+  async reviveLead(client: any, lead: any, options: Record<string, any> = {}) {
     const evalRes = this.evaluateEligibility(lead);
     if (!evalRes.eligible) {
       logger.debug(`Revival skipped for ${maskPhone(lead.phone)}: ${evalRes.reason}`);

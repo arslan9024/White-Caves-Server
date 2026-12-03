@@ -65,7 +65,7 @@ export function generateBayutJsonFeed(properties: SyndicationProperty[]): {
     }
 
     // 3. Image optimization
-    const optimizedImages = (prop.images || []).map((imgUrl) => optimizeCloudinaryUrl(imgUrl));
+    const optimizedImages = (prop.images || []).map((imgUrl: any) => optimizeCloudinaryUrl(imgUrl));
 
     syncedCount++;
     details.push({

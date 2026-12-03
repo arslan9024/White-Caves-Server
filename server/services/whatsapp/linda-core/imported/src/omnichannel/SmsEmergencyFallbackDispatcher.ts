@@ -8,7 +8,9 @@ export class SmsEmergencyFallbackDispatcher {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  maxWaitBeforeSmsMs: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.maxWaitBeforeSmsMs = options.maxWaitBeforeSmsMs || 300000; // 5 minutes
   }
 
@@ -21,7 +23,7 @@ export class SmsEmergencyFallbackDispatcher {
    * @param {string} [deliveryStatus.shortLink='https://goraha.com/viewing']
    * @returns {Object}
    */
-  evaluateSmsFailover({ whatsappStatus, phone, urgentNotificationSummary, shortLink = 'https://goraha.com/viewing' }) {
+  evaluateSmsFailover({ whatsappStatus, phone, urgentNotificationSummary, shortLink = 'https://goraha.com/viewing' }: any) {
     const isFailed = whatsappStatus === 'FAILED' || whatsappStatus === 'UNDELIVERED';
 
     const smsText = `Linda Real Estate Alert: ${urgentNotificationSummary}. View your confirmed details: ${shortLink}`;

@@ -11,7 +11,7 @@ const router = express.Router();
 router.get('/tenancy', requirePermission('view_deals'), async (req: any, res: any) => {
   try {
     const { status, brokerId, isDemo, page = 1, limit = 20 } = req.query;
-    const query = {};
+    const query: Record<string, any> = {};
     
     if (status) query.status = status;
     if (brokerId) query['broker.agentId'] = brokerId;
@@ -48,7 +48,7 @@ router.get('/tenancy/:dealNumber', requirePermission('view_deals'), async (req: 
 
 router.post('/tenancy', requirePermission('manage_deals'), async (req: any, res: any) => {
   try {
-    const dealNumber = await TenancyDeal.generateDealNumber();
+    const dealNumber = await (TenancyDeal as any).generateDealNumber();
     // Schema validation enforced for payload
     const deal = new TenancyDeal({ ...req.body, dealNumber });
     await deal.save();
@@ -85,7 +85,7 @@ router.put('/tenancy/:dealNumber/status', async (req: any, res: any) => {
 router.get('/sales', requirePermission('view_deals'), async (req: any, res: any) => {
   try {
     const { status, dealType, brokerId, isDemo, page = 1, limit = 20 } = req.query;
-    const query = {};
+    const query: Record<string, any> = {};
     
     if (status) query.status = status;
     if (dealType) query.dealType = dealType;
@@ -124,7 +124,7 @@ router.get('/sales/:dealNumber', requirePermission('view_deals'), async (req: an
 router.post('/sales', async (req: any, res: any) => {
   try {
     const dealType = req.body.dealType || 'secondary';
-    const dealNumber = await SalesDeal.generateDealNumber(dealType);
+    const dealNumber = await (SalesDeal as any).generateDealNumber(dealType);
     const deal = new SalesDeal({ ...req.body, dealNumber });
     await deal.save();
     res.status(201).json({ success: true, data: deal });
@@ -160,7 +160,7 @@ router.put('/sales/:dealNumber/status', async (req: any, res: any) => {
 router.get('/demo', async (req: any, res: any) => {
   try {
     const { category, type } = req.query;
-    const query = { isActive: true };
+    const query: Record<string, any> = { isActive: true };
     if (category) query.category = category;
     if (type) query.type = type;
     

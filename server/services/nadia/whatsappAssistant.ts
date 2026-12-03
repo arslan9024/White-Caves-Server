@@ -53,7 +53,7 @@ const ESCALATION_KEYWORDS = [
 
 function detectEscalationRequest(message: string): boolean {
   const lower = message.toLowerCase();
-  return ESCALATION_KEYWORDS.some(kw => lower.includes(kw));
+  return ESCALATION_KEYWORDS.some((kw: any) => lower.includes(kw));
 }
 
 function normalizeThreshold(raw: unknown, fallback: number): number {

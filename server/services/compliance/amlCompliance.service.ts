@@ -133,17 +133,17 @@ export class AmlComplianceService {
 
   /** Retrieve audit entry by ID (read-only) */
   getAuditEntry(auditId: string): AmlAuditEntry | undefined {
-    return this.auditLog.find((e) => e.auditId === auditId);
+    return this.auditLog.find((e: any) => e.auditId === auditId);
   }
 
   /** List all audit entries for a lead (read-only) */
   getLeadAuditHistory(leadId: string): AmlAuditEntry[] {
-    return this.auditLog.filter((e) => e.leadId === leadId);
+    return this.auditLog.filter((e: any) => e.leadId === leadId);
   }
 
   /** Count pending escalations */
   getPendingEscalationCount(): number {
-    return this.auditLog.filter((e) => e.status === 'ESCALATED').length;
+    return this.auditLog.filter((e: any) => e.status === 'ESCALATED').length;
   }
 }
 

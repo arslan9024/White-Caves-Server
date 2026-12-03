@@ -3,8 +3,8 @@ import * as pdfLib from 'pdf-lib';
 import fs from 'fs';
 import admin from 'firebase-admin';
 
-export function validateTenancyContractData(contract) {
-  const errors = [];
+export function validateTenancyContractData(contract: any) {
+  const errors: any[] = [];
 
   if (!contract.propertyInfo?.description) errors.push('Property description is required');
   if (!contract.propertyInfo?.address) errors.push('Property address is required');
@@ -29,13 +29,13 @@ export function validateTenancyContractData(contract) {
   return { isValid: errors.length === 0, errors };
 }
 
-export async function createTenancyPdfFromScratch(contract) {
-  return new Promise((resolve, reject) => {
+export async function createTenancyPdfFromScratch(contract: any) {
+  return new Promise((resolve: any, reject: any) => {
     try {
       const doc = new PDFDocument();
-      const chunks = [];
+      const chunks: any[] = [];
 
-      doc.on('data', chunk => chunks.push(chunk));
+      doc.on('data', (chunk: any) => chunks.push(chunk));
       doc.on('end', () => resolve(Buffer.concat(chunks)));
       doc.on('error', reject);
 
@@ -100,7 +100,7 @@ export async function createTenancyPdfFromScratch(contract) {
   });
 }
 
-export async function fillEjariTemplate(templatePath, contract) {
+export async function fillEjariTemplate(templatePath: any, contract: any) {
   try {
     const existingPdfBytes = fs.readFileSync(templatePath);
     const pdfDoc = await pdfLib.PDFDocument.load(existingPdfBytes);
@@ -126,9 +126,9 @@ export async function fillEjariTemplate(templatePath, contract) {
       security_deposit: contract.tenancyTerms?.securityDeposit?.toString(),
     };
 
-    Object.entries(fieldMappings).forEach(([fieldName, value]) => {
+    Object.entries(fieldMappings).forEach(([fieldName, value]: any) => {
       try {
-        const field = form.getField(fieldName);
+        const field: any = form.getField(fieldName);
         if (field && value) field.setText(String(value));
       } catch {
         // Skip fields absent from template
@@ -144,7 +144,7 @@ export async function fillEjariTemplate(templatePath, contract) {
   }
 }
 
-export async function uploadTenancyPdfToFirebase(pdfBuffer, fileName) {
+export async function uploadTenancyPdfToFirebase(pdfBuffer: any, fileName: any) {
   try {
     const bucket = admin.storage().bucket();
     const file = bucket.file(fileName);

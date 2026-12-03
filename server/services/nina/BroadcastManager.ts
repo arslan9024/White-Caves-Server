@@ -1,6 +1,10 @@
 import PhoneNumberService from './PhoneNumberService.js';
 
 class BroadcastManager {
+  activeCampaigns: any;
+  campaignHistory: any;
+  defaultSettings: any;
+
   constructor() {
     this.activeCampaigns = new Map();
     this.campaignHistory = [];
@@ -15,7 +19,7 @@ class BroadcastManager {
     };
   }
 
-  createCampaign(config) {
+  createCampaign(config: any) {
     const campaign = {
       id: `campaign_${Date.now()}`,
       name: config.name,
@@ -43,20 +47,20 @@ class BroadcastManager {
     return campaign;
   }
 
-  async prepareCampaign(campaignId, numbers, blocklist = []) {
+  async prepareCampaign(campaignId: any, numbers: any, blocklist: any[] = []) {
     const campaign = this.activeCampaigns.get(campaignId);
     if (!campaign) {
       throw new Error('Campaign not found');
     }
 
     const validNumbers = numbers
-      .map(n => PhoneNumberService.validateAndFormat(n))
-      .filter(n => n.valid);
+      .map((n: any) => PhoneNumberService.validateAndFormat(n))
+      .filter((n: any) => n.valid);
 
     const filteredNumbers = PhoneNumberService.filterByBlocklist(validNumbers, blocklist);
 
     const uniqueNumbers = [...new Map(
-      filteredNumbers.map(n => [n.formatted, n])
+      filteredNumbers.map((n: any) => [n.formatted, n])
     ).values()];
 
     campaign.numbers = uniqueNumbers;
@@ -69,7 +73,7 @@ class BroadcastManager {
     return campaign;
   }
 
-  async startCampaign(campaignId, clientPool, onProgress) {
+  async startCampaign(campaignId: any, clientPool: any, onProgress: any) {
     const campaign = this.activeCampaigns.get(campaignId);
     if (!campaign) {
       throw new Error('Campaign not found');
@@ -139,7 +143,7 @@ class BroadcastManager {
     return campaign;
   }
 
-  pauseCampaign(campaignId) {
+  pauseCampaign(campaignId: any) {
     const campaign = this.activeCampaigns.get(campaignId);
     if (campaign && campaign.status === 'running') {
       campaign.status = 'paused';
@@ -149,7 +153,7 @@ class BroadcastManager {
     return false;
   }
 
-  resumeCampaign(campaignId) {
+  resumeCampaign(campaignId: any) {
     const campaign = this.activeCampaigns.get(campaignId);
     if (campaign && campaign.status === 'paused') {
       campaign.status = 'running';
@@ -159,7 +163,7 @@ class BroadcastManager {
     return false;
   }
 
-  cancelCampaign(campaignId) {
+  cancelCampaign(campaignId: any) {
     const campaign = this.activeCampaigns.get(campaignId);
     if (campaign) {
       campaign.status = 'cancelled';
@@ -171,20 +175,20 @@ class BroadcastManager {
     return false;
   }
 
-  getCampaign(campaignId) {
+  getCampaign(campaignId: any) {
     return this.activeCampaigns.get(campaignId);
   }
 
   getActiveCampaigns() {
     return Array.from(this.activeCampaigns.values())
-      .filter(c => ['pending', 'ready', 'running', 'paused'].includes(c.status));
+      .filter((c: any) => ['pending', 'ready', 'running', 'paused'].includes(c.status));
   }
 
   getCampaignHistory() {
     return this.campaignHistory;
   }
 
-  addLog(campaignId, type, message) {
+  addLog(campaignId: any, type: any, message: any) {
     const campaign = this.activeCampaigns.get(campaignId);
     if (campaign) {
       campaign.logs.push({
@@ -195,12 +199,12 @@ class BroadcastManager {
     }
   }
 
-  isWithinShiftHours(settings) {
+  isWithinShiftHours(settings: any) {
     const hour = new Date().getHours();
     return hour >= settings.shiftStart && hour < settings.shiftEnd;
   }
 
-  async waitUntilShiftStart(settings) {
+  async waitUntilShiftStart(settings: any) {
     const now = new Date();
     const nextStart = new Date(now);
     
@@ -213,12 +217,12 @@ class BroadcastManager {
     await this.sleep(waitMs);
   }
 
-  calculateDelay(settings) {
+  calculateDelay(settings: any) {
     const baseDelay = Math.random() * (settings.maxDelay - settings.minDelay) + settings.minDelay;
     return baseDelay / settings.speed;
   }
 
-  async checkExistingChat(client, number) {
+  async checkExistingChat(client: any, number: any) {
     try {
       const chat = await client.getChatById(number);
       return chat && chat.timestamp;
@@ -227,25 +231,25 @@ class BroadcastManager {
     }
   }
 
-  async sendMessage(client, number, message) {
+  async sendMessage(client: any, number: any, message: any) {
     return client.sendMessage(number, message);
   }
 
-  sleep(ms) {
-    return new Promise(resolve => setTimeout(resolve, ms));
+  sleep(ms: any) {
+    return new Promise((resolve: any) => setTimeout(resolve, ms));
   }
 
   getStats() {
     const active = this.getActiveCampaigns();
-    const completed = this.campaignHistory.filter(c => c.status === 'completed');
+    const completed = this.campaignHistory.filter((c: any) => c.status === 'completed');
     
     return {
       activeCampaigns: active.length,
       completedCampaigns: completed.length,
-      totalMessagesSent: completed.reduce((sum, c) => sum + c.stats.sent, 0),
-      totalMessagesFailed: completed.reduce((sum, c) => sum + c.stats.failed, 0),
+      totalMessagesSent: completed.reduce((sum: any, c: any) => sum + c.stats.sent, 0),
+      totalMessagesFailed: completed.reduce((sum: any, c: any) => sum + c.stats.failed, 0),
       averageSuccessRate: completed.length > 0
-        ? completed.reduce((sum, c) => sum + (c.stats.sent / c.stats.total), 0) / completed.length * 100
+        ? completed.reduce((sum: any, c: any) => sum + (c.stats.sent / c.stats.total), 0) / completed.length * 100
         : 0
     };
   }

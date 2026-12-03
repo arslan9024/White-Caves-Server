@@ -102,11 +102,11 @@ class DashboardDataService {
           'Active': activeOwners,
           'Inactive': inactiveOwners
         },
-        byType: ownersByType.reduce((acc, item) => {
+        byType: ownersByType.reduce((acc: any, item: any) => {
           acc[item._id || 'unknown'] = item.count;
           return acc;
         }, {}),
-        topCities: topCities.reduce((acc, item) => {
+        topCities: topCities.reduce((acc: any, item: any) => {
           acc[item._id || 'unknown'] = item.count;
           return acc;
         }, {}),
@@ -150,11 +150,11 @@ class DashboardDataService {
           'Verified': verifiedContacts,
           'Verification Rate': totalContacts > 0 ? `${((verifiedContacts / totalContacts) * 100).toFixed(1)}%` : '0%'
         },
-        byType: contactsByType.reduce((acc, item) => {
+        byType: contactsByType.reduce((acc: any, item: any) => {
           acc[item._id || 'unknown'] = item.count;
           return acc;
         }, {}),
-        byRole: contactsByRole.reduce((acc, item) => {
+        byRole: contactsByRole.reduce((acc: any, item: any) => {
           acc[item._id || 'unknown'] = item.count;
           return acc;
         }, {})
@@ -253,7 +253,7 @@ class DashboardDataService {
       return {
         timestamp: new Date().toISOString(),
         count: logs.length,
-        activities: logs.map(log => ({
+        activities: logs.map((log: any) => ({
           date: log.createdAt,
           user: log.user || 'system',
           action: log.action,
@@ -278,13 +278,13 @@ class DashboardDataService {
       const owners = await PropertyOwner.find().lean().exec();
       
       let qualityScore = 100;
-      const issues = [];
+      const issues: any[] = [];
 
       // Check for missing data
-      const missingEmail = owners.filter(o => !o.email).length;
-      const missingPhone = owners.filter(o => !o.primaryPhone).length;
-      const unverified = owners.filter(o => !o.verified).length;
-      const missingAddress = owners.filter(o => !o.address).length;
+      const missingEmail = owners.filter((o: any) => !o.email).length;
+      const missingPhone = owners.filter((o: any) => !o.primaryPhone).length;
+      const unverified = owners.filter((o: any) => !o.verified).length;
+      const missingAddress = owners.filter((o: any) => !o.address).length;
 
       if (missingEmail > 0) {
         qualityScore -= (3 * (missingEmail / owners.length));
@@ -332,7 +332,7 @@ class DashboardDataService {
    * @param {String} ownerId - Owner ID
    * @returns {Promise<Object>} Portfolio details
    */
-  static async getOwnerPortfolio(ownerId) {
+  static async getOwnerPortfolio(ownerId: any) {
     try {
       const owner = await PropertyOwner.findOne({ ownerId }).lean().exec();
       if (!owner) return { error: 'Owner not found' };
@@ -358,14 +358,14 @@ class DashboardDataService {
         },
         portfolio: {
           'Total Properties': properties.length,
-          'Active Properties': properties.filter(p => p.status === 'active').length,
-          'Total Value': `AED ${properties.reduce((sum, p) => sum + (p.purchasePrice || 0), 0).toLocaleString()}`,
-          'Rented Properties': properties.filter(p => p.rentalStatus === 'rented').length
+          'Active Properties': properties.filter((p: any) => p.status === 'active').length,
+          'Total Value': `AED ${properties.reduce((sum: any, p: any) => sum + (p.purchasePrice || 0), 0).toLocaleString()}`,
+          'Rented Properties': properties.filter((p: any) => p.rentalStatus === 'rented').length
         },
         contacts: {
           'Total': contacts.length,
-          'Agents': contacts.filter(c => c.contactType === 'agent').length,
-          'Managers': contacts.filter(c => c.contactType === 'manager').length
+          'Agents': contacts.filter((c: any) => c.contactType === 'agent').length,
+          'Managers': contacts.filter((c: any) => c.contactType === 'manager').length
         }
       };
     } catch (error: any) {
@@ -380,7 +380,7 @@ class DashboardDataService {
    */
   static async getComparisonReport() {
     try {
-      const stats = {
+      const stats: Record<string, any> = {
         timestamp: new Date().toISOString(),
         current: {
           owners: await PropertyOwner.countDocuments(),
@@ -425,29 +425,29 @@ class DashboardDataService {
 ────────────────────────────────────────────────────────────────────
 `;
 
-      Object.entries(overview.overview).forEach(([key, value]) => {
+      for (const [key, value] of Object.entries((overview as any).overview || {})) {
         report += `  ${key.padEnd(30)}: ${value}\n`;
-      });
+      }
 
       report += `\n📈 OWNER STATISTICS\n────────────────────────────────────────────────────────────────────\n`;
-      Object.entries(owners.summary).forEach(([key, value]) => {
+      for (const [key, value] of Object.entries((owners as any).summary || {})) {
         report += `  ${key.padEnd(30)}: ${value}\n`;
-      });
+      }
 
       report += `\n👥 CONTACT STATISTICS\n────────────────────────────────────────────────────────────────────\n`;
-      Object.entries(contacts.summary).forEach(([key, value]) => {
+      for (const [key, value] of Object.entries((contacts as any).summary || {})) {
         report += `  ${key.padEnd(30)}: ${value}\n`;
-      });
+      }
 
       report += `\n🏢 PROPERTY STATISTICS\n────────────────────────────────────────────────────────────────────\n`;
-      Object.entries(properties.summary).forEach(([key, value]) => {
+      for (const [key, value] of Object.entries((properties as any).summary || {})) {
         report += `  ${key.padEnd(30)}: ${value}\n`;
-      });
+      }
 
       report += `\n✅ DATA QUALITY SCORE: ${quality.overallScore} (${quality.rating})\n`;
 
       report += `\n📋 RECENT ACTIVITY (Last ${activity.count} entries)\n────────────────────────────────────────────────────────────────────\n`;
-      activity.activities.slice(0, 5).forEach(act => {
+      activity?.activities.slice(0, 5).forEach((act: any) => {
         report += `  ${act.date}: ${act.action} on ${act.entity}\n`;
       });
 

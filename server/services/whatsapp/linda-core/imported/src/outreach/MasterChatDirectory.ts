@@ -15,7 +15,20 @@ const LID_BATCH = 50;
 const SYSTEM_MESSAGE = /notification|^e2e|^protocol$|^gp2$|^ciphertext$/i;
 
 export class MasterChatDirectory {
-  constructor(client, { ttlMs = 10 * 60 * 1000, now = () => Date.now() } = {}) {
+    client: any;
+  now: any;
+  phones: any;
+  unresolvedLids: any;
+  loadedAt: any;
+  loading: any;
+  stats: any;
+budget: any;
+  enforce: any;
+  ttlMs: any;
+  directories: any;
+  watched: any;
+
+  constructor(client: any, { ttlMs = 10 * 60 * 1000, now = () => Date.now() }: Record<string, any> = {}) {
     this.client = client;
     this.ttlMs = ttlMs;
     this.now = now;
@@ -32,7 +45,7 @@ export class MasterChatDirectory {
       try {
         const chats = await this.client.getChats();
         const phones = new Set();
-        const lids = [];
+        const lids: any[] = [];
         let direct = 0;
         for (const chat of chats || []) {
           const id = chat?.id;
@@ -74,7 +87,7 @@ export class MasterChatDirectory {
     if (!this.loadedAt || this.now() - this.loadedAt > this.ttlMs) await this.refresh();
   }
 
-  async has(phone) {
+  async has(phone: any) {
     await this.ensureFresh();
     const key = phoneKey(phone);
     if (this.phones.has(key)) return true;
@@ -87,7 +100,7 @@ export class MasterChatDirectory {
     }
   }
 
-  markChat(phone) {
+  markChat(phone: any) {
     this.phones.add(phoneKey(phone));
   }
 }
@@ -97,7 +110,12 @@ export class MasterChatDirectory {
  * allowed; recipients without a chat consume one budget slot (or are deferred).
  */
 export class NewConversationGuard {
-  constructor({ budget, enforce = budget?.config?.enforce ?? true, ttlMs } = {}) {
+    budget: any;
+  enforce: any;
+  ttlMs: any;
+  directories: any;
+  watched: any;
+constructor({ budget, enforce = budget?.config?.enforce ?? true, ttlMs }: Record<string, any> = {}) {
     this.budget = budget;
     this.enforce = enforce;
     this.ttlMs = ttlMs;
@@ -105,7 +123,7 @@ export class NewConversationGuard {
     this.watched = new WeakSet();
   }
 
-  directoryFor(client) {
+  directoryFor(client: any) {
     if (!client || typeof client !== 'object') return null;
     let directory = this.directories.get(client);
     if (!directory) {
@@ -115,7 +133,7 @@ export class NewConversationGuard {
     return directory;
   }
 
-  async hasChat(client, phone) {
+  async hasChat(client: any, phone: any) {
     const directory = this.directoryFor(client);
     if (!directory) return false;
     try {
@@ -127,7 +145,7 @@ export class NewConversationGuard {
   }
 
   /** @returns {{allowed: boolean, isNew: boolean, counted?: boolean, reason?: string, retryAt?: Date}} */
-  async reserve({ account, client, phone, source }) {
+  async reserve({ account, client, phone, source }: any) {
     if (!this.enforce || !this.budget) return { allowed: true, isNew: false };
     if (this.budget.has(account, phone)) return { allowed: true, isNew: false };
     if (await this.hasChat(client, phone)) return { allowed: true, isNew: false };
@@ -141,18 +159,18 @@ export class NewConversationGuard {
    * an outgoing 1:1 message into a chat with no earlier message is recorded in
    * the ledger as source "phone". Chats the contact started are not counted.
    */
-  watch(client, account, { onRecorded = null } = {}) {
+  watch(client: any, account: any, { onRecorded = null }: Record<string, any> = {}) {
     if (!client?.on || !account || this.watched.has(client)) return false;
     this.watched.add(client);
-    client.on('message_create', message => {
+    client.on('message_create', (message: any) => {
       this.notePhoneStarted(client, account, message)
-        .then(result => result?.counted && onRecorded?.(result))
+        .then((result: any) => result?.counted && onRecorded?.(result))
         .catch(() => {});
     });
     return true;
   }
 
-  async notePhoneStarted(client, account, message) {
+  async notePhoneStarted(client: any, account: any, message: any) {
     if (!this.budget || !message?.fromMe || message.isStatus) return null;
     const to = message.to || message.id?.remote?._serialized || message.id?.remote;
     if (typeof to !== 'string' || !/@(c\.us|lid)$/.test(to)) return null;
@@ -175,7 +193,7 @@ export class NewConversationGuard {
       const chat = await message.getChat();
       const messages = await chat.fetchMessages({ limit: 10 });
       const ownId = message.id?._serialized;
-      earlier = messages.some(item =>
+      earlier = messages.some((item: any) =>
         item?.id?._serialized !== ownId &&
         !SYSTEM_MESSAGE.test(String(item?.type || '')) &&
         (Number(item?.timestamp) || 0) <= (Number(message.timestamp) || Infinity));

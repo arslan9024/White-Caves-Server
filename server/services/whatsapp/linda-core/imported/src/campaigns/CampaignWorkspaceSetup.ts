@@ -19,25 +19,25 @@ export function createTerminalCampaigns({
   googleSheetsManager,
   logBot,
   newConversationGuard = getNewConversationGuard(),
-}) {
+}: any) {
   const accounts = () => {
     const configured = accountConfigManager?.getAllAccounts() || [];
-    return [...accountClients.keys()].map(phone => ({
+    return [...accountClients.keys()].map((phone: any) => ({
       phone,
       name:
-        configured.find(account => account.phoneNumber === phone)
+        configured.find((account: any) => account.phoneNumber === phone)
           ?.displayName || phone,
       active: connectionManagers.get(phone)?.state === 'CONNECTED',
     }));
   };
   const workingHours = workingHoursConfig();
-  workingHours.warnings.forEach(warning => logBot(warning, 'warn'));
+  workingHours.warnings.forEach((warning: any) => logBot(warning, 'warn'));
   const workspace = new CampaignWorkspace({
     directory: path.resolve('data', 'campaign-workspace'),
     accounts,
     workingHours,
-    log: (message, level = 'error') => logBot(message, level),
-    checkRecipient: async (campaign, contact) => {
+    log: (message: any, level = 'error') => logBot(message, level),
+    checkRecipient: async (campaign: any, contact: any) => {
       if (mongoose.connection.readyState !== 1) {
         return {
           allowed: false,
@@ -62,7 +62,7 @@ export function createTerminalCampaigns({
       ) {
         return { allowed: false, reason: 'Recipient opted out.' };
       }
-      const limit = await campaignRateLimiter.canSendMessage(
+      const limit: any = await campaignRateLimiter.canSendMessage(
         campaign.id,
         campaign.accountPhone,
         10,
@@ -101,13 +101,13 @@ export function createTerminalCampaigns({
       }
       return { allowed: true };
     },
-    sendRecipient: async (campaign, contact, text, attachments) => {
+    sendRecipient: async (campaign: any, contact: any, text: any, attachments: any) => {
       const client = accountClients.get(campaign.accountPhone);
-      const messages = [];
+      const messages: any[] = [];
       if (!attachments.length || text.length > 1024) {
         messages.push({ content: text });
       }
-      attachments.forEach((file, index) =>
+      attachments.forEach((file: any, index: any) =>
         messages.push({
           content: new whatsapp.MessageMedia(file.mime, file.data, file.name),
           options: {
@@ -122,11 +122,11 @@ export function createTerminalCampaigns({
       try {
         for (const [index, message] of messages.entries()) {
           if (index > 0) {
-            await new Promise(resolve =>
+            await new Promise((resolve: any) =>
               setTimeout(resolve, sendingDelay(campaign)),
             );
           }
-          const limit = await campaignRateLimiter.canSendMessage(
+          const limit: any = await campaignRateLimiter.canSendMessage(
             campaign.id,
             campaign.accountPhone,
             10,
@@ -134,7 +134,7 @@ export function createTerminalCampaigns({
           if (!limit.allowed) {
             throw new Error(limit.reason || 'Sending limit reached.');
           }
-          const reservation = await campaignService.reserveCampaignMessage(
+          const reservation: any = await campaignService.reserveCampaignMessage(
             campaign.id,
             contact.phone,
             contact.name,
@@ -184,7 +184,7 @@ export function createTerminalCampaigns({
               reservation.log.messageId,
             );
           if (!recorded.success) {
-            const error = new Error(
+            const error: any = new Error(
               'Sent, but delivery log update failed. Do not resend without checking WhatsApp.',
             );
             error.deliveryUnknown = true;
@@ -204,7 +204,7 @@ export function createTerminalCampaigns({
   workspace.initialize();
   return new TerminalCampaignMenu({
     workspace,
-    readSheet: async (id, range) => {
+    readSheet: async (id: any, range: any) => {
       if (!googleSheetsManager?.sheetsAPI) {
         throw new Error(
           'Google Sheets is not initialized. Configure the existing Google service account first.',

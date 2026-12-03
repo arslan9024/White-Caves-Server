@@ -92,16 +92,16 @@ const signatureTokenSchema = new mongoose.Schema(
 );
 
 // Generate secure token
-signatureTokenSchema.statics.generateToken = function () {
+signatureTokenSchema.statics.generateToken = function (this: any) {
   return crypto.randomBytes(32).toString('hex');
 };
 
 // Create token for signer
-signatureTokenSchema.statics.createForSigner = async function (
-  contractId,
-  signerId,
-  signerType,
-  createdByUserId
+signatureTokenSchema.statics.createForSigner = async function (this: any, 
+  contractId: any,
+  signerId: any,
+  signerType: any,
+  createdByUserId: any
 ) {
   const token = this.generateToken();
   const expiresAt = new Date();
@@ -121,37 +121,37 @@ signatureTokenSchema.statics.createForSigner = async function (
 };
 
 // Methods
-signatureTokenSchema.methods.isExpired = function () {
+signatureTokenSchema.methods.isExpired = function (this: any) {
   return new Date() > this.expiresAt;
 };
 
-signatureTokenSchema.methods.isActive = function () {
+signatureTokenSchema.methods.isActive = function (this: any) {
   return this.status === 'active' && !this.isExpired();
 };
 
-signatureTokenSchema.methods.markAsUsed = async function () {
+signatureTokenSchema.methods.markAsUsed = async function (this: any) {
   this.usedAt = new Date();
   this.status = 'used';
   return this.save();
 };
 
-signatureTokenSchema.methods.markAsExpired = async function () {
+signatureTokenSchema.methods.markAsExpired = async function (this: any) {
   this.status = 'expired';
   return this.save();
 };
 
-signatureTokenSchema.methods.revoke = async function (reason = '') {
+signatureTokenSchema.methods.revoke = async function (this: any, reason = '') {
   this.status = 'revoked';
   return this.save();
 };
 
-signatureTokenSchema.methods.markEmailSent = async function () {
+signatureTokenSchema.methods.markEmailSent = async function (this: any) {
   this.emailSent = true;
   this.emailSentAt = new Date();
   return this.save();
 };
 
-signatureTokenSchema.methods.addReminder = async function (reminderType) {
+signatureTokenSchema.methods.addReminder = async function (this: any, reminderType: any) {
   if (!this.reminders) {
     this.reminders = [];
   }
@@ -166,7 +166,7 @@ signatureTokenSchema.methods.addReminder = async function (reminderType) {
 };
 
 // Statics
-signatureTokenSchema.statics.findByToken = async function (token) {
+signatureTokenSchema.statics.findByToken = async function (this: any, token: any) {
   const signatureToken = await this.findOne({ token, status: 'active' });
 
   if (!signatureToken) {
@@ -181,7 +181,7 @@ signatureTokenSchema.statics.findByToken = async function (token) {
   return signatureToken;
 };
 
-signatureTokenSchema.statics.getPendingTokens = async function (contractId) {
+signatureTokenSchema.statics.getPendingTokens = async function (this: any, contractId: any) {
   return this.find({
     contractId,
     status: 'active',
@@ -189,14 +189,14 @@ signatureTokenSchema.statics.getPendingTokens = async function (contractId) {
   }).populate('signerId', 'name email');
 };
 
-signatureTokenSchema.statics.getExpiredTokens = async function () {
+signatureTokenSchema.statics.getExpiredTokens = async function (this: any) {
   return this.find({
     status: 'active',
     expiresAt: { $lt: new Date() },
   });
 };
 
-signatureTokenSchema.statics.cleanupExpiredTokens = async function () {
+signatureTokenSchema.statics.cleanupExpiredTokens = async function (this: any) {
   const expiredTokens = await this.getExpiredTokens();
 
   for (const token of expiredTokens) {

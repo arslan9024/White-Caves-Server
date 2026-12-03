@@ -59,7 +59,7 @@ router.post('/ejari-submit', requireMinRole('agent'), submitEjari);
 router.post('/translate', requireMinRole('agent'), translateAi);
 
 // Documents Hub & Vault
-router.use('/documents', (_req, res, next) => {
+router.use('/documents', (_req: any, res: any, next: any) => {
   res.setHeader('Cache-Control', 'no-store');
   next();
 });

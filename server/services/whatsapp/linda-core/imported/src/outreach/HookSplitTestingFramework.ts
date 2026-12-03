@@ -7,13 +7,15 @@
  */
 
 export class HookSplitTestingFramework {
-  constructor({ hooks = [] } = {}) {
+  hooks: any;
+
+  constructor({ hooks = [] }: Record<string, any> = {}) {
     /** @type {Map<string, { sent: number, replied: number }>} */
     this.hooks = new Map();
-    hooks.forEach(h => this.registerHook(h));
+    hooks.forEach((h: any) => this.registerHook(h));
   }
 
-  registerHook(hookText) {
+  registerHook(hookText: any) {
     if (!this.hooks.has(hookText)) {
       this.hooks.set(hookText, { sent: 0, replied: 0 });
     }
@@ -41,12 +43,12 @@ export class HookSplitTestingFramework {
     return list[Math.floor(Math.random() * list.length)];
   }
 
-  recordDispatch(hookText) {
+  recordDispatch(hookText: any) {
     if (!this.hooks.has(hookText)) this.registerHook(hookText);
     this.hooks.get(hookText).sent++;
   }
 
-  recordResponse(hookText) {
+  recordResponse(hookText: any) {
     if (this.hooks.has(hookText)) {
       this.hooks.get(hookText).replied++;
     }

@@ -15,8 +15,8 @@ export class DeveloperNocConditionAuditor {
    * @param {boolean} [checklist.hasPendingModifications=false]
    * @returns {Object}
    */
-  auditNocReadiness(checklist) {
-    const blockers = [];
+  auditNocReadiness(checklist: any) {
+    const blockers: any[] = [];
 
     if (!checklist.isMollakServiceChargeCleared) {
       blockers.push('Outstanding Mollak building service charges must be settled in full.');

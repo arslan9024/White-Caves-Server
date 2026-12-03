@@ -36,7 +36,7 @@ router.post(
       select: { id: true, phone: true, name: true },
     });
 
-    const targetLeads = leads.filter(l => !!l.phone);
+    const targetLeads = leads.filter((l: any) => !!l.phone);
 
     if (targetLeads.length === 0) {
       res.status(404).json({ error: 'No valid leads found matching the filter' });
@@ -44,7 +44,7 @@ router.post(
     }
 
     // 2. Check Opt-outs
-    const phones = targetLeads.map(l => l.phone as string);
+    const phones = targetLeads.map((l: any) => l.phone as string);
     const optOuts = await prisma.whatsAppConsent.findMany({
       where: {
         phone: { in: phones },
@@ -52,8 +52,8 @@ router.post(
       },
     });
 
-    const optOutSet = new Set(optOuts.map(o => o.phone));
-    const validLeads = targetLeads.filter(l => !optOutSet.has(l.phone as string));
+    const optOutSet = new Set(optOuts.map((o: any) => o.phone));
+    const validLeads = targetLeads.filter((l: any) => !optOutSet.has(l.phone as string));
 
     // 3. Create BroadcastStat tracking
     const stat = await prisma.broadcastStat.create({

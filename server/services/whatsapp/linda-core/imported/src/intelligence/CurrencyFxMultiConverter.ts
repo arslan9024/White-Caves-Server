@@ -16,25 +16,27 @@ export const STANDARD_AED_PEGS = Object.freeze({
 });
 
 export class CurrencyFxMultiConverter {
-  constructor({ rates = STANDARD_AED_PEGS } = {}) {
+  rates: any;
+
+  constructor({ rates = STANDARD_AED_PEGS }: Record<string, any> = {}) {
     this.rates = { ...rates };
   }
 
-  convertToAed(amount, currencyCode = 'USD') {
+  convertToAed(amount: any, currencyCode = 'USD') {
     if (!amount || amount <= 0) return 0;
     const code = currencyCode.toUpperCase().trim();
     const rate = this.rates[code] || 1.0;
     return Math.round(amount * rate);
   }
 
-  convertFromAed(aedAmount, targetCurrency = 'USD') {
+  convertFromAed(aedAmount: any, targetCurrency = 'USD') {
     if (!aedAmount || aedAmount <= 0) return 0;
     const code = targetCurrency.toUpperCase().trim();
     const rate = this.rates[code] || 1.0;
     return Number((aedAmount / rate).toFixed(2));
   }
 
-  formatDualPrice(aedAmount, currencyCode = 'USD') {
+  formatDualPrice(aedAmount: any, currencyCode = 'USD') {
     const converted = this.convertFromAed(aedAmount, currencyCode);
     return `${aedAmount.toLocaleString()} AED (~${converted.toLocaleString()} ${currencyCode.toUpperCase()})`;
   }

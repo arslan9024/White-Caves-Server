@@ -1,6 +1,12 @@
 import { lindaMultiSimPool } from './LindaMultiSimPoolService.js';
 
-  export async function handleInboundWhatsAppMessage(account: PoolAccountConfig, fromPhone: string, body: string, senderPhone?: string) {
+declare const log: any;
+declare const getSocketServer: any;
+declare const isPrimaryMasterAccount: any;
+declare const processLandlordAvailabilityReply: any;
+type PoolAccountConfig = any;
+
+export async function handleInboundWhatsAppMessage(this: any, account: PoolAccountConfig, fromPhone: string, body: string, senderPhone?: string) {
     // 0. Strict Anti-Spam Guard: NEVER auto-process or reply to WhatsApp group chats, status broadcasts, or channels
     const lowerFrom = String(fromPhone || '').toLowerCase();
     if (
@@ -70,7 +76,7 @@ import { lindaMultiSimPool } from './LindaMultiSimPoolService.js';
       if (classified.category === 'IDENTITY_QUERY' && classified.autoReplyText) {
         log.info(`[DH2 Identity Query] Landlord ${fromPhone} asked who this is. Sending locked identity reply.`);
         const engine = this.getEngineForAccount(account);
-        await engine.sendMessage(fromPhone, classified.autoReplyText).catch(err => {
+        await engine.sendMessage(fromPhone, classified.autoReplyText).catch((err: any) => {
           log.warn(`Failed to dispatch identity reply to ${fromPhone}:`, err?.message);
         });
 

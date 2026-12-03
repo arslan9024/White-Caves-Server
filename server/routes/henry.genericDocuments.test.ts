@@ -23,12 +23,12 @@ const owner = '1'.repeat(24), id = '2'.repeat(24), entity = '3'.repeat(24);
 const revision = new Date('2026-10-18T12:00:00Z');
 const original = Buffer.from('%PDF-1.7 synthetic original');
 function metadata(type: GenericDocumentType) {
-  const values = Object.fromEntries(genericDocumentRegistry[type].fields.map(spec => [spec.key,
+  const values = Object.fromEntries(genericDocumentRegistry[type].fields.map((spec: any) => [spec.key,
     spec.kind === 'date' ? spec.key === 'endDate' || spec.key === 'expiryDate' ? '31/12/2027' : '01/01/2027'
       : spec.kind === 'amount' ? 0 : spec.key === 'documentReference' ? 'SYNTHETIC-42' : 'SYNTHETIC VALUE']));
   return { docType: type, referenceNumber: 'SYNTHETIC-42', reviewConfirmed: true, extractedJson: {
     documentType: type, documentReference: 'SYNTHETIC-42', values, demoOnly: false, reviewConfirmed: true,
-    diagnostics: { fields: Object.fromEntries(Object.keys(values).map(key => [key, {
+    diagnostics: { fields: Object.fromEntries(Object.keys(values).map((key: any) => [key, {
       state: 'extracted', source: 'review', values: [],
     }])), sourceText: '', warnings: [], coverage: 0 },
   } };
@@ -75,7 +75,7 @@ describe('generic Henry archival and dossier boundaries', () => {
     expect(() => prepareDocument({ ...input, referenceNumber: '', extractedJson: { ...input.extractedJson, documentReference: '' } }, owner)).toThrow();
     expect(() => prepareDocument({ ...input, extractedJson: { ...input.extractedJson, documentType: 'passport' } }, owner)).toThrow();
     for (const key of Object.keys(input.extractedJson.values)) {
-      if (!genericDocumentRegistry[type].fields.find(spec => spec.key === key)?.required) continue;
+      if (!genericDocumentRegistry[type].fields.find((spec: any) => spec.key === key)?.required) continue;
       expect(() => prepareDocument({ ...input, extractedJson: { ...input.extractedJson,
         values: { ...input.extractedJson.values, [key]: '' } } }, owner)).toThrow();
     }
@@ -100,7 +100,7 @@ describe('generic Henry archival and dossier boundaries', () => {
       }
     } finally { clock.mockRestore(); }
   });
-  it.each(genericDocumentTypes.filter(type => type !== 'ejari' && type !== 'trade_licence'))(
+  it.each(genericDocumentTypes.filter((type: any) => type !== 'ejari' && type !== 'trade_licence'))(
     'never guesses %s expiry from its issue, agreement or cheque date', type => {
       const prepared = prepareDocument(metadata(type), owner);
       expect(prepared.expiryAt).toBeNull();
@@ -154,15 +154,15 @@ describe('generic Henry archival and dossier boundaries', () => {
     expect((await patch({ status: 'signed', confirmed: true, updatedAt: revision.toISOString() })).status).toBe(404);
   });
   it('lists real types separately, requires signed agency/sale/NOC and never treats cheques as payment', () => {
-    const rows = genericDocumentTypes.map(docType => ({ id, docType, lifecycleStatus: 'draft' }));
+    const rows = genericDocumentTypes.map((docType: any) => ({ id, docType, lifecycleStatus: 'draft' }));
     const transaction = workflowChecklist('transaction', rows, true);
-    expect(transaction.find(item => item.requirement === 'inventory_receipt')?.status).toBe('present');
-    expect(transaction.find(item => item.requirement === 'inventory_cheque')?.status).toBe('present');
-    expect(transaction.find(item => item.requirement === 'inventory_agency_form')?.status).toBe('missing');
-    expect(transaction.find(item => item.requirement === 'signed_sale_agreement')?.status).toBe('missing');
+    expect(transaction.find((item: any) => item.requirement === 'inventory_receipt')?.status).toBe('present');
+    expect(transaction.find((item: any) => item.requirement === 'inventory_cheque')?.status).toBe('present');
+    expect(transaction.find((item: any) => item.requirement === 'inventory_agency_form')?.status).toBe('missing');
+    expect(transaction.find((item: any) => item.requirement === 'signed_sale_agreement')?.status).toBe('missing');
     const tenancy = workflowChecklist('tenancy', rows, true);
-    expect(tenancy.find(item => item.requirement === 'inventory_ejari')?.status).toBe('present');
-    expect(tenancy.find(item => item.requirement === 'signed_agreement')?.status).toBe('missing');
+    expect(tenancy.find((item: any) => item.requirement === 'inventory_ejari')?.status).toBe('present');
+    expect(tenancy.find((item: any) => item.requirement === 'signed_agreement')?.status).toBe('missing');
   });
   it.each(['agency_form', 'sale_agreement'] as const)('selects latest complete manually signed %s and excludes drafts/incomplete records', async type => {
     const input = metadata(type);
@@ -173,7 +173,7 @@ describe('generic Henry archival and dossier boundaries', () => {
     const answer = answerDossier('latest_signed_agreement', dossier);
     expect(answer.citations).toMatchObject([{ documentId: id, field: 'values.documentReference', value: 'SYNTHETIC-42' }]);
     const summary = answerDossier('agreement_summary', dossier);
-    expect(summary.citations.map(citation => citation.field)).toEqual(genericDocumentRegistry[type].fields.map(spec => `values.${spec.key}`));
+    expect(summary.citations.map((citation: any) => citation.field)).toEqual(genericDocumentRegistry[type].fields.map((spec: any) => `values.${spec.key}`));
     dossier.rows[1].extractedJson = { ...input.extractedJson, values: { ...input.extractedJson.values, documentReference: '' } };
     expect(answerDossier('latest_signed_agreement', dossier).citations).toEqual([]);
   });
@@ -190,7 +190,7 @@ describe('generic Henry archival and dossier boundaries', () => {
     const dossier = await readDossier(owner, 'transaction', entity);
     const answer = answerDossier('agreement_summary', dossier);
     expect(answer.citations).toHaveLength(genericDocumentRegistry.sale_agreement.fields.length);
-    expect(answer.citations.find(citation => citation.field === 'values.sellerName')).toMatchObject({
+    expect(answer.citations.find((citation: any) => citation.field === 'values.sellerName')).toMatchObject({
       value: input.extractedJson.values.sellerName, passages: [{ text: input.extractedJson.values.sellerName, origin: 'ocr_or_native_pdf' }],
     });
     expect(db.henryScannedDocument.updateMany).not.toHaveBeenCalled();

@@ -5,6 +5,11 @@ import logger from '../utils/logger.js';
  * Supports DeepSeek API (free tier) and Ollama (local, privacy-first)
  */
 class PlanAIService {
+  aiModel: any;
+  deepseekApiKey: any;
+  ollamaHost: any;
+  requestTimeout: any;
+
   constructor(aiModel = 'deepseek', deepseekApiKey = null, ollamaHost = 'http://localhost:11434') {
     this.aiModel = aiModel;
     this.deepseekApiKey = deepseekApiKey || process.env.DEEPSEEK_API_KEY;
@@ -17,7 +22,7 @@ class PlanAIService {
   /**
    * Set AI model dynamically
    */
-  setModel(model) {
+  setModel(model: any) {
     if (['deepseek', 'ollama'].includes(model)) {
       this.aiModel = model;
       logger.info(`AI model switched to: ${model}`);
@@ -37,7 +42,7 @@ class PlanAIService {
   async checkOllamaAvailability() {
     try {
       const response = await fetch(`${this.ollamaHost}/api/tags`, {
-        timeout: 5000
+        signal: AbortSignal.timeout(5000)
       });
       return response.ok;
     } catch {
@@ -68,7 +73,7 @@ class PlanAIService {
   /**
    * Generate content with AI
    */
-  async generateContent(prompt, context = '') {
+  async generateContent(prompt: any, context = '') {
     try {
       if (this.aiModel === 'deepseek') {
         return await this.deepseekGenerate(prompt, context);
@@ -88,7 +93,7 @@ class PlanAIService {
   /**
    * DeepSeek API integration (free tier)
    */
-  async deepseekGenerate(prompt, context = '') {
+  async deepseekGenerate(prompt: any, context = '') {
     try {
       if (!this.deepseekApiKey) {
         throw new Error('DeepSeek API key not configured');
@@ -151,7 +156,7 @@ class PlanAIService {
   /**
    * Ollama local integration (privacy-first, no API key needed)
    */
-  async ollamaGenerate(prompt, context = '') {
+  async ollamaGenerate(prompt: any, context = '') {
     try {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), this.requestTimeout);
@@ -204,7 +209,7 @@ Response:`,
   /**
    * Improve existing plan content
    */
-  async improvePlan(planContent, focusAreas = []) {
+  async improvePlan(planContent: any, focusAreas: any[] = []) {
     const focusText = focusAreas.length > 0 
       ? `Focus on improving: ${focusAreas.join(', ')}.`
       : 'Improve overall quality.';
@@ -222,7 +227,7 @@ Provide an improved version with better structure, clearer objectives, and more 
   /**
    * Generate new plan from scratch
    */
-  async generatePlan(planType, requirements = '') {
+  async generatePlan(planType: any, requirements = '') {
     const prompt = `Generate a comprehensive markdown document for a ${planType} business plan.
 ${requirements ? `Requirements: ${requirements}` : ''}
 
@@ -243,7 +248,7 @@ Format as professional markdown with clear headers and actionable items.`;
   /**
    * Summarize a plan
    */
-  async summarizePlan(planContent) {
+  async summarizePlan(planContent: any) {
     const prompt = `Summarize this business plan in 5-7 bullet points covering:
 1. Main objectives
 2. Key actions
@@ -260,7 +265,7 @@ ${planContent}`;
   /**
    * Extract action items from plan
    */
-  async extractActionItems(planContent) {
+  async extractActionItems(planContent: any) {
     const prompt = `Extract all actionable items from this plan and organize them by:
 1. Priority (High/Medium/Low)
 2. Owner/Department
@@ -278,7 +283,7 @@ ${planContent}`;
   /**
    * Brainstorm ideas for a topic
    */
-  async brainstormIdeas(topic, existingContext = '') {
+  async brainstormIdeas(topic: any, existingContext = '') {
     const contextText = existingContext ? `\nExisting context: ${existingContext}` : '';
     
     const prompt = `Brainstorm innovative ideas for: ${topic}${contextText}
@@ -297,7 +302,7 @@ Format as detailed markdown.`;
 }
 
 // Export singleton
-let planAIServiceInstance = null;
+let planAIServiceInstance: PlanAIService | null = null;
 
 export function getPlanAIService(aiModel = 'deepseek') {
   if (!planAIServiceInstance) {

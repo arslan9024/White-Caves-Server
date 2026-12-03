@@ -3,5 +3,5 @@ export function findMissingOpenApiPaths(
   openApiPaths: Record<string, unknown>,
 ): string[] {
   const documented = new Set(Object.keys(openApiPaths));
-  return registeredPaths.filter((p) => !documented.has(p));
+  return registeredPaths.filter((p: any) => !documented.has(p));
 }

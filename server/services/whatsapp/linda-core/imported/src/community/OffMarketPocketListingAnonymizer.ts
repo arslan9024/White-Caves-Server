@@ -16,7 +16,7 @@ export class OffMarketPocketListingAnonymizer {
    * @param {number} rawListing.priceAed
    * @returns {Object}
    */
-  anonymizeListing(rawListing) {
+  anonymizeListing(rawListing: any) {
     const sanitizedUnitDescriptor = rawListing.unitNumber
       ? `High-Floor / Premium Cluster Unit`
       : 'Exclusive Private Unit';

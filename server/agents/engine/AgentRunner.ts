@@ -109,7 +109,7 @@ export class SanctumAgentRunner {
       try {
         output = await Promise.race([
           this.dispatchSpecialistLogic(targetAgent, request.taskType, request.payload),
-          new Promise<never>((_, reject) => {
+          new Promise<never>((_: any, reject: any) => {
             controller.signal.addEventListener('abort', () =>
               reject(new Error(`Agent ${targetAgent.id} timed out after ${AGENT_TIMEOUT_MS}ms`))
             );

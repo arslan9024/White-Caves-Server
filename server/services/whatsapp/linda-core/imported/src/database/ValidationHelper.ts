@@ -8,8 +8,8 @@ class ValidationHelper {
   /**
    * Validate composite key uniqueness before insert/update
    */
-  static async validateCompositeKey(Property, clusterId, unitNumber, excludeId = null) {
-    const query = { clusterId, unitNumber };
+  static async validateCompositeKey(Property: any, clusterId: any, unitNumber: any, excludeId = null) {
+    const query: Record<string, any> = { clusterId, unitNumber };
     if (excludeId) {
       query._id = { $ne: excludeId };
     }
@@ -32,8 +32,8 @@ class ValidationHelper {
    * - All tenant and landlord personIds must exist
    * - Property must exist
    */
-  static async validatePropertyTenancy(PropertyTenancy, tenancyData, Person, Property) {
-    const errors = [];
+  static async validatePropertyTenancy(PropertyTenancy: any, tenancyData: any, Person: any, Property: any) {
+    const errors: any[] = [];
 
     // Validate tenant
     if (tenancyData.tenantPersonId) {
@@ -73,7 +73,7 @@ class ValidationHelper {
     // Validate cheques sum equals contract amount
     if (tenancyData.paymentSchedule && tenancyData.paymentSchedule.cheques) {
       const totalChequeAmount = tenancyData.paymentSchedule.cheques.reduce(
-        (sum, cheque) => sum + cheque.chequeAmount,
+        (sum: any, cheque: any) => sum + cheque.chequeAmount,
         0
       );
 
@@ -121,8 +121,8 @@ class ValidationHelper {
    * - Check no duplicate ownership link
    * - Ownership percentage valid (0-100)
    */
-  static async validatePropertyOwnership(PropertyOwnership, ownershipData, Person, Property) {
-    const errors = [];
+  static async validatePropertyOwnership(PropertyOwnership: any, ownershipData: any, Person: any, Property: any) {
+    const errors: any[] = [];
 
     // Validate person
     if (ownershipData.personId) {
@@ -180,8 +180,8 @@ class ValidationHelper {
   /**
    * Validate all landlords own the property
    */
-  static async validateLandlordsOwnProperty(landlordIds, propertyId, PropertyOwnership) {
-    const errors = [];
+  static async validateLandlordsOwnProperty(landlordIds: any, propertyId: any, PropertyOwnership: any) {
+    const errors: any[] = [];
 
     for (const landlordId of landlordIds) {
       const ownership = await PropertyOwnership.findOne({
@@ -206,9 +206,9 @@ class ValidationHelper {
    * - Sold cannot be combined with active statuses
    * - Rent + Sale + Both should not all coexist
    */
-  static async validateAvailabilityStatuses(statusIds, AvailabilityStatus) {
-    const errors = [];
-    const statuses = [];
+  static async validateAvailabilityStatuses(statusIds: any, AvailabilityStatus: any) {
+    const errors: any[] = [];
+    const statuses: any[] = [];
 
     // Fetch status details
     for (const statusId of statusIds) {
@@ -219,7 +219,7 @@ class ValidationHelper {
     }
 
     // Check for conflicting statuses
-    const hasAvailable = statuses.some(s => s === 'available_for_rent' || s === 'available_for_sale' || s === 'available_for_both');
+    const hasAvailable = statuses.some((s: any) => s === 'available_for_rent' || s === 'available_for_sale' || s === 'available_for_both');
     const hasNotAvailable = statuses.includes('not_available');
     const hasSold = statuses.includes('sold');
 
@@ -246,7 +246,7 @@ class ValidationHelper {
    * Check for overlapping tenancies
    * - Prevent a property from having two active tenancies at same time
    */
-  static async checkTenancyConflict(PropertyTenancy, propertyId, newTenancy) {
+  static async checkTenancyConflict(PropertyTenancy: any, propertyId: any, newTenancy: any) {
     // Check for overlapping active tenancies
     const overlapping = await PropertyTenancy.findOne({
       propertyId,
@@ -274,7 +274,7 @@ class ValidationHelper {
    * Validate person can have multiple roles
    * (A person cannot be both owner and tenant of SAME property, but can have different roles in different properties)
    */
-  static async validatePersonRoles(personId, propertyId, PropertyOwnership, PropertyTenancy) {
+  static async validatePersonRoles(personId: any, propertyId: any, PropertyOwnership: any, PropertyTenancy: any) {
     const isOwner = await PropertyOwnership.findOne({
       personId,
       propertyId,
@@ -301,8 +301,8 @@ class ValidationHelper {
    * Validate duplicate person detection
    * Check if person with same firstName + lastName + mobile exists
    */
-  static async checkPersonDuplicates(Person, firstName, lastName, mobile, excludeId = null) {
-    const query = {
+  static async checkPersonDuplicates(Person: any, firstName: any, lastName: any, mobile: any, excludeId = null) {
+    const query: Record<string, any> = {
       firstName: new RegExp(`^${firstName}$`, 'i'),
       lastName: new RegExp(`^${lastName}$`, 'i'),
       mobile
@@ -324,7 +324,7 @@ class ValidationHelper {
   /**
    * Validate property composite key
    */
-  static async validatePropertyCompositeKey(clusterId, unitNumber) {
+  static async validatePropertyCompositeKey(clusterId: any, unitNumber: any) {
     if (!clusterId || !unitNumber) {
       return {
         valid: false,

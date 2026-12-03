@@ -41,7 +41,9 @@ export class ChromiumProfileOptimizer {
    * @param {Object} [options]
    * @param {number} [options.maxMemoryMb=384] - V8 / Chromium JS memory ceiling per tab
    */
-  constructor({ maxMemoryMb = 384 } = {}) {
+  maxMemoryMb: any;
+
+  constructor({ maxMemoryMb = 384 }: Record<string, any> = {}) {
     this.maxMemoryMb = maxMemoryMb;
   }
 
@@ -53,7 +55,7 @@ export class ChromiumProfileOptimizer {
    * @param {string} [params.proxyServer]
    * @returns {string[]}
    */
-  buildPuppeteerArgs({ extraArgs = [], proxyServer = null } = {}) {
+  buildPuppeteerArgs({ extraArgs = [], proxyServer = null }: Record<string, any> = {}) {
     const args = [...DEFAULT_OPTIMIZED_FLAGS];
 
     // Memory ceiling clamp

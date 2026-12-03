@@ -21,7 +21,7 @@ router.post('/', inboundWebhookHandler);
 router.post('/send', requireRole('owner'), sendMessageHandler);
 router.post('/template', requireRole('owner'), sendTemplateHandler);
 router.get('/status', requireRole('owner'), getStatusHandler);
-router.get('/dlq', requireRole('owner'), (_req, res) => {
+router.get('/dlq', requireRole('owner'), (_req: any, res: any) => {
   res.json({ success: true, entries: metaWebhookDlq.list() });
 });
 router.post('/image', requireRole('owner'), sendImageHandler);

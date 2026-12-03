@@ -12,7 +12,7 @@ export class ExpatMortgageEstimator {
     interestRatePercent = 4.5,
     tenureYears = 25,
     isExpat = true,
-  }) {
+  }: any) {
     if (!propertyPriceAed || propertyPriceAed <= 0) throw new Error('propertyPriceAed is required');
 
     // UAE Central Bank: Expat max LTV 80% (properties <= 5M), Nationals 85%

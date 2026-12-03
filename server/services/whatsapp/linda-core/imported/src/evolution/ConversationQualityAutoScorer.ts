@@ -13,7 +13,7 @@ export class ConversationQualityAutoScorer {
    * @param {boolean} [session.viewingBooked=false]
    * @returns {Object}
    */
-  scoreSession(session) {
+  scoreSession(session: any) {
     let score = 50; // Base score
 
     if (session.turns && session.turns.length >= 4) score += 15;
@@ -21,7 +21,7 @@ export class ConversationQualityAutoScorer {
     if (session.viewingBooked) score += 15;
 
     // Check for empathetic tokens
-    const textAll = (session.turns || []).map(t => t.text).join(' ').toLowerCase();
+    const textAll = (session.turns || []).map((t: any) => t.text).join(' ').toLowerCase();
     if (textAll.includes('happy to assist') || textAll.includes('my pleasure') || textAll.includes('understand your needs')) {
       score += 5;
     }

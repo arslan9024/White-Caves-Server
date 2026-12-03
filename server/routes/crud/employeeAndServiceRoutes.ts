@@ -5,12 +5,13 @@ import InventoryProperty from '../../models/InventoryProperty.js';
 import TenancyDeal from '../../models/TenancyDeal.js';
 import SalesDeal from '../../models/SalesDeal.js';
 import Service from '../../models/Service.js';
+import User from '../../models/User.js';
 const router = express.Router();
 router.get('/employees', async (req: any, res: any) => {
   try {
     const { page = 1, limit = 50, department, level, status, search } = req.query;
     
-    const query = {};
+    const query: Record<string, any> = {};
     if (department) query.department = department;
     if (level) query.level = level;
     if (status) query['employment.status'] = status;
@@ -106,7 +107,7 @@ router.delete('/employees/:id', async (req: any, res: any) => {
 router.get('/services', async (req: any, res: any) => {
   try {
     const { category, status } = req.query;
-    const query = {};
+    const query: Record<string, any> = {};
     if (category) query.category = category;
     if (status) query.status = status;
     

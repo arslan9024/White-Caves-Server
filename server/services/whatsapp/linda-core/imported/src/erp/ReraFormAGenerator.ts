@@ -17,7 +17,7 @@ export class ReraFormAGenerator {
    * @param {boolean} [contractParams.isExclusive=true]
    * @returns {Object}
    */
-  generateFormA(contractParams) {
+  generateFormA(contractParams: any) {
     const isExclusive = Boolean(contractParams.isExclusive);
     const commPct = Math.min(2.0, contractParams.commissionPct || 2.0); // Standard max 2% seller side
 

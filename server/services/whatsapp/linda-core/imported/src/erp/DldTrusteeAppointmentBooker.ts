@@ -8,7 +8,9 @@ export class DldTrusteeAppointmentBooker {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  trusteeOffices: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.trusteeOffices = options.trusteeOffices || [
       { id: 'AL_MANARA', name: 'Al Manara Centre DLD Trustee', location: 'Sheikh Zayed Road, Al Safa', feeAed: 4000 },
       { id: 'TAMLEEK_CUBE', name: 'Tamleek Cube Real Estate Registration Trustee', location: 'DLD Head Office, Deira', feeAed: 4000 },
@@ -25,8 +27,8 @@ export class DldTrusteeAppointmentBooker {
    * @param {string} booking.mouReference
    * @returns {Object}
    */
-  bookTrusteeTransfer(booking) {
-    const office = this.trusteeOffices.find(o => o.id === booking.preferredOfficeId) || this.trusteeOffices[0];
+  bookTrusteeTransfer(booking: any) {
+    const office = this.trusteeOffices.find((o: any) => o.id === booking.preferredOfficeId) || this.trusteeOffices[0];
 
     return {
       appointmentId: `TRUSTEE-BOOK-${Date.now().toString(36).toUpperCase()}`,

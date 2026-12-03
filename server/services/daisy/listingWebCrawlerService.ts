@@ -76,7 +76,7 @@ export function parseListingTextToSpecs(
 
   const cluster =
     hints?.project ||
-    KNOWN_CLUSTERS.find(c => lower.includes(c.toLowerCase())) ||
+    KNOWN_CLUSTERS.find((c: any) => lower.includes(c.toLowerCase())) ||
     'Pacifica';
   const community =
     hints?.area ||
@@ -95,7 +95,7 @@ export function parseListingTextToSpecs(
     : /apartment|studio/i.test(normalized)
       ? 'Apartment'
       : 'Townhouse';
-  const amenities = KNOWN_AMENITIES.filter(a => lower.includes(a.toLowerCase()));
+  const amenities = KNOWN_AMENITIES.filter((a: any) => lower.includes(a.toLowerCase()));
   if (amenities.length < 3) {
     for (const fallback of ['Water Town & Malibu Beach Access', 'Private Landscaped Garden', '2 Covered Parking Bays', '24/7 Gated Community Security']) {
       if (!amenities.includes(fallback)) amenities.push(fallback);

@@ -124,7 +124,7 @@ router.get('/departments', (req: any, res: any) => {
 router.get('/departments/:id', (req: any, res: any) => {
   try {
     const { id } = req.params;
-    const department = departments.find((d) => d.id === id);
+    const department = departments.find((d: any) => d.id === id);
 
     if (!department) {
       return res.status(404).json({
@@ -158,16 +158,16 @@ router.get('/assistants', (req: any, res: any) => {
     let filtered = [...assistants];
 
     if (department) {
-      filtered = filtered.filter((a) => a.department === department);
+      filtered = filtered.filter((a: any) => a.department === department);
     }
 
     if (feature) {
-      filtered = filtered.filter((a) => a.features.includes(feature));
+      filtered = filtered.filter((a: any) => a.features.includes(feature));
     }
 
     if (hasPermission !== undefined) {
       const hasPerms = hasPermission === 'true';
-      filtered = filtered.filter((a) => a.hasPermission === hasPerms);
+      filtered = filtered.filter((a: any) => a.hasPermission === hasPerms);
     }
 
     res.json({
@@ -192,7 +192,7 @@ router.get('/assistants', (req: any, res: any) => {
 router.get('/assistants/:id', (req: any, res: any) => {
   try {
     const { id } = req.params;
-    const assistant = assistants.find((a) => a.id === id);
+    const assistant = assistants.find((a: any) => a.id === id);
 
     if (!assistant) {
       return res.status(404).json({
@@ -232,7 +232,7 @@ router.get('/assistants/:id/contexts/:context', (req: any, res: any) => {
     }
 
     // Verify assistant exists
-    const assistant = assistants.find((a) => a.id === id);
+    const assistant = assistants.find((a: any) => a.id === id);
     if (!assistant) {
       return res.status(404).json({
         success: false,
@@ -242,7 +242,7 @@ router.get('/assistants/:id/contexts/:context', (req: any, res: any) => {
 
     // Get contextual data
     const key = `${id}-${context}`;
-    const data = contextData[key];
+    const data = (contextData as Record<string, any>)[key];
 
     if (!data) {
       return res.status(404).json({
@@ -292,7 +292,7 @@ router.post('/assistants/:id/notifications', (req: any, res: any) => {
     }
 
     // Verify assistant exists
-    const assistant = assistants.find((a) => a.id === id);
+    const assistant = assistants.find((a: any) => a.id === id);
     if (!assistant) {
       return res.status(404).json({
         success: false,

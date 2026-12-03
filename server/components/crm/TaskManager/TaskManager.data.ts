@@ -46,12 +46,12 @@ export function buildCanonical200Tasks(): TaskNode[] {
   const part1 = getRawTaskDefinitions();
   const part2 = RAW_TASKS_PART2;
 
-  const tasks1: TaskNode[] = part1.map((row, idx) => buildTaskFromDef(row, idx));
-  const tasks2: TaskNode[] = part2.map((row, idx) => buildTaskFromDef(row, idx + 100));
-  const tasks3: TaskNode[] = RAW_TASKS_PART3.map((row, idx) => buildTaskFromDef(row, idx + 200));
-  const tasks4: TaskNode[] = RAW_TASKS_PART4.map((row, idx) => buildTaskFromDef(row, idx + 300));
-  const tasks5: TaskNode[] = RAW_TASKS_PART5.map((row, idx) => buildTaskFromDef(row, idx + 400));
-  const tasks6: TaskNode[] = RAW_TASKS_PART6.map((row, idx) => buildTaskFromDef(row, idx + 500));
+  const tasks1: TaskNode[] = part1.map((row: any, idx: any) => buildTaskFromDef(row, idx));
+  const tasks2: TaskNode[] = part2.map((row: any, idx: any) => buildTaskFromDef(row, idx + 100));
+  const tasks3: TaskNode[] = RAW_TASKS_PART3.map((row: any, idx: any) => buildTaskFromDef(row, idx + 200));
+  const tasks4: TaskNode[] = RAW_TASKS_PART4.map((row: any, idx: any) => buildTaskFromDef(row, idx + 300));
+  const tasks5: TaskNode[] = RAW_TASKS_PART5.map((row: any, idx: any) => buildTaskFromDef(row, idx + 400));
+  const tasks6: TaskNode[] = RAW_TASKS_PART6.map((row: any, idx: any) => buildTaskFromDef(row, idx + 500));
 
   return [
     ...OPERATIONAL_TOOL_TASKS,

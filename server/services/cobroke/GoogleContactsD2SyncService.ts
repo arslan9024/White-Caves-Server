@@ -69,7 +69,7 @@ export class GoogleContactsD2SyncService {
       if (!this.isAgentD2(c)) continue;
       result.matchedAgentD2++;
 
-      const phoneEntry = (c.phoneNumbers || []).find((p) => p.value);
+      const phoneEntry = (c.phoneNumbers || []).find((p: any) => p.value);
       if (!phoneEntry || !phoneEntry.value) {
         result.errors.push(`Missing phone for ${c.names?.[0]?.displayName || 'unnamed'}`);
         continue;

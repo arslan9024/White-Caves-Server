@@ -25,7 +25,7 @@ export async function getKpiBaseline(req: Request, res: Response): Promise<void>
   let firstResponseHrs = 4.2;
   if (recentLeads.length > 0) {
     const firstActivities = await Promise.all(
-      recentLeads.slice(0, 50).map(l =>
+      recentLeads.slice(0, 50).map((l: any) =>
         prisma.activity.findFirst({
           where: { leadId: l.id, action: { not: 'created' } },
           orderBy: { createdAt: 'asc' },
@@ -34,15 +34,15 @@ export async function getKpiBaseline(req: Request, res: Response): Promise<void>
       )
     );
     const responseTimes = firstActivities
-      .map((activity, index) =>
+      .map((activity: any, index: any) =>
         activity
           ? (activity.createdAt.getTime() - recentLeads[index].createdAt.getTime()) / 3600000
           : null
       )
-      .filter((hours): hours is number => hours !== null);
+      .filter((hours: any): hours is number => hours !== null);
     if (responseTimes.length > 0) {
       firstResponseHrs =
-        Math.round((responseTimes.reduce((s, v) => s + v, 0) / responseTimes.length) * 10) / 10;
+        Math.round((responseTimes.reduce((s: any, v: any) => s + v, 0) / responseTimes.length) * 10) / 10;
     }
   }
 
@@ -54,7 +54,7 @@ export async function getKpiBaseline(req: Request, res: Response): Promise<void>
   });
   const viewingRate =
     totalLeads30d > 0
-      ? Math.round((viewingLeads30d.filter(v => v.leadId).length / totalLeads30d) * 100)
+      ? Math.round((viewingLeads30d.filter((v: any) => v.leadId).length / totalLeads30d) * 100)
       : 18;
 
   const viewingCount = await prisma.viewing.count({
@@ -85,7 +85,7 @@ export async function getKpiBaseline(req: Request, res: Response): Promise<void>
   const avgCompleteness =
     properties.length > 0
       ? Math.round(
-          properties.reduce((sum, p) => {
+          properties.reduce((sum: any, p: any) => {
             const score = [
               p.title,
               p.description,

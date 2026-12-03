@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 import Contract from '../models/Contract.js';
 import SignatureToken from '../models/SignatureToken.js';
 
-const getOrCreateModel = name => {
+const getOrCreateModel = (name: any) => {
   if (mongoose.models[name]) {
     return mongoose.models[name];
   }
@@ -11,7 +11,7 @@ const getOrCreateModel = name => {
   return mongoose.model(name, schema);
 };
 
-let connectionPromise = null;
+let connectionPromise: Promise<any> | null = null;
 
 export async function connectDB(
   uri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/white-caves'
@@ -27,7 +27,7 @@ export async function connectDB(
   connectionPromise = mongoose.connect(uri, {
     maxPoolSize: 10,
     serverSelectionTimeoutMS: 5000,
-  }).then(() => mongoose.connection).catch(err => {
+  }).then(() => mongoose.connection).catch((err: any) => {
     connectionPromise = null;
     throw err;
   });

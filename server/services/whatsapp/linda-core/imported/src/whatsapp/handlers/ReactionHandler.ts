@@ -17,6 +17,9 @@
 import { getReactionTracker } from "../../intelligence/ReactionTracker.js";
 
 export class ReactionHandler {
+  reactionTracker: any;
+  logger: any;
+
   constructor(mongoDb = null) {
     this.reactionTracker = getReactionTracker(mongoDb);
     this.logger = console;
@@ -27,7 +30,7 @@ export class ReactionHandler {
    * Called when someone reacts to a message
    * @param {Reaction} reaction - Reaction event object
    */
-  async handleReaction(reaction) {
+  async handleReaction(reaction: any) {
     try {
       this.logger.log(`\n📊 [REACTION EVENT]`);
       this.logger.log(`Emoji: ${reaction.reaction}`);
@@ -52,7 +55,7 @@ export class ReactionHandler {
    * Get reactions for a message ID
    * @param {string} messageId - WhatsApp message ID
    */
-  async getReactionsForMessage(messageId) {
+  async getReactionsForMessage(messageId: any) {
     try {
       const reactions = await this.reactionTracker.getMessageReactions(messageId);
       return reactions;
@@ -66,7 +69,7 @@ export class ReactionHandler {
    * Get sentiment for a message's reactions
    * @param {string} messageId - WhatsApp message ID
    */
-  async getSentimentForMessage(messageId) {
+  async getSentimentForMessage(messageId: any) {
     try {
       const reactions = await this.reactionTracker.getMessageReactions(messageId);
       const sentiment = this.reactionTracker.calculateSentiment(reactions);

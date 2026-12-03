@@ -244,7 +244,7 @@ export class NotificationService {
       }
     }
 
-    return logs.sort((a, b) => b.sentAt.getTime() - a.sentAt.getTime()).slice(0, limit);
+    return logs.sort((a: any, b: any) => b.sentAt.getTime() - a.sentAt.getTime()).slice(0, limit);
   }
 
   /**

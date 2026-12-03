@@ -8,7 +8,10 @@ export class MortgageRefinancingEquityRelease {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  maxLtvExpatsPct: any;
+  maxLtvSecondPropertyPct: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.maxLtvExpatsPct = options.maxLtvExpatsPct || 80; // UAE Central Bank 80% LTV for properties under 5M AED
     this.maxLtvSecondPropertyPct = options.maxLtvSecondPropertyPct || 60; // 60% for subsequent properties
   }
@@ -25,7 +28,7 @@ export class MortgageRefinancingEquityRelease {
     currentPropertyValueAed,
     outstandingMortgageBalanceAed,
     isPrimaryResidence = true
-  }) {
+  }: any) {
     const applicableLtvPct = isPrimaryResidence ? this.maxLtvExpatsPct : this.maxLtvSecondPropertyPct;
     const maxAllowableBorrowingAed = currentPropertyValueAed * (applicableLtvPct / 100);
     const grossCashOutAed = Math.max(0, maxAllowableBorrowingAed - outstandingMortgageBalanceAed);

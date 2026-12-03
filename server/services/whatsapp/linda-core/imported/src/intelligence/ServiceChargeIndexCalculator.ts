@@ -19,10 +19,10 @@ export const SERVICE_CHARGE_RATES = Object.freeze({
 export class ServiceChargeIndexCalculator {
   getRatePerSqft(communityName = '') {
     const key = communityName.toUpperCase().replace(/[^A-Z0-9]/g, '_').replace(/_+/g, '_').trim();
-    return SERVICE_CHARGE_RATES[key] || 12.0; // Standard Dubai apartment average
+    return (SERVICE_CHARGE_RATES as Record<string, any>)[key] || 12.0; // Standard Dubai apartment average
   }
 
-  calculateAnnualCharge(communityName, buaSqft = 0) {
+  calculateAnnualCharge(communityName: any, buaSqft = 0) {
     if (!buaSqft || buaSqft <= 0) return { annualChargeAed: 0, ratePerSqft: 0 };
     const rate = this.getRatePerSqft(communityName);
     const annualCharge = Math.round(buaSqft * rate);

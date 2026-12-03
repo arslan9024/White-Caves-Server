@@ -7,7 +7,7 @@ export class ValidationService {
   /**
    * Validate candidate email format
    */
-  static isValidEmail(email) {
+  static isValidEmail(email: any) {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return emailRegex.test(email);
   }
@@ -15,7 +15,7 @@ export class ValidationService {
   /**
    * Validate phone number format (flexible international)
    */
-  static isValidPhone(phone) {
+  static isValidPhone(phone: any) {
     if (!phone) return true; // Optional field
     const phoneRegex = /^[\d\s\-\+\(\)]{7,}$/;
     return phoneRegex.test(phone);
@@ -24,8 +24,8 @@ export class ValidationService {
   /**
    * Validate candidate data
    */
-  static validateCandidate(data) {
-    const errors = [];
+  static validateCandidate(data: any) {
+    const errors: any[] = [];
 
     // Required fields
     if (!data.email || typeof data.email !== 'string') {
@@ -74,8 +74,8 @@ export class ValidationService {
   /**
    * Validate job posting data
    */
-  static validateJob(data) {
-    const errors = [];
+  static validateJob(data: any) {
+    const errors: any[] = [];
 
     if (!data.title || typeof data.title !== 'string') {
       errors.push('Job title is required and must be a string');
@@ -140,8 +140,8 @@ export class ValidationService {
   /**
    * Validate application data
    */
-  static validateApplication(data) {
-    const errors = [];
+  static validateApplication(data: any) {
+    const errors: any[] = [];
 
     if (!data.candidate_id || typeof data.candidate_id !== 'string') {
       errors.push('Candidate ID is required and must be a string');
@@ -168,8 +168,8 @@ export class ValidationService {
   /**
    * Validate file upload
    */
-  static validateFileUpload(file) {
-    const errors = [];
+  static validateFileUpload(file: any) {
+    const errors: any[] = [];
 
     if (!file) {
       errors.push('No file provided');
@@ -201,7 +201,7 @@ export class ValidationService {
   /**
    * Sanitize candidate data (remove dangerous content)
    */
-  static sanitizeCandidate(data) {
+  static sanitizeCandidate(data: any) {
     return {
       email: data.email ? String(data.email).trim() : null,
       phone: data.phone ? String(data.phone).trim() : null,
@@ -217,7 +217,7 @@ export class ValidationService {
   /**
    * Sanitize job data
    */
-  static sanitizeJob(data) {
+  static sanitizeJob(data: any) {
     return {
       title: data.title ? String(data.title).trim() : null,
       description: data.description ? String(data.description).trim() : null,
@@ -227,7 +227,7 @@ export class ValidationService {
       salary_max: data.salary_max ? parseFloat(data.salary_max) : null,
       experience_years: data.experience_years ? parseInt(data.experience_years) : null,
       required_skills: Array.isArray(data.required_skills) 
-        ? data.required_skills.map(s => String(s).trim()) 
+        ? data.required_skills.map((s: any) => String(s).trim()) 
         : [],
       status: data.status ? String(data.status).toLowerCase() : 'open'
     };

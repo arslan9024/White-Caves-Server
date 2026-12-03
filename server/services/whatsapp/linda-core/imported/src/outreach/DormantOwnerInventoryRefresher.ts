@@ -14,7 +14,7 @@ export class DormantOwnerInventoryRefresher {
    * @param {string} landlord.community
    * @returns {string} WhatsApp prompt
    */
-  formatOwnerInquiry(landlord) {
+  formatOwnerInquiry(landlord: any) {
     const { name = 'Landlord', unitRef, community } = landlord;
 
     return [

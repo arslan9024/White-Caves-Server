@@ -148,7 +148,7 @@ export function startPropertyPermitEnforcementScheduler(): NodeJS.Timeout {
 
   // Startup run after DB stabilization.
   setTimeout(() => {
-    runPropertyPermitEnforcementTick().catch(err =>
+    runPropertyPermitEnforcementTick().catch((err: any) =>
       logger.error('Initial property permit enforcement run failed', { error: err })
     );
   }, 75_000);

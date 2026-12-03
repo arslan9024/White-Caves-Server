@@ -28,6 +28,13 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 export class LindaConversationLearner {
+  logsDir: any;
+  conversationFile: any;
+  commandFile: any;
+  feedbackFile: any;
+  learningFile: any;
+  statsFile: any;
+
   constructor() {
     this.logsDir = path.join(__dirname, '..', '..', 'logs');
     this.conversationFile = path.join(this.logsDir, 'conversations.jsonl');
@@ -81,7 +88,7 @@ export class LindaConversationLearner {
   /**
    * Log a conversation
    */
-  async logConversation(data) {
+  async logConversation(data: any) {
     try {
       const logEntry = {
         timestamp: data.timestamp || new Date().toISOString(),
@@ -103,7 +110,7 @@ export class LindaConversationLearner {
   /**
    * Log a command execution
    */
-  async logCommand(data) {
+  async logCommand(data: any) {
     try {
       const logEntry = {
         timestamp: data.timestamp || new Date().toISOString(),
@@ -124,7 +131,7 @@ export class LindaConversationLearner {
   /**
    * Log user feedback
    */
-  async logFeedback(data) {
+  async logFeedback(data: any) {
     try {
       const logEntry = {
         timestamp: data.timestamp || new Date().toISOString(),
@@ -145,7 +152,7 @@ export class LindaConversationLearner {
   /**
    * Log a learning pattern
    */
-  async logLearning(data) {
+  async logLearning(data: any) {
     try {
       const logEntry = {
         timestamp: data.timestamp || new Date().toISOString(),
@@ -166,8 +173,8 @@ export class LindaConversationLearner {
   /**
    * Append a JSON object to a JSONL file
    */
-  async appendToFile(filePath, data) {
-    return new Promise((resolve, reject) => {
+  async appendToFile(filePath: any, data: any) {
+    return new Promise((resolve: any, reject: any) => {
       try {
         const line = JSON.stringify(data) + '\n';
         fs.appendFileSync(filePath, line);
@@ -181,10 +188,10 @@ export class LindaConversationLearner {
   /**
    * Update statistics file
    */
-  async updateStatistics(updates) {
+  async updateStatistics(updates: any) {
     try {
       // Read current stats
-      let stats = {
+      let stats: Record<string, any> = {
         totalMessages: 0,
         totalCommands: 0,
         totalFeedback: 0,
@@ -295,7 +302,7 @@ export class LindaConversationLearner {
   /**
    * Get conversations from a specific user
    */
-  async getUserConversations(phoneNumber, limit = 100) {
+  async getUserConversations(phoneNumber: any, limit = 100) {
     try {
       if (!fs.existsSync(this.conversationFile)) {
         return [];
@@ -303,11 +310,11 @@ export class LindaConversationLearner {
 
       const lines = fs.readFileSync(this.conversationFile, 'utf-8')
         .split('\n')
-        .filter(line => line.trim());
+        .filter((line: any) => line.trim());
 
       return lines
-        .map(line => JSON.parse(line))
-        .filter(entry => entry.phoneNumber === phoneNumber)
+        .map((line: any) => JSON.parse(line))
+        .filter((entry: any) => entry.phoneNumber === phoneNumber)
         .slice(-limit);
     } catch (error: any) {
       console.error(`Failed to get user conversations: ${error.message}`);
@@ -326,18 +333,18 @@ export class LindaConversationLearner {
 
       const lines = fs.readFileSync(this.learningFile, 'utf-8')
         .split('\n')
-        .filter(line => line.trim());
+        .filter((line: any) => line.trim());
 
-      const questions = {};
-      lines.forEach(line => {
+      const questions: Record<string, any> = {};
+      lines.forEach((line: any) => {
         const entry = JSON.parse(line);
         questions[entry.question] = (questions[entry.question] || 0) + 1;
       });
 
       return Object.entries(questions)
-        .sort((a, b) => b[1] - a[1])
+        .sort((a: any, b: any) => b[1] - a[1])
         .slice(0, limit)
-        .map(([question, count]) => ({ question, count }));
+        .map(([question, count]: any) => ({ question, count }));
     } catch (error: any) {
       console.error(`Failed to get common questions: ${error.message}`);
       return [];
@@ -355,12 +362,12 @@ export class LindaConversationLearner {
 
       const lines = fs.readFileSync(this.feedbackFile, 'utf-8')
         .split('\n')
-        .filter(line => line.trim());
+        .filter((line: any) => line.trim());
 
       let positive = 0;
       let negative = 0;
 
-      lines.forEach(line => {
+      lines.forEach((line: any) => {
         const entry = JSON.parse(line);
         if (entry.sentiment === 'positive') {
           positive++;
@@ -382,7 +389,7 @@ export class LindaConversationLearner {
   /**
    * Read last N lines from a file
    */
-  readLastNLines(filePath, limit = 50) {
+  readLastNLines(filePath: any, limit = 50) {
     try {
       if (!fs.existsSync(filePath)) {
         return [];
@@ -390,11 +397,11 @@ export class LindaConversationLearner {
 
       const lines = fs.readFileSync(filePath, 'utf-8')
         .split('\n')
-        .filter(line => line.trim());
+        .filter((line: any) => line.trim());
 
       return lines
         .slice(-limit)
-        .map(line => JSON.parse(line));
+        .map((line: any) => JSON.parse(line));
     } catch (error: any) {
       console.error(`Failed to read file: ${error.message}`);
       return [];
@@ -452,9 +459,9 @@ export class LindaConversationLearner {
 
         const lines = fs.readFileSync(file, 'utf-8')
           .split('\n')
-          .filter(line => line.trim());
+          .filter((line: any) => line.trim());
 
-        const retained = lines.filter(line => {
+        const retained = lines.filter((line: any) => {
           try {
             const entry = JSON.parse(line);
             const timestamp = new Date(entry.timestamp).getTime();

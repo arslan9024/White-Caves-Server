@@ -102,7 +102,7 @@ router.get(
 
         // 6. Property counts per tracked location
         Promise.all(
-          TRACKED_LOCATIONS.map(loc =>
+          TRACKED_LOCATIONS.map((loc: any) =>
             prisma.property.count({
               where: { location: { contains: loc, mode: 'insensitive' } },
             })
@@ -130,7 +130,7 @@ router.get(
 
       // ── Commission sums per agent ───────────────────────────────────────────
       const agentRevenue = await Promise.all(
-        topAgentsRaw.map(agent =>
+        topAgentsRaw.map((agent: any) =>
           prisma.commission.aggregate({
             where: { agentId: agent.id, status: 'paid' },
             _sum: { amount: true },
@@ -148,7 +148,7 @@ router.get(
         activeAgents,
       };
 
-      const topAgents = topAgentsRaw.map((agent, i) => ({
+      const topAgents = topAgentsRaw.map((agent: any, i: any) => ({
         id: agent.id,
         name: agent.name,
         email: agent.email,
@@ -173,7 +173,7 @@ router.get(
         'Dubai Marina': 5_000_000,
       };
 
-      const locationTrends = TRACKED_LOCATIONS.map((name, i) => {
+      const locationTrends = TRACKED_LOCATIONS.map((name: any, i: any) => {
         const pct = TREND_PERCENTS[name] ?? 0;
         return {
           name,
@@ -190,7 +190,7 @@ router.get(
       // 60s browser cache + CDN stale-while-revalidate
       res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
 
-      const payload = {
+      const payload: Record<string, any> = {
         success: true,
         data: {
           featuredProperties,

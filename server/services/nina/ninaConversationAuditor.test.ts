@@ -9,7 +9,7 @@ describe('NinaConversationAuditor — Read-Only Fleet Audit', () => {
 
   it('correctly maps all 6 live connected WhatsApp lines with historic priority before Primary Master', () => {
     expect(LIVE_WHATSAPP_AUDIT_LINES).toHaveLength(6);
-    const phones = LIVE_WHATSAPP_AUDIT_LINES.map(l => l.phoneNumber);
+    const phones = LIVE_WHATSAPP_AUDIT_LINES.map((l: any) => l.phoneNumber);
     expect(phones).toContain('+971505760056'); // Primary Master
     expect(phones).toContain('+971505110636'); // Master Closer / Hunter 03
     expect(phones).toContain('+971589969886'); // Hunter SIM 04
@@ -98,7 +98,7 @@ describe('NinaConversationAuditor — Read-Only Fleet Audit', () => {
     ]);
 
     expect(batch).toHaveLength(3);
-    batch.forEach(p => {
+    batch.forEach((p: any) => {
       expect(p.requiresManualApproval).toBe(true);
     });
   });

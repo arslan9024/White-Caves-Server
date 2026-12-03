@@ -16,7 +16,7 @@ export class CampaignPerformanceAnalyticsAggregator {
    * @param {number} [campaignMetrics.totalBudgetVolumeAed]
    * @returns {Object} Full conversion rates
    */
-  calculateFunnel(campaignMetrics) {
+  calculateFunnel(campaignMetrics: any) {
     const { sent = 0, delivered = 0, replied = 0, qualified = 0, totalBudgetVolumeAed = 0 } = campaignMetrics;
 
     const deliveryRate = sent > 0 ? Math.round((delivered / sent) * 100) : 0;

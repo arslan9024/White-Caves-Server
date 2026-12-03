@@ -19,7 +19,7 @@ export class CrossAgencyCoBrokingMatcher {
    * @param {boolean} [externalListing.hasFormA=true] (RERA exclusive seller mandate)
    * @returns {Object}
    */
-  evaluateCoBrokingMatch(buyerBrief, externalListing) {
+  evaluateCoBrokingMatch(buyerBrief: any, externalListing: any) {
     const isCommunityMatch = buyerBrief.community.toLowerCase() === externalListing.community.toLowerCase();
     const isBedroomMatch = buyerBrief.bedrooms.toLowerCase() === externalListing.bedrooms.toLowerCase();
     const isWithinBudget = externalListing.priceAed <= buyerBrief.maxBudgetAed;

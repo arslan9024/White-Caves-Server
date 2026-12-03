@@ -9,7 +9,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 export class EphemeralMediaSpooler {
-  constructor({ spoolDir = 'scratch/spool', maxAgeMs = 172800000 } = {}) {
+  spoolDir: any;
+  maxAgeMs: any;
+
+  constructor({ spoolDir = 'scratch/spool', maxAgeMs = 172800000 }: Record<string, any> = {}) {
     this.spoolDir = path.resolve(spoolDir);
     this.maxAgeMs = maxAgeMs; // 48h
     this._ensureDir();
@@ -21,7 +24,7 @@ export class EphemeralMediaSpooler {
     }
   }
 
-  spoolMedia(messageId, buffer, mimeType = 'audio/ogg; codecs=opus') {
+  spoolMedia(messageId: any, buffer: any, mimeType = 'audio/ogg; codecs=opus') {
     if (!messageId || !buffer) throw new Error('messageId and buffer are required');
     this._ensureDir();
 

@@ -47,7 +47,7 @@ export const parseBenchmarkPayload = (payload: unknown): AreaBenchmarkRow[] => {
 
   return sourceRows
     .map(normalizeBenchmarkRow)
-    .filter((row): row is AreaBenchmarkRow => row !== null);
+    .filter((row: any): row is AreaBenchmarkRow => row !== null);
 };
 
 export const getAreaBenchmarks = async (): Promise<AreaBenchmarkRow[]> => {
@@ -95,7 +95,7 @@ let competitorPricingCache: { fetchedAt: number; rows: CompetitorPricingRow[] } 
 export const staticCompetitorPricing = (benchmarks: AreaBenchmarkRow[]): CompetitorPricingRow[] => {
   const nowIso = new Date().toISOString();
 
-  return benchmarks.flatMap(benchmark => {
+  return benchmarks.flatMap((benchmark: any) => {
     const bayutPrice = Math.round(benchmark.avgPricePerSqft * 1.04);
     const propertyFinderPrice = Math.round(benchmark.avgPricePerSqft * 0.97);
 
@@ -180,7 +180,7 @@ export const parseCompetitorPayload = (payload: unknown): CompetitorPricingRow[]
 
   return sourceRows
     .map(normalizeCompetitorRow)
-    .filter((row): row is CompetitorPricingRow => row !== null);
+    .filter((row: any): row is CompetitorPricingRow => row !== null);
 };
 
 export const getCompetitorPricingData = async (
@@ -275,7 +275,7 @@ export const parseReraPayload = (payload: unknown): ReraRentalIndexRow[] => {
     if (Array.isArray(maybeData)) sourceRows = maybeData;
   }
 
-  return sourceRows.map(normalizeReraRow).filter((row): row is ReraRentalIndexRow => row !== null);
+  return sourceRows.map(normalizeReraRow).filter((row: any): row is ReraRentalIndexRow => row !== null);
 };
 
 export const getReraRentalIndexData = async (): Promise<{

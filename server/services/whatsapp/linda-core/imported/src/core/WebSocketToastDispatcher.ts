@@ -6,6 +6,8 @@
  */
 
 export class WebSocketToastDispatcher {
+  connectedSockets: any;
+
   constructor() {
     this.connectedSockets = new Set();
   }
@@ -14,7 +16,7 @@ export class WebSocketToastDispatcher {
    * Registers an active client WebSocket connection
    * @param {Object} ws
    */
-  registerClient(ws) {
+  registerClient(ws: any) {
     this.connectedSockets.add(ws);
   }
 
@@ -22,7 +24,7 @@ export class WebSocketToastDispatcher {
    * Removes a disconnected client WebSocket
    * @param {Object} ws
    */
-  removeClient(ws) {
+  removeClient(ws: any) {
     this.connectedSockets.delete(ws);
   }
 
@@ -34,7 +36,7 @@ export class WebSocketToastDispatcher {
    * @param {Object} [meta]
    * @returns {Object} Structured toast payload
    */
-  createToast(title, message, type = 'info', meta = {}) {
+  createToast(title: any, message: any, type = 'info', meta: Record<string, any> = {}) {
     return {
       toastId: `toast_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
       timestamp: new Date().toISOString(),
@@ -53,7 +55,7 @@ export class WebSocketToastDispatcher {
    * @param {Object} [meta]
    * @returns {number} Count of clients notified
    */
-  broadcastToast(title, message, type = 'info', meta = {}) {
+  broadcastToast(title: any, message: any, type = 'info', meta: Record<string, any> = {}) {
     const toast = this.createToast(title, message, type, meta);
     const serialized = JSON.stringify({ event: 'TOAST_NOTIFICATION', data: toast });
 

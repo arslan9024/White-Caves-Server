@@ -19,12 +19,12 @@ router.get(
     let result = [...inMemoryCustomers];
 
     if (type && typeof type === 'string' && type !== 'ALL') {
-      result = result.filter(c => c.customerType === type);
+      result = result.filter((c: any) => c.customerType === type);
     }
     if (search && typeof search === 'string') {
       const q = search.toLowerCase();
       result = result.filter(
-        c =>
+        (c: any) =>
           c.fullName.toLowerCase().includes(q) ||
           c.id.toLowerCase().includes(q) ||
           c.customerCode.toLowerCase().includes(q) ||
@@ -42,7 +42,7 @@ router.get(
   asyncHandler(async (req: Request, res: Response) => {
     const { id } = req.params;
     const customer = inMemoryCustomers.find(
-      c => c.id === id || c._id === id || c.customerCode === id
+      (c: any) => c.id === id || c._id === id || c.customerCode === id
     );
     if (!customer) {
       return res.status(404).json({ success: false, error: `Customer with ID ${id} not found.` });
@@ -94,7 +94,7 @@ router.post(
   asyncHandler(async (req: Request, res: Response) => {
     const { id } = req.params;
     const { nextStep, stepName } = req.body;
-    const customer = inMemoryCustomers.find(c => c.id === id || c._id === id);
+    const customer = inMemoryCustomers.find((c: any) => c.id === id || c._id === id);
     if (!customer) {
       return res.status(404).json({ success: false, error: `Customer ${id} not found.` });
     }
@@ -110,7 +110,7 @@ router.post(
   asyncHandler(async (req: Request, res: Response) => {
     const { id } = req.params;
     const { channel, notes, agentName } = req.body;
-    const customer = inMemoryCustomers.find(c => c.id === id || c._id === id);
+    const customer = inMemoryCustomers.find((c: any) => c.id === id || c._id === id);
     if (!customer) {
       return res.status(404).json({ success: false, error: `Customer ${id} not found.` });
     }

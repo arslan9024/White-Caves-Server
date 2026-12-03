@@ -6,7 +6,10 @@
  */
 
 export class InternalAgentMessagingBridge {
-  constructor(config = {}) {
+  commandPrefix: any;
+  authorizedAgentPhones: any;
+
+  constructor(config: Record<string, any> = {}) {
     this.commandPrefix = config.commandPrefix || '!';
     this.authorizedAgentPhones = new Set(config.authorizedAgentPhones || []);
   }
@@ -15,7 +18,7 @@ export class InternalAgentMessagingBridge {
    * Registers authorized broker phone numbers
    * @param {string|Array<string>} phones
    */
-  authorizeAgents(phones) {
+  authorizeAgents(phones: any) {
     const list = Array.isArray(phones) ? phones : [phones];
     for (const p of list) {
       if (p) this.authorizedAgentPhones.add(p.replace(/\D/g, ''));
@@ -27,7 +30,7 @@ export class InternalAgentMessagingBridge {
    * @param {string} senderPhone
    * @returns {boolean}
    */
-  isAuthorized(senderPhone) {
+  isAuthorized(senderPhone: any) {
     if (!senderPhone) return false;
     const clean = senderPhone.replace(/\D/g, '');
     return this.authorizedAgentPhones.has(clean);
@@ -64,7 +67,7 @@ export class InternalAgentMessagingBridge {
    * @param {Array<string>} args
    * @returns {string} Response copy
    */
-  executeCommand(command, args = []) {
+  executeCommand(command: any, args: any[] = []) {
     switch (command) {
       case 'status':
         return `🤖 *Linda Operational*: Swarm active, queue normal, 0 critical alerts.`;

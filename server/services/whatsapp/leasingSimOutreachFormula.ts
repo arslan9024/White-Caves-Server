@@ -77,9 +77,9 @@ export function getAllSimLines(): SimLinePolicyRecord[] {
 }
 
 export function getHunterOutreachSims(agentUserId?: string): SimLinePolicyRecord[] {
-  const hunters = getAllSimLines().filter(s => s.tier === 'HUNTER_OUTREACH');
+  const hunters = getAllSimLines().filter((s: any) => s.tier === 'HUNTER_OUTREACH');
   if (!agentUserId) return hunters;
-  return hunters.filter(s => s.assignedUserId === agentUserId);
+  return hunters.filter((s: any) => s.assignedUserId === agentUserId);
 }
 
 export function getPrimaryMasterCloserSim(): SimLinePolicyRecord {
@@ -99,7 +99,7 @@ export function registerEmployeeHunterSim(input: {
   assertTaskClearance(input.actorRole, 'ADD_HUNTER_WHATSAPP_SIM');
   const normalized = normalizePhone(input.phoneNumber);
   if (normalized.length < 11) throw new Error('Valid international phone number required (e.g. +9715XXXXXXXX)');
-  if (getAllSimLines().some(s => normalizePhone(s.phoneNumber) === normalized)) {
+  if (getAllSimLines().some((s: any) => normalizePhone(s.phoneNumber) === normalized)) {
     throw new Error(`SIM ${normalized} is already registered in the fleet`);
   }
   const digits = normalized.replace(/\D/g, '');
@@ -131,7 +131,7 @@ export function enforceSimDispatchPolicy(input: {
   actorRole: OrgJobRole;
 }): { allowed: true; sim: SimLinePolicyRecord } {
   const normalized = normalizePhone(input.simPhone);
-  const sim = getAllSimLines().find(s => normalizePhone(s.phoneNumber) === normalized);
+  const sim = getAllSimLines().find((s: any) => normalizePhone(s.phoneNumber) === normalized);
   if (!sim) throw new Error(`WhatsApp SIM ${input.simPhone} is not registered in the 10-SIM fleet`);
 
   if (input.mission === 'MISSION_1_LANDLORD_AVAILABILITY_OUTREACH') {

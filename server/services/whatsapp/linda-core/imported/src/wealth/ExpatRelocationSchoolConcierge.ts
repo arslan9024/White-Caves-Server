@@ -8,7 +8,9 @@ export class ExpatRelocationSchoolConcierge {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  partnerSchools: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.partnerSchools = options.partnerSchools || [
       { name: 'Dubai College', curriculum: 'British', khdaRating: 'Outstanding', minAge: 11, annualTuitionAed: 95000 },
       { name: 'Kings School Al Barsha', curriculum: 'British', khdaRating: 'Outstanding', minAge: 3, annualTuitionAed: 88000 },
@@ -24,8 +26,8 @@ export class ExpatRelocationSchoolConcierge {
    * @param {string} params.communityLocation
    * @returns {Object}
    */
-  matchSchoolAdmission({ curriculumPreference, childAge, communityLocation }) {
-    const matched = this.partnerSchools.filter(s =>
+  matchSchoolAdmission({ curriculumPreference, childAge, communityLocation }: any) {
+    const matched = this.partnerSchools.filter((s: any) =>
       (!curriculumPreference || s.curriculum.toLowerCase().includes(curriculumPreference.toLowerCase())) &&
       s.minAge <= childAge
     );

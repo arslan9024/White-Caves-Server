@@ -13,7 +13,7 @@ export class ContactVCardGenerator {
     phone = '+971500000000',
     title = 'Real Estate Operations Advisor',
     website = 'https://linda-realestate.ae',
-  } = {}) {
+  }: Record<string, any> = {}) {
     const lines = [
       'BEGIN:VCARD',
       'VERSION:3.0',
@@ -31,7 +31,7 @@ export class ContactVCardGenerator {
     if (!text || typeof text !== 'string') return false;
     const lower = text.toLowerCase();
     const triggers = ['send contact', 'send card', 'your number', 'vcard', 'contact card', 'business card'];
-    return triggers.some(t => lower.includes(t));
+    return triggers.some((t: any) => lower.includes(t));
   }
 }
 

@@ -82,15 +82,15 @@ ClusterSchema.index({ clusterName: 'text', location: 'text', description: 'text'
  * STATICS
  */
 
-ClusterSchema.statics.findByClusterId = function (clusterId) {
+ClusterSchema.statics.findByClusterId = function (clusterId: any) {
   return this.findOne({ clusterId });
 };
 
-ClusterSchema.statics.findByName = function (name) {
+ClusterSchema.statics.findByName = function (name: any) {
   return this.findOne({ clusterName: new RegExp(name, 'i') });
 };
 
-ClusterSchema.statics.findByLocation = function (location) {
+ClusterSchema.statics.findByLocation = function (location: any) {
   return this.find({ location: new RegExp(location, 'i') });
 };
 
@@ -98,7 +98,7 @@ ClusterSchema.statics.getActive = function () {
   return this.find({ status: 'active' }).sort({ clusterName: 1 });
 };
 
-ClusterSchema.statics.getByDeveloper = function (developerId) {
+ClusterSchema.statics.getByDeveloper = function (developerId: any) {
   return this.find({ developerId }).sort({ clusterName: 1 });
 };
 
@@ -114,6 +114,6 @@ ClusterSchema.virtual('isActive').get(function () {
   return this.status === 'active';
 });
 
-const Cluster = mongoose.models.Cluster || mongoose.model('Cluster', ClusterSchema);
+const Cluster: any = mongoose.models.Cluster || mongoose.model('Cluster', ClusterSchema);
 
 export default Cluster;

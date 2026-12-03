@@ -15,9 +15,9 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  * @param {string} strategy - 'strict' | 'lenient' | 'balanced'
  * @returns {object} - { isValid: boolean, errors: array, warnings: array }
  */
-export function validateRow(rowData, requiredFields = ['ownerName', 'area'], fieldTypes = {}, strategy = 'balanced') {
-  const errors = [];
-  const warnings = [];
+export function validateRow(rowData: any, requiredFields = ['ownerName', 'area'], fieldTypes: Record<string, any> = {}, strategy = 'balanced') {
+  const errors: any[] = [];
+  const warnings: any[] = [];
   
   // Check required fields
   for (const field of requiredFields) {
@@ -111,7 +111,7 @@ export function validateRow(rowData, requiredFields = ['ownerName', 'area'], fie
  * @param {object} options - Validation options
  * @returns {promise<object>} - Comprehensive validation report
  */
-export async function validateAllRows(rows, strategy = 'balanced', options = {}) {
+export async function validateAllRows(rows: any, strategy = 'balanced', options: Record<string, any> = {}) {
   const requiredFields = options.requiredFields || ['ownerName', 'area'];
   const fieldTypes = options.fieldTypes || {};
   
@@ -119,8 +119,8 @@ export async function validateAllRows(rows, strategy = 'balanced', options = {})
     strategy,
     totalRows: rows.length,
     validRows: 0,
-    rowsWithErrors: [],
-    rowsWithWarnings: [],
+    rowsWithErrors: [] as any[],
+    rowsWithWarnings: [] as any[],
     rowsOK: 0,
     rowsWithIssues: 0,
     totalErrors: 0,
@@ -193,8 +193,8 @@ export async function validateAllRows(rows, strategy = 'balanced', options = {})
  * @param {array} masterClusterList - List of valid clusters
  * @returns {array} - Array of orphaned records
  */
-export function detectOrphanedRecords(rows, masterClusterList = []) {
-  const orphaned = [];
+export function detectOrphanedRecords(rows: any, masterClusterList: any[] = []) {
+  const orphaned: any[] = [];
   
   for (let i = 0; i < rows.length; i++) {
     const row = rows[i];
@@ -230,7 +230,7 @@ export function detectOrphanedRecords(rows, masterClusterList = []) {
  * @param {object} options - Dry-run options
  * @returns {promise<object>} - Dry-run results
  */
-export async function dryRun(rows, sessionId, options = {}) {
+export async function dryRun(rows: any, sessionId: any, options: Record<string, any> = {}) {
   const validation = await validateAllRows(rows, options.strategy || 'balanced', options);
   
   const dryRunResult = {
@@ -258,8 +258,8 @@ export async function dryRun(rows, sessionId, options = {}) {
  * @param {object} validation - Validation report
  * @returns {array} - Array of recommended actions
  */
-function generateRecommendations(validation) {
-  const recommendations = [];
+function generateRecommendations(validation: any) {
+  const recommendations: any[] = [];
   
   if (validation.summary.missingOwnerNames > 0) {
     recommendations.push(`Remove or fill ${validation.summary.missingOwnerNames} rows with missing owner names`);

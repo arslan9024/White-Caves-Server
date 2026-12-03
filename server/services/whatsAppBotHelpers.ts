@@ -76,5 +76,5 @@ export async function delayHelper(svc: any, ms: number): Promise<void> {
       return;
     }
 
-    await new Promise(resolve => setTimeout(resolve, ms));
+    await new Promise((resolve: any) => setTimeout(resolve, ms));
   }

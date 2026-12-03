@@ -42,7 +42,7 @@ export function resolvePuppeteerExecutablePath(): string | undefined {
         ? ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']
         : LINUX_BROWSER_CANDIDATES;
 
-  return candidates.find(candidate => fs.existsSync(candidate));
+  return candidates.find((candidate: any) => fs.existsSync(candidate));
 }
 
 /**
@@ -71,18 +71,18 @@ export async function initializeWhatsAppClient(
   const sessionDir = path.join(config.sessionPath, `session-${config.clientId}`);
   if (fs.existsSync(sessionDir)) {
     const lockResults = sanitizeSessionLocks(sessionDir);
-    const cleaned = lockResults.filter(r => r.deleted);
+    const cleaned = lockResults.filter((r: any) => r.deleted);
     if (cleaned.length > 0) {
       console.log(
-        `[WhatsAppEngine:${config.clientId}] Cleaned stale lock files: ${cleaned.map(c => c.file).join(', ')}`
+        `[WhatsAppEngine:${config.clientId}] Cleaned stale lock files: ${cleaned.map((c: any) => c.file).join(', ')}`
       );
     }
-    const activeLocks = lockResults.filter(r => r.existed && !r.deleted && r.error);
+    const activeLocks = lockResults.filter((r: any) => r.existed && !r.deleted && r.error);
     if (activeLocks.length > 0) {
       console.warn(
-        `[WhatsAppEngine:${config.clientId}] Active Chromium lock detected (${activeLocks.map(l => l.file).join(', ')}), waiting 750ms before retry...`
+        `[WhatsAppEngine:${config.clientId}] Active Chromium lock detected (${activeLocks.map((l: any) => l.file).join(', ')}), waiting 750ms before retry...`
       );
-      await new Promise(resolve => setTimeout(resolve, 750));
+      await new Promise((resolve: any) => setTimeout(resolve, 750));
       sanitizeSessionLocks(sessionDir);
     }
   }

@@ -13,8 +13,8 @@ export const getStatus = async (_req: Request, res: Response) => {
     const { linda, mode } = await getOrInitLindaRuntime();
     const legacyStats = linda.getStats();
     const poolAccounts = lindaMultiSimPool.listPoolAccounts();
-    const connectedPoolLines = poolAccounts.filter(a => a.isConnected);
-    const primary = poolAccounts.find(a => a.simTier === 'PRIMARY_MASTER_CLOSER') || poolAccounts[0];
+    const connectedPoolLines = poolAccounts.filter((a: any) => a.isConnected);
+    const primary = poolAccounts.find((a: any) => a.simTier === 'PRIMARY_MASTER_CLOSER') || poolAccounts[0];
     const anyConnected = connectedPoolLines.length > 0 || legacyStats.isConnected;
     const effectiveStatus = connectedPoolLines.length > 0
       ? 'READY'
@@ -37,10 +37,10 @@ export const getStatus = async (_req: Request, res: Response) => {
         poolSize: poolAccounts.length,
         connectedLines: connectedPoolLines.length,
         messagesSent:
-          poolAccounts.reduce((sum, a) => sum + a.messagesSent, 0) + legacyStats.messagesSent,
+          poolAccounts.reduce((sum: any, a: any) => sum + a.messagesSent, 0) + legacyStats.messagesSent,
         messagesReceived:
-          poolAccounts.reduce((sum, a) => sum + a.messagesReceived, 0) + legacyStats.messagesReceived,
-        sessions: poolAccounts.map(a => ({
+          poolAccounts.reduce((sum: any, a: any) => sum + a.messagesReceived, 0) + legacyStats.messagesReceived,
+        sessions: poolAccounts.map((a: any) => ({
           id: a.id,
           botId: a.sessionId,
           phone: a.phoneNumber,
@@ -186,7 +186,7 @@ export const getSessions = async (_req: Request, res: Response) => {
       sessionBridge.traceSnapshot('route_sessions');
     }
 
-    const sessions = poolAccounts.map(acc => ({
+    const sessions = poolAccounts.map((acc: any) => ({
       id: acc.id,
       botId: acc.sessionId,
       phone: acc.phoneNumber,

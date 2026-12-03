@@ -15,21 +15,21 @@ import {
 } from './zoe/zoeQueryHandlers.js';
 
 class ZoeAIService {
-  static classifyIntent(query) {
+  static classifyIntent(query: any) {
     return classifyZoeIntent(query);
   }
 
-  static extractEntities(query) {
+  static extractEntities(query: any) {
     return extractZoeEntities(query);
   }
 
-  static async processQuery(query, userId, sessionId) {
+  static async processQuery(query: any, userId: any, sessionId: any) {
     const startTime = Date.now();
     const intent = this.classifyIntent(query);
     const entities = this.extractEntities(query);
 
     let response;
-    let sourcesUsed = [];
+    let sourcesUsed: any[] = [];
     let matchedItems = 0;
 
     switch (intent) {
@@ -80,19 +80,19 @@ class ZoeAIService {
     };
   }
 
-  static handleDepartmentQuery(query, entities) {
+  static handleDepartmentQuery(query: any, entities: any) {
     return handleZoeDepartmentQuery(query, entities);
   }
 
-  static handleServiceQuery(query, _entities) {
+  static handleServiceQuery(query: any, _entities: any) {
     return handleZoeServiceQuery(query);
   }
 
-  static handleProcessQuery(query, _entities) {
+  static handleProcessQuery(query: any, _entities: any) {
     return handleZoeProcessQuery(query);
   }
 
-  static handleContactQuery(query, _entities) {
+  static handleContactQuery(query: any, _entities: any) {
     return handleZoeContactQuery(query);
   }
 
@@ -194,17 +194,17 @@ All data is real-time from our MongoDB database.`;
     }
   }
 
-  static handleGeneralQuery(_query, _entities) {
+  static handleGeneralQuery(_query: any, _entities: any) {
     return handleZoeGeneralQuery();
   }
 
-  static calculateConfidence(intent, matchedItems) {
+  static calculateConfidence(intent: any, matchedItems: any) {
     return calculateZoeConfidence(intent, matchedItems);
   }
 
-  static async getConversationHistory(sessionId, limit = 10) {
+  static async getConversationHistory(sessionId: any, limit = 10) {
     try {
-      return await ZoeConversation.getSessionHistory(sessionId, limit);
+      return await (ZoeConversation as any).getSessionHistory(sessionId, limit);
     } catch (error: any) {
       console.error('[Zoe] Error getting history:', error);
       return [];

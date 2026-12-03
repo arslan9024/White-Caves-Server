@@ -8,7 +8,9 @@ export class AgentVacationAutoRerouter {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  outOfOfficeRoster: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.outOfOfficeRoster = new Map(options.initialOoo || []);
   }
 
@@ -18,7 +20,7 @@ export class AgentVacationAutoRerouter {
    * @param {string} backupAgentId
    * @param {string} resumeDate (YYYY-MM-DD)
    */
-  setOutOfOffice(agentId, backupAgentId, resumeDate) {
+  setOutOfOffice(agentId: any, backupAgentId: any, resumeDate: any) {
     this.outOfOfficeRoster.set(agentId, { backupAgentId, resumeDate });
   }
 
@@ -26,7 +28,7 @@ export class AgentVacationAutoRerouter {
    * Clears out-of-office status.
    * @param {string} agentId
    */
-  clearOutOfOffice(agentId) {
+  clearOutOfOffice(agentId: any) {
     this.outOfOfficeRoster.delete(agentId);
   }
 
@@ -35,7 +37,7 @@ export class AgentVacationAutoRerouter {
    * @param {string} targetAgentId
    * @returns {Object}
    */
-  resolveActiveAgent(targetAgentId) {
+  resolveActiveAgent(targetAgentId: any) {
     const ooo = this.outOfOfficeRoster.get(targetAgentId);
 
     if (ooo) {

@@ -25,7 +25,9 @@
 
 import invoiceService from '../services/InvoicePaymentService.js';
 
+
 class InvoiceCommands {
+  [key: string]: any;
 
   /**
    * Get all available commands
@@ -50,7 +52,7 @@ class InvoiceCommands {
   /**
    * Main command router
    */
-  static async handle(command, args, context = {}) {
+  static async handle(command: any, args: any, context: Record<string, any> = {}) {
     try {
       switch (command) {
         case '!create-invoice':   return await this.handleCreateInvoice(args, context);
@@ -77,7 +79,7 @@ class InvoiceCommands {
   // COMMAND HANDLERS
   // ====================================================================
 
-  static async handleCreateInvoice(args, context) {
+  static async handleCreateInvoice(args: any, context: any) {
     const parsed = this._parseArgs(args);
 
     if (!parsed.type || !parsed.amount) {
@@ -136,7 +138,7 @@ class InvoiceCommands {
     ].filter(Boolean).join('\n');
   }
 
-  static async handleViewInvoice(args) {
+  static async handleViewInvoice(args: any) {
     const invoiceNumber = (args || '').trim();
     if (!invoiceNumber) return '❌ Usage: `!invoice INV-2026-00001`';
 
@@ -153,7 +155,7 @@ class InvoiceCommands {
       `📄 *INVOICE: ${inv.invoiceNumber}*`,
       '━━━━━━━━━━━━━━━━━━━━━━━━',
       '',
-      `${statusEmoji[inv.status] || '📋'} Status: *${inv.status.toUpperCase()}*`,
+      `${(statusEmoji as Record<string, any>)[inv.status] || '📋'} Status: *${inv.status.toUpperCase()}*`,
       `📂 Type: ${inv.type}`,
       `💰 Total: ${inv.currency} ${inv.totalAmount.toLocaleString()}`,
       `✅ Paid: ${inv.currency} ${inv.paidAmount.toLocaleString()}`,
@@ -183,7 +185,7 @@ class InvoiceCommands {
     return lines.join('\n');
   }
 
-  static async handleMyInvoices(args, context) {
+  static async handleMyInvoices(args: any, context: any) {
     const parsed = this._parseArgs(args);
     const phone  = parsed.tenant || parsed.phone || context.senderPhone;
 
@@ -215,7 +217,7 @@ class InvoiceCommands {
     return lines.join('\n');
   }
 
-  static async handleSendInvoice(args) {
+  static async handleSendInvoice(args: any) {
     const invoiceNumber = (args || '').trim();
     if (!invoiceNumber) return '❌ Usage: `!send-invoice INV-2026-00001`';
 
@@ -232,7 +234,7 @@ class InvoiceCommands {
     ].join('\n');
   }
 
-  static async handlePayInvoice(args, context) {
+  static async handlePayInvoice(args: any, context: any) {
     const parsed = this._parseArgs(args);
     const invoiceNumber = parsed._positional || parsed.invoice;
 
@@ -284,7 +286,7 @@ class InvoiceCommands {
     return lines.join('\n');
   }
 
-  static async handlePaymentStatus(args) {
+  static async handlePaymentStatus(args: any) {
     const paymentId = (args || '').trim();
     if (!paymentId) return '❌ Usage: `!payment-status PAY-2026-000001`';
 
@@ -301,7 +303,7 @@ class InvoiceCommands {
       `💳 *PAYMENT: ${pay.paymentId}*`,
       '━━━━━━━━━━━━━━━━━━━━━━━━',
       '',
-      `${statusEmoji[pay.status] || '📋'} Status: *${pay.status.toUpperCase()}*`,
+      `${(statusEmoji as Record<string, any>)[pay.status] || '📋'} Status: *${pay.status.toUpperCase()}*`,
       `📄 Invoice: ${pay.invoiceNumber || 'N/A'}`,
       `💰 Amount: ${pay.currency} ${pay.amount.toLocaleString()}`,
       `🏦 Method: ${pay.gateway} / ${pay.method}`,
@@ -314,7 +316,7 @@ class InvoiceCommands {
     ].filter(Boolean).join('\n');
   }
 
-  static async handlePaymentReceipt(args) {
+  static async handlePaymentReceipt(args: any) {
     const paymentId = (args || '').trim();
     if (!paymentId) return '❌ Usage: `!payment-receipt PAY-2026-000001`';
 
@@ -355,7 +357,7 @@ class InvoiceCommands {
     return lines.join('\n');
   }
 
-  static async handleRevenueReport(args) {
+  static async handleRevenueReport(args: any) {
     const parsed = this._parseArgs(args);
     const result = await invoiceService.getRevenueReport({
       startDate: parsed.start,
@@ -385,14 +387,14 @@ class InvoiceCommands {
 
     if (Object.keys(r.byType).length) {
       lines.push('', '📂 *By Type*');
-      for (const [type, data] of Object.entries(r.byType)) {
+      for (const [type, data] of Object.entries<any>(r.byType)) {
         lines.push(`   ${type}: AED ${data.invoiced.toLocaleString()} (${data.count} invoices)`);
       }
     }
 
     if (Object.keys(r.byGateway).length) {
       lines.push('', '🏦 *By Gateway*');
-      for (const [gw, data] of Object.entries(r.byGateway)) {
+      for (const [gw, data] of Object.entries<any>(r.byGateway)) {
         lines.push(`   ${gw}: AED ${data.collected.toLocaleString()} (${data.count} payments)`);
       }
     }
@@ -418,13 +420,13 @@ class InvoiceCommands {
       `✅ Matched: ${result.matched}`,
       `❌ Failed: ${result.failed}`,
       '',
-      result.errors.length ? `⚠️ Errors:\n${result.errors.slice(0, 5).map(e => `  • ${e}`).join('\n')}` : '✅ No errors',
+      result.errors.length ? `⚠️ Errors:\n${result.errors.slice(0, 5).map((e: any) => `  • ${e}`).join('\n')}` : '✅ No errors',
       '',
       '━━━━━━━━━━━━━━━━━━━━━━━━'
     ].join('\n');
   }
 
-  static async handleRefund(args) {
+  static async handleRefund(args: any) {
     const parsed = this._parseArgs(args);
     const paymentId = parsed._positional || parsed.payment;
 
@@ -464,11 +466,11 @@ class InvoiceCommands {
   // ARGUMENT PARSER
   // ====================================================================
 
-  static _parseArgs(argString) {
+  static _parseArgs(argString: any) {
     if (!argString || !argString.trim()) return {};
 
-    const result = {};
-    const parts = argString.trim().split('|').map(p => p.trim()).filter(Boolean);
+    const result: Record<string, any> = {};
+    const parts = argString.trim().split('|').map((p: any) => p.trim()).filter(Boolean);
 
     for (const part of parts) {
       if (part.includes('=')) {

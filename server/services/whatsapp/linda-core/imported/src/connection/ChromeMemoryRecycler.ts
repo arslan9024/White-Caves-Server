@@ -22,7 +22,12 @@ const logger = new Logger('ChromeMemoryRecycler');
 export const MEMORY_THRESHOLD_MB = 250;
 
 export class ChromeMemoryRecycler {
-  constructor(deps = {}) {
+  thresholdMb: any;
+  accountClients: any;
+  intervalId: any;
+  isRecycling: any;
+
+  constructor(deps: Record<string, any> = {}) {
     this.thresholdMb = deps.thresholdMb || MEMORY_THRESHOLD_MB;
     this.accountClients = deps.accountClients || null;
     this.intervalId = null;
@@ -36,7 +41,7 @@ export class ChromeMemoryRecycler {
    * @param {string} [accountLabel]
    * @returns {Promise<{ recycled: boolean, heapBeforeMb: number, heapAfterMb: number }>}
    */
-  async recyclePageMemory(page, accountLabel = 'client') {
+  async recyclePageMemory(page: any, accountLabel = 'client') {
     if (!page || typeof page.metrics !== 'function') {
       return { recycled: false, reason: 'invalid_page' };
     }
@@ -58,10 +63,10 @@ export class ChromeMemoryRecycler {
       await page.evaluate(() => {
         try {
           const blobs = document.querySelectorAll('audio, video, img[src^="blob:"]');
-          blobs.forEach((el) => {
+          blobs.forEach((el: any) => {
             if (el.parentNode) el.parentNode.removeChild(el);
           });
-        } catch (_) {}
+        } catch (_: any) {}
       }).catch(() => {});
 
       // 2. Execute non-invasive Chrome DevTools Protocol (CDP) GC compaction
@@ -100,7 +105,7 @@ export class ChromeMemoryRecycler {
     if (this.isRecycling) return [];
     this.isRecycling = true;
 
-    const results = [];
+    const results: any[] = [];
     try {
       const clients = this.accountClients || services.get('accountClients') || new Map();
 
@@ -124,7 +129,7 @@ export class ChromeMemoryRecycler {
   startSupervision(intervalMs = 15 * 60 * 1000) {
     if (this.intervalId) return;
     this.intervalId = setInterval(() => {
-      this.recycleAllClients().catch((err) => {
+      this.recycleAllClients().catch((err: any) => {
         logger.warn(`Background memory supervision check failed: ${err.message}`);
       });
     }, intervalMs);

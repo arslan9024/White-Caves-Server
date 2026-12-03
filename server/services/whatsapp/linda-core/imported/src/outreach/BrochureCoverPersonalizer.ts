@@ -7,7 +7,7 @@
  */
 
 export class BrochureCoverPersonalizer {
-  formatCoverMetadata({ leadName = 'Valued Investor', community = 'DAMAC Hills 2', preparedBy = 'Linda Real Estate Advisory' }) {
+  formatCoverMetadata({ leadName = 'Valued Investor', community = 'DAMAC Hills 2', preparedBy = 'Linda Real Estate Advisory' }: any) {
     return {
       title: `EXCLUSIVE INVESTMENT DOSSIER: ${community.toUpperCase()}`,
       subtitle: `Prepared Exclusively For: ${leadName}`,

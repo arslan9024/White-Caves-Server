@@ -63,9 +63,9 @@ export function createTaskRouterConfig() {
     };
 
     config.routingHistory = [];
-  }
 
   /**
    * Get optimal assistant for a task
    */
   return config;
+}

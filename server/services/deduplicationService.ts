@@ -12,12 +12,12 @@ import InventoryProperty from '../models/InventoryProperty.js';
  * @param {object} options - Detection options
  * @returns {promise<array>} - Array of potential duplicates
  */
-export async function detectDuplicates(newProperties, options = {}) {
-  const duplicates = [];
+export async function detectDuplicates(newProperties: any, options: Record<string, any> = {}) {
+  const duplicates: any[] = [];
   
   for (const newProp of newProperties) {
     // Build search query - try pNumber first, then area+plotNumber+unitNumber
-    const searchQueries = [];
+    const searchQueries: any[] = [];
     
     if (newProp.pNumber) {
       searchQueries.push({ pNumber: newProp.pNumber });
@@ -67,7 +67,7 @@ export async function detectDuplicates(newProperties, options = {}) {
  * @param {object} existingProp - Existing property data
  * @returns {object} - { matches: number, total: number, matchedFields: array }
  */
-function calculateFieldMatches(newProp, existingProp) {
+function calculateFieldMatches(newProp: any, existingProp: any) {
   const fieldsToCheck = [
     'pNumber',
     'area',
@@ -80,7 +80,7 @@ function calculateFieldMatches(newProp, existingProp) {
   ];
   
   let matches = 0;
-  const matchedFields = [];
+  const matchedFields: any[] = [];
   
   for (const field of fieldsToCheck) {
     const newValue = newProp[field];
@@ -107,8 +107,8 @@ function calculateFieldMatches(newProp, existingProp) {
  * @param {object} options - Additional options
  * @returns {promise<object>} - { applied: array, skipped: array, flagged: array, errors: array }
  */
-export async function applyDeduplicationStrategy(strategy, duplicates, newProperties, options = {}) {
-  const result = {
+export async function applyDeduplicationStrategy(strategy: any, duplicates: any, newProperties: any, options: Record<string, any> = {}) {
+  const result: Record<string, any> = {
     applied: [],
     skipped: [],
     flagged: [],
@@ -185,8 +185,8 @@ export async function applyDeduplicationStrategy(strategy, duplicates, newProper
  * @param {array} conflicts - Array of conflicts with user resolutions
  * @returns {promise<object>} - { resolved: array, errors: array }
  */
-export async function resolveConflicts(conflicts) {
-  const result = {
+export async function resolveConflicts(conflicts: any) {
+  const result: Record<string, any> = {
     resolved: [],
     errors: []
   };
@@ -238,7 +238,7 @@ export async function resolveConflicts(conflicts) {
  * @param {object} deduplicationResult - Result from applyDeduplicationStrategy
  * @returns {object} - Summary statistics
  */
-export function getSummary(deduplicationResult) {
+export function getSummary(deduplicationResult: any) {
   return {
     strategy: deduplicationResult.strategy,
     totalProcessed: deduplicationResult.applied.length + deduplicationResult.skipped.length + deduplicationResult.flagged.length,

@@ -2,7 +2,7 @@ import readline from "readline";
 import { checkSessionExists, displaySessionRestored, displayNewSetup, displayFeatureStatus } from "./featureStatus.js";
 import { displayDeviceStatus } from "../linking/deviceStatus.js";
 
-let rl = null;
+let rl: any = null;
 
 const getInterface = () => {
   if (!rl || rl.closed) {
@@ -14,11 +14,11 @@ const getInterface = () => {
   return rl;
 };
 
-export const question = (prompt) => {
-  return new Promise((resolve, reject) => {
+export const question = (prompt: any) => {
+  return new Promise((resolve: any, reject: any) => {
     try {
       const readlineInterface = getInterface();
-      readlineInterface.question(prompt, (answer) => {
+      readlineInterface.question(prompt, (answer: any) => {
         resolve(answer.trim());
       });
     } catch (error: any) {
@@ -34,13 +34,13 @@ export const displayHeader = () => {
   console.log("╚════════════════════════════════════════════════════════════╝\n");
 };
 
-export const askForMasterNumber = async () => {
+export const askForMasterNumber = async (): Promise<any> => {
   displayHeader();
   console.log("📱 Step 1: Setup Master Account\n");
   console.log("Enter the WhatsApp phone number for your master account.");
   console.log("(Include country code, e.g., 971505760056)\n");
   
-  const number = await question("📞 Enter master WhatsApp number: ");
+  const number: any = await question("📞 Enter master WhatsApp number: ");
   
   if (!number || number.length < 10) {
     console.log("\n❌ Invalid number. Please try again.\n");
@@ -50,7 +50,7 @@ export const askForMasterNumber = async () => {
   return number;
 };
 
-export const checkAndHandleExistingSession = async (number) => {
+export const checkAndHandleExistingSession = async (number: any) => {
   const sessionExists = checkSessionExists(number);
   
   if (sessionExists) {
@@ -63,7 +63,7 @@ export const checkAndHandleExistingSession = async (number) => {
   }
 };
 
-export const askForAuthMethod = async () => {
+export const askForAuthMethod = async (): Promise<any> => {
   console.log("🔐 Step 3: Choose Authentication Method\n");
   console.log("1️⃣  Link Device with 6-Digit Code (Recommended)");
   console.log("2️⃣  Scan QR Code with WhatsApp\n");
@@ -80,7 +80,7 @@ export const askForAuthMethod = async () => {
   }
 };
 
-export const displayCode = (code, number) => {
+export const displayCode = (code: any, number: any) => {
   console.clear();
   console.log("\n╔════════════════════════════════════════════════════════════╗");
   console.log("║          🚀 WhatsApp Bot - Link Device by Code            ║");
@@ -102,7 +102,7 @@ export const displayCode = (code, number) => {
   console.log("⏳ Waiting for you to enter the code on your phone...\n");
 };
 
-export const displayQRInstructions = (number) => {
+export const displayQRInstructions = (number: any) => {
   console.clear();
   console.log("\n╔════════════════════════════════════════════════════════════╗");
   console.log("║          � WhatsApp Bot - QR Code Authentication         ║");

@@ -23,9 +23,9 @@ export function referenceHash(owner: string, docType: string, reference: string)
 
 export function prepareSource(files: Express.Multer.File[]) {
   if (!files.length) return {};
-  if (files.length > 2 || files.reduce((total, file) => total + file.size, 0) > maxSourceBytes)
+  if (files.length > 2 || files.reduce((total: any, file: any) => total + file.size, 0) > maxSourceBytes)
     throw new AppError('Original files must total at most 4 MB', 413);
-  const sources = files.map(file => {
+  const sources = files.map((file: any) => {
     const bytes = file.buffer;
     const mime = bytes.subarray(0, 5).toString() === '%PDF-' ? 'application/pdf'
       : bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])) ? 'image/png'
@@ -38,7 +38,7 @@ export function prepareSource(files: Express.Multer.File[]) {
 
 export function decodeSource(encryptedSource: string, index: number): { mime: string; bytes: Buffer } {
   const sources = decryptVaultJson(encryptedSource);
-  if (!Array.isArray(sources) || sources.length > 2 || sources.some(source =>
+  if (!Array.isArray(sources) || sources.length > 2 || sources.some((source: any) =>
     !source || typeof source !== 'object' ||
     !['application/pdf', 'image/png', 'image/jpeg'].includes(source.mime) ||
     typeof source.base64 !== 'string' || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(source.base64)
@@ -179,7 +179,7 @@ export function prepareDocument(input: Record<string, unknown>, owner = '') {
   if (
     input.docType === 'title_deed' &&
     (typeof fields.ownerNameEn !== 'string' || !fields.ownerNameEn.trim() ||
-      ![fields.propertyNumber, fields.plotNumber].some(value => typeof value === 'string' && value.trim()))
+      ![fields.propertyNumber, fields.plotNumber].some((value: any) => typeof value === 'string' && value.trim()))
   )
     throw new AppError('Owner and unit or plot required', 400);
   if (Array.isArray(fields.missingFields) && fields.missingFields.length)
@@ -199,7 +199,7 @@ export function prepareDocument(input: Record<string, unknown>, owner = '') {
         throw new AppError('Resolve conflicting fields before saving', 400);
     }
   }
-  const payload = {
+  const payload: Record<string, any> = {
     title: typeof input.title === 'string' ? input.title.slice(0, 200) : 'Reviewed document',
     clientName: typeof input.clientName === 'string' ? input.clientName.slice(0, 200) : '',
     referenceNumber: reference.trim(),

@@ -28,10 +28,10 @@ export async function getBrnExpiry(req: Request, res: Response): Promise<void> {
 
   const summary = {
     total: report.length,
-    valid: report.filter(a => a.status === 'valid').length,
-    expiringSoon: report.filter(a => a.status === 'expiring_soon').length,
-    expired: report.filter(a => a.status === 'expired').length,
-    notSet: report.filter(a => a.status === 'not_set').length,
+    valid: report.filter((a: any) => a.status === 'valid').length,
+    expiringSoon: report.filter((a: any) => a.status === 'expiring_soon').length,
+    expired: report.filter((a: any) => a.status === 'expired').length,
+    notSet: report.filter((a: any) => a.status === 'not_set').length,
   };
 
   res.json({ success: true, data: { agents: report, summary } });
@@ -56,7 +56,7 @@ export async function checkBrn(req: Request, res: Response): Promise<void> {
         notified: result.notified,
         errors: result.errors,
         agentCount: result.agents.length,
-        agentIds: result.agents.map(agent => agent.id),
+        agentIds: result.agents.map((agent: any) => agent.id),
         checkedAt: new Date().toISOString(),
       },
     },

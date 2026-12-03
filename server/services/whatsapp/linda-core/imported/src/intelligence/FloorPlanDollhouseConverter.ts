@@ -11,9 +11,9 @@ export class FloorPlanDollhouseConverter {
    * @param {Array<{ name: string, widthMeters: number, lengthMeters: number, ceilingHeightMeters?: number }>} rooms
    * @returns {Object} 3D scene descriptor
    */
-  generateDollhouseScene(rooms = []) {
+  generateDollhouseScene(rooms: any[] = []) {
     let totalAreaSqM = 0;
-    const roomEntities = rooms.map((r, i) => {
+    const roomEntities = rooms.map((r: any, i: any) => {
       const area = (r.widthMeters || 4) * (r.lengthMeters || 4);
       totalAreaSqM += area;
       return {

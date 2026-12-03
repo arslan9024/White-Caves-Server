@@ -27,7 +27,7 @@ export class NoAnswerDripSequencer {
     };
   }
 
-  getTemplateForStage(stageNumber, { leadName = 'there', community = 'Dubai' } = {}) {
+  getTemplateForStage(stageNumber: any, { leadName = 'there', community = 'Dubai' }: Record<string, any> = {}) {
     switch (stageNumber) {
       case 1:
         return `Hi ${leadName}, just following up on our previous note regarding new releases in ${community}. Would you like a 1-page summary of current pricing?`;

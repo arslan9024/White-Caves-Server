@@ -16,12 +16,13 @@ import CommunicationTemplate from '../../schemas/CommunicationTemplateSchema.js'
 import CommunicationLog from '../../schemas/CommunicationLogSchema.js';
 import { createHash } from 'node:crypto';
 import ContactConsentService from '../../../campaigns/ContactConsentService.js';
+import CommunicationService from '../CommunicationService.js';
 
 
 export const methodsPart5 = {
-  async previewTemplate(templateId, variables = {}, language = 'en') {
+  async previewTemplate(templateId: any, variables: Record<string, any> = {}, language = 'en') {
     try {
-      const template = await CommunicationTemplate.findOne({ templateId });
+      const template: any = await CommunicationTemplate.findOne({ templateId });
       if (!template) {
         return { success: false, error: `Template ${templateId} not found` };
       }
@@ -55,7 +56,7 @@ export const methodsPart5 = {
 
       return {
         success: true,
-        categories: categories.map(c => ({
+        categories: categories.map((c: any) => ({
           name: c._id,
           total: c.count,
           active: c.active
@@ -133,7 +134,7 @@ export const methodsPart5 = {
       }
     ];
 
-    const results = [];
+    const results: any[] = [];
     for (const tmpl of defaults) {
       const existing = await CommunicationTemplate.findOne({ name: tmpl.name });
       if (!existing) {
@@ -146,8 +147,8 @@ export const methodsPart5 = {
 
     return {
       success: true,
-      seeded: results.filter(r => !r.skipped).length,
-      skipped: results.filter(r => r.skipped).length,
+      seeded: results.filter((r: any) => !r.skipped).length,
+      skipped: results.filter((r: any) => r.skipped).length,
       results
     };
   }

@@ -47,7 +47,7 @@ export async function searchProperties(args: { area?: string; budget?: number; b
     },
   });
 
-  return properties.map(p => ({
+  return properties.map((p: any) => ({
     id: p.id,
     title: p.title,
     price: `${p.price.toLocaleString()} ${p.currency}`,
@@ -136,7 +136,7 @@ export async function processChatWithOpenAI(messages: ChatMessage[]): Promise<st
     },
   ];
 
-  const payload = {
+  const payload: Record<string, any> = {
     model: 'gpt-4o',
     messages,
     tools,

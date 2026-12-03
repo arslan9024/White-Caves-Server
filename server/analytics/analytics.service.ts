@@ -180,7 +180,7 @@ export class AnalyticsService {
 
     // Messages per hour
     const messageCount24h = this.events.filter(
-      (e) => e.eventType === 'message_sent' && e.timestamp >= twentyFourHoursAgo
+      (e: any) => e.eventType === 'message_sent' && e.timestamp >= twentyFourHoursAgo
     ).length;
     const messagePerHour = messageCount24h / 24;
 
@@ -194,9 +194,9 @@ export class AnalyticsService {
     }
 
     const topUsers = Array.from(userMessageCount.entries())
-      .sort((a, b) => b[1] - a[1])
+      .sort((a: any, b: any) => b[1] - a[1])
       .slice(0, 10)
-      .map(([userId, count]) => ({ userId, messageCount: count }));
+      .map(([userId, count]: any) => ({ userId, messageCount: count }));
 
     // Top conversations
     const convMessageCount = new Map<string, number>();
@@ -209,9 +209,9 @@ export class AnalyticsService {
     }
 
     const topConversations = Array.from(convMessageCount.entries())
-      .sort((a, b) => b[1] - a[1])
+      .sort((a: any, b: any) => b[1] - a[1])
       .slice(0, 10)
-      .map(([conversationId, count]) => ({ conversationId, messageCount: count }));
+      .map(([conversationId, count]: any) => ({ conversationId, messageCount: count }));
 
     return {
       totalUsers: this.userAnalytics.size,
@@ -242,7 +242,7 @@ export class AnalyticsService {
       const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
       const initialSize = this.events.length;
 
-      this.events = this.events.filter((e) => e.timestamp >= thirtyDaysAgo);
+      this.events = this.events.filter((e: any) => e.timestamp >= thirtyDaysAgo);
 
       logger.info(`Analytics cleanup: Removed ${initialSize - this.events.length} old events`);
     }, 24 * 60 * 60 * 1000); // Every 24 hours
@@ -262,7 +262,7 @@ export class AnalyticsService {
         avgResponseTime: 0,
         activeHours: [],
         deviceTypes: new Map(),
-        messageFrequency: Array(24).fill(0).map((_, i) => ({ hour: i, count: 0 })),
+        messageFrequency: Array(24).fill(0).map((_: any, i: any) => ({ hour: i, count: 0 })),
       };
       this.userAnalytics.set(userId, analytics);
     }

@@ -224,9 +224,9 @@ import { SUPERVISOR_TAXONOMY_108 } from './assistants108Taxonomy.data.js';
 function build108Supervisors(): SupervisorDef[] {
   const supervisors: SupervisorDef[] = [];
 
-  CORPORATE_DEPARTMENTS_12.forEach(dept => {
+  CORPORATE_DEPARTMENTS_12.forEach((dept: any) => {
     const deptSupervisors = SUPERVISOR_TAXONOMY_108[dept.id] || [];
-    deptSupervisors.forEach((sup, localIdx) => {
+    deptSupervisors.forEach((sup: any, localIdx: any) => {
       supervisors.push({
         id: `sup_${dept.id}_${localIdx + 1}`,
         name: sup.name,

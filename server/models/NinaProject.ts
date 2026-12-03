@@ -53,20 +53,20 @@ const ninaProjectSchema = new mongoose.Schema({
   }
 });
 
-ninaProjectSchema.pre('save', function(next) {
+ninaProjectSchema.pre('save', function(this: any, next: any) {
   this.updatedAt = Date.now();
   next();
 });
 
-ninaProjectSchema.statics.getBlocklist = function() {
+ninaProjectSchema.statics.getBlocklist = function(this: any) {
   return this.findOne({ category: 'system', name: 'Blocklist' });
 };
 
-ninaProjectSchema.statics.getClusters = function() {
+ninaProjectSchema.statics.getClusters = function(this: any) {
   return this.find({ category: 'cluster', isActive: true });
 };
 
-ninaProjectSchema.statics.getCampaigns = function() {
+ninaProjectSchema.statics.getCampaigns = function(this: any) {
   return this.find({ category: 'campaign', isActive: true });
 };
 

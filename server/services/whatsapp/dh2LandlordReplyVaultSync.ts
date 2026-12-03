@@ -63,7 +63,7 @@ export function parseLandlordAvailabilityReply(
 ): ParsedLandlordReply {
   const text = String(message || '').trim();
   const cluster =
-    DH2_ALL_CLUSTERS.find(c => text.toLowerCase().includes(c.toLowerCase())) ||
+    DH2_ALL_CLUSTERS.find((c: any) => text.toLowerCase().includes(c.toLowerCase())) ||
     defaults?.cluster ||
     'DAMAC Hills 2';
 
@@ -131,7 +131,7 @@ export async function processLandlordAvailabilityReply(input: {
 
   const combinedText = [
     input.message,
-    ...(input.attachments || []).map(a => a.transcript || a.caption || ''),
+    ...(input.attachments || []).map((a: any) => a.transcript || a.caption || ''),
   ].filter(Boolean).join(' ');
 
   const optOut = detectOptOutIntent(combinedText);

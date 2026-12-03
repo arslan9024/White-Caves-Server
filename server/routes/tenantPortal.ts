@@ -77,15 +77,15 @@ router.get(
       },
     });
 
-    const documentsList = leases.flatMap(lease => [
-      ...lease.documents.map((url, i) => ({
+    const documentsList = leases.flatMap((lease: any) => [
+      ...lease.documents.map((url: any, i: any) => ({
         id: `${lease.id}-doc-${i}`,
         type: 'lease_contract',
         name: `Lease Agreement ${lease.leaseNumber || lease.id}`,
         url,
         ejariNumber: lease.ejariNumber,
       })),
-      ...lease.addendumDocuments.map((url, i) => ({
+      ...lease.addendumDocuments.map((url: any, i: any) => ({
         id: `${lease.id}-add-${i}`,
         type: 'addendum',
         name: `Lease Addendum #${i + 1}`,
@@ -127,7 +127,7 @@ function validateTenantMaintenancePayload(body: unknown): TenantMaintenancePaylo
     description: typeof description === 'string' ? description.trim() : undefined,
     category: typeof category === 'string' ? category.trim() : undefined,
     priority: typeof priority === 'string' ? priority.trim() : undefined,
-    images: Array.isArray(images) ? images.filter((img): img is string => typeof img === 'string') : undefined,
+    images: Array.isArray(images) ? images.filter((img: any): img is string => typeof img === 'string') : undefined,
   };
 }
 

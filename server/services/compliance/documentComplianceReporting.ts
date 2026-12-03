@@ -3,12 +3,12 @@ import logger from '../../utils/logger.js';
   /**
    * Check against sanctions lists and watchlists
    */
-export async function checkSanctionsAndWatchlistsHelper(cls, documentData) {
+export async function checkSanctionsAndWatchlistsHelper(cls: any, documentData: any) {
     try {
       const fields = documentData.extractedFields || {};
       const screening = {
         isClear: true,
-        alerts: [],
+        alerts: [] as string[],
         sources: ['OFAC', 'EU Sanctions', 'UN Sanctions', 'Local Watchlist'],
         timestamp: new Date()
       };
@@ -18,7 +18,7 @@ export async function checkSanctionsAndWatchlistsHelper(cls, documentData) {
       const suspiciousNames = ['kim jong', 'bashar', 'raul'];
       const fullName = (fields.firstName + ' ' + fields.lastName).toLowerCase();
 
-      if (suspiciousNames.some(name => fullName.includes(name))) {
+      if (suspiciousNames.some((name: any) => fullName.includes(name))) {
         screening.isClear = false;
         screening.alerts.push('Potential match with watchlist (high false-positive rate)');
       }
@@ -34,7 +34,7 @@ export async function checkSanctionsAndWatchlistsHelper(cls, documentData) {
   /**
    * Generate compliance report
    */
-export function generateComplianceReportHelper(cls, documentData, validation, authenticity, screening) {
+export function generateComplianceReportHelper(cls: any, documentData: any, validation: any, authenticity: any, screening: any) {
     return {
       summary: {
         documentType: documentData.documentType,
@@ -54,8 +54,8 @@ export function generateComplianceReportHelper(cls, documentData, validation, au
   /**
    * Determine next steps based on validation results
    */
-export function getNextStepsHelper(cls, validation, screening) {
-    const steps = [];
+export function getNextStepsHelper(cls: any, validation: any, screening: any) {
+    const steps: any[] = [];
 
     if (!validation.isValid) {
       steps.push({

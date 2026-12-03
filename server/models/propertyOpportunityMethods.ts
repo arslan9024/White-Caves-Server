@@ -14,7 +14,7 @@ PropertyOpportunitySchema.index({ 'verificationChecklist.allRequiredFieldsComple
 /**
  * Find opportunities by area
  */
-PropertyOpportunitySchema.statics.findByArea = function (area) {
+PropertyOpportunitySchema.statics.findByArea = function (this: any, area: any) {
   return this.find({
     'propertyDetails.location.area': area,
     isActive: true,
@@ -25,7 +25,7 @@ PropertyOpportunitySchema.statics.findByArea = function (area) {
 /**
  * Find high-confidence opportunities ready for quick-add
  */
-PropertyOpportunitySchema.statics.findHighConfidenceOpportunities = function (minConfidence = 80) {
+PropertyOpportunitySchema.statics.findHighConfidenceOpportunities = function (this: any, minConfidence = 80) {
   return this.find({
     'confidenceScore.overall': { $gte: minConfidence },
     'verificationChecklist.allRequiredFieldsComplete': true,
@@ -37,7 +37,7 @@ PropertyOpportunitySchema.statics.findHighConfidenceOpportunities = function (mi
 /**
  * Find opportunities needing follow-up
  */
-PropertyOpportunitySchema.statics.findNeedingFollowUp = function () {
+PropertyOpportunitySchema.statics.findNeedingFollowUp = function (this: any) {
   return this.find({
     'verificationStatus.status': {
       $in: ['initial_detection', 'waiting_for_photos', 'waiting_for_details'],
@@ -50,14 +50,14 @@ PropertyOpportunitySchema.statics.findNeedingFollowUp = function () {
 /**
  * Find opportunities by owner phone
  */
-PropertyOpportunitySchema.statics.findByOwnerPhone = function (phone) {
+PropertyOpportunitySchema.statics.findByOwnerPhone = function (this: any, phone: any) {
   return this.findOne({ 'ownerInfo.whatsappNumber': phone });
 };
 
 /**
  * Get verification statistics
  */
-PropertyOpportunitySchema.statics.getVerificationStats = async function () {
+PropertyOpportunitySchema.statics.getVerificationStats = async function (this: any) {
   return this.aggregate([
     { $match: { isActive: true, archived: false } },
     {
@@ -73,7 +73,7 @@ PropertyOpportunitySchema.statics.getVerificationStats = async function () {
 /**
  * Calculate overall confidence score
  */
-PropertyOpportunitySchema.methods.calculateConfidenceScore = function () {
+PropertyOpportunitySchema.methods.calculateConfidenceScore = function (this: any) {
   const weights = {
     propertyMentioned: 0.25,
     ownerIdentified: 0.25,
@@ -96,7 +96,7 @@ PropertyOpportunitySchema.methods.calculateConfidenceScore = function () {
 /**
  * Check if all required fields are complete
  */
-PropertyOpportunitySchema.methods.checkCompleteness = function () {
+PropertyOpportunitySchema.methods.checkCompleteness = function (this: any) {
   const required = [
     this.propertyDetails.type,
     this.propertyDetails.location.area,
@@ -104,7 +104,7 @@ PropertyOpportunitySchema.methods.checkCompleteness = function () {
     this.ownerInfo.whatsappNumber,
   ];
 
-  const allComplete = required.every(field => field !== null && field !== undefined);
+  const allComplete = required.every((field: any) => field !== null && field !== undefined);
 
   this.verificationChecklist.allRequiredFieldsComplete = allComplete;
 
@@ -114,7 +114,7 @@ PropertyOpportunitySchema.methods.checkCompleteness = function () {
 /**
  * Mark as fully verified and ready for inventory
  */
-PropertyOpportunitySchema.methods.markFullyVerified = async function (verifiedBy) {
+PropertyOpportunitySchema.methods.markFullyVerified = async function (this: any, verifiedBy: any) {
   this.verificationStatus.status = 'fully_verified';
   this.verificationStatus.statusUpdatedAt = new Date();
   this.verificationStatus.statusUpdatedBy = verifiedBy;

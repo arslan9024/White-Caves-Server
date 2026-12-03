@@ -1,7 +1,7 @@
 export class LeadScoringHelpers {
-  _scoreProfileFit(lead) {
+  _scoreProfileFit(lead: any) {
     let points = 0;
-    let factors = [];
+    let factors: any[] = [];
 
     if (lead.budget && lead.budget.min && lead.budget.max) {
       // Has defined budget = good signal
@@ -43,9 +43,9 @@ export class LeadScoringHelpers {
    * Score: Engagement Level (20 points)
    * How frequently and through what channel did they contact us?
    */
-  _scoreEngagementLevel(lead) {
+  _scoreEngagementLevel(lead: any) {
     let points = 0;
-    let factors = [];
+    let factors: any[] = [];
 
     // 1. Source quality
     const sourceQuality = {
@@ -58,14 +58,14 @@ export class LeadScoringHelpers {
       'WALK_IN': 2, // Walk-in
       'OTHER': 1
     };
-    const sourceScore = sourceQuality[lead.source] || 1;
+    const sourceScore = (sourceQuality as Record<string, any>)[lead.source] || 1;
     points += sourceScore;
     factors.push({ factor: `Source: ${lead.source}`, points: sourceScore });
 
     // 2. Response speed to first contact
     if (lead.interactions && lead.interactions.length > 0) {
       const firstInteraction = lead.interactions[0];
-      const timeSinceFirst = Date.now() - new Date(firstInteraction.timestamp);
+      const timeSinceFirst = Date.now() - new Date(firstInteraction.timestamp).getTime();
       const daysSince = timeSinceFirst / (1000 * 60 * 60 * 24);
 
       if (daysSince < 1) {
@@ -82,8 +82,8 @@ export class LeadScoringHelpers {
 
     // 3. Interaction frequency
     if (lead.interactions && lead.interactions.length > 0) {
-      const last7Days = lead.interactions.filter(i => {
-        const daysSince = (Date.now() - new Date(i.timestamp)) / (1000 * 60 * 60 * 24);
+      const last7Days = lead.interactions.filter((i: any) => {
+        const daysSince = (Date.now() - new Date(i.timestamp).getTime()) / (1000 * 60 * 60 * 24);
         return daysSince < 7;
       });
 
@@ -112,9 +112,9 @@ export class LeadScoringHelpers {
    * Score: Urgency (15 points)
    * Do they mention a specific timeline?
    */
-  _scoreUrgency(lead) {
+  _scoreUrgency(lead: any) {
     let points = 0;
-    let factors = [];
+    let factors: any[] = [];
 
     if (lead.timeline) {
       if (lead.timeline === 'IMMEDIATE' || lead.timeline === 'THIS_WEEK') {
@@ -138,7 +138,7 @@ export class LeadScoringHelpers {
         'asap', 'urgent', 'immediately', 'this week', 'this month',
         'closing date', 'deadline', 'must sell', 'must buy', 'quick'
       ];
-      const hasUrgency = urgencyKeywords.some(kw => lead.notes.toLowerCase().includes(kw));
+      const hasUrgency = urgencyKeywords.some((kw: any) => lead.notes.toLowerCase().includes(kw));
       if (hasUrgency && points === 0) {
         points += 5; // Urgency mentioned in notes
         factors.push({ factor: 'Urgency keywords found in notes', points: 5 });
@@ -152,9 +152,9 @@ export class LeadScoringHelpers {
    * Score: Seriousness (20 points)
    * Is this person actually going to buy or just browsing?
    */
-  _scoreSeriousness(lead) {
+  _scoreSeriousness(lead: any) {
     let points = 0;
-    let factors = [];
+    let factors: any[] = [];
 
     // Pre-approved financing
     if (lead.financingApproved) {
@@ -191,9 +191,9 @@ export class LeadScoringHelpers {
    * Score: Property Specificity (15 points)
    * Do they want a specific property or just browsing?
    */
-  _scorePropertySpecificity(lead) {
+  _scorePropertySpecificity(lead: any) {
     let points = 0;
-    let factors = [];
+    let factors: any[] = [];
 
     if (lead.interestedPropertyIds && lead.interestedPropertyIds.length > 0) {
       if (lead.interestedPropertyIds.length === 1) {
@@ -216,9 +216,9 @@ export class LeadScoringHelpers {
    * Score: Financial Capacity (10 points)
    * Can they actually afford what they're looking at?
    */
-  _scoreFinancialCapacity(lead) {
+  _scoreFinancialCapacity(lead: any) {
     let points = 0;
-    let factors = [];
+    let factors: any[] = [];
 
     if (lead.downPaymentReady || lead.downPaymentAmount) {
       points += 5;
@@ -236,7 +236,7 @@ export class LeadScoringHelpers {
   /**
    * Get score grade (A+, A, B+, B, C, etc.)
    */
-  _getScoreGrade(score) {
+  _getScoreGrade(score: any) {
     if (score >= 90) return 'A+';
     if (score >= 85) return 'A';
     if (score >= 80) return 'A-';
@@ -252,7 +252,7 @@ export class LeadScoringHelpers {
   /**
    * Get score range interpretation
    */
-  _getScoreRange(score) {
+  _getScoreRange(score: any) {
     if (score >= 85) return 'EXCELLENT';
     if (score >= 70) return 'GOOD';
     if (score >= 50) return 'MODERATE';
@@ -263,7 +263,7 @@ export class LeadScoringHelpers {
   /**
    * Estimate conversion probability based on score
    */
-  _estimateConversionProbability(score) {
+  _estimateConversionProbability(score: any) {
     // Based on industry benchmarks for real estate
     // Raw conversion = 8%, high-score conversion = 40%+
     const conversionRates = {
@@ -275,7 +275,7 @@ export class LeadScoringHelpers {
       0: 0.02 // Score <30 = 2% conversion
     };
 
-    for (const [threshold, rate] of Object.entries(conversionRates).sort((a, b) => b[0] - a[0])) {
+    for (const [threshold, rate] of Object.entries(conversionRates).sort((a: any, b: any) => b[0] - a[0])) {
       if (score >= parseInt(threshold)) {
         return (rate * 100).toFixed(1) + '%';
       }
@@ -286,7 +286,7 @@ export class LeadScoringHelpers {
   /**
    * Recommend action based on score
    */
-  _getRecommendedAction(score) {
+  _getRecommendedAction(score: any) {
     if (score >= 85) {
       return {
         action: 'IMMEDIATE_FOLLOW_UP',

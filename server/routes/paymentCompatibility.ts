@@ -73,7 +73,7 @@ export function mountPaymentCompatibilityRoutes(app: Express): void {
 
         logger.info('Stripe PaymentIntent created', { id: paymentIntent.id, amount });
         return res.status(200).json({ success: true, data: paymentIntent });
-      } catch (stripeError) {
+      } catch (stripeError: any) {
         // Return a clean mock rather than propagating the Stripe error so the
         // front-end does not receive an unexpected 500.
         logger.error('Stripe PaymentIntent creation failed — falling back to mock', {

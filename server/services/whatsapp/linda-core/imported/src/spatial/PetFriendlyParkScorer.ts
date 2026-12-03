@@ -6,6 +6,8 @@
  */
 
 export class PetFriendlyParkScorer {
+  petProfiles: any;
+
   constructor() {
     this.petProfiles = {
       'THE_GREENS': { isPetFriendly: true, dogParkCount: 2, vetClinicMinutes: 3, bylawAllowed: true },

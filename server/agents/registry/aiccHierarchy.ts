@@ -90,12 +90,12 @@ export function getSanctumAgentById(agentId: string): AgentNode | undefined {
   if (ZOE_COO.id === resolvedId || ZOE_COO.code === resolvedId) return ZOE_COO;
   for (const dept of SANCTUM_DEPARTMENTS) {
     if (dept.director.id === resolvedId || dept.director.code === resolvedId) return dept.director;
-    const foundMgr = dept.managers.find(m => m.id === resolvedId || m.code === resolvedId);
+    const foundMgr = dept.managers.find((m: any) => m.id === resolvedId || m.code === resolvedId);
     if (foundMgr) return foundMgr;
   }
-  const foundAm = SANCTUM_ASSISTANT_MANAGERS.find(a => a.id === resolvedId || a.code === resolvedId);
+  const foundAm = SANCTUM_ASSISTANT_MANAGERS.find((a: any) => a.id === resolvedId || a.code === resolvedId);
   if (foundAm) return foundAm;
-  return SANCTUM_OPERATIONAL_SUPERVISORS.find(s => s.id === resolvedId || s.code === resolvedId);
+  return SANCTUM_OPERATIONAL_SUPERVISORS.find((s: any) => s.id === resolvedId || s.code === resolvedId);
 }
 
 // Walks the full reporting chain upward to Zoe (COO): e.g. [zoe, maya, nadia-whatsapp-mgr, amgr-08-1-01, linda]

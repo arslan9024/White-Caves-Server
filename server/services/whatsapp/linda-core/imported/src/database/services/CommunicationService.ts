@@ -18,7 +18,7 @@ import { createHash } from 'node:crypto';
 import ContactConsentService from '../../campaigns/ContactConsentService.js';
 
 class CommunicationService {
-  static _idempotencyIndexPromise = null;
+  static _idempotencyIndexPromise: any = null;
 }
 
 import { methodsPart1 } from './communication_parts/part1.js';
@@ -26,8 +26,6 @@ import { methodsPart2 } from './communication_parts/part2.js';
 import { methodsPart3 } from './communication_parts/part3.js';
 import { methodsPart4 } from './communication_parts/part4.js';
 import { methodsPart5 } from './communication_parts/part5.js';
-Object.assign(CommunicationService, methodsPart1, methodsPart2, methodsPart3, methodsPart4, methodsPart5);
+const CommunicationServiceExport: any = Object.assign(CommunicationService, methodsPart1, methodsPart2, methodsPart3, methodsPart4, methodsPart5);
 
-
-export default CommunicationService;
-
+export default CommunicationServiceExport;

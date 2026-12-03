@@ -3,7 +3,7 @@
  * Replacement: prisma/schema.prisma + src/lib/prisma.ts
  * Do NOT add new fields here. Use Prisma schema instead.
  */
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const NotificationSchema = new mongoose.Schema({
   // Recipient user
@@ -117,33 +117,33 @@ NotificationSchema.index({ userId: 1, type: 1, createdAt: -1 });
 NotificationSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0, partialFilterExpression: { expiresAt: { $ne: null } } });
 
 // Instance methods
-NotificationSchema.methods.markAsRead = function () {
+NotificationSchema.methods.markAsRead = function (this: any) {
   this.isRead = true;
   this.readAt = new Date();
   return this.save();
 };
 
 // Static methods
-NotificationSchema.statics.markAllReadForUser = function (userId) {
+NotificationSchema.statics.markAllReadForUser = function (this: any, userId: any) {
   return this.updateMany(
     { userId, isRead: false },
     { $set: { isRead: true, readAt: new Date() } }
   );
 };
 
-NotificationSchema.statics.getUnreadCount = function (userId) {
+NotificationSchema.statics.getUnreadCount = function (this: any, userId: any) {
   return this.countDocuments({ userId, isRead: false });
 };
 
-NotificationSchema.statics.createForUser = function (userId, data) {
+NotificationSchema.statics.createForUser = function (this: any, userId: any, data: any) {
   return this.create({ userId, ...data });
 };
 
-NotificationSchema.statics.createForUsers = function (userIds, data) {
-  const docs = userIds.map(userId => ({ userId, ...data }));
+NotificationSchema.statics.createForUsers = function (this: any, userIds: any, data: any) {
+  const docs = userIds.map((userId: any) => ({ userId, ...data }));
   return this.insertMany(docs);
 };
 
 const Notification = mongoose.model('Notification', NotificationSchema);
 
-module.exports = Notification;
+export default Notification;

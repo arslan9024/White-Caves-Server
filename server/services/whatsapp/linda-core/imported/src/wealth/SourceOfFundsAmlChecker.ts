@@ -13,9 +13,9 @@ export class SourceOfFundsAmlChecker {
    * @param {number} params.transferAmountAed
    * @returns {Object}
    */
-  evaluateSourceOfFunds({ sourceCategory, uploadedDocumentTypes = [], transferAmountAed }) {
+  evaluateSourceOfFunds({ sourceCategory, uploadedDocumentTypes = [], transferAmountAed }: any) {
     const category = (sourceCategory || '').toLowerCase();
-    const requiredDocs = [];
+    const requiredDocs: any[] = [];
 
     if (category.includes('dividend') || category.includes('salary')) {
       requiredDocs.push('bank-statement-6-months', 'tax-return-or-employment-contract');
@@ -29,7 +29,7 @@ export class SourceOfFundsAmlChecker {
       requiredDocs.push('bank-statement-6-months', 'proof-of-wealth-origin');
     }
 
-    const missingDocs = requiredDocs.filter(d => !uploadedDocumentTypes.includes(d));
+    const missingDocs = requiredDocs.filter((d: any) => !uploadedDocumentTypes.includes(d));
     const isCompliant = missingDocs.length === 0;
 
     return {

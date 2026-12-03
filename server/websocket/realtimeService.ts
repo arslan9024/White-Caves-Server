@@ -38,7 +38,7 @@ export class RealtimeService {
 
     this.io = new SocketIOServer(httpServer, {
       cors: {
-        origin: (origin, callback) => {
+        origin: (origin: any, callback: any) => {
           if (
             isCorsOriginAllowed(origin ?? undefined, allowedOrigins, null, process.env.NODE_ENV)
           ) {
@@ -59,7 +59,7 @@ export class RealtimeService {
   }
 
   private setupMiddleware(): void {
-    this.io.use((socket, next) => {
+    this.io.use((socket: any, next: any) => {
       const token = socket.handshake.auth.token as string | undefined;
 
       if (!token) {
@@ -101,7 +101,7 @@ export class RealtimeService {
       rooms.push(`user:${userId}`, `role:${userRole}`, `department:${departmentId}`);
 
       // Track active users in rooms
-      rooms.forEach(room => {
+      rooms.forEach((room: any) => {
         if (!this.roomUsers.has(room)) {
           this.roomUsers.set(room, new Set());
         }
@@ -140,7 +140,7 @@ export class RealtimeService {
   }
 
   private handleDisconnect(userId: string, rooms: string[]): void {
-    rooms.forEach(room => {
+    rooms.forEach((room: any) => {
       const roomUserSet = this.roomUsers.get(room);
       if (roomUserSet) {
         roomUserSet.delete(userId);
@@ -154,7 +154,7 @@ export class RealtimeService {
 
     // Broadcast offline status
     if (rooms.length > 0) {
-      const deptRoom = rooms.find(r => r.startsWith('department:'));
+      const deptRoom = rooms.find((r: any) => r.startsWith('department:'));
       const departmentId = deptRoom?.split(':')[1] || 'default';
       this.broadcastPresence(departmentId);
     }
@@ -170,7 +170,7 @@ export class RealtimeService {
     // Simulate KPI calculation - in production, query from DB
     const kpiData: Record<string, UserKPI> = {};
 
-    this.lastKPIUpdate.forEach((kpi, userId) => {
+    this.lastKPIUpdate.forEach((kpi: any, userId: any) => {
       kpiData[userId] = {
         ...kpi,
         leadsToday: Math.floor(Math.random() * 10) + kpi.leadsToday,

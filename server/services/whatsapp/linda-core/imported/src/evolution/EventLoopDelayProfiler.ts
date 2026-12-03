@@ -8,7 +8,10 @@ export class EventLoopDelayProfiler {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  maxAcceptableLagMs: any;
+  lagSamples: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.maxAcceptableLagMs = options.maxAcceptableLagMs || 50; // 50ms max lag threshold
     this.lagSamples = [];
   }
@@ -17,7 +20,7 @@ export class EventLoopDelayProfiler {
    * Records an event loop delay measurement.
    * @param {number} delayMs
    */
-  recordLag(delayMs) {
+  recordLag(delayMs: any) {
     this.lagSamples.push(delayMs);
     if (this.lagSamples.length > 200) this.lagSamples.shift();
   }
@@ -32,7 +35,7 @@ export class EventLoopDelayProfiler {
     }
 
     const maxLag = Math.max(...this.lagSamples);
-    const meanLag = this.lagSamples.reduce((a, b) => a + b, 0) / this.lagSamples.length;
+    const meanLag = this.lagSamples.reduce((a: any, b: any) => a + b, 0) / this.lagSamples.length;
     const isDegraded = maxLag > this.maxAcceptableLagMs;
 
     return {

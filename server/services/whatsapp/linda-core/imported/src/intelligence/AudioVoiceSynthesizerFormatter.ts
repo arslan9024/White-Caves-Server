@@ -7,12 +7,15 @@
  */
 
 export class AudioVoiceSynthesizerFormatter {
-  constructor({ defaultVoice = 'nova', defaultSpeed = 0.95 } = {}) {
+  defaultVoice: any;
+  defaultSpeed: any;
+
+  constructor({ defaultVoice = 'nova', defaultSpeed = 0.95 }: Record<string, any> = {}) {
     this.defaultVoice = defaultVoice;
     this.defaultSpeed = defaultSpeed;
   }
 
-  formatTtsPayload(text = '', { voice = null, speed = null, insertBreathing = true } = {}) {
+  formatTtsPayload(text = '', { voice = null, speed = null, insertBreathing = true }: Record<string, any> = {}) {
     if (!text || typeof text !== 'string') throw new Error('text is required for TTS synthesis');
 
     // Soften punctuation with natural micro-pauses

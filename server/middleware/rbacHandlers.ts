@@ -21,7 +21,7 @@ import { roleHasPermission } from './rbacPermissions.js';
  *   router.delete('/api/leads/:id', requireRole('owner', 'manager', 'admin'), handler);
  */
 export function requireRole(...allowedRoles: string[]) {
-  const normalizedAllowed = allowedRoles.map(r => resolveBackendRole(r));
+  const normalizedAllowed = allowedRoles.map((r: any) => resolveBackendRole(r));
   return (req: AuthRequest, _res: Response, next: NextFunction) => {
     const userRole = req.user?.role;
     if (!userRole) {
@@ -51,7 +51,7 @@ export function requirePermission(...requiredPermissions: string[]) {
       return next(new AppError('Authentication required', 401));
     }
     const resolved = resolveBackendRole(userRole);
-    const hasAny = requiredPermissions.some(p => roleHasPermission(resolved, p));
+    const hasAny = requiredPermissions.some((p: any) => roleHasPermission(resolved, p));
     if (!hasAny) {
       return next(
         new AppError(`Access denied — requires permission: ${requiredPermissions.join(' | ')}`, 403)
@@ -75,7 +75,7 @@ export function requireAllPermissions(...requiredPermissions: string[]) {
       return next(new AppError('Authentication required', 401));
     }
     const resolved = resolveBackendRole(userRole);
-    const hasAll = requiredPermissions.every(p => roleHasPermission(resolved, p));
+    const hasAll = requiredPermissions.every((p: any) => roleHasPermission(resolved, p));
     if (!hasAll) {
       return next(
         new AppError(

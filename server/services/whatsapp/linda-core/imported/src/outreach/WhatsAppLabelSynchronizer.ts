@@ -16,13 +16,16 @@ export const STANDARD_LABEL_MAP = Object.freeze({
 });
 
 export class WhatsAppLabelSynchronizer {
-  constructor({ labelMap = STANDARD_LABEL_MAP } = {}) {
+  labelMap: any;
+  chatLabels: any;
+
+  constructor({ labelMap = STANDARD_LABEL_MAP }: Record<string, any> = {}) {
     this.labelMap = { ...labelMap };
     /** @type {Map<string, Set<number>>} */
     this.chatLabels = new Map();
   }
 
-  assignLabel(chatId, labelId) {
+  assignLabel(chatId: any, labelId: any) {
     if (!chatId) throw new Error('chatId is required');
     if (!this.labelMap[labelId]) throw new Error(`Unknown label ID: ${labelId}`);
 
@@ -32,17 +35,17 @@ export class WhatsAppLabelSynchronizer {
     this.chatLabels.get(chatId).add(Number(labelId));
   }
 
-  removeLabel(chatId, labelId) {
+  removeLabel(chatId: any, labelId: any) {
     if (!this.chatLabels.has(chatId)) return;
     this.chatLabels.get(chatId).delete(Number(labelId));
   }
 
-  getLabels(chatId) {
+  getLabels(chatId: any) {
     const ids = Array.from(this.chatLabels.get(chatId) || []);
-    return ids.map(id => ({ id, name: this.labelMap[id] }));
+    return ids.map((id: any) => ({ id, name: this.labelMap[id] }));
   }
 
-  hasLabel(chatId, labelId) {
+  hasLabel(chatId: any, labelId: any) {
     return Boolean(this.chatLabels.get(chatId)?.has(Number(labelId)));
   }
 }

@@ -157,7 +157,7 @@ export class DubaiBusinessHoursGuard {
     const { waitMs } = this.check(now);
     if (waitMs > 0) {
       this.paused = true;
-      await new Promise<void>((resolve) => setTimeout(resolve, waitMs));
+      await new Promise<void>((resolve: any) => setTimeout(resolve, waitMs));
       this.paused = false;
     }
     return fn();

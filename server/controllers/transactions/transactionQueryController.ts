@@ -78,7 +78,7 @@ export const getTransactionStats = async (req: Request, res: Response): Promise<
   ]);
 
   const statusCounts: Record<string, number> = {};
-  byStatus.forEach(s => {
+  byStatus.forEach((s: any) => {
     statusCounts[s.status] = s._count._all;
   });
 
@@ -87,7 +87,7 @@ export const getTransactionStats = async (req: Request, res: Response): Promise<
     data: {
       total,
       byStatus: statusCounts,
-      byType: byType.map(t => ({
+      byType: byType.map((t: any) => ({
         type: t.type,
         count: t._count._all,
         value: t._sum.amount || 0,

@@ -67,7 +67,7 @@ export const getLoginAttemptsHandler =   asyncHandler(async (req: AuthRequest, r
 
     res.status(200).json({
       success: true,
-      data: activities.map(a => ({
+      data: activities.map((a: any) => ({
         id: a.id,
         action: a.action,
         description: a.description,

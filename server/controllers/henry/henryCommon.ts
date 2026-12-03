@@ -66,16 +66,16 @@ export const createMockHenryRecordModel = () => ({
     mockHenryRecords.push(created as any);
     return created;
   },
-  findUnique: async ({ where }: { where: { id: string } }) => mockHenryRecords.find(r => r.id === where.id) ?? null,
+  findUnique: async ({ where }: { where: { id: string } }) => mockHenryRecords.find((r: any) => r.id === where.id) ?? null,
   update: async ({ where, data }: { where: { id: string }; data: Record<string, unknown> }) => {
-    const idx = mockHenryRecords.findIndex(r => r.id === where.id);
+    const idx = mockHenryRecords.findIndex((r: any) => r.id === where.id);
     if (idx < 0) return null;
     const updated = { ...mockHenryRecords[idx], ...data, updatedAt: new Date() };
     mockHenryRecords[idx] = updated as any;
     return updated;
   },
   delete: async ({ where }: { where: { id: string } }) => {
-    const idx = mockHenryRecords.findIndex(r => r.id === where.id);
+    const idx = mockHenryRecords.findIndex((r: any) => r.id === where.id);
     if (idx < 0) return null;
     const [deleted] = mockHenryRecords.splice(idx, 1);
     return deleted;
@@ -93,12 +93,12 @@ export const getHenryRecordModel = () => {
 // ─── Multer: single-file PDF upload ──────────────────────────────────────
 
 export const recordStorage = multer.diskStorage({
-  destination: (_req, _file, cb) => {
+  destination: (_req: any, _file: any, cb: any) => {
     const dir = path.resolve(HENRY_UPLOADS_PATH);
     fs.mkdirSync(dir, { recursive: true });
     cb(null, dir);
   },
-  filename: (_req, file, cb) => {
+  filename: (_req: any, file: any, cb: any) => {
     const stamp = Date.now();
     const safe = file.originalname.replace(/[^\w.-]/g, '_');
     cb(null, `${stamp}_${safe}`);
@@ -108,7 +108,7 @@ export const recordStorage = multer.diskStorage({
 export const recordUpload = multer({
   storage: recordStorage,
   limits: { fileSize: 10 * 1024 * 1024 }, // 10 MB max
-  fileFilter: (_req, file, cb) => {
+  fileFilter: (_req: any, file: any, cb: any) => {
     if (file.mimetype === 'application/pdf' || file.originalname.endsWith('.pdf')) {
       cb(null, true);
     } else {

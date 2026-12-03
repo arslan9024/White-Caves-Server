@@ -8,7 +8,9 @@ export class LegalHallucinationFirewall {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  canonicalFacts: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.canonicalFacts = options.canonicalFacts || {
       goldenVisaMinimumAed: 2000000,
       dldTransferFeePct: 4,
@@ -24,7 +26,7 @@ export class LegalHallucinationFirewall {
    */
   scanForHallucinations(draftText = '') {
     const textLower = draftText.toLowerCase();
-    const flags = [];
+    const flags: any[] = [];
 
     // Check for Golden Visa hallucination (e.g. claiming 1M AED or 5M AED when current standard is 2M AED)
     if (textLower.includes('golden visa') && (textLower.includes('1,000,000 aed') || textLower.includes('1 million aed') || textLower.includes('5,000,000 aed'))) {

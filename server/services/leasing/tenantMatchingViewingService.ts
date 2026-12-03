@@ -57,8 +57,8 @@ export function rankAvailableUnitsForTenant(
   const prefCluster = String(tenant.preferredCluster || '').trim().toLowerCase();
 
   return availableProperties
-    .filter(p => String(p.status || '').toUpperCase() === 'AVAILABLE')
-    .map(p => {
+    .filter((p: any) => String(p.status || '').toUpperCase() === 'AVAILABLE')
+    .map((p: any) => {
       const rent = Number(p.annualRentAed || p.price || 0);
       const beds = Number(p.bedrooms || 3);
       const cluster = String(p.subCommunity || 'DAMAC Hills 2');
@@ -106,7 +106,7 @@ export function rankAvailableUnitsForTenant(
         webUrl: `https://whitecaves.com/rent/damac-hills-2/${slug}`,
       };
     })
-    .sort((a, b) => b.matchScore - a.matchScore)
+    .sort((a: any, b: any) => b.matchScore - a.matchScore)
     .slice(0, 3);
 }
 
@@ -118,7 +118,7 @@ export function buildTenantWhatsAppShortlistMessage(input: {
     return `Hi ${input.tenantName}, thank you for contacting White Caves Real Estate LLC (${PRIMARY_MASTER_PHONE}). We are sourcing new DAMAC Hills 2 options matching your exact criteria and will message you shortly.`;
   }
   const lines = input.matches.map(
-    (m, i) =>
+    (m: any, i: any) =>
       `${i + 1}. *${m.cluster} — Unit ${m.unitNumber}* (${m.bedrooms}BR) — AED ${m.annualRentAed.toLocaleString()}/yr\n   ${m.webUrl}`
   );
   return `Hello ${input.tenantName}! This is Arslan Malik from White Caves Real Estate LLC (${PRIMARY_MASTER_PHONE}). Here are the top ${input.matches.length} verified AVAILABLE units in DAMAC Hills 2 matching your search:\n\n${lines.join('\n\n')}\n\nReply with the unit number (1, 2, or 3) and your preferred time to confirm your private viewing!`;

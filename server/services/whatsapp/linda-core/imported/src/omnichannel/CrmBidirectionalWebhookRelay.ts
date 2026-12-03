@@ -15,7 +15,7 @@ export class CrmBidirectionalWebhookRelay {
    * @param {string} [interaction.targetCrm='HUBSPOT']
    * @returns {Object}
    */
-  buildCrmSyncPayload(interaction) {
+  buildCrmSyncPayload(interaction: any) {
     const crm = (interaction.targetCrm || 'HUBSPOT').toUpperCase();
 
     return {

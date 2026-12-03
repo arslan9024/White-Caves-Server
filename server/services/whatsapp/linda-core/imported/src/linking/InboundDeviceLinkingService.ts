@@ -63,7 +63,22 @@ import { handleMasterAddDeviceRequest } from './MasterDeviceAdder.js';
 const logger = new Logger('InboundDeviceLinkingService');
 
 export class InboundDeviceLinkingService {
-  constructor(deps = {}) {
+  accountConfigManager: any;
+  accountClients: any;
+  createClient: any;
+  setupClientFlow: any;
+  getFlowDeps: any;
+  deviceLinkedManager: any;
+  sessionStateManager: any;
+  connectionManagers: any;
+  clientHealthMonitor: any;
+  sharedContext: any;
+  lidPhoneMap: any;
+  logBot: any;
+  codeTimeoutMs: any;
+  activeRequests: any;
+
+  constructor(deps: Record<string, any> = {}) {
     this.accountConfigManager = deps.accountConfigManager || null;
     this.accountClients = deps.accountClients || null;
     this.createClient = deps.createClient || null;
@@ -75,9 +90,9 @@ export class InboundDeviceLinkingService {
     this.clientHealthMonitor = deps.clientHealthMonitor || null;
     this.sharedContext = deps.sharedContext || null;
     this.lidPhoneMap = deps.lidPhoneMap || lidPhoneStore;
-    this.logBot = deps.logBot || ((msg, level = 'info') => {
-      if (typeof logger[level] === 'function') {
-        logger[level](msg);
+    this.logBot = deps.logBot || ((msg: any, level = 'info') => {
+      if (typeof (logger as Record<string, any>)[level] === 'function') {
+        (logger as Record<string, any>)[level](msg);
       } else {
         logger.info(msg);
       }
@@ -106,7 +121,7 @@ export class InboundDeviceLinkingService {
    * @param {string} recipientPhone - Phone number of account that received the message
    * @returns {boolean}
    */
-  shouldHandle(msg, recipientPhone) {
+  shouldHandle(msg: any, recipientPhone: any) {
     if (!msg || msg.fromMe || msg.isGroupMsg) {
       return false;
     }
@@ -133,7 +148,7 @@ export class InboundDeviceLinkingService {
    * @param {string} _recipientPhone - Primary master phone number
    * @returns {Promise<boolean>}
    */
-  async handleMessage(msg, primaryClient = null, _recipientPhone = '') {
+  async handleMessage(msg: any, primaryClient = null, _recipientPhone = '') {
     const { acm, clients, connManagers, ssm, dlm, chm } = this.getDependencies();
 
     // Resolve sender phone, intelligently resolving WhatsApp Privacy IDs (LIDs)
@@ -161,7 +176,7 @@ export class InboundDeviceLinkingService {
     // 1. Master adding another device check
     const senderDigits = normalizeDigits(senderPhone);
     const accountConfig = acm.getAccountByPhone(senderPhone) ||
-      acm.getAllAccounts?.().find(acc => normalizeDigits(acc.phoneNumber) === senderDigits);
+      acm.getAllAccounts?.().find((acc: any) => normalizeDigits(acc.phoneNumber) === senderDigits);
 
     const handledByMasterAdd = await handleMasterAddDeviceRequest({
       msg,
@@ -281,7 +296,7 @@ export class InboundDeviceLinkingService {
   /**
    * Safely stop any lingering connection for a phone number before linking.
    */
-  async cleanupExistingConnections(phoneNumber, clients, connManagers) {
+  async cleanupExistingConnections(phoneNumber: any, clients: any, connManagers: any) {
     try {
       const recovery = getSessionRecovery({
         getFlowDeps: this.getFlowDeps,
@@ -296,7 +311,7 @@ export class InboundDeviceLinkingService {
       if (oldClient) {
         try {
           await oldClient.destroy?.();
-        } catch (_) {
+        } catch (_: any) {
           /* best effort */
         }
         clients?.delete(phoneNumber);
@@ -308,7 +323,7 @@ export class InboundDeviceLinkingService {
   /**
    * Deliver a message to the target phone via originalMsg reply or primaryClient.
    */
-  async sendWhatsAppMessage(targetJidOrPhone, text, primaryClient, originalMsg) {
+  async sendWhatsAppMessage(targetJidOrPhone: any, text: any, primaryClient: any, originalMsg: any) {
     const isLid = String(targetJidOrPhone || '').includes('@lid');
     const chatId = targetJidOrPhone.includes('@')
       ? targetJidOrPhone
@@ -332,7 +347,7 @@ export class InboundDeviceLinkingService {
       if (originalMsg && typeof originalMsg.reply === 'function') {
         try {
           await originalMsg.reply(text);
-        } catch (_) {
+        } catch (_: any) {
           /* best effort */
         }
       }

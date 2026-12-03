@@ -14,7 +14,7 @@ export class InstagramDmSyncBridge {
    * @param {number} igEvent.timestamp
    * @returns {Object}
    */
-  processInstagramWebhook(igEvent) {
+  processInstagramWebhook(igEvent: any) {
     const cleanText = (igEvent.text || '').trim();
     const isPropertyInquiry = /price|available|location|villa|apartment|floor\s*plan|rent|buy/i.test(cleanText);
 

@@ -6,7 +6,9 @@
  */
 
 export class MetaLeadAdsWebhookReceiver {
-  constructor(config = {}) {
+  verifyToken: any;
+
+  constructor(config: Record<string, any> = {}) {
     this.verifyToken = config.verifyToken || process.env.META_VERIFY_TOKEN || 'linda_meta_secret_token';
   }
 
@@ -15,7 +17,7 @@ export class MetaLeadAdsWebhookReceiver {
    * @param {Object} query - Express req.query
    * @returns {{ verified: boolean, challenge: string|null }}
    */
-  verifyWebhook(query = {}) {
+  verifyWebhook(query: Record<string, any> = {}) {
     const mode = query['hub.mode'];
     const token = query['hub.verify_token'];
     const challenge = query['hub.challenge'];
@@ -31,7 +33,7 @@ export class MetaLeadAdsWebhookReceiver {
    * @param {Array<{name: string, values: Array<string>}>} fieldData
    * @returns {Object} Flattened lead attributes
    */
-  parseFieldData(fieldData = []) {
+  parseFieldData(fieldData: any[] = []) {
     const extracted = {
       fullName: '',
       phoneNumber: '',
@@ -63,9 +65,9 @@ export class MetaLeadAdsWebhookReceiver {
    * @param {Object} eventBody
    * @returns {Array<Object>} List of leads parsed from event
    */
-  processWebhookEvent(eventBody = {}) {
+  processWebhookEvent(eventBody: Record<string, any> = {}) {
     const entries = eventBody.entry || [];
-    const results = [];
+    const results: any[] = [];
 
     for (const entry of entries) {
       const changes = entry.changes || [];

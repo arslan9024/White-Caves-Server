@@ -14,11 +14,11 @@ InventoryPropertySchema.index({ 'sourcingStatus.stage': 1 });
 InventoryPropertySchema.index({ 'ownerContact.whatsappNumber': 1 }, { sparse: true });
 InventoryPropertySchema.index({ 'sourcingMetrics.dealsClosedCount': -1 });
 
-InventoryPropertySchema.statics.findByPNumber = function (pNumber) {
+InventoryPropertySchema.statics.findByPNumber = function (this: any, pNumber: any) {
   return this.findOne({ pNumber: String(pNumber) });
 };
 
-InventoryPropertySchema.statics.getAreaStats = async function () {
+InventoryPropertySchema.statics.getAreaStats = async function (this: any) {
   return this.aggregate([
     { $match: { isActive: true } },
     {
@@ -39,8 +39,8 @@ InventoryPropertySchema.index({ owners: 1 });
 InventoryPropertySchema.index({ importSessionId: 1, createdAt: -1 });
 
 // ADVANCED QUERY METHOD - Used by Linda/Nina for real-time property matching
-InventoryPropertySchema.statics.queryProperties = async function (filters = {}) {
-  const query = { isActive: true };
+InventoryPropertySchema.statics.queryProperties = async function (this: any, filters: Record<string, any> = {}) {
+  const query: Record<string, any> = { isActive: true };
 
   // Multi-dimensional status filtering
   if (filters.constructionStage) query.constructionStage = filters.constructionStage;
@@ -109,7 +109,7 @@ InventoryPropertySchema.statics.queryProperties = async function (filters = {}) 
   }
 
   // Determine sort order
-  let sortOptions = { createdAt: -1 }; // Default: newest first
+  let sortOptions: Record<string, 1 | -1> = { createdAt: -1 }; // Default: newest first
   if (filters.sortBy === 'price_asc') sortOptions = { askingPrice: 1 };
   else if (filters.sortBy === 'price_desc') sortOptions = { askingPrice: -1 };
   else if (filters.sortBy === 'area_asc') sortOptions = { actualArea: 1 };
@@ -139,9 +139,9 @@ InventoryPropertySchema.statics.queryProperties = async function (filters = {}) 
 };
 
 // STATUS UPDATE METHOD - Called by event system
-InventoryPropertySchema.statics.updateStatus = async function (
-  propertyId,
-  statusUpdate,
+InventoryPropertySchema.statics.updateStatus = async function (this: any, 
+  propertyId: any,
+  statusUpdate: any,
   reason = 'manual_update'
 ) {
   const property = await this.findById(propertyId);
@@ -190,7 +190,7 @@ InventoryPropertySchema.statics.updateStatus = async function (
 };
 
 // BATCH QUERY METHOD - Used by Mary for analytics
-InventoryPropertySchema.statics.getStatusBreakdown = async function () {
+InventoryPropertySchema.statics.getStatusBreakdown = async function (this: any) {
   return this.aggregate([
     { $match: { isActive: true } },
     {

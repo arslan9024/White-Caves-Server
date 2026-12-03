@@ -16,7 +16,7 @@ export class ReraFormBGenerator {
    * @param {number} [params.commissionPct=2.0]
    * @returns {Object}
    */
-  generateFormB(params) {
+  generateFormB(params: any) {
     const commPct = params.commissionPct || 2.0;
 
     return {

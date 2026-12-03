@@ -10,6 +10,12 @@
 import crypto from 'crypto';
 
 export class MessageDeduplicator {
+  windowSize: any;
+  ttlMs: any;
+  hashes: any;
+  hashQueue: any;
+  _cleanupInterval: any;
+
   constructor(windowSize = 1000, ttlMs = 300000) {
     this.windowSize = windowSize;
     this.ttlMs = ttlMs;  // 5 minutes default
@@ -27,7 +33,7 @@ export class MessageDeduplicator {
   /**
    * Check if message is a duplicate
    */
-  isDuplicate(phoneNumber, messageBody, timestamp) {
+  isDuplicate(phoneNumber: any, messageBody: any, timestamp: any) {
     try {
       const hash = this.generateHash(phoneNumber, messageBody, timestamp);
       
@@ -55,7 +61,7 @@ export class MessageDeduplicator {
   /**
    * Register a message as processed
    */
-  register(phoneNumber, messageBody, timestamp) {
+  register(phoneNumber: any, messageBody: any, timestamp: any) {
     try {
       const hash = this.generateHash(phoneNumber, messageBody, timestamp);
       
@@ -85,7 +91,7 @@ export class MessageDeduplicator {
   /**
    * Generate SHA-256 hash of message
    */
-  generateHash(phoneNumber, messageBody, timestamp) {
+  generateHash(phoneNumber: any, messageBody: any, timestamp: any) {
     const data = `${phoneNumber}:${messageBody}:${Math.floor(timestamp / 1000)}`;
     return crypto.createHash('sha256').update(data).digest('hex');
   }
@@ -112,7 +118,7 @@ export class MessageDeduplicator {
       // make the window-size eviction check (hashQueue.length > windowSize)
       // fire too early on legitimate new messages.
       if (toDelete.size > 0) {
-        this.hashQueue = this.hashQueue.filter((h) => !toDelete.has(h));
+        this.hashQueue = this.hashQueue.filter((h: any) => !toDelete.has(h));
       }
 
       return toDelete.size;

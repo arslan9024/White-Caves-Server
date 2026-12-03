@@ -69,8 +69,8 @@ router.post('/leads/import', async (req: Request, res: Response) => {
 
     const targetStream = stream as CampaignStream;
     const data = rows
-      .filter((r) => r && (r.name || r.email || r.phone))
-      .map((r) => ({
+      .filter((r: any) => r && (r.name || r.email || r.phone))
+      .map((r: any) => ({
         name: (r.name || r.email || r.phone || 'Unnamed Lead').trim(),
         email: r.email?.trim() || null,
         phone: normalizePhone(r.phone) || null,

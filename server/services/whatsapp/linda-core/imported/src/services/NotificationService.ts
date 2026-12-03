@@ -26,6 +26,7 @@
 import mongoose from 'mongoose';
 
 class NotificationService {
+  [key: string]: any;
 }
 
 import { methodsPart1 } from './notification_parts/part1.js';

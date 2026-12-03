@@ -25,7 +25,13 @@ export default class QRScanSpeedAnalyzer {
    * @param {Function} logFunc - Logging function
    * @param {Object} config - Phase 16 configuration
    */
-  constructor(db, logFunc, config) {
+    collection: any;
+db: any;
+  log: any;
+  config: any;
+  cache: any;
+
+  constructor(db: any, logFunc: any, config: any) {
     this.db = db;
     this.log = logFunc;
     this.config = config.qrScanAnalyzer;
@@ -66,7 +72,7 @@ export default class QRScanSpeedAnalyzer {
    * @param {number} scanTimeMs - Time from QR display to scan in milliseconds
    * @returns {Promise<void>}
    */
-  async recordQRScan(phoneNumber, scanTimeMs) {
+  async recordQRScan(phoneNumber: any, scanTimeMs: any) {
     try {
       // Validate input
       if (!phoneNumber || typeof scanTimeMs !== 'number') {
@@ -107,7 +113,7 @@ export default class QRScanSpeedAnalyzer {
    * @returns {Promise<Array>} - Array of scan records
    * @private
    */
-  async _getQRScans(phoneNumber) {
+  async _getQRScans(phoneNumber: any) {
     try {
       if (!this.collection) {
         return [];
@@ -135,16 +141,16 @@ export default class QRScanSpeedAnalyzer {
    * @returns {Object} - Statistics object
    * @private
    */
-  _calculateStatistics(scanTimes) {
+  _calculateStatistics(scanTimes: any) {
     if (scanTimes.length === 0) {
       return null;
     }
 
     // Sort for percentile calculations
-    const sorted = [...scanTimes].sort((a, b) => a - b);
+    const sorted = [...scanTimes].sort((a: any, b: any) => a - b);
     
     // Calculate average
-    const average = scanTimes.reduce((a, b) => a + b, 0) / scanTimes.length;
+    const average = scanTimes.reduce((a: any, b: any) => a + b, 0) / scanTimes.length;
     
     // Calculate median
     const median = sorted[Math.floor(sorted.length / 2)];
@@ -155,7 +161,7 @@ export default class QRScanSpeedAnalyzer {
     
     // Calculate standard deviation
     const variance =
-      scanTimes.reduce((sum, val) => sum + Math.pow(val - average, 2), 0) /
+      scanTimes.reduce((sum: any, val: any) => sum + Math.pow(val - average, 2), 0) /
       scanTimes.length;
     const stdDev = Math.sqrt(variance);
     
@@ -180,7 +186,7 @@ export default class QRScanSpeedAnalyzer {
    * @param {string} phoneNumber - Account phone number
    * @returns {Promise<Object>} - Metrics object with recommendations
    */
-  async getMetrics(phoneNumber) {
+  async getMetrics(phoneNumber: any) {
     // Check cache first
     if (this.cache.has(phoneNumber)) {
       return this.cache.get(phoneNumber);
@@ -188,7 +194,7 @@ export default class QRScanSpeedAnalyzer {
 
     try {
       const scans = await this._getQRScans(phoneNumber);
-      const scanTimes = scans.map(s => s.scanTimeMs);
+      const scanTimes = scans.map((s: any) => s.scanTimeMs);
       
       // Need minimum data points
       if (scanTimes.length < this.config.minimumDataPoints) {
@@ -207,7 +213,7 @@ export default class QRScanSpeedAnalyzer {
       }
 
       // Have enough data
-      const stats = this._calculateStatistics(scanTimes);
+      const stats: any = this._calculateStatistics(scanTimes);
       
       // Calculate recommended timeout: p95 + buffer
       const recommendedTimeout = Math.min(
@@ -257,8 +263,8 @@ export default class QRScanSpeedAnalyzer {
    * @returns {Array} - Array of recommendation objects
    * @private
    */
-  _generateRecommendations(stats, recommendedTimeout) {
-    const recommendations = [];
+  _generateRecommendations(stats: any, recommendedTimeout: any) {
+    const recommendations: any[] = [];
 
     // Slow scan pattern
     if (stats.p95 > 30000) {
@@ -301,7 +307,7 @@ export default class QRScanSpeedAnalyzer {
    * @param {string} phoneNumber - Account phone number
    * @returns {Promise<number>} - Timeout in milliseconds
    */
-  async getOptimalTimeout(phoneNumber) {
+  async getOptimalTimeout(phoneNumber: any) {
     const metrics = await this.getMetrics(phoneNumber);
     return metrics.recommendedTimeout || this.config.defaultTimeout;
   }
@@ -321,7 +327,7 @@ export default class QRScanSpeedAnalyzer {
         .aggregate([{ $group: { _id: '$phoneNumber' } }])
         .toArray();
 
-      const results = [];
+      const results: any[] = [];
       for (const { _id: phoneNumber } of phoneNumbers) {
         const metrics = await this.getMetrics(phoneNumber);
         results.push(metrics);
@@ -365,7 +371,7 @@ export default class QRScanSpeedAnalyzer {
    * Clear cache for an account (after learning update)
    * @param {string} phoneNumber - Account phone number
    */
-  invalidateCache(phoneNumber) {
+  invalidateCache(phoneNumber: any) {
     this.cache.delete(phoneNumber);
   }
 

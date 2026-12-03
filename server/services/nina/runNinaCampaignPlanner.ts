@@ -36,7 +36,7 @@ async function main(): Promise<void> {
   // 2. Vardon Outreach CSVs
   const outreachDir = path.resolve(process.cwd(), 'data/outreach');
   if (fs.existsSync(outreachDir)) {
-    const csvFiles = fs.readdirSync(outreachDir).filter(f => f.endsWith('.csv'));
+    const csvFiles = fs.readdirSync(outreachDir).filter((f: any) => f.endsWith('.csv'));
     for (const csvFile of csvFiles) {
       const lines = fs.readFileSync(path.join(outreachDir, csvFile), 'utf8')
         .split('\n').filter(Boolean).slice(1);
@@ -61,7 +61,7 @@ async function main(): Promise<void> {
   const snapshotsDir = path.resolve(process.cwd(), 'data/outreach/snapshots');
   if (fs.existsSync(snapshotsDir)) {
     const snapFiles = fs.readdirSync(snapshotsDir)
-      .filter(f => f.endsWith('.json'))
+      .filter((f: any) => f.endsWith('.json'))
       .sort()
       .reverse(); // latest snapshot first
     for (const sFile of snapFiles) {
@@ -126,6 +126,6 @@ async function main(): Promise<void> {
   console.log('================================================================');
 }
 
-main().catch(err => {
+main().catch((err: any) => {
   console.error('Plan generation failed:', err);
 });

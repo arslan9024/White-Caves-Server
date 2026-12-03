@@ -20,8 +20,20 @@
 const loggerModule = require('../../integrations/google/utils/logger.js');
 const logger = loggerModule?.logger || loggerModule?.default || loggerModule;
 
+
 class ConversationIntelligenceEngine {
-  constructor(options = {}) {
+  [key: string]: any;
+  conversations: any;
+  conversationPatterns: any;
+  conversationHistory: any;
+  contextWindow: any;
+  sentimentThresholds: any;
+  learningEnabled: any;
+  minContextWords: any;
+  topicKewords: any;
+  initialized: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.conversations = new Map();
     this.conversationPatterns = new Map();
     this.conversationHistory = [];  // ← ADD: For test compatibility
@@ -43,13 +55,13 @@ import { methodsPart3 } from './intelligence_parts/part3.js';
 import { methodsPart4 } from './intelligence_parts/part4.js';
 import { methodsPart5 } from './intelligence_parts/part5.js';
 import { methodsPart6 } from './intelligence_parts/part6.js';
-import { triageIncomingDh2Reply } from '../../../dh2ReplyTriage.js';
+import { triageIncomingDh2Reply } from '../../../../../dh2ReplyTriage.js';
 Object.assign(ConversationIntelligenceEngine.prototype, methodsPart1, methodsPart2, methodsPart3, methodsPart4, methodsPart5, methodsPart6);
 
-ConversationIntelligenceEngine.prototype.triageIncomingReply = function (phone, messageText) {
+ConversationIntelligenceEngine.prototype.triageIncomingReply = function (phone: any, messageText: any) {
   return triageIncomingDh2Reply(phone, messageText);
 };
 
 
-module.exports = ConversationIntelligenceEngine;
+export default ConversationIntelligenceEngine;
 

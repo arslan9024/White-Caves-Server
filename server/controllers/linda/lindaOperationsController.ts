@@ -167,7 +167,7 @@ export const pingLindaSession = async (req: Request, res: Response) => {
         error: `WhatsApp session "${id}" not found in 10-SIM pool.`,
       });
     }
-    const live = lindaMultiSimPool.listPoolAccounts().find(a => a.id === account.id);
+    const live = lindaMultiSimPool.listPoolAccounts().find((a: any) => a.id === account.id);
     const isConnected = Boolean(live?.isConnected);
     res.json({
       success: true,
@@ -217,7 +217,7 @@ export const streamLindaMetrics = async (req: Request, res: Response) => {
       const masterPosture = lindaMasterRegistry.getSystemPosture();
       const outreachBudget = getOutreachBudgetSummary();
 
-      const payload = {
+      const payload: Record<string, any> = {
         uptime: uptimeFormatted,
         uptimeSeconds,
         activeSessions: pool.connectedCount,

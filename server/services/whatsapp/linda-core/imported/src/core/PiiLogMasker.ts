@@ -12,7 +12,7 @@ export class PiiLogMasker {
    * @param {string} phone
    * @returns {string}
    */
-  maskPhone(phone) {
+  maskPhone(phone: any) {
     if (!phone || typeof phone !== 'string') return '';
     const clean = phone.trim();
     if (clean.length < 8) return '****';
@@ -27,7 +27,7 @@ export class PiiLogMasker {
    * @param {string} email
    * @returns {string}
    */
-  maskEmail(email) {
+  maskEmail(email: any) {
     if (!email || !email.includes('@')) return email;
     const [user, domain] = email.split('@');
     const maskedUser = user.length <= 2 ? user + '***' : user.substring(0, 2) + '****';
@@ -39,7 +39,7 @@ export class PiiLogMasker {
    * @param {string|Object} input
    * @returns {string|Object}
    */
-  sanitize(input) {
+  sanitize(input: any) {
     if (!input) return input;
 
     if (typeof input === 'object') {
@@ -57,9 +57,9 @@ export class PiiLogMasker {
 
     if (typeof input === 'string') {
       // Redact email patterns
-      let sanitized = input.replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, (match) => this.maskEmail(match));
+      let sanitized = input.replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, (match: any) => this.maskEmail(match));
       // Redact standard UAE / international phone patterns
-      sanitized = sanitized.replace(/(\+?971\d{8,9}|\+?\d{10,13})/g, (match) => this.maskPhone(match));
+      sanitized = sanitized.replace(/(\+?971\d{8,9}|\+?\d{10,13})/g, (match: any) => this.maskPhone(match));
       return sanitized;
     }
 

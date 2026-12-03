@@ -13,8 +13,8 @@ export class ViralInfographicCardSynthesizer {
    * @param {string} [params.footerCta='Direct Verified Inventory via Linda AI']
    * @returns {Object}
    */
-  synthesizeInfographicPayload({ title, rows = [], footerCta = 'Direct Verified Inventory via Linda AI' }) {
-    const formattedRows = rows.map(r => `${r.rank}. *${r.community}* — ${r.metricLabel}: ${r.metricValue}`).join('\n');
+  synthesizeInfographicPayload({ title, rows = [], footerCta = 'Direct Verified Inventory via Linda AI' }: any) {
+    const formattedRows = rows.map((r: any) => `${r.rank}. *${r.community}* — ${r.metricLabel}: ${r.metricValue}`).join('\n');
 
     const fullCardText = [
       `📊 *${title.toUpperCase()}*`,

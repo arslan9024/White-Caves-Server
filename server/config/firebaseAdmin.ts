@@ -5,6 +5,8 @@ import logger from '../utils/logger.js';
 let firebaseAdminApp: App | null = null;
 
 export class FirebaseAdminInitError extends Error {
+  name: any;
+
   constructor(message: string) {
     super(message);
     this.name = 'FirebaseAdminInitError';

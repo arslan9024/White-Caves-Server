@@ -78,9 +78,9 @@ let cronTimer: NodeJS.Timeout | null = null;
 export const reraPermitCron = {
   start(intervalMs = 24 * 60 * 60 * 1000) {
     if (cronTimer) return;
-    processExpiredReraPermits().catch(err => logger.error('RERA permit cron initial run error', err));
+    processExpiredReraPermits().catch((err: any) => logger.error('RERA permit cron initial run error', err));
     cronTimer = setInterval(() => {
-      processExpiredReraPermits().catch(err => logger.error('RERA permit cron interval error', err));
+      processExpiredReraPermits().catch((err: any) => logger.error('RERA permit cron interval error', err));
     }, intervalMs);
     logger.info('RERA permit expiry cron started', { intervalMs });
   },

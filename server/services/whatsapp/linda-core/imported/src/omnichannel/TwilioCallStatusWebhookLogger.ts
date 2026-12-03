@@ -16,7 +16,7 @@ export class TwilioCallStatusWebhookLogger {
    * @param {string} [twilioPayload.RecordingUrl]
    * @returns {Object}
    */
-  processCallWebhook(twilioPayload) {
+  processCallWebhook(twilioPayload: any) {
     const durationSec = parseInt(twilioPayload.CallDuration || '0', 10);
     const status = (twilioPayload.CallStatus || 'completed').toLowerCase();
 

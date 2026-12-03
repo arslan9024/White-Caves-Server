@@ -26,7 +26,22 @@ import {
 import adminNotifier from '../whatsapp/bridge/AdminNotificationBridge.js';
 
 export class VardonLiveCampaignExecutor {
-  constructor({
+    pool: any;
+  categorizer: any;
+  broadcastManager: any;
+  warmupScheduler: any;
+  jitterScheduler: any;
+  readScheduler: any;
+  typingGuard: any;
+  templates: any;
+  pacer: any;
+  crmSyncer: any;
+  telemetryEmitter: any;
+  notifier: any;
+  campaignName: any;
+  dailyTarget: any;
+  dispatchLog: any;
+constructor({
     pool = dispatchPool,
     categorizer = intentCategorizer,
     broadcastManager = broadcastListManager,
@@ -41,7 +56,7 @@ export class VardonLiveCampaignExecutor {
     notifier = adminNotifier,
     campaignName = 'VARDON_OUTREACH_CAMPAIGN',
     dailyTarget = 12,
-  } = {}) {
+  }: Record<string, any> = {}) {
     this.pool = pool;
     this.categorizer = categorizer;
     this.broadcastManager = broadcastManager;
@@ -64,8 +79,8 @@ export class VardonLiveCampaignExecutor {
    * Initialize pool with available linked accounts
    * @param {string[]} accounts
    */
-  initializeAccounts(accounts = []) {
-    accounts.forEach(phone => this.pool.registerAccount(phone));
+  initializeAccounts(accounts: any[] = []) {
+    accounts.forEach((phone: any) => this.pool.registerAccount(phone));
   }
 
   /**
@@ -73,7 +88,7 @@ export class VardonLiveCampaignExecutor {
    * @param {Array<{ phone: string, name: string }>} candidates
    * @returns {{ scheduledDispatches: Array, totalScheduled: number, dailyCapEnforced: boolean, compliantHoursCheck: Object }}
    */
-  planCampaignSchedule(candidates = []) {
+  planCampaignSchedule(candidates: any[] = []) {
     const compliantHoursCheck = this.pacer.isWithinCompliantHours();
     const schedule = this.pacer.generateDispatchSchedule(candidates);
     return {
@@ -92,7 +107,7 @@ export class VardonLiveCampaignExecutor {
    * @param {Date} [options.now]
    * @returns {{ status: string, totalDispatched: number, skipped: number, poolStatus: Object, recentLogs: Array }}
    */
-  executeDispatchBatch(candidates = [], options = {}) {
+  executeDispatchBatch(candidates: any[] = [], options: Record<string, any> = {}) {
     if (options.enforceQuietHours) {
       const hoursCheck = this.pacer.isWithinCompliantHours(options.now || new Date());
       if (!hoursCheck.isAllowed) {
@@ -110,7 +125,7 @@ export class VardonLiveCampaignExecutor {
     }
 
     const toSend = candidates.slice(0, this.dailyTarget);
-    const results = [];
+    const results: any[] = [];
 
     for (const candidate of toSend) {
       const sender = this.pool.acquireNextSender();
@@ -173,8 +188,8 @@ export class VardonLiveCampaignExecutor {
     const batchSummary = {
       campaign: this.campaignName,
       status: 'ACTIVE_DISPATCH_VERIFIED',
-      totalDispatched: results.filter(r => r.status === 'VERIFIED_DISPATCHED').length,
-      skipped: results.filter(r => r.status !== 'VERIFIED_DISPATCHED').length,
+      totalDispatched: results.filter((r: any) => r.status === 'VERIFIED_DISPATCHED').length,
+      skipped: results.filter((r: any) => r.status !== 'VERIFIED_DISPATCHED').length,
       poolStatus: this.pool.getPoolStatus(),
       recentLogs: results,
     };
@@ -203,7 +218,7 @@ export class VardonLiveCampaignExecutor {
    * @param {string} text
    * @param {Object} [meta]
    */
-  async handleInboundReply(phone, text, meta = {}) {
+  async handleInboundReply(phone: any, text: any, meta: Record<string, any> = {}) {
     const classified = this.categorizer.categorizeAndEnroll(phone, text, this.broadcastManager);
     const readReceipt = this.readScheduler.scheduleMarkAsRead(phone, text.length);
 
@@ -219,7 +234,7 @@ export class VardonLiveCampaignExecutor {
         confidence: classified.confidence,
         source: 'whatsapp_linda_outreach',
       });
-    } catch (_) {
+    } catch (_: any) {
       crmSyncResult = { success: false, error: 'CRM bridge unreachable' };
     }
 
@@ -237,7 +252,7 @@ export class VardonLiveCampaignExecutor {
           project: meta.project || 'VARDON',
           confidence: classified.confidence,
         });
-      } catch (_) {
+      } catch (_: any) {
         adminAlertResult = { sent: 0, failed: 1 };
       }
     }
@@ -248,13 +263,13 @@ export class VardonLiveCampaignExecutor {
       readReceipt,
       crmSync: crmSyncResult,
       adminAlert: adminAlertResult,
-      activeLists: Object.keys(RE_INTENT_CATEGORIES).map(k => {
+      activeLists: Object.keys(RE_INTENT_CATEGORIES).map((k: any) => {
         const listName = `LIST_${k}`;
         return {
           list: listName,
           enrolled: this.broadcastManager.getRecipients(listName).includes(phone),
         };
-      }).filter(l => l.enrolled),
+      }).filter((l: any) => l.enrolled),
     };
   }
 

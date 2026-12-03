@@ -74,7 +74,7 @@ describe('Priority 2: 10-SIM Hunter/Closer Fleet, Akoya Ingestion & Mary Vault S
     for (const item of result.plan) {
       expect(item.assignedSim).not.toBe(PRIMARY_MASTER_PHONE);
     }
-    const uniqueHuntersUsed = new Set(result.plan.map(p => p.assignedSim));
+    const uniqueHuntersUsed = new Set(result.plan.map((p: any) => p.assignedSim));
     expect(uniqueHuntersUsed.size).toBeGreaterThanOrEqual(2);
   });
 

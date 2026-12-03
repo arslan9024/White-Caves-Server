@@ -14,7 +14,7 @@ export class PoolGardenDimensionEstimator {
    * @param {boolean} [villa.hasPrivatePool]
    * @returns {Object} Outdoor amenity dimension estimates
    */
-  estimateOutdoorDimensions(villa = {}) {
+  estimateOutdoorDimensions(villa: Record<string, any> = {}) {
     const { plotSizeSqFt = 6000, builtUpAreaSqFt = 4500, hasPrivatePool = true } = villa;
 
     // Ground floor footprint is typically ~55% of total multi-story BUA

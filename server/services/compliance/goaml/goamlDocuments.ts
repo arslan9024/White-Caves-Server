@@ -1,8 +1,9 @@
+export {};
 const GoAMLRegistration = require('../../models/compliance/GoAMLRegistration');
 const logger = require('../../../config/logger');
 
 module.exports = {
-  async uploadSupportingDocuments(registrationId, documents) {
+  async uploadSupportingDocuments(registrationId: any, documents: any) {
     try {
       const registration = await GoAMLRegistration.findById(registrationId);
       if (!registration) {
@@ -14,7 +15,7 @@ module.exports = {
         registration.documents = [];
       }
 
-      documents.forEach((doc) => {
+      documents.forEach((doc: any) => {
         registration.documents.push({
           documentType: doc.documentType,
           documentName: doc.documentName,
@@ -47,7 +48,7 @@ module.exports = {
    * @param {string} email - Email address
    * @returns {boolean} Valid email
    */
-  isValidEmail(email) {
+  isValidEmail(email: any) {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return emailRegex.test(email);
   },
@@ -57,7 +58,7 @@ module.exports = {
    * @param {string} status - Status code
    * @returns {string} Status description
    */
-  getStatusDescription(status) {
+  getStatusDescription(status: any) {
     const descriptions = {
       draft: 'Draft - Being prepared for submission',
       ready_for_submission: 'Ready for Submission - All required data validated',
@@ -66,7 +67,7 @@ module.exports = {
       submission_failed: 'Submission Failed - Please review and resubmit',
       rejected: 'Rejected - Requires corrections and resubmission',
     };
-    return descriptions[status] || 'Unknown Status';
+    return (descriptions as Record<string, any>)[status] || 'Unknown Status';
   },
 
   /**
@@ -74,13 +75,13 @@ module.exports = {
    * @param {string} status - Status code
    * @returns {string} Status description
    */
-  getGoAMLStatusDescription(status) {
+  getGoAMLStatusDescription(status: any) {
     const descriptions = {
       not_created: 'Not Created - Company has not been registered',
       created: 'Created - Company is registered and can file reports',
       inactive: 'Inactive - Account needs reactivation',
       suspended: 'Suspended - Contact FIU for details',
     };
-    return descriptions[status] || 'Unknown Status';
+    return (descriptions as Record<string, any>)[status] || 'Unknown Status';
   },
 };

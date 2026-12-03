@@ -83,10 +83,10 @@ export async function getDemandHeatmap(options: {
 
     const demandIndex = inventory > 0 ? leadCount / inventory : leadCount > 0 ? 10 : 0;
     const avgBudget = areaLeads.length > 0
-      ? areaLeads.reduce((s, l) => s + l.budget, 0) / areaLeads.length
+      ? areaLeads.reduce((s: any, l: any) => s + l.budget, 0) / areaLeads.length
       : 0;
     const avgScore = areaLeads.length > 0
-      ? areaLeads.reduce((s, l) => s + l.score, 0) / areaLeads.length
+      ? areaLeads.reduce((s: any, l: any) => s + l.score, 0) / areaLeads.length
       : 0;
 
     let status: DemandIndex['status'] = 'cold';
@@ -107,7 +107,7 @@ export async function getDemandHeatmap(options: {
     });
   }
 
-  heatmap.sort((a, b) => b.demandIndex - a.demandIndex);
+  heatmap.sort((a: any, b: any) => b.demandIndex - a.demandIndex);
 
   logger.info(`[MarketAnalyst] Demand heatmap: ${heatmap.length} areas, ${leads.length} leads, ${properties.length} properties`);
   return heatmap;
@@ -130,19 +130,19 @@ export async function getMarketOverview(): Promise<MarketOverview> {
     select: { price: true, sqft: true, area: true, status: true, createdAt: true },
   });
 
-  const available = allProperties.filter(p => p.status === 'available');
-  const withSqft = allProperties.filter(p => p.sqft > 0 && p.price > 0);
+  const available = allProperties.filter((p: any) => p.status === 'available');
+  const withSqft = allProperties.filter((p: any) => p.sqft > 0 && p.price > 0);
   const avgPrice = allProperties.length > 0
-    ? allProperties.reduce((s, p) => s + p.price, 0) / allProperties.length
+    ? allProperties.reduce((s: any, p: any) => s + p.price, 0) / allProperties.length
     : 0;
   const avgPricePerSqft = withSqft.length > 0
-    ? withSqft.reduce((s, p) => s + p.price / p.sqft, 0) / withSqft.length
+    ? withSqft.reduce((s: any, p: any) => s + p.price / p.sqft, 0) / withSqft.length
     : 0;
 
   // Days on market (for available properties)
   const now = Date.now();
   const daysOnMarket = available.length > 0
-    ? available.reduce((s, p) => s + (now - p.createdAt.getTime()) / 86400000, 0) / available.length
+    ? available.reduce((s: any, p: any) => s + (now - p.createdAt.getTime()) / 86400000, 0) / available.length
     : 0;
 
   // Transactions last 30 days
@@ -153,7 +153,7 @@ export async function getMarketOverview(): Promise<MarketOverview> {
     },
     select: { amount: true },
   });
-  const txValue = recentTx.reduce((s, t) => s + t.amount, 0);
+  const txValue = recentTx.reduce((s: any, t: any) => s + t.amount, 0);
 
   // Rental yield average (from active leases)
   const activeLeases = await prisma.lease.findMany({
@@ -164,10 +164,10 @@ export async function getMarketOverview(): Promise<MarketOverview> {
     include: { property: { select: { price: true } } },
   });
   const yieldsArr = activeLeases
-    .filter(l => l.property && l.property.price > 0)
-    .map(l => ((l.monthlyRent * 12) / l.property.price) * 100);
+    .filter((l: any) => l.property && l.property.price > 0)
+    .map((l: any) => ((l.monthlyRent * 12) / l.property.price) * 100);
   const avgYield = yieldsArr.length > 0
-    ? yieldsArr.reduce((a, b) => a + b, 0) / yieldsArr.length
+    ? yieldsArr.reduce((a: any, b: any) => a + b, 0) / yieldsArr.length
     : 0;
 
   // Top areas
@@ -180,8 +180,8 @@ export async function getMarketOverview(): Promise<MarketOverview> {
     areaMap.set(area, entry);
   }
   const topAreas = [...areaMap.entries()]
-    .map(([area, data]) => ({ area, count: data.count, avgPrice: Math.round(data.totalPrice / data.count) }))
-    .sort((a, b) => b.count - a.count)
+    .map(([area, data]: any) => ({ area, count: data.count, avgPrice: Math.round(data.totalPrice / data.count) }))
+    .sort((a: any, b: any) => b.count - a.count)
     .slice(0, 10);
 
   // Price distribution
@@ -193,9 +193,9 @@ export async function getMarketOverview(): Promise<MarketOverview> {
     { range: '5M–10M', min: 5000000, max: 10000000 },
     { range: '> 10M', min: 10000000, max: Infinity },
   ];
-  const priceDistribution = ranges.map(r => ({
+  const priceDistribution = ranges.map((r: any) => ({
     range: r.range,
-    count: allProperties.filter(p => p.price >= r.min && p.price < r.max).length,
+    count: allProperties.filter((p: any) => p.price >= r.min && p.price < r.max).length,
   }));
 
   logger.info(`[MarketAnalyst] Market overview: ${allProperties.length} properties, ${recentTx.length} recent transactions`);
@@ -262,13 +262,13 @@ export async function getOfferSpread(options: {
 
   const spreads: OfferSpread[] = [];
   for (const [areaName, items] of groups) {
-    const avgList = items.reduce((s, i) => s + i.listPrice, 0) / items.length;
-    const avgOffer = items.reduce((s, i) => s + i.offerPrice, 0) / items.length;
+    const avgList = items.reduce((s: any, i: any) => s + i.listPrice, 0) / items.length;
+    const avgOffer = items.reduce((s: any, i: any) => s + i.offerPrice, 0) / items.length;
     const avgSpread = ((avgList - avgOffer) / avgList) * 100;
-    const accepted = items.filter(i => i.accepted).length;
-    const counters = items.filter(i => i.counter != null);
+    const accepted = items.filter((i: any) => i.accepted).length;
+    const counters = items.filter((i: any) => i.counter != null);
     const avgCounter = counters.length > 0
-      ? counters.reduce((s, i) => s + (i.counter || 0), 0) / counters.length
+      ? counters.reduce((s: any, i: any) => s + (i.counter || 0), 0) / counters.length
       : 0;
 
     spreads.push({
@@ -282,7 +282,7 @@ export async function getOfferSpread(options: {
     });
   }
 
-  spreads.sort((a, b) => b.sampleSize - a.sampleSize);
+  spreads.sort((a: any, b: any) => b.sampleSize - a.sampleSize);
 
   logger.info(`[MarketAnalyst] Offer spreads: ${spreads.length} areas from ${offers.length} offers`);
   return spreads;

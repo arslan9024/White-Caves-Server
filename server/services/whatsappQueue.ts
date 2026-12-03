@@ -6,13 +6,17 @@
  */
 
 class WhatsAppQueue {
+  queue: any;
+  maxRetries: any;
+  baseDelayMs: any;
+
   constructor() {
     this.queue = [];
     this.maxRetries = 5;
     this.baseDelayMs = 1000;
   }
 
-  enqueue(messageData) {
+  enqueue(messageData: any) {
     const job = {
       id: `wa-job-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`,
       payload: messageData,
@@ -24,16 +28,16 @@ class WhatsAppQueue {
     return job;
   }
 
-  calculateBackoff(attempts) {
+  calculateBackoff(attempts: any) {
     // Exponential backoff: 1s, 2s, 4s, 8s, 16s + jitter
     const delay = this.baseDelayMs * Math.pow(2, attempts) + Math.random() * 200;
     return Math.min(delay, 30000); // cap at 30 seconds
   }
 
-  async processNextJob(sendHandler) {
+  async processNextJob(sendHandler: any) {
     const now = Date.now();
     const readyJob = this.queue.find(
-      (j) => j.status === 'pending' && j.nextRetryTime <= now
+      (j: any) => j.status === 'pending' && j.nextRetryTime <= now
     );
 
     if (!readyJob) return null;
@@ -59,9 +63,9 @@ class WhatsAppQueue {
   getMetrics() {
     return {
       totalInQueue: this.queue.length,
-      pending: this.queue.filter((j) => j.status === 'pending').length,
-      completed: this.queue.filter((j) => j.status === 'completed').length,
-      failed: this.queue.filter((j) => j.status === 'failed').length,
+      pending: this.queue.filter((j: any) => j.status === 'pending').length,
+      completed: this.queue.filter((j: any) => j.status === 'completed').length,
+      failed: this.queue.filter((j: any) => j.status === 'failed').length,
     };
   }
 }

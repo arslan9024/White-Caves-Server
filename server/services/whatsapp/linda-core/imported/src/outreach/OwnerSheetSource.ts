@@ -23,13 +23,13 @@ export function outreachSheetConfig(env = process.env) {
   };
 }
 
-async function loadCredentials(config, root = process.cwd()) {
+async function loadCredentials(config: any, root = process.cwd()) {
   // Loaded on demand: the manager is only needed when the sheet is actually read.
   const { default: GoogleServiceAccountManager } = await import('../integrations/google/GoogleServiceAccountManager.js');
   const fromManager = await new GoogleServiceAccountManager().getCredentials(config.account).catch(() => null);
   if (fromManager?.client_email) return fromManager;
   const files = [config.keyFile, 'secrets/goraha-key.json', 'secrets/goraha-key.json.json']
-    .filter(Boolean).map(file => path.resolve(root, file));
+    .filter(Boolean).map((file: any) => path.resolve(root, file));
   for (const file of files) {
     if (!fs.existsSync(file)) continue;
     const credentials = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -41,16 +41,19 @@ async function loadCredentials(config, root = process.cwd()) {
 }
 
 /** Column number (1-based) → A1 letters. */
-export function columnLetter(column) {
+export function columnLetter(column: any) {
   let letters = '';
   for (let n = column; n > 0; n = Math.floor((n - 1) / 26)) letters = String.fromCharCode(65 + ((n - 1) % 26)) + letters;
   return letters;
 }
 
-const quoteTab = title => `'${String(title).replace(/'/g, "''")}'`;
+const quoteTab = (title: any) => `'${String(title).replace(/'/g, "''")}'`;
 
 export class OwnerSheetSource {
-  constructor({ config = outreachSheetConfig(), sheets = null } = {}) {
+    config: any;
+  sheets: any;
+  clientEmail: any;
+constructor({ config = outreachSheetConfig(), sheets = null }: Record<string, any> = {}) {
     this.config = config;
     this.sheets = sheets;
     this.clientEmail = null;
@@ -65,25 +68,25 @@ export class OwnerSheetSource {
     return this.sheets;
   }
 
-  requireId(spreadsheetId) {
+  requireId(spreadsheetId: any) {
     const id = spreadsheetId || this.config.spreadsheetId;
     if (!id) throw new Error('No owners sheet configured. Set OUTREACH_SHEET_ID in .env.');
     return id;
   }
 
   /** @returns {Promise<{ title: string, tabs: Array<{title: string, values: any[][]}> }>} */
-  async readAll(spreadsheetId) {
+  async readAll(spreadsheetId: any) {
     const id = this.requireId(spreadsheetId);
     const sheets = await this.api();
     const meta = await sheets.spreadsheets.get({ spreadsheetId: id, fields: 'properties.title,sheets.properties.title' });
-    const titles = meta.data.sheets.map(sheet => sheet.properties.title);
-    const tabs = [];
+    const titles = meta.data.sheets.map((sheet: any) => sheet.properties.title);
+    const tabs: any[] = [];
     for (let index = 0; index < titles.length; index += 20) {
       const batch = titles.slice(index, index + 20);
       const response = await sheets.spreadsheets.values.batchGet({
         spreadsheetId: id, ranges: batch.map(quoteTab), valueRenderOption: 'FORMATTED_VALUE',
       });
-      response.data.valueRanges.forEach((range, offset) => tabs.push({ title: batch[offset], values: range.values || [] }));
+      response.data.valueRanges.forEach((range: any, offset: any) => tabs.push({ title: batch[offset], values: range.values || [] }));
     }
     return { title: meta.data.properties.title, tabs };
   }
@@ -93,14 +96,14 @@ export class OwnerSheetSource {
    * Existing cell values for rows not in the map are kept.
    * @returns {Promise<{ ok: boolean, column?: string, updated?: number, error?: string }>}
    */
-  async writeStatus(mainValues, statusByRow, spreadsheetId) {
+  async writeStatus(mainValues: any, statusByRow: any, spreadsheetId: any) {
     const id = this.requireId(spreadsheetId);
     const header = mainValues[0] || [];
-    let index = header.findIndex(cell => String(cell ?? '').trim().toLowerCase() === STATUS_HEADER.toLowerCase());
-    if (index < 0) index = mainValues.reduce((width, row) => Math.max(width, row?.length || 0), header.length);
+    let index = header.findIndex((cell: any) => String(cell ?? '').trim().toLowerCase() === STATUS_HEADER.toLowerCase());
+    if (index < 0) index = mainValues.reduce((width: any, row: any) => Math.max(width, row?.length || 0), header.length);
     const column = columnLetter(index + 1);
-    const rows = [...statusByRow.keys()].reduce((max, row) => Math.max(max, row), mainValues.length);
-    const values = Array.from({ length: rows }, (_, row) => {
+    const rows = [...statusByRow.keys()].reduce((max: any, row: any) => Math.max(max, row), mainValues.length);
+    const values = Array.from({ length: rows }, (_: any, row: any) => {
       if (row === 0) return [STATUS_HEADER];
       return [statusByRow.get(row + 1) ?? String(mainValues[row]?.[index] ?? '')];
     });

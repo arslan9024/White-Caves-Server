@@ -12,7 +12,7 @@ import fs from 'fs';
 const execAsync = promisify(exec);
 
 export function sleep(ms: number): Promise<void> {
-  return new Promise(resolve => setTimeout(resolve, ms));
+  return new Promise((resolve: any) => setTimeout(resolve, ms));
 }
 
 /**

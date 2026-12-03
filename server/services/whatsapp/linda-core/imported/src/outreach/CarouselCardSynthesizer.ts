@@ -12,8 +12,8 @@ export class CarouselCardSynthesizer {
    * @param {string} [headerText]
    * @returns {Object} Structured carousel message descriptor
    */
-  synthesizeCarousel(properties = [], headerText = 'Curated Dubai Luxury Collection') {
-    const cards = properties.slice(0, 10).map((p, idx) => {
+  synthesizeCarousel(properties: any[] = [], headerText = 'Curated Dubai Luxury Collection') {
+    const cards = properties.slice(0, 10).map((p: any, idx: any) => {
       const priceFormatted = Number(p.priceAed || 0).toLocaleString();
       return {
         cardIndex: idx + 1,

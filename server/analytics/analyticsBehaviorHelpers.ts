@@ -13,7 +13,7 @@ export function getAnalyticsByTimeRangeHelper(events: EventData[],
     events: EventData[];
   } {
     const rangeEvents = events.filter(
-      (e) => e.timestamp >= startDate && e.timestamp <= endDate
+      (e: any) => e.timestamp >= startDate && e.timestamp <= endDate
     );
 
     const userSet = new Set<string>();
@@ -48,7 +48,7 @@ export function getUserBehaviorPatternsHelper(events: EventData[], userId: strin
     preferredDevices: string[];
     averageResponseTime: number;
   } {
-    const userEvents = events.filter((e) => e.userId === userId);
+    const userEvents = events.filter((e: any) => e.userId === userId);
 
     // Peak hours
     const hourCounts = new Map<number, number>();
@@ -59,13 +59,13 @@ export function getUserBehaviorPatternsHelper(events: EventData[], userId: strin
     }
 
     const peakHours = Array.from(hourCounts.entries())
-      .sort((a, b) => b[1] - a[1])
+      .sort((a: any, b: any) => b[1] - a[1])
       .slice(0, 5)
-      .map(([hour]) => hour);
+      .map(([hour]: any) => hour);
 
     // Average messages per hour
-    const messageEvents = userEvents.filter((e) => e.eventType === 'message_sent');
-    const uniqueHours = new Set(userEvents.map((e) => {
+    const messageEvents = userEvents.filter((e: any) => e.eventType === 'message_sent');
+    const uniqueHours = new Set(userEvents.map((e: any) => {
       const date = new Date(e.timestamp);
       return `${date.getDate()}-${date.getHours()}`;
     })).size;
@@ -81,17 +81,17 @@ export function getUserBehaviorPatternsHelper(events: EventData[], userId: strin
     }
 
     const preferredDevices = Array.from(deviceCounts.entries())
-      .sort((a, b) => b[1] - a[1])
-      .map(([device]) => device);
+      .sort((a: any, b: any) => b[1] - a[1])
+      .map(([device]: any) => device);
 
     // Average response time
     const responseTimes = userEvents
-      .filter((e) => e.metadata?.duration)
-      .map((e) => e.metadata!.duration as number);
+      .filter((e: any) => e.metadata?.duration)
+      .map((e: any) => e.metadata!.duration as number);
 
     const averageResponseTime =
       responseTimes.length > 0
-        ? responseTimes.reduce((a, b) => a + b, 0) / responseTimes.length
+        ? responseTimes.reduce((a: any, b: any) => a + b, 0) / responseTimes.length
         : 0;
 
     return {

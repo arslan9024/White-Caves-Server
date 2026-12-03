@@ -58,7 +58,7 @@ function bezierPath(start: Point, end: Point, steps: number): Point[] {
  */
 function microPause(): Promise<void> {
   const ms = 50 + Math.random() * 300;
-  return new Promise((resolve) => setTimeout(resolve, ms));
+  return new Promise((resolve: any) => setTimeout(resolve, ms));
 }
 
 /**

@@ -74,7 +74,7 @@ export class EncryptionService {
     }
 
     // Return the most recent valid key
-    const validKey = keys.find(k => !k.expiresAt || k.expiresAt > new Date());
+    const validKey = keys.find((k: any) => !k.expiresAt || k.expiresAt > new Date());
 
     return validKey?.publicKey || null;
   }
@@ -313,7 +313,7 @@ export class EncryptionService {
   public rotateUserKeys(userId: string): KeyPair {
     // Remove expired keys
     let userKeys = this.userKeys.get(userId) || [];
-    userKeys = userKeys.filter(k => !k.expiresAt || k.expiresAt > new Date());
+    userKeys = userKeys.filter((k: any) => !k.expiresAt || k.expiresAt > new Date());
     this.userKeys.set(userId, userKeys);
 
     // Generate new key pair
@@ -332,7 +332,7 @@ export class EncryptionService {
 
     // Remove expired keys
     for (const [userId, keyPairs] of this.userKeys.entries()) {
-      const activeKeys = keyPairs.filter(k => !k.expiresAt || k.expiresAt > now);
+      const activeKeys = keyPairs.filter((k: any) => !k.expiresAt || k.expiresAt > now);
       if (activeKeys.length === 0) {
         this.userKeys.delete(userId);
       } else {

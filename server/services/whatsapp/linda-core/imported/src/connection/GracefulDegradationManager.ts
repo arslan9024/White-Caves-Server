@@ -25,7 +25,14 @@
  */
 
 class GracefulDegradationManager {
-  constructor(options = {}) {
+  accountConnectionMonitor: any;
+  terminalDashboard: any;
+  accountAvailability: any;
+  masterPhone: any;
+  fallbackChain: any;
+  stats: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.accountConnectionMonitor = options.accountConnectionMonitor;
     this.terminalDashboard = options.terminalDashboard;
     
@@ -48,7 +55,7 @@ class GracefulDegradationManager {
   /**
    * Mark account as unavailable
    */
-  markAccountUnavailable(phone, reason = 'Unknown error') {
+  markAccountUnavailable(phone: any, reason = 'Unknown error') {
     const availability = this.accountAvailability.get(phone) || {};
     
     // Only count as new degradation if it wasn't already unavailable
@@ -77,7 +84,7 @@ class GracefulDegradationManager {
   /**
    * Mark account as available again
    */
-  markAccountAvailable(phone) {
+  markAccountAvailable(phone: any) {
     const availability = this.accountAvailability.get(phone);
     
     if (availability && availability.available === false) {
@@ -106,7 +113,7 @@ class GracefulDegradationManager {
    * Get list of available accounts
    */
   getAvailableAccounts() {
-    const available = [];
+    const available: any[] = [];
     
     for (const [phone, status] of this.accountAvailability) {
       if (status.available) {
@@ -121,7 +128,7 @@ class GracefulDegradationManager {
    * Get list of unavailable accounts
    */
   getUnavailableAccounts() {
-    const unavailable = [];
+    const unavailable: any[] = [];
     
     for (const [phone, status] of this.accountAvailability) {
       if (!status.available) {
@@ -151,7 +158,7 @@ class GracefulDegradationManager {
   /**
    * Check if specific account is available
    */
-  isAccountAvailable(phone) {
+  isAccountAvailable(phone: any) {
     const status = this.accountAvailability.get(phone);
     return status ? status.available : false;
   }
@@ -242,7 +249,7 @@ class GracefulDegradationManager {
   /**
    * Set master account for priority fallback
    */
-  setMasterAccount(phone) {
+  setMasterAccount(phone: any) {
     this.masterPhone = phone;
     this.markAccountAvailable(phone);
     console.log(`[Degradation] Master account set to: ${phone}`);
@@ -251,7 +258,7 @@ class GracefulDegradationManager {
   /**
    * Set fallback chain order
    */
-  setFallbackChain(phones = []) {
+  setFallbackChain(phones: any[] = []) {
     this.fallbackChain = phones;
     console.log(`[Degradation] Fallback chain updated: ${phones.join(' -> ')}`);
   }
@@ -259,7 +266,7 @@ class GracefulDegradationManager {
   /**
    * Register account for degradation tracking
    */
-  registerAccount(phone, isMaster = false) {
+  registerAccount(phone: any, isMaster = false) {
     if (isMaster) {
       this.setMasterAccount(phone);
     } else {

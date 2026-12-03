@@ -51,7 +51,7 @@ export const searchDocuments = asyncHandler(async (req: AuthRequest, res: Respon
   }
   const today = new Date(Math.floor(Date.now() / 86400000) * 86400000);
   const soon = new Date(Date.now() + 30 * 86400000);
-  const where = {
+  const where: Record<string, any> = {
     ownerUserId,
     ...activeDocumentFilter,
     ...(links.leadId ? { leadId: links.leadId } : {}),
@@ -104,7 +104,7 @@ export const searchDocuments = asyncHandler(async (req: AuthRequest, res: Respon
       },
     })
   );
-  const data = rows.slice(0, limit).map(row => {
+  const data = rows.slice(0, limit).map((row: any) => {
     const decoded = decodeDocument(row);
     return {
       id: row.id,
@@ -170,7 +170,7 @@ export const getDocumentLinkOptions = asyncHandler(async (req: AuthRequest, res:
   );
   res.json({
     success: true,
-    data: data.slice(0, 25).map(row => ({
+    data: data.slice(0, 25).map((row: any) => ({
       id: row.id,
       name:
         'name' in row

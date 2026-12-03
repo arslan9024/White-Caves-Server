@@ -6,6 +6,8 @@
  */
 
 export class KhaleejiDialectNormalizer {
+  slangDictionary: any;
+
   constructor() {
     this.slangDictionary = new Map([
       ['وايد', { standardArabic: 'كثيراً', english: 'very / a lot' }],
@@ -25,7 +27,7 @@ export class KhaleejiDialectNormalizer {
    * @returns {{ normalizedText: string, dialectMatches: Array<Object> }}
    */
   normalizeDialect(text = '') {
-    const matches = [];
+    const matches: any[] = [];
     let normalized = text;
 
     for (const [slang, translation] of this.slangDictionary.entries()) {

@@ -17,10 +17,10 @@ class ContractGeneratorService {
    * @param {Object} options - Generation options
    * @returns {Promise<Object>} Generated contract document
    */
-  async generateFromOffer(offerId, options = {}) {
+  async generateFromOffer(offerId: any, options: Record<string, any> = {}) {
     try {
       // Fetch the offer with all related data
-      const offer = await Offer.findById(offerId)
+      const offer: any = await Offer.findById(offerId)
         .populate('propertyId')
         .populate('landlordId')
         .populate('tenantId')
@@ -144,7 +144,7 @@ class ContractGeneratorService {
    * @param {string} contractId - The contract to preview
    * @returns {Promise<string>} HTML preview of contract
    */
-  async getContractPreview(contractId) {
+  async getContractPreview(contractId: any) {
     try {
       const contract = await Contract.findById(contractId);
 
@@ -166,8 +166,8 @@ class ContractGeneratorService {
    * @param {Object} contract - The contract document
    * @returns {string} HTML representation of contract
    */
-  _generateContractHTML(contract) { return generateContractHTML(contract); }
-  async updateContract(contractId, updates) {
+  _generateContractHTML(contract: any) { return generateContractHTML(contract); }
+  async updateContract(contractId: any, updates: any) {
     try {
       const contract = await Contract.findByIdAndUpdate(
         contractId,
@@ -194,7 +194,7 @@ class ContractGeneratorService {
    * @param {string} contractId - The contract to fetch
    * @returns {Promise<Object>} Contract document
    */
-  async getContract(contractId) {
+  async getContract(contractId: any) {
     try {
       const contract = await Contract.findById(contractId)
         .populate('offerId')
@@ -219,9 +219,9 @@ class ContractGeneratorService {
    * @param {Object} filters - Filter criteria
    * @returns {Promise<Array>} List of contracts
    */
-  async listContracts(filters = {}) {
+  async listContracts(filters: Record<string, any> = {}) {
     try {
-      const query = {};
+      const query: Record<string, any> = {};
 
       if (filters.propertyId) query.propertyId = filters.propertyId;
       if (filters.landlordId) query.landlordId = filters.landlordId;

@@ -1,7 +1,7 @@
 import { mapLegacyStatusToMultiDimensions, extractFurnishingLevel, extractLegalStatus } from '../../utils/statusAutoMapper.js';
 import { assignCluster } from '../../utils/clusterAutoAssigner.js';
 
-export function normalizePhone(phone) {
+export function normalizePhone(phone: any) {
   if (!phone) return null;
 
   const cleaned = phone.toString().replace(/[^\d+]/g, '');
@@ -14,7 +14,7 @@ export function normalizePhone(phone) {
   return cleaned;
 }
 
-function normalizeTextField(value) {
+function normalizeTextField(value: any) {
   if (value === null || value === undefined) return null;
   const normalized = String(value).trim();
   if (!normalized || normalized === '.') return null;
@@ -30,7 +30,7 @@ function normalizeTextField(value) {
  * @param {object} clusterAssignments - Cluster assignments
  * @returns {object} - Property data ready for InventoryProperty model
  */
-export function preparePropertyData(excelRow, columnMapping, statusMap, clusterAssignments = {}) {
+export function preparePropertyData(excelRow: any, columnMapping: any, statusMap: any, clusterAssignments: Record<string, any> = {}) {
   // Extract mapped values
   const pNumber = normalizeTextField(excelRow[columnMapping.pNumber]);
   const area = normalizeTextField(excelRow[columnMapping.area]);
@@ -67,7 +67,7 @@ export function preparePropertyData(excelRow, columnMapping, statusMap, clusterA
     plotNumber,
     area,
     project,
-    clusterAssignments[pNumber] || null
+    pNumber ? clusterAssignments[pNumber] || null : null
   );
 
   // Build property object
@@ -124,7 +124,7 @@ export function preparePropertyData(excelRow, columnMapping, statusMap, clusterA
  * @param {object} columnMapping - Column to field mapping
  * @returns {object} - Owner data ready for Owner model
  */
-export function prepareOwnerData(excelRow, columnMapping) {
+export function prepareOwnerData(excelRow: any, columnMapping: any) {
   const ownerName = normalizeTextField(excelRow[columnMapping.ownerName]);
   const nationality = normalizeTextField(excelRow[columnMapping.nationality]);
   const emiratesId = normalizeTextField(excelRow[columnMapping.emiratesId]);
@@ -142,7 +142,7 @@ export function prepareOwnerData(excelRow, columnMapping) {
   }
 
   // Build contacts array
-  const contacts = [];
+  const contacts: any[] = [];
 
   const normalizedMobile = normalizePhone(mobile);
   if (normalizedMobile) {

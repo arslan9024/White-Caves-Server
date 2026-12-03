@@ -6,6 +6,8 @@
  */
 
 export class KhdaSchoolCatchmentMatcher {
+  schools: any;
+
   constructor() {
     this.schools = [
       { name: "Dubai College", rating: "Outstanding", curriculum: "British", lat: 25.1055, lng: 55.1764 },
@@ -19,7 +21,7 @@ export class KhdaSchoolCatchmentMatcher {
   /**
    * Approximates driving distance in kilometers
    */
-  calculateDistanceKm(lat1, lon1, lat2, lon2) {
+  calculateDistanceKm(lat1: any, lon1: any, lat2: any, lon2: any) {
     const R = 6371;
     const dLat = ((lat2 - lat1) * Math.PI) / 180;
     const dLon = ((lon2 - lon1) * Math.PI) / 180;
@@ -37,8 +39,8 @@ export class KhdaSchoolCatchmentMatcher {
    * @param {number} [maxDistanceKm]
    * @returns {Array<Object>} Sorted list of top nearby schools
    */
-  findNearbySchools(propertyLat, propertyLng, maxDistanceKm = 8.0) {
-    const matches = [];
+  findNearbySchools(propertyLat: any, propertyLng: any, maxDistanceKm = 8.0) {
+    const matches: any[] = [];
 
     for (const school of this.schools) {
       const dist = this.calculateDistanceKm(propertyLat, propertyLng, school.lat, school.lng);
@@ -51,7 +53,7 @@ export class KhdaSchoolCatchmentMatcher {
       }
     }
 
-    return matches.sort((a, b) => a.distanceKm - b.distanceKm);
+    return matches.sort((a: any, b: any) => a.distanceKm - b.distanceKm);
   }
 }
 

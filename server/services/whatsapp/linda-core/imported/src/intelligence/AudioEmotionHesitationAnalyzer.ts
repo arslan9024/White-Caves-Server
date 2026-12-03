@@ -15,7 +15,7 @@ export class AudioEmotionHesitationAnalyzer {
    * @param {number} metrics.wordsPerMinute
    * @returns {{ emotion: 'HESITANT'|'EXCITED'|'SKEPTICAL'|'CONFIDENT', confidenceScore: number, closingTip: string }}
    */
-  analyzeEmotion(metrics = {}) {
+  analyzeEmotion(metrics: Record<string, any> = {}) {
     const { durationSeconds = 5, silenceRatio = 0.2, pitchVarianceHz = 20, wordsPerMinute = 120 } = metrics;
 
     if (silenceRatio > 0.40 || wordsPerMinute < 90) {

@@ -6,7 +6,8 @@
  */
 
 export class HealthcheckPingRouter {
-  constructor(startTime = Date.now()) {
+    startTime: any;
+constructor(startTime = Date.now()) {
     this.startTime = startTime;
   }
 
@@ -17,7 +18,7 @@ export class HealthcheckPingRouter {
    * @param {boolean} [state.dbConnected]
    * @returns {Object} JSON health payload
    */
-  getHealthReport(state = {}) {
+  getHealthReport(state: Record<string, any> = {}) {
     const uptimeSec = Math.floor((Date.now() - this.startTime) / 1000);
     const dbOk = state.dbConnected ?? true;
 
@@ -36,7 +37,7 @@ export class HealthcheckPingRouter {
   /**
    * Express middleware router handler
    */
-  handleRequest(state = {}) {
+  handleRequest(state: Record<string, any> = {}) {
     return (req: any, res: any) => {
       const report = this.getHealthReport(state);
       const code = report.status === 'healthy' ? 200 : 503;

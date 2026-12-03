@@ -16,7 +16,7 @@ console.log('================================\n');
 // Get all templates
 const templates = MessageTemplateService.getAll();
 console.log(`✓ Total templates available: ${templates.length}`);
-templates.forEach(t => console.log(`  - ${t.name} (${t.category})`));
+templates.forEach((t: any) => console.log(`  - ${t.name} (${t.category})`));
 
 // Get template preview
 console.log('\nTesting "screening_result" template preview:');
@@ -67,7 +67,7 @@ const phoneTests = [
   '+971 50 123 4567'
 ];
 
-phoneTests.forEach(phone => {
+phoneTests.forEach((phone: any) => {
   const formatted = CandidateScoringService.formatPhoneForWhatsApp(phone);
   console.log(`${phone.padEnd(20)} → ${formatted}`);
 });
@@ -183,7 +183,7 @@ const waIds = [
   '+971561234567'
 ];
 
-waIds.forEach(phone => {
+waIds.forEach((phone: any) => {
   const waId = phone.replace('+', '') + '@c.us';
   console.log(`Phone: ${phone} → WhatsApp ID: ${waId}`);
 });
@@ -223,7 +223,7 @@ console.log('Simulating batch WhatsApp sending:');
 console.log('');
 
 let totalToSend = 0;
-candidates.forEach(candidate => {
+candidates.forEach((candidate: any) => {
   const phone = candidate.whatsapp_phone || candidate.phone_number;
   if (phone) {
     totalToSend++;
@@ -281,7 +281,7 @@ const endpoints = [
   }
 ];
 
-endpoints.forEach(ep => {
+endpoints.forEach((ep: any) => {
   console.log(`${ep.method.padEnd(6)} ${ep.path}`);
   console.log(`       → ${ep.description}\n`);
 });

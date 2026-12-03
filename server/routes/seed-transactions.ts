@@ -27,12 +27,12 @@ router.post('/transactions', async (req: any, res: any) => {
     const fileContent = fs.readFileSync(csvPath, 'utf-8');
     const lines = fileContent.split('\n');
 
-    const transactions = [];
+    const transactions: any[] = [];
     for (let i = 1; i < lines.length; i++) {
       if (!lines[i].trim()) continue;
       
       const regex = /(?:^|,)("(?:[^"]|"")*"|[^,]*)/g;
-      const values = [];
+      const values: any[] = [];
       let match;
       while ((match = regex.exec(lines[i])) !== null) {
         let val = match[1] || '';

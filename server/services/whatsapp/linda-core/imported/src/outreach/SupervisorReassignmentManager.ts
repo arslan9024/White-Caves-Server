@@ -22,12 +22,12 @@ export class SupervisorReassignmentManager {
   /**
    * Reassign a pending lead from one agent to another.
    */
-  static async reassignLead({ clientPhone, newAgentPhone, newAgentName = '', reason = 'Supervisor Reassignment' } = {}) {
+  static async reassignLead({ clientPhone, newAgentPhone, newAgentName = '', reason = 'Supervisor Reassignment' }: Record<string, any> = {}) {
     const clientDigits = phoneKey(clientPhone);
     const targetAgentDigits = phoneKey(newAgentPhone);
 
     const pending = supervisorFollowUpTracker.getPendingAssignments();
-    const existing = pending.find((p) => phoneKey(p.clientPhone) === clientDigits);
+    const existing = pending.find((p: any) => phoneKey(p.clientPhone) === clientDigits);
 
     if (!existing) {
       return {
@@ -76,12 +76,12 @@ export class SupervisorReassignmentManager {
   /**
    * Broadcast an internal master announcement to all active sub-agent lines simultaneously.
    */
-  static async broadcastToSubAgents(messageText, options = {}) {
+  static async broadcastToSubAgents(messageText: any, options: Record<string, any> = {}) {
     const clients = options.accountClients || services.get('accountClients') || new Map();
     const acm = options.accountConfigManager || services.get('accountConfigManager');
     const masterPhone = phoneKey(acm?.getMasterPhoneNumber?.() || '');
 
-    const recipients = [];
+    const recipients: any[] = [];
     for (const [phone, client] of clients.entries()) {
       const digits = phoneKey(phone);
       // Skip supervisor / master itself
@@ -104,7 +104,7 @@ export class SupervisorReassignmentManager {
     );
 
     let deliveredCount = 0;
-    const errors = [];
+    const errors: any[] = [];
 
     for (const { phone, client } of recipients) {
       try {

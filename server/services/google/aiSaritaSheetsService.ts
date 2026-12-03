@@ -116,7 +116,7 @@ class AiSaritaSheetsService {
     });
 
     const title = meta.data.properties?.title || 'Untitled Spreadsheet';
-    const sheetsList = (meta.data.sheets || []).map(s => ({
+    const sheetsList = (meta.data.sheets || []).map((s: any) => ({
       sheetId: s.properties?.sheetId,
       title: s.properties?.title || '',
       rowCount: s.properties?.gridProperties?.rowCount,

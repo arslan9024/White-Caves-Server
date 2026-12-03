@@ -1,6 +1,9 @@
 import { EventEmitter } from 'events';
 
 export class AILanguageDetector extends EventEmitter {
+  patterns: any;
+  commonPhrases: any;
+
   constructor() {
     super();
     this.patterns = {
@@ -18,11 +21,11 @@ export class AILanguageDetector extends EventEmitter {
     };
   }
 
-  detect(text) {
-    const results = [];
+  detect(text: any) {
+    const results: any[] = [];
     const totalChars = text.replace(/\s/g, '').length;
 
-    for (const [, config] of Object.entries(this.patterns)) {
+    for (const [, config] of Object.entries<any>(this.patterns)) {
       const matches = text.match(config.regex) || [];
       if (matches.length > 0) {
         const charCount = matches.join('').length;
@@ -37,17 +40,17 @@ export class AILanguageDetector extends EventEmitter {
       }
     }
 
-    if (results.length === 0 || results.every(r => r.percentage < 30)) {
+    if (results.length === 0 || results.every((r: any) => r.percentage < 30)) {
       results.push({
         language: 'English',
         code: 'en',
         confidence: 0.85,
         rtl: false,
-        percentage: 100 - results.reduce((sum, r) => sum + r.percentage, 0)
+        percentage: 100 - results.reduce((sum: any, r: any) => sum + r.percentage, 0)
       });
     }
 
-    results.sort((a, b) => b.confidence - a.confidence);
+    results.sort((a: any, b: any) => b.confidence - a.confidence);
     const isMixed = results.length > 1 && results[1].percentage > 20;
 
     return {

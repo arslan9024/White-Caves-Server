@@ -6,6 +6,8 @@
  */
 
 export class BeachLagoonAccessVerifier {
+  waterfrontRegistry: any;
+
   constructor() {
     this.waterfrontRegistry = {
       'PALM_JUMEIRAH_FROND': { accessType: 'PRIVATE_DEEDED_BEACH', isExclusive: true, waterBody: 'Arabian Gulf Sea' },

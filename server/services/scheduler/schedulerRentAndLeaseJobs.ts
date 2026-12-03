@@ -153,7 +153,7 @@ import logger from '../../utils/logger.js';
         html: template.html,
         text: template.text,
         tags: [{ name: 'type', value: 'rent_reminder' }],
-      }).catch(err =>
+      }).catch((err: any) =>
         logger.warn('[SchedulerService] rent reminder send failed', { err, invoiceId: invoice.id })
       );
 
@@ -255,7 +255,7 @@ import logger from '../../utils/logger.js';
           html: template.html,
           text: template.text,
           tags: [{ name: 'type', value: `lease_expiry_${days}d` }],
-        }).catch(err =>
+        }).catch((err: any) =>
           logger.warn('[SchedulerService] lease expiry reminder send failed', {
             err,
             leaseId: lease.id,

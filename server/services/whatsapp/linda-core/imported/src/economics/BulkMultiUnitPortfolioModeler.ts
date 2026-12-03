@@ -12,7 +12,7 @@ export class BulkMultiUnitPortfolioModeler {
    * @param {number} [params.developerBulkDiscountPct=7.5]
    * @returns {Object}
    */
-  modelBulkPortfolio({ units = [], developerBulkDiscountPct = 7.5 }) {
+  modelBulkPortfolio({ units = [], developerBulkDiscountPct = 7.5 }: any) {
     let totalUnits = 0;
     let totalRetailPriceAed = 0;
     let totalGrossAnnualRentAed = 0;

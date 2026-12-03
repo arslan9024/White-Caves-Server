@@ -13,7 +13,7 @@ const PIPE = /^\+?(\d{1,4})\s*\|\s*(.*)$/;
 export const DO_NOT_CONTACT =
   /no\s*wh?a?ts?app|wrong|not valid|incorrect|not correct|not in (use|service)|out of service|blocked|need new owner|disconnected|not working/i;
 
-function candidateDigits(raw) {
+function candidateDigits(raw: any) {
   const text = String(raw ?? '').trim();
   if (!text) return '';
   const pipe = PIPE.exec(text);
@@ -36,7 +36,7 @@ function candidateDigits(raw) {
  * @returns {{ ok: true, digits: string, country: string|undefined, type: string|undefined }
  *         | { ok: false, reason: 'empty'|'invalid'|'landline' }}
  */
-export function normalizeOwnerPhone(raw) {
+export function normalizeOwnerPhone(raw: any) {
   const digits = candidateDigits(raw);
   if (!digits) return { ok: false, reason: 'empty' };
   if (digits.length < 8 || digits.length > 15) return { ok: false, reason: 'invalid' };
@@ -48,11 +48,11 @@ export function normalizeOwnerPhone(raw) {
 }
 
 /** Digits-only form used as the identity key everywhere in outreach and the budget. */
-export function phoneKey(value) {
+export function phoneKey(value: any) {
   return String(value ?? '').split('@')[0].replace(/\D/g, '');
 }
 
-export function maskPhone(digits) {
+export function maskPhone(digits: any) {
   const value = phoneKey(digits);
   return value.length > 4 ? `${'•'.repeat(Math.min(6, value.length - 4))}${value.slice(-4)}` : value;
 }

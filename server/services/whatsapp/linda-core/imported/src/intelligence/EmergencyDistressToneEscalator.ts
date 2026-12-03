@@ -24,7 +24,7 @@ export class EmergencyDistressToneEscalator {
     if (!text || typeof text !== 'string') return { shouldSilenceBot: false, urgency: 'LOW' };
     const lower = text.toLowerCase();
 
-    const matches = DISTRESS_TRIGGERS.filter(trigger => lower.includes(trigger));
+    const matches = DISTRESS_TRIGGERS.filter((trigger: any) => lower.includes(trigger));
 
     if (matches.length > 0) {
       return {

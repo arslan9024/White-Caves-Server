@@ -6,6 +6,8 @@
  */
 
 export class GhostBrokeringDetector {
+  ghostKeywords: any;
+
   constructor() {
     this.ghostKeywords = [
       'unbranded',
@@ -36,7 +38,7 @@ export class GhostBrokeringDetector {
     }
 
     const lower = text.toLowerCase();
-    const matched = [];
+    const matched: any[] = [];
 
     for (const kw of this.ghostKeywords) {
       if (lower.includes(kw)) {
@@ -64,7 +66,7 @@ export class GhostBrokeringDetector {
    * @param {boolean} isSuspected
    * @returns {string} Action policy
    */
-  getPolicyRecommendation(isSuspected) {
+  getPolicyRecommendation(isSuspected: any) {
     if (isSuspected) {
       return 'Request RERA Broker Card (BRN) number and Agency ORN before sharing off-market details.';
     }

@@ -310,7 +310,7 @@ export const registerHandler = asyncHandler(async (req: RouteRequest, res: Respo
       html: template.html,
       text: template.text,
       tags: [{ name: 'type', value: 'welcome' }],
-    }).catch(err => console.error('[email] welcome send failed:', err));
+    }).catch((err: any) => console.error('[email] welcome send failed:', err));
   }
 
   res.status(201).json({

@@ -97,7 +97,7 @@ export async function generateMonthlyPLReport(): Promise<GeneratedFile> {
     { header: 'Date', key: 'createdAt', width: 16 },
   ];
 
-  transactions.forEach(tx =>
+  transactions.forEach((tx: any) =>
     txSheet.addRow({
       ...tx,
       createdAt: safeDate(tx.createdAt),
@@ -131,7 +131,7 @@ export async function generateCommissionDetailExcel(agentId?: string): Promise<G
 
   const exceljsModule = await import('exceljs').catch(() => null);
   if (!exceljsModule) {
-    const rows = commissions.map(c => [
+    const rows = commissions.map((c: any) => [
       c.id,
       c.agent?.name || '—',
       c.agent?.email || '—',
@@ -167,7 +167,7 @@ export async function generateCommissionDetailExcel(agentId?: string): Promise<G
     { header: 'Date', key: 'createdAt', width: 16 },
   ];
 
-  commissions.forEach(c => {
+  commissions.forEach((c: any) => {
     const vat = Math.round((c.amount || 0) * 0.05 * 100) / 100;
     const netPayout = Math.round(((c.amount || 0) - vat) * 100) / 100;
     sheet.addRow({

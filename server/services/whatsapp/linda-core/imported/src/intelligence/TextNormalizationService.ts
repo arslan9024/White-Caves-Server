@@ -12,7 +12,7 @@ export class TextNormalizationService {
   /**
    * Normalize Unicode text to NFC form (composed characters)
    */
-  static normalizeUnicode(text) {
+  static normalizeUnicode(text: any) {
     if (!text || typeof text !== 'string') return '';
     
     try {
@@ -27,7 +27,7 @@ export class TextNormalizationService {
   /**
    * Strip zero-width and hidden Unicode characters
    */
-  static stripZeroWidthChars(text) {
+  static stripZeroWidthChars(text: any) {
     if (!text || typeof text !== 'string') return '';
     
     try {
@@ -45,7 +45,7 @@ export class TextNormalizationService {
   /**
    * Validate and preserve emoji sequences
    */
-  static validateEmojiSequences(text) {
+  static validateEmojiSequences(text: any) {
     if (!text || typeof text !== 'string') return '';
     
     try {
@@ -63,7 +63,7 @@ export class TextNormalizationService {
   /**
    * Normalize line endings to LF only
    */
-  static normalizeLineEndings(text) {
+  static normalizeLineEndings(text: any) {
     if (!text || typeof text !== 'string') return '';
     
     try {
@@ -79,7 +79,7 @@ export class TextNormalizationService {
   /**
    * Trim leading/trailing whitespace (including Unicode spaces)
    */
-  static trimWhitespace(text) {
+  static trimWhitespace(text: any) {
     if (!text || typeof text !== 'string') return '';
     
     try {
@@ -95,7 +95,7 @@ export class TextNormalizationService {
   /**
    * Full normalization pipeline
    */
-  static normalize(text, options = {}) {
+  static normalize(text: any, options: Record<string, any> = {}) {
     if (!text || typeof text !== 'string') return '';
     
     const {
@@ -120,7 +120,7 @@ export class TextNormalizationService {
   /**
    * Detect text language (simple heuristic)
    */
-  static detectLanguage(text) {
+  static detectLanguage(text: any) {
     if (!text || typeof text !== 'string') return 'unknown';
     
     try {
@@ -144,7 +144,7 @@ export class TextNormalizationService {
   /**
    * Handle RTL (Right-to-Left) text
    */
-  static isRTL(text) {
+  static isRTL(text: any) {
     if (!text || typeof text !== 'string') return false;
     
     try {
@@ -159,7 +159,7 @@ export class TextNormalizationService {
   /**
    * Sanitize text for database storage
    */
-  static sanitize(text) {
+  static sanitize(text: any) {
     if (!text || typeof text !== 'string') return '';
     
     try {
@@ -187,7 +187,7 @@ export class TextNormalizationService {
   /**
    * Extract emoji from text
    */
-  static extractEmoji(text) {
+  static extractEmoji(text: any) {
     if (!text || typeof text !== 'string') return [];
     
     try {
@@ -203,7 +203,7 @@ export class TextNormalizationService {
   /**
    * Replace emoji with text representation (useful for analysis)
    */
-  static emojiToText(text) {
+  static emojiToText(text: any) {
     const emojiMap = {
       '👋': '[wave]',
       '😊': '[smile]',
@@ -236,7 +236,7 @@ export class TextNormalizationService {
   /**
    * Get character info (codepoint, name, category)
    */
-  static getCharInfo(char) {
+  static getCharInfo(char: any) {
     try {
       const codePoint = char.codePointAt(0);
       return {
@@ -254,7 +254,7 @@ export class TextNormalizationService {
   /**
    * Check if character is emoji
    */
-  static isEmoji(str) {
+  static isEmoji(str: any) {
     if (!str || typeof str !== 'string') return false;
     
     const emojiRegex = /^(\u00a9|\u00ae|[\u2000-\u3300]|\ud83c[\ud000-\udfff]|\ud83d[\ud000-\udfff]|\ud83e[\ud000-\udfff])+$/;

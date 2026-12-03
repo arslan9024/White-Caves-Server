@@ -7,7 +7,7 @@
  */
 
 export class CampaignConversionAnalytics {
-  calculateFunnel({ sent = 0, delivered = 0, responded = 0, qualified = 0, closed = 0 }) {
+  calculateFunnel({ sent = 0, delivered = 0, responded = 0, qualified = 0, closed = 0 }: any) {
     const deliveryRate = sent > 0 ? (delivered / sent) * 100 : 0;
     const responseRate = delivered > 0 ? (responded / delivered) * 100 : 0;
     const qualificationRate = responded > 0 ? (qualified / responded) * 100 : 0;

@@ -8,7 +8,9 @@ export class DldFeeWaiverMonitor {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  activePromotions: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.activePromotions = options.activePromotions || {
       'EMAAR': { defaultWaiverPct: 2, currentPromoWaiverPct: 4, promoExpiry: '2026-12-31' },
       'DAMAC': { defaultWaiverPct: 4, currentPromoWaiverPct: 4, promoExpiry: '2026-11-30' },
@@ -25,7 +27,7 @@ export class DldFeeWaiverMonitor {
    * @param {number} [params.customWaiverPct]
    * @returns {Object}
    */
-  evaluateWaiverSavings({ developer, purchasePriceAed, customWaiverPct }) {
+  evaluateWaiverSavings({ developer, purchasePriceAed, customWaiverPct }: any) {
     const key = (developer || '').toUpperCase().trim();
     const promo = this.activePromotions[key] || { defaultWaiverPct: 0, currentPromoWaiverPct: 0, promoExpiry: null };
     const effectiveWaiverPct = typeof customWaiverPct === 'number' ? customWaiverPct : promo.currentPromoWaiverPct;

@@ -11,7 +11,7 @@ export class TelegramToWhatsAppSignalCrossPoster {
    * @param {string} sourceChannelTitle
    * @returns {Object}
    */
-  adaptTelegramToWhatsApp(telegramText, sourceChannelTitle = 'Telegram VIP Alerts') {
+  adaptTelegramToWhatsApp(telegramText: any, sourceChannelTitle = 'Telegram VIP Alerts') {
     if (!telegramText) return { whatsAppText: '', originalLength: 0 };
 
     // Replace Markdown double-asterisks **bold** with WhatsApp single *bold*

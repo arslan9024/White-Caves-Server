@@ -18,7 +18,11 @@
  */
 
 class DeviceLinkingDiagnostics {
-  constructor(logBotFn) {
+  logBot: any;
+  errorHistory: any;
+  recoveryStrategies: any;
+
+  constructor(logBotFn: any) {
     this.logBot = logBotFn || console.log;
     this.errorHistory = [];
     this.recoveryStrategies = new Map();
@@ -73,7 +77,7 @@ class DeviceLinkingDiagnostics {
   /**
    * DIAGNOSIS: Categorize error type
    */
-  diagnoseError(error, context = {}) {
+  diagnoseError(error: any, context: Record<string, any> = {}) {
     const errorMsg = error?.message?.toLowerCase() || '';
     const errorType = error?.code || 'UNKNOWN';
 
@@ -123,14 +127,14 @@ class DeviceLinkingDiagnostics {
   /**
    * STRATEGY: Get recovery strategy for error
    */
-  getRecoveryStrategy(errorCategory) {
+  getRecoveryStrategy(errorCategory: any) {
     return this.recoveryStrategies.get(errorCategory) || this.recoveryStrategies.get('GENERIC_ERROR');
   }
 
   /**
    * EXECUTE: Run recovery strategy
    */
-  async executeRecovery(phoneNumber, errorCategory, client, attempt = 1) {
+  async executeRecovery(phoneNumber: any, errorCategory: any, client: any, attempt = 1) {
     const strategy = this.getRecoveryStrategy(errorCategory);
 
     this.logBot(`[Recovery] Executing ${errorCategory} recovery strategy (Attempt ${attempt}/${strategy.maxAttempts})`, 'info');
@@ -149,7 +153,7 @@ class DeviceLinkingDiagnostics {
   /**
    * Execute individual recovery step
    */
-  async executeRecoveryStep(step, phoneNumber, client) {
+  async executeRecoveryStep(step: any, phoneNumber: any, client: any) {
     switch (step) {
       case 'check_connectivity':
         return await this.checkNetworkConnectivity();
@@ -211,7 +215,7 @@ class DeviceLinkingDiagnostics {
   /**
    * Check WhatsApp Web version
    */
-  async checkWhatsAppVersion(client) {
+  async checkWhatsAppVersion(client: any) {
     try {
       if (!client) return null;
       const version = await client.getWWebVersion?.();
@@ -256,7 +260,7 @@ class DeviceLinkingDiagnostics {
   /**
    * Reset client state
    */
-  resetClientState(client) {
+  resetClientState(client: any) {
     if (client) {
       client._authenticated = false;
       client._initializing = false;
@@ -268,7 +272,7 @@ class DeviceLinkingDiagnostics {
   /**
    * Clear session folder
    */
-  clearSessionFolder(phoneNumber) {
+  clearSessionFolder(phoneNumber: any) {
     const fs = require('fs');
     const path = require('path');
     try {
@@ -286,14 +290,14 @@ class DeviceLinkingDiagnostics {
   /**
    * Wait utility
    */
-  wait(ms) {
-    return new Promise(resolve => setTimeout(resolve, ms));
+  wait(ms: any) {
+    return new Promise((resolve: any) => setTimeout(resolve, ms));
   }
 
   /**
    * Log error to history
    */
-  logError(diagnosis) {
+  logError(diagnosis: any) {
     this.errorHistory.push(diagnosis);
     
     // Keep only last 100 errors
@@ -307,13 +311,13 @@ class DeviceLinkingDiagnostics {
   /**
    * Generate detailed error report
    */
-  generateErrorReport(phoneNumber) {
-    const recentErrors = this.errorHistory.filter(e => 
+  generateErrorReport(phoneNumber: any) {
+    const recentErrors = this.errorHistory.filter((e: any) => 
       e.context?.phoneNumber === phoneNumber || !e.context?.phoneNumber
     );
 
-    const byCategory = {};
-    recentErrors.forEach(err => {
+    const byCategory: Record<string, any> = {};
+    recentErrors.forEach((err: any) => {
       byCategory[err.category] = (byCategory[err.category] || 0) + 1;
     });
 
@@ -330,8 +334,8 @@ class DeviceLinkingDiagnostics {
   /**
    * Generate recommendations based on error patterns
    */
-  getRecommendations(errorCategories) {
-    const recommendations = [];
+  getRecommendations(errorCategories: any) {
+    const recommendations: any[] = [];
 
     if (errorCategories.NETWORK_TIMEOUT > 3) {
       recommendations.push('⚠️  Frequent network timeouts - check your internet connection');
@@ -373,8 +377,8 @@ class DeviceLinkingDiagnostics {
    * Group errors by category
    */
   errorHistoryGroupByCategory() {
-    const grouped = {};
-    this.errorHistory.forEach(err => {
+    const grouped: Record<string, any> = {};
+    this.errorHistory.forEach((err: any) => {
       grouped[err.category] = (grouped[err.category] || 0) + 1;
     });
     return grouped;

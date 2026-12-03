@@ -58,8 +58,8 @@ export function loadPart1Drafts(draftsPath = DEFAULT_DRAFTS_PATH()): LandlordCam
     const parsed = JSON.parse(fs.readFileSync(draftsPath, 'utf8'));
     const drafts = Array.isArray(parsed?.drafts) ? (parsed.drafts as LandlordCampaignDraft[]) : [];
     return [
-      ...drafts.filter(d => d.lifecycleStage === 'STAGE_0_DISCOVERY' || d.lifecycleStage === 'STAGE_1_AVAILABILITY_CHECK'),
-      ...drafts.filter(d => d.lifecycleStage !== 'STAGE_0_DISCOVERY' && d.lifecycleStage !== 'STAGE_1_AVAILABILITY_CHECK'),
+      ...drafts.filter((d: any) => d.lifecycleStage === 'STAGE_0_DISCOVERY' || d.lifecycleStage === 'STAGE_1_AVAILABILITY_CHECK'),
+      ...drafts.filter((d: any) => d.lifecycleStage !== 'STAGE_0_DISCOVERY' && d.lifecycleStage !== 'STAGE_1_AVAILABILITY_CHECK'),
     ];
   } catch {
     return [];

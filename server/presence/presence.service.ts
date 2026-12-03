@@ -104,7 +104,7 @@ export class PresenceAndSyncService {
    * Get all online users
    */
   public getOnlineUsers(): UserPresence[] {
-    return Array.from(this.userPresence.values()).filter(p => p.status === 'online');
+    return Array.from(this.userPresence.values()).filter((p: any) => p.status === 'online');
   }
 
   /**
@@ -112,7 +112,7 @@ export class PresenceAndSyncService {
    */
   public getUsersInConversation(conversationId: string): UserPresence[] {
     return Array.from(this.userPresence.values()).filter(
-      p =>
+      (p: any) =>
         p.activeConversations.includes(conversationId) &&
         (p.status === 'online' || p.status === 'away')
     );
@@ -247,7 +247,7 @@ export class PresenceAndSyncService {
   public getPresenceHistory(userId: string, hoursBack: number = 24): PresenceUpdate[] {
     const cutoff = new Date(Date.now() - hoursBack * 60 * 60 * 1000);
 
-    return this.presenceHistory.filter(p => p.userId === userId && p.timestamp >= cutoff);
+    return this.presenceHistory.filter((p: any) => p.userId === userId && p.timestamp >= cutoff);
   }
 
   public getPresenceAnalytics(hoursBack: number = 24) {
@@ -327,7 +327,7 @@ export class PresenceAndSyncService {
   } {
     const onlineCount = this.getOnlineUsers().length;
     const offlineCount = Array.from(this.userPresence.values()).filter(
-      p => p.status === 'offline'
+      (p: any) => p.status === 'offline'
     ).length;
 
     return {

@@ -6,6 +6,9 @@
  */
 
 export class OneClickDiagnosticRunner {
+  validActions: any;
+  actionHistory: any;
+
   constructor() {
     this.validActions = ['doctor', 'cleanup_browsers', 'clean_cache'];
     this.actionHistory = [];
@@ -17,7 +20,7 @@ export class OneClickDiagnosticRunner {
    * @param {string} operator
    * @returns {{ allowed: boolean, taskId: string, actionName: string, status: string }}
    */
-  dispatchAction(actionName, operator = 'admin') {
+  dispatchAction(actionName: any, operator = 'admin') {
     if (!this.validActions.includes(actionName)) {
       throw new Error(`Invalid diagnostic action: "${actionName}". Allowed: ${this.validActions.join(', ')}`);
     }
@@ -47,8 +50,8 @@ export class OneClickDiagnosticRunner {
    * @param {boolean} success
    * @param {string} [output]
    */
-  finishTask(taskId, success, output = '') {
-    const task = this.actionHistory.find(t => t.taskId === taskId);
+  finishTask(taskId: any, success: any, output = '') {
+    const task = this.actionHistory.find((t: any) => t.taskId === taskId);
     if (task) {
       task.status = success ? 'SUCCESS' : 'FAILED';
       task.completedAt = new Date().toISOString();

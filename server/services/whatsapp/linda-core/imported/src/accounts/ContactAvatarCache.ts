@@ -7,14 +7,18 @@
  */
 
 export class ContactAvatarCache {
-  constructor({ maxEntries = 2000, ttlMs = 86400000 } = {}) { // 24h TTL
+  maxEntries: any;
+  ttlMs: any;
+  avatars: any;
+
+  constructor({ maxEntries = 2000, ttlMs = 86400000 }: Record<string, any> = {}) { // 24h TTL
     this.maxEntries = maxEntries;
     this.ttlMs = ttlMs;
     /** @type {Map<string, Object>} */
     this.avatars = new Map();
   }
 
-  setAvatar(jid, avatarUrl) {
+  setAvatar(jid: any, avatarUrl: any) {
     if (!jid) throw new Error('jid is required');
     if (this.avatars.size >= this.maxEntries) {
       const oldestKey = this.avatars.keys().next().value;
@@ -26,7 +30,7 @@ export class ContactAvatarCache {
     });
   }
 
-  getAvatar(jid, now = Date.now()) {
+  getAvatar(jid: any, now = Date.now()) {
     const entry = this.avatars.get(jid);
     if (!entry) return null;
     if (now - entry.cachedAt > this.ttlMs) {

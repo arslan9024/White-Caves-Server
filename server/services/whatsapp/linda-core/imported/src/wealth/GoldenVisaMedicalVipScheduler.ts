@@ -8,7 +8,9 @@ export class GoldenVisaMedicalVipScheduler {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  vipCenters: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.vipCenters = options.vipCenters || [
       { id: 'CITY_WALK', name: 'Smart Salem City Walk', turnaroundMinutes: 30, feeAed: 700 },
       { id: 'DIFC_INDEX', name: 'Smart Salem Index Tower DIFC', turnaroundMinutes: 30, feeAed: 700 },
@@ -25,8 +27,8 @@ export class GoldenVisaMedicalVipScheduler {
    * @param {Array<string>} params.applicantNames
    * @returns {Object}
    */
-  scheduleVipMedical({ preferredCenterId, preferredDate, preferredTimeSlot, applicantNames = [] }) {
-    const center = this.vipCenters.find(c => c.id === preferredCenterId) || this.vipCenters[0];
+  scheduleVipMedical({ preferredCenterId, preferredDate, preferredTimeSlot, applicantNames = [] }: any) {
+    const center = this.vipCenters.find((c: any) => c.id === preferredCenterId) || this.vipCenters[0];
     const totalApplicants = Math.max(1, applicantNames.length);
     const totalFeeAed = center.feeAed * totalApplicants;
 

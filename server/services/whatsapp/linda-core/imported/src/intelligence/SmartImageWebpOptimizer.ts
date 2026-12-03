@@ -6,7 +6,10 @@
  */
 
 export class SmartImageWebpOptimizer {
-  constructor(config = {}) {
+  maxDimensionPx: any;
+  targetSizeBytes: any;
+
+  constructor(config: Record<string, any> = {}) {
     this.maxDimensionPx = config.maxDimensionPx || 1600; // Optimal for mobile high-DPI
     this.targetSizeBytes = config.targetSizeBytes || 850 * 1024; // ~850KB
   }
@@ -17,7 +20,7 @@ export class SmartImageWebpOptimizer {
    * @param {number} height
    * @returns {{ targetWidth: number, targetHeight: number, scaleFactor: number }}
    */
-  calculateOptimalDimensions(width, height) {
+  calculateOptimalDimensions(width: any, height: any) {
     if (!width || !height) return { targetWidth: 1200, targetHeight: 800, scaleFactor: 1.0 };
 
     const maxSide = Math.max(width, height);
@@ -40,7 +43,7 @@ export class SmartImageWebpOptimizer {
    * @param {number} height
    * @returns {Object} Transcoding configuration
    */
-  getOptimizationRecipe(inputSizeBytes, width, height) {
+  getOptimizationRecipe(inputSizeBytes: any, width: any, height: any) {
     const dims = this.calculateOptimalDimensions(width, height);
     // Dynamic quality: 82 for large files, 88 for smaller
     const quality = inputSizeBytes > 5 * 1024 * 1024 ? 80 : 85;

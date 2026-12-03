@@ -85,8 +85,8 @@ export class WhatsAppEngine extends EventEmitter implements WhatsAppEngineCore {
     setWhatsAppEngine(this.config.clientId, this);
     if (isIsolatedWorkerMode()) {
       registerWorkerEngineProxy(this.config.clientId, {
-        onSnapshot: snap => this.applyWorkerSnapshot(snap),
-        onEvent: (event, payload) => this.handleWorkerEvent(event, payload),
+        onSnapshot: (snap: any) => this.applyWorkerSnapshot(snap),
+        onEvent: (event: any, payload: any) => this.handleWorkerEvent(event, payload),
       });
     }
   }
@@ -167,9 +167,9 @@ export class WhatsAppEngine extends EventEmitter implements WhatsAppEngineCore {
         this.client = await initializeWhatsAppClient(
           this,
           this.config,
-          (s) => this.setStatus(s),
-          (client) => this.setupEventListeners(client),
-          (client) => {
+          (s: any) => this.setStatus(s),
+          (client: any) => this.setupEventListeners(client),
+          (client: any) => {
             this.client = client;
           }
         );

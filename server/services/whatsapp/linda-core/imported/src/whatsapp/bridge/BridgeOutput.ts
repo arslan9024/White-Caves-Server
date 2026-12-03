@@ -20,7 +20,7 @@ export const outputMethods = {
 
   captureOutput: captureConsoleOutput,
 
-  async sendOutput(msg, output, fallback = 'No output') {
+  async sendOutput(this: any, msg: any, output: any, fallback = 'No output') {
     if (!output || typeof output !== 'string' || !output.trim()) {
       await msg.reply(fallback);
       return;
@@ -30,7 +30,7 @@ export const outputMethods = {
     }
   },
 
-  _trackCommand(command) {
+  _trackCommand(this: any, command: any) {
     this.stats.totalCommands += 1;
     this.stats.lastCommand = command;
     this.stats.lastCommandTime = new Date();

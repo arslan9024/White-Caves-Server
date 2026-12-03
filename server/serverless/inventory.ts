@@ -44,7 +44,7 @@ export function mountInventory(app: Express): void {
       };
 
       // Remove null values
-      Object.keys(filters).forEach(key => filters[key] === null && delete filters[key]);
+      Object.keys(filters).forEach((key: any) => filters[key] === null && delete filters[key]);
 
       // Execute query
       const result = await InventoryProperty.queryProperties(filters);

@@ -18,7 +18,15 @@
 import { SessionStateManager } from '../sessions/SessionStateManager.js';
 
 class DeviceLinkingQueue {
-  constructor(logBotFn, sessionStateManager = null) {
+  logBot: any;
+  sessionStateManager: any;
+  queue: any;
+  activeLinks: any;
+  history: any;
+  maxParallel: any;
+  isPaused: any;
+
+  constructor(logBotFn: any, sessionStateManager = null) {
     this.logBot = logBotFn || console.log;
     this.sessionStateManager = sessionStateManager || new SessionStateManager(logBotFn);
     this.queue = []; // Array of { phoneNumber, role, status, priority, attempts }
@@ -31,10 +39,10 @@ class DeviceLinkingQueue {
   /**
    * Add device to linking queue
    */
-  async addToQueue(phoneNumber, options = {}) {
+  async addToQueue(phoneNumber: any, options: Record<string, any> = {}) {
     try {
       // Check if already in queue or linked
-      if (this.queue.find(d => d.phoneNumber === phoneNumber)) {
+      if (this.queue.find((d: any) => d.phoneNumber === phoneNumber)) {
         this.logBot(`[Queue] Device already in queue: ${phoneNumber}`, 'warn');
         return false;
       }
@@ -58,7 +66,7 @@ class DeviceLinkingQueue {
 
       this.queue.push(device);
       // Sort by priority (lower number = higher priority)
-      this.queue.sort((a, b) => a.priority - b.priority);
+      this.queue.sort((a: any, b: any) => a.priority - b.priority);
 
       this.logBot(`[Queue] ✅ Added to queue: ${phoneNumber} (Position: ${this.queue.indexOf(device) + 1}/${this.queue.length})`, 'success');
       return true;
@@ -76,7 +84,7 @@ class DeviceLinkingQueue {
       return null;
     }
 
-    const device = this.queue.find(d => d.status === 'pending');
+    const device = this.queue.find((d: any) => d.status === 'pending');
     if (!device) return null;
 
     return device;
@@ -85,9 +93,9 @@ class DeviceLinkingQueue {
   /**
    * Start linking a device
    */
-  async startLinking(phoneNumber) {
+  async startLinking(phoneNumber: any) {
     try {
-      const device = this.queue.find(d => d.phoneNumber === phoneNumber);
+      const device = this.queue.find((d: any) => d.phoneNumber === phoneNumber);
       if (!device) {
         this.logBot(`[Queue] Device not found in queue: ${phoneNumber}`, 'error');
         return false;
@@ -117,9 +125,9 @@ class DeviceLinkingQueue {
   /**
    * Mark device as successfully linked
    */
-  async completeLinking(phoneNumber, metadata = {}) {
+  async completeLinking(phoneNumber: any, metadata: Record<string, any> = {}) {
     try {
-      const device = this.queue.find(d => d.phoneNumber === phoneNumber);
+      const device = this.queue.find((d: any) => d.phoneNumber === phoneNumber);
       if (!device) {
         this.logBot(`[Queue] Device not found: ${phoneNumber}`, 'warn');
         return false;
@@ -154,9 +162,9 @@ class DeviceLinkingQueue {
   /**
    * Mark device as failed
    */
-  async failLinking(phoneNumber, error) {
+  async failLinking(phoneNumber: any, error: any) {
     try {
-      const device = this.queue.find(d => d.phoneNumber === phoneNumber);
+      const device = this.queue.find((d: any) => d.phoneNumber === phoneNumber);
       if (!device) return false;
 
       if (device.attempts < 3) {
@@ -179,8 +187,8 @@ class DeviceLinkingQueue {
   /**
    * Skip device in queue
    */
-  skipDevice(phoneNumber) {
-    const device = this.queue.find(d => d.phoneNumber === phoneNumber);
+  skipDevice(phoneNumber: any) {
+    const device = this.queue.find((d: any) => d.phoneNumber === phoneNumber);
     if (!device) return false;
 
     device.status = 'skipped';
@@ -210,10 +218,10 @@ class DeviceLinkingQueue {
    * Get queue status
    */
   getQueueStatus() {
-    const pending = this.queue.filter(d => d.status === 'pending').length;
+    const pending = this.queue.filter((d: any) => d.status === 'pending').length;
     const linking = this.activeLinks.size;
-    const linked = this.queue.filter(d => d.status === 'linked').length;
-    const failed = this.queue.filter(d => d.status === 'failed').length;
+    const linked = this.queue.filter((d: any) => d.status === 'linked').length;
+    const failed = this.queue.filter((d: any) => d.status === 'failed').length;
 
     return {
       pending,
@@ -251,14 +259,14 @@ class DeviceLinkingQueue {
     console.log(`DEVICE LINKING QUEUE - DETAILED VIEW`);
     console.log(`${'═'.repeat(60)}\n`);
 
-    this.queue.forEach((device, idx) => {
-      const statusIcon = {
+    this.queue.forEach((device: any, idx: any) => {
+      const statusIcon = ({
         pending: '⏳',
         linking: '🔗',
         linked: '✅',
         failed: '❌',
         skipped: '⏭️'
-      }[device.status] || '❓';
+      } as Record<string, string>)[device.status] || '❓';
 
       console.log(`${(idx + 1).toString().padEnd(2)} ${statusIcon} ${device.displayName.padEnd(30)} | ${device.role.padEnd(10)} | Attempts: ${device.attempts}`);
     });
@@ -280,10 +288,10 @@ class DeviceLinkingQueue {
    */
   getHistory() {
     return {
-      totalLinked: this.history.filter(h => h.status === 'linked').length,
-      totalFailed: this.history.filter(h => h.status === 'failed').length,
+      totalLinked: this.history.filter((h: any) => h.status === 'linked').length,
+      totalFailed: this.history.filter((h: any) => h.status === 'failed').length,
       avgLinkingTime: this.history.length > 0 
-        ? (this.history.reduce((sum, h) => sum + (h.duration || 0), 0) / this.history.length / 1000).toFixed(2) + 's'
+        ? (this.history.reduce((sum: any, h: any) => sum + (h.duration || 0), 0) / this.history.length / 1000).toFixed(2) + 's'
         : 'N/A',
       history: this.history
     };
@@ -301,7 +309,7 @@ class DeviceLinkingQueue {
       queue: status,
       history,
       activeLinks: Array.from(this.activeLinks.keys()),
-      devices: this.queue.map(d => ({
+      devices: this.queue.map((d: any) => ({
         phoneNumber: d.phoneNumber,
         status: d.status,
         role: d.role,

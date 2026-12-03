@@ -132,8 +132,8 @@ export async function dispatchLindaCampaign(campaignId: string) {
 
   const sendResults = await linda.broadcastMessage(allowedRecipients, finalMessage);
   const combinedResults = [...sendResults, ...blockedResults];
-  const sentCount = combinedResults.filter(r => !r.error).length;
-  const failedCount = combinedResults.filter(r => !!r.error).length;
+  const sentCount = combinedResults.filter((r: any) => !r.error).length;
+  const failedCount = combinedResults.filter((r: any) => !!r.error).length;
 
   const status = failedCount === 0 ? 'completed' : sentCount > 0 ? 'completed' : 'failed';
 
@@ -180,13 +180,13 @@ export async function dispatchDueLindaCampaigns(limit = 20) {
   }
 
   logger.info(
-    `[LindaCampaignService] Due dispatch summary due=${dueCampaigns.length} dispatched=${results.filter(r => r.success).length} failed=${results.filter(r => !r.success).length}`
+    `[LindaCampaignService] Due dispatch summary due=${dueCampaigns.length} dispatched=${results.filter((r: any) => r.success).length} failed=${results.filter((r: any) => !r.success).length}`
   );
 
   return {
     due: dueCampaigns.length,
-    dispatched: results.filter(r => r.success).length,
-    failed: results.filter(r => !r.success).length,
+    dispatched: results.filter((r: any) => r.success).length,
+    failed: results.filter((r: any) => !r.success).length,
     results,
   };
 }

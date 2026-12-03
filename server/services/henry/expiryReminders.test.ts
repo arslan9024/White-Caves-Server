@@ -119,7 +119,7 @@ describe('durable owner-only in-app expiry reminders', () => {
     });
     mocks.findMany.mockImplementation(async ({ where, take }) => {
       const continuation = where.AND[2]?.OR[1];
-      return rows.filter(item => !continuation || item.id > continuation.id.gt).slice(0, take);
+      return rows.filter((item: any) => !continuation || item.id > continuation.id.gt).slice(0, take);
     });
     const delivered = new Set<string>();
     const delivery = { pushOnceInApp: vi.fn(async ({ id }: { id: string }) => {

@@ -25,7 +25,7 @@ const HTML_ENTITY_REGEX = /[&<>"'/]/g;
 export function sanitizeString(input: string, maxLength?: number): string {
   if (!input || typeof input !== 'string') return input;
   // eslint-disable-next-line security/detect-object-injection
-  const sanitized = input.replace(HTML_ENTITY_REGEX, char => HTML_ENTITIES[char] || char);
+  const sanitized = input.replace(HTML_ENTITY_REGEX, (char: any) => HTML_ENTITIES[char] || char);
   if (maxLength !== undefined && sanitized.length > maxLength) {
     return sanitized.slice(0, Math.max(0, maxLength - 1)) + '\u2026';
   }
@@ -37,16 +37,16 @@ export function sanitizeString(input: string, maxLength?: number): string {
  * Non-string values are passed through unchanged.
  */
 export function sanitizeObject<T extends Record<string, unknown>>(obj: T): T {
-  const result = { ...obj };
+  const result: Record<string, unknown> = { ...obj };
   for (const key of Object.keys(result)) {
     // eslint-disable-next-line security/detect-object-injection
     const value = result[key];
     if (typeof value === 'string') {
       // eslint-disable-next-line security/detect-object-injection
-      (result as Record<string, unknown>)[key] = sanitizeString(value);
+      result[key] = sanitizeString(value);
     }
   }
-  return result;
+  return result as T;
 }
 
 /**

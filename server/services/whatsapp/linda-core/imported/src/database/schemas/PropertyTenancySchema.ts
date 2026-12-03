@@ -205,24 +205,24 @@ PropertyTenancySchema.index({
  * STATICS
  */
 
-PropertyTenancySchema.statics.findByTenancyId = function (tenancyId) {
+PropertyTenancySchema.statics.findByTenancyId = function (tenancyId: any) {
   return this.findOne({ tenancyId });
 };
 
-PropertyTenancySchema.statics.findActiveByProperty = function (propertyId) {
+PropertyTenancySchema.statics.findActiveByProperty = function (propertyId: any) {
   return this.findOne({ propertyId, status: 'active' })
     .populate('tenantPersonId')
     .populate('landlordPersonIds');
 };
 
-PropertyTenancySchema.statics.findByTenant = function (tenantPersonId) {
+PropertyTenancySchema.statics.findByTenant = function (tenantPersonId: any) {
   return this.find({ tenantPersonId })
     .populate('propertyId')
     .populate('landlordPersonIds')
     .sort({ contractStartDate: -1 });
 };
 
-PropertyTenancySchema.statics.findByLandlord = function (landlordPersonId) {
+PropertyTenancySchema.statics.findByLandlord = function (landlordPersonId: any) {
   return this.find({ landlordPersonIds: landlordPersonId })
     .populate('propertyId')
     .populate('tenantPersonId')
@@ -276,11 +276,11 @@ PropertyTenancySchema.statics.findUpcomingCheques = function (daysAhead = 7) {
 PropertyTenancySchema.virtual('contractDurationMonths').get(function () {
   const start = new Date(this.contractStartDate);
   const end = new Date(this.contractExpiryDate);
-  return (end - start) / (30 * 24 * 60 * 60 * 1000);
+  return (end.getTime() - start.getTime()) / (30 * 24 * 60 * 60 * 1000);
 });
 
 PropertyTenancySchema.virtual('contractDurationYears').get(function () {
-  return this.contractDurationMonths / 12;
+  return (this as any).contractDurationMonths / 12;
 });
 
 PropertyTenancySchema.virtual('isActive').get(function () {
@@ -293,31 +293,31 @@ PropertyTenancySchema.virtual('isExpired').get(function () {
 
 PropertyTenancySchema.virtual('totalChequesPaid').get(function () {
   if (!this.paymentSchedule || !this.paymentSchedule.cheques) return 0;
-  return this.paymentSchedule.cheques.filter(c => c.isPaid).length;
+  return this.paymentSchedule.cheques.filter((c: any) => c.isPaid).length;
 });
 
 PropertyTenancySchema.virtual('totalChequesUnpaid').get(function () {
   if (!this.paymentSchedule || !this.paymentSchedule.cheques) return 0;
-  return this.paymentSchedule.cheques.filter(c => !c.isPaid).length;
+  return this.paymentSchedule.cheques.filter((c: any) => !c.isPaid).length;
 });
 
 PropertyTenancySchema.virtual('totalPaidAmount').get(function () {
   if (!this.paymentSchedule || !this.paymentSchedule.cheques) return 0;
   return this.paymentSchedule.cheques
-    .filter(c => c.isPaid)
-    .reduce((sum, c) => sum + c.chequeAmount, 0);
+    .filter((c: any) => c.isPaid)
+    .reduce((sum: any, c: any) => sum + c.chequeAmount, 0);
 });
 
 PropertyTenancySchema.virtual('totalUnpaidAmount').get(function () {
   if (!this.paymentSchedule || !this.paymentSchedule.cheques) return 0;
   return this.paymentSchedule.cheques
-    .filter(c => !c.isPaid)
-    .reduce((sum, c) => sum + c.chequeAmount, 0);
+    .filter((c: any) => !c.isPaid)
+    .reduce((sum: any, c: any) => sum + c.chequeAmount, 0);
 });
 
 PropertyTenancySchema.virtual('paymentCompletionPercentage').get(function () {
   if (!this.contractAmount || this.contractAmount === 0) return 0;
-  return (this.totalPaidAmount / this.contractAmount) * 100;
+  return ((this as any).totalPaidAmount / this.contractAmount) * 100;
 });
 
 /**
@@ -337,8 +337,8 @@ PropertyTenancySchema.methods.getTenancyInfo = function () {
   };
 };
 
-PropertyTenancySchema.methods.markChequeAsPaid = async function (chequeNumber, paidDate = new Date()) {
-  const cheque = this.paymentSchedule.cheques.find(c => c.chequeNumber === chequeNumber);
+PropertyTenancySchema.methods.markChequeAsPaid = async function (chequeNumber: any, paidDate = new Date()) {
+  const cheque = this.paymentSchedule.cheques.find((c: any) => c.chequeNumber === chequeNumber);
   if (!cheque) throw new Error(`Cheque ${chequeNumber} not found`);
   
   cheque.isPaid = true;
@@ -347,8 +347,8 @@ PropertyTenancySchema.methods.markChequeAsPaid = async function (chequeNumber, p
   return this.save();
 };
 
-PropertyTenancySchema.methods.markChequeAsUnpaid = async function (chequeNumber) {
-  const cheque = this.paymentSchedule.cheques.find(c => c.chequeNumber === chequeNumber);
+PropertyTenancySchema.methods.markChequeAsUnpaid = async function (chequeNumber: any) {
+  const cheque = this.paymentSchedule.cheques.find((c: any) => c.chequeNumber === chequeNumber);
   if (!cheque) throw new Error(`Cheque ${chequeNumber} not found`);
   
   cheque.isPaid = false;
@@ -388,7 +388,7 @@ PropertyTenancySchema.methods.getPaymentStatus = function () {
 PropertyTenancySchema.methods.getOverdueCheques = function () {
   const today = new Date();
   return this.paymentSchedule.cheques.filter(
-    c => !c.isPaid && c.chequeDueDate < today
+    (c: any) => !c.isPaid && c.chequeDueDate < today
   );
 };
 
@@ -397,10 +397,10 @@ PropertyTenancySchema.methods.getOverdueCheques = function () {
  */
 
 // Validate total cheque amounts equal contract amount
-PropertyTenancySchema.pre('save', function (next) {
+PropertyTenancySchema.pre('save', function (next: any) {
   if (this.paymentSchedule && this.paymentSchedule.cheques) {
     const totalChequeAmount = this.paymentSchedule.cheques.reduce(
-      (sum, cheque) => sum + cheque.chequeAmount,
+      (sum: any, cheque: any) => sum + cheque.chequeAmount,
       0
     );
 
@@ -413,6 +413,6 @@ PropertyTenancySchema.pre('save', function (next) {
   next();
 });
 
-const PropertyTenancy = mongoose.model('PropertyTenancy', PropertyTenancySchema);
+const PropertyTenancy: any = mongoose.model('PropertyTenancy', PropertyTenancySchema);
 
 export default PropertyTenancy;

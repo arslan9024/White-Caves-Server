@@ -44,7 +44,7 @@ const { authLimiter, registerLimiter, passwordLimiter, strictLimiter } = rateLim
 const router = Router();
 
 // ─── Authentication & Session ──────────────────────────────────────────────
-router.get('/csrf', (_req, res) => {
+router.get('/csrf', (_req: any, res: any) => {
   issueCsrfToken(res);
   res.setHeader('Cache-Control', 'no-store');
   res.sendStatus(204);

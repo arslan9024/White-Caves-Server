@@ -8,6 +8,9 @@
  */
 
 export class EmojiReactionService {
+  emojiMappings: any;
+  reactionHistory: any;
+
   constructor() {
     // Maps emoji to semantic meanings
     this.emojiMappings = {
@@ -39,7 +42,7 @@ export class EmojiReactionService {
   /**
    * Record a reaction to a message
    */
-  recordReaction(messageId, emoji, actor, timestamp = null) {
+  recordReaction(messageId: any, emoji: any, actor: any, timestamp = null) {
     try {
       if (!this.emojiMappings[emoji]) {
         console.warn(`⚠️ Unknown emoji: ${emoji}`);
@@ -69,21 +72,21 @@ export class EmojiReactionService {
   /**
    * Get reactions for a message
    */
-  getReactions(messageId) {
+  getReactions(messageId: any) {
     return this.reactionHistory.get(messageId) || [];
   }
 
   /**
    * Get reaction summary for a message
    */
-  getReactionSummary(messageId) {
+  getReactionSummary(messageId: any) {
     try {
       const reactions = this.getReactions(messageId);
       if (reactions.length === 0) return null;
 
-      const summary = {
+      const summary: any = {
         totalReactions: reactions.length,
-        uniqueEmojis: new Set(reactions.map(r => r.emoji)).size,
+        uniqueEmojis: new Set(reactions.map((r: any) => r.emoji)).size,
         emojiCounts: {},
         sentimentBreakdown: {
           positive: 0,
@@ -91,7 +94,7 @@ export class EmojiReactionService {
           neutral: 0,
         },
         dominantMeaning: null,
-        actors: new Set(reactions.map(r => r.actor)).size,
+        actors: new Set(reactions.map((r: any) => r.actor)).size,
       };
 
       // Count emoji frequencies
@@ -103,7 +106,7 @@ export class EmojiReactionService {
 
       // Find dominant emoji
       const [dominantEmoji, count] = Object.entries(summary.emojiCounts)
-        .sort(([, a], [, b]) => b - a)[0] || [null, 0];
+        .sort(([, a]: any, [, b]: any) => b - a)[0] || [null, 0];
       
       if (dominantEmoji) {
         summary.dominantMeaning = this.emojiMappings[dominantEmoji].meaning;
@@ -121,12 +124,12 @@ export class EmojiReactionService {
   /**
    * Get sentiment from reactions
    */
-  getSentimentFromReactions(messageId) {
+  getSentimentFromReactions(messageId: any) {
     try {
       const reactions = this.getReactions(messageId);
       if (reactions.length === 0) return null;
 
-      const sentiments = reactions.reduce((acc, r) => ({
+      const sentiments = reactions.reduce((acc: any, r: any) => ({
         ...acc,
         [r.meaning.sentiment]: (acc[r.meaning.sentiment] || 0) + 1,
       }), {});
@@ -148,13 +151,13 @@ export class EmojiReactionService {
   /**
    * Get response suggestion based on reactions
    */
-  getSuggestedResponse(messageId) {
+  getSuggestedResponse(messageId: any) {
     try {
-      const summary = this.getReactionSummary(messageId);
+      const summary: any = this.getReactionSummary(messageId);
       if (!summary) return null;
 
       const meanings = Object.keys(summary.emojiCounts)
-        .map(emoji => this.emojiMappings[emoji].meaning);
+        .map((emoji: any) => this.emojiMappings[emoji].meaning);
 
       if (meanings.includes('approval')) {
         return '😊 Thank you for the positive feedback!';
@@ -178,19 +181,19 @@ export class EmojiReactionService {
   /**
    * Get emoji meaning
    */
-  getEmojiMeaning(emoji) {
+  getEmojiMeaning(emoji: any) {
     return this.emojiMappings[emoji] || null;
   }
 
   /**
    * Get all tracked reactions by actor
    */
-  getReactionsByActor(actor) {
+  getReactionsByActor(actor: any) {
     try {
-      const results = [];
+      const results: any[] = [];
       
       for (const [messageId, reactions] of this.reactionHistory) {
-        const actorReactions = reactions.filter(r => r.actor === actor);
+        const actorReactions = reactions.filter((r: any) => r.actor === actor);
         if (actorReactions.length > 0) {
           results.push({
             messageId,
@@ -216,7 +219,7 @@ export class EmojiReactionService {
       let removed = 0;
 
       for (const [messageId, reactions] of this.reactionHistory) {
-        const filtered = reactions.filter(r => now - r.timestamp < ttlMs);
+        const filtered = reactions.filter((r: any) => now - r.timestamp < ttlMs);
         if (filtered.length === 0) {
           this.reactionHistory.delete(messageId);
           removed++;

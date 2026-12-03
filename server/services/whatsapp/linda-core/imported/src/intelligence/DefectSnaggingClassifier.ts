@@ -6,6 +6,8 @@
  */
 
 export class DefectSnaggingClassifier {
+  categoryRules: any;
+
   constructor() {
     this.categoryRules = [
       { category: 'PLUMBING_WATER_LEAK', keywords: ['leak', 'damp', 'moisture', 'drainage', 'water stain'], severity: 'CRITICAL' },
@@ -25,7 +27,7 @@ export class DefectSnaggingClassifier {
     const lower = defectText.toLowerCase();
 
     for (const rule of this.categoryRules) {
-      if (rule.keywords.some(kw => lower.includes(kw))) {
+      if (rule.keywords.some((kw: any) => lower.includes(kw))) {
         return {
           category: rule.category,
           severity: rule.severity,

@@ -11,8 +11,8 @@ export class MultiTurnCoherenceGuard {
    * @param {Array<{ turn: number, speaker: string, commitmentType: string, claimedValue: string|number }>} historicalCommitments
    * @returns {Object}
    */
-  auditCoherence(candidateReply = '', historicalCommitments = []) {
-    const conflicts = [];
+  auditCoherence(candidateReply = '', historicalCommitments: any[] = []) {
+    const conflicts: any[] = [];
     const lowerReply = candidateReply.toLowerCase();
 
     for (const comm of historicalCommitments) {

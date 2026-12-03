@@ -1,6 +1,6 @@
 import express from 'express';
 import mongoose from 'mongoose';
-import auth from '../../middleware/auth.ts';
+import auth from '../../middleware/auth.js';
 import ImportSession from '../../models/ImportSession.js';
 import PropertyInventory from '../../models/PropertyInventory.js';
 import OwnerPropertyMapping from '../../models/OwnerPropertyMapping.js';
@@ -49,22 +49,22 @@ router.get('/admin/dashboard', auth, adminOnly, async (req: any, res: any) => {
 
     // Calculate metrics
     const totalImports = imports.length;
-    const successfulImports = imports.filter(i => i.status === 'completed').length;
-    const failedImports = imports.filter(i => i.status === 'failed').length;
-    const activeImports = imports.filter(i => i.status === 'processing').length;
+    const successfulImports = imports.filter((i: any) => i.status === 'completed').length;
+    const failedImports = imports.filter((i: any) => i.status === 'failed').length;
+    const activeImports = imports.filter((i: any) => i.status === 'processing').length;
 
     const successRate =
       totalImports > 0 ? ((successfulImports / totalImports) * 100).toFixed(1) : 0;
 
     const previousSuccessfulImports = previousPeriodImports.filter(
-      i => i.status === 'completed'
+      (i: any) => i.status === 'completed'
     ).length;
     const previousTotalImports = previousPeriodImports.length;
 
     const successRateChange =
       totalImports > 0
         ? (
-            successRate -
+            Number(successRate) -
             (previousTotalImports > 0
               ? (previousSuccessfulImports / previousTotalImports) * 100
               : 0)
@@ -72,15 +72,15 @@ router.get('/admin/dashboard', auth, adminOnly, async (req: any, res: any) => {
         : 0;
 
     // Calculate counts
-    const propertiesCreated = imports.reduce((sum, i) => sum + (i.propertiesCreated || 0), 0);
-    const ownersCreated = imports.reduce((sum, i) => sum + (i.ownersCreated || 0), 0);
+    const propertiesCreated = imports.reduce((sum: any, i: any) => sum + (i.propertiesCreated || 0), 0);
+    const ownersCreated = imports.reduce((sum: any, i: any) => sum + (i.ownersCreated || 0), 0);
 
     const previousPropertiesCreated = previousPeriodImports.reduce(
-      (sum, i) => sum + (i.propertiesCreated || 0),
+      (sum: any, i: any) => sum + (i.propertiesCreated || 0),
       0
     );
     const previousOwnersCreated = previousPeriodImports.reduce(
-      (sum, i) => sum + (i.ownersCreated || 0),
+      (sum: any, i: any) => sum + (i.ownersCreated || 0),
       0
     );
 
@@ -103,12 +103,12 @@ router.get('/admin/dashboard', auth, adminOnly, async (req: any, res: any) => {
 
     // Calculate average duration
     const durations = imports
-      .filter(i => i.completedAt && i.createdAt)
-      .map(i => new Date(i.completedAt).getTime() - new Date(i.createdAt).getTime());
+      .filter((i: any) => i.completedAt && i.createdAt)
+      .map((i: any) => new Date(i.completedAt).getTime() - new Date(i.createdAt).getTime());
 
     const avgDuration =
       durations.length > 0
-        ? formatDuration(Math.floor(durations.reduce((a, b) => a + b) / durations.length))
+        ? formatDuration(Math.floor(durations.reduce((a: any, b: any) => a + b) / durations.length))
         : 'N/A';
 
     // Import trend (last 7 days)
@@ -137,7 +137,7 @@ router.get('/admin/dashboard', auth, adminOnly, async (req: any, res: any) => {
 
     // Recent imports
     const recentImports = imports
-      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+      .sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
       .slice(0, 10);
 
     // Fetch DB stats
@@ -145,7 +145,7 @@ router.get('/admin/dashboard', auth, adminOnly, async (req: any, res: any) => {
     const totalOwners = (await OwnerPropertyMapping.distinct('ownerId')).length;
     const totalRelationships = await OwnerPropertyMapping.countDocuments();
     const collections = await Promise.all(
-      ADMIN_COLLECTIONS.map(async ({ name, model }) => ({
+      ADMIN_COLLECTIONS.map(async ({ name, model }: any) => ({
         name,
         count: await model.countDocuments(),
       }))
@@ -167,8 +167,8 @@ router.get('/admin/dashboard', auth, adminOnly, async (req: any, res: any) => {
         failedImports,
         failedChange: (
           ((failedImports -
-            (previousPeriodImports.filter(i => i.status === 'failed').length || 0)) /
-            (previousPeriodImports.filter(i => i.status === 'failed').length || 1)) *
+            (previousPeriodImports.filter((i: any) => i.status === 'failed').length || 0)) /
+            (previousPeriodImports.filter((i: any) => i.status === 'failed').length || 1)) *
           100
         ).toFixed(1),
         successRate,
@@ -234,7 +234,7 @@ router.get('/admin/system-health', auth, adminOnly, async (req: any, res: any) =
 
 // ============ HELPER FUNCTIONS ============
 
-function formatDuration(milliseconds) {
+function formatDuration(milliseconds: any) {
   const seconds = Math.floor(milliseconds / 1000);
   if (seconds < 60) return `${seconds}s`;
   const minutes = Math.floor(seconds / 60);
@@ -243,9 +243,9 @@ function formatDuration(milliseconds) {
   return `${hours}h ${minutes % 60}m`;
 }
 
-function getImportTrend(imports) {
-  const trend = [];
-  const startOfDay = [];
+function getImportTrend(imports: any) {
+  const trend: any[] = [];
+  const startOfDay: any[] = [];
   for (let i = 6; i >= 0; i--) {
     const date = new Date();
     date.setDate(date.getDate() - i);
@@ -275,7 +275,7 @@ function getImportTrend(imports) {
   return trend;
 }
 
-function getHourlyActivity(imports) {
+function getHourlyActivity(imports: any) {
   // 300% Acceleration: Pre-bucket in O(n) array rather than 24 filter loops
   const hourCounts = new Array(24).fill(0);
   for (const imp of imports) {
@@ -285,7 +285,7 @@ function getHourlyActivity(imports) {
     }
   }
 
-  return hourCounts.map((count, hour) => ({
+  return hourCounts.map((count: any, hour: any) => ({
     hour: `${hour}:00`,
     count,
   }));

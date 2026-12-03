@@ -139,7 +139,7 @@ describe('Phase 1: Linda Campaign Executor Idempotency, 429 Circuit Breaker & 30
         { phone: '0501111115' },
       ],
     });
-    expect(res.plan.map(p => p.status)).toContain('circuit_breaker');
+    expect(res.plan.map((p: any) => p.status)).toContain('circuit_breaker');
   });
 
   it('enforces 30-minute human takeover pause when manual reply occurs', () => {

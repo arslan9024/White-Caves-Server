@@ -50,15 +50,15 @@ export class MultiAccountHealthLedger {
     const entries = this.getRecentEntries(clientId);
     if (entries.length === 0) return 0;
 
-    const successes = entries.filter((e) => e.success).length;
+    const successes = entries.filter((e: any) => e.success).length;
     return Math.round((successes / entries.length) * 100);
   }
 
   /** Get a full health report for a single account. */
   getHealth(clientId: string): AccountHealth {
     const entries = this.getRecentEntries(clientId);
-    const successes = entries.filter((e) => e.success).length;
-    const failures = entries.filter((e) => !e.success);
+    const successes = entries.filter((e: any) => e.success).length;
+    const failures = entries.filter((e: any) => !e.success);
     const lastFailure = failures.length > 0 ? failures[failures.length - 1] : null;
 
     return {
@@ -75,7 +75,7 @@ export class MultiAccountHealthLedger {
   /** Get health reports for all tracked accounts. */
   getAllHealth(): AccountHealth[] {
     const accounts = [...this.ledger.keys()];
-    return accounts.map((id) => this.getHealth(id));
+    return accounts.map((id: any) => this.getHealth(id));
   }
 
   /** Remove an account from the ledger. */
@@ -109,6 +109,6 @@ export class MultiAccountHealthLedger {
     if (!entries) return [];
 
     const cutoff = Date.now() - this.windowMs;
-    return entries.filter((e) => e.timestamp >= cutoff);
+    return entries.filter((e: any) => e.timestamp >= cutoff);
   }
 }

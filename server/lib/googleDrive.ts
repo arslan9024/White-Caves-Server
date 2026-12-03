@@ -6,14 +6,14 @@
  * they fail gracefully with explicit errors.
  */
 
-const notConfiguredError = operation =>
+const notConfiguredError = (operation: any) =>
   new Error(`Google Drive integration is not configured for operation: ${operation}`);
 
-export async function uploadToDrive(_fileName, _stream, _mimeType) {
+export async function uploadToDrive(_fileName: any, _stream: any, _mimeType: any) {
   throw notConfiguredError('uploadToDrive');
 }
 
-export async function createFolder(_folderName, _parentFolderId = null) {
+export async function createFolder(_folderName: any, _parentFolderId = null) {
   throw notConfiguredError('createFolder');
 }
 

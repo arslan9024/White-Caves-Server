@@ -48,7 +48,7 @@ export function buildOfficialWhiteCavesPdfBuffer(input: {
 
   const streamBody = [
     'BT', '/F1 11 Tf', '42 780 Td', '16 TL',
-    ...allLines.map((line, i) => `${i === 0 ? '' : 'T* '}(${esc(line)}) Tj`),
+    ...allLines.map((line: any, i: any) => `${i === 0 ? '' : 'T* '}(${esc(line)}) Tj`),
     'ET',
   ].join('\n');
 
@@ -104,7 +104,7 @@ export function generateOfficialTenancyDocsBundle(input: {
       `Security Deposit (5%): AED ${securityDepositAed.toLocaleString()}`,
       `Agency Commission + 5% VAT: AED ${totalAgencyFeeAed.toLocaleString()}`,
       ...(input.cheques || []).map(
-        c => `Cheque #${c.installment}: ${c.chequeNumber} (${c.bankName}) — AED ${c.amountAed.toLocaleString()} due ${c.dueDateIso.slice(0, 10)}`
+        (c: any) => `Cheque #${c.installment}: ${c.chequeNumber} (${c.bankName}) — AED ${c.amountAed.toLocaleString()} due ${c.dueDateIso.slice(0, 10)}`
       ),
     ],
   });

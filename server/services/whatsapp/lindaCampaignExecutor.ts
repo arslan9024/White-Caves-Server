@@ -72,8 +72,8 @@ export async function executeLindaOutreachHelper(pool: any, input: {
     const completedPhones = campaignCheckpoints.get(checkpointKey) ?? new Set<string>();
     campaignCheckpoints.set(checkpointKey, completedPhones);
     const templates = input.templates?.length ? input.templates : DH2_LANDLORD_TEMPLATES;
-    const hunterAccounts = pool.listPoolAccounts().filter(a => !isPrimaryMasterAccount(a));
-    const connectedHunters = hunterAccounts.filter(a => a.isConnected);
+    const hunterAccounts = pool.listPoolAccounts().filter((a: any) => !isPrimaryMasterAccount(a));
+    const connectedHunters = hunterAccounts.filter((a: any) => a.isConnected);
     campaignTelemetryCollector.setWhatsappConnected(connectedHunters.length > 0);
     campaignTelemetryCollector.updatePart(campaignId, {
       status: input.dryRun ? 'PAUSED' : 'RUNNING',
@@ -81,15 +81,15 @@ export async function executeLindaOutreachHelper(pool: any, input: {
       queued: input.recipients.length,
     });
     const activeHunters = connectedHunters.length ? connectedHunters : hunterAccounts;
-    const availableHunterPhones = activeHunters.filter(a => {
+    const availableHunterPhones = activeHunters.filter((a: any) => {
       const warmup = computeSimWarmupPolicy(input.simActivatedAtMap?.[a.phoneNumber]);
       return a.hourlySent < Math.min(a.hourlyLimit, warmup.hourlyCap);
-    }).map(a => a.phoneNumber);
+    }).map((a: any) => a.phoneNumber);
     const fridayPause = isFridayPrayerPause();
     const respectHours = input.overrideQuietHours ? false : input.respectBusinessHours !== false;
     const outsideHours =
       respectHours &&
-      (!isDubaiBusinessHours() || !isWithinDubaiQuietHours() || !isWithinDubaiCampaignHours(new Date(), input.overrideQuietHours) || fridayPause);
+      (!isDubaiBusinessHours() || !isWithinDubaiQuietHours() || !isWithinDubaiCampaignHours(new Date()) || fridayPause);
     const outbox = input.outboxOverride ?? lindaCampaignOutbox;
 
     const plan: Array<{
@@ -129,14 +129,14 @@ export async function executeLindaOutreachHelper(pool: any, input: {
       }
       const now = Date.now();
       const eligibleHunters = pool.listPoolAccounts()
-        .filter(a => !isPrimaryMasterAccount(a))
-        .filter(a => !connectedHunters.length || a.isConnected)
-        .filter(a => (pool.simErrorCooldownUntil.get(a.phoneNumber) ?? 0) <= now)
-        .filter(a => {
+        .filter((a: any) => !isPrimaryMasterAccount(a))
+        .filter((a: any) => !connectedHunters.length || a.isConnected)
+        .filter((a: any) => (pool.simErrorCooldownUntil.get(a.phoneNumber) ?? 0) <= now)
+        .filter((a: any) => {
           const warmup = computeSimWarmupPolicy(input.simActivatedAtMap?.[a.phoneNumber]);
           return a.hourlySent < Math.min(a.hourlyLimit, warmup.hourlyCap);
         })
-        .map(a => a.phoneNumber);
+        .map((a: any) => a.phoneNumber);
       const selectedSim = pool.rotator.selectBestAccount(eligibleHunters);
       if (!selectedSim) {
         plan.push({ to: cleanTo, assignedSim: 'none', delayMs, message, campaignId, isImranIsolated, status: 'rate_capped', error: 'All 9 Hunter SIMs at warmup/hourly anti-ban cap' });
@@ -157,7 +157,7 @@ export async function executeLindaOutreachHelper(pool: any, input: {
         continue;
       }
       const account = pool.findAccount(selectedSim)!;
-      if (isPrimaryMasterAccount({ phoneNumber: selectedSim })) {
+      if (isPrimaryMasterAccount({ phoneNumber: selectedSim, simTier: account?.simTier ?? 'HUNTER_OUTREACH' })) {
         plan.push({ to: cleanTo, assignedSim: selectedSim, delayMs: 0, message: '', campaignId, isImranIsolated, status: 'error', error: 'PRIMARY_MASTER_COLD_OUTREACH_BLOCKED' });
         emitLogOutput('ERROR', 'DH2 Campaign Queue', `Blocked cold outreach attempt on Primary Master (${PRIMARY_MASTER_PHONE})`, { campaignId, selectedSim });
         continue;
@@ -175,11 +175,11 @@ export async function executeLindaOutreachHelper(pool: any, input: {
         campaignTelemetryCollector.recordFailure(campaignId, uaeNorm.reason || `Invalid phone digits`, true);
         continue;
       }
-      if (delayMs > 0) await new Promise(resolve => setTimeout(resolve, delayMs));
+      if (delayMs > 0) await new Promise((resolve: any) => setTimeout(resolve, delayMs));
       try {
         outbox.transition(campaignId, cleanTo, 'SENDING');
         if (typeof engine.onWhatsApp === 'function') {
-          const jidCheck = await jidValidationCache.checkJid(jid || cleanTo, (targetJid) => engine.onWhatsApp(targetJid));
+          const jidCheck = await jidValidationCache.checkJid(jid || cleanTo, (targetJid: any) => engine.onWhatsApp(targetJid));
           if (!jidCheck.exists) {
             const reason = jidCheck.quarantined
               ? `Number ${cleanTo} quarantined after 2x failed onWhatsApp checks`
@@ -209,10 +209,10 @@ export async function executeLindaOutreachHelper(pool: any, input: {
         emitLogOutput('INFO', 'DH2 Campaign Queue', `Sent DH2 outreach to ${cleanTo} via ${selectedSim}`, { campaignId, delayMs });
         emitStatsCampaign({
           campaignId,
-          sent: plan.filter(p => p.status === 'sent').length,
-          delivered: plan.filter(p => p.status === 'sent').length,
+          sent: plan.filter((p: any) => p.status === 'sent').length,
+          delivered: plan.filter((p: any) => p.status === 'sent').length,
           replied: 0,
-          failed: plan.filter(p => p.status === 'error').length,
+          failed: plan.filter((p: any) => p.status === 'error').length,
           nextSendEtaSeconds: Math.round(delayMs / 1000),
           timestamp: new Date().toISOString(),
         });
@@ -236,9 +236,9 @@ export async function executeLindaOutreachHelper(pool: any, input: {
     }
 
     return {
-      total: plan.length, sent: plan.filter(p => p.status === 'sent').length,
-      dryRunCount: plan.filter(p => p.status === 'dry_run').length,
-      dncSuppressedCount: plan.filter(p => p.status === 'dnc_suppressed').length,
+      total: plan.length, sent: plan.filter((p: any) => p.status === 'sent').length,
+      dryRunCount: plan.filter((p: any) => p.status === 'dry_run').length,
+      dncSuppressedCount: plan.filter((p: any) => p.status === 'dnc_suppressed').length,
       connectedHunterSims: connectedHunters.length, primaryMasterProtected: PRIMARY_MASTER_PHONE,
       outsideDubaiHours: outsideHours, fridayPrayerPauseActive: fridayPause, plan,
     };

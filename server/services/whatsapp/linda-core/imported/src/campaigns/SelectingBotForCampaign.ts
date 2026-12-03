@@ -1,7 +1,7 @@
 // Lion0 client is available as global.Lion0 after bot initialization
 // This function selects the appropriate WhatsApp client based on iteration number
 
-export async function SelectingBotForCampaign(Iteration) {
+export async function SelectingBotForCampaign(Iteration: any) {
   let RegisteredAgentWAClient;
 
   console.log("This is the iteration in the campaign", Iteration);
@@ -10,7 +10,7 @@ export async function SelectingBotForCampaign(Iteration) {
     console.log("The switch is finding client bot.");
     switch (Iteration) {
       case 0:
-        RegisteredAgentWAClient = global.Lion0;
+        RegisteredAgentWAClient = (global as any).Lion0;
         break;
       case 1:
         // RegisteredAgentWAClient = global.Lion1;
@@ -42,7 +42,7 @@ export async function SelectingBotForCampaign(Iteration) {
       //   break;
 
       default:
-        RegisteredAgentWAClient = global.Lion0;
+        RegisteredAgentWAClient = (global as any).Lion0;
     }
     return RegisteredAgentWAClient;
   } catch (error: any) {

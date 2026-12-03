@@ -30,7 +30,7 @@ describe('WhatsAppSessionVaultService', () => {
     const sessions = service.listSessions();
     expect(sessions.length).toBe(2);
 
-    const phones = sessions.map(s => s.phoneNumber).sort();
+    const phones = sessions.map((s: any) => s.phoneNumber).sort();
     expect(phones).toEqual(['971505760056', '971507160096']);
   });
 

@@ -16,7 +16,7 @@ class PropertyTenancyService {
    * Create a new tenancy contract
    * Validates: tenant exists, landlords exist, property exists, cheques sum to contract amount
    */
-  static async createTenancy(tenancyData) {
+  static async createTenancy(tenancyData: any) {
     try {
       // Validate all data
       const validation = await ValidationHelper.validatePropertyTenancy(
@@ -70,7 +70,7 @@ class PropertyTenancyService {
       const tenancyId = `TENANCY-${new Date().toISOString().split('T')[0].replace(/-/g, '')}-${Math.random().toString(36).substr(2, 5).toUpperCase()}`;
 
       // Create tenancy
-      const tenancy = new PropertyTenancy({
+      const tenancy: any = new PropertyTenancy({
         tenancyId,
         propertyId: tenancyData.propertyId,
         tenantPersonId: tenancyData.tenantPersonId,
@@ -116,9 +116,9 @@ class PropertyTenancyService {
   /**
    * Find tenancy by ID
    */
-  static async findById(tenancyId) {
+  static async findById(tenancyId: any) {
     try {
-      const tenancy = await PropertyTenancy.findOne({ tenancyId })
+      const tenancy: any = await PropertyTenancy.findOne({ tenancyId })
         .populate('propertyId')
         .populate('tenantPersonId')
         .populate('landlordPersonIds');
@@ -136,9 +136,9 @@ class PropertyTenancyService {
   /**
    * Find active tenancy for property
    */
-  static async findActiveByProperty(propertyId) {
+  static async findActiveByProperty(propertyId: any) {
     try {
-      const tenancy = await QueryHelper.findActiveTenancy(PropertyTenancy, propertyId);
+      const tenancy: any = await QueryHelper.findActiveTenancy(PropertyTenancy, propertyId);
       return {
         success: !!tenancy,
         tenancy: tenancy ? tenancy.toObject() : null,
@@ -152,13 +152,13 @@ class PropertyTenancyService {
   /**
    * Find all tenancies for tenant
    */
-  static async findByTenant(tenantPersonId) {
+  static async findByTenant(tenantPersonId: any) {
     try {
       const tenancies = await PropertyTenancy.findByTenant(tenantPersonId);
       return {
         success: true,
         count: tenancies.length,
-        tenancies: tenancies.map(t => t.toObject())
+        tenancies: tenancies.map((t: any) => t.toObject())
       };
     } catch (error: any) {
       return { success: false, error: error.message };
@@ -168,13 +168,13 @@ class PropertyTenancyService {
   /**
    * Find all tenancies for landlord
    */
-  static async findByLandlord(landlordPersonId) {
+  static async findByLandlord(landlordPersonId: any) {
     try {
       const tenancies = await PropertyTenancy.findByLandlord(landlordPersonId);
       return {
         success: true,
         count: tenancies.length,
-        tenancies: tenancies.map(t => t.toObject())
+        tenancies: tenancies.map((t: any) => t.toObject())
       };
     } catch (error: any) {
       return { success: false, error: error.message };
@@ -184,9 +184,9 @@ class PropertyTenancyService {
   /**
    * Mark cheque as paid
    */
-  static async markChequeAsPaid(tenancyId, chequeNumber, paidDate = new Date()) {
+  static async markChequeAsPaid(tenancyId: any, chequeNumber: any, paidDate = new Date()) {
     try {
-      const tenancy = await PropertyTenancy.findOne({ tenancyId });
+      const tenancy: any = await PropertyTenancy.findOne({ tenancyId });
       if (!tenancy) {
         return { success: false, error: 'Tenancy not found' };
       }
@@ -196,7 +196,7 @@ class PropertyTenancyService {
       return {
         success: true,
         tenancy: tenancy.toObject(),
-        cheque: tenancy.paymentSchedule.cheques.find(c => c.chequeNumber === chequeNumber),
+        cheque: tenancy.paymentSchedule.cheques.find((c: any) => c.chequeNumber === chequeNumber),
         paymentStatus: tenancy.getPaymentStatus(),
         message: `Cheque ${chequeNumber} marked as paid`
       };
@@ -208,9 +208,9 @@ class PropertyTenancyService {
   /**
    * Mark cheque as unpaid
    */
-  static async markChequeAsUnpaid(tenancyId, chequeNumber) {
+  static async markChequeAsUnpaid(tenancyId: any, chequeNumber: any) {
     try {
-      const tenancy = await PropertyTenancy.findOne({ tenancyId });
+      const tenancy: any = await PropertyTenancy.findOne({ tenancyId });
       if (!tenancy) {
         return { success: false, error: 'Tenancy not found' };
       }
@@ -220,7 +220,7 @@ class PropertyTenancyService {
       return {
         success: true,
         tenancy: tenancy.toObject(),
-        cheque: tenancy.paymentSchedule.cheques.find(c => c.chequeNumber === chequeNumber),
+        cheque: tenancy.paymentSchedule.cheques.find((c: any) => c.chequeNumber === chequeNumber),
         paymentStatus: tenancy.getPaymentStatus(),
         message: `Cheque ${chequeNumber} marked as unpaid`
       };
@@ -232,7 +232,7 @@ class PropertyTenancyService {
   /**
    * Get payment status
    */
-  static async getPaymentStatus(tenancyId) {
+  static async getPaymentStatus(tenancyId: any) {
     try {
       const result = await QueryHelper.getTenancyPaymentSummary(PropertyTenancy, tenancyId);
       return {
@@ -251,8 +251,8 @@ class PropertyTenancyService {
   static async getOverdueCheques() {
     try {
       const tenancies = await QueryHelper.findOverdueCheques(PropertyTenancy);
-      const overdueList = tenancies.flatMap(t =>
-        t.getOverdueCheques().map(c => ({
+      const overdueList = tenancies.flatMap((t: any) =>
+        t.getOverdueCheques().map((c: any) => ({
           tenancyId: t.tenancyId,
           propertyId: t.propertyId,
           tenant: t.tenantPersonId,
@@ -276,18 +276,18 @@ class PropertyTenancyService {
   static async getUpcomingCheques(daysAhead = 7) {
     try {
       const tenancies = await QueryHelper.findUpcomingCheques(PropertyTenancy, daysAhead);
-      const upcomingList = [];
+      const upcomingList: any[] = [];
 
       for (const t of tenancies) {
         const today = new Date();
         const future = new Date(today.getTime() + daysAhead * 24 * 60 * 60 * 1000);
 
-        const upcoming = t.paymentSchedule.cheques.filter(c => {
+        const upcoming = t.paymentSchedule.cheques.filter((c: any) => {
           const dueDate = new Date(c.chequeDueDate);
           return !c.isPaid && dueDate >= today && dueDate <= future;
         });
 
-        upcoming.forEach(c => {
+        upcoming.forEach((c: any) => {
           upcomingList.push({
             tenancyId: t.tenancyId,
             propertyId: t.propertyId,
@@ -311,9 +311,9 @@ class PropertyTenancyService {
   /**
    * End tenancy (normal completion)
    */
-  static async endTenancy(tenancyId, endDate = new Date()) {
+  static async endTenancy(tenancyId: any, endDate = new Date()) {
     try {
-      const tenancy = await PropertyTenancy.findOne({ tenancyId });
+      const tenancy: any = await PropertyTenancy.findOne({ tenancyId });
       if (!tenancy) {
         return { success: false, error: 'Tenancy not found' };
       }
@@ -339,9 +339,9 @@ class PropertyTenancyService {
   /**
    * Terminate tenancy (early, with reason)
    */
-  static async terminateTenancy(tenancyId, terminationDate = new Date(), reason = null) {
+  static async terminateTenancy(tenancyId: any, terminationDate = new Date(), reason = null) {
     try {
-      const tenancy = await PropertyTenancy.findOne({ tenancyId });
+      const tenancy: any = await PropertyTenancy.findOne({ tenancyId });
       if (!tenancy) {
         return { success: false, error: 'Tenancy not found' };
       }
@@ -378,7 +378,7 @@ class PropertyTenancyService {
       return {
         success: true,
         count: tenancies.length,
-        tenancies: tenancies.map(t => t.toObject())
+        tenancies: tenancies.map((t: any) => t.toObject())
       };
     } catch (error: any) {
       return { success: false, error: error.message };
@@ -394,7 +394,7 @@ class PropertyTenancyService {
       return {
         success: true,
         count: tenancies.length,
-        expiredContracts: tenancies.map(t => t.toObject())
+        expiredContracts: tenancies.map((t: any) => t.toObject())
       };
     } catch (error: any) {
       return { success: false, error: error.message };
@@ -411,7 +411,7 @@ class PropertyTenancyService {
         success: true,
         count: tenancies.length,
         daysAhead,
-        expiringContracts: tenancies.map(t => t.toObject())
+        expiringContracts: tenancies.map((t: any) => t.toObject())
       };
     } catch (error: any) {
       return { success: false, error: error.message };
@@ -421,13 +421,13 @@ class PropertyTenancyService {
   /**
    * Get tenancy history for property
    */
-  static async getPropertyHistory(propertyId) {
+  static async getPropertyHistory(propertyId: any) {
     try {
       const tenancies = await QueryHelper.getPropertyTenancyHistory(PropertyTenancy, propertyId);
       return {
         success: true,
         count: tenancies.length,
-        history: tenancies.map(t => t.toObject())
+        history: tenancies.map((t: any) => t.toObject())
       };
     } catch (error: any) {
       return { success: false, error: error.message };

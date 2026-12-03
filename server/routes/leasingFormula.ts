@@ -44,7 +44,7 @@ import {
 const router = Router();
 const db = prisma as any;
 
-router.get('/blueprint', (_req, res) => {
+router.get('/blueprint', (_req: any, res: any) => {
   res.json({
     success: true,
     data: {
@@ -61,14 +61,14 @@ router.get('/blueprint', (_req, res) => {
   });
 });
 
-router.get('/hierarchy/daisy-team', (_req, res) => {
+router.get('/hierarchy/daisy-team', (_req: any, res: any) => {
   res.json({
     success: true,
     data: buildDaisyLeasingHierarchy(),
   });
 });
 
-router.get('/dms/open-positions', (_req, res) => {
+router.get('/dms/open-positions', (_req: any, res: any) => {
   res.json({
     success: true,
     data: {
@@ -82,7 +82,7 @@ router.get('/dms/open-positions', (_req, res) => {
   });
 });
 
-router.get('/tms/leasing-tasks', (_req, res) => {
+router.get('/tms/leasing-tasks', (_req: any, res: any) => {
   res.json({
     success: true,
     data: {
@@ -94,7 +94,7 @@ router.get('/tms/leasing-tasks', (_req, res) => {
   });
 });
 
-router.get('/tms/supervisor-chains', (_req, res) => {
+router.get('/tms/supervisor-chains', (_req: any, res: any) => {
   res.json({
     success: true,
     data: {
@@ -107,20 +107,20 @@ router.get('/tms/supervisor-chains', (_req, res) => {
   });
 });
 
-router.get('/sim-fleet', (_req, res) => {
+router.get('/sim-fleet', (_req: any, res: any) => {
   const sims = getAllSimLines();
   res.json({
     success: true,
     data: {
       total: sims.length,
       primaryMaster: getPrimaryMasterCloserSim(),
-      hunters: sims.filter(s => s.tier === 'HUNTER_OUTREACH'),
+      hunters: sims.filter((s: any) => s.tier === 'HUNTER_OUTREACH'),
       sims,
     },
   });
 });
 
-router.post('/sim-fleet/register-agent-sim', asyncHandler(async (req: AuthRequest, res) => {
+router.post('/sim-fleet/register-agent-sim', asyncHandler(async (req: AuthRequest, res: any) => {
   const role = normalizeAppRoleToOrgRole(req.user?.role);
   const { phoneNumber, displayName } = req.body || {};
   if (!phoneNumber || !displayName) throw new AppError('phoneNumber and displayName are required', 400);
@@ -133,7 +133,7 @@ router.post('/sim-fleet/register-agent-sim', asyncHandler(async (req: AuthReques
   res.status(201).json({ success: true, data: record });
 }));
 
-router.post('/sim-fleet/enforce-policy', asyncHandler(async (req: AuthRequest, res) => {
+router.post('/sim-fleet/enforce-policy', asyncHandler(async (req: AuthRequest, res: any) => {
   const role = normalizeAppRoleToOrgRole(req.user?.role);
   const { simPhone, mission } = req.body || {};
   if (!simPhone || !mission) throw new AppError('simPhone and mission are required', 400);
@@ -141,7 +141,7 @@ router.post('/sim-fleet/enforce-policy', asyncHandler(async (req: AuthRequest, r
   res.json({ success: true, data: result });
 }));
 
-router.post('/sim-fleet/handoff', asyncHandler(async (req: AuthRequest, res) => {
+router.post('/sim-fleet/handoff', asyncHandler(async (req: AuthRequest, res: any) => {
   const role = normalizeAppRoleToOrgRole(req.user?.role);
   const { hunterSimPhone, landlordName, landlordPhone, area, project, unitNumber, askingRentAed, notes } = req.body || {};
   if (!hunterSimPhone || !landlordName || !landlordPhone || !project || !unitNumber) {
@@ -162,7 +162,7 @@ router.post('/sim-fleet/handoff', asyncHandler(async (req: AuthRequest, res) => 
   res.status(201).json({ success: true, data: handoff });
 }));
 
-router.get('/inventory/scoped', asyncHandler(async (req: AuthRequest, res) => {
+router.get('/inventory/scoped', asyncHandler(async (req: AuthRequest, res: any) => {
   const role = normalizeAppRoleToOrgRole(req.user?.role);
   const userId = req.user?.id || 'unknown';
   let properties: any[] = [];
@@ -172,13 +172,13 @@ router.get('/inventory/scoped', asyncHandler(async (req: AuthRequest, res) => {
     properties = [];
   }
   const scoped = filterInventoryByActorScope(
-    properties.map(p => ({ ...p, discoveredByUserId: p.userId || p.agentId || null })),
+    properties.map((p: any) => ({ ...p, discoveredByUserId: p.userId || p.agentId || null })),
     { userId, role }
   );
   res.json({ success: true, data: { actorRole: role, ...scoped } });
 }));
 
-router.post('/deals/advance-stage', asyncHandler(async (req: AuthRequest, res) => {
+router.post('/deals/advance-stage', asyncHandler(async (req: AuthRequest, res: any) => {
   const role = normalizeAppRoleToOrgRole(req.user?.role);
   const { deal, nextStage, vipProxyOnBehalfOfClient, note, evidence } = req.body as {
     deal?: TenancyDealState;
@@ -219,7 +219,7 @@ router.post('/deals/advance-stage', asyncHandler(async (req: AuthRequest, res) =
   });
 }));
 
-router.post('/drive/tenancy-stage-folders', asyncHandler(async (req: AuthRequest, res) => {
+router.post('/drive/tenancy-stage-folders', asyncHandler(async (req: AuthRequest, res: any) => {
   const { areaName, projectName, unitNumber, contractYear, contractMode } = req.body || {};
   if (!areaName || !projectName || !unitNumber) {
     throw new AppError('areaName, projectName, and unitNumber are required', 400);

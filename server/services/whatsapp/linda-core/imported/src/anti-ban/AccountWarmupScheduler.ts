@@ -33,7 +33,9 @@ export const WARMUP_SCHEDULE = [
 export const MATURE_DEFAULT_LIMIT = 25;
 
 export class AccountWarmupScheduler {
-  constructor(options = {}) {
+  storagePath: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.storagePath = options.storagePath || path.resolve('data', 'outreach', 'account-warmup.json');
   }
 
@@ -46,7 +48,7 @@ export class AccountWarmupScheduler {
       if (fs.existsSync(this.storagePath)) {
         return JSON.parse(fs.readFileSync(this.storagePath, 'utf8')) || {};
       }
-    } catch (_) {
+    } catch (_: any) {
       /* fallback */
     }
     return {};
@@ -56,7 +58,7 @@ export class AccountWarmupScheduler {
    * Save warmup store to disk.
    * @private
    */
-  _save(data) {
+  _save(data: any) {
     try {
       fs.mkdirSync(path.dirname(this.storagePath), { recursive: true });
       fs.writeFileSync(this.storagePath, JSON.stringify(data, null, 2), 'utf8');
@@ -72,7 +74,7 @@ export class AccountWarmupScheduler {
    * @param {string|Date} [initialDate]
    * @returns {object} Account warmup profile
    */
-  registerAccount(rawPhone, initialDate = new Date()) {
+  registerAccount(rawPhone: any, initialDate = new Date()) {
     const key = phoneKey(rawPhone);
     const store = this._load();
 
@@ -96,7 +98,7 @@ export class AccountWarmupScheduler {
    * @param {string} rawPhone
    * @returns {number} Age in days
    */
-  getAccountAgeDays(rawPhone) {
+  getAccountAgeDays(rawPhone: any) {
     const key = phoneKey(rawPhone);
     const store = this._load();
     const entry = store[key] || this.registerAccount(rawPhone);
@@ -113,7 +115,7 @@ export class AccountWarmupScheduler {
    * @param {string} rawPhone
    * @returns {{ allowed: number, sentToday: number, remaining: number, stage: string, ageDays: number }}
    */
-  getWarmupStatus(rawPhone) {
+  getWarmupStatus(rawPhone: any) {
     const key = phoneKey(rawPhone);
     const store = this._load();
     const entry = store[key] || this.registerAccount(rawPhone);
@@ -150,7 +152,7 @@ export class AccountWarmupScheduler {
    * @param {string} rawPhone
    * @returns {boolean}
    */
-  canSend(rawPhone) {
+  canSend(rawPhone: any) {
     const status = this.getWarmupStatus(rawPhone);
     return status.remaining > 0;
   }
@@ -161,7 +163,7 @@ export class AccountWarmupScheduler {
    * @param {string} rawPhone
    * @returns {boolean} Whether recorded successfully
    */
-  recordSend(rawPhone) {
+  recordSend(rawPhone: any): boolean {
     const key = phoneKey(rawPhone);
     const store = this._load();
     if (!store[key]) {

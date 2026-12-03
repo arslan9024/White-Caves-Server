@@ -42,7 +42,7 @@ export async function getPropertyById(req: Request, res: Response): Promise<void
 
   if (!property) throw new AppError('Property not found', 404);
 
-  const payload = { success: true, data: property };
+  const payload: Record<string, any> = { success: true, data: property };
   await cacheService.set(cacheKey, payload, CACHE_TTL_DETAIL);
 
   res.setHeader('X-Cache', 'MISS');

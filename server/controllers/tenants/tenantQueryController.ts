@@ -67,7 +67,7 @@ export const getTenantStats = async (req: RouteRequest, res: Response): Promise<
   ]);
 
   const statusCounts: Record<string, number> = {};
-  byStatus.forEach(s => {
+  byStatus.forEach((s: any) => {
     statusCounts[s.status] = s._count._all;
   });
 

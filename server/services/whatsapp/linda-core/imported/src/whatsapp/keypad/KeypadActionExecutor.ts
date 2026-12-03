@@ -30,7 +30,9 @@ import {
 const logger = new Logger('KeypadActionExecutor');
 
 export class KeypadActionExecutor {
-  constructor(deps = {}) {
+  deps: any;
+
+  constructor(deps: Record<string, any> = {}) {
     this.deps = deps;
   }
 
@@ -57,7 +59,7 @@ export class KeypadActionExecutor {
    * @param {object} context - Message and user context
    * @returns {Promise<string>} Output markdown to send to WhatsApp
    */
-  async execute(action, context = {}) {
+  async execute(action: any, context: Record<string, any> = {}) {
     logger.info(`Executing keypad dashboard action: ${action}`);
 
     try {
@@ -207,7 +209,7 @@ export class KeypadActionExecutor {
       return text + `(No accounts configured in bots-config.json)`;
     }
 
-    accounts.forEach((acc, idx) => {
+    accounts.forEach((acc: any, idx: any) => {
       const isOnline = clients.has(acc.phoneNumber);
       const icon = isOnline ? '🟢' : '⏳';
       const role = acc.role === 'primary' ? '👑 Master' : '📱 Sub-Agent';
@@ -235,7 +237,7 @@ export class KeypadActionExecutor {
     );
   }
 
-  async _runRelinkMaster(context) {
+  async _runRelinkMaster(context: any) {
     const cb = this.getCallbacks().onLinkMaster;
     if (cb) {
       await cb();
@@ -254,7 +256,7 @@ export class KeypadActionExecutor {
   }
 
   // ─── Analytics & Goraha & Sheets Handlers ────────────────────────
-  async _runAnalyticsReport(type) {
+  async _runAnalyticsReport(type: any) {
     const cb = this.getCallbacks().onAnalyticsReportRequested;
     if (cb) {
       const out = await captureConsoleOutput(() => cb(type));
@@ -263,7 +265,7 @@ export class KeypadActionExecutor {
     return `📈 *ANALYTICS:*\nReal-time monitoring active.`;
   }
 
-  async _runGorahaStatus(verify) {
+  async _runGorahaStatus(verify: any) {
     const cb = this.getCallbacks().onGorahaStatusRequested;
     if (cb) {
       const out = await captureConsoleOutput(() => cb(verify));
@@ -272,7 +274,7 @@ export class KeypadActionExecutor {
     return `📋 *GORAHABOT:*\nService running and ready for verification.`;
   }
 
-  async _runGorahaFilter(filter) {
+  async _runGorahaFilter(filter: any) {
     const cb = this.getCallbacks().onGorahaFilterRequested;
     if (cb) {
       const out = await captureConsoleOutput(() => cb(filter));
@@ -314,7 +316,7 @@ export class KeypadActionExecutor {
       `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
       `📦 Archive: ${res.fileName}\n` +
       `📁 Files Secured: ${res.fileCount}\n` +
-      `💾 Size: ${Math.round(res.sizeBytes / 1024)} KB\n` +
+      `💾 Size: ${Math.round((res?.sizeBytes || 0) / 1024)} KB\n` +
       `🛡️ Cipher: AES-256-GCM\n` +
       `Retention: Keeping latest 7 backups safely.`
     );
@@ -327,7 +329,7 @@ export class KeypadActionExecutor {
     if (results.length === 0) {
       return text + `Zero active Chrome pages needed memory recycling.`;
     }
-    results.forEach((r, idx) => {
+    results.forEach((r: any, idx: any) => {
       text += `${idx + 1}. *Line ${maskPhone(r.phone)}*:\n   Heap: ${r.heapBeforeMb || 0}MB ➔ ${r.heapAfterMb || 0}MB (Freed ${r.freedMb || 0}MB)\n`;
     });
     return text.trim();

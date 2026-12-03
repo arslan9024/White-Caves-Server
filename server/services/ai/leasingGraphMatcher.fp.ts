@@ -135,8 +135,8 @@ export function matchTenantToUnits(
   topN = 3,
 ): LeasingMatchEdge[] {
   return units
-    .map((unit) => scoreTenantUnitPair(lead, unit))
-    .sort((a, b) => b.score - a.score)
+    .map((unit: any) => scoreTenantUnitPair(lead, unit))
+    .sort((a: any, b: any) => b.score - a.score)
     .slice(0, topN);
 }
 
@@ -159,5 +159,5 @@ export function buildLeasingMatchGraph(
     }
   }
 
-  return edges.sort((a, b) => b.score - a.score);
+  return edges.sort((a: any, b: any) => b.score - a.score);
 }

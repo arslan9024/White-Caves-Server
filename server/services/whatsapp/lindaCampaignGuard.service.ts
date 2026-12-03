@@ -79,7 +79,7 @@ export class LindaCampaignGuardService {
       redacted = redacted.replace(rule.pattern, rule.replacement);
     }
     // Mask unmasked UAE mobile numbers in text if any appear
-    redacted = redacted.replace(/\b(?:\+?971|0)5[024568]\d{7}\b/g, (match) => {
+    redacted = redacted.replace(/\b(?:\+?971|0)5[024568]\d{7}\b/g, (match: any) => {
       return maskPhoneContact(match) ?? '****';
     });
     return redacted;

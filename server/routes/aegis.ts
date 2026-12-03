@@ -148,7 +148,7 @@ router.get('/telemetry', async (_req: Request, res: Response) => {
   const scanReport = readAegisJson<{ totalFindings?: number; totalFilesScanned?: number; generatedAt?: string }>('engines', 'orchestrator', 'logs', 'aegis-scan-report.json');
   const gateStatus = gatesReport == null ? 'UNVERIFIED' : gatesReport.overallPassed ? 'PASSED' : 'FAILED';
 
-  const payload = {
+  const payload: Record<string, any> = {
     success: true,
     engine: 'AEGIS V5.1 Omni-Orchestrator',
     policyVersion: getLivePolicyVersion(),
@@ -214,7 +214,7 @@ router.get('/health', async (_req: Request, res: Response) => {
 
   const mem = process.memoryUsage();
   const accounts = lindaMultiSimPool.listPoolAccounts();
-  const connectedSims = accounts.filter((a) => a.isConnected).length;
+  const connectedSims = accounts.filter((a: any) => a.isConnected).length;
   let dh2State: Record<string, unknown> = {};
   try {
     const diag = await diagnoseDh2Parts(['1', '6']);

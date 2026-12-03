@@ -28,6 +28,10 @@ class CampaignMessageDelayer {
     600000    // 3rd retry: 10 seconds
   ];
 
+  messageCount: any;
+  lastMessageTime: any;
+  failedRetries: any;
+
   constructor() {
     this.messageCount = 0;             // Messages sent in current batch
     this.lastMessageTime = 0;         // Last message send timestamp
@@ -81,12 +85,12 @@ class CampaignMessageDelayer {
   /**
    * Wait for specified delay
    */
-  async wait(delayMs) {
+  async wait(delayMs: any) {
     if (delayMs <= 0) return;
 
     logger.debug(`Waiting ${delayMs}ms before next message...`);
 
-    return new Promise(resolve => {
+    return new Promise((resolve: any) => {
       setTimeout(() => {
         this.lastMessageTime = Date.now();
         resolve();
@@ -97,7 +101,7 @@ class CampaignMessageDelayer {
   /**
    * Get retry delay for a contact
    */
-  getRetryDelay(contactPhone, attemptNumber) {
+  getRetryDelay(contactPhone: any, attemptNumber: any) {
     try {
       if (attemptNumber < 1 || attemptNumber > this.RETRY_DELAYS.length) {
         return null; // No more retries
@@ -125,7 +129,7 @@ class CampaignMessageDelayer {
   /**
    * Track failed message for retry
    */
-  trackFailedMessage(contactPhone) {
+  trackFailedMessage(contactPhone: any) {
     const current = this.failedRetries.get(contactPhone) || 0;
     this.failedRetries.set(contactPhone, current + 1);
   }
@@ -133,14 +137,14 @@ class CampaignMessageDelayer {
   /**
    * Get retry count for a contact
    */
-  getRetryCount(contactPhone) {
+  getRetryCount(contactPhone: any) {
     return this.failedRetries.get(contactPhone) || 0;
   }
 
   /**
    * Clear retry tracking for a contact
    */
-  clearRetryTracking(contactPhone) {
+  clearRetryTracking(contactPhone: any) {
     this.failedRetries.delete(contactPhone);
   }
 

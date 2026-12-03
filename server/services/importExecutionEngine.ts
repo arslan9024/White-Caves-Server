@@ -24,10 +24,10 @@ export { preparePropertyData, prepareOwnerData, normalizePhone } from './import/
 import { preparePropertyData, prepareOwnerData, normalizePhone } from './import/importDataPreparer.js';
 /**
  */
-export async function executeImport(sessionId, rows, options = {}) {
+export async function executeImport(sessionId: any, rows: any, options: Record<string, any> = {}) {
   const normalizedRows = Array.isArray(rows) ? rows : [];
 
-  const stats = {
+  const stats: Record<string, any> = {
     totalRows: normalizedRows.length,
     processedRows: 0,
     propertiesCreated: 0,
@@ -62,7 +62,7 @@ export async function executeImport(sessionId, rows, options = {}) {
     : 'keep';
 
   // Load session
-  let session = null;
+  let session: any = null;
   try {
     session = await ImportSession.findById(sessionId);
     if (!session) {
@@ -100,7 +100,7 @@ export async function executeImport(sessionId, rows, options = {}) {
 
       try {
         // Prepare data
-        const propertyData = preparePropertyData(
+        const propertyData: any = preparePropertyData(
           excelRow,
           columnMapping,
           statusMap,
@@ -192,7 +192,7 @@ export async function executeImport(sessionId, rows, options = {}) {
           const ownerMatchQuery = {
             $or: [
               { name: ownerData.name },
-              { 'contacts.value': { $in: ownerData.contacts.map(c => c.value) } },
+              { 'contacts.value': { $in: ownerData.contacts.map((c: any) => c.value) } },
             ],
           };
 

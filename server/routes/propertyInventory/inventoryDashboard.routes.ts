@@ -5,7 +5,7 @@ import FilterService from '../../services/FilterService.js';
 
 const router = express.Router();
 
-async function queryEnrichedProperties(mongoQuery, filters, pagination, sort) {
+async function queryEnrichedProperties(mongoQuery: any, filters: any, pagination: any, sort: any) {
   const properties = await InventoryProperty.find(mongoQuery)
     .populate('owners', 'name phone email')
     .populate('primaryOwner', 'name phone email')
@@ -16,7 +16,7 @@ async function queryEnrichedProperties(mongoQuery, filters, pagination, sort) {
   const total = await InventoryProperty.countDocuments(mongoQuery);
 
   const inventoryData = await PropertyInventory.find({
-    propertyId: { $in: properties.map(p => p._id) },
+    propertyId: { $in: properties.map((p: any) => p._id) },
   }).populate('assignedAgents.agentId', 'name email');
 
   // O(1) hash lookup map instead of O(n) scans
@@ -27,7 +27,7 @@ async function queryEnrichedProperties(mongoQuery, filters, pagination, sort) {
     }
   }
 
-  const enrichedProperties = properties.map(prop => ({
+  const enrichedProperties = properties.map((prop: any) => ({
     ...prop.toObject(),
     inventory: inventoryMap.get(prop._id.toString()) || null,
   }));
@@ -148,8 +148,8 @@ router.get('/dashboard/stats', async (req: any, res: any) => {
 
     const totalProperties = await InventoryProperty.countDocuments({ isActive: true });
     const totalInventory = await PropertyInventory.countDocuments();
-    const availableCount = statusBreakdown.find(s => s._id === 'available')?.count || 0;
-    const rentedCount = statusBreakdown.find(s => s._id === 'rented')?.count || 0;
+    const availableCount = statusBreakdown.find((s: any) => s._id === 'available')?.count || 0;
+    const rentedCount = statusBreakdown.find((s: any) => s._id === 'rented')?.count || 0;
     const occupancyRate = ((rentedCount / totalProperties) * 100).toFixed(1);
     const availabilityRate = ((availableCount / totalProperties) * 100).toFixed(1);
     const maryVisibleCount = await PropertyInventory.countDocuments({ 'visibleTo.mary': true });

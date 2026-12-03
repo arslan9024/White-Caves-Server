@@ -130,20 +130,20 @@ contractSignatureSchema.index({ createdAt: 1 });
 contractSignatureSchema.index({ contractId: 1, status: 1 });
 
 // Methods
-contractSignatureSchema.methods.isExpired = function () {
+contractSignatureSchema.methods.isExpired = function (this: any) {
   if (!this.expiresAt) return false;
   return new Date() > this.expiresAt;
 };
 
-contractSignatureSchema.methods.isSigned = function () {
+contractSignatureSchema.methods.isSigned = function (this: any) {
   return this.status === 'signed' && this.signedAt;
 };
 
-contractSignatureSchema.methods.isPending = function () {
+contractSignatureSchema.methods.isPending = function (this: any) {
   return ['pending', 'sent', 'opened'].includes(this.status);
 };
 
-contractSignatureSchema.methods.addEmailEvent = async function (eventType, eventStatus = 'sent') {
+contractSignatureSchema.methods.addEmailEvent = async function (this: any, eventType: any, eventStatus = 'sent') {
   if (!this.emailHistory) {
     this.emailHistory = [];
   }
@@ -158,7 +158,7 @@ contractSignatureSchema.methods.addEmailEvent = async function (eventType, event
   return this.save();
 };
 
-contractSignatureSchema.methods.markAsOpened = async function () {
+contractSignatureSchema.methods.markAsOpened = async function (this: any) {
   if (this.emailHistory && this.emailHistory.length > 0) {
     this.emailHistory[this.emailHistory.length - 1].openedAt = new Date();
     this.emailHistory[this.emailHistory.length - 1].status = 'opened';
@@ -167,7 +167,7 @@ contractSignatureSchema.methods.markAsOpened = async function () {
   return this.save();
 };
 
-contractSignatureSchema.methods.addReminder = async function (reminderType) {
+contractSignatureSchema.methods.addReminder = async function (this: any, reminderType: any) {
   if (!this.reminders) {
     this.reminders = [];
   }
@@ -181,16 +181,16 @@ contractSignatureSchema.methods.addReminder = async function (reminderType) {
 };
 
 // Statics
-contractSignatureSchema.statics.getSignatureStatus = async function (contractId) {
+contractSignatureSchema.statics.getSignatureStatus = async function (this: any, contractId: any) {
   const signatures = await this.find({ contractId }).populate('signedBy.userId', 'name email');
 
   if (signatures.length === 0) {
     return { status: 'no_signatures', count: 0, signatures: [] };
   }
 
-  const signedCount = signatures.filter(s => s.isSigned()).length;
+  const signedCount = signatures.filter((s: any) => s.isSigned()).length;
   const totalCount = signatures.length;
-  const pendingCount = signatures.filter(s => s.isPending()).length;
+  const pendingCount = signatures.filter((s: any) => s.isPending()).length;
 
   let overallStatus = 'pending';
   if (signedCount === totalCount) {
@@ -204,7 +204,7 @@ contractSignatureSchema.statics.getSignatureStatus = async function (contractId)
     signed: signedCount,
     pending: pendingCount,
     total: totalCount,
-    signatures: signatures.map(s => ({
+    signatures: signatures.map((s: any) => ({
       signerType: s.signerType || s.signedBy.role,
       name: s.signedBy.name,
       email: s.signedBy.email,
@@ -215,21 +215,21 @@ contractSignatureSchema.statics.getSignatureStatus = async function (contractId)
   };
 };
 
-contractSignatureSchema.statics.getPendingSignatures = async function (contractId) {
+contractSignatureSchema.statics.getPendingSignatures = async function (this: any, contractId: any) {
   return this.find({
     contractId,
     status: { $in: ['pending', 'sent', 'opened'] },
   }).populate('signedBy.userId', 'name email');
 };
 
-contractSignatureSchema.statics.getSignedSignatures = async function (contractId) {
+contractSignatureSchema.statics.getSignedSignatures = async function (this: any, contractId: any) {
   return this.find({
     contractId,
     status: 'signed',
   }).populate('signedBy.userId', 'name email');
 };
 
-contractSignatureSchema.statics.findByToken = async function (token) {
+contractSignatureSchema.statics.findByToken = async function (this: any, token: any) {
   return this.findOne({ token });
 };
 

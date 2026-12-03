@@ -39,7 +39,7 @@ export async function renderSimplePdf(title: string, lines: string[]): Promise<B
 export async function renderInvoicePdf(lines: string[]): Promise<Buffer> {
   const doc = new PDFKitDocument({ size: 'A4', margin: 50 });
   const chunks: Buffer[] = [];
-  const completed = new Promise<Buffer>((resolve, reject) => {
+  const completed = new Promise<Buffer>((resolve: any, reject: any) => {
     doc.on('data', (chunk: Buffer) => chunks.push(chunk));
     doc.on('end', () => resolve(Buffer.concat(chunks)));
     doc.on('error', reject);
@@ -62,7 +62,7 @@ export async function renderInvoicePdf(lines: string[]): Promise<Buffer> {
       // numeric runs LTR. Explicit features bypass PDFKit's per-word cache,
       // which otherwise reverses glyphs without reversing Arabic word order.
       const runs = line.match(/(?:(?=\p{L}|\p{M})[\p{Script=Arabic}\p{M}])+(?:[ \t]+(?:(?=\p{L}|\p{M})[\p{Script=Arabic}\p{M}])+)*|\p{N}+|[^\p{Script=Arabic}\p{M}]+|./gu) || [];
-      runs.forEach((run, index) => {
+      runs.forEach((run: any, index: any) => {
         doc.text(run, { features: ['rtla'], continued: index < runs.length - 1 });
       });
       doc.moveDown(0.5);

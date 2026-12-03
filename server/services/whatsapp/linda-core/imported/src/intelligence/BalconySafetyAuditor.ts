@@ -6,6 +6,8 @@
  */
 
 export class BalconySafetyAuditor {
+  minRailingHeightMeters: any;
+
   constructor() {
     this.minRailingHeightMeters = 1.2; // Dubai Municipality standard
   }
@@ -19,7 +21,7 @@ export class BalconySafetyAuditor {
    * @param {number} [specs.floorLevel]
    * @returns {{ compliant: boolean, childSafe: boolean, auditNotes: Array<string> }}
    */
-  auditBalconySafety(specs = {}) {
+  auditBalconySafety(specs: Record<string, any> = {}) {
     const {
       railingHeightMeters = 1.2,
       railingType = 'TEMPERED_LAMINATED_GLASS',
@@ -27,7 +29,7 @@ export class BalconySafetyAuditor {
       floorLevel = 1
     } = specs;
 
-    const notes = [];
+    const notes: any[] = [];
     let compliant = true;
     let childSafe = true;
 

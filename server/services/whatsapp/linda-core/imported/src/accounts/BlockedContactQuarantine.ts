@@ -7,12 +7,14 @@
  */
 
 export class BlockedContactQuarantine {
+  quarantined: any;
+
   constructor() {
     /** @type {Map<string, { reason: string, blockedAt: number }>} */
     this.quarantined = new Map();
   }
 
-  recordBlock(phone, reason = 'USER_BLOCKED_BOT') {
+  recordBlock(phone: any, reason = 'USER_BLOCKED_BOT') {
     if (!phone) throw new Error('phone is required');
     this.quarantined.set(phone, {
       reason,
@@ -20,11 +22,11 @@ export class BlockedContactQuarantine {
     });
   }
 
-  isQuarantined(phone) {
+  isQuarantined(phone: any) {
     return this.quarantined.has(phone);
   }
 
-  getBlockDetails(phone) {
+  getBlockDetails(phone: any) {
     return this.quarantined.get(phone) || null;
   }
 

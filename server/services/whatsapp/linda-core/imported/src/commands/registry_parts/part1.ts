@@ -80,6 +80,7 @@ export function registerCommandsPart1(registry: any) {
       helpText: 'Preferences are no longer saved. Use !link-code or !link-qr instead.'
     });
 
+    for (const method of ['code', 'qr']) {
       registry.registerCommand({
         name: `link-${method}`,
         category: 'whatsapp',
@@ -90,6 +91,7 @@ export function registerCommandsPart1(registry: any) {
         handler: 'DirectLinkHandler',
         helpText: 'Group admins or the master account only. Starts linking for this attempt without saving a preference. Complete authentication in the bot terminal.'
       });
+    }
 
     registry.registerCommand({
       name: 'switch-device',

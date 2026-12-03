@@ -9,7 +9,7 @@ const router = express.Router();
 router.get('/employees', async (req: any, res: any) => {
   try {
     const { department, level, status, search, limit = 50, page = 1 } = req.query;
-    let query = {};
+    let query: Record<string, any> = {};
     
     if (department) query.department = department;
     if (level) query.level = level;
@@ -162,7 +162,7 @@ router.get('/stats', async (req: any, res: any) => {
         activeServices,
         activeEmployees,
         monthlyTransactions,
-        employeesByLevel: employeesByLevel.reduce((acc, item) => {
+        employeesByLevel: employeesByLevel.reduce((acc: any, item: any) => {
           acc[item._id] = item.count;
           return acc;
         }, {}),

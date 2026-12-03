@@ -14,7 +14,7 @@ export class LinkedInLeadEnrichmentSync {
    * @param {string} [lead.jobTitleHint]
    * @returns {Object}
    */
-  enrichLead(lead) {
+  enrichLead(lead: any) {
     const title = (lead.jobTitleHint || '').toLowerCase();
     const isExecutive = title.includes('founder') ||
       title.includes('ceo') ||

@@ -36,7 +36,7 @@ const server = http.createServer((req: any, res: any) => {
   // Trigger synthetic inbound message to main backend
   if (req.method === 'POST' && url.pathname === '/simulate-inbound') {
     let body = '';
-    req.on('data', chunk => {
+    req.on('data', (chunk: any) => {
       body += chunk;
     });
     req.on('end', () => {
@@ -83,13 +83,13 @@ const server = http.createServer((req: any, res: any) => {
               'x-hub-signature-256': 'sha256=staging_mock_signature',
             },
           },
-          targetRes => {
+          (targetRes: any) => {
             res.writeHead(targetRes.statusCode || 200, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({ success: true, forwardedTo: TARGET_API_URL, status: targetRes.statusCode }));
           }
         );
 
-        targetReq.on('error', err => {
+        targetReq.on('error', (err: any) => {
           res.writeHead(502, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ success: false, error: err.message }));
         });

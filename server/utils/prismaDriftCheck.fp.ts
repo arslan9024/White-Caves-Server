@@ -25,7 +25,7 @@ const extractMigrationSection = (
   lines: readonly string[],
   headerPattern: RegExp
 ): readonly string[] => {
-  const headerIdx = lines.findIndex((line) => headerPattern.test(line));
+  const headerIdx = lines.findIndex((line: any) => headerPattern.test(line));
   if (headerIdx === -1) return [];
 
   const collected: string[] = [];
@@ -81,7 +81,7 @@ export const parsePrismaMigrateStatus = (output: string): PrismaDriftReport => {
           : null,
         hasFailedMigrations ? `${failedMigrations.length || 1} failed migration(s)` : null,
       ]
-        .filter((part): part is string => part !== null)
+        .filter((part: any): part is string => part !== null)
         .join('; ') || 'Schema status requires attention';
 
   return {

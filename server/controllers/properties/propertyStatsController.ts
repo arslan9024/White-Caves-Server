@@ -26,12 +26,12 @@ export async function getPropertyStats(_req: Request, res: Response): Promise<vo
     ]);
 
     const statusCounts: Record<string, number> = {};
-    byStatus.forEach(s => {
+    byStatus.forEach((s: any) => {
       statusCounts[s.status] = s._count._all;
     });
 
     const typeCounts: Record<string, number> = {};
-    byType.forEach(t => {
+    byType.forEach((t: any) => {
       typeCounts[t.type] = t._count._all;
     });
 
@@ -74,7 +74,7 @@ export async function getInventoryStats(_req: Request, res: Response): Promise<v
       ]);
 
     const stages: Record<string, number> = {};
-    stageCounts.forEach(s => {
+    stageCounts.forEach((s: any) => {
       stages[s.inventoryStage ?? 'draft_collected'] = s._count._all;
     });
 
@@ -117,7 +117,7 @@ export async function getCompletenessSummary(_req: Request, res: Response): Prom
     },
   });
 
-  const scores = properties.map(p => ({
+  const scores = properties.map((p: any) => ({
     id: p.id,
     title: p.title,
     score: computeCompletenessScore(p as CompletenessProperty).score,
@@ -125,7 +125,7 @@ export async function getCompletenessSummary(_req: Request, res: Response): Prom
 
   const total = scores.length;
   const averageScore =
-    total > 0 ? Math.round(scores.reduce((sum, s) => sum + s.score, 0) / total) : 0;
+    total > 0 ? Math.round(scores.reduce((sum: any, s: any) => sum + s.score, 0) / total) : 0;
 
   const bands: Record<string, number> = {
     '0-25 (poor)': 0,
@@ -133,14 +133,14 @@ export async function getCompletenessSummary(_req: Request, res: Response): Prom
     '51-75 (good)': 0,
     '76-100 (excellent)': 0,
   };
-  scores.forEach(({ score }) => {
+  scores.forEach(({ score }: any) => {
     if (score <= 25) bands['0-25 (poor)']++;
     else if (score <= 50) bands['26-50 (fair)']++;
     else if (score <= 75) bands['51-75 (good)']++;
     else bands['76-100 (excellent)']++;
   });
 
-  const worst10 = scores.sort((a, b) => a.score - b.score).slice(0, 10);
+  const worst10 = scores.sort((a: any, b: any) => a.score - b.score).slice(0, 10);
 
   res.status(200).json({
     success: true,

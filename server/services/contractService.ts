@@ -33,7 +33,7 @@ export const generateDraftContract = async (propertyId: string, userId?: string)
     const fileName = `contract_${property.id}.pdf`;
     const filePath = path.join(uploadsDir, fileName);
 
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve: any, reject: any) => {
       const doc = new PDFDocument({ margin: 50 });
       const stream = fs.createWriteStream(filePath);
 
@@ -87,7 +87,7 @@ export const generateDraftContract = async (propertyId: string, userId?: string)
         resolve(true);
       });
 
-      stream.on('error', err => {
+      stream.on('error', (err: any) => {
         logger.error('Error writing PDF', err);
         reject(err);
       });

@@ -37,8 +37,8 @@ export class LindaFleetGatewayService {
     const liveAccounts = lindaMultiSimPool.listPoolAccounts();
     const map = new Map<string, SimLineStatus>();
 
-    CANONICAL_10_SIM_FLEET.forEach((sim, idx) => {
-      const live = liveAccounts.find(a => a.id === sim.id || a.phoneNumber === sim.phoneNumber);
+    CANONICAL_10_SIM_FLEET.forEach((sim: any, idx: any) => {
+      const live = liveAccounts.find((a: any) => a.id === sim.id || a.phoneNumber === sim.phoneNumber);
       const hourlyUsed = live?.hourlySent ?? 0;
       const healthScore = live?.isConnected ? 100 : live?.sessionDirExists ? 90 : 85;
       map.set(sim.id, {
@@ -78,8 +78,8 @@ export class LindaFleetGatewayService {
     }
 
     const available = Array.from(simLines.values())
-      .filter(line => line.isActive && line.healthScore >= 80 && (allowMasterCloser || line.simTier === 'HUNTER_OUTREACH'))
-      .sort((a, b) => {
+      .filter((line: any) => line.isActive && line.healthScore >= 80 && (allowMasterCloser || line.simTier === 'HUNTER_OUTREACH'))
+      .sort((a: any, b: any) => {
         if (a.isConnected !== b.isConnected) return a.isConnected ? -1 : 1;
         return a.dailyDispatchedCount - b.dailyDispatchedCount || a.activeConversations - b.activeConversations;
       });

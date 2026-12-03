@@ -6,6 +6,8 @@
  */
 
 export class TerminalAnsiFormatter {
+  colorMap: any;
+
   constructor() {
     this.colorMap = {
       '30': 'color: #4b5563;', // black/gray
@@ -31,7 +33,7 @@ export class TerminalAnsiFormatter {
     let text = ansiString.replace(/\r/g, '');
 
     // Replace color escapes \u001b[32m or \x1b[32m
-    text = text.replace(/\x1b\[(\d+)m/g, (match, code) => {
+    text = text.replace(/\x1b\[(\d+)m/g, (match: any, code: any) => {
       if (code === '0') {
         return '</span>';
       }

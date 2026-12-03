@@ -93,7 +93,7 @@ export async function getScoredLeads(req: RouteRequest, res: Response): Promise<
 
   res.status(200).json({
     success: true,
-    leads: leads.map(l => ({
+    leads: leads.map((l: any) => ({
       id: l.id,
       name: l.name,
       score: l.score,
@@ -122,7 +122,7 @@ export async function getRoutingRulesList(_req: RouteRequest, res: Response): Pr
   res.status(200).json({
     success: true,
     rules,
-    agents: agents.map(a => ({
+    agents: agents.map((a: any) => ({
       id: a.agentId,
       name: a.agentName,
       conversionRate: a.conversionRate,
@@ -141,8 +141,8 @@ export async function getTrendingLeads(req: RouteRequest, res: Response): Promis
     minChange: parseInt(minChange as string) || 10,
   });
 
-  const warming = trends.filter(t => t.direction === 'warming');
-  const cooling = trends.filter(t => t.direction === 'cooling');
+  const warming = trends.filter((t: any) => t.direction === 'warming');
+  const cooling = trends.filter((t: any) => t.direction === 'cooling');
 
   res.status(200).json({
     success: true,

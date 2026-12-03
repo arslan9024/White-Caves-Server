@@ -14,7 +14,20 @@ import { EventEmitter } from 'events';
 import { Logger } from '../core/Logger.js';
 
 class FailoverDetectionService extends EventEmitter {
-  constructor(accountConfigManager, deviceLinkedManager, config = {}) {
+  accountConfigManager: any;
+  deviceLinkedManager: any;
+  healthCheckInterval: any;
+  failureThreshold: any;
+  recoveryTimeout: any;
+  maxRecoveryAttempts: any;
+  masterStatusMap: any;
+  failureMetrics: any;
+  recoveryAttempts: any;
+  healthCheckTimer: any;
+  isMonitoring: any;
+  logger: any;
+
+  constructor(accountConfigManager: any, deviceLinkedManager: any, config: Record<string, any> = {}) {
     super();
     this.accountConfigManager = accountConfigManager;
     this.deviceLinkedManager = deviceLinkedManager;
@@ -157,14 +170,14 @@ class FailoverDetectionService extends EventEmitter {
   /**
    * Check health of a specific master
    */
-  async checkMasterHealth(masterPhone) {
+  async checkMasterHealth(masterPhone: any) {
     return await this._checkMasterHealth(masterPhone);
   }
 
   /**
    * Internal health check implementation
    */
-  async _checkMasterHealth(masterPhone) {
+  async _checkMasterHealth(masterPhone: any) {
     try {
       const status = this.masterStatusMap.get(masterPhone);
       if (!status) {
@@ -180,7 +193,7 @@ class FailoverDetectionService extends EventEmitter {
         // Check device connection status
         const deviceStatus = await this.deviceLinkedManager.getDeviceStatus(masterPhone);
         isConnected = deviceStatus && deviceStatus.connected === true;
-      } catch (checkError) {
+      } catch (checkError: any) {
         error = checkError.message;
         isConnected = false;
       }
@@ -207,7 +220,7 @@ class FailoverDetectionService extends EventEmitter {
   /**
    * Record successful health check
    */
-  async _recordSuccess(masterPhone, responseTime) {
+  async _recordSuccess(masterPhone: any, responseTime: any) {
     const status = this.masterStatusMap.get(masterPhone);
     const metrics = this.failureMetrics.get(masterPhone);
     const recovery = this.recoveryAttempts.get(masterPhone);
@@ -261,7 +274,7 @@ class FailoverDetectionService extends EventEmitter {
   /**
    * Record failed health check
    */
-  async _recordFailure(masterPhone, error, responseTime) {
+  async _recordFailure(masterPhone: any, error: any, responseTime: any) {
     const status = this.masterStatusMap.get(masterPhone);
     const metrics = this.failureMetrics.get(masterPhone);
     const recovery = this.recoveryAttempts.get(masterPhone);
@@ -319,7 +332,7 @@ class FailoverDetectionService extends EventEmitter {
   /**
    * Initiate recovery procedures for failed master
    */
-  async _initiateRecovery(masterPhone) {
+  async _initiateRecovery(masterPhone: any) {
     try {
       const recovery = this.recoveryAttempts.get(masterPhone);
       
@@ -359,7 +372,7 @@ class FailoverDetectionService extends EventEmitter {
   /**
    * Handle successful recovery
    */
-  async _handleRecovery(masterPhone) {
+  async _handleRecovery(masterPhone: any) {
     try {
       this.logger.info(`Handling recovery procedures for ${masterPhone}`);
       
@@ -378,7 +391,7 @@ class FailoverDetectionService extends EventEmitter {
   /**
    * Record failure with reason
    */
-  recordFailure(masterPhone, error) {
+  recordFailure(masterPhone: any, error: any) {
     this.logger.error(`Failure recorded for ${masterPhone}`, error);
     this._recordFailure(masterPhone, error?.message || String(error), 0);
   }
@@ -386,7 +399,7 @@ class FailoverDetectionService extends EventEmitter {
   /**
    * Record recovery
    */
-  recordRecovery(masterPhone) {
+  recordRecovery(masterPhone: any) {
     this.logger.info(`Recovery recorded for ${masterPhone}`);
     this._recordSuccess(masterPhone, 0);
   }
@@ -394,7 +407,7 @@ class FailoverDetectionService extends EventEmitter {
   /**
    * Get status of specific master
    */
-  getMasterStatus(masterPhone) {
+  getMasterStatus(masterPhone: any) {
     return this.masterStatusMap.get(masterPhone) || null;
   }
 
@@ -408,7 +421,7 @@ class FailoverDetectionService extends EventEmitter {
   /**
    * Get failure metrics for master
    */
-  getFailureMetrics(masterPhone) {
+  getFailureMetrics(masterPhone: any) {
     return this.failureMetrics.get(masterPhone) || null;
   }
 
@@ -422,14 +435,14 @@ class FailoverDetectionService extends EventEmitter {
   /**
    * Get recovery attempts info
    */
-  getRecoveryAttempts(masterPhone) {
+  getRecoveryAttempts(masterPhone: any) {
     return this.recoveryAttempts.get(masterPhone) || null;
   }
 
   /**
    * Reset failure metrics for master (after successful reset)
    */
-  resetFailureMetrics(masterPhone) {
+  resetFailureMetrics(masterPhone: any) {
     const metrics = this.failureMetrics.get(masterPhone);
     if (metrics) {
       metrics.failureCount24h = 0;
@@ -443,9 +456,9 @@ class FailoverDetectionService extends EventEmitter {
    */
   getHealthReport() {
     const statuses = this.getAllMasterStatuses();
-    const healthyCount = statuses.filter(s => s.isHealthy).length;
-    const degradedCount = statuses.filter(s => s.isDegraded).length;
-    const failedCount = statuses.filter(s => s.isFailed).length;
+    const healthyCount = statuses.filter((s: any) => s.isHealthy).length;
+    const degradedCount = statuses.filter((s: any) => s.isDegraded).length;
+    const failedCount = statuses.filter((s: any) => s.isFailed).length;
     
     return {
       timestamp: new Date(),
@@ -463,28 +476,28 @@ class FailoverDetectionService extends EventEmitter {
    * Check if any master is healthy
    */
   hasHealthyMaster() {
-    return this.getAllMasterStatuses().some(s => s.isHealthy);
+    return this.getAllMasterStatuses().some((s: any) => s.isHealthy);
   }
 
   /**
    * Get healthy masters
    */
   getHealthyMasters() {
-    return this.getAllMasterStatuses().filter(s => s.isHealthy);
+    return this.getAllMasterStatuses().filter((s: any) => s.isHealthy);
   }
 
   /**
    * Get failed masters
    */
   getFailedMasters() {
-    return this.getAllMasterStatuses().filter(s => s.isFailed);
+    return this.getAllMasterStatuses().filter((s: any) => s.isFailed);
   }
 
   /**
    * Get degraded masters
    */
   getDegradedMasters() {
-    return this.getAllMasterStatuses().filter(s => s.isDegraded);
+    return this.getAllMasterStatuses().filter((s: any) => s.isDegraded);
   }
 }
 

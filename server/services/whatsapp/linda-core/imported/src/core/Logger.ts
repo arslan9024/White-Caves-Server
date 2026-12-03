@@ -37,22 +37,22 @@ const LEVEL_ICONS  = { 0: '❌', 1: '⚠️ ', 2: 'ℹ️ ', 3: '🐛' };
 
 function resolveMinLevel() {
   const env = (process.env.LOG_LEVEL || 'info').toLowerCase();
-  return LEVELS[env] ?? LEVELS.info;
+  return (LEVELS as Record<string, any>)[env] ?? LEVELS.info;
 }
 
-function redactSensitiveData(value) {
+function redactSensitiveData(value: any) {
   return String(value)
     .replace(/\bBearer\s+\S+/gi, 'Bearer [REDACTED]')
     .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, '[email redacted]')
-    .replace(/(?<!\w)\+?\d[\d\s().-]{6,}\d(?!\w)/g, (match) => {
+    .replace(/(?<!\w)\+?\d[\d\s().-]{6,}\d(?!\w)/g, (match: any) => {
       const digits = match.replace(/\D/g, '');
       return digits.length >= 8 ? `***${digits.slice(-4)}` : match;
     });
 }
 
 // ─── file writer (shared across all Logger instances) ─────────────────
-let _currentLogPath = null;
-let _lastDate = null;
+let _currentLogPath: any = null;
+let _lastDate: any = null;
 
 function getLogPath() {
   const today = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
@@ -69,7 +69,7 @@ function ensureLogDir() {
   }
 }
 
-function rotateIfNeeded(logPath) {
+function rotateIfNeeded(logPath: any) {
   try {
     if (!fs.existsSync(logPath)) return;
     const { size } = fs.statSync(logPath);
@@ -80,7 +80,7 @@ function rotateIfNeeded(logPath) {
   } catch { /* best effort */ }
 }
 
-function writeToFile(line) {
+function writeToFile(line: any) {
   try {
     ensureLogDir();
     const logPath = getLogPath();
@@ -94,17 +94,19 @@ class Logger {
   /**
    * @param {string} name  - Module name displayed in every log line
    */
+  name: any;
+
   constructor(name = 'App') {
     this.name = name;
   }
 
-  _log(level, message) {
+  _log(level: any, message: any) {
     if (level > resolveMinLevel()) return;
 
     const safeMessage = redactSensitiveData(message);
     const ts = new Date().toLocaleTimeString('en-GB', { hour12: false });
-    const icon = LEVEL_ICONS[level];
-    const label = LEVEL_LABELS[level];
+    const icon = (LEVEL_ICONS as Record<string, any>)[level];
+    const label = (LEVEL_LABELS as Record<string, any>)[level];
     const prefix = `[${ts}] ${icon} [${this.name}]`;
 
     // Console output
@@ -121,19 +123,19 @@ class Logger {
   }
 
   /** @param {string} message */
-  error(message)   { this._log(0, message); }
+  error(message: any, ...args: any[])   { this._log(0, args.length ? `${message} ${args.map((a: any) => a instanceof Error ? a.message : typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ')}` : message); }
 
   /** @param {string} message */
-  warn(message)    { this._log(1, message); }
+  warn(message: any, ...args: any[])    { this._log(1, args.length ? `${message} ${args.map((a: any) => a instanceof Error ? a.message : typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ')}` : message); }
 
   /** @param {string} message */
-  info(message)    { this._log(2, message); }
+  info(message: any, ...args: any[])    { this._log(2, args.length ? `${message} ${args.map((a: any) => a instanceof Error ? a.message : typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ')}` : message); }
 
   /** @param {string} message */
-  success(message) { this._log(2, `✅ ${message}`); }
+  success(message: any, ...args: any[]) { this._log(2, `✅ ${args.length ? `${message} ${args.map((a: any) => a instanceof Error ? a.message : typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ')}` : message}`); }
 
   /** @param {string} message */
-  debug(message)   { this._log(3, message); }
+  debug(message: any, ...args: any[])   { this._log(3, args.length ? `${message} ${args.map((a: any) => a instanceof Error ? a.message : typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ')}` : message); }
 
   /**
    * Time an async operation and log the duration.
@@ -141,7 +143,7 @@ class Logger {
    * @param {Function} fn    async () => any
    * @returns {Promise<any>}
    */
-  async time(label, fn) {
+  async time(label: any, fn: any) {
     const start = Date.now();
     try {
       const result = await fn();
@@ -158,7 +160,7 @@ class Logger {
    * @param {string} subName
    * @returns {Logger}
    */
-  child(subName) {
+  child(subName: any) {
     return new Logger(`${this.name}:${subName}`);
   }
 }

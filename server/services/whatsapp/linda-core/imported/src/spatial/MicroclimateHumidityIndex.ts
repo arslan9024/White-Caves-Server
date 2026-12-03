@@ -8,7 +8,9 @@ export class MicroclimateHumidityIndex {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  zones: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.zones = options.zones || {
       'dubai-marina': { type: 'coastal', avgSummerHumidity: 78, seaBreezeExposure: 0.9, heatIslandIndex: 0.4 },
       'palm-jumeirah': { type: 'island', avgSummerHumidity: 82, seaBreezeExposure: 0.95, heatIslandIndex: 0.3 },
@@ -25,7 +27,7 @@ export class MicroclimateHumidityIndex {
    * @param {string} [season='summer']
    * @returns {Object}
    */
-  assessMicroclimate(community, season = 'summer') {
+  assessMicroclimate(community: any, season = 'summer') {
     const slug = (community || '').toLowerCase().trim().replace(/\s+/g, '-');
     const zone = this.zones[slug] || {
       type: 'inland-metro',

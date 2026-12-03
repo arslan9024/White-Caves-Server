@@ -7,7 +7,7 @@
  */
 
 export class OmnichannelFailoverPayload {
-  formatSmsPayload({ toPhone, messageBody, senderId = 'LINDA-RE' }) {
+  formatSmsPayload({ toPhone, messageBody, senderId = 'LINDA-RE' }: any) {
     if (!toPhone || !messageBody) throw new Error('toPhone and messageBody are required');
     return {
       channel: 'SMS',
@@ -18,7 +18,7 @@ export class OmnichannelFailoverPayload {
     };
   }
 
-  formatEmailPayload({ toEmail, clientName, subject, htmlBody }) {
+  formatEmailPayload({ toEmail, clientName, subject, htmlBody }: any) {
     if (!toEmail || !subject) throw new Error('toEmail and subject are required');
     return {
       channel: 'EMAIL',

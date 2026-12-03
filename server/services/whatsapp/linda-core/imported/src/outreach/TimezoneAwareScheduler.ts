@@ -24,9 +24,9 @@ export class TimezoneAwareScheduler {
     return '971'; // Default UAE
   }
 
-  isDaytimeForContact(phone, now = new Date()) {
+  isDaytimeForContact(phone: any, now = new Date()) {
     const code = this.getCountryCode(phone);
-    const tz = COUNTRY_TIMEZONE_MAP[code] || 'Asia/Dubai';
+    const tz = (COUNTRY_TIMEZONE_MAP as Record<string, any>)[code] || 'Asia/Dubai';
 
     const formatter = new Intl.DateTimeFormat('en-US', {
       timeZone: tz,

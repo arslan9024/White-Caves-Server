@@ -105,7 +105,7 @@ export function analyseSentiment(message: string): SentimentScore {
   }
 
   // Urgency flag
-  const urgentFlag = URGENT_KEYWORDS.some(kw => lower.includes(kw));
+  const urgentFlag = URGENT_KEYWORDS.some((kw: any) => lower.includes(kw));
 
   // Clamp score
   score = Math.max(-1.0, Math.min(1.0, score));
@@ -200,7 +200,7 @@ export function getAlerts(
 ): SentimentAlert[] {
   return [...alertStore]
     .reverse()
-    .filter(a => !onlyUnacknowledged || !a.acknowledged)
+    .filter((a: any) => !onlyUnacknowledged || !a.acknowledged)
     .slice(0, limit);
 }
 
@@ -211,7 +211,7 @@ export function acknowledgeAlert(
   alertId:        string,
   acknowledgedBy: string,
 ): boolean {
-  const alert = alertStore.find(a => a.alertId === alertId);
+  const alert = alertStore.find((a: any) => a.alertId === alertId);
   if (!alert) return false;
   alert.acknowledged    = true;
   alert.acknowledgedBy  = acknowledgedBy;
@@ -229,8 +229,8 @@ export function getAlertSummary(): {
   unacknowledged: number;
 } {
   const total          = alertStore.length;
-  const p0             = alertStore.filter(a => a.priority === 'P0').length;
-  const p1             = alertStore.filter(a => a.priority === 'P1').length;
-  const unacknowledged = alertStore.filter(a => !a.acknowledged).length;
+  const p0             = alertStore.filter((a: any) => a.priority === 'P0').length;
+  const p1             = alertStore.filter((a: any) => a.priority === 'P1').length;
+  const unacknowledged = alertStore.filter((a: any) => !a.acknowledged).length;
   return { total, p0, p1, unacknowledged };
 }

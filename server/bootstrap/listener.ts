@@ -23,7 +23,7 @@ export const listenWithPortFallback = async (
   let attempts = 0;
   let suppressedRetryLogs = 0;
 
-  return new Promise<number>((resolve, reject) => {
+  return new Promise<number>((resolve: any, reject: any) => {
     const tryListen = (port: number): void => {
       const onListening = (): void => {
         server.off('error', onError);

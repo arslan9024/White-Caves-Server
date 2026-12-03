@@ -74,9 +74,9 @@ router.post('/leads/:candidateId/calculate-score', async (req: any, res: any) =>
     }
 
     // Get previous lead score for velocity calculation
-    let previousLeadScore = null;
+    let previousLeadScore: any = null;
     try {
-      previousLeadScore = await ctx.prisma.leadScore.findFirst({
+      previousLeadScore = await (ctx.prisma.leadScore as any).findFirst({
         where: { candidateId, jobId: jobId || null },
         orderBy: { createdAt: 'desc' },
       });
@@ -96,7 +96,7 @@ router.post('/leads/:candidateId/calculate-score', async (req: any, res: any) =>
     // Try to save to database
     try {
       if (jobId) {
-        await ctx.prisma.leadScore.create({
+        await (ctx.prisma.leadScore as any).create({
           data: {
             candidateId,
             jobId,
@@ -108,7 +108,7 @@ router.post('/leads/:candidateId/calculate-score', async (req: any, res: any) =>
           },
         });
       }
-    } catch (dbError) {
+    } catch (dbError: any) {
       console.warn('Could not save to database:', dbError.message);
     }
 

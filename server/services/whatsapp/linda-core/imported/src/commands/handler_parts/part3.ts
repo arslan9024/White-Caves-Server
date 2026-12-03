@@ -24,7 +24,7 @@ import CampaignCommands from '../CampaignCommands.js';
 
 
 export const methodsPart3 = {
-  async handleFeedback({ msg, args }) {
+  async handleFeedback(this: any, { msg, args }: any) {
     if (args.length < 3) {
       await msg.reply(
         `Feedback format:\n\n` +
@@ -53,7 +53,7 @@ export const methodsPart3 = {
     await msg.reply(`✅ Feedback recorded: ${sentiment}`);
   },
 
-  async handleConversationStats({ msg }) {
+  async handleConversationStats(this: any, { msg }: any) {
     const stats = await this.learner.getStatistics();
 
     let text = `\n📊 **CONVERSATION STATISTICS**\n\n`;
@@ -66,7 +66,7 @@ export const methodsPart3 = {
     await msg.reply(text);
   },
 
-  async handleAuthenticate({ msg, args }) {
+  async handleAuthenticate(this: any, { msg, args }: any) {
     if (args.length === 0) {
       await msg.reply(`Usage: \`!authenticate <password>\``);
       return;
@@ -86,7 +86,7 @@ export const methodsPart3 = {
     }
   },
 
-  async handleHealth({ msg }) {
+  async handleHealth(this: any, { msg }: any) {
     let text = `\n💚 **SYSTEM HEALTH**\n\n`;
     text += `Status: ✅ Healthy\n`;
 
@@ -101,7 +101,7 @@ export const methodsPart3 = {
     await msg.reply(text);
   },
 
-  async handleLogs({ msg, args }) {
+  async handleLogs(this: any, { msg, args }: any) {
     if (!this.isAuthenticated(msg.from)) {
       await msg.reply(`🔐 Requires authentication`);
       return;
@@ -111,7 +111,7 @@ export const methodsPart3 = {
     await msg.reply(`📋 Recent logs:\n\n(Log feature coming soon)`);
   },
 
-  async handleFindContact({ msg, args }) {
+  async handleFindContact(this: any, { msg, args }: any) {
     if (args.length === 0) {
       await msg.reply(`Usage: \`!find-contact <name-or-number>\``);
       return;
@@ -121,24 +121,24 @@ export const methodsPart3 = {
     await msg.reply(`🔍 Searching for: ${query}\n\n(Contact search coming soon)`);
   },
 
-  async handleContactStats({ msg }) {
+  async handleContactStats(this: any, { msg }: any) {
     await msg.reply(
       `📊 Contact Statistics:\n\n` +
       `(Stats feature coming soon)`
     );
   },
 
-  async handleVerifyContacts({ msg }) {
+  async handleVerifyContacts(this: any, { msg }: any) {
     // NOTE: This existed before and triggers GorahaContactVerificationService
     // Keeping for backward compatibility
     await msg.reply(`🔍 Starting contact verification...\n\n(Use !verify-goraha for full verification)`);
   },
 
-  async handleListSheets({ msg }) {
+  async handleListSheets(this: any, { msg }: any) {
     await msg.reply(`📄 Google Sheets:\n\n(Sheet listing coming soon)`);
   },
 
-  async handleSheetInfo({ msg, args }) {
+  async handleSheetInfo(this: any, { msg, args }: any) {
     if (args.length === 0) {
       await msg.reply(`Usage: \`!sheet-info <sheet-name>\``);
       return;
@@ -148,7 +148,7 @@ export const methodsPart3 = {
     await msg.reply(`📄 Sheet Info: ${sheetName}\n\n(Sheet info coming soon)`);
   },
 
-  async handleAddAccount({ msg, args, context }) {
+  async handleAddAccount(this: any, { msg, args, context }: any) {
     const dynamicAccountManager = services.get('dynamicAccountManager');
     if (!dynamicAccountManager) {
       await msg.reply(`❌ Account manager not initialized`);
@@ -190,7 +190,7 @@ export const methodsPart3 = {
     }
   },
 
-  async handleListAccounts({ msg }) {
+  async handleListAccounts(this: any, { msg }: any) {
     const dynamicAccountManager = services.get('dynamicAccountManager');
     if (!dynamicAccountManager) {
       await msg.reply(`❌ Account manager not initialized`);
@@ -213,7 +213,7 @@ export const methodsPart3 = {
     text += `════════════════════════════════════\n\n`;
     text += `👑 Master: ${masterAccount?.displayName || 'Not Configured'}\n\n`;
 
-    accounts.forEach((account, idx) => {
+    accounts.forEach((account: any, idx: any) => {
       const roleIcon = account.role === 'primary' ? '👑' : '📱';
       const statusIcon = account.status === 'active' || account.status === 'linked' ? '✅' : '⏳';
       const enabledIcon = account.enabled ? '🟢' : '🔴';
@@ -236,7 +236,7 @@ export const methodsPart3 = {
     await msg.reply(text);
   },
 
-  async handleRemoveAccount({ msg, args }) {
+  async handleRemoveAccount(this: any, { msg, args }: any) {
     const dynamicAccountManager = services.get('dynamicAccountManager');
     if (!dynamicAccountManager) {
       await msg.reply(`❌ Account manager not initialized`);

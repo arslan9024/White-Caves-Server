@@ -2,6 +2,7 @@
  * complianceRoutes.ts — Thin Express aggregator for compliance sub-routers (< 350 lines, AEG-042)
  * Handles Compliance Policies, UAE FIU goAML, CDD/EDD/PEP, KYC Document OCR, and Approval Workflows.
  */
+export {};
 const express = require('express');
 const router = express.Router();
 

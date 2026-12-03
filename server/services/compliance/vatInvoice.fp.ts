@@ -44,10 +44,10 @@ const UAE_VAT_RATE = 0.05;
 export function calculateVat(
   lineItems: InvoiceLineItem[],
 ): VatInvoiceCalculation {
-  const subtotalAed = lineItems.reduce((sum, l) => sum + l.amountAed, 0);
+  const subtotalAed = lineItems.reduce((sum: any, l: any) => sum + l.amountAed, 0);
   const vatableAmountAed = lineItems
-    .filter((l) => l.vatApplicable)
-    .reduce((sum, l) => sum + l.amountAed, 0);
+    .filter((l: any) => l.vatApplicable)
+    .reduce((sum: any, l: any) => sum + l.amountAed, 0);
   const vatAmountAed = parseFloat((vatableAmountAed * UAE_VAT_RATE).toFixed(2));
   const totalAed = parseFloat((subtotalAed + vatAmountAed).toFixed(2));
 
@@ -89,7 +89,7 @@ export function buildZohoBooksExport(
   dueDate.setDate(dueDate.getDate() + dueDays);
   const dueDateStr = dueDate.toISOString().slice(0, 10);
 
-  return calc.lineItems.map((item) => ({
+  return calc.lineItems.map((item: any) => ({
     InvoiceNumber: invoiceNumber,
     CustomerName: customerName,
     InvoiceDate: invoiceDate,

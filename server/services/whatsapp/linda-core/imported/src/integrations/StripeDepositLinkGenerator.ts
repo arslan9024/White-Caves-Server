@@ -6,7 +6,12 @@
  */
 
 export class StripeDepositLinkGenerator {
-  constructor(config = {}) {
+  apiKey: any;
+  currency: any;
+  baseSuccessUrl: any;
+  baseCancelUrl: any;
+
+  constructor(config: Record<string, any> = {}) {
     this.apiKey = config.apiKey || process.env.STRIPE_SECRET_KEY || null;
     this.currency = (config.currency || 'AED').toUpperCase();
     this.baseSuccessUrl = config.baseSuccessUrl || 'https://botlinda.ai/payment/success';
@@ -23,7 +28,7 @@ export class StripeDepositLinkGenerator {
    * @param {string} [params.description]
    * @returns {Object} Structured checkout link metadata
    */
-  generateDepositSession(params) {
+  generateDepositSession(params: any) {
     const { leadId, propertyRef, depositAmount, currency = this.currency, description } = params;
     if (!leadId || !propertyRef || !depositAmount) {
       throw new Error('leadId, propertyRef, and depositAmount are required to create a deposit link');
@@ -52,7 +57,7 @@ export class StripeDepositLinkGenerator {
    * @param {Object} session
    * @returns {string}
    */
-  formatPaymentInvitation(session) {
+  formatPaymentInvitation(session: any) {
     const formattedAmount = Number(session.amount).toLocaleString('en-US');
     return [
       `💳 *Dubai Real Estate — Reservation Deposit Link*`,

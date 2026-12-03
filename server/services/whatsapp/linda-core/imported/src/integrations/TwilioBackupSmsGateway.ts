@@ -6,7 +6,10 @@
  */
 
 export class TwilioBackupSmsGateway {
-  constructor(config = {}) {
+  accountSid: any;
+  fromNumber: any;
+
+  constructor(config: Record<string, any> = {}) {
     this.accountSid = config.accountSid || process.env.TWILIO_ACCOUNT_SID || null;
     this.fromNumber = config.fromNumber || process.env.TWILIO_PHONE_NUMBER || '+1234567890';
   }
@@ -17,7 +20,7 @@ export class TwilioBackupSmsGateway {
    * @param {string} messageText
    * @returns {Object} Twilio REST request body
    */
-  createSmsPayload(toPhone, messageText) {
+  createSmsPayload(toPhone: any, messageText: any) {
     if (!toPhone || !messageText) {
       throw new Error('toPhone and messageText are required for SMS fallback');
     }

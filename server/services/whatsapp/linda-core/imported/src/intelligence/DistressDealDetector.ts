@@ -7,7 +7,9 @@
  */
 
 export class DistressDealDetector {
-  constructor({ distressThresholdPercent = 15 } = {}) {
+  distressThresholdPercent: any;
+
+  constructor({ distressThresholdPercent = 15 }: Record<string, any> = {}) {
     this.distressThresholdPercent = distressThresholdPercent;
   }
 
@@ -16,7 +18,7 @@ export class DistressDealDetector {
     askingPriceAed,
     buaSqft,
     benchmarkAvgPricePerSqft,
-  }) {
+  }: any) {
     if (!askingPriceAed || !buaSqft || !benchmarkAvgPricePerSqft) {
       return { isDistressDeal: false, discountPercent: 0 };
     }

@@ -102,11 +102,11 @@ userSchema.index({ role: 1 });
 userSchema.index({ 'kycStatus': 1 });
 userSchema.index({ nationality: 1 });
 
-userSchema.statics.getByRole = function(role) {
+userSchema.statics.getByRole = function(this: any, role: any) {
   return this.find({ role, isActive: true });
 };
 
-userSchema.statics.getRoleStats = function() {
+userSchema.statics.getRoleStats = function(this: any) {
   return this.aggregate([
     { $match: { isActive: true } },
     { $group: { _id: '$role', count: { $sum: 1 } } }

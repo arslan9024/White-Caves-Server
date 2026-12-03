@@ -40,24 +40,26 @@ const DAMAC_HILLS_2_PROJECTS = [
 ];
 
 class ProjectService {
+  projects: any;
+
   constructor() {
     this.projects = DAMAC_HILLS_2_PROJECTS;
   }
 
   getAllProjects() {
-    return this.projects.filter(p => p.category !== 'system');
+    return this.projects.filter((p: any) => p.category !== 'system');
   }
 
-  getProjectById(id) {
-    return this.projects.find(p => p.id === id);
+  getProjectById(id: any) {
+    return this.projects.find((p: any) => p.id === id);
   }
 
-  getProjectByName(name) {
-    return this.projects.find(p => p.name.toLowerCase() === name.toLowerCase());
+  getProjectByName(name: any) {
+    return this.projects.find((p: any) => p.name.toLowerCase() === name.toLowerCase());
   }
 
-  getProjectsByCategory(category) {
-    return this.projects.filter(p => p.category === category);
+  getProjectsByCategory(category: any) {
+    return this.projects.filter((p: any) => p.category === category);
   }
 
   getClusters() {
@@ -77,11 +79,11 @@ class ProjectService {
   }
 
   getBlocklistProject() {
-    return this.projects.find(p => p.name === 'Blocklist');
+    return this.projects.find((p: any) => p.name === 'Blocklist');
   }
 
   getProjectStats() {
-    const categories = {};
+    const categories: Record<string, any> = {};
     for (const project of this.projects) {
       if (!categories[project.category]) {
         categories[project.category] = 0;
@@ -94,16 +96,16 @@ class ProjectService {
     };
   }
 
-  searchProjects(query) {
+  searchProjects(query: any) {
     const lowerQuery = query.toLowerCase();
-    return this.projects.filter(p => 
+    return this.projects.filter((p: any) => 
       p.name.toLowerCase().includes(lowerQuery) ||
       p.category.toLowerCase().includes(lowerQuery)
     );
   }
 
-  addProject(project) {
-    const maxId = Math.max(...this.projects.map(p => p.id));
+  addProject(project: any) {
+    const maxId = Math.max(...this.projects.map((p: any) => p.id));
     const newProject = {
       id: maxId + 1,
       name: project.name,
@@ -114,16 +116,16 @@ class ProjectService {
     return newProject;
   }
 
-  updateProject(id, updates) {
-    const index = this.projects.findIndex(p => p.id === id);
+  updateProject(id: any, updates: any) {
+    const index = this.projects.findIndex((p: any) => p.id === id);
     if (index === -1) return null;
     
     this.projects[index] = { ...this.projects[index], ...updates };
     return this.projects[index];
   }
 
-  deleteProject(id) {
-    const index = this.projects.findIndex(p => p.id === id);
+  deleteProject(id: any) {
+    const index = this.projects.findIndex((p: any) => p.id === id);
     if (index === -1) return false;
     
     this.projects.splice(index, 1);

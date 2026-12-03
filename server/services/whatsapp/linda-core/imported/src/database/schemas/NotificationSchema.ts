@@ -29,7 +29,7 @@ const { Schema, model, models } = mongoose;
 // ====================================================================
 // HELPER: Safe model creation (avoids duplicate registration)
 // ====================================================================
-function safeModel(name, schema) {
+function safeModel(name: any, schema: any) {
   return models[name] || model(name, schema);
 }
 
@@ -168,7 +168,7 @@ NotificationRuleSchema.virtual('deliveryRate').get(function () {
 });
 
 // Static: find active rules by trigger type
-NotificationRuleSchema.statics.findByTrigger = function (triggerType) {
+NotificationRuleSchema.statics.findByTrigger = function (triggerType: any) {
   return this.find({ 'trigger.type': triggerType, active: true }).sort({ priority: 1 });
 };
 
@@ -349,7 +349,7 @@ NotificationSchema.methods.snooze = function (hours = 4) {
 };
 
 // Instance: mark failed
-NotificationSchema.methods.markFailed = function (error) {
+NotificationSchema.methods.markFailed = function (error: any) {
   this.status = 'failed';
   this.errorMessage = error;
   this.errorHistory.push({ error, retryNumber: this.retryCount });
@@ -379,8 +379,8 @@ NotificationSchema.statics.findPending = function (limit = 100) {
 };
 
 // Static: find by recipient phone
-NotificationSchema.statics.findByRecipient = function (phone, options = {}) {
-  const query = { 'recipient.phone': phone };
+NotificationSchema.statics.findByRecipient = function (phone: any, options: Record<string, any> = {}) {
+  const query: Record<string, any> = { 'recipient.phone': phone };
   if (options.status) query.status = options.status;
   if (options.triggerType) query.triggerType = options.triggerType;
   return this.find(query).sort({ createdAt: -1 }).limit(options.limit || 50);

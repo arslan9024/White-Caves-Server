@@ -6,6 +6,8 @@
  */
 
 export class LuxuryMaterialFinishDetector {
+  luxuryCatalog: any;
+
   constructor() {
     this.luxuryCatalog = [
       { brand: 'Calacatta / Statuario Marble', keywords: ['calacatta', 'statuario', 'carrara', 'italian marble'], tier: 'ULTRA_LUXURY' },
@@ -23,10 +25,10 @@ export class LuxuryMaterialFinishDetector {
    */
   evaluateFinishes(inputData = '') {
     const text = Array.isArray(inputData) ? inputData.join(' ').toLowerCase() : String(inputData).toLowerCase();
-    const identified = [];
+    const identified: any[] = [];
 
     for (const item of this.luxuryCatalog) {
-      if (item.keywords.some(kw => text.includes(kw))) {
+      if (item.keywords.some((kw: any) => text.includes(kw))) {
         identified.push({
           material: item.brand,
           tier: item.tier
@@ -39,7 +41,7 @@ export class LuxuryMaterialFinishDetector {
     return {
       score,
       identifiedFinishes: identified,
-      isUltraLuxury: identified.some(i => i.tier === 'ULTRA_LUXURY')
+      isUltraLuxury: identified.some((i: any) => i.tier === 'ULTRA_LUXURY')
     };
   }
 }

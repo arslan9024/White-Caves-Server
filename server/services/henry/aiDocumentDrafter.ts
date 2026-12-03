@@ -156,7 +156,7 @@ function callGroqAPI(
     temperature: 0.3,
   });
 
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve: any, reject: any) => {
     const req = https.request(
       {
         hostname: 'api.groq.com',
@@ -168,7 +168,7 @@ function callGroqAPI(
           'Content-Length': Buffer.byteLength(body),
         },
       },
-      (res) => {
+      (res: any) => {
         let data = '';
         res.on('data', (chunk: Buffer) => { data += chunk.toString(); });
         res.on('end', () => {

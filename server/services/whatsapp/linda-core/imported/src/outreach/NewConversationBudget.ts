@@ -14,12 +14,12 @@ import { phoneKey } from './OwnerPhoneNormalizer.js';
 
 const DEFAULT_FILE = path.join(process.cwd(), 'data', 'outreach', 'new-conversations.json');
 
-function positiveInt(value, fallback) {
+function positiveInt(value: any, fallback: any) {
   const number = Number(value);
   return Number.isInteger(number) && number >= 0 ? number : fallback;
 }
 
-function validTimezone(timezone) {
+function validTimezone(timezone: any) {
   try {
     new Intl.DateTimeFormat('en-US', { timeZone: timezone });
     return true;
@@ -30,7 +30,7 @@ function validTimezone(timezone) {
 
 export function newConversationConfig(env = process.env) {
   const timezone = [env.NEW_CONVERSATIONS_TIMEZONE, env.WORK_HOURS_TIMEZONE, 'Asia/Dubai']
-    .find(zone => zone && validTimezone(zone));
+    .find((zone: any) => zone && validTimezone(zone));
   return {
     monthlyLimit: positiveInt(env.NEW_CONVERSATIONS_MONTHLY_LIMIT, 30),
     dailyLimit: positiveInt(env.NEW_CONVERSATIONS_DAILY_LIMIT, 2),
@@ -40,41 +40,45 @@ export function newConversationConfig(env = process.env) {
 }
 
 /** Local calendar parts and the UTC offset (ms) of `date` in `timezone`. */
-export function zonedParts(timezone, date) {
+export function zonedParts(timezone: any, date: any) {
   const parts = Object.fromEntries(
     new Intl.DateTimeFormat('en-US', {
       timeZone: timezone, hourCycle: 'h23',
       year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit',
-    }).formatToParts(date).filter(part => part.type !== 'literal').map(part => [part.type, Number(part.value)]),
+    }).formatToParts(date).filter((part: any) => part.type !== 'literal').map((part: any) => [part.type, Number(part.value)]),
   );
   const asUtc = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);
   return { ...parts, offsetMs: asUtc - Math.floor(date.getTime() / 1000) * 1000 };
 }
 
-const pad = value => String(value).padStart(2, '0');
+const pad = (value: any) => String(value).padStart(2, '0');
 
-export function localDay(timezone, date) {
+export function localDay(timezone: any, date: any) {
   const p = zonedParts(timezone, date);
   return `${p.year}-${pad(p.month)}-${pad(p.day)}`;
 }
 
-export function localMonth(timezone, date) {
+export function localMonth(timezone: any, date: any) {
   return localDay(timezone, date).slice(0, 7);
 }
 
 /** Start of the next local day (offset taken at `date`; exact for fixed-offset zones such as Asia/Dubai). */
-export function nextLocalDayStart(timezone, date) {
+export function nextLocalDayStart(timezone: any, date: any) {
   const p = zonedParts(timezone, date);
   return new Date(Date.UTC(p.year, p.month - 1, p.day + 1) - p.offsetMs);
 }
 
-export function nextLocalMonthStart(timezone, date) {
+export function nextLocalMonthStart(timezone: any, date: any) {
   const p = zonedParts(timezone, date);
   return new Date(Date.UTC(p.year, p.month, 1) - p.offsetMs);
 }
 
 export class NewConversationBudget {
-  constructor({ file = DEFAULT_FILE, config = newConversationConfig(), now = () => new Date() } = {}) {
+    file: any;
+  config: any;
+  now: any;
+  entries: any;
+constructor({ file = DEFAULT_FILE, config = newConversationConfig(), now = () => new Date() }: Record<string, any> = {}) {
     this.file = file;
     this.config = config;
     this.now = now;
@@ -85,7 +89,7 @@ export class NewConversationBudget {
     if (this.entries) return this.entries;
     try {
       const data = JSON.parse(fs.readFileSync(this.file, 'utf8'));
-      this.entries = Array.isArray(data?.entries) ? data.entries.filter(entry => entry?.account && entry?.phone) : [];
+      this.entries = Array.isArray(data?.entries) ? data.entries.filter((entry: any) => entry?.account && entry?.phone) : [];
     } catch (error: any) {
       if (error.code !== 'ENOENT') throw new Error(`New-conversation ledger is unreadable (${this.file}): ${error.message}`);
       this.entries = [];
@@ -100,20 +104,20 @@ export class NewConversationBudget {
     fs.renameSync(temp, this.file);
   }
 
-  has(account, phone) {
+  has(account: any, phone: any) {
     const a = phoneKey(account);
     const p = phoneKey(phone);
-    return this.load().some(entry => entry.account === a && entry.phone === p);
+    return this.load().some((entry: any) => entry.account === a && entry.phone === p);
   }
 
-  usage(account, at = this.now()) {
+  usage(account: any, at = this.now()) {
     const { timezone, dailyLimit, monthlyLimit } = this.config;
     const a = phoneKey(account);
     const day = localDay(timezone, at);
     const month = day.slice(0, 7);
-    const mine = this.load().filter(entry => entry.account === a);
-    const usedToday = mine.filter(entry => entry.day === day).length;
-    const usedMonth = mine.filter(entry => entry.month === month).length;
+    const mine = this.load().filter((entry: any) => entry.account === a);
+    const usedToday = mine.filter((entry: any) => entry.day === day).length;
+    const usedMonth = mine.filter((entry: any) => entry.month === month).length;
     const dailyRemaining = Math.max(0, dailyLimit - usedToday);
     const monthlyRemaining = Math.max(0, monthlyLimit - usedMonth);
     return {
@@ -123,7 +127,7 @@ export class NewConversationBudget {
   }
 
   /** When the next slot opens after the budget is exhausted at `at`. */
-  retryAt(account, at = this.now()) {
+  retryAt(account: any, at = this.now()) {
     const usage = this.usage(account, at);
     if (usage.available > 0) return at;
     return usage.monthlyRemaining === 0
@@ -135,7 +139,7 @@ export class NewConversationBudget {
    * Records `phone` as a new conversation if the budget allows.
    * @returns {{allowed: true, counted: boolean} | {allowed: false, reason: string, retryAt: Date, usage: object}}
    */
-  reserve({ account, phone, source = 'unknown' }) {
+  reserve({ account, phone, source = 'unknown' }: any) {
     const a = phoneKey(account);
     const p = phoneKey(phone);
     if (!a || !p) throw new Error('reserve requires account and phone');
@@ -157,7 +161,7 @@ export class NewConversationBudget {
    * Records a new conversation that already happened outside Linda (started on the phone).
    * It counts toward the budget but is never refused, because the message was already sent.
    */
-  recordExternal({ account, phone, source = 'phone', at = this.now() }) {
+  recordExternal({ account, phone, source = 'phone', at = this.now() }: any) {
     const a = phoneKey(account);
     const p = phoneKey(phone);
     if (!a || !p) throw new Error('recordExternal requires account and phone');
@@ -169,9 +173,9 @@ export class NewConversationBudget {
   }
 
   /** Ledger entries of `account` in `month` (YYYY-MM), grouped by source. */
-  sources(account, month = localMonth(this.config.timezone, this.now())) {
+  sources(account: any, month = localMonth(this.config.timezone, this.now())) {
     const a = phoneKey(account);
-    const counts = {};
+    const counts: Record<string, any> = {};
     for (const entry of this.load()) {
       if (entry.account === a && entry.month === month) counts[entry.source] = (counts[entry.source] || 0) + 1;
     }

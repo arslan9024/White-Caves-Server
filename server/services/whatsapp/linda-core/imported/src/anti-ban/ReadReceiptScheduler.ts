@@ -7,7 +7,10 @@
  */
 
 export class ReadReceiptScheduler {
-  constructor({ minDelayMs = 2500, maxDelayMs = 8000 } = {}) {
+  minDelayMs: any;
+  maxDelayMs: any;
+
+  constructor({ minDelayMs = 2500, maxDelayMs = 8000 }: Record<string, any> = {}) {
     this.minDelayMs = minDelayMs;
     this.maxDelayMs = maxDelayMs;
   }
@@ -20,7 +23,7 @@ export class ReadReceiptScheduler {
     return clamped + jitter;
   }
 
-  scheduleMarkAsRead(chatId, messageLength = 20) {
+  scheduleMarkAsRead(chatId: any, messageLength = 20) {
     if (!chatId) throw new Error('chatId is required');
     const delay = this.calculateReadDelay(messageLength);
     return {

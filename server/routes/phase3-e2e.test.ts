@@ -52,8 +52,8 @@ describe('Phase 3: End-to-End WhatsApp CRM Pipeline', () => {
 
       // 4. Verify entity extraction
       expect(result.entities.length).toBeGreaterThan(2);
-      const hasLocation = result.entities.some(e => e.type === 'LOCATION');
-      const hasBedroms = result.entities.some(e => e.type === 'BEDROOMS');
+      const hasLocation = result.entities.some((e: any) => e.type === 'LOCATION');
+      const hasBedroms = result.entities.some((e: any) => e.type === 'BEDROOMS');
       expect(hasLocation || hasBedroms).toBe(true);
 
       // 5. Verify suggested response
@@ -309,7 +309,7 @@ describe('Phase 3: End-to-End WhatsApp CRM Pipeline', () => {
       expect(ctx.messageHistory.length).toBe(2);
 
       // Verify history is preserved
-      expect(ctx.messageHistory.map(m => m.content)).toEqual(['I want to buy', 'In Marina']);
+      expect(ctx.messageHistory.map((m: any) => m.content)).toEqual(['I want to buy', 'In Marina']);
     });
   });
 

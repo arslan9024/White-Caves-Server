@@ -29,7 +29,13 @@ import { fileURLToPath } from 'url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export class OperationalAnalytics {
-  constructor(organizerSheetId) {
+  organizerSheetId: any;
+  sheets: any;
+  auth: any;
+  hourlyStats: any;
+  logFile: any;
+
+  constructor(organizerSheetId: any) {
     this.organizerSheetId = organizerSheetId;
     this.sheets = null;
     this.auth = null;
@@ -77,7 +83,7 @@ export class OperationalAnalytics {
   /**
    * Initialize service with Google Sheets auth
    */
-  async initialize(credentials) {
+  async initialize(credentials: any) {
     try {
       this.auth = new google.auth.GoogleAuth({
         credentials,
@@ -105,7 +111,7 @@ export class OperationalAnalytics {
    *     success: true
    *   })
    */
-  logInteraction(interaction) {
+  logInteraction(interaction: any) {
     const enriched = {
       ...interaction,
       timestamp: new Date().toISOString(),
@@ -141,7 +147,7 @@ export class OperationalAnalytics {
     if (enriched.responseTime) {
       this.hourlyStats.summary.responseTimes.push(enriched.responseTime);
       this.hourlyStats.summary.avgResponseTime = 
-        this.hourlyStats.summary.responseTimes.reduce((a, b) => a + b, 0) / 
+        this.hourlyStats.summary.responseTimes.reduce((a: any, b: any) => a + b, 0) / 
         this.hourlyStats.summary.responseTimes.length;
     }
 
@@ -277,7 +283,7 @@ export class OperationalAnalytics {
    * Log interaction to file (fallback)
    * @private
    */
-  logToFile(interaction) {
+  logToFile(interaction: any) {
     try {
       const logsDir = path.join(__dirname, '../../logs');
       if (!fs.existsSync(logsDir)) {
@@ -295,11 +301,11 @@ export class OperationalAnalytics {
    * Sort object by values and return top N
    * @private
    */
-  sortObjectByValue(obj, topN = 10) {
+  sortObjectByValue(obj: any, topN = 10) {
     return Object.entries(obj)
-      .sort(([, a], [, b]) => b - a)
+      .sort(([, a]: any, [, b]: any) => b - a)
       .slice(0, topN)
-      .reduce((result, [key, value]) => {
+      .reduce((result: any, [key, value]: any) => {
         result[key] = value;
         return result;
       }, {});
@@ -333,7 +339,7 @@ export class OperationalAnalytics {
 
 🔝 TOP CODES (Last Hour):
 ${Object.entries(summary.topCodes).slice(0, 5)
-  .map(([code, count]) => `   ${code}: ${count}`)
+  .map(([code, count]: any) => `   ${code}: ${count}`)
   .join('\n') || '   None'}
 
 👥 ACTIVE CHATS:

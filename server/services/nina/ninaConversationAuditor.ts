@@ -322,7 +322,7 @@ export class NinaConversationAuditor {
       daysUntilExpiry?: number | null;
     }>
   ): NinaOwnerChatProfile[] {
-    return owners.map(o =>
+    return owners.map((o: any) =>
       this.auditPhoneNumber(o.ownerPhone, {
         ownerName: o.ownerName,
         cluster: o.cluster,

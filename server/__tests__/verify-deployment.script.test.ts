@@ -10,7 +10,7 @@ describe('verify-deployment script helpers', () => {
   it('checkSeoFiles detects local SEO files list', () => {
     const results = checkSeoFiles();
     expect(Array.isArray(results)).toBe(true);
-    expect(results.some(r => r.name.includes('robots.txt'))).toBe(true);
-    expect(results.some(r => r.name.includes('sitemap.xml'))).toBe(true);
+    expect(results.some((r: any) => r.name.includes('robots.txt'))).toBe(true);
+    expect(results.some((r: any) => r.name.includes('sitemap.xml'))).toBe(true);
   });
 });

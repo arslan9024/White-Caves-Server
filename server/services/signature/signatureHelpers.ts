@@ -1,12 +1,13 @@
+import crypto from 'crypto';
 import ContractSignature from '../../models/ContractSignature.js';
 import SignatureToken from '../../models/SignatureToken.js';
 import SignatureAudit from '../../models/SignatureAudit.js';
 import Contract from '../../models/Contract.js';
 
 export const signatureHelpers = {
-  async resendSigningRequest(signatureId) {
+  async resendSigningRequest(signatureId: any) {
     try {
-      const signature = await ContractSignature.findById(signatureId);
+      const signature: any = await ContractSignature.findById(signatureId);
       if (!signature) {
         throw new Error('Signature not found');
       }
@@ -21,7 +22,7 @@ export const signatureHelpers = {
       await signature.save();
 
       // Create audit log
-      await this.createAuditLog(signature.contractId, 'system', 'request_resent', {
+      await (this as any).createAuditLog(signature.contractId, 'system', 'request_resent', {
         signatureId,
         expiresAt: newExpiresAt,
       });
@@ -42,9 +43,9 @@ export const signatureHelpers = {
    * @param {String} signatureId - Signature ID
    * @returns {Promise<Object>} Cancelled signature
    */
-  async cancelSignatureRequest(signatureId) {
+  async cancelSignatureRequest(signatureId: any) {
     try {
-      const signature = await ContractSignature.findByIdAndUpdate(
+      const signature: any = await ContractSignature.findByIdAndUpdate(
         signatureId,
         { status: 'cancelled', cancelledAt: new Date() },
         { new: true }
@@ -55,7 +56,7 @@ export const signatureHelpers = {
       }
 
       // Create audit log
-      await this.createAuditLog(signature.contractId, 'system', 'request_cancelled', {
+      await (this as any).createAuditLog(signature.contractId, 'system', 'request_cancelled', {
         signatureId,
       });
 
@@ -70,22 +71,22 @@ export const signatureHelpers = {
    * @param {String} contractId - Contract ID
    * @returns {Promise<Object>} Signature statistics
    */
-  async getSignatureStats(contractId) {
+  async getSignatureStats(contractId: any) {
     try {
       const signatures = await ContractSignature.find({ contractId });
       const auditLogs = await SignatureAudit.find({ contractId }).sort({
         timestamp: -1,
       });
 
-      const stats = {
+      const stats: Record<string, any> = {
         contractId,
         totalSignatures: signatures.length,
-        signed: signatures.filter(s => s.status === 'signed').length,
-        pending: signatures.filter(s => s.status === 'pending').length,
-        expired: signatures.filter(s => s.status === 'expired').length,
-        cancelled: signatures.filter(s => s.status === 'cancelled').length,
+        signed: signatures.filter((s: any) => s.status === 'signed').length,
+        pending: signatures.filter((s: any) => s.status === 'pending').length,
+        expired: signatures.filter((s: any) => s.status === 'expired').length,
+        cancelled: signatures.filter((s: any) => s.status === 'cancelled').length,
         averageSigningTime: this.calculateAverageSigningTime(signatures),
-        lastActivity: auditLogs[0]?.timestamp || null,
+        lastActivity: (auditLogs[0] as any)?.timestamp || null,
         auditLogCount: auditLogs.length,
       };
 
@@ -100,14 +101,14 @@ export const signatureHelpers = {
    * @param {Array} signatures - Signature records
    * @returns {String} Human-readable average signing time
    */
-  calculateAverageSigningTime(signatures) {
-    const signedSignatures = signatures.filter(s => s.status === 'signed');
+  calculateAverageSigningTime(signatures: any) {
+    const signedSignatures = signatures.filter((s: any) => s.status === 'signed');
     if (signedSignatures.length === 0) return 'N/A';
 
-    const totalTime = signedSignatures.reduce((sum, sig) => {
+    const totalTime = signedSignatures.reduce((sum: any, sig: any) => {
       const created = new Date(sig.createdAt);
       const signed = new Date(sig.signedAt);
-      return sum + (signed - created);
+      return sum + (signed.getTime() - created.getTime());
     }, 0);
 
     const avgMs = totalTime / signedSignatures.length;
@@ -126,12 +127,12 @@ export const signatureHelpers = {
    * @param {Array} signerList - List of signers
    * @returns {Promise<Array>} Created signature requests
    */
-  async createBatchSignatureRequests(contractId, signerList) {
+  async createBatchSignatureRequests(contractId: any, signerList: any) {
     try {
-      const requests = [];
+      const requests: any[] = [];
 
       for (const signer of signerList) {
-        const request = await this.createSignatureRequest({
+        const request = await (this as any).createSignatureRequest({
           contractId,
           signerEmail: signer.email,
           signerRole: signer.role,
@@ -142,7 +143,7 @@ export const signatureHelpers = {
       }
 
       // Create audit log
-      await this.createAuditLog(contractId, 'system', 'batch_requests_created', {
+      await (this as any).createAuditLog(contractId, 'system', 'batch_requests_created', {
         count: requests.length,
       });
 

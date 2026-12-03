@@ -12,7 +12,7 @@ router.post('/aml/assess', async (req: any, res: any) => {
     
     const assessmentId = `AML-${Date.now()}-${Math.random().toString(36).substr(2, 6).toUpperCase()}`;
     
-    const assessment = new AMLRiskAssessment({
+    const assessment: any = new AMLRiskAssessment({
       assessmentId,
       entityType,
       entityId,
@@ -57,7 +57,7 @@ router.post('/aml/quick-score', async (req: any, res: any) => {
     const { amount, isCash, isPEP, nationality, priceDeviation, monthsSincePurchase } = req.body;
     
     let score = 0;
-    const factors = [];
+    const factors: any[] = [];
     
     if (amount > 2000000) {
       score += 30;
@@ -116,7 +116,7 @@ router.post('/aml/quick-score', async (req: any, res: any) => {
 
 router.get('/aml/:assessmentId', async (req: any, res: any) => {
   try {
-    const assessment = await AMLRiskAssessment.findOne({ assessmentId: req.params.assessmentId });
+    const assessment: any = await AMLRiskAssessment.findOne({ assessmentId: req.params.assessmentId });
     if (!assessment) return res.status(404).json({ success: false, error: 'Assessment not found' });
     res.json({ success: true, data: assessment });
   } catch (error: any) {
@@ -144,9 +144,9 @@ router.post('/commission/calculate', async (req: any, res: any) => {
       premium: 0,
       standard: 0
     };
-    effectiveRate += (tierAdjustments[tier] || 0);
+    effectiveRate += ((tierAdjustments as Record<string, any>)[tier] || 0);
     
-    adjustments.forEach(adj => {
+    adjustments.forEach((adj: any) => {
       effectiveRate += adj.percentage;
     });
     
@@ -180,7 +180,7 @@ router.post('/commission/calculate', async (req: any, res: any) => {
         },
         breakdown: {
           baseRate: baseRate + '%',
-          tierAdjustment: (tierAdjustments[tier] || 0) + '%',
+          tierAdjustment: ((tierAdjustments as Record<string, any>)[tier] || 0) + '%',
           customAdjustments: adjustments
         }
       }
@@ -193,7 +193,7 @@ router.post('/commission/calculate', async (req: any, res: any) => {
 router.post('/commission/create', async (req: any, res: any) => {
   try {
     const commissionId = `COM-${Date.now()}-${Math.random().toString(36).substr(2, 6).toUpperCase()}`;
-    const commission = new Commission({ ...req.body, commissionId });
+    const commission: any = new Commission({ ...req.body, commissionId });
     commission.calculateCommission();
     await commission.save();
     res.status(201).json({ success: true, data: commission });
@@ -204,7 +204,7 @@ router.post('/commission/create', async (req: any, res: any) => {
 
 router.get('/commission/:id', async (req: any, res: any) => {
   try {
-    const commission = await Commission.findOne({ commissionId: req.params.id });
+    const commission: any = await Commission.findOne({ commissionId: req.params.id });
     if (!commission) return res.status(404).json({ success: false, error: 'Commission not found' });
     res.json({ success: true, data: commission });
   } catch (error: any) {

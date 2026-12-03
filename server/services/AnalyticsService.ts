@@ -70,12 +70,12 @@ class AnalyticsService {
       }
 
       // Calculate stats
-      const vacantCount = properties.filter(p => p.status === 'Vacant').length;
-      const occupiedCount = properties.filter(p => p.status === 'Occupied').length;
-      const maintenanceCount = properties.filter(p => p.status === 'Maintenance').length;
-      const availableForLeaseCount = properties.filter(p => p.status === 'Available for Lease').length;
+      const vacantCount = properties.filter((p: any) => p.status === 'Vacant').length;
+      const occupiedCount = properties.filter((p: any) => p.status === 'Occupied').length;
+      const maintenanceCount = properties.filter((p: any) => p.status === 'Maintenance').length;
+      const availableForLeaseCount = properties.filter((p: any) => p.status === 'Available for Lease').length;
 
-      const totalPrice = properties.reduce((sum, p) => sum + (p.pricePerMonth || 0), 0);
+      const totalPrice = properties.reduce((sum: any, p: any) => sum + (p.pricePerMonth || 0), 0);
       const averagePrice = properties.length > 0 ? Math.round(totalPrice / properties.length) : 0;
       const totalPortfolioValue = totalPrice;
       const occupancyRate = properties.length > 0 
@@ -147,8 +147,8 @@ class AnalyticsService {
       }
 
       // Average price by area
-      const areaGroups = {};
-      properties.forEach(p => {
+      const areaGroups: Record<string, any> = {};
+      properties.forEach((p: any) => {
         if (!areaGroups[p.area]) {
           areaGroups[p.area] = { total: 0, count: 0 };
         }
@@ -157,15 +157,15 @@ class AnalyticsService {
       });
 
       const avgPriceByArea = Object.entries(areaGroups)
-        .map(([area, data]) => ({
+        .map(([area, data]: any) => ({
           area,
           avgPrice: Math.round(data.total / data.count),
           count: data.count
         }))
-        .sort((a, b) => b.avgPrice - a.avgPrice);
+        .sort((a: any, b: any) => b.avgPrice - a.avgPrice);
 
       // Price distribution ranges
-      const prices = properties.map(p => p.pricePerMonth || 0).sort((a, b) => a - b);
+      const prices = properties.map((p: any) => p.pricePerMonth || 0).sort((a: any, b: any) => a - b);
       const minPrice = prices[0];
       const maxPrice = prices[prices.length - 1];
       const medianPrice = prices[Math.floor(prices.length / 2)];
@@ -179,16 +179,16 @@ class AnalyticsService {
       ];
 
       const priceDistribution = {
-        ranges: priceRanges.map(range => ({
+        ranges: priceRanges.map((range: any) => ({
           range: range.label,
-          count: properties.filter(p => {
+          count: properties.filter((p: any) => {
             const price = p.pricePerMonth || 0;
             return price >= range.min && price < range.max;
           }).length
         }))
       };
 
-      const totalPortfolioValue = properties.reduce((sum, p) => sum + (p.pricePerMonth || 0), 0);
+      const totalPortfolioValue = properties.reduce((sum: any, p: any) => sum + (p.pricePerMonth || 0), 0);
 
       return {
         avgPriceByArea,
@@ -222,10 +222,10 @@ class AnalyticsService {
         };
       }
 
-      const vacantCount = properties.filter(p => p.status === 'Vacant').length;
-      const occupiedCount = properties.filter(p => p.status === 'Occupied').length;
-      const maintenanceCount = properties.filter(p => p.status === 'Maintenance').length;
-      const availableForLeaseCount = properties.filter(p => p.status === 'Available for Lease').length;
+      const vacantCount = properties.filter((p: any) => p.status === 'Vacant').length;
+      const occupiedCount = properties.filter((p: any) => p.status === 'Occupied').length;
+      const maintenanceCount = properties.filter((p: any) => p.status === 'Maintenance').length;
+      const availableForLeaseCount = properties.filter((p: any) => p.status === 'Available for Lease').length;
 
       const occupancyRate = properties.length > 0
         ? Math.round((occupiedCount / properties.length) * 100 * 10) / 10
@@ -236,7 +236,7 @@ class AnalyticsService {
         { status: 'Vacant', count: vacantCount, percentage: Math.round((vacantCount / properties.length) * 100 * 10) / 10 },
         { status: 'Maintenance', count: maintenanceCount, percentage: Math.round((maintenanceCount / properties.length) * 100 * 10) / 10 },
         { status: 'Available for Lease', count: availableForLeaseCount, percentage: Math.round((availableForLeaseCount / properties.length) * 100 * 10) / 10 }
-      ].filter(item => item.count > 0);
+      ].filter((item: any) => item.count > 0);
 
       return {
         occupancyRate,
@@ -254,7 +254,7 @@ class AnalyticsService {
   async getAreaAnalytics(area = null) { return getAreaAnalyticsHelper(this, area); }
   async getAllAreaAnalytics() { return getAllAreaAnalyticsHelper(this); }
   async getTrendData(startDate = null, endDate = null) { return getTrendDataHelper(this, startDate, endDate); }
-  aggregateByField(properties, field) { return aggregateByFieldHelper(this, properties, field); }
+  aggregateByField(properties: any, field: any) { return aggregateByFieldHelper(this, properties, field); }
   async getComparison(period = 'month') { return getComparisonHelper(this, period); }
   async exportDashboardData() { return exportDashboardDataHelper(this); }
 }

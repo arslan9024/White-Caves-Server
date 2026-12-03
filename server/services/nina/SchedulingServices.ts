@@ -1,6 +1,8 @@
 import { EventEmitter } from 'events';
 
 class ISOCountryMapper extends EventEmitter {
+  countryData: any;
+
   constructor() {
     super();
     this.countryData = {
@@ -25,9 +27,9 @@ class ISOCountryMapper extends EventEmitter {
     };
   }
 
-  analyzeNumber(fullNumber) {
+  analyzeNumber(fullNumber: any) {
     const cleanNumber = fullNumber.replace(/\D/g, '');
-    const sortedCodes = Object.keys(this.countryData).sort((a, b) => b.length - a.length);
+    const sortedCodes = Object.keys(this.countryData).sort((a: any, b: any) => b.length - a.length);
     
     for (const code of sortedCodes) {
       if (cleanNumber.startsWith(code)) {
@@ -51,12 +53,13 @@ class ISOCountryMapper extends EventEmitter {
 }
 
 class LocalTimeScheduler extends EventEmitter {
-  constructor() {
+    countryMapper: any;
+constructor() {
     super();
     this.countryMapper = new ISOCountryMapper();
   }
 
-  getLocalTime(timezone) {
+  getLocalTime(timezone: any) {
     const now = new Date();
     try {
       return new Date(now.toLocaleString('en-US', { timeZone: timezone }));
@@ -65,7 +68,7 @@ class LocalTimeScheduler extends EventEmitter {
     }
   }
 
-  isGoodTimeToSend(phoneNumber) {
+  isGoodTimeToSend(phoneNumber: any) {
     const info = this.countryMapper.analyzeNumber(phoneNumber);
     const localTime = this.getLocalTime(info.primaryTimezone || 'UTC');
     const hour = localTime.getHours();
@@ -91,7 +94,7 @@ class LocalTimeScheduler extends EventEmitter {
     return { allowed: true, localTime: localTime.toISOString(), timezone: info.primaryTimezone };
   }
 
-  getNextWorkingDay(date, weekend) {
+  getNextWorkingDay(date: any, weekend: any) {
     const nextDay = new Date(date);
     do {
       nextDay.setDate(nextDay.getDate() + 1);
@@ -102,7 +105,10 @@ class LocalTimeScheduler extends EventEmitter {
 }
 
 class StrictScheduleManager extends EventEmitter {
-  constructor() {
+    schedules: any;
+  hourlyCounts: any;
+  dailyCounts: any;
+constructor() {
     super();
     this.schedules = {
       offHours: [
@@ -124,7 +130,7 @@ class StrictScheduleManager extends EventEmitter {
     this.dailyCounts = {};
   }
 
-  isWithinSchedule(start, end) {
+  isWithinSchedule(start: any, end: any) {
     const now = new Date();
     const currentTime = now.getHours() * 100 + now.getMinutes();
     const startTime = parseInt(start.replace(':', ''));
@@ -211,7 +217,8 @@ class StrictScheduleManager extends EventEmitter {
 }
 
 class BehavioralSimulator extends EventEmitter {
-  constructor() {
+    humanPatterns: any;
+constructor() {
     super();
     this.humanPatterns = {
       typingSpeed: { slow: { min: 50, max: 150 }, medium: { min: 30, max: 80 }, fast: { min: 20, max: 50 } },
@@ -219,7 +226,7 @@ class BehavioralSimulator extends EventEmitter {
     };
   }
 
-  simulateTypingDelay(message) {
+  simulateTypingDelay(message: any) {
     const length = message.length;
     const charsPerMinute = 200 + Math.random() * 100;
     const baseTime = (length / charsPerMinute) * 60000;
@@ -241,7 +248,7 @@ class BehavioralSimulator extends EventEmitter {
     return pattern.min + Math.random() * (pattern.max - pattern.min);
   }
 
-  getRandomizedInterval(baseMs) {
+  getRandomizedInterval(baseMs: any) {
     const variance = 0.3;
     const minFactor = 1 - variance;
     const maxFactor = 1 + variance;
@@ -251,7 +258,8 @@ class BehavioralSimulator extends EventEmitter {
 }
 
 class OptOutDetector extends EventEmitter {
-  constructor() {
+    optOutKeywords: any;
+constructor() {
     super();
     this.optOutKeywords = {
       en: ['stop', 'unsubscribe', 'remove', 'do not send', 'opt-out', 'no more', 'cancel', 'quit'],
@@ -259,7 +267,7 @@ class OptOutDetector extends EventEmitter {
     };
   }
 
-  async checkOptOutStatus(messages) {
+  async checkOptOutStatus(messages: any) {
     for (const msg of messages) {
       if (msg.fromMe) continue;
       

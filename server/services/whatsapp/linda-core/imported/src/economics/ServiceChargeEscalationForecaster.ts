@@ -8,7 +8,9 @@ export class ServiceChargeEscalationForecaster {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  defaultAnnualInflationPct: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.defaultAnnualInflationPct = options.defaultAnnualInflationPct || 4.2; // Historical Mollak escalation rate
   }
 
@@ -20,9 +22,9 @@ export class ServiceChargeEscalationForecaster {
    * @param {number} [params.annualInflationPct]
    * @returns {Object}
    */
-  forecastEscalation({ currentSqFtRateAed, unitSqFt, annualInflationPct }) {
+  forecastEscalation({ currentSqFtRateAed, unitSqFt, annualInflationPct }: any) {
     const rate = (annualInflationPct || this.defaultAnnualInflationPct) / 100;
-    const projections = [];
+    const projections: any[] = [];
     let currentRate = currentSqFtRateAed;
 
     for (let year = 1; year <= 5; year++) {
@@ -35,7 +37,7 @@ export class ServiceChargeEscalationForecaster {
       });
     }
 
-    const fiveYearTotal = projections.reduce((acc, curr) => acc + curr.annualTotalAed, 0);
+    const fiveYearTotal = projections.reduce((acc: any, curr: any) => acc + curr.annualTotalAed, 0);
     const compoundIncreasePct = ((projections[4].ratePerSqFtAed - currentSqFtRateAed) / currentSqFtRateAed) * 100;
 
     return {

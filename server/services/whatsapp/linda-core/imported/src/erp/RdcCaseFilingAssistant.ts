@@ -14,7 +14,7 @@ export class RdcCaseFilingAssistant {
    * @param {boolean} [claim.hasNotaryEvictionNoticeServed=false]
    * @returns {Object}
    */
-  prepareRdcFilingGuidance(claim) {
+  prepareRdcFilingGuidance(claim: any) {
     // RDC court filing fee: 3.5% of annual rent (min AED 500, max AED 20,000)
     const baseCourtFeeAed = Math.max(500, Math.min(20000, Math.round(claim.annualContractRentAed * 0.035)));
     const translationAndAdminFeeAed = 1250;

@@ -119,7 +119,7 @@ export class EnhancedIntentDetectionService {
    * @param {Array} previousMessages - Last 5 messages for context
    * @returns {Object} Intent with type, confidence, sentiment, and reasoning
    */
-  static detectIntent(message, previousMessages = []) {
+  static detectIntent(message: any, previousMessages: any[] = []) {
     if (!message || typeof message !== 'string') {
       return {
         type: this.INTENT_TYPES.UNSURE,
@@ -135,7 +135,7 @@ export class EnhancedIntentDetectionService {
     const sentimentScore = Math.min(1, Math.max(-1, sentiment.comparative)); // Normalize to -1 to 1
 
     // Match against all patterns
-    let detectedIntents = [];
+    let detectedIntents: any[] = [];
     
     for (const [intentKey, pattern] of Object.entries(this.INTENT_PATTERNS)) {
       if (pattern.regex.test(message)) {
@@ -157,7 +157,7 @@ export class EnhancedIntentDetectionService {
     }
 
     // Sort by confidence and get top intent
-    detectedIntents.sort((a, b) => b.baseConfidence - a.baseConfidence);
+    detectedIntents.sort((a: any, b: any) => b.baseConfidence - a.baseConfidence);
     const topIntent = detectedIntents[0];
 
     // Adjust confidence based on context (previous messages)
@@ -186,7 +186,7 @@ export class EnhancedIntentDetectionService {
    * @param {String} detectedIntent
    * @returns {Number} Confidence boost from context (0-0.3)
    */
-  static analyzeContext(currentMessage, previousMessages, detectedIntent) {
+  static analyzeContext(currentMessage: any, previousMessages: any, detectedIntent: any) {
     if (!Array.isArray(previousMessages) || previousMessages.length === 0) return 0;
 
     let contextBoost = 0;
@@ -194,10 +194,10 @@ export class EnhancedIntentDetectionService {
     // Check if intent is consistent with conversation flow
     const recentIntents = previousMessages
       .slice(-3)
-      .map(msg => this.detectIntent(msg.content || '').type);
+      .map((msg: any) => this.detectIntent(msg.content || '').type);
 
     // Consistent intents get confidence boost
-    const matchingPreviousIntents = recentIntents.filter(intent => intent === detectedIntent).length;
+    const matchingPreviousIntents = recentIntents.filter((intent: any) => intent === detectedIntent).length;
     contextBoost = (matchingPreviousIntents / 3) * 0.2; // Max 20% boost from consistency
 
     // Check conversation progression
@@ -217,7 +217,7 @@ export class EnhancedIntentDetectionService {
    * @param {String} currentIntent
    * @returns {Number} Progression score (0-1)
    */
-  static analyzeProgression(lastMessages, currentMessage, currentIntent) {
+  static analyzeProgression(lastMessages: any, currentMessage: any, currentIntent: any) {
     // Natural progressions that should boost confidence
     const naturalProgressions = [
       { from: 'question', to: 'interested' },
@@ -233,7 +233,7 @@ export class EnhancedIntentDetectionService {
     const previousIntent = this.detectIntent(lastMessages[lastMessages.length - 1].content || '').type;
     
     const isNaturalProgression = naturalProgressions.some(
-      p => p.from === previousIntent && p.to === currentIntent
+      (p: any) => p.from === previousIntent && p.to === currentIntent
     );
 
     return isNaturalProgression ? 0.8 : 0.3;
@@ -244,7 +244,7 @@ export class EnhancedIntentDetectionService {
    * @param {Number} sentimentScore
    * @returns {String}
    */
-  static getSentimentLabel(sentimentScore) {
+  static getSentimentLabel(sentimentScore: any) {
     if (sentimentScore >= 0.5) return 'Very Positive';
     if (sentimentScore >= 0.1) return 'Positive';
     if (sentimentScore >= -0.1) return 'Neutral';
@@ -259,7 +259,7 @@ export class EnhancedIntentDetectionService {
    * @param {Number} sentiment
    * @returns {String}
    */
-  static generateReasoning(intentType, message, sentiment) {
+  static generateReasoning(intentType: any, message: any, sentiment: any) {
     const sentimentContext = sentiment > 0.5 ? 'with enthusiasm' : sentiment < -0.5 ? 'with concerns' : 'neutrally';
     
     const reasoningMap = {
@@ -280,10 +280,10 @@ export class EnhancedIntentDetectionService {
       qualified_prospect: `Demonstrated strong qualification signals`
     };
 
-    return reasoningMap[intentType] || 'Unable to determine intent';
+    return (reasoningMap as Record<string, any>)[intentType] || 'Unable to determine intent';
   }
 
-  static extractDeclineReason(message) { return extractDeclineReasonHelper(this, message); }
-  static assessQualification(messages) { return assessQualificationHelper(this, messages); }
+  static extractDeclineReason(message: any) { return extractDeclineReasonHelper(this, message); }
+  static assessQualification(messages: any) { return assessQualificationHelper(this, messages); }
 }
 export default EnhancedIntentDetectionService;

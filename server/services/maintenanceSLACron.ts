@@ -76,9 +76,9 @@ let cronTimer: NodeJS.Timeout | null = null;
 export const maintenanceSLACron = {
   start(intervalMs = 60 * 60 * 1000) {
     if (cronTimer) return;
-    processMaintenanceSLAChecks().catch(err => logger.error('Maintenance SLA cron initial run error', err));
+    processMaintenanceSLAChecks().catch((err: any) => logger.error('Maintenance SLA cron initial run error', err));
     cronTimer = setInterval(() => {
-      processMaintenanceSLAChecks().catch(err => logger.error('Maintenance SLA cron interval error', err));
+      processMaintenanceSLAChecks().catch((err: any) => logger.error('Maintenance SLA cron interval error', err));
     }, intervalMs);
     logger.info('Maintenance SLA cron started', { intervalMs });
   },

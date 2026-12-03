@@ -16,10 +16,11 @@ import CommunicationTemplate from '../../schemas/CommunicationTemplateSchema.js'
 import CommunicationLog from '../../schemas/CommunicationLogSchema.js';
 import { createHash } from 'node:crypto';
 import ContactConsentService from '../../../campaigns/ContactConsentService.js';
+import CommunicationService from '../CommunicationService.js';
 
 
 export const methodsPart2 = {
-  async sendTemplateMessage(options) {
+  async sendTemplateMessage(options: any) {
     try {
       const {
         templateId,
@@ -52,7 +53,7 @@ export const methodsPart2 = {
       }
 
       // 1. Load template
-      const template = await CommunicationTemplate.findOne({ templateId, status: 'active' });
+      const template: any = await CommunicationTemplate.findOne({ templateId, status: 'active' });
       if (!template) {
         return { success: false, error: `Active template ${templateId} not found` };
       }
@@ -70,7 +71,7 @@ export const methodsPart2 = {
       const renderedContent = template.render(variables, language || template.language);
 
       // 4. Create log entry
-      const log = new CommunicationLog({
+      const log: any = new CommunicationLog({
         logId: CommunicationLog.generateLogId(),
         templateId: template.templateId,
         templateName: template.name,
@@ -105,7 +106,7 @@ export const methodsPart2 = {
           template.usage.totalSent += 1;
           template.usage.lastUsedAt = new Date();
           await template.save();
-        } catch (sendError) {
+        } catch (sendError: any) {
           await log.markFailed(sendError.message, 'SEND_FAILED');
           template.usage.totalFailed += 1;
           await template.save();
@@ -129,7 +130,7 @@ export const methodsPart2 = {
     }
   },
 
-  async sendDirectMessage(options) {
+  async sendDirectMessage(options: any) {
     try {
       const {
         recipientPhone,
@@ -162,7 +163,7 @@ export const methodsPart2 = {
         }
       }
 
-      const log = new CommunicationLog({
+      const log: any = new CommunicationLog({
         logId: CommunicationLog.generateLogId(),
         sentBy: sentBy || 'system',
         sentFrom,
@@ -187,7 +188,7 @@ export const methodsPart2 = {
         try {
           await sendFn(recipientPhone, content);
           await log.markSent();
-        } catch (sendError) {
+        } catch (sendError: any) {
           await log.markFailed(sendError.message, 'SEND_FAILED');
         }
       }

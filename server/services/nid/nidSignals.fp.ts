@@ -90,7 +90,7 @@ export function computeStigmergyScore(input: StigmergyInput): StigmergyResult {
   const recencyScore = 60 * Math.exp(-ageHours / 12);
 
   const text = (input.text ?? '').toLowerCase();
-  const keywordHits = SURGE_KEYWORDS.filter((kw) => text.includes(kw)).length;
+  const keywordHits = SURGE_KEYWORDS.filter((kw: any) => text.includes(kw)).length;
   const intentScore = Math.min(35, keywordHits * 12);
   const boost = Math.max(0, Math.min(15, input.priorityBoost ?? 0));
 

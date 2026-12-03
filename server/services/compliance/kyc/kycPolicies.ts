@@ -78,7 +78,7 @@ const KYC_AML_POLICIES = {
 export { KYC_AML_POLICIES };
 
 export class KYCPolicyEngine {
-  static getTransactionValueCategory(amountAED) {
+  static getTransactionValueCategory(amountAED: any) {
     if (amountAED < 50000) return 'below_50k';
     if (amountAED < 500000) return '50k_to_500k';
     if (amountAED < 2000000) return '500k_to_2m';
@@ -86,29 +86,29 @@ export class KYCPolicyEngine {
     return 'above_10m';
   }
   
-  static getNationalityRiskCategory(nationality) {
+  static getNationalityRiskCategory(nationality: any) {
     const normalizedNationality = nationality?.toLowerCase() || '';
     
-    if (KYC_AML_POLICIES.gccCountries.some(c => normalizedNationality.includes(c))) {
+    if (KYC_AML_POLICIES.gccCountries.some((c: any) => normalizedNationality.includes(c))) {
       return 'gcc';
     }
-    if (KYC_AML_POLICIES.highRiskCountries.fatfBlacklist.some(c => normalizedNationality.includes(c))) {
+    if (KYC_AML_POLICIES.highRiskCountries.fatfBlacklist.some((c: any) => normalizedNationality.includes(c))) {
       return 'fatf_blacklist';
     }
-    if (KYC_AML_POLICIES.highRiskCountries.sanctioned.some(c => normalizedNationality.includes(c))) {
+    if (KYC_AML_POLICIES.highRiskCountries.sanctioned.some((c: any) => normalizedNationality.includes(c))) {
       return 'sanctioned_country';
     }
-    if (KYC_AML_POLICIES.highRiskCountries.fatfGreylist.some(c => normalizedNationality.includes(c))) {
+    if (KYC_AML_POLICIES.highRiskCountries.fatfGreylist.some((c: any) => normalizedNationality.includes(c))) {
       return 'high_risk_country';
     }
     
     return 'low_risk_country';
   }
   
-  static calculateRiskScore(factors) {
-    const matrix = KYC_AML_POLICIES.riskScoringMatrix;
+  static calculateRiskScore(factors: any) {
+    const matrix: Record<string, any> = KYC_AML_POLICIES.riskScoringMatrix;
     let score = 0;
-    const breakdown = {};
+    const breakdown: Record<string, any> = {};
     
     if (factors.customerType && matrix.customerType[factors.customerType] !== undefined) {
       const value = matrix.customerType[factors.customerType];
@@ -161,7 +161,7 @@ export class KYCPolicyEngine {
     };
   }
   
-  static categorizeOccupation(occupation) {
+  static categorizeOccupation(occupation: any) {
     const normalized = occupation?.toLowerCase() || '';
     
     if (normalized.includes('unemployed')) return 'unemployed';
@@ -170,12 +170,12 @@ export class KYCPolicyEngine {
     if (normalized.includes('investor')) return 'investor';
     if (normalized.includes('owner') || normalized.includes('entrepreneur') || normalized.includes('ceo') || normalized.includes('director')) return 'business_owner';
     if (normalized.includes('self') || normalized.includes('freelance') || normalized.includes('consultant')) return 'self_employed';
-    if (['casino', 'gambling', 'arms', 'weapons', 'crypto', 'money exchange', 'precious metals'].some(r => normalized.includes(r))) return 'high_risk_profession';
+    if (['casino', 'gambling', 'arms', 'weapons', 'crypto', 'money exchange', 'precious metals'].some((r: any) => normalized.includes(r))) return 'high_risk_profession';
     
     return 'employed';
   }
   
-  static getRiskCategory(score) {
+  static getRiskCategory(score: any) {
     const thresholds = KYC_AML_POLICIES.riskThresholds;
     if (score <= thresholds.low.max) return 'LOW';
     if (score <= thresholds.medium.max) return 'MEDIUM';
@@ -183,11 +183,11 @@ export class KYCPolicyEngine {
     return 'PROHIBITED';
   }
   
-  static async screenForPEP(name, nationality, occupation) {
+  static async screenForPEP(name: any, nationality: any, occupation: any) {
     const normalizedName = name?.toLowerCase() || '';
     const normalizedOccupation = occupation?.toLowerCase() || '';
     
-    const isPEP = KYC_AML_POLICIES.pepKeywords.some(keyword => 
+    const isPEP = KYC_AML_POLICIES.pepKeywords.some((keyword: any) => 
       normalizedOccupation.includes(keyword) || normalizedName.includes(keyword)
     );
     
@@ -203,9 +203,9 @@ export class KYCPolicyEngine {
     };
   }
   
-  static async checkSanctions(name, nationality, emiratesId) {
+  static async checkSanctions(name: any, nationality: any, emiratesId: any) {
     const sanctionedNationality = KYC_AML_POLICIES.highRiskCountries.fatfBlacklist.some(
-      c => nationality?.toLowerCase().includes(c)
+      (c: any) => nationality?.toLowerCase().includes(c)
     );
     
     return {
@@ -225,7 +225,7 @@ export class KYCPolicyEngine {
     };
   }
   
-  static validateEmiratesId(emiratesId) {
+  static validateEmiratesId(emiratesId: any) {
     if (!emiratesId) return { valid: false, error: 'Emirates ID is required' };
     
     const cleaned = emiratesId.replace(/[-\s]/g, '');

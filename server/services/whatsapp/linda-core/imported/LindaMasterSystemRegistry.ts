@@ -105,7 +105,7 @@ export class LindaMasterSystemRegistry {
   private readonly completedUpgradesCount = 300;
 
   getSystemPosture(): LindaSystemPosture {
-    const totalTarget = this.pillars.reduce((acc, p) => acc + p.targetUpgrades, 0);
+    const totalTarget = this.pillars.reduce((acc: any, p: any) => acc + p.targetUpgrades, 0);
 
     return {
       system: 'WhatsApp Bot Linda — Dubai Real Estate Operations Center',
@@ -114,7 +114,7 @@ export class LindaMasterSystemRegistry {
       targetUpgrades: totalTarget,
       implementedUpgrades: this.completedUpgradesCount,
       completionRatePercent: 100,
-      pillars: this.pillars.map(p => ({
+      pillars: this.pillars.map((p: any) => ({
         ...p,
         status: 'COMPLETE',
         implementedCount: p.targetUpgrades,

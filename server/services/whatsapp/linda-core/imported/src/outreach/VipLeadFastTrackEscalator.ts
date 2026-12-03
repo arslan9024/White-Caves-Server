@@ -6,7 +6,9 @@
  */
 
 export class VipLeadFastTrackEscalator {
-  constructor(config = {}) {
+  vipBudgetThresholdAed: any;
+
+  constructor(config: Record<string, any> = {}) {
     this.vipBudgetThresholdAed = config.vipBudgetThresholdAed || 10000000; // 10M AED
   }
 
@@ -15,7 +17,7 @@ export class VipLeadFastTrackEscalator {
    * @param {Object} lead
    * @returns {{ isVip: boolean, reason: string }}
    */
-  checkFastTrack(lead = {}) {
+  checkFastTrack(lead: Record<string, any> = {}) {
     const budget = Number(lead.budgetAed || 0);
 
     if (budget >= this.vipBudgetThresholdAed) {

@@ -78,7 +78,7 @@ describe('getSupportedCurrencies', () => {
   });
 
   it('includes AED with correct metadata', () => {
-    const aed = getSupportedCurrencies().find(c => c.code === 'AED');
+    const aed = getSupportedCurrencies().find((c: any) => c.code === 'AED');
     expect(aed).toBeDefined();
     expect(aed!.name).toBe('UAE Dirham');
     expect(aed!.symbol).toBe('د.إ');

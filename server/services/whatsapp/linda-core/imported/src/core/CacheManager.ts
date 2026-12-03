@@ -22,7 +22,16 @@
 import { EventEmitter } from 'events';
 
 class CacheManager extends EventEmitter {
-  constructor(options = {}) {
+    cleanupTimer: any;
+maxMemoryMB: any;
+  defaultTTL: any;
+  cleanupInterval: any;
+  useRedis: any;
+  redisClient: any;
+  cache: any;
+  stats: any;
+
+  constructor(options: Record<string, any> = {}) {
     super();
 
     // Configuration
@@ -53,7 +62,7 @@ class CacheManager extends EventEmitter {
    * @param {number} ttl - Time to live in seconds (optional)
    * @returns {boolean} - Success status
    */
-  set(key, value, ttl = this.defaultTTL) {
+  set(key: any, value: any, ttl = this.defaultTTL) {
     try {
       if (!key) throw new Error('Cache key is required');
 
@@ -81,7 +90,7 @@ class CacheManager extends EventEmitter {
           `cache:${key}`,
           ttl,
           JSON.stringify(value)
-        ).catch(err => console.warn(`Redis set error: ${err.message}`));
+        ).catch((err: any) => console.warn(`Redis set error: ${err.message}`));
       }
 
       return true;
@@ -96,7 +105,7 @@ class CacheManager extends EventEmitter {
    * @param {string} key - Cache key
    * @returns {*} - Cached value or null
    */
-  get(key) {
+  get(key: any) {
     try {
       if (!key) return null;
 
@@ -131,7 +140,7 @@ class CacheManager extends EventEmitter {
    * @param {string} key - Cache key
    * @returns {boolean} - Success status
    */
-  delete(key) {
+  delete(key: any) {
     try {
       const existed = this.cache.has(key);
       this.cache.delete(key);
@@ -141,7 +150,7 @@ class CacheManager extends EventEmitter {
 
         // Remove from Redis
         if (this.useRedis && this.redisClient) {
-          this.redisClient.del(`cache:${key}`).catch(err =>
+          this.redisClient.del(`cache:${key}`).catch((err: any) =>
             console.warn(`Redis delete error: ${err.message}`)
           );
         }
@@ -166,7 +175,7 @@ class CacheManager extends EventEmitter {
    * @param {string} key - Cache key
    * @returns {boolean}
    */
-  has(key) {
+  has(key: any) {
     const entry = this.cache.get(key);
     if (!entry) return false;
     if (entry.expireAt < Date.now()) {
@@ -201,7 +210,7 @@ class CacheManager extends EventEmitter {
   keys(pattern = '*') {
     const pattern_regex = `^${pattern.replace(/\*/g, '.*')}$`;
     const regex = new RegExp(pattern_regex);
-    return Array.from(this.cache.keys()).filter(key => regex.test(key));
+    return Array.from(this.cache.keys()).filter((key: any) => regex.test(key));
   }
 
   /**
@@ -209,7 +218,7 @@ class CacheManager extends EventEmitter {
    * @param {string} pattern - Pattern to match
    * @returns {*} - First matching value or null
    */
-  getByPattern(pattern) {
+  getByPattern(pattern: any) {
     const matchingKeys = this.keys(pattern);
     if (matchingKeys.length === 0) return null;
     return this.get(matchingKeys[0]);
@@ -220,11 +229,11 @@ class CacheManager extends EventEmitter {
    * @param {string} pattern - Pattern to match
    * @returns {Array} - Matching values
    */
-  getAllByPattern(pattern) {
+  getAllByPattern(pattern: any) {
     const matchingKeys = this.keys(pattern);
     return matchingKeys
-      .map(key => this.get(key))
-      .filter(value => value !== null);
+      .map((key: any) => this.get(key))
+      .filter((value: any) => value !== null);
   }
 
   /**
@@ -234,7 +243,7 @@ class CacheManager extends EventEmitter {
    * @param {number} ttl - TTL in seconds
    * @returns {*} - Cached or new value
    */
-  async getOrSet(key, valueGetter, ttl = this.defaultTTL) {
+  async getOrSet(key: any, valueGetter: any, ttl = this.defaultTTL) {
     const cached = this.get(key);
     if (cached !== null) return cached;
 
@@ -252,13 +261,13 @@ class CacheManager extends EventEmitter {
    * Estimate size of value in bytes
    * @private
    */
-  estimateSize(value) {
+  estimateSize(value: any) {
     if (value === null || value === undefined) return 0;
     if (typeof value === 'string') return value.length;
     if (typeof value === 'number') return 8;
     if (typeof value === 'boolean') return 4;
     if (Array.isArray(value)) {
-      return value.reduce((sum, item) => sum + this.estimateSize(item), 0);
+      return value.reduce((sum: any, item: any) => sum + this.estimateSize(item), 0);
     }
     if (typeof value === 'object') {
       return JSON.stringify(value).length;

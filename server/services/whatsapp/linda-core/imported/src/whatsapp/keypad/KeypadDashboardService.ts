@@ -25,7 +25,10 @@ import { KeypadActionExecutor } from './KeypadActionExecutor.js';
 const logger = new Logger('KeypadDashboardService');
 
 export class KeypadDashboardService {
-  constructor(deps = {}) {
+  sessionTracker: any;
+  executor: any;
+
+  constructor(deps: Record<string, any> = {}) {
     this.sessionTracker = deps.sessionTracker || keypadSessionTracker;
     this.executor = deps.executor || new KeypadActionExecutor(deps);
   }
@@ -37,7 +40,7 @@ export class KeypadDashboardService {
    * @param {boolean} isMasterSender - Whether sender is an authorized master
    * @returns {boolean}
    */
-  shouldHandle(msg, isMasterSender = false) {
+  shouldHandle(msg: any, isMasterSender = false) {
     if (!msg || msg.fromMe || msg.isGroupMsg || !isMasterSender) {
       return false;
     }
@@ -78,7 +81,7 @@ export class KeypadDashboardService {
    * @param {object} [client] - Primary client instance
    * @returns {Promise<boolean>}
    */
-  async handleMessage(msg, client = null) {
+  async handleMessage(msg: any, client = null) {
     const sender = msg.from;
     const text = String(msg.body || '').trim().toLowerCase();
     const session = this.sessionTracker.getSession(sender);
@@ -125,7 +128,7 @@ export class KeypadDashboardService {
     }
 
     // ── 4. Direct Code Execution (e.g. "3.1", "1.2") ──
-    const directMatch = findOptionByCode(text);
+    const directMatch: any = findOptionByCode(text);
     if (directMatch) {
       const { menu, option } = directMatch;
       if (option.action) {
@@ -144,7 +147,7 @@ export class KeypadDashboardService {
 
     // ── 5. Context-Aware Digit Selection from Current Menu ──
     const currentMenu = getMenu(session.menuId) || getMenu('root');
-    const selectedOption = currentMenu.options.find((opt) => opt.key === text || opt.code === text);
+    const selectedOption = currentMenu.options.find((opt: any) => opt.key === text || opt.code === text);
 
     if (selectedOption) {
       // Sub-menu transition
@@ -172,7 +175,7 @@ export class KeypadDashboardService {
     return true;
   }
 
-  async _sendFormattedResult(msg, outputText, returnMenuId, client) {
+  async _sendFormattedResult(msg: any, outputText: any, returnMenuId: any, client: any) {
     const navFooter = `\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n[0] ⬅️ Back | [00] 🏠 Home Menu`;
     const fullText = `${outputText}${navFooter}`;
     const chunks = chunkOutput(fullText, 3500);
@@ -186,13 +189,13 @@ export class KeypadDashboardService {
     }
   }
 
-  async _sendReply(msg, text, client) {
+  async _sendReply(msg: any, text: any, client: any) {
     const opts = { allowClosedCirclePrompt: true };
     if (msg && typeof msg.reply === 'function') {
       try {
         await msg.reply(text, undefined, opts);
         return;
-      } catch (_) {
+      } catch (_: any) {
         /* fallback to client.sendMessage */
       }
     }

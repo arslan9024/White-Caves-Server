@@ -11,7 +11,7 @@ export class CspHeaderEnforcer {
    * @param {Object} [options]
    * @returns {Object} Headers map
    */
-  getSecurityHeaders(options = {}) {
+  getSecurityHeaders(options: Record<string, any> = {}) {
     const isProd = options.isProduction ?? (process.env.NODE_ENV === 'production');
 
     return {

@@ -13,7 +13,9 @@
 
 import notificationService from '../services/NotificationService.js';
 
+
 class NotificationCommands {
+  [key: string]: any;
 
   // ── Command registry ─────────────────────────────────────────
   static getCommands() {
@@ -35,7 +37,7 @@ class NotificationCommands {
   }
 
   // ── Central command router ────────────────────────────────────
-  static async handle(command, args, context = {}) {
+  static async handle(command: any, args: any, context: Record<string, any> = {}) {
     try {
       switch (command) {
         case '!notif-rules':      return await this.handleListRules();
@@ -79,13 +81,13 @@ class NotificationCommands {
     return msg;
   }
 
-  static async handleCreateRule(args) {
+  static async handleCreateRule(args: any) {
     const parsed = this._parseArgs(args);
     if (!parsed.name || !parsed.trigger) {
       return '❌ Usage: *!create-rule* name=Lease Alert|trigger=lease_expiry|target=tenant|days=30|priority=high';
     }
 
-    const data = {
+    const data: Record<string, any> = {
       name: parsed.name,
       trigger: {
         type: parsed.trigger,
@@ -108,7 +110,7 @@ class NotificationCommands {
       + `📊 Priority: ${data.priority}`;
   }
 
-  static async handleToggleRule(args) {
+  static async handleToggleRule(args: any) {
     const ruleId = args?.trim();
     if (!ruleId) return '❌ Usage: *!toggle-rule* NR-XXXXX';
 
@@ -120,7 +122,7 @@ class NotificationCommands {
       + `🆔 ${result.rule.ruleId}`;
   }
 
-  static async handleDeleteRule(args) {
+  static async handleDeleteRule(args: any) {
     const ruleId = args?.trim();
     if (!ruleId) return '❌ Usage: *!delete-rule* NR-XXXXX';
 
@@ -149,7 +151,7 @@ class NotificationCommands {
     let msg = `🔍 Scanner Results\n━━━━━━━━━━━━━━━━━━━\n\n`;
 
     const scanners = result.results || {};
-    for (const [name, res] of Object.entries(scanners)) {
+    for (const [name, res] of Object.entries<any>(scanners)) {
       const icon = res.success ? '✅' : '❌';
       msg += `${icon} ${name}: ${res.generated || 0} generated`;
       if (res.message) msg += ` (${res.message})`;
@@ -190,7 +192,7 @@ class NotificationCommands {
     return text;
   }
 
-  static async handleMyNotifications(context) {
+  static async handleMyNotifications(context: any) {
     const phone = context.senderPhone || context.from;
     if (!phone) return '❌ Could not determine your phone number.';
 
@@ -201,11 +203,11 @@ class NotificationCommands {
     let msg = `📬 Your Notifications (${result.stats.total})\n━━━━━━━━━━━━━━━━━━━\n`;
 
     for (const n of result.notifications) {
-      const statusIcon = {
+      const statusIcon = ({
         pending: '⏳', sent: '📤', delivered: '📬', read: '👁️',
         acknowledged: '✅', failed: '❌', cancelled: '🚫', snoozed: '😴',
         escalated: '🔺', suppressed: '🔇'
-      }[n.status] || '❓';
+      } as Record<string, string>)[n.status] || '❓';
 
       msg += `\n${statusIcon} *${n.subject || n.triggerType}*\n`
         + `   ID: \`${n.notificationId}\`\n`
@@ -220,7 +222,7 @@ class NotificationCommands {
 
   // ── Lifecycle actions ─────────────────────────────────────────
 
-  static async handleAcknowledge(args) {
+  static async handleAcknowledge(args: any) {
     const notifId = args?.trim();
     if (!notifId) return '❌ Usage: *!acknowledge* NOTIF-XXXXX';
 
@@ -230,7 +232,7 @@ class NotificationCommands {
     return `✅ Notification Acknowledged\n🆔 ${result.notification.notificationId}`;
   }
 
-  static async handleSnooze(args) {
+  static async handleSnooze(args: any) {
     const parsed = this._parseArgs(args);
     const notifId = parsed._positional;
     const hours = parseInt(parsed.hours) || 4;
@@ -245,7 +247,7 @@ class NotificationCommands {
       + `⏰ Snoozed until: ${result.snoozedUntil ? new Date(result.snoozedUntil).toLocaleString() : 'N/A'}`;
   }
 
-  static async handleSuppress(args, context) {
+  static async handleSuppress(args: any, context: any) {
     const parsed = this._parseArgs(args);
     const phone = parsed.phone || context.senderPhone || context.from;
     const triggerType = parsed.trigger || parsed._positional;
@@ -264,10 +266,10 @@ class NotificationCommands {
   }
 
   // ── Argument parser ───────────────────────────────────────────
-  static _parseArgs(argString) {
+  static _parseArgs(argString: any) {
     if (!argString || !argString.trim()) return {};
-    const result = {};
-    const parts = argString.trim().split('|').map(p => p.trim()).filter(Boolean);
+    const result: Record<string, any> = {};
+    const parts = argString.trim().split('|').map((p: any) => p.trim()).filter(Boolean);
 
     for (const part of parts) {
       if (part.includes('=')) {

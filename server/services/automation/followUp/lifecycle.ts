@@ -41,7 +41,7 @@ export async function resumeSequence(sequenceId: string): Promise<void> {
   // Reschedule the next pending step from now (preserving original delays)
   if (nextPending) {
     const cadence = getCadenceForTier(sequence.cadenceType);
-    const stepDef = cadence.steps.find(s => s.stepNumber === nextPending.stepNumber);
+    const stepDef = cadence.steps.find((s: any) => s.stepNumber === nextPending.stepNumber);
     const newScheduledAt = new Date(now.getTime() + (stepDef?.delayMs || 3600000));
 
     await prisma.followUpStep.update({
@@ -149,7 +149,7 @@ export async function getSequenceSummary(sequenceId: string): Promise<SequenceSu
     startedAt: sequence.startedAt,
     nextStepAt: sequence.nextStepAt,
     completedAt: sequence.completedAt,
-    steps: sequence.steps.map(s => ({
+    steps: sequence.steps.map((s: any) => ({
       stepNumber: s.stepNumber,
       channel: s.channel,
       status: s.status,
@@ -168,7 +168,7 @@ export async function getLeadSequences(leadId: string): Promise<SequenceSummary[
     orderBy: { createdAt: 'desc' },
   });
 
-  return sequences.map(seq => ({
+  return sequences.map((seq: any) => ({
     id: seq.id,
     cadenceType: seq.cadenceType,
     status: seq.status,
@@ -177,7 +177,7 @@ export async function getLeadSequences(leadId: string): Promise<SequenceSummary[
     startedAt: seq.startedAt,
     nextStepAt: seq.nextStepAt,
     completedAt: seq.completedAt,
-    steps: seq.steps.map(s => ({
+    steps: seq.steps.map((s: any) => ({
       stepNumber: s.stepNumber,
       channel: s.channel,
       status: s.status,

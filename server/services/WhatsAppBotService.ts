@@ -210,7 +210,7 @@ class WhatsAppBotService {
     }
 
     try {
-      const paramTexts = parameters?.map(p => p.text);
+      const paramTexts = parameters?.map((p: any) => p.text);
       const messageId = await this.sendWithRetry(
         () => this.client!.sendTemplate(phoneNumber, templateName, paramTexts),
         `sendTemplateMessage:${templateName}:${phoneNumber}`

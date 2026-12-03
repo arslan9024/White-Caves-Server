@@ -7,7 +7,7 @@
  */
 
 export class MarketEventTriggerNotifier {
-  formatMarketAlert(eventType, { community = 'Dubai', metricChange = '0.5%' } = {}) {
+  formatMarketAlert(eventType: any, { community = 'Dubai', metricChange = '0.5%' }: Record<string, any> = {}) {
     switch (eventType) {
       case 'INTEREST_RATE_CUT':
         return `Market Update: UAE Central Bank interest rates have reduced by ${metricChange}, lowering monthly mortgage installments across prime Dubai communities. Would you like an updated mortgage calculation?`;

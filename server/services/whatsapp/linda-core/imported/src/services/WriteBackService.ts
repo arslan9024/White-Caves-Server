@@ -22,6 +22,11 @@ import { google } from 'googleapis';
 import { getPowerAgent } from '../integrations/google/api/main.js';
 
 class WriteBackService {
+  sheetId: any;
+  sheets: any;
+  nextRowIndex: any;
+  counters: any;
+
   constructor(sheetId = '1yyPp2fP1shP9KY2fDY0kKTSmTvdvE_M2FsJDjoAyvdk') {
     this.sheetId = sheetId;
     this.sheets = null;
@@ -80,7 +85,7 @@ class WriteBackService {
   /**
    * Assign unique code based on record type
    */
-  assignCode(record) {
+  assignCode(record: any) {
     const recordStr = Object.values(record).join('|').toLowerCase();
     
     let code = '';
@@ -100,7 +105,7 @@ class WriteBackService {
   /**
    * Validate lead data
    */
-  validateLead(lead) {
+  validateLead(lead: any) {
     if (!lead || typeof lead !== 'object') {
       return { valid: false, error: 'Lead must be an object' };
     }
@@ -111,7 +116,7 @@ class WriteBackService {
     }
 
     // Check if at least one value is not empty
-    if (!values.some(v => v && String(v).trim())) {
+    if (!values.some((v: any) => v && String(v).trim())) {
       return { valid: false, error: 'Lead has no non-empty values' };
     }
 
@@ -121,7 +126,7 @@ class WriteBackService {
   /**
    * Append single lead
    */
-  async appendLead(lead, metadata = {}) {
+  async appendLead(lead: any, metadata: Record<string, any> = {}) {
     try {
       const validation = this.validateLead(lead);
       if (!validation.valid) {
@@ -164,7 +169,7 @@ class WriteBackService {
   /**
    * Append multiple leads in batch
    */
-  async appendBatch(leads, metadata = {}) {
+  async appendBatch(leads: any, metadata: Record<string, any> = {}) {
     if (!Array.isArray(leads) || leads.length === 0) {
       return {
         success: false,
@@ -173,8 +178,8 @@ class WriteBackService {
     }
 
     try {
-      const rows = [];
-      const results = [];
+      const rows: any[] = [];
+      const results: any[] = [];
 
       for (const lead of leads) {
         const validation = this.validateLead(lead);

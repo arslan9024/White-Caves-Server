@@ -42,6 +42,10 @@ import { fileURLToPath } from 'url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 class GoogleServiceAccountManager {
+  credentialsCache: any;
+  validationCache: any;
+  logger: any;
+
   constructor() {
     this.credentialsCache = new Map(); // accountName -> credentials object
     this.validationCache = new Map(); // accountName -> validation result
@@ -53,10 +57,10 @@ class GoogleServiceAccountManager {
    */
   createLogger() {
     return {
-      debug: (msg) => process.env.LOG_LEVEL === 'debug' && console.log(`🔐 [GSA] ${msg}`),
-      info: (msg) => console.log(`ℹ️  [GSA] ${msg}`),
-      warn: (msg) => console.warn(`⚠️  [GSA] ${msg}`),
-      error: (msg) => console.error(`❌ [GSA] ${msg}`),
+      debug: (msg: any) => process.env.LOG_LEVEL === 'debug' && console.log(`🔐 [GSA] ${msg}`),
+      info: (msg: any) => console.log(`ℹ️  [GSA] ${msg}`),
+      warn: (msg: any) => console.warn(`⚠️  [GSA] ${msg}`),
+      error: (msg: any) => console.error(`❌ [GSA] ${msg}`),
     };
   }
 
@@ -71,7 +75,7 @@ class GoogleServiceAccountManager {
    * @returns {object}
    * @throws {Error}
    */
-  decodeCredentialsFromEnv(rawBase64) {
+  decodeCredentialsFromEnv(rawBase64: any) {
     if (!rawBase64 || typeof rawBase64 !== 'string') {
       throw new Error('Empty credentials payload');
     }
@@ -153,7 +157,7 @@ class GoogleServiceAccountManager {
    * @param {string} accountName - Account identifier (e.g., 'poweragent', 'goraha')
    * @returns {Promise<object|null>} Parsed credentials object or null
    */
-  async getCredentials(accountName) {
+  async getCredentials(accountName: any) {
     if (!accountName) {
       this.logger.error('Account name is required');
       return null;
@@ -213,7 +217,7 @@ class GoogleServiceAccountManager {
   /**
    * Validate service account credentials structure
    */
-  validateCredentials(credentials, accountName) {
+  validateCredentials(credentials: any, accountName: any) {
     if (!credentials || typeof credentials !== 'object') {
       this.logger.error(`Invalid credentials object for ${accountName}`);
       return false;
@@ -221,7 +225,7 @@ class GoogleServiceAccountManager {
 
     // Check for required fields based on account type
     const requiredFields = ['type', 'project_id', 'private_key', 'client_email'];
-    const missingFields = requiredFields.filter(field => !credentials[field]);
+    const missingFields = requiredFields.filter((field: any) => !credentials[field]);
 
     if (missingFields.length > 0) {
       this.logger.error(`Credentials for ${accountName} missing fields: ${missingFields.join(', ')}`);
@@ -244,7 +248,7 @@ class GoogleServiceAccountManager {
    * @param {string} accountName - Account identifier (e.g., 'goraha', 'poweragent')
    * @returns {Promise<Object>} - {structureValid: boolean, apiAccessValid: boolean, isActive: boolean, details: object}
    */
-  async validateCredentialsWithAPITest(accountName) {
+  async validateCredentialsWithAPITest(accountName: any) {
     try {
       const normalizedName = accountName.toLowerCase();
       
@@ -310,7 +314,7 @@ class GoogleServiceAccountManager {
               : 'Failed to obtain access token',
           },
         };
-      } catch (apiError) {
+      } catch (apiError: any) {
         this.logger.warn(`API access test failed for ${normalizedName}: ${apiError.message}`);
         
         return {
@@ -343,19 +347,19 @@ class GoogleServiceAccountManager {
   /**
    * Get legacy file path for backward compatibility
    */
-  getLegacyPath(accountName) {
+  getLegacyPath(accountName: any) {
     const legacyPaths = {
       'poweragent': path.join(process.cwd(), 'config', 'google', 'keys.json'),
       'goraha': path.join(process.cwd(), 'config', 'google', 'keys-goraha.json'),
     };
 
-    return legacyPaths[accountName] || null;
+    return (legacyPaths as Record<string, any>)[accountName] || null;
   }
 
   /**
    * Check if credentials exist for an account (without loading)
    */
-  hasCredentials(accountName) {
+  hasCredentials(accountName: any) {
     const normalizedName = accountName.toLowerCase();
     
     // Check cache
@@ -382,11 +386,11 @@ class GoogleServiceAccountManager {
    * List all available Google service accounts
    */
   listAvailableAccounts() {
-    const accounts = [];
+    const accounts: any[] = [];
     
     // Check environment variables
     const envVars = Object.keys(process.env);
-    envVars.forEach(key => {
+    envVars.forEach((key: any) => {
       const match = key.match(/^GOOGLE_ACCOUNT_(.+)_KEYS_BASE64$/);
       if (match) {
         accounts.push(match[1].toLowerCase());
@@ -395,7 +399,7 @@ class GoogleServiceAccountManager {
     
     // Check legacy files
     const legacyAccounts = ['poweragent', 'goraha'];
-    legacyAccounts.forEach(name => {
+    legacyAccounts.forEach((name: any) => {
       const path = this.getLegacyPath(name);
       if (path && fs.existsSync(path) && !accounts.includes(name)) {
         accounts.push(name);
@@ -409,7 +413,7 @@ class GoogleServiceAccountManager {
    * Get all loaded credentials (cached)
    */
   getAllCachedCredentials() {
-    return Array.from(this.credentialsCache.entries()).reduce((acc, [name, creds]) => {
+    return Array.from(this.credentialsCache.entries()).reduce((acc: any, [name, creds]: any) => {
       acc[name] = { account: name, projectId: creds.project_id, email: creds.client_email };
       return acc;
     }, {});
@@ -439,7 +443,7 @@ class GoogleServiceAccountManager {
     
     console.log(`✅ Found ${available.length} configured account(s):\n`);
     
-    available.forEach(accountName => {
+    available.forEach((accountName: any) => {
       const hasEnvVar = !!process.env[`GOOGLE_ACCOUNT_${accountName.toUpperCase()}_KEYS_BASE64`];
       const hasLegacy = this.getLegacyPath(accountName) && fs.existsSync(this.getLegacyPath(accountName));
       
@@ -457,7 +461,7 @@ class GoogleServiceAccountManager {
    * Encode a JSON file to base64 for .env
    * This is a helper method for setup/migration
    */
-  static encodeJsonToBase64(jsonPath) {
+  static encodeJsonToBase64(jsonPath: any) {
     try {
       const content = fs.readFileSync(jsonPath, 'utf-8');
       const base64 = Buffer.from(content).toString('base64');

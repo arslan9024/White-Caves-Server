@@ -22,7 +22,7 @@ const IDEMPOTENCY_TTL_MS = 10 * 60 * 1000;
  */
 export function redactPiiPayload(input: unknown): unknown {
   if (Array.isArray(input)) {
-    return input.map(item => redactPiiPayload(item));
+    return input.map((item: any) => redactPiiPayload(item));
   }
   if (input && typeof input === 'object') {
     const out: Record<string, unknown> = {};

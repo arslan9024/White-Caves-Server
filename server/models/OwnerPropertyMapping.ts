@@ -65,19 +65,19 @@ OwnerPropertyMappingSchema.index({ propertyId: 1 });
 OwnerPropertyMappingSchema.index({ isActive: 1 });
 OwnerPropertyMappingSchema.index({ mondayPlanStatus: 1 });
 
-OwnerPropertyMappingSchema.statics.findByOwner = function (ownerId) {
+OwnerPropertyMappingSchema.statics.findByOwner = function (this: any, ownerId: any) {
   return this.find({ ownerId, isActive: true })
     .populate('propertyId')
     .sort({ acquisitionDate: -1 });
 };
 
-OwnerPropertyMappingSchema.statics.findByProperty = function (propertyId) {
+OwnerPropertyMappingSchema.statics.findByProperty = function (this: any, propertyId: any) {
   return this.find({ propertyId, isActive: true })
     .populate('ownerId')
     .sort({ ownershipPercentage: -1 });
 };
 
-OwnerPropertyMappingSchema.statics.findJointOwners = function (propertyId) {
+OwnerPropertyMappingSchema.statics.findJointOwners = function (this: any, propertyId: any) {
   return this.find({ propertyId, isActive: true, ownershipType: 'joint' })
     .populate('ownerId');
 };

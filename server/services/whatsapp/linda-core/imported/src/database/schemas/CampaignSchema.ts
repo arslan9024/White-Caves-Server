@@ -35,7 +35,7 @@ const campaignSchema = new mongoose.Schema({
       mediaUrls: [{
         type: String,
         validate: {
-          validator: (v) => /^https?:\/\//.test(v),
+          validator: (v: any) => /^https?:\/\//.test(v),
           message: 'Invalid URL format'
         }
       }],
@@ -397,11 +397,11 @@ campaignSchema.methods.getSuccessRate = function() {
   return (this.stats.sentCount / this.stats.totalContacts * 100).toFixed(2);
 };
 
-dailyLimitSchema.methods.canSendMessage = function(messagesPerDay) {
+dailyLimitSchema.methods.canSendMessage = function(messagesPerDay: any) {
   return this.sentCount < messagesPerDay;
 };
 
-dailyLimitSchema.methods.getRemainingQuota = function(messagesPerDay) {
+dailyLimitSchema.methods.getRemainingQuota = function(messagesPerDay: any) {
   return Math.max(0, messagesPerDay - this.sentCount);
 };
 
@@ -417,7 +417,7 @@ campaignMessageLogSchema.methods.markAsRead = function() {
   return this.save();
 };
 
-campaignMessageLogSchema.methods.markAsFailed = function(errorReason, errorCode) {
+campaignMessageLogSchema.methods.markAsFailed = function(errorReason: any, errorCode: any) {
   this.status = 'failed';
   this.failedAt = new Date();
   this.errorReason = errorReason;
@@ -428,7 +428,7 @@ campaignMessageLogSchema.methods.markAsFailed = function(errorReason, errorCode)
 /**
  * Create and export models
  */
-let Campaign, DailyLimit, CampaignMessageLog;
+let Campaign: any, DailyLimit: any, CampaignMessageLog: any;
 
 try {
   Campaign = mongoose.model('Campaign');

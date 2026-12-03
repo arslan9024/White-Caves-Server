@@ -6,7 +6,9 @@
  */
 
 export class NtpClockDriftDetector {
-  constructor(config = {}) {
+  maxDriftToleranceMs: any;
+
+  constructor(config: Record<string, any> = {}) {
     this.maxDriftToleranceMs = config.maxDriftToleranceMs || 2500; // 2.5 seconds
   }
 

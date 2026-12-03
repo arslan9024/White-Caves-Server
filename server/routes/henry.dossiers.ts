@@ -8,14 +8,14 @@ import { activeDocumentFilter, decodeDocument, documentId, documentOwner, valida
 import { answerDossier, assistanceIntent, dossierKind, lifecycleChange, readDossier } from '../services/henry/dossiers.js';
 
 const router = Router();
-router.get('/dossiers/:kind/:entityId', requireMinRole('agent'), asyncHandler(async (req: AuthRequest, res) => {
+router.get('/dossiers/:kind/:entityId', requireMinRole('agent'), asyncHandler(async (req: AuthRequest, res: any) => {
   const owner = documentOwner(req.user?.id);
   const kind = dossierKind(req.params.kind);
   const id = documentId(req.params.entityId);
   const dossier = await vaultOperation('dossier', () => readDossier(owner, kind, id));
   res.json({ success: true, data: dossier.result });
 }));
-router.post('/dossiers/:kind/:entityId/assist', requireMinRole('agent'), asyncHandler(async (req: AuthRequest, res) => {
+router.post('/dossiers/:kind/:entityId/assist', requireMinRole('agent'), asyncHandler(async (req: AuthRequest, res: any) => {
   const owner = documentOwner(req.user?.id);
   const kind = dossierKind(req.params.kind);
   const id = documentId(req.params.entityId);
@@ -24,22 +24,22 @@ router.post('/dossiers/:kind/:entityId/assist', requireMinRole('agent'), asyncHa
   res.json({ success: true, data });
 }));
 for (const action of ['lifecycle', 'links'] as const) {
-  router.patch(`/:id/${action}`, requireMinRole('agent'), asyncHandler(async (req: AuthRequest, res) => {
+  router.patch(`/:id/${action}`, requireMinRole('agent'), asyncHandler(async (req: AuthRequest, res: any) => {
     const ownerUserId = documentOwner(req.user?.id);
     const id = documentId(req.params.id);
     vaultKey();
     const change = lifecycleChange(action === 'links' ? { ...req.body, status: 'draft' } : req.body);
     const links = action === 'links' ? await vaultOperation('validate-links', () => validateDocumentLinks(ownerUserId, req.body)) : null;
-    if (links && !Object.keys(links).some(key => Object.hasOwn(req.body, key)))
+    if (links && !Object.keys(links).some((key: any) => Object.hasOwn(req.body, key)))
       throw new AppError('At least one explicit dossier link required', 400);
-    const row = await vaultOperation(action, () => prisma.$transaction(async tx => {
+    const row = await vaultOperation(action, () => prisma.$transaction(async (tx: any) => {
       const found = await tx.henryScannedDocument.findFirst({ where: { id, ownerUserId, ...activeDocumentFilter } });
       if (!found) throw new AppError('Document not found', 404);
       if (action === 'lifecycle' && !signatureDocumentTypes.includes(found.docType))
         throw new AppError('Signature attestation applies only to agreements, agency forms and NOCs', 400);
       const changed = await tx.henryScannedDocument.updateMany({
         where: { id, ownerUserId, updatedAt: change.updatedAt, ...activeDocumentFilter },
-        data: links ? Object.fromEntries(Object.entries(links).filter(([key]) => Object.hasOwn(req.body, key))) : { lifecycleStatus: change.lifecycleStatus,
+        data: links ? Object.fromEntries(Object.entries(links).filter(([key]: any) => Object.hasOwn(req.body, key))) : { lifecycleStatus: change.lifecycleStatus,
           signedAttestedAt: change.lifecycleStatus === 'signed' ? new Date() : null },
       });
       if (changed.count !== 1) throw new AppError('Document changed; reload before confirming', 409);

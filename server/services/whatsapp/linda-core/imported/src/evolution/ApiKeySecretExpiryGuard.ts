@@ -8,7 +8,9 @@ export class ApiKeySecretExpiryGuard {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  keyRegistry: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.keyRegistry = options.keyRegistry || [
       { provider: 'OpenAI', keyIdentifier: 'sk-...4f92', expiryDate: '2028-06-30' },
       { provider: 'Anthropic', keyIdentifier: 'sk-ant-...99a1', expiryDate: '2028-06-30' },
@@ -21,9 +23,9 @@ export class ApiKeySecretExpiryGuard {
    * @param {string} [currentDateIso]
    * @returns {Object}
    */
-  auditSecretExpirations(currentDateIso) {
+  auditSecretExpirations(currentDateIso: any) {
     const today = currentDateIso ? new Date(currentDateIso) : new Date();
-    const alerts = [];
+    const alerts: any[] = [];
 
     for (const key of this.keyRegistry) {
       const exp = new Date(key.expiryDate);

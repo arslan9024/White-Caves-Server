@@ -62,7 +62,7 @@ export function scoreOpportunity(context: MessageContext, profile: LeadProfile =
   const tier = scoreTier(total);
 
   // Confidence is higher when multiple components contribute
-  const activeComponents = Object.values(components).filter(v => v > 0).length;
+  const activeComponents = Object.values(components).filter((v: any) => v > 0).length;
   const confidenceScore = Math.min(activeComponents / 5 + 0.2, 1);
 
   return {
@@ -81,7 +81,7 @@ export function scoreOpportunity(context: MessageContext, profile: LeadProfile =
 export function scoreOpportunityBatch(
   items: Array<{ context: MessageContext; profile?: LeadProfile }>
 ): OpportunityScore[] {
-  return items.map(({ context, profile }) => scoreOpportunity(context, profile ?? {}));
+  return items.map(({ context, profile }: any) => scoreOpportunity(context, profile ?? {}));
 }
 
 /**
@@ -96,7 +96,7 @@ export function classifyMessage(message: string): {
   const lower = message.toLowerCase();
   const signals: string[] = [];
 
-  if (NEGATIVE_SIGNALS.some(s => lower.includes(s))) {
+  if (NEGATIVE_SIGNALS.some((s: any) => lower.includes(s))) {
     return { intent: 'objection', confidence: 0.9, signals: ['Negative/objection signal'] };
   }
 

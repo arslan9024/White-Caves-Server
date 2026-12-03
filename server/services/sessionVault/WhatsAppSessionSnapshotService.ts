@@ -79,7 +79,7 @@ export class WhatsAppSessionSnapshotService {
     if (!fs.existsSync(this.snapshotRoot)) return;
     const files = fs
       .readdirSync(this.snapshotRoot)
-      .filter(f => f.startsWith(`${sessionId}.`) && f.endsWith('.enc.json'))
+      .filter((f: any) => f.startsWith(`${sessionId}.`) && f.endsWith('.enc.json'))
       .sort()
       .reverse();
 
@@ -97,7 +97,7 @@ export class WhatsAppSessionSnapshotService {
     if (!fs.existsSync(this.snapshotRoot)) return null;
     const files = fs
       .readdirSync(this.snapshotRoot)
-      .filter(f => f.startsWith(`${sessionId}.`) && f.endsWith('.enc.json'))
+      .filter((f: any) => f.startsWith(`${sessionId}.`) && f.endsWith('.enc.json'))
       .sort()
       .reverse();
 

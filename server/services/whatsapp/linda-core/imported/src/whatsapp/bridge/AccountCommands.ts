@@ -2,10 +2,12 @@
  * Account management commands: relink, link, restore (mixin for WhatsAppCommandBridge).
  */
 
+import services from '../../core/ServiceRegistry.js';
+
 const RELINK_USAGE = 'Usage: linda relink master [phone] | linda relink servant <phone> | linda relink <phone>';
 
 export const accountCommands = {
-  async handleRelink(msg, args = [], callbacks = null) {
+  async handleRelink(msg: any, args: any[] = [], callbacks: any = null) {
     if (!callbacks) {
       await msg.reply('❌ Relink command not available (callbacks missing).');
       return;
@@ -37,7 +39,7 @@ export const accountCommands = {
     await msg.reply(RELINK_USAGE);
   },
 
-  async handleLink(msg, args = [], callbacks = null) {
+  async handleLink(msg: any, args: any[] = [], callbacks: any = null) {
     if (!args.length) {
       await msg.reply('Usage: linda add master <+phone> [name] | linda add device <+phone> [name]');
       return;
@@ -86,7 +88,7 @@ export const accountCommands = {
     await msg.reply('Usage: linda add master <+phone> [name] | linda add device <+phone> [name]');
   },
 
-  async handleRestore(msg, callbacks = null) {
+  async handleRestore(msg: any, callbacks: any = null) {
     if (!callbacks || !callbacks.onRestoreAllSessions) {
       await msg.reply('❌ Restore command not available (callbacks missing).');
       return;

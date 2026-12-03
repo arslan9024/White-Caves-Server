@@ -23,7 +23,7 @@ export class PowerOfAttorneyDraftingGenerator {
     attorneyEmiratesId,
     authorizedPowers = ['purchase', 'sign-mou-contract-f', 'register-dld', 'connect-dewa'],
     specificPropertyRef = 'ALL_PROPERTIES'
-  }) {
+  }: any) {
     const isRestrictedToSpecificUnit = specificPropertyRef !== 'ALL_PROPERTIES';
     const clausesEn = [
       `Represent the Principal before Dubai Land Department (DLD) for property transactions.`,

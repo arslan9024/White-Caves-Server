@@ -14,7 +14,7 @@ export class InternalBrokerCommissionSplitCalculator {
    * @param {number} [dealCommission.brokerageHouseSharePct=40]
    * @returns {Object}
    */
-  calculateInternalSplit(dealCommission) {
+  calculateInternalSplit(dealCommission: any) {
     const gross = dealCommission.totalAgencyGrossCommissionAed;
     const houseSplitPct = dealCommission.brokerageHouseSharePct || 40;
     const houseShareAed = Math.round(gross * (houseSplitPct / 100));

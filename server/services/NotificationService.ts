@@ -29,7 +29,7 @@ class NotificationService {
     try {
       const preferences = await prisma.notificationPreference.findUnique({ where: { userId: input.userId } });
       if (preferences?.inApp === false) return false;
-      const notification = await prisma.$transaction(async tx => {
+      const notification = await prisma.$transaction(async (tx: any) => {
         await tx.henryExpiryReminder.create({ data: { id: input.id } });
         return tx.notification.create({
           data: {
@@ -110,7 +110,7 @@ class NotificationService {
           title: input.title,
           body: input.message,
           url: pushUrl,
-        }).catch(err => {
+        }).catch((err: any) => {
           logger.warn('FCM push notification failed', { error: err.message, userId: input.userId });
         });
       } else {

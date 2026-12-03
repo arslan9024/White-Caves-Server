@@ -41,7 +41,7 @@ export function mountValuationCompatibilityRoutes(app: Express): void {
       };
 
       const key = (location || area || '').toLowerCase().trim();
-      const matchKey = Object.keys(areaBenchmarks).find(k => key.includes(k) || k.includes(key));
+      const matchKey = Object.keys(areaBenchmarks).find((k: any) => key.includes(k) || k.includes(key));
       // eslint-disable-next-line security/detect-object-injection
       const benchmark = matchKey ? areaBenchmarks[matchKey] : { sale: 1500, rent: 100 };
 
@@ -71,7 +71,7 @@ export function mountValuationCompatibilityRoutes(app: Express): void {
       const amenityList: string[] = Array.isArray(amenities) ? amenities : [];
       const amenityPremium = Math.min(
         0.15,
-        amenityList.filter(a => luxuryAmenities.some(l => String(a).toLowerCase().includes(l)))
+        amenityList.filter((a: any) => luxuryAmenities.some((l: any) => String(a).toLowerCase().includes(l)))
           .length * 0.03
       );
 
@@ -84,7 +84,7 @@ export function mountValuationCompatibilityRoutes(app: Express): void {
 
       // ±15% confidence range
       const margin = 0.15;
-      const result = {
+      const result: Record<string, any> = {
         estimatedSalePrice: saleEstimate,
         estimatedAnnualRent: rentEstimate,
         estimatedMonthlyRent: Math.round(rentEstimate / 12),

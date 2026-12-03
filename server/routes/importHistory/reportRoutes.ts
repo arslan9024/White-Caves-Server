@@ -1,6 +1,6 @@
 import express from 'express';
 import mongoose from 'mongoose';
-import auth from '../../middleware/auth.ts';
+import auth from '../../middleware/auth.js';
 import ImportSession from '../../models/ImportSession.js';
 import PropertyInventory from '../../models/PropertyInventory.js';
 import OwnerPropertyMapping from '../../models/OwnerPropertyMapping.js';
@@ -22,7 +22,7 @@ router.get('/inventory/import/session/:sessionId/report', auth, async (req: any,
       });
     }
 
-    const session = await ImportSession.findOne(
+    const session: any = await ImportSession.findOne(
       buildSessionLookupQuery(req.params.sessionId, userId)
     ).lean();
 
@@ -84,7 +84,7 @@ router.get('/inventory/import/session/:sessionId/report', auth, async (req: any,
 
     let y = height - margin;
 
-    const drawText = (text, x, yPos, size = 10, isBold = false) => {
+    const drawText = (text: any, x: any, yPos: any, size = 10, isBold = false) => {
       page.drawText(String(text), {
         x,
         y: yPos,
@@ -94,7 +94,7 @@ router.get('/inventory/import/session/:sessionId/report', auth, async (req: any,
       });
     };
 
-    const drawLine = yPos => {
+    const drawLine = (yPos: any) => {
       page.drawLine({
         start: { x: margin, y: yPos },
         end: { x: width - margin, y: yPos },

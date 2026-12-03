@@ -148,7 +148,7 @@ export async function getDashboardSummary(req: Request, res: Response): Promise<
           paidCommissionValue: paidCommissions._sum.amount || 0,
           pipelineValue: pipelineValue._sum.budget || 0,
         },
-        recentActivities: recentActivities.map(a => ({
+        recentActivities: recentActivities.map((a: any) => ({
           id: a.id,
           type: a.type,
           action: a.action,
@@ -196,7 +196,7 @@ export async function getDashboardActivities(req: Request, res: Response): Promi
 
   res.status(200).json({
     success: true,
-    data: activities.map(a => ({
+    data: activities.map((a: any) => ({
       id: a.id,
       type: a.type,
       action: a.action,

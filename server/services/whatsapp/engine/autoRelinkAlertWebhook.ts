@@ -73,7 +73,7 @@ export async function triggerRelinkAlert(
   alertBus.emit('relink', payload);
 
   // External webhooks — fire-and-forget with error swallowing
-  const requests = webhooks.map(async (wh) => {
+  const requests = webhooks.map(async (wh: any) => {
     try {
       const controller = new AbortController();
       const timer = setTimeout(

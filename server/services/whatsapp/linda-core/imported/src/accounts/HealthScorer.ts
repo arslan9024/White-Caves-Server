@@ -34,7 +34,13 @@ export default class HealthScorer {
    * @param {Function} logFunc - Logging function
    * @param {Object} config - Optional Phase 16 configuration ({ healthScoring, dashboard })
    */
-  constructor(db = null, logFunc = () => {}, config = {}) {
+    db: any;
+  log: any;
+  config: any;
+  scoreCache: any;
+  history: any;
+  collection: any;
+constructor(db = null, logFunc = () => {}, config: Record<string, any> = {}) {
     this.db = db;
     this.log = logFunc;
     this.config = { ...DEFAULT_HEALTH_SCORING, ...config.healthScoring };
@@ -69,7 +75,7 @@ export default class HealthScorer {
    * @param {Object} additionalMetrics - Additional metrics (response time, etc.)
    * @returns {Promise<Object>} - Health score report
    */
-  async calculateScore(connManager, additionalMetrics = {}) {
+  async calculateScore(connManager: any, additionalMetrics: Record<string, any> = {}) {
     const phoneNumber = connManager.phoneNumber;
     const metrics = {
       totalConnections: 0,
@@ -176,7 +182,7 @@ export default class HealthScorer {
    * @param {Array} recentScores - Recent health scores
    * @returns {Object} - Proactive health status and recovery recommendations
    */
-  getProactiveHealthStatus(phoneNumber, recentScores = []) {
+  getProactiveHealthStatus(phoneNumber: any, recentScores: any[] = []) {
     try {
       if (recentScores.length === 0) {
         return {
@@ -195,14 +201,14 @@ export default class HealthScorer {
 
       // Calculate rolling average
       const avgScore = Math.round(
-        recent.reduce((sum, score) => sum + score, 0) / recent.length
+        recent.reduce((sum: any, score: any) => sum + score, 0) / recent.length
       );
 
       // Detect status
       let status = "healthy";
       let needsRecovery = false;
       let confidenceLevel = 100;
-      const alerts = [];
+      const alerts: any[] = [];
 
       // Alert thresholds (dynamic based on trend)
       const criticalThreshold = 40;
@@ -278,8 +284,8 @@ export default class HealthScorer {
    * @param {number} previousScore - Previous health score
    * @returns {Array} - List of health alerts
    */
-  getHealthAlerts(phoneNumber, currentScore, previousScore = currentScore) {
-    const alerts = [];
+  getHealthAlerts(phoneNumber: any, currentScore: any, previousScore = currentScore) {
+    const alerts: any[] = [];
 
     // Score-based alerts
     if (currentScore < 40) {
@@ -329,7 +335,7 @@ export default class HealthScorer {
    * @param {Array<number>} recentScores - Recent health scores (ascending time)
    * @returns {Object} - Prediction data
    */
-  predictHealthTrend(recentScores = []) {
+  predictHealthTrend(recentScores: any[] = []) {
     if (recentScores.length < 2) {
       return {
         hasPrediction: false,
@@ -340,15 +346,15 @@ export default class HealthScorer {
     try {
       // Simple linear regression
       const n = recentScores.length;
-      const x = Array.from({ length: n }, (_, i) => i);
+      const x = Array.from({ length: n }, (_: any, i: any) => i);
       const y = recentScores;
 
       // Calculate slope and intercept
-      const xMean = x.reduce((a, b) => a + b) / n;
-      const yMean = y.reduce((a, b) => a + b) / n;
+      const xMean = x.reduce((a: any, b: any) => a + b) / n;
+      const yMean = y.reduce((a: any, b: any) => a + b) / n;
 
-      const numerator = x.reduce((sum, xi, i) => sum + (xi - xMean) * (y[i] - yMean), 0);
-      const denominator = x.reduce((sum, xi) => sum + Math.pow(xi - xMean, 2), 0);
+      const numerator = x.reduce((sum: any, xi: any, i: any) => sum + (xi - xMean) * (y[i] - yMean), 0);
+      const denominator = x.reduce((sum: any, xi: any) => sum + Math.pow(xi - xMean, 2), 0);
 
       const slope = denominator !== 0 ? numerator / denominator : 0;
 
@@ -377,7 +383,7 @@ export default class HealthScorer {
    * Score uptime component
    * @private
    */
-  _scoreUptime(totalConnections, totalErrors) {
+  _scoreUptime(totalConnections: any, totalErrors: any) {
     // Calculate success rate
     const successRate = (totalConnections - totalErrors) / Math.max(1, totalConnections);
     
@@ -395,7 +401,7 @@ export default class HealthScorer {
    * Score QR quality component
    * @private
    */
-  _scoreQRQuality(metrics) {
+  _scoreQRQuality(metrics: any) {
     // Calculate regen rate
     const regenRate = metrics.qrRegenerationAttempts / Math.max(1, metrics.qrCodesGenerated);
     
@@ -413,7 +419,7 @@ export default class HealthScorer {
    * Score error rate component
    * @private
    */
-  _scoreErrorRate(totalErrors, totalConnections) {
+  _scoreErrorRate(totalErrors: any, totalConnections: any) {
     const errorRate = totalErrors / Math.max(1, totalConnections);
     
     const thresholds = this.config.metrics.errorRate;
@@ -430,7 +436,7 @@ export default class HealthScorer {
    * Score response time component
    * @private
    */
-  _scoreResponseTime(responseTimeMs) {
+  _scoreResponseTime(responseTimeMs: any) {
     const thresholds = this.config.metrics.responseTime;
     
     if (responseTimeMs <= thresholds.excellent) return 100;
@@ -445,7 +451,7 @@ export default class HealthScorer {
    * Score message processing component
    * @private
    */
-  _scoreMessageProcessing(successRate) {
+  _scoreMessageProcessing(successRate: any) {
     const thresholds = this.config.metrics.messageProcessing;
     
     if (successRate >= thresholds.excellent) return 100;
@@ -460,7 +466,7 @@ export default class HealthScorer {
    * Get rating label for score
    * @private
    */
-  _getRating(score) {
+  _getRating(score: any) {
     const thresholds = this.config.dashboard.healthGaugeThresholds;
     
     if (score >= thresholds.excellent) return 'EXCELLENT';
@@ -475,8 +481,8 @@ export default class HealthScorer {
    * Generate recommendations to improve score
    * @private
    */
-  _generateRecommendations(overallScore, componentScores) {
-    const recommendations = [];
+  _generateRecommendations(overallScore: any, componentScores: any) {
+    const recommendations: any[] = [];
     const threshold = 75; // Only recommend for scores below 75
 
     if (componentScores.uptimeScore < threshold) {
@@ -536,7 +542,7 @@ export default class HealthScorer {
    * Record score to database
    * @private
    */
-  async _recordScore(report) {
+  async _recordScore(report: any) {
     const list = this.history.get(report.phoneNumber) || [];
     list.push(report);
     this.history.set(report.phoneNumber, list.slice(-MAX_HISTORY));
@@ -557,7 +563,7 @@ export default class HealthScorer {
    * @param {string} phoneNumber - Account phone number
    * @returns {number} - Current health score (0-100)
    */
-  getCurrentScore(phoneNumber) {
+  getCurrentScore(phoneNumber: any) {
     return this.scoreCache.get(phoneNumber) || 50;  // Default to 50 if unknown
   }
 
@@ -567,7 +573,7 @@ export default class HealthScorer {
    * @param {number} limit - Number of records to return
    * @returns {Promise<Array>} - Historical scores
    */
-  async getHistory(phoneNumber, limit = 100) {
+  async getHistory(phoneNumber: any, limit = 100) {
     try {
       if (!this.collection) {
         return [...(this.history.get(phoneNumber) || [])].reverse().slice(0, limit);
@@ -589,7 +595,7 @@ export default class HealthScorer {
    * @returns {Array} - All account scores
    */
   getAllScores() {
-    const scores = [];
+    const scores: any[] = [];
     for (const [phoneNumber, score] of this.scoreCache) {
       scores.push({
         phoneNumber,
@@ -609,7 +615,7 @@ export default class HealthScorer {
       return 50;
     }
 
-    const total = Array.from(this.scoreCache.values()).reduce((a, b) => a + b, 0);
+    const total: any = Array.from(this.scoreCache.values()).reduce((a: any, b: any) => a + b, 0);
     return Math.round(total / this.scoreCache.size);
   }
 }

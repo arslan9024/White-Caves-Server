@@ -12,7 +12,7 @@ export class RentalRoiCalculator {
     annualRentAed,
     serviceChargeAnnualAed = 0,
     managementFeePercent = 5, // 5% standard agency management fee
-  }) {
+  }: any) {
     if (!purchasePriceAed || purchasePriceAed <= 0) {
       throw new Error('Valid purchasePriceAed is required');
     }

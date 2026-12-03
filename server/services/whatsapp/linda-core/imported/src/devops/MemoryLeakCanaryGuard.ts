@@ -6,7 +6,10 @@
  */
 
 export class MemoryLeakCanaryGuard {
-  constructor(config = {}) {
+  heapThresholdPercent: any;
+  rssLimitMb: any;
+
+  constructor(config: Record<string, any> = {}) {
     this.heapThresholdPercent = config.heapThresholdPercent || 85;
     this.rssLimitMb = config.rssLimitMb || 1500; // 1.5 GB ceiling
   }

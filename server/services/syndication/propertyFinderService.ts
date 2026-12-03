@@ -108,7 +108,7 @@ export function generatePropertyFinderXml(properties: SyndicationProperty[]): Sy
 
     if (prop.images && prop.images.length > 0) {
       xml += `    <photo>\n`;
-      prop.images.forEach((url) => {
+      prop.images.forEach((url: any) => {
         xml += `      <url>${escapeXml(url)}</url>\n`;
       });
       xml += `    </photo>\n`;
@@ -116,7 +116,7 @@ export function generatePropertyFinderXml(properties: SyndicationProperty[]): Sy
 
     if (prop.features && prop.features.length > 0) {
       xml += `    <amenities>\n`;
-      prop.features.forEach((feature) => {
+      prop.features.forEach((feature: any) => {
         xml += `      <amenity>${escapeXml(feature)}</amenity>\n`;
       });
       xml += `    </amenities>\n`;

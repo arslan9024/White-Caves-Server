@@ -12,12 +12,12 @@ export class FacialPrivacyMasker {
    * @param {Object} imageDimensions - { width, height }
    * @returns {{ requiresMasking: boolean, blurFilterCount: number, ffmpegBoxFilter: string }}
    */
-  planFaceMasking(detectedFaces = [], imageDimensions = { width: 1200, height: 800 }) {
+  planFaceMasking(detectedFaces: any[] = [], imageDimensions = { width: 1200, height: 800 }) {
     if (!detectedFaces || detectedFaces.length === 0) {
       return { requiresMasking: false, blurFilterCount: 0, ffmpegBoxFilter: '' };
     }
 
-    const boxFilters = detectedFaces.map(box => {
+    const boxFilters = detectedFaces.map((box: any) => {
       // Box blur filter over region [x, y, w, h]
       return `boxblur=15:enable='between(t,0,999)':x=${box.x}:y=${box.y}:w=${box.width}:h=${box.height}`;
     });

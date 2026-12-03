@@ -14,7 +14,7 @@ export class MultiAccountWhatsAppCanary {
    * @param {boolean} pingTest.isAckReceived
    * @returns {Object}
    */
-  evaluateCanaryPing(pingTest) {
+  evaluateCanaryPing(pingTest: any) {
     const isHealthy = pingTest.isAckReceived && pingTest.roundTripDurationMs < 3500;
 
     return {

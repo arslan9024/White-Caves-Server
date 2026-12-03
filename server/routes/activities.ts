@@ -97,7 +97,7 @@ router.get(
 
     res.status(200).json({
       success: true,
-      data: activities.map(a => ({
+      data: activities.map((a: any) => ({
         id: a.id,
         type: a.type,
         action: a.action,
@@ -143,7 +143,7 @@ router.get(
 
     const csvLines = [
       ['id', 'createdAt', 'type', 'action', 'description', 'user', 'email', 'lead'].join(','),
-      ...rows.map(row =>
+      ...rows.map((row: any) =>
         [
           escape(row.id),
           escape(row.createdAt.toISOString()),

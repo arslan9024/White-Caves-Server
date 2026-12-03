@@ -31,7 +31,7 @@ export async function routeInboundTenantViewingInquiry(input: {
   const text = input.message.toLowerCase();
   const isRentalViewingIntent =
     /(rent|lease|view|viewing|visit|damac|hills 2|dh2|akoya|camelia|albizia|basswood|pacifica|clivia|amargo|townhouse|villa|bedroom|br)/i.test(text);
-  const matchedCluster = DH2_ALL_CLUSTERS.find(c => text.includes(c.toLowerCase())) || 'DAMAC Hills 2';
+  const matchedCluster = DH2_ALL_CLUSTERS.find((c: any) => text.includes(c.toLowerCase())) || 'DAMAC Hills 2';
   const bedMatch = text.match(/(\d)\s*(?:br|bed|bhk|bedroom)/i);
   const bedrooms = bedMatch ? Number(bedMatch[1]) : 3;
   const cleanPhone = String(input.fromPhone || '').replace(/\D/g, '');

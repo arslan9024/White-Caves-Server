@@ -7,10 +7,10 @@ import { SessionManager } from '../../sessions/SessionManager.js';
 import { isPrimaryMasterLinked } from './bridgeUtils.js';
 
 export const connectionStateMethods = {
-  canRestorePrimaryMasterSession(masterPhone) {
+  canRestorePrimaryMasterSession(this: any, masterPhone: any) {
     const metadata = this.sessionStateManager?.getDeviceMetadata(masterPhone) || {};
     const config = this.accountConfigManager?.getAllAccounts()
-      .find(account => account.phoneNumber === masterPhone);
+      .find((account: any) => account.phoneNumber === masterPhone);
     const clientId = SessionManager.resolveClientId(masterPhone, metadata, config);
     const statusApplies = !metadata.clientId || metadata.clientId === clientId;
     const authBlocked = statusApplies && (this.connectionManagers?.get(masterPhone)?.authRequired ||
@@ -19,7 +19,7 @@ export const connectionStateMethods = {
       SessionManager.hasSessionArtifacts(clientId) && SessionManager.canRestoreSession(clientId);
   },
 
-  isLinkingInProgress(masterPhone) {
+  isLinkingInProgress(this: any, masterPhone: any) {
     const manager = this.connectionManagers?.get(masterPhone);
     const linking = this.deviceLinkedManager?.getDevice(masterPhone)?.status === 'linking' &&
       !['ERROR', 'DISCONNECTED', 'SUSPENDED'].includes(manager?.state);
@@ -29,7 +29,7 @@ export const connectionStateMethods = {
       this.terminalHealthDashboard?.linkingChallenges?.has(masterPhone));
   },
 
-  async isPrimaryMasterConnected(masterPhone) {
+  async isPrimaryMasterConnected(this: any, masterPhone: any) {
     const client = this.accountClients?.get(masterPhone);
     if (client?.getState) {
       try {

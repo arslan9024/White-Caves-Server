@@ -208,18 +208,18 @@ export const backgroundAnalysisOptIn = async (req: Request, res: Response) => {
     }
 
     const rows = messages
-      .filter(m => m && typeof m === 'object')
-      .map(m => ({
+      .filter((m: any) => m && typeof m === 'object')
+      .map((m: any) => ({
         conversationId: String((m as { conversationId?: unknown }).conversationId ?? 'unknown'),
         text: String((m as { text?: unknown }).text ?? ''),
       }))
-      .filter(m => m.text.trim().length > 0);
+      .filter((m: any) => m.text.trim().length > 0);
 
     const keywordHits = {
-      viewing: rows.filter(r => /view|tour|معاينة/i.test(r.text)).length,
-      pricing: rows.filter(r => /price|budget|aed|سعر|درهم/i.test(r.text)).length,
-      complaint: rows.filter(r => /problem|issue|complaint|شكوى|مشكلة/i.test(r.text)).length,
-      maintenance: rows.filter(r => /maintenance|repair|صيانة/i.test(r.text)).length,
+      viewing: rows.filter((r: any) => /view|tour|معاينة/i.test(r.text)).length,
+      pricing: rows.filter((r: any) => /price|budget|aed|سعر|درهم/i.test(r.text)).length,
+      complaint: rows.filter((r: any) => /problem|issue|complaint|شكوى|مشكلة/i.test(r.text)).length,
+      maintenance: rows.filter((r: any) => /maintenance|repair|صيانة/i.test(r.text)).length,
     };
 
     const scheduleRecommendations = [
@@ -238,7 +238,7 @@ export const backgroundAnalysisOptIn = async (req: Request, res: Response) => {
       success: true,
       data: {
         accountLabel: typeof accountLabel === 'string' ? accountLabel : 'linked-account',
-        analyzedConversationCount: new Set(rows.map(r => r.conversationId)).size,
+        analyzedConversationCount: new Set(rows.map((r: any) => r.conversationId)).size,
         analyzedMessageCount: rows.length,
         keywordHits,
         scheduleRecommendations,

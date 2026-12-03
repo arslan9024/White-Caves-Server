@@ -6,7 +6,9 @@
  */
 
 export class GoogleSheetsLiveSync {
-  constructor(config = {}) {
+  sheetColumns: any;
+
+  constructor(config: Record<string, any> = {}) {
     this.sheetColumns = [
       'Timestamp',
       'Name',
@@ -24,7 +26,7 @@ export class GoogleSheetsLiveSync {
    * @param {Object} lead
    * @returns {Array<any>} Ordered row values
    */
-  formatRow(lead = {}) {
+  formatRow(lead: Record<string, any> = {}) {
     return [
       lead.timestamp || new Date().toISOString(),
       lead.name || 'Anonymous',
@@ -42,7 +44,7 @@ export class GoogleSheetsLiveSync {
    * @param {Array<any>} rowArray
    * @returns {Object} Normalized lead object
    */
-  parseRow(rowArray = []) {
+  parseRow(rowArray: any[] = []) {
     return {
       timestamp: rowArray[0] || new Date().toISOString(),
       name: rowArray[1] || 'Anonymous',

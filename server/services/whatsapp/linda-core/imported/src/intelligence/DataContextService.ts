@@ -13,6 +13,12 @@ import { Logger } from '../core/Logger.js';
 const logger = new Logger('DataContextService');
 
 class DataContextService {
+  sheetsService: any;
+  codeReferenceSystem: any;
+  isLoaded: any;
+  lastLoadTime: any;
+  stats: any;
+
   constructor(sheetsService = null) {
     this.sheetsService = sheetsService || new SheetsService();
     this.codeReferenceSystem = new CodeReferenceSystem();
@@ -28,7 +34,7 @@ class DataContextService {
   /**
    * Load all organized sheet data into memory
    */
-  async loadContext(organizerSheetId, cacheExpiry = 3600000) { // 1 hour default
+  async loadContext(organizerSheetId: any, cacheExpiry = 3600000) { // 1 hour default
     try {
       logger.info(`📂 Loading data context from sheet ${organizerSheetId}...`);
       const startTime = Date.now();
@@ -50,12 +56,12 @@ class DataContextService {
       }
 
       // Parse data rows
-      const records = [];
+      const records: any[] = [];
       for (let i = 1; i < masterData.length; i++) {
         const row = masterData[i];
-        const record = {};
+        const record: Record<string, any> = {};
 
-        headers.forEach((header, idx) => {
+        headers.forEach((header: any, idx: any) => {
           record[header] = row[idx] || '';
         });
 
@@ -104,7 +110,7 @@ class DataContextService {
   /**
    * Get record by code
    */
-  getByCode(code) {
+  getByCode(code: any) {
     if (!this.isLoaded) {
       logger.warn('Data context not loaded. Call loadContext() first.');
       return null;
@@ -123,14 +129,14 @@ class DataContextService {
   /**
    * Search records by field and value
    */
-  searchByField(fieldName, value, exactMatch = false) {
+  searchByField(fieldName: any, value: any, exactMatch = false) {
     if (!this.isLoaded) return [];
 
     const results = this.codeReferenceSystem.searchByValue(fieldName, value, exactMatch);
     
     logger.debug(`Found ${results.length} records matching ${fieldName}=${value}`);
     
-    return results.map(hit => ({
+    return results.map((hit: any) => ({
       code: hit.code,
       record: this._enrichRecord(hit.record),
       relevance: this._calculateRelevance(hit.record, fieldName, value)
@@ -140,14 +146,14 @@ class DataContextService {
   /**
    * Search records by partial code
    */
-  searchByCodePrefix(codePrefix) {
+  searchByCodePrefix(codePrefix: any) {
     if (!this.isLoaded) return [];
 
     const results = this.codeReferenceSystem.searchByCode(codePrefix);
     
     logger.debug(`Found ${results.length} records matching code prefix ${codePrefix}`);
     
-    return results.map(hit => ({
+    return results.map((hit: any) => ({
       code: hit.code,
       record: this._enrichRecord(hit.record)
     }));
@@ -156,13 +162,13 @@ class DataContextService {
   /**
    * Get all records of a specific type
    */
-  getByType(type) {
+  getByType(type: any) {
     if (!this.isLoaded) return [];
 
     const codes = this.codeReferenceSystem.getCodesByType(type);
-    const records = [];
+    const records: any[] = [];
 
-    codes.forEach(code => {
+    codes.forEach((code: any) => {
       const record = this.codeReferenceSystem.lookupByCode(code);
       if (record) {
         records.push({
@@ -180,10 +186,10 @@ class DataContextService {
    * Fuzzy search by multiple possible matches
    * Useful for extracting context from user messages
    */
-  fuzzySearch(searchTerms = {}) {
+  fuzzySearch(searchTerms: Record<string, any> = {}) {
     if (!this.isLoaded) return { matches: [], confidence: 0 };
 
-    const results = [];
+    const results: any[] = [];
     let bestMatch = null;
     let bestScore = 0;
 
@@ -193,7 +199,7 @@ class DataContextService {
 
       const matches = this.searchByField(field, value, false);
 
-      matches.forEach(match => {
+      matches.forEach((match: any) => {
         const score = match.relevance || 0;
         
         if (score > bestScore) {
@@ -209,7 +215,7 @@ class DataContextService {
 
     // Remove duplicates
     const unique = new Map();
-    results.forEach(result => {
+    results.forEach((result: any) => {
       if (!unique.has(result.code)) {
         unique.set(result.code, result);
       }
@@ -229,13 +235,13 @@ class DataContextService {
    * Example: User says "what about P00001?"
    * Returns: { code: "P00001", record: {...}, type: "PROPERTY" }
    */
-  extractContext(messageText) {
+  extractContext(messageText: any) {
     const context = {
-      codes: [],
-      contacts: [],
-      properties: [],
-      financials: [],
-      allMatches: [],
+      codes: [] as any[],
+      contacts: [] as any[],
+      properties: [] as any[],
+      financials: [] as any[],
+      allMatches: [] as any[],
       extractedAt: new Date().toISOString()
     };
 
@@ -245,7 +251,7 @@ class DataContextService {
     const codePattern = /[PCF]O?\d{5}/gi;
     const codeMatches = messageText.match(codePattern) || [];
 
-    codeMatches.forEach(code => {
+    codeMatches.forEach((code: any) => {
       const record = this.getByCode(code.toUpperCase());
       if (record) {
         context.codes.push({ code: code.toUpperCase(), record });
@@ -257,9 +263,9 @@ class DataContextService {
     const phonePattern = /(\+?\d{1,3}[-.\s]?)?\(?\d{1,4}\)?[-.\s]?\d{1,4}[-.\s]?\d{1,9}/g;
     const phoneMatches = messageText.match(phonePattern) || [];
 
-    phoneMatches.forEach(phone => {
+    phoneMatches.forEach((phone: any) => {
       const matches = this.searchByField('Phone', phone.trim(), false);
-      matches.forEach(match => {
+      matches.forEach((match: any) => {
         context.contacts.push(match);
         context.allMatches.push({ type: 'PHONE', value: phone, ...match });
       });
@@ -272,7 +278,7 @@ class DataContextService {
     for (const match of unitMatches) {
       const unitNum = match[1];
       const records = this.searchByField('Unit', unitNum, false);
-      records.forEach(record => {
+      records.forEach((record: any) => {
         context.properties.push(record);
         context.allMatches.push({ type: 'UNIT', value: unitNum, ...record });
       });
@@ -286,7 +292,7 @@ class DataContextService {
   /**
    * Build rich context object for message handler
    */
-  buildMessageContext(messageText) {
+  buildMessageContext(messageText: any) {
     const extracted = this.extractContext(messageText);
 
     return {
@@ -300,7 +306,7 @@ class DataContextService {
       // Helper methods for message handlers
       getProperty: () => extracted.properties[0]?.record || null,
       getContact: () => extracted.contacts[0]?.record || null,
-      getByCode: (code) => extracted.codes.find(c => c.code === code)?.record || null,
+      getByCode: (code: any) => extracted.codes.find((c: any) => c.code === code)?.record || null,
       
       metadata: {
         extractedAt: extracted.extractedAt,
@@ -313,7 +319,7 @@ class DataContextService {
   /**
    * Enrich record with additional context information
    */
-  _enrichRecord(record) {
+  _enrichRecord(record: any) {
     return {
       ...record,
       _metadata: {
@@ -329,7 +335,7 @@ class DataContextService {
   /**
    * Calculate relevance score for a match
    */
-  _calculateRelevance(record, fieldName, value) {
+  _calculateRelevance(record: any, fieldName: any, value: any) {
     const fieldValue = record[fieldName];
     if (!fieldValue) return 0;
 
@@ -369,7 +375,7 @@ class DataContextService {
   /**
    * Reload context if cache is stale
    */
-  async reloadIfStale(organizerSheetId, maxAgeMs = 3600000) {
+  async reloadIfStale(organizerSheetId: any, maxAgeMs = 3600000) {
     if (!this.isCacheValid(maxAgeMs)) {
       logger.info('Cache is stale. Reloading...');
       await this.loadContext(organizerSheetId, maxAgeMs);

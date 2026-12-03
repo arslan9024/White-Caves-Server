@@ -20,22 +20,39 @@ const attachmentTypes = {
   '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
 };
 
-const filePath = value => path.resolve(value.replace(/^"(.*)"$/, '$1'));
-const field = (label, defaultValue) => ({ label, defaultValue });
-const maskPhone = phone =>
+const filePath = (value: any) => path.resolve(value.replace(/^"(.*)"$/, '$1'));
+const field = (label: any, defaultValue?: any) => ({ label, defaultValue });
+const maskPhone = (phone: any) =>
   phone.length > 7 ? `${phone.slice(0, 3)}****${phone.slice(-4)}` : '****';
-const intervalLabel = campaign =>
+const intervalLabel = (campaign: any) =>
   campaign.intervalMaxMs && campaign.intervalMaxMs !== campaign.intervalMs
     ? `${campaign.intervalMs / 1000}-${campaign.intervalMaxMs / 1000}s`
     : `${campaign.intervalMs / 1000}s`;
 
 export default class TerminalCampaignMenu {
-  constructor({
+    workspace: any;
+  readSheet: any;
+  output: any;
+  onChange: any;
+  active: any;
+  pending: any;
+  view: any;
+  campaignId: any;
+  page: any;
+  filter: any;
+  lastProgress: any;
+  taskFilter: any;
+  resultFilter: any;
+  progressTimer: any;
+  list: any;
+  contacts: any;
+  accounts: any;
+constructor({
     workspace,
     readSheet,
     output = console.log,
     onChange = () => {},
-  }) {
+  }: any) {
     this.workspace = workspace;
     this.readSheet = readSheet;
     this.output = output;
@@ -71,7 +88,7 @@ export default class TerminalCampaignMenu {
     return this.workspace.get(this.campaignId);
   }
 
-  counts(campaign) {
+  counts(campaign: any) {
     const { counts, status, processed, incomplete } =
       this.workspace.summary(campaign);
     return `${campaign.name} | ${status} | ${processed} / ${counts.selected} processed | ${incomplete ? 'Incomplete results' : 'Results complete'} | total ${counts.total} | selected ${counts.selected} | sent ${counts.sent} | failed ${counts.failed} | pending ${counts.pending} | sending ${counts.sending} | not sent ${counts.notSent} | delivery unknown ${counts.unknown}`;
@@ -96,14 +113,14 @@ export default class TerminalCampaignMenu {
       );
       this.output('MESSAGE SENDER | 1. New task / campaign');
       this.output(
-        `WhatsApp accounts: ${this.workspace.accounts().filter(account => account.active).length} connected | type help for workspace help`,
+        `WhatsApp accounts: ${this.workspace.accounts().filter((account: any) => account.active).length} connected | type help for workspace help`,
       );
       this.output('Views: all | drafts | sending | history (type a view name)');
       this.output(
         'Tasks and attachment copies stay on this computer in data/campaign-workspace. No browser extension or device sync.',
       );
       this.list = this.workspace.campaigns.filter(
-        campaign =>
+        (campaign: any) =>
           this.taskFilter === 'all' ||
           (this.taskFilter === 'drafts' && campaign.status === 'draft') ||
           (this.taskFilter === 'sending' &&
@@ -112,7 +129,7 @@ export default class TerminalCampaignMenu {
             ['completed', 'stopped'].includes(campaign.status)),
       );
       this.output(`View: ${this.taskFilter} | ${this.list.length} tasks`);
-      this.list.forEach((campaign, index) =>
+      this.list.forEach((campaign: any, index: any) =>
         this.output(`${index + 2}. ${this.counts(campaign)}`),
       );
       this.output('0 = terminal dashboard | menu = refresh');
@@ -133,7 +150,7 @@ export default class TerminalCampaignMenu {
       this.output(
         `Contacts: ${matches.length} matching | page ${this.page + 1} | filter: ${this.filter || 'all'}`,
       );
-      this.contacts.forEach((contact, index) =>
+      this.contacts.forEach((contact: any, index: any) =>
         this.output(
           `${index + 1}. [${contact.selected ? 'x' : ' '}] ${contact.name} ${maskPhone(contact.phone)} | ${contact.group} | ${contact.status}${contact.optedOut ? ' | opted out' : ''}`,
         ),
@@ -145,7 +162,7 @@ export default class TerminalCampaignMenu {
     }
     this.lastProgress = '';
     this.output(
-      `Account: ${campaign.accountPhone} | ${this.workspace.accounts().find(account => account.phone === campaign.accountPhone)?.active ? 'CONNECTED' : 'OFFLINE'} | interval ${intervalLabel(campaign)} | attachments ${campaign.attachments.length} files`,
+      `Account: ${campaign.accountPhone} | ${this.workspace.accounts().find((account: any) => account.phone === campaign.accountPhone)?.active ? 'CONNECTED' : 'OFFLINE'} | interval ${intervalLabel(campaign)} | attachments ${campaign.attachments.length} files`,
     );
     this.output(`Message: ${campaign.template || 'None'}`);
     this.output(
@@ -161,8 +178,8 @@ export default class TerminalCampaignMenu {
 
   matchingContacts() {
     const query = this.filter.toLowerCase();
-    return this.campaign().contacts.filter(contact =>
-      [contact.name, contact.phone, contact.group].some(value =>
+    return this.campaign().contacts.filter((contact: any) =>
+      [contact.name, contact.phone, contact.group].some((value: any) =>
         value.toLowerCase().includes(query),
       ),
     );
@@ -176,7 +193,7 @@ export default class TerminalCampaignMenu {
     }
   }
 
-  ask(fields, submit) {
+  ask(fields: any, submit: any) {
     this.pending = { fields, values: [], submit };
     this.prompt();
   }
@@ -196,14 +213,14 @@ export default class TerminalCampaignMenu {
       );
     }
     this.output(`Sending accounts (${this.accounts.length}):`);
-    this.accounts.forEach((account, index) =>
+    this.accounts.forEach((account: any, index: any) =>
       this.output(
         `${index + 1}. ${account.name || account.phone} | ${account.phone} | ${account.active ? 'ACTIVE' : 'OFFLINE'}`,
       ),
     );
   }
 
-  account(number) {
+  account(number: any) {
     if (!/^[1-9]\d*$/.test(number) || !this.accounts[Number(number) - 1]) {
       throw new Error('Choose a listed account number.');
     }
@@ -233,13 +250,13 @@ export default class TerminalCampaignMenu {
             Math.max(
               1,
               this.accounts.findIndex(
-                account => account.phone === current?.accountPhone,
+                (account: any) => account.phone === current?.accountPhone,
               ) + 1,
             ),
           ),
         ),
       ],
-      async ([name, template, seconds, account]) => {
+      async ([name, template, seconds, account]: any) => {
         const interval = /^(\d+)(?:-(\d+))?$/.exec(seconds);
         if (!interval) {
           throw new Error('Enter a whole-second interval such as 10 or 6-10.');
@@ -253,7 +270,7 @@ export default class TerminalCampaignMenu {
           accountPhone: this.account(account),
         };
         if (isNew) {
-          this.importContacts(contacts => {
+          this.importContacts((contacts: any) => {
             const campaign = this.workspace.saveDraft({ ...draft, contacts });
             this.campaignId = campaign.id;
             this.view = 'campaign';
@@ -265,21 +282,21 @@ export default class TerminalCampaignMenu {
     );
   }
 
-  importContacts(save) {
+  importContacts(save: any) {
     this.ask(
       [
         field(
           'Import source: 1 = CSV/XLSX file, 2 = pasted CSV, 3 = Google Sheets',
         ),
       ],
-      async ([source]) => {
-        const finish = imported => {
+      async ([source]: any) => {
+        const finish = (imported: any) => {
           this.output(
             `Imported ${imported.contacts.length} | duplicates ${imported.duplicates} | rejected ${imported.rejected.length}`,
           );
           imported.rejected
             .slice(0, 5)
-            .forEach(row => this.output(`Row ${row.row}: ${row.reason}`));
+            .forEach((row: any) => this.output(`Row ${row.row}: ${row.reason}`));
           if (!imported.contacts.length) {
             throw new Error('No valid contacts were imported.');
           }
@@ -288,7 +305,7 @@ export default class TerminalCampaignMenu {
         if (source === '1') {
           this.ask(
             [field('Contact file path (.csv or .xlsx)')],
-            async ([filename]) => {
+            async ([filename]: any) => {
               const resolved = filePath(filename);
               if (fs.statSync(resolved).size > 5 * 1024 * 1024) {
                 throw new Error('Contact import exceeds 5 MB.');
@@ -303,7 +320,7 @@ export default class TerminalCampaignMenu {
                 'Paste CSV including headers; use \\n between rows (phone,name\\n15550000002,Alex)',
               ),
             ],
-            async ([text]) => {
+            async ([text]: any) => {
               finish(
                 parseContactFile(
                   'contacts.csv',
@@ -315,7 +332,7 @@ export default class TerminalCampaignMenu {
         } else if (source === '3') {
           this.ask(
             [field('Spreadsheet ID'), field('Range', 'Sheet1!A1:Z5001')],
-            async ([id, range]) => {
+            async ([id, range]: any) => {
               const result = await this.readSheet(id, range);
               if (!result?.success) {
                 throw new Error(
@@ -328,9 +345,9 @@ export default class TerminalCampaignMenu {
               }
               finish(
                 normalizeRecipients(
-                  rows.map(row =>
+                  rows.map((row: any) =>
                     Object.fromEntries(
-                      headers.map((header, index) => [
+                      headers.map((header: any, index: any) => [
                         String(header),
                         row[index] ?? '',
                       ]),
@@ -347,12 +364,12 @@ export default class TerminalCampaignMenu {
     );
   }
 
-  saveContacts(contacts) {
+  saveContacts(contacts: any) {
     const campaign = this.campaign();
     this.workspace.saveDraft({ ...campaign, contacts }, campaign.id);
   }
 
-  async handleInput(input) {
+  async handleInput(input: any) {
     if (!this.active) {
       return false;
     }
@@ -440,7 +457,7 @@ export default class TerminalCampaignMenu {
             throw new Error('Opted-out contacts cannot be selected.');
           }
           this.saveContacts(
-            campaign.contacts.map(item =>
+            campaign.contacts.map((item: any) =>
               item.id === contact.id
                 ? { ...item, selected: !item.selected }
                 : item,
@@ -453,17 +470,17 @@ export default class TerminalCampaignMenu {
         } else if (text === '13') {
           this.ask(
             [field('Search name, phone or group; blank = all', '')],
-            async ([query]) => {
+            async ([query]: any) => {
               this.filter = query;
               this.page = 0;
             },
           );
         } else if (text === '14' || text === '15') {
           const selected = new Set(
-            this.matchingContacts().map(item => item.id),
+            this.matchingContacts().map((item: any) => item.id),
           );
           this.saveContacts(
-            campaign.contacts.map(item =>
+            campaign.contacts.map((item: any) =>
               selected.has(item.id)
                 ? { ...item, selected: text === '14' && !item.optedOut }
                 : item,
@@ -490,7 +507,7 @@ export default class TerminalCampaignMenu {
     return true;
   }
 
-  async handleCampaignAction(text) {
+  async handleCampaignAction(text: any) {
     const campaign = this.campaign();
     switch (text) {
       case '1':
@@ -500,7 +517,7 @@ export default class TerminalCampaignMenu {
         break;
       case '3':
         this.editable();
-        this.importContacts(contacts =>
+        this.importContacts((contacts: any) =>
           this.saveContacts([...campaign.contacts, ...contacts]),
         );
         break;
@@ -513,7 +530,7 @@ export default class TerminalCampaignMenu {
       case '5':
         this.output(`Message: ${campaign.template}`);
         this.output(
-          `Attachments (${campaign.attachments.length}): ${campaign.attachments.map(item => item.name).join(', ') || 'none'}`,
+          `Attachments (${campaign.attachments.length}): ${campaign.attachments.map((item: any) => item.name).join(', ') || 'none'}`,
         );
         this.ask(
           [
@@ -522,7 +539,7 @@ export default class TerminalCampaignMenu {
               '1',
             ),
           ],
-          async ([number]) => {
+          async ([number]: any) => {
             const contact = /^[1-9]\d*$/.test(number)
               ? campaign.contacts[Number(number) - 1]
               : null;
@@ -537,9 +554,9 @@ export default class TerminalCampaignMenu {
         break;
       case '6':
         this.editable();
-        this.ask([field('Attachment file path')], async ([filename]) => {
+        this.ask([field('Attachment file path')], async ([filename]: any) => {
           const resolved = filePath(filename);
-          const mime = attachmentTypes[path.extname(resolved).toLowerCase()];
+          const mime = (attachmentTypes as Record<string, any>)[path.extname(resolved).toLowerCase()];
           if (!mime) {
             throw new Error('Unsupported attachment type.');
           }
@@ -555,10 +572,10 @@ export default class TerminalCampaignMenu {
         break;
       case '7':
         this.editable();
-        campaign.attachments.forEach((item, index) =>
+        campaign.attachments.forEach((item: any, index: any) =>
           this.output(`${index + 1}. ${item.name}`),
         );
-        this.ask([field('Attachment number to remove')], async ([number]) => {
+        this.ask([field('Attachment number to remove')], async ([number]: any) => {
           const attachment = /^[1-9]\d*$/.test(number)
             ? campaign.attachments[Number(number) - 1]
             : null;
@@ -570,11 +587,11 @@ export default class TerminalCampaignMenu {
         break;
       case '8':
         this.output(
-          `${this.counts(campaign)}\nAccount: ${campaign.accountPhone} | interval: ${intervalLabel(campaign)}\nMessage: ${campaign.template || 'None'}\nAttachments: ${campaign.attachments.map(item => item.name).join(', ') || 'none'}`,
+          `${this.counts(campaign)}\nAccount: ${campaign.accountPhone} | interval: ${intervalLabel(campaign)}\nMessage: ${campaign.template || 'None'}\nAttachments: ${campaign.attachments.map((item: any) => item.name).join(', ') || 'none'}`,
         );
         this.ask(
           [field('Confirm sending: 1 = Start / Resume; 0 = cancel')],
-          async ([confirmation]) => {
+          async ([confirmation]: any) => {
             if (confirmation !== '1') {
               throw new Error('Sending was not confirmed.');
             }
@@ -588,7 +605,7 @@ export default class TerminalCampaignMenu {
       case '10':
         {
           const results = campaign.contacts.filter(
-            contact =>
+            (contact: any) =>
               this.resultFilter === 'all' ||
               contact.status === 'failed' ||
               contact.deliveryUnknown,
@@ -601,7 +618,7 @@ export default class TerminalCampaignMenu {
           }
           this.ask(
             [field('Results page (20 per page)', '1')],
-            async ([number]) => {
+            async ([number]: any) => {
               if (
                 !/^[1-9]\d*$/.test(number) ||
                 (Number(number) - 1) * 20 >= results.length
@@ -610,7 +627,7 @@ export default class TerminalCampaignMenu {
               }
               results
                 .slice((Number(number) - 1) * 20, Number(number) * 20)
-                .forEach((contact, index) => {
+                .forEach((contact: any, index: any) => {
                   this.output(
                     `${(Number(number) - 1) * 20 + index + 1}. ${contact.name} ${maskPhone(contact.phone)} | ${!contact.selected ? 'not_sent' : contact.status} | ${contact.reason}${contact.deliveryUnknown ? ' | Delivery status unknown. Review WhatsApp before retrying.' : ''}`,
                   );
@@ -622,7 +639,7 @@ export default class TerminalCampaignMenu {
       case '11':
         this.ask(
           [field('Output CSV path (existing files will NOT be overwritten)')],
-          async ([filename]) => {
+          async ([filename]: any) => {
             const resolved = filePath(filename);
             fs.writeFileSync(resolved, exportCampaignResults(campaign), {
               flag: 'wx',
@@ -640,7 +657,7 @@ export default class TerminalCampaignMenu {
               `Confirm ${text === '12' ? 'stop' : 'delete'}: 1 = confirm; 0 = cancel`,
             ),
           ],
-          async ([confirmation]) => {
+          async ([confirmation]: any) => {
             if (confirmation !== '1') {
               throw new Error('Action was not confirmed.');
             }
@@ -663,7 +680,7 @@ export default class TerminalCampaignMenu {
       case '14':
         this.ask(
           [field('Results filter: all or failed', this.resultFilter)],
-          async ([filter]) => {
+          async ([filter]: any) => {
             if (!['all', 'failed'].includes(filter.toLowerCase())) {
               throw new Error('Choose all or failed.');
             }

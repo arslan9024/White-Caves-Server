@@ -11,7 +11,7 @@ export class VideoSubtitleCaptionBurner {
    * @param {number} totalMs
    * @returns {string}
    */
-  formatSrtTimestamp(totalMs) {
+  formatSrtTimestamp(totalMs: any) {
     const hours = String(Math.floor(totalMs / 3600000)).padStart(2, '0');
     const minutes = String(Math.floor((totalMs % 3600000) / 60000)).padStart(2, '0');
     const seconds = String(Math.floor((totalMs % 60000) / 1000)).padStart(2, '0');
@@ -24,8 +24,8 @@ export class VideoSubtitleCaptionBurner {
    * @param {Array<{ startMs: number, endMs: number, textEn: string, textAr?: string }>} cues
    * @returns {string} Formatted SRT text
    */
-  generateSrtContent(cues = []) {
-    const blocks = cues.map((cue, idx) => {
+  generateSrtContent(cues: any[] = []) {
+    const blocks = cues.map((cue: any, idx: any) => {
       const indexNum = idx + 1;
       const start = this.formatSrtTimestamp(cue.startMs);
       const end = this.formatSrtTimestamp(cue.endMs);

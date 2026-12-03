@@ -6,6 +6,8 @@
  */
 
 export class DatabaseIndexOptimizer {
+  recommendedIndexes: any;
+
   constructor() {
     this.recommendedIndexes = {
       contacts: [
@@ -28,11 +30,11 @@ export class DatabaseIndexOptimizer {
    * @param {Array<{ name: string, key: Object }>} existingIndexes
    * @returns {{ collection: string, missingIndexes: Array<Object>, optimal: boolean }}
    */
-  auditCollection(collectionName, existingIndexes = []) {
+  auditCollection(collectionName: any, existingIndexes: any[] = []) {
     const recommended = this.recommendedIndexes[collectionName] || [];
-    const missing = [];
+    const missing: any[] = [];
 
-    const existingNames = new Set(existingIndexes.map(i => i.name));
+    const existingNames = new Set(existingIndexes.map((i: any) => i.name));
 
     for (const rec of recommended) {
       if (!existingNames.has(rec.name)) {

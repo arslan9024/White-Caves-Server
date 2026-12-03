@@ -6,6 +6,8 @@
  */
 
 export class TeamQuotaBalancingEngine {
+  brokerQuotas: any;
+
   constructor() {
     this.brokerQuotas = new Map(); // agentId -> { targetAed, achievedAed }
   }
@@ -16,7 +18,7 @@ export class TeamQuotaBalancingEngine {
    * @param {number} targetAed
    * @param {number} achievedAed
    */
-  setQuota(agentId, targetAed, achievedAed = 0) {
+  setQuota(agentId: any, targetAed: any, achievedAed = 0) {
     this.brokerQuotas.set(agentId, {
       agentId,
       targetAed: Math.max(1, targetAed),
@@ -29,7 +31,7 @@ export class TeamQuotaBalancingEngine {
    * @param {string} agentId
    * @returns {number} Deficit ratio (0.0 to 1.0+)
    */
-  getDeficitScore(agentId) {
+  getDeficitScore(agentId: any) {
     const q = this.brokerQuotas.get(agentId);
     if (!q) return 0.5; // neutral
 
@@ -43,7 +45,7 @@ export class TeamQuotaBalancingEngine {
    * @param {Array<string>} candidateAgentIds
    * @returns {string|null} Chosen agentId
    */
-  selectAgentByDeficit(candidateAgentIds = []) {
+  selectAgentByDeficit(candidateAgentIds: any[] = []) {
     if (!candidateAgentIds.length) return null;
 
     let selected = candidateAgentIds[0];

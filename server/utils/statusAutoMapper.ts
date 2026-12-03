@@ -78,13 +78,13 @@ const STATUS_MAPPING_TABLE = {
  * @param {string} excelStatus - Status value from Excel
  * @returns {string} - Normalized status key
  */
-function fuzzyMatchStatus(excelStatus) {
+function fuzzyMatchStatus(excelStatus: any) {
   if (!excelStatus) return null;
   
   const normalized = excelStatus.toLowerCase().trim();
   
   // Direct match
-  if (STATUS_MAPPING_TABLE[normalized]) {
+  if ((STATUS_MAPPING_TABLE as Record<string, any>)[normalized]) {
     return normalized;
   }
   
@@ -116,10 +116,10 @@ function fuzzyMatchStatus(excelStatus) {
  * @param {object} additionalContext - Additional fields for better inference
  * @returns {object} - Multi-dimensional status mapping
  */
-export function mapLegacyStatusToMultiDimensions(excelStatus, additionalContext = {}) {
+export function mapLegacyStatusToMultiDimensions(excelStatus: any, additionalContext: Record<string, any> = {}) {
   const matchedStatus = fuzzyMatchStatus(excelStatus);
   
-  if (!matchedStatus || !STATUS_MAPPING_TABLE[matchedStatus]) {
+  if (!matchedStatus || !(STATUS_MAPPING_TABLE as Record<string, any>)[matchedStatus]) {
     // Return safe defaults
     return {
       occupancyStatus: 'vacant',
@@ -132,7 +132,7 @@ export function mapLegacyStatusToMultiDimensions(excelStatus, additionalContext 
     };
   }
   
-  const mapping = STATUS_MAPPING_TABLE[matchedStatus];
+  const mapping = (STATUS_MAPPING_TABLE as Record<string, any>)[matchedStatus];
   
   // Enhance with additional context
   if (additionalContext.registrationField) {
@@ -157,7 +157,7 @@ export function mapLegacyStatusToMultiDimensions(excelStatus, additionalContext 
  * @param {object} otherFields - Other property fields
  * @returns {string} - Furnishing level enum
  */
-export function extractFurnishingLevel(area, layout, otherFields = {}) {
+export function extractFurnishingLevel(area: any, layout: any, otherFields: Record<string, any> = {}) {
   const searchText = `${area || ''} ${layout || ''}`.toLowerCase();
   
   if (searchText.includes('furnished')) {
@@ -177,7 +177,7 @@ export function extractFurnishingLevel(area, layout, otherFields = {}) {
  * @param {object} otherFields - Other fields for context
  * @returns {string} - Legal status enum
  */
-export function extractLegalStatus(registrationField, otherFields = {}) {
+export function extractLegalStatus(registrationField: any, otherFields: Record<string, any> = {}) {
   if (registrationField && registrationField !== '.' && registrationField !== '') {
     return 'registered_with_dld';
   }
@@ -200,7 +200,7 @@ export function extractLegalStatus(registrationField, otherFields = {}) {
  * @param {object} mappedDimensions - Mapped dimensions
  * @returns {number} - Confidence percentage 0-100
  */
-export function calculateMappingConfidence(excelStatus, mappedDimensions) {
+export function calculateMappingConfidence(excelStatus: any, mappedDimensions: any) {
   if (!excelStatus) return 20;
   
   const matchedStatus = fuzzyMatchStatus(excelStatus);
@@ -223,8 +223,8 @@ export function calculateMappingConfidence(excelStatus, mappedDimensions) {
  * @param {object} dimensions - Multi-dimensional status object
  * @returns {object} - { isValid: boolean, errors: string[] }
  */
-export function validateDimensions(dimensions) {
-  const errors = [];
+export function validateDimensions(dimensions: any) {
+  const errors: any[] = [];
   
   const validOccupancy = ['occupied_by_tenant', 'occupied_by_owner', 'vacant', 'undergoing_renovation'];
   const validMarket = ['available_for_rent', 'available_for_sale', 'available_for_both', 'not_available', 'blocked_from_dld'];

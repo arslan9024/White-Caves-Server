@@ -1,8 +1,8 @@
 /**
  * Helper: Extract dropdown options from preview data
  */
-function extractDropdownOptions(preview) {
-  const options = {
+function extractDropdownOptions(preview: any) {
+  const options: Record<string, any> = {
     statuses: new Set(),
     areas: new Set(),
     clusters: new Set(),
@@ -30,7 +30,7 @@ function extractDropdownOptions(preview) {
 /**
  * Helper: Calculate data statistics
  */
-function calculateDataStats(preview) {
+function calculateDataStats(preview: any) {
   let totalRows = preview.length;
   let missingOwnerNames = 0;
   let missingAreas = 0;

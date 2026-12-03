@@ -29,7 +29,7 @@ import OutreachCommand from '../../outreach/OutreachCommand.js';
 import OutreachDailyRunner from '../../outreach/OutreachDailyRunner.js';
 import {
   dedupeLines, intentLines, pickClient, scoreLines, sendSingleMessage, sentimentLines, similarLines, validateLines,
-} from './TerminalFeatureCommands.js';
+} from '../TerminalFeatureCommands.js';
 
 const COMMAND_HINT = 'First: master check | master ready = restore if offline | features = all commands | menu = choose options | help';
 const APP_VERSION = (() => {
@@ -41,20 +41,20 @@ const APP_VERSION = (() => {
 })();
 
 /** Lay out short cells in as many columns as fit `width`. */
-const gridLines = (cells, width) => {
+const gridLines = (cells: any, width: any) => {
   if (!cells.length) return [];
-  const cellWidth = Math.max(...cells.map(cell => cell.length)) + 2;
+  const cellWidth = Math.max(...cells.map((cell: any) => cell.length)) + 2;
   const columns = Math.max(1, Math.floor((width + 2) / cellWidth));
-  const lines = [];
+  const lines: any[] = [];
   for (let i = 0; i < cells.length; i += columns) {
-    lines.push(cells.slice(i, i + columns).map(cell => cell.padEnd(cellWidth)).join('').trimEnd());
+    lines.push(cells.slice(i, i + columns).map((cell: any) => cell.padEnd(cellWidth)).join('').trimEnd());
   }
   return lines;
 };
 
 
 export const methodsPart6 = {
-  displayQuickStatus() {
+  displayQuickStatus(this: any) {
     const report = accountHealthMonitor.generateDetailedHealthReport();
     
     console.log(`\n${'─'.repeat(60)}`);
@@ -72,7 +72,7 @@ export const methodsPart6 = {
     console.log(`${'─'.repeat(60)}\n`);
   },
 
-  displayDeviceDetails(phoneNumber) {
+  displayDeviceDetails(this: any, phoneNumber: any) {
     if (!this.deviceManager) {
       console.log(`\n❌ Device manager not available\n`);
       return;
@@ -109,7 +109,7 @@ export const methodsPart6 = {
     console.log(`${'═'.repeat(60)}\n`);
   },
 
-  listAllDevices() {
+  listAllDevices(this: any) {
     if (!this.deviceManager) {
       console.log(`\n❌ Device manager not available\n`);
       return;
@@ -120,13 +120,13 @@ export const methodsPart6 = {
     console.log(`📱 ALL DEVICES (${devices.length} total)`);
     console.log(`${'═'.repeat(60)}`);
 
-    devices.forEach((device, idx) => {
-      const statusSymbol = {
+    devices.forEach((device: any, idx: any) => {
+      const statusSymbol = ({
         linked: '✅',
         unlinked: '❌',
         linking: '⏳',
         error: '⚠️',
-      }[device.status] || '❓';
+      } as Record<string, string>)[device.status] || '❓';
 
       console.log(`${idx + 1}. ${statusSymbol} ${device.phoneNumber} - ${device.name} [${device.role}]`);
     });
@@ -134,7 +134,7 @@ export const methodsPart6 = {
     console.log(`${'═'.repeat(60)}\n`);
   },
 
-  _calculateHealthScore(device) {
+  _calculateHealthScore(this: any, device: any) {
     try {
       if (!device) return 0;
 
@@ -161,14 +161,14 @@ export const methodsPart6 = {
     }
   },
 
-  _getHealthStatus(healthScore) {
+  _getHealthStatus(this: any, healthScore: any) {
     if (healthScore >= 80) return '🟢 HEALTHY';
     if (healthScore >= 50) return '🟡 FAIR';
     if (healthScore >= 20) return '🟠 POOR';
     return '🔴 CRITICAL';
   },
 
-  displayAnalyticsMetrics(metrics) {
+  displayAnalyticsMetrics(this: any, metrics: any) {
     try {
       console.clear();
       console.log(`\n╔════════════════════════════════════════════════════════════╗`);
@@ -194,7 +194,7 @@ export const methodsPart6 = {
         console.log(`📱 PER-ACCOUNT METRICS`);
         console.log(`  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
         
-        Object.entries(metrics.accountMetrics).forEach(([phone, data]) => {
+        Object.entries(metrics.accountMetrics).forEach(([phone, data]: any) => {
           console.log(`  ${phone}:`);
           console.log(`    Messages:             ${data.messageCount || 0}`);
           console.log(`    Errors:               ${data.errorCount || 0}`);
@@ -213,7 +213,7 @@ export const methodsPart6 = {
     }
   },
 
-  displayUptimeMetrics(metrics) {
+  displayUptimeMetrics(this: any, metrics: any) {
     try {
       console.clear();
       console.log(`\n╔════════════════════════════════════════════════════════════╗`);
@@ -230,7 +230,7 @@ export const methodsPart6 = {
       console.log(`  Total Accounts:          ${Object.keys(metrics.accountMetrics).length}`);
       console.log();
 
-      Object.entries(metrics.accountMetrics).forEach(([phone, data]) => {
+      Object.entries(metrics.accountMetrics).forEach(([phone, data]: any) => {
         const uptime = data.uptime || '--';
         const uptimePercent = data.uptimePercentage?.toFixed(2) || '--';
         const statusSymbol = data.isOnline ? '🟢' : '🔴';
@@ -248,7 +248,7 @@ export const methodsPart6 = {
     }
   },
 
-  displayAccountAnalytics(phoneNumber, metrics) {
+  displayAccountAnalytics(this: any, phoneNumber: any, metrics: any) {
     try {
       console.clear();
       console.log(`\n╔════════════════════════════════════════════════════════════╗`);
@@ -298,7 +298,7 @@ export const methodsPart6 = {
     }
   },
 
-  close() {
+  close(this: any) {
     this.stopAutoRefresh();
     this.features.flush();
     this.layout.close();

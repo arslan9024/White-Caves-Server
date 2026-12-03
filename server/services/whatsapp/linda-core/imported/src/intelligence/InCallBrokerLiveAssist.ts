@@ -6,6 +6,8 @@
  */
 
 export class InCallBrokerLiveAssist {
+  propertyFacts: any;
+
   constructor() {
     this.propertyFacts = new Map([
       ['BURJ-CROWN', { serviceCharge: '17.5 AED/sqft', handover: 'Ready', developer: 'Emaar' }],

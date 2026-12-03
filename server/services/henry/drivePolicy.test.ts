@@ -8,7 +8,7 @@ describe('Henry private Drive/vault PWA boundary', () => {
       'vite.config.js',
       path.resolve(process.cwd(), '../White-Caves-Frontend/vite.config.js'),
     ];
-    const resolvedPath = candidatePaths.find(p => existsSync(p));
+    const resolvedPath = candidatePaths.find((p: any) => existsSync(p));
     if (!resolvedPath) {
       // If run in standalone mode without frontend checkout, test passes gracefully
       expect(true).toBe(true);

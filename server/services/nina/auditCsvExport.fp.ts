@@ -7,9 +7,9 @@ export interface AuditExportRow {
 
 export function exportAuditFindingsToCsv(rows: AuditExportRow[]): string {
   const header = 'phone,cluster,status,lastMessageAt';
-  const body = rows.map((r) =>
+  const body = rows.map((r: any) =>
     [r.phone, r.cluster, r.status, r.lastMessageAt]
-      .map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`)
+      .map((v: any) => `"${String(v ?? '').replace(/"/g, '""')}"`)
       .join(','),
   );
   return [header, ...body].join('\n');

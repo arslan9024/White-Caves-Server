@@ -17,20 +17,20 @@ export class AuditTrailQueryEngine {
    * @param {number} [query.limit]
    * @returns {{ total: number, page: number, totalPages: number, items: Array<Object> }}
    */
-  queryAuditLogs(records = [], query = {}) {
+  queryAuditLogs(records: any[] = [], query: Record<string, any> = {}) {
     let filtered = [...records];
 
     if (query.actor) {
-      filtered = filtered.filter(r => r.actor === query.actor);
+      filtered = filtered.filter((r: any) => r.actor === query.actor);
     }
 
     if (query.action) {
-      filtered = filtered.filter(r => r.action === query.action);
+      filtered = filtered.filter((r: any) => r.action === query.action);
     }
 
     if (query.search) {
       const s = query.search.toLowerCase();
-      filtered = filtered.filter(r => {
+      filtered = filtered.filter((r: any) => {
         return (
           r.action.toLowerCase().includes(s) ||
           r.actor.toLowerCase().includes(s) ||

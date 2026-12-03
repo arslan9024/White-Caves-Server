@@ -22,19 +22,19 @@ const logger = loggerModule?.logger || loggerModule?.default || loggerModule;
 
 
 export const methodsPart2 = {
-  identifyPatterns(messages) {
-    const lengths = messages.map(m => (m.body || m.text || '').length);
+  identifyPatterns(this: any, messages: any) {
+    const lengths = messages.map((m: any) => (m.body || m.text || '').length);
     const patterns = {
       conversationLength: messages.length,
-      averageMessageLength: lengths.reduce((sum, len) => sum + len, 0) / messages.length || 0,
+      averageMessageLength: lengths.reduce((sum: any, len: any) => sum + len, 0) / messages.length || 0,
       longestMessage: Math.max(...lengths, 0),
-      shortestMessage: Math.min(...lengths.filter(l => l > 0), 0),
-      totalCharacters: lengths.reduce((sum, len) => sum + len, 0),
-      questionCount: messages.filter(m => (m.body || m.text || '').includes('?')).length,
-      exclamationCount: messages.filter(m => (m.body || m.text || '').includes('!')).length,
-      hasUrls: messages.some(m => /https?:\/\//.test(m.body || m.text || '')),
-      hasEmojis: messages.some(m => /[\u{1F600}-\u{1F64F}]/u.test(m.body || m.text || '')),
-      hasNumbers: messages.some(m => /\d+/.test(m.body || m.text || ''))
+      shortestMessage: Math.min(...lengths.filter((l: any) => l > 0), 0),
+      totalCharacters: lengths.reduce((sum: any, len: any) => sum + len, 0),
+      questionCount: messages.filter((m: any) => (m.body || m.text || '').includes('?')).length,
+      exclamationCount: messages.filter((m: any) => (m.body || m.text || '').includes('!')).length,
+      hasUrls: messages.some((m: any) => /https?:\/\//.test(m.body || m.text || '')),
+      hasEmojis: messages.some((m: any) => /[\u{1F600}-\u{1F64F}]/u.test(m.body || m.text || '')),
+      hasNumbers: messages.some((m: any) => /\d+/.test(m.body || m.text || ''))
     };
 
     // Store pattern for learning
@@ -45,15 +45,15 @@ export const methodsPart2 = {
     return patterns;
   },
 
-  extractKeyPhrases(messages) {
-    const keyPhrases = [];
-    const allText = messages.map(m => m.text || '').join(' ');
+  extractKeyPhrases(this: any, messages: any) {
+    const keyPhrases: any[] = [];
+    const allText = messages.map((m: any) => m.text || '').join(' ');
     const words = allText.toLowerCase().split(/\s+/);
 
     // Extract 2-3 word phrases that appear multiple times
     for (let i = 0; i < words.length - 2; i++) {
       const phrase = `${words[i]} ${words[i + 1]} ${words[i + 2]}`;
-      const existing = keyPhrases.find(kp => kp.phrase === phrase);
+      const existing = keyPhrases.find((kp: any) => kp.phrase === phrase);
 
       if (existing) {
         existing.frequency++;
@@ -63,15 +63,15 @@ export const methodsPart2 = {
     }
 
     return keyPhrases
-      .filter(kp => kp.frequency > 1)
-      .sort((a, b) => b.frequency - a.frequency)
+      .filter((kp: any) => kp.frequency > 1)
+      .sort((a: any, b: any) => b.frequency - a.frequency)
       .slice(0, 10);
   },
 
-  calculateEngagement(messages) {
+  calculateEngagement(this: any, messages: any) {
     const totalMessages = messages.length;
-    const userMessages = messages.filter(m => m.sender === 'user').length;
-    const botMessages = messages.filter(m => m.sender === 'bot').length;
+    const userMessages = messages.filter((m: any) => m.sender === 'user').length;
+    const botMessages = messages.filter((m: any) => m.sender === 'bot').length;
 
     return {
       totalMessages,
@@ -83,13 +83,13 @@ export const methodsPart2 = {
     };
   },
 
-  calculateAverageResponseTime(messages) {
+  calculateAverageResponseTime(this: any, messages: any) {
     let totalTime = 0;
     let responseCount = 0;
 
     for (let i = 0; i < messages.length - 1; i++) {
       if (messages[i].sender === 'user' && messages[i + 1].sender === 'bot') {
-        const time = new Date(messages[i + 1].timestamp) - new Date(messages[i].timestamp);
+        const time = new Date(messages[i + 1].timestamp).getTime() - new Date(messages[i].timestamp).getTime();
         totalTime += time;
         responseCount++;
       }
@@ -98,7 +98,7 @@ export const methodsPart2 = {
     return responseCount > 0 ? Math.round(totalTime / responseCount) : 0;
   },
 
-  generateSummary(messages) {
+  generateSummary(this: any, messages: any) {
     const topics = this.extractTopics(messages);
     const intents = this.recognizeIntents(messages);
     const mainTopic = topics.length > 0 ? topics[0].topic : 'unknown';
@@ -109,14 +109,14 @@ export const methodsPart2 = {
       mainTopic,
       mainIntent,
       duration: messages.length > 0 
-        ? new Date(messages[messages.length - 1].timestamp) - new Date(messages[0].timestamp)
+        ? new Date(messages[messages.length - 1].timestamp).getTime() - new Date(messages[0].timestamp).getTime()
         : 0,
       topicCount: topics.length,
       intentCount: intents.length
     };
   },
 
-  async addToHistory(message, botContext) {
+  async addToHistory(this: any, message: any, botContext: any) {
     try {
       const conversationId = botContext?.contact?.id || 'unknown';
       let conversation = this.conversations.get(conversationId);
@@ -173,7 +173,7 @@ export const methodsPart2 = {
     }
   },
 
-  async detectUrgency(message) {
+  async detectUrgency(this: any, message: any) {
     try {
       if (!message || (!message.body && !message.text)) {
         return { urgencyLevel: 0.3 };
@@ -218,7 +218,7 @@ export const methodsPart2 = {
     }
   },
 
-  async extractEntities(message) {
+  async extractEntities(this: any, message: any) {
     try {
       if (!message || (!message.body && !message.text)) {
         return { entities: [] };  // ← Return object with entities array
@@ -249,17 +249,17 @@ export const methodsPart2 = {
       const dates = text.match(dateRegex) || [];
 
       const entities = [
-        ...names.map(n => ({ type: 'PERSON', text: n })),
-        ...emails.map(e => ({ type: 'EMAIL', text: e })),
-        ...phones.map(p => ({ type: 'PHONE', text: p })),
-        ...orders.map(o => ({ type: 'ORDER_ID', text: o })),
-        ...locations.map(l => ({ type: 'LOCATION', text: l })),
-        ...dates.map(d => ({ type: 'DATE', text: d }))
+        ...names.map((n: any) => ({ type: 'PERSON', text: n })),
+        ...emails.map((e: any) => ({ type: 'EMAIL', text: e })),
+        ...phones.map((p: any) => ({ type: 'PHONE', text: p })),
+        ...orders.map((o: any) => ({ type: 'ORDER_ID', text: o })),
+        ...locations.map((l: any) => ({ type: 'LOCATION', text: l })),
+        ...dates.map((d: any) => ({ type: 'DATE', text: d }))
       ];
 
       // Remove duplicates
       const uniqueEntities = Array.from(
-        new Map(entities.map(e => [e.type + ':' + e.text, e])).values()
+        new Map(entities.map((e: any) => [e.type + ':' + e.text, e])).values()
       );
 
       return {

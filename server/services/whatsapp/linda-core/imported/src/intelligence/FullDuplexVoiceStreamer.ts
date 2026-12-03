@@ -6,7 +6,11 @@
  */
 
 export class FullDuplexVoiceStreamer {
-  constructor(config = {}) {
+  chunkIntervalMs: any;
+  interruptionThresholdDb: any;
+  activeStreams: any;
+
+  constructor(config: Record<string, any> = {}) {
     this.chunkIntervalMs = config.chunkIntervalMs || 250;
     this.interruptionThresholdDb = config.interruptionThresholdDb || -25;
     this.activeStreams = new Map(); // streamId -> streamSession
@@ -18,7 +22,7 @@ export class FullDuplexVoiceStreamer {
    * @param {Object} [options]
    * @returns {Object} Stream session descriptor
    */
-  openStream(sessionId, options = {}) {
+  openStream(sessionId: any, options: Record<string, any> = {}) {
     const session = {
       sessionId,
       isSpeaking: false,
@@ -37,7 +41,7 @@ export class FullDuplexVoiceStreamer {
    * @param {number} inputDbLevel
    * @returns {{ interrupted: boolean, reason?: string }}
    */
-  processAudioChunk(sessionId, inputDbLevel) {
+  processAudioChunk(sessionId: any, inputDbLevel: any) {
     const session = this.activeStreams.get(sessionId);
     if (!session) {
       throw new Error(`Session ${sessionId} not found`);
@@ -59,7 +63,7 @@ export class FullDuplexVoiceStreamer {
    * Closes active stream session
    * @param {string} sessionId
    */
-  closeStream(sessionId) {
+  closeStream(sessionId: any) {
     return this.activeStreams.delete(sessionId);
   }
 }

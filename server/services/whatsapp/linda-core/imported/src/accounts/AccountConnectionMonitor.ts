@@ -4,7 +4,18 @@
  */
 
 class AccountConnectionMonitor {
-  constructor(options = {}) {
+  accountStatusMap: any;
+  healthCheckInterval: any;
+  timeoutDuration: any;
+  unifiedAccountManager: any;
+  cacheManager: any;
+  databaseManager: any;
+  terminalDashboard: any;
+  isMonitoring: any;
+  monitoringIntervals: any;
+  logger: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.accountStatusMap = new Map();
     this.healthCheckInterval = options.healthCheckInterval || 30000;
     this.timeoutDuration = options.timeoutDuration || 45000;
@@ -21,14 +32,14 @@ class AccountConnectionMonitor {
 
   createLogger() {
     return {
-      info: (msg) => console.log('[Monitor] ' + msg),
-      success: (msg) => console.log('[Monitor] ' + msg),
-      warn: (msg) => console.warn('[Monitor] ' + msg),
-      error: (msg) => console.error('[Monitor] ' + msg),
+      info: (msg: any) => console.log('[Monitor] ' + msg),
+      success: (msg: any) => console.log('[Monitor] ' + msg),
+      warn: (msg: any) => console.warn('[Monitor] ' + msg),
+      error: (msg: any) => console.error('[Monitor] ' + msg),
     };
   }
 
-  startMonitoring(phones = []) {
+  startMonitoring(phones: any[] = []) {
     if (this.isMonitoring) {
       this.logger.warn('Monitoring already active');
       return;
@@ -51,7 +62,7 @@ class AccountConnectionMonitor {
     this.logger.info('Monitoring stopped');
   }
 
-  setupAccountMonitor(phone) {
+  setupAccountMonitor(phone: any) {
     if (this.monitoringIntervals.has(phone)) {
       return;
     }
@@ -76,7 +87,7 @@ class AccountConnectionMonitor {
     this.checkAccountHealth(phone);
   }
 
-  async checkAccountHealth(phone) {
+  async checkAccountHealth(phone: any) {
     try {
       const account = this.unifiedAccountManager?.getAccount?.(phone);
       
@@ -135,13 +146,13 @@ class AccountConnectionMonitor {
     }
   }
 
-  updateStatus(phone, updates) {
+  updateStatus(phone: any, updates: any) {
     const current = this.accountStatusMap.get(phone) || {};
     const updated = { ...current, ...updates };
     this.accountStatusMap.set(phone, updated);
   }
 
-  syncDashboard(phone, isOnline) {
+  syncDashboard(phone: any, isOnline: any) {
     try {
       if (this.terminalDashboard?.updateAccountStatus) {
         this.terminalDashboard.updateAccountStatus(phone, {
@@ -155,7 +166,7 @@ class AccountConnectionMonitor {
     }
   }
 
-  getAccountStatus(phone) {
+  getAccountStatus(phone: any) {
     return this.accountStatusMap.get(phone) || {
       status: 'unknown',
       isConnected: false
@@ -163,7 +174,7 @@ class AccountConnectionMonitor {
   }
 
   getAllAccountStatus() {
-    const all = {};
+    const all: Record<string, any> = {};
     for (const [phone, status] of this.accountStatusMap) {
       all[phone] = status;
     }
@@ -171,7 +182,7 @@ class AccountConnectionMonitor {
   }
 
   getOnlineAccounts() {
-    const online = [];
+    const online: any[] = [];
     for (const [phone, status] of this.accountStatusMap) {
       if (status.isConnected) {
         online.push(phone);
@@ -181,7 +192,7 @@ class AccountConnectionMonitor {
   }
 
   getOfflineAccounts() {
-    const offline = [];
+    const offline: any[] = [];
     for (const [phone, status] of this.accountStatusMap) {
       if (!status.isConnected) {
         offline.push(phone);

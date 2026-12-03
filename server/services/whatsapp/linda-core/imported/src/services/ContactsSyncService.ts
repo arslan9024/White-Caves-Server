@@ -30,7 +30,7 @@ class ContactsSyncService {
    * @param {string} phoneNumber - Raw phone number
    * @returns {Promise<boolean>} - True if exists
    */
-  async checkIfPhoneExists(phoneNumber) {
+  async checkIfPhoneExists(phoneNumber: any) {
     try {
       const cleanPhone = this._normalizePhone(phoneNumber);
       const contact = await ContactReference.findOne({ phoneNumber: cleanPhone });
@@ -46,7 +46,7 @@ class ContactsSyncService {
    * @param {string} phoneNumber - Phone to search
    * @returns {Promise<Object|null>} - Contact reference or null
    */
-  async getContactReference(phoneNumber) {
+  async getContactReference(phoneNumber: any) {
     try {
       const cleanPhone = this._normalizePhone(phoneNumber);
       const contact = await ContactReference.findOne({ phoneNumber: cleanPhone });
@@ -71,7 +71,7 @@ class ContactsSyncService {
    * @param {Object} options - Additional options
    * @returns {Promise<Object>} - Created or existing contact reference
    */
-  async createContactReference(phoneNumber, options = {}) {
+  async createContactReference(phoneNumber: any, options: Record<string, any> = {}) {
     try {
       const cleanPhone = this._normalizePhone(phoneNumber);
       
@@ -112,7 +112,7 @@ class ContactsSyncService {
    * @param {string} googleContactId - Google's contact ID
    * @returns {Promise<Object>} - Updated contact reference
    */
-  async updateSyncStatus(phoneNumber, googleContactId) {
+  async updateSyncStatus(phoneNumber: any, googleContactId: any) {
     try {
       const cleanPhone = this._normalizePhone(phoneNumber);
       
@@ -144,7 +144,7 @@ class ContactsSyncService {
    * @param {Object} options - Query options
    * @returns {Promise<Array>} - Array of unsynced contacts
    */
-  async getAllUnsynced(options = {}) {
+  async getAllUnsynced(options: Record<string, any> = {}) {
     try {
       const limit = options.limit || 100;
       const contacts = await ContactReference.find({
@@ -192,7 +192,7 @@ class ContactsSyncService {
    * @param {Object} details - Cached contact details {name, email, etc}
    * @returns {Promise<Object>} - Updated contact
    */
-  async updateCachedDetails(phoneNumber, details) {
+  async updateCachedDetails(phoneNumber: any, details: any) {
     try {
       const cleanPhone = this._normalizePhone(phoneNumber);
       
@@ -242,7 +242,7 @@ class ContactsSyncService {
    * @param {string} phoneNumber - Phone to delete
    * @returns {Promise<Object>} - Deleted document
    */
-  async deleteContact(phoneNumber) {
+  async deleteContact(phoneNumber: any) {
     try {
       const cleanPhone = this._normalizePhone(phoneNumber);
       const deleted = await ContactReference.findOneAndDelete({ phoneNumber: cleanPhone });
@@ -320,7 +320,7 @@ class ContactsSyncService {
   /**
    * Normalize phone number (remove non-digits, add country code if needed)
    */
-  _normalizePhone(phoneNumber) {
+  _normalizePhone(phoneNumber: any) {
     if (!phoneNumber) return '';
     
     // Remove non-digits
@@ -342,7 +342,7 @@ class ContactsSyncService {
   /**
    * Extract country code from phone number
    */
-  _extractCountryCode(phoneNumber) {
+  _extractCountryCode(phoneNumber: any) {
     const cleaned = phoneNumber.replace(/\D/g, '');
     
     // Common patterns
@@ -357,7 +357,7 @@ class ContactsSyncService {
   /**
    * Format phone for display
    */
-  _formatPhoneDisplay(phoneNumber, countryCode) {
+  _formatPhoneDisplay(phoneNumber: any, countryCode: any) {
     const cleaned = phoneNumber.replace(/\D/g, '');
     
     // Format as +971 50 123 4567

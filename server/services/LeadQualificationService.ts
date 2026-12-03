@@ -36,7 +36,7 @@ export class LeadQualificationService {
    * @param {Object} previousLeadScore - Previous score for velocity calculation
    * @returns {Object} Comprehensive lead score with all components
    */
-  static calculateLeadScore(resumeScore, conversationMessages, candidateId, previousLeadScore = null) {
+  static calculateLeadScore(resumeScore: any, conversationMessages: any, candidateId: any, previousLeadScore = null) {
     // Validate inputs
     const validResumeScore = Math.max(0, Math.min(100, resumeScore || 0));
 
@@ -132,7 +132,7 @@ export class LeadQualificationService {
    * @param {Object} qualificationAssessment
    * @returns {Number} Intent score
    */
-  static calculateIntentScore(intentAnalysis, qualificationAssessment) {
+  static calculateIntentScore(intentAnalysis: any, qualificationAssessment: any) {
     let score = 0;
 
     // Base score from primary intent confidence
@@ -174,7 +174,7 @@ export class LeadQualificationService {
    * @param {Object} previousLeadScore
    * @returns {Number} Velocity score (0-100)
    */
-  static calculateEngagementVelocity(currentMetrics, previousLeadScore) {
+  static calculateEngagementVelocity(currentMetrics: any, previousLeadScore: any) {
     // If no previous score, use current engagement as baseline
     if (!previousLeadScore) {
       return currentMetrics.engagementScore;
@@ -198,7 +198,7 @@ export class LeadQualificationService {
    * @param {Array} messages
    * @returns {Number} Sentiment score (0-100, normalized from -1 to 1)
    */
-  static calculateSentimentScore(messages) {
+  static calculateSentimentScore(messages: any) {
     if (!Array.isArray(messages) || messages.length === 0) {
       return 50; // Neutral
     }
@@ -206,7 +206,7 @@ export class LeadQualificationService {
     let totalSentiment = 0;
     let validMessages = 0;
 
-    messages.forEach(msg => {
+    messages.forEach((msg: any) => {
       if (msg.content) {
         const sentiment = sentimentAnalyzer.analyze(msg.content);
         // Normalize comparative sentiment to 0-100 scale
@@ -228,7 +228,7 @@ export class LeadQualificationService {
    * @param {Number} engagementVelocity
    * @returns {String}
    */
-  static determineTemperature(score, engagementVelocity) {
+  static determineTemperature(score: any, engagementVelocity: any) {
     // Base temperature from score
     let baseTemperature = null;
     for (const [key, threshold] of Object.entries(this.TEMPERATURE_THRESHOLDS)) {
@@ -262,8 +262,8 @@ export class LeadQualificationService {
    * @param {String} temperature
    * @returns {String}
    */
-  static generateReasoning(score, resumeScore, conversationScore, intentScore, temperature) { return generateReasoningHelper(score, resumeScore, conversationScore, intentScore, temperature); }
-  static generateRecommendations(temperature, primaryIntent, qualificationAssessment) { return generateRecommendationsHelper(temperature, primaryIntent, qualificationAssessment); }
-  static analyzeTrend(scoreHistory) { return analyzeTrendHelper(scoreHistory); }
+  static generateReasoning(score: any, resumeScore: any, conversationScore: any, intentScore: any, temperature: any) { return generateReasoningHelper(score, resumeScore, conversationScore, intentScore, temperature); }
+  static generateRecommendations(temperature: any, primaryIntent: any, qualificationAssessment: any) { return generateRecommendationsHelper(temperature, primaryIntent, qualificationAssessment); }
+  static analyzeTrend(scoreHistory: any) { return analyzeTrendHelper(scoreHistory); }
 }
 export default LeadQualificationService;

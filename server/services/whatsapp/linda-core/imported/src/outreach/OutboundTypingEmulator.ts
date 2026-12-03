@@ -3,7 +3,7 @@ export async function emulateTyping(client: any, jid: string, durationMs: number
     if (client && typeof client.sendPresenceAvailable === 'function') {
       await client.sendPresenceAvailable();
     }
-    await new Promise(r => setTimeout(r, Math.min(durationMs, 5000)));
+    await new Promise((r: any) => setTimeout(r, Math.min(durationMs, 5000)));
   } catch {}
 }
 export default emulateTyping;

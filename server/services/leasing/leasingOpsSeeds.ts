@@ -138,7 +138,7 @@ export function buildChequeSchedule(
   const baseDate = Number.isNaN(start.getTime()) ? new Date() : start;
   const monthInterval = Math.floor(12 / count);
 
-  return Array.from({ length: count }, (_, idx) => {
+  return Array.from({ length: count }, (_: any, idx: any) => {
     const due = new Date(baseDate);
     due.setMonth(due.getMonth() + idx * monthInterval);
     return {

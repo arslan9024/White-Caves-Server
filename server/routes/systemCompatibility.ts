@@ -81,7 +81,7 @@ export function mountSystemCompatibilityRoutes(app: Express): void {
     requirePermission('manage_users'),
     asyncHandler(async (_req: Request, res: Response) => {
       const settings = await prisma.systemSetting.findMany({ orderBy: { category: 'asc' } });
-      const settingsMap = Object.fromEntries(settings.map(s => [s.key, s.value]));
+      const settingsMap = Object.fromEntries(settings.map((s: any) => [s.key, s.value]));
       res.json({ success: true, data: settingsMap, meta: { count: settings.length } });
     })
   );
@@ -103,7 +103,7 @@ export function mountSystemCompatibilityRoutes(app: Express): void {
 
       // Upsert each key
       const updated = await Promise.all(
-        entries.map(([key, value]) =>
+        entries.map(([key, value]: any) =>
           prisma.systemSetting.upsert({
             where: { key },
             create: {
@@ -119,7 +119,7 @@ export function mountSystemCompatibilityRoutes(app: Express): void {
         )
       );
 
-      logger.info('Admin settings updated', { keys: entries.map(([k]) => k), userId });
+      logger.info('Admin settings updated', { keys: entries.map(([k]: any) => k), userId });
       res.json({ success: true, data: { updatedCount: updated.length } });
     })
   );

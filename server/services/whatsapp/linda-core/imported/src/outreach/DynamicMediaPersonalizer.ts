@@ -14,7 +14,7 @@ export class DynamicMediaPersonalizer {
    * @param {number} [params.budgetAed]
    * @returns {string} Personalized WhatsApp caption
    */
-  generatePersonalizedCaption(params) {
+  generatePersonalizedCaption(params: any) {
     const { clientName = 'Valued Investor', propertyRef, budgetAed } = params;
     const formattedBudget = budgetAed ? `AED ${Number(budgetAed).toLocaleString()}` : 'Exclusive Pricing';
 

@@ -40,12 +40,18 @@ const MESSAGE_TYPES = {
 /**
  * Conversation Analyzer Class
  */
-function maskPhone(value) {
+function maskPhone(value: any) {
   const digits = String(value || '').replace(/\D/g, '');
   return digits.length < 5 ? '[redacted]' : `***${digits.slice(-4)}`;
 }
 
 class ConversationAnalyzer {
+  messages: any;
+  stats: any;
+  conversationPatterns: any;
+  senders: any;
+  sessionStartTime: any;
+
   constructor() {
     this.messages = [];
     this.stats = {
@@ -75,9 +81,9 @@ class ConversationAnalyzer {
    * Log message type to console with detailed information
    * @param {Object} msg - WhatsApp message object
    */
-  logMessageType(msg) {
+  logMessageType(msg: any) {
     const type = msg.type || 'unknown';
-    const typeInfo = MESSAGE_TYPES[type] || { 
+    const typeInfo = (MESSAGE_TYPES as Record<string, any>)[type] || { 
       emoji: '❓', 
       name: 'Unknown', 
       category: 'unknown' 
@@ -139,9 +145,9 @@ class ConversationAnalyzer {
    * Log message type in compact format (one line)
    * @param {Object} msg - WhatsApp message object
    */
-  logMessageTypeCompact(msg) {
+  logMessageTypeCompact(msg: any) {
     const type = msg.type || 'unknown';
-    const typeInfo = MESSAGE_TYPES[type] || { emoji: '❓', name: 'Unknown' };
+    const typeInfo = (MESSAGE_TYPES as Record<string, any>)[type] || { emoji: '❓', name: 'Unknown' };
 
     const timestamp = new Date().toLocaleTimeString('en-US', { 
       hour12: true,
@@ -174,7 +180,7 @@ class ConversationAnalyzer {
    * @param {Object} msg - Message object
    * @param {Object} typeInfo - Message type information
    */
-  updateStats(msg, typeInfo) {
+  updateStats(msg: any, typeInfo: any) {
     // Total messages
     this.stats.total++;
 
@@ -222,7 +228,7 @@ class ConversationAnalyzer {
     this.stats.lastMessageTime = new Date();
 
     // Message rate calculation
-    const uptime = (new Date() - this.stats.startTime) / 60000; // minutes
+    const uptime = (Date.now() - new Date(this.stats.startTime).getTime()) / 60000; // minutes
     this.stats.messageRate = (this.stats.total / uptime).toFixed(2);
   }
 
@@ -230,7 +236,7 @@ class ConversationAnalyzer {
    * Display statistics in terminal
    */
   displayStats() {
-    const uptime = Math.round((new Date() - this.stats.startTime) / 1000);
+    const uptime = Math.round((Date.now() - new Date(this.stats.startTime).getTime()) / 1000);
     const minutes = Math.floor(uptime / 60);
     const seconds = uptime % 60;
 
@@ -258,10 +264,10 @@ class ConversationAnalyzer {
     // By message type detail
     console.log(`\n🏷️  Detailed Breakdown:`);
     Object.entries(this.stats.byType)
-      .sort((a, b) => b[1] - a[1])
+      .sort((a: any, b: any) => b[1] - a[1])
       .slice(0, 8) // Top 8
-      .forEach(([type, count]) => {
-        const typeInfo = MESSAGE_TYPES[type] || { emoji: '❓', name: type };
+      .forEach(([type, count]: any) => {
+        const typeInfo = (MESSAGE_TYPES as Record<string, any>)[type] || { emoji: '❓', name: type };
         const percentage = this.getPercentage(count);
         console.log(`   ${typeInfo.emoji} ${typeInfo.name}: ${count} (${percentage}%)`);
       });
@@ -270,10 +276,10 @@ class ConversationAnalyzer {
     if (this.senders.size > 0) {
       console.log(`\n👤 Top Senders:`);
       const topSenders = Array.from(this.senders.entries())
-        .sort((a, b) => b[1].count - a[1].count)
+        .sort((a: any, b: any) => b[1].count - a[1].count)
         .slice(0, 5);
       
-      topSenders.forEach(([sender, info]) => {
+      topSenders.forEach(([sender, info]: any) => {
         const cleanSender = sender.replace('@c.us', '').replace('@g.us', '');
         console.log(`   ${cleanSender}: ${info.count} messages`);
       });
@@ -287,7 +293,7 @@ class ConversationAnalyzer {
    * @param {number} count - Count
    * @returns {string} Percentage
    */
-  getPercentage(count) {
+  getPercentage(count: any) {
     if (this.stats.total === 0) return '0';
     return ((count / this.stats.total) * 100).toFixed(1);
   }
@@ -322,7 +328,7 @@ class ConversationAnalyzer {
    * @param {Object} msg - Message object
    * @returns {string} Sentiment: positive, neutral, negative
    */
-  analyzeSentiment(msg) {
+  analyzeSentiment(msg: any) {
     if (msg.type !== 'chat' && msg.type !== 'text') return 'neutral';
 
     const body = msg.body.toLowerCase();
@@ -330,8 +336,8 @@ class ConversationAnalyzer {
     const positiveWords = ['good', 'great', 'awesome', 'excellent', 'happy', 'thanks', 'thank', 'yes', 'ok', 'okay', '👍', '😊', '😀', '❤️'];
     const negativeWords = ['bad', 'terrible', 'awful', 'angry', 'sad', 'no', 'hate', 'problem', 'issue', 'error', '😠', '😭', '❌'];
 
-    let positiveCount = positiveWords.filter(word => body.includes(word)).length;
-    let negativeCount = negativeWords.filter(word => body.includes(word)).length;
+    let positiveCount = positiveWords.filter((word: any) => body.includes(word)).length;
+    let negativeCount = negativeWords.filter((word: any) => body.includes(word)).length;
 
     if (positiveCount > negativeCount) return '😊 positive';
     if (negativeCount > positiveCount) return '😠 negative';
@@ -343,7 +349,7 @@ class ConversationAnalyzer {
    * @param {Object} msg - Message object
    * @returns {string} Intent
    */
-  analyzeIntent(msg) {
+  analyzeIntent(msg: any) {
     if (msg.type !== 'chat' && msg.type !== 'text') return 'information';
 
     const body = msg.body.toLowerCase();
@@ -362,7 +368,7 @@ class ConversationAnalyzer {
 }
 
 // Singleton instance
-let analyzerInstance = null;
+let analyzerInstance: any = null;
 
 /**
  * Get or create analyzer instance

@@ -8,7 +8,10 @@
 import crypto from 'node:crypto';
 
 export class Aes256FieldEncryptor {
-  constructor(encryptionKeyHex) {
+  key: any;
+  algorithm: any;
+
+  constructor(encryptionKeyHex?: any) {
     // 32 bytes (256 bits) key
     const rawKey = encryptionKeyHex || process.env.PII_ENCRYPTION_KEY;
     if (!rawKey) {
@@ -23,7 +26,7 @@ export class Aes256FieldEncryptor {
    * @param {string} plainText
    * @returns {string} Encrypted bundle in format iv:tag:ciphertext
    */
-  encrypt(plainText) {
+  encrypt(plainText: any) {
     if (!plainText) return '';
 
     const iv = crypto.randomBytes(12); // 96-bit IV recommended for GCM
@@ -41,7 +44,7 @@ export class Aes256FieldEncryptor {
    * @param {string} encryptedBundle
    * @returns {string} Plaintext
    */
-  decrypt(encryptedBundle) {
+  decrypt(encryptedBundle: any) {
     if (!encryptedBundle || !encryptedBundle.includes(':')) {
       return '';
     }

@@ -93,7 +93,7 @@ export class MetaAPIClient {
             components: [
               {
                 type: 'body',
-                parameters: parameters.map(param => ({
+                parameters: parameters.map((param: any) => ({
                   type: 'text',
                   text: param,
                 })),

@@ -100,14 +100,14 @@ export async function generateCommissionPdf(agentId: string): Promise<GeneratedF
     throw new Error('Agent not found');
   }
 
-  const totalAmount = commissions.reduce((acc, item) => acc + (item.amount || 0), 0);
+  const totalAmount = commissions.reduce((acc: any, item: any) => acc + (item.amount || 0), 0);
   const lines = [
     `Agent: ${agent.name || '—'} (${agent.email || '—'})`,
     `Records: ${commissions.length}`,
     `Total: AED ${totalAmount.toFixed(2)}`,
     '',
     ...commissions.map(
-      c =>
+      (c: any) =>
         `${safeDate(c.createdAt)} | ${(c.type || '').toUpperCase()} | ${(c.status || '').toUpperCase()} | AED ${(c.amount || 0).toFixed(2)}`
     ),
   ];
@@ -133,8 +133,8 @@ export async function generateMonthlyPnLPdf(year: number, month: number): Promis
     }),
   ]);
 
-  const grossIncome = transactions.reduce((sum, tx) => sum + (tx.amount || 0), 0);
-  const totalExpenses = expenses.reduce((sum, exp) => sum + (exp.amount || 0), 0);
+  const grossIncome = transactions.reduce((sum: any, tx: any) => sum + (tx.amount || 0), 0);
+  const totalExpenses = expenses.reduce((sum: any, exp: any) => sum + (exp.amount || 0), 0);
   const vatCollected = Math.round(grossIncome * 0.05 * 100) / 100;
   const netOperatingIncome = grossIncome - totalExpenses;
 

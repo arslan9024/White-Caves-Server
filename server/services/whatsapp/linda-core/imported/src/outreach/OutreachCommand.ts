@@ -28,19 +28,19 @@ import { phoneKey } from './OwnerPhoneNormalizer.js';
 const USAGE = 'Usage: outreach <project…> | projects | budget | changes | link | daily | send-today | auto  (e.g. outreach VARDON)';
 
 /** Resolves user input to canonical project names; returns { projects, unknown }. */
-export function resolveProjects(input, known, aliases = new Map()) {
-  const lookup = token => {
+export function resolveProjects(input: any, known: any, aliases = new Map()) {
+  const lookup = (token: any) => {
     const key = canonicalProject(token);
     if (known.has(key)) return key;
     if (aliases.has(key) && known.has(aliases.get(key))) return aliases.get(key);
-    const prefixed = [...known].filter(name => name !== UNKNOWN_PROJECT && name.startsWith(key));
+    const prefixed = [...known].filter((name: any) => name !== UNKNOWN_PROJECT && name.startsWith(key));
     return prefixed.length === 1 ? prefixed[0] : null;
   };
   const text = String(input || '').trim();
   const pieces = text.includes(',') ? text.split(',') : [text];
   const projects = new Set();
-  const unknown = [];
-  for (const piece of pieces.map(item => item.trim()).filter(Boolean)) {
+  const unknown: any[] = [];
+  for (const piece of pieces.map((item: any) => item.trim()).filter(Boolean)) {
     const whole = lookup(piece);
     if (whole) {
       projects.add(whole);
@@ -56,7 +56,7 @@ export function resolveProjects(input, known, aliases = new Map()) {
 }
 
 /** Click-to-chat link to the master; chats the owner starts do not use the new-conversation budget. */
-export function inboundLink(masterPhone, project = '') {
+export function inboundLink(masterPhone: any, project = '') {
   const text = project
     ? `Hello, I own a property in ${projectLabel(project)} and would like to discuss renting or selling it.`
     : 'Hello, I would like to discuss my property.';
@@ -64,7 +64,11 @@ export function inboundLink(masterPhone, project = '') {
 }
 
 export default class OutreachCommand {
-  constructor({
+  [key: string]: any;
+    snapshots: any;
+  cache: any;
+  snapshot: any;
+constructor({
     accountClients,
     connectionManagers,
     accountConfigManager,
@@ -79,7 +83,7 @@ export default class OutreachCommand {
     snapshots,
     daily = null,
     now = () => new Date(),
-  }) {
+  }: any) {
     Object.assign(this, {
       accountClients, connectionManagers, accountConfigManager, getWorkspace, ask, print,
       source, guard, budget, cacheMs, csvDirectory, daily, now,
@@ -111,13 +115,13 @@ export default class OutreachCommand {
     const workbook = await this.source.readAll();
     const mainTab = this.source.config?.mainTab || 'Sheet1';
     const extracted = extractOwners(workbook.tabs, { mainTab });
-    if (!workbook.tabs.some(tab => tab.title === mainTab)) {
+    if (!workbook.tabs.some((tab: any) => tab.title === mainTab)) {
       this.print(`⚠️  Main tab "${mainTab}" not found; status write-back is unavailable.`);
     }
     this.cache = {
       at: this.now().getTime(),
       title: workbook.title,
-      mainValues: workbook.tabs.find(tab => tab.title === mainTab)?.values || null,
+      mainValues: workbook.tabs.find((tab: any) => tab.title === mainTab)?.values || null,
       ...extracted,
     };
     if (this.snapshots) {
@@ -133,7 +137,7 @@ export default class OutreachCommand {
     return this.cache;
   }
 
-  async run(args = []) {
+  async run(args: any[] = []) {
     const [first = ''] = args;
     const rest = args.slice(1).join(' ');
     switch (first.toLowerCase()) {
@@ -158,10 +162,10 @@ export default class OutreachCommand {
 
   async showProjects() {
     const { stats, title } = await this.loadOwners();
-    const counts = Object.entries(stats.projectCounts).sort((a, b) => b[1] - a[1]);
+    const counts = Object.entries(stats.projectCounts).sort((a: any, b: any) => b[1] - a[1]);
     this.print(`${title}: ${stats.owners} owners, ${stats.flagged} flagged do-not-contact, ${counts.length} projects`);
     for (let index = 0; index < counts.length; index += 4) {
-      this.print(`  ${counts.slice(index, index + 4).map(([name, count]) => `${name} ${count}`).join(' | ')}`);
+      this.print(`  ${counts.slice(index, index + 4).map(([name, count]: any) => `${name} ${count}`).join(' | ')}`);
     }
     return counts;
   }
@@ -177,7 +181,7 @@ export default class OutreachCommand {
       `${enforce ? '' : ' | enforcement OFF (NEW_CONVERSATIONS_ENFORCE=false)'}`,
     );
     const sources = Object.entries(this.budget.sources?.(master, usage.month) || {});
-    if (sources.length) this.print(`  This month by source: ${sources.map(([name, count]) => `${name} ${count}`).join(' | ')}`);
+    if (sources.length) this.print(`  This month by source: ${sources.map(([name, count]: any) => `${name} ${count}`).join(' | ')}`);
     return usage;
   }
 
@@ -193,7 +197,7 @@ export default class OutreachCommand {
     if (input.trim()) {
       const { projects } = resolveProjects(input, new Set(Object.keys(data.stats.projectCounts)), data.aliases);
       const wanted = new Set(projects);
-      const keep = owner => owner.projects.some(name => wanted.has(name));
+      const keep = (owner: any) => owner.projects.some((name: any) => wanted.has(name));
       diff = diffOwners(
         this.snapshots.read(snapshot.previousDay).filter(keep),
         compactOwners(ownersForProjects(data.owners, projects)),
@@ -202,16 +206,16 @@ export default class OutreachCommand {
     } else {
       this.print(snapshot.summary);
     }
-    const name = owner => `${owner.name || '(no name)'} | ${owner.projects.join(', ')}`;
-    const show = (title, items, describe) => {
+    const name = (owner: any) => `${owner.name || '(no name)'} | ${owner.projects.join(', ')}`;
+    const show = (title: any, items: any, describe: any) => {
       if (!items.length) return;
       this.print(`${title} (${items.length}):`);
       for (const item of items.slice(0, 10)) this.print(`  ${describe(item)}`);
       if (items.length > 10) this.print(`  … ${items.length - 10} more`);
     };
     show('New owners', diff.added, name);
-    show('Status changed', diff.statusChanged, item => `${name(item.owner)} | ${item.from || '(blank)'} → ${item.to || '(blank)'}`);
-    show('New numbers', diff.numbersAdded, item => `${name(item.owner)} | +${item.numbers.length}`);
+    show('Status changed', diff.statusChanged, (item: any) => `${name(item.owner)} | ${item.from || '(blank)'} → ${item.to || '(blank)'}`);
+    show('New numbers', diff.numbersAdded, (item: any) => `${name(item.owner)} | +${item.numbers.length}`);
     show('Newly do-not-contact', diff.newlyFlagged, name);
     show('Removed', diff.removed, name);
     return diff;
@@ -232,7 +236,7 @@ export default class OutreachCommand {
    * @param {string} input projects
    * @param {{draft?: 'ask'|boolean, writeSheet?: 'ask'|boolean}} options true = do it without asking
    */
-  async plan(input, { draft = 'ask', writeSheet = 'ask' } = {}) {
+  async plan(input: any, { draft = 'ask', writeSheet = 'ask' }: Record<string, any> = {}) {
     const { master, client } = this.masterClient();
     const data = await this.loadOwners();
     const known = new Set(Object.keys(data.stats.projectCounts));
@@ -244,13 +248,13 @@ export default class OutreachCommand {
     const directory = this.guard.directoryFor(client);
     this.print(`Checking ${owners.length} owner(s) of ${projects.join(', ')} against the master chat list…`);
     await directory.refresh();
-    const plan = await planOutreach({
+    const plan: any = await planOutreach({
       owners,
       projects,
       account: master,
-      hasChat: digits => directory.has(digits),
+      hasChat: (digits: any) => directory.has(digits),
       budget: this.budget,
-      verifyNumber: async digits => (await client.getNumberId(digits))?._serialized || null,
+      verifyNumber: async (digits: any) => (await client.getNumberId(digits))?._serialized || null,
       now: this.now(),
     });
 
@@ -282,13 +286,13 @@ export default class OutreachCommand {
   }
 
   /** Writes status text per Sheet1 row (1-based) and keeps the cached copy in step. */
-  async writeStatuses(statuses) {
+  async writeStatuses(statuses: any) {
     const values = this.cache?.mainValues;
     if (!values || !statuses.size) return { ok: false, error: 'no Sheet1 rows to update' };
     const result = await this.source.writeStatus(values, statuses);
     if (result.ok) {
       this.print(`Sheet updated: column ${result.column}, ${result.updated} row(s).`);
-      const index = result.column.split('').reduce((n, letter) => n * 26 + letter.charCodeAt(0) - 64, 0) - 1;
+      const index = result.column.split('').reduce((n: any, letter: any) => n * 26 + letter.charCodeAt(0) - 64, 0) - 1;
       (values[0] ||= [])[index] = 'Linda Outreach';
       for (const [row, text] of statuses) (values[row - 1] ||= [])[index] = text;
     } else {

@@ -80,7 +80,7 @@ function normalizeDynamicCadenceSteps(value: unknown): CadenceStep[] {
   if (!Array.isArray(value)) return [];
 
   return value
-    .map((raw, index) => {
+    .map((raw: any, index: any) => {
       const step = raw as DynamicCadenceStep;
       const channel = step.channel;
       if (
@@ -111,7 +111,7 @@ function normalizeDynamicCadenceSteps(value: unknown): CadenceStep[] {
             : `Dynamic cadence ${channel} step ${index + 1}`,
       } satisfies CadenceStep;
     })
-    .filter((step): step is CadenceStep => Boolean(step));
+    .filter((step: any): step is CadenceStep => Boolean(step));
 }
 
 export async function resolveCadenceFromDynamicRules(lead: {

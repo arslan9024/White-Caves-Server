@@ -6,7 +6,10 @@
  */
 
 export class ScratchGarbageCollector {
-  constructor(config = {}) {
+  maxAgeHours: any;
+  allowedDirectories: any;
+
+  constructor(config: Record<string, any> = {}) {
     this.maxAgeHours = config.maxAgeHours || 24;
     this.allowedDirectories = ['scratch', 'temp', 'cache', 'tmp'];
   }
@@ -24,7 +27,7 @@ export class ScratchGarbageCollector {
       return false;
     }
 
-    return this.allowedDirectories.some(dir => normalized.includes(`/${dir}/`) || normalized.startsWith(`${dir}/`));
+    return this.allowedDirectories.some((dir: any) => normalized.includes(`/${dir}/`) || normalized.startsWith(`${dir}/`));
   }
 
   /**
@@ -33,10 +36,10 @@ export class ScratchGarbageCollector {
    * @param {number} [currentTimeMs]
    * @returns {Array<Object>} Files ready for cleanup
    */
-  collectGarbage(files = [], currentTimeMs = Date.now()) {
+  collectGarbage(files: any[] = [], currentTimeMs = Date.now()) {
     const cutoff = currentTimeMs - (this.maxAgeHours * 60 * 60 * 1000);
 
-    return files.filter(f => {
+    return files.filter((f: any) => {
       return this.isScratchFile(f.path) && f.mtimeMs < cutoff;
     });
   }

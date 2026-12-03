@@ -30,6 +30,7 @@ import {
 } from '../database/schemas/InvoiceSchema.js';
 
 class InvoicePaymentService {
+  [key: string]: any;
 }
 
 import { methodsPart1 } from './invoice_parts/part1.js';

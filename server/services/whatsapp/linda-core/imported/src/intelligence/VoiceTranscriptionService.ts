@@ -17,7 +17,10 @@ import { classifyLeadIntent } from '../outreach/DamacHills2Intelligence.js';
 const logger = new Logger('VoiceTranscriptionService');
 
 export class VoiceTranscriptionService {
-  constructor(options = {}) {
+  apiKey: any;
+  model: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.apiKey = options.apiKey || process.env.OPENAI_API_KEY || null;
     this.model = options.model || 'whisper-1';
   }
@@ -29,7 +32,7 @@ export class VoiceTranscriptionService {
    * @param {object} [options]
    * @returns {Promise<{ success: boolean, transcript: string, confidence: number, intent: object }>}
    */
-  async transcribeAudio(audioData, options = {}) {
+  async transcribeAudio(audioData: any, options: Record<string, any> = {}) {
     if (!audioData) {
       return { success: false, reason: 'empty_audio_data' };
     }
@@ -39,7 +42,7 @@ export class VoiceTranscriptionService {
     if (this.apiKey) {
       try {
         const formData = new FormData();
-        const blob = new Blob([buffer], { type: options.mimeType || 'audio/ogg' });
+        const blob = new Blob([new Uint8Array(buffer)], { type: options.mimeType || 'audio/ogg' });
         formData.append('file', blob, 'audio.ogg');
         formData.append('model', this.model);
         if (options.language) formData.append('language', options.language);
@@ -87,7 +90,7 @@ export class VoiceTranscriptionService {
    *
    * @param {object} message - whatsapp-web.js message object
    */
-  async handleVoiceMessage(message) {
+  async handleVoiceMessage(message: any) {
     if (!message || (!message.hasMedia && message.type !== 'ptt' && message.type !== 'audio')) {
       return null;
     }

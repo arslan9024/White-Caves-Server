@@ -27,7 +27,7 @@ export async function generateLeadsExcel(): Promise<GeneratedFile> {
 
   const exceljsModule = await import('exceljs').catch(() => null);
   if (!exceljsModule) {
-    const rows = leads.map(lead => [
+    const rows = leads.map((lead: any) => [
       lead.id,
       lead.name,
       lead.email,
@@ -64,7 +64,7 @@ export async function generateLeadsExcel(): Promise<GeneratedFile> {
     { header: 'Created At', key: 'createdAt', width: 16 },
   ];
 
-  leads.forEach(lead =>
+  leads.forEach((lead: any) =>
     sheet.addRow({
       ...lead,
       createdAt: safeDate(lead.createdAt),
@@ -99,7 +99,7 @@ export async function generatePropertiesExcel(): Promise<GeneratedFile> {
 
   const exceljsModule = await import('exceljs').catch(() => null);
   if (!exceljsModule) {
-    const rows = properties.map(property => [
+    const rows = properties.map((property: any) => [
       property.id,
       property.title,
       property.type,
@@ -138,7 +138,7 @@ export async function generatePropertiesExcel(): Promise<GeneratedFile> {
     { header: 'Created At', key: 'createdAt', width: 16 },
   ];
 
-  properties.forEach(property =>
+  properties.forEach((property: any) =>
     sheet.addRow({
       ...property,
       createdAt: safeDate(property.createdAt),

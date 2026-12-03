@@ -54,8 +54,8 @@ router.post('/scan-components', async (req: any, res: any) => {
     const analysisRunId = `run_${Date.now()}`;
     
     const componentDocs = analysis.files
-      .filter(f => f.type === 'component')
-      .map(f => ({
+      .filter((f: any) => f.type === 'component')
+      .map((f: any) => ({
         analysisRunId,
         componentPath: f.path,
         componentName: f.componentName,
@@ -68,16 +68,16 @@ router.post('/scan-components', async (req: any, res: any) => {
         },
         eventHandlers: {
           total: f.eventHandlers.length,
-          implemented: f.eventHandlers.filter(h => !h.isPlaceholder).length,
-          placeholders: f.eventHandlers.filter(h => h.isPlaceholder).length,
-          byType: f.eventHandlers.reduce((acc, h) => {
+          implemented: f.eventHandlers.filter((h: any) => !h.isPlaceholder).length,
+          placeholders: f.eventHandlers.filter((h: any) => h.isPlaceholder).length,
+          byType: f.eventHandlers.reduce((acc: any, h: any) => {
             acc[h.type] = (acc[h.type] || 0) + 1;
             return acc;
           }, {})
         },
         apiCalls: {
           total: f.apiCalls.length,
-          endpoints: f.apiCalls.map(c => c.url)
+          endpoints: f.apiCalls.map((c: any) => c.url)
         },
         reduxUsage: {
           usesSelector: f.reduxUsage.usesUseSelector,
@@ -93,7 +93,7 @@ router.post('/scan-components', async (req: any, res: any) => {
           todoCount: f.hasTodos
         },
         dependencies: {
-          internal: f.imports.filter(i => i.isRelative).map(i => i.source),
+          internal: f.imports.filter((i: any) => i.isRelative).map((i: any) => i.source),
           external: f.dependencies
         }
       }));
@@ -106,7 +106,7 @@ router.post('/scan-components', async (req: any, res: any) => {
       success: true,
       analysisRunId,
       componentsAnalyzed: componentDocs.length,
-      summary: await ComponentAnalysis.getCompletionSummary(analysisRunId)
+      summary: await (ComponentAnalysis as any).getCompletionSummary(analysisRunId)
     });
   } catch (error: any) {
     console.error('Component scan error:', error);
@@ -133,14 +133,14 @@ router.get('/components/completion', async (req: any, res: any) => {
     const components = await ComponentAnalysis.find({ analysisRunId })
       .sort({ 'completion.score': 1 });
     
-    const summary = await ComponentAnalysis.getCompletionSummary(analysisRunId);
+    const summary = await (ComponentAnalysis as any).getCompletionSummary(analysisRunId);
     
     res.json({
       success: true,
       analysisRunId,
       totalComponents: components.length,
       summary,
-      components: components.map(c => ({
+      components: components.map((c: any) => ({
         name: c.componentName,
         path: c.componentPath,
         score: c.completion.score,
@@ -158,7 +158,7 @@ router.get('/components/completion', async (req: any, res: any) => {
 
 
 
-function calculateComponentScore(file) {
+function calculateComponentScore(file: any) {
   let score = 100;
   
   if (file.hasPlaceholders) score -= 15;
@@ -167,14 +167,14 @@ function calculateComponentScore(file) {
   
   const totalHandlers = file.eventHandlers.length;
   if (totalHandlers > 0) {
-    const placeholderRatio = file.eventHandlers.filter(h => h.isPlaceholder).length / totalHandlers;
+    const placeholderRatio = file.eventHandlers.filter((h: any) => h.isPlaceholder).length / totalHandlers;
     score -= placeholderRatio * 25;
   }
   
   return Math.max(0, Math.round(score));
 }
 
-function determineComponentStatus(file) {
+function determineComponentStatus(file: any) {
   const score = calculateComponentScore(file);
   if (score >= 90) return 'complete';
   if (score >= 50) return 'partial';

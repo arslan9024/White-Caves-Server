@@ -37,7 +37,7 @@ const COUNTRY_CODES = [
 ];
 
 class PhoneNumberService {
-  cleanNumber(number) {
+  cleanNumber(number: any) {
     if (!number) return '';
     return String(number)
       .replace(/[^\d]/g, '')
@@ -45,7 +45,7 @@ class PhoneNumberService {
       .replace(/(?<=971)0+/g, '');
   }
 
-  detectCountryCode(number) {
+  detectCountryCode(number: any) {
     const cleaned = this.cleanNumber(number);
     for (const { code, country } of COUNTRY_CODES) {
       if (cleaned.startsWith(code)) {
@@ -55,7 +55,7 @@ class PhoneNumberService {
     return null;
   }
 
-  detectUAENetwork(number) {
+  detectUAENetwork(number: any) {
     const cleaned = this.cleanNumber(number);
     let localNumber = cleaned;
     
@@ -71,7 +71,7 @@ class PhoneNumberService {
     return null;
   }
 
-  validateAndFormat(number) {
+  validateAndFormat(number: any) {
     const cleaned = this.cleanNumber(number);
     
     if (cleaned.length < 7) {
@@ -138,8 +138,8 @@ class PhoneNumberService {
     };
   }
 
-  extractPhoneNumbers(row, columnIndices = { phone: 5, mobile: 7, secondary: 8 }) {
-    const numbers = [];
+  extractPhoneNumbers(row: any, columnIndices = { phone: 5, mobile: 7, secondary: 8 }) {
+    const numbers: any[] = [];
     
     for (const [key, index] of Object.entries(columnIndices)) {
       const value = row[index];
@@ -154,15 +154,22 @@ class PhoneNumberService {
     return numbers;
   }
 
-  processSheetRows(rows, columnIndices) {
-    const results = {
+  processSheetRows(rows: any, columnIndices: any) {
+    const results: {
+      valid: any[];
+      invalid: any[];
+      uaeNumbers: any[];
+      internationalNumbers: any[];
+      duplicates: any[];
+    } = {
       valid: [],
       invalid: [],
       uaeNumbers: [],
       internationalNumbers: [],
-      duplicates: new Set()
+      duplicates: []
     };
 
+    const duplicatesSet = new Set<string>();
     const seenNumbers = new Set();
 
     for (let i = 1; i < rows.length; i++) {
@@ -171,7 +178,7 @@ class PhoneNumberService {
       
       for (const num of numbers) {
         if (seenNumbers.has(num.formatted)) {
-          results.duplicates.add(num.formatted);
+          duplicatesSet.add(num.formatted);
           continue;
         }
         
@@ -190,13 +197,13 @@ class PhoneNumberService {
       }
     }
 
-    results.duplicates = Array.from(results.duplicates);
+    results.duplicates = Array.from(duplicatesSet);
     return results;
   }
 
-  filterByBlocklist(numbers, blocklist) {
-    const blockSet = new Set(blocklist.map(n => this.cleanNumber(n)));
-    return numbers.filter(num => !blockSet.has(num.cleaned) && !blockSet.has(num.formatted));
+  filterByBlocklist(numbers: any, blocklist: any) {
+    const blockSet = new Set(blocklist.map((n: any) => this.cleanNumber(n)));
+    return numbers.filter((num: any) => !blockSet.has(num.cleaned) && !blockSet.has(num.formatted));
   }
 
   getUAENetworks() {

@@ -36,13 +36,13 @@ const AEGIS_ENGINEERING_NAMES = new Set(['aegis', 'ada', 'nova', 'orion', 'gwynn
 
 function violatesTeamSeparation(name: string): boolean {
   const tokens = name.toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(Boolean);
-  return tokens.some(t => AEGIS_ENGINEERING_NAMES.has(t));
+  return tokens.some((t: any) => AEGIS_ENGINEERING_NAMES.has(t));
 }
 
 // ── GET /api/sanctum/health ──────────────────────────────────────────────────
 router.get('/health', (_req: Request, res: Response) => {
   const allAgents = getAllSanctumAgents();
-  const directors = SANCTUM_DEPARTMENTS.map((d) => ({
+  const directors = SANCTUM_DEPARTMENTS.map((d: any) => ({
     code: d.deptCode,
     name: d.name,
     color: d.color,
@@ -62,7 +62,7 @@ router.get('/health', (_req: Request, res: Response) => {
 
 // ── GET /api/sanctum/agents ──────────────────────────────────────────────────
 router.get('/agents', (_req: Request, res: Response) => {
-  const agents = getAllSanctumAgents().map((a) => ({
+  const agents = getAllSanctumAgents().map((a: any) => ({
     id: a.id,
     code: a.code,
     name: a.name,
@@ -92,7 +92,7 @@ router.get('/agents/:id', (req: Request, res: Response) => {
 
 // ── GET /api/sanctum/departments ─────────────────────────────────────────────
 router.get('/departments', (_req: Request, res: Response) => {
-  const tree = SANCTUM_DEPARTMENTS.map((dept) => ({
+  const tree = SANCTUM_DEPARTMENTS.map((dept: any) => ({
     deptCode: dept.deptCode,
     name: dept.name,
     color: dept.color,
@@ -102,7 +102,7 @@ router.get('/departments', (_req: Request, res: Response) => {
       roleTitle: dept.director.roleTitle,
       slaResponseMinutes: dept.director.slaResponseMinutes,
     },
-    managers: dept.managers.map((m) => ({
+    managers: dept.managers.map((m: any) => ({
       id: m.id,
       name: m.name,
       roleTitle: m.roleTitle,
@@ -199,7 +199,7 @@ router.post('/managers', (req: Request, res: Response) => {
   if (!departmentCode || !name || !roleTitle) {
     return res.status(400).json({ error: 'departmentCode, name, and roleTitle are required' });
   }
-  const dept = SANCTUM_DEPARTMENTS.find(d => d.deptCode === departmentCode);
+  const dept = SANCTUM_DEPARTMENTS.find((d: any) => d.deptCode === departmentCode);
   if (!dept) {
     return res.status(400).json({ error: `Department '${departmentCode}' is invalid — the 12 Sanctum departments are locked.` });
   }
@@ -237,7 +237,7 @@ router.patch('/managers/:id', (req: Request, res: Response) => {
   const body = req.body as Partial<AgentNode>;
 
   for (const dept of SANCTUM_DEPARTMENTS) {
-    const mgr = dept.managers.find(m => m.id === id);
+    const mgr = dept.managers.find((m: any) => m.id === id);
     if (!mgr) continue;
     if (body.name && violatesTeamSeparation(body.name)) {
       return res.status(400).json({ error: "Aegis engineering names cannot be assigned to Zoe's Team." });
@@ -261,7 +261,7 @@ router.delete('/managers/:id', (req: Request, res: Response) => {
     return res.status(403).json({ error: `Protected sovereign officer '${id}' cannot be removed.` });
   }
   for (const dept of SANCTUM_DEPARTMENTS) {
-    const idx = dept.managers.findIndex(m => m.id === id);
+    const idx = dept.managers.findIndex((m: any) => m.id === id);
     if (idx === -1) continue;
     const [removed] = dept.managers.splice(idx, 1);
     removed.tier = 'STANDBY';
@@ -281,22 +281,22 @@ router.post('/managers/swap', (req: Request, res: Response) => {
   };
   if (!sourceAgentId) return res.status(400).json({ error: 'sourceAgentId is required' });
 
-  let srcDept = SANCTUM_DEPARTMENTS.find(d => d.managers.some(m => m.id === sourceAgentId));
+  let srcDept = SANCTUM_DEPARTMENTS.find((d: any) => d.managers.some((m: any) => m.id === sourceAgentId));
   if (!srcDept) return res.status(404).json({ error: `Source manager '${sourceAgentId}' not found` });
-  const srcIdx = srcDept.managers.findIndex(m => m.id === sourceAgentId);
+  const srcIdx = srcDept.managers.findIndex((m: any) => m.id === sourceAgentId);
   const srcMgr = srcDept.managers[srcIdx];
 
   if (targetAgentId) {
-    const tgtDept = SANCTUM_DEPARTMENTS.find(d => d.managers.some(m => m.id === targetAgentId));
+    const tgtDept = SANCTUM_DEPARTMENTS.find((d: any) => d.managers.some((m: any) => m.id === targetAgentId));
     if (!tgtDept) return res.status(404).json({ error: `Target manager '${targetAgentId}' not found` });
-    const tgtIdx = tgtDept.managers.findIndex(m => m.id === targetAgentId);
+    const tgtIdx = tgtDept.managers.findIndex((m: any) => m.id === targetAgentId);
     const tgtMgr = tgtDept.managers[tgtIdx];
 
     if (srcDept.deptCode === tgtDept.deptCode) {
       const tmpSlot = srcMgr.slot;
       srcMgr.slot = tgtMgr.slot;
       tgtMgr.slot = tmpSlot;
-      srcDept.managers.sort((a, b) => (a.slot || 0) - (b.slot || 0));
+      srcDept.managers.sort((a: any, b: any) => (a.slot || 0) - (b.slot || 0));
     } else {
       const srcSlot = srcMgr.slot;
       srcMgr.departmentCode = tgtDept.deptCode;
@@ -314,7 +314,7 @@ router.post('/managers/swap', (req: Request, res: Response) => {
   }
 
   if (targetDepartmentCode) {
-    const tgtDept = SANCTUM_DEPARTMENTS.find(d => d.deptCode === targetDepartmentCode);
+    const tgtDept = SANCTUM_DEPARTMENTS.find((d: any) => d.deptCode === targetDepartmentCode);
     if (!tgtDept) return res.status(400).json({ error: `Locked department '${targetDepartmentCode}' not found` });
     if (tgtDept.deptCode !== srcDept.deptCode) {
       srcDept.managers.splice(srcIdx, 1);

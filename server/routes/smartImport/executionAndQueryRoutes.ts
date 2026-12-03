@@ -52,7 +52,7 @@ router.post('/:sessionId/validate', async (req: any, res: any) => {
       });
     }
 
-    const session = await findSessionForUser(req.params.sessionId, userId);
+    const session: any = await findSessionForUser(req.params.sessionId, userId);
     if (!session) {
       return res.status(404).json({
         success: false,
@@ -149,7 +149,7 @@ router.post('/:sessionId/execute', async (req: any, res: any) => {
       });
     }
 
-    const session = await findSessionForUser(req.params.sessionId, userId);
+    const session: any = await findSessionForUser(req.params.sessionId, userId);
     if (!session) {
       return res.status(404).json({
         success: false,
@@ -226,13 +226,13 @@ router.post('/:sessionId/execute', async (req: any, res: any) => {
     // Update session on error
     try {
       const userId = getAuthenticatedUserId(req);
-      const session = userId ? await findSessionForUser(req.params.sessionId, userId) : null;
+      const session: any = userId ? await findSessionForUser(req.params.sessionId, userId) : null;
       if (session) {
         session.status = 'failed';
         session.importErrors = [{ error: error.message }];
         await session.save();
       }
-    } catch (updateError) {
+    } catch (updateError: any) {
       console.error('Failed to update session on error:', updateError);
     }
 
@@ -254,7 +254,7 @@ router.get('/:sessionId', async (req: any, res: any) => {
       return res.status(401).json({ success: false, error: 'Authentication required' });
     }
 
-    const session = await findSessionForUser(req.params.sessionId, userId);
+    const session: any = await findSessionForUser(req.params.sessionId, userId);
     if (!session) {
       return res.status(404).json({
         success: false,
@@ -287,7 +287,7 @@ router.get('/:sessionId/errors', async (req: any, res: any) => {
       return res.status(401).json({ success: false, error: 'Authentication required' });
     }
 
-    const session = await findSessionForUser(req.params.sessionId, userId);
+    const session: any = await findSessionForUser(req.params.sessionId, userId);
     if (!session) {
       return res.status(404).json({
         success: false,

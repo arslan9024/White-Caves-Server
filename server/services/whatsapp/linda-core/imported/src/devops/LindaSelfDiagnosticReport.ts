@@ -16,7 +16,7 @@ export class LindaSelfDiagnosticReport {
    * @param {string} data.antiBanHealthScore
    * @returns {string} Formatted WhatsApp/Executive briefing
    */
-  formatDailyDigest(data) {
+  formatDailyDigest(data: any) {
     const {
       uptimeHours = 24,
       totalConversations = 0,

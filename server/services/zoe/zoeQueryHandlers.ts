@@ -40,7 +40,7 @@ export function extractZoeEntities(query: string): ZoeExtractedEntities {
   };
   const lowerQuery = query.toLowerCase();
 
-  Object.values(ZOE_DEPARTMENTS).forEach(dept => {
+  Object.values(ZOE_DEPARTMENTS).forEach((dept: any) => {
     if (
       lowerQuery.includes(dept.name.toLowerCase()) ||
       lowerQuery.includes(dept.id.toLowerCase()) ||
@@ -50,7 +50,7 @@ export function extractZoeEntities(query: string): ZoeExtractedEntities {
     }
   });
 
-  ZOE_SERVICES.forEach(service => {
+  ZOE_SERVICES.forEach((service: any) => {
     if (
       lowerQuery.includes(service.name.toLowerCase()) ||
       lowerQuery.includes(service.category.toLowerCase())
@@ -59,7 +59,7 @@ export function extractZoeEntities(query: string): ZoeExtractedEntities {
     }
   });
 
-  ZOE_ENTITY_KEYWORDS.forEach(kw => {
+  ZOE_ENTITY_KEYWORDS.forEach((kw: any) => {
     if (lowerQuery.includes(kw)) entities.keywords.push(kw);
   });
 
@@ -98,7 +98,7 @@ export function handleZoeDepartmentQuery(
   }
 
   if (matchedDepts.length === 0 && entities.departments.length > 0) {
-    matchedDepts = entities.departments.map(id => ZOE_DEPARTMENTS[id]).filter(Boolean);
+    matchedDepts = entities.departments.map((id: any) => ZOE_DEPARTMENTS[id]).filter(Boolean);
   }
 
   if (matchedDepts.length === 0) {
@@ -120,13 +120,13 @@ export function handleZoeServiceQuery(query: string): ZoeQueryResult {
   let matchedServices: ZoeServiceCatalogItem[] = [];
 
   if (lowerQuery.includes('residential') || lowerQuery.includes('villa') || lowerQuery.includes('apartment')) {
-    matchedServices = ZOE_SERVICES.filter(s => s.category === 'Residential');
+    matchedServices = ZOE_SERVICES.filter((s: any) => s.category === 'Residential');
   } else if (lowerQuery.includes('commercial') || lowerQuery.includes('office')) {
-    matchedServices = ZOE_SERVICES.filter(s => s.category === 'Commercial');
+    matchedServices = ZOE_SERVICES.filter((s: any) => s.category === 'Commercial');
   } else if (lowerQuery.includes('property management') || lowerQuery.includes('tenant')) {
-    matchedServices = ZOE_SERVICES.filter(s => s.category === 'Property Management');
+    matchedServices = ZOE_SERVICES.filter((s: any) => s.category === 'Property Management');
   } else if (lowerQuery.includes('investment') || lowerQuery.includes('premium')) {
-    matchedServices = ZOE_SERVICES.filter(s => s.category === 'Premium');
+    matchedServices = ZOE_SERVICES.filter((s: any) => s.category === 'Premium');
   } else if (lowerQuery.includes('all') || lowerQuery.includes('list')) {
     matchedServices = ZOE_SERVICES;
   }
@@ -141,7 +141,7 @@ export function handleZoeServiceQuery(query: string): ZoeQueryResult {
   }
 
   const serviceList = matchedServices
-    .map(s => `• **${s.name}** - ${s.department} → ${s.team}`)
+    .map((s: any) => `• **${s.name}** - ${s.department} → ${s.team}`)
     .join('\n');
   return {
     response: `Here are the relevant services:\n\n${serviceList}`,
@@ -188,7 +188,7 @@ export function handleZoeContactQuery(query: string): ZoeQueryResult {
 
   if (contacts.length === 0) {
     const allContacts = Object.values(ZOE_DEPARTMENTS)
-      .map(d => `• **${d.name}:** ${d.contactEmail} | ${d.internalPhone}`)
+      .map((d: any) => `• **${d.name}:** ${d.contactEmail} | ${d.internalPhone}`)
       .join('\n');
     return {
       response: `Here are our department contacts:\n\n${allContacts}`,

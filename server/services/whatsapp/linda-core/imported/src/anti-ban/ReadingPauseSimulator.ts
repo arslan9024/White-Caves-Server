@@ -7,7 +7,11 @@
  */
 
 export class ReadingPauseSimulator {
-  constructor({ msPerWord = 220, minPauseMs = 600, maxPauseMs = 6000 } = {}) {
+  msPerWord: any;
+  minPauseMs: any;
+  maxPauseMs: any;
+
+  constructor({ msPerWord = 220, minPauseMs = 600, maxPauseMs = 6000 }: Record<string, any> = {}) {
     this.msPerWord = msPerWord;
     this.minPauseMs = minPauseMs;
     this.maxPauseMs = maxPauseMs;

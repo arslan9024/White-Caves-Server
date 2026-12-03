@@ -1,6 +1,7 @@
 /**
  * documents.routes.ts — Compliance KYC Document OCR, Upload & Verification Sub-Router (< 350 lines, AEG-042)
  */
+export {};
 const express = require('express');
 const router = express.Router();
 const multer = require('multer');
@@ -12,8 +13,8 @@ const DocumentValidationService = require('../../../services/compliance/Document
 const logger = require('../../../config/logger');
 
 const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, 'uploads/documents/'),
-  filename: (req, file, cb) => {
+  destination: (req: any, file: any, cb: any) => cb(null, 'uploads/documents/'),
+  filename: (req: any, file: any, cb: any) => {
     const uniqueName = `${Date.now()}-${Math.random().toString(36).substr(2, 9)}${path.extname(file.originalname)}`;
     cb(null, uniqueName);
   },
@@ -22,7 +23,7 @@ const storage = multer.diskStorage({
 const upload = multer({
   storage,
   limits: { fileSize: 10 * 1024 * 1024 },
-  fileFilter: (req, file, cb) => {
+  fileFilter: (req: any, file: any, cb: any) => {
     const allowedMimes = ['image/jpeg', 'image/png', 'image/gif'];
     if (allowedMimes.includes(file.mimetype)) cb(null, true);
     else cb(new Error('Invalid file type. Only JPG, PNG, and GIF are supported.'));
@@ -129,7 +130,7 @@ router.get('/documents/:documentId/status', verifyToken, async (req: any, res: a
     const profile = await KYCProfile.findOne({ 'documents._id': documentId }).select('documents');
     if (!profile) return res.status(404).json({ success: false, message: 'Document not found' });
 
-    const document = profile.documents.find(d => d._id.toString() === documentId);
+    const document = profile.documents.find((d: any) => d._id.toString() === documentId);
     res.json({
       success: true,
       data: {

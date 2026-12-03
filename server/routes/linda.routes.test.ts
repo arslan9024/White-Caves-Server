@@ -32,7 +32,7 @@ const mockLinda = {
   disconnect: vi.fn(async () => {}),
   sendMessage: vi.fn(async () => 'msg-1'),
   broadcastMessage: vi.fn(async (phones: string[]) =>
-    phones.map(p => ({ phone: p, messageId: `m-${p}` }))
+    phones.map((p: any) => ({ phone: p, messageId: `m-${p}` }))
   ),
   getMessageQueue: vi.fn(() => []),
   getConversations: vi.fn(async () => []),

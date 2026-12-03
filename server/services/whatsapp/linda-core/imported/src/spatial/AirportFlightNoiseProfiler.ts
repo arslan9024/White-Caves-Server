@@ -6,6 +6,8 @@
  */
 
 export class AirportFlightNoiseProfiler {
+  noiseProfiles: any;
+
   constructor() {
     this.noiseProfiles = {
       MIRDIF: { decibelRating: '65-75 dB', exposureLevel: 'MODERATE_HIGH', doubleGlazingRequired: true },

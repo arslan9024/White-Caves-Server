@@ -178,7 +178,7 @@ export function renderSequenceMessage(
 }
 
 export function hasNoLeakedPrivateIdentifiers(text: string): boolean {
-  return !PRIVATE_IDENTIFIER_PATTERNS.some(re => {
+  return !PRIVATE_IDENTIFIER_PATTERNS.some((re: any) => {
     re.lastIndex = 0;
     return re.test(text);
   });

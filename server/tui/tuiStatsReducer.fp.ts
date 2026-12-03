@@ -69,7 +69,7 @@ export function maskAeg043pTuiText(raw: string): string {
   for (const rule of AEG_043_P_TEXT_PATTERNS) {
     out = out.replace(rule.pattern, rule.replacement);
   }
-  out = out.replace(/\b(?:\+?971|0)5[024568]\d{7}\b/g, (m) => maskPhoneContact(m) ?? '****');
+  out = out.replace(/\b(?:\+?971|0)5[024568]\d{7}\b/g, (m: any) => maskPhoneContact(m) ?? '****');
   return out;
 }
 
@@ -129,7 +129,7 @@ export function reduceDeduplicatedError(
   const normalizedMessage = normalizeErrorMessage(input.message);
   const key = `${input.errorCode}::${input.campaignId}::${normalizedMessage}`;
   const ts = input.timestamp ?? new Date().toISOString();
-  const idx = errors.findIndex(e => e.key === key);
+  const idx = errors.findIndex((e: any) => e.key === key);
 
   if (idx >= 0) {
     const updated = [...errors];

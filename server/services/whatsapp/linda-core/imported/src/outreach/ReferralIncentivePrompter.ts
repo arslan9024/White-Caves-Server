@@ -7,7 +7,7 @@
  */
 
 export class ReferralIncentivePrompter {
-  formatReferralPrompt({ clientName = 'there', community = 'Dubai' } = {}) {
+  formatReferralPrompt({ clientName = 'there', community = 'Dubai' }: Record<string, any> = {}) {
     return `Hi ${clientName}, thank you for trusting us with your property journey in ${community}! If you have friends or business associates also looking to invest in Dubai real estate, we offer an exclusive private advisory credit. May I share our referral program details?`;
   }
 

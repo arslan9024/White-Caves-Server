@@ -8,7 +8,9 @@ export class OffPlanCommissionFactoringModeler {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  annualFactoringHaircutRatePct: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.annualFactoringHaircutRatePct = options.annualFactoringHaircutRatePct || 12.0; // 12% annualized factoring cost
   }
 
@@ -20,7 +22,7 @@ export class OffPlanCommissionFactoringModeler {
    * @param {string} receivable.developerName
    * @returns {Object}
    */
-  modelAdvance(receivable) {
+  modelAdvance(receivable: any) {
     const factorPeriodYears = receivable.expectedDisbursementMonths / 12;
     const totalDiscountRate = (this.annualFactoringHaircutRatePct / 100) * factorPeriodYears;
     const advanceHaircutAed = Math.round(receivable.pendingCommissionAed * totalDiscountRate);

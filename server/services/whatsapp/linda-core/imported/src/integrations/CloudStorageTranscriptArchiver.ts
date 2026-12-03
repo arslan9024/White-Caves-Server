@@ -6,7 +6,11 @@
  */
 
 export class CloudStorageTranscriptArchiver {
-  constructor(config = {}) {
+  retentionDays: any;
+  storageBucket: any;
+  provider: any;
+
+  constructor(config: Record<string, any> = {}) {
     this.retentionDays = config.retentionDays || 90;
     this.storageBucket = config.storageBucket || 'bot-linda-cold-transcripts';
     this.provider = config.provider || 'gcs'; // 's3' | 'gcs'
@@ -17,10 +21,10 @@ export class CloudStorageTranscriptArchiver {
    * @param {Array<{sessionId: string, lastActiveAt: string|Date, messages: Array}>} sessions
    * @returns {Array<Object>} Eligible sessions
    */
-  filterSessionsForArchival(sessions = []) {
+  filterSessionsForArchival(sessions: any[] = []) {
     const cutoffDate = new Date(Date.now() - this.retentionDays * 24 * 60 * 60 * 1000);
 
-    return sessions.filter((s) => {
+    return sessions.filter((s: any) => {
       const lastActive = new Date(s.lastActiveAt);
       return lastActive < cutoffDate;
     });
@@ -31,14 +35,14 @@ export class CloudStorageTranscriptArchiver {
    * @param {Array<Object>} sessions
    * @returns {Object} Archival bundle package
    */
-  createArchivalPackage(sessions = []) {
+  createArchivalPackage(sessions: any[] = []) {
     const batchId = `cold_arc_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
     const now = new Date();
     const partitionKey = `${now.getUTCFullYear()}/${String(now.getUTCMonth() + 1).padStart(2, '0')}`;
     const destinationPath = `archives/${partitionKey}/${batchId}.json.gz`;
 
     let totalMessages = 0;
-    const serializedSessions = sessions.map((s) => {
+    const serializedSessions = sessions.map((s: any) => {
       const msgCount = (s.messages || []).length;
       totalMessages += msgCount;
       return {

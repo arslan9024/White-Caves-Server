@@ -53,7 +53,7 @@ export function validate(
 
   if (errors.length > 0) {
     throw new AppError(
-      `Validation failed: ${errors.map(e => e.message).join('; ')}`,
+      `Validation failed: ${errors.map((e: any) => e.message).join('; ')}`,
       422
     );
   }
@@ -66,7 +66,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const rules = {
   /** Field must be a non-empty trimmed string */
   requiredString(label: string): RuleFn {
-    return (v, f) =>
+    return (v: any, f: any) =>
       typeof v !== 'string' || !v.trim()
         ? { field: f, message: `${label} is required` }
         : null;
@@ -74,7 +74,7 @@ export const rules = {
 
   /** If present, must be a non-empty string */
   optionalString(label: string): RuleFn {
-    return (v, f) =>
+    return (v: any, f: any) =>
       v !== undefined && v !== null && (typeof v !== 'string' || !v.trim())
         ? { field: f, message: `${label} must be a non-empty string` }
         : null;
@@ -82,7 +82,7 @@ export const rules = {
 
   /** Must be a number > 0 */
   positiveNumber(label: string): RuleFn {
-    return (v, f) => {
+    return (v: any, f: any) => {
       const n = typeof v === 'string' ? parseFloat(v) : v;
       return typeof n !== 'number' || isNaN(n) || !Number.isFinite(n) || n <= 0
         ? { field: f, message: `${label} must be a positive number` }
@@ -92,7 +92,7 @@ export const rules = {
 
   /** If present, must be a number ≥ 0 */
   optionalPositiveNumber(label: string): RuleFn {
-    return (v, f) => {
+    return (v: any, f: any) => {
       if (v === undefined || v === null) return null;
       const n = typeof v === 'string' ? parseFloat(v) : v;
       return typeof n !== 'number' || isNaN(n) || !Number.isFinite(n) || n < 0
@@ -103,7 +103,7 @@ export const rules = {
 
   /** If present, must be a valid email */
   optionalEmail(label: string): RuleFn {
-    return (v, f) =>
+    return (v: any, f: any) =>
       v !== undefined && v !== null && (typeof v !== 'string' || !EMAIL_RE.test(v))
         ? { field: f, message: `${label} must be a valid email address` }
         : null;
@@ -111,7 +111,7 @@ export const rules = {
 
   /** Must match one of allowed values */
   oneOf(label: string, allowed: string[]): RuleFn {
-    return (v, f) =>
+    return (v: any, f: any) =>
       v !== undefined && v !== null && !allowed.includes(v as string)
         ? { field: f, message: `${label} must be one of: ${allowed.join(', ')}` }
         : null;
@@ -119,7 +119,7 @@ export const rules = {
 
   /** If present, must be a valid MongoDB ObjectId (24 hex chars) */
   optionalMongoId(label: string): RuleFn {
-    return (v, f) =>
+    return (v: any, f: any) =>
       v !== undefined && v !== null && (typeof v !== 'string' || !MONGO_ID_RE.test(v))
         ? { field: f, message: `${label} must be a valid ID` }
         : null;
@@ -127,7 +127,7 @@ export const rules = {
 
   /** If present, must be an array */
   optionalArray(label: string): RuleFn {
-    return (v, f) =>
+    return (v: any, f: any) =>
       v !== undefined && v !== null && !Array.isArray(v)
         ? { field: f, message: `${label} must be an array` }
         : null;
@@ -135,7 +135,7 @@ export const rules = {
 
   /** Required string with max length */
   requiredStringWithMax(label: string, maxLength = 255): RuleFn {
-    return (v, f) => {
+    return (v: any, f: any) => {
       if (typeof v !== 'string' || !v.trim()) {
         return { field: f, message: `${label} is required` };
       }
@@ -148,7 +148,7 @@ export const rules = {
 
   /** Optional string with max length */
   optionalStringWithMax(label: string, maxLength = 2000): RuleFn {
-    return (v, f) => {
+    return (v: any, f: any) => {
       if (v === undefined || v === null) return null;
       if (typeof v !== 'string') {
         return { field: f, message: `${label} must be a string` };
@@ -162,7 +162,7 @@ export const rules = {
 
   /** Must be a valid MongoDB ObjectId (24 hex chars) — required */
   requiredMongoId(label: string): RuleFn {
-    return (v, f) =>
+    return (v: any, f: any) =>
       typeof v !== 'string' || !MONGO_ID_RE.test(v)
         ? { field: f, message: `${label} must be a valid 24-character ID` }
         : null;

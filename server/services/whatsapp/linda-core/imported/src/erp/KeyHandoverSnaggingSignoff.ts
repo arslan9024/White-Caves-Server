@@ -17,7 +17,7 @@ export class KeyHandoverSnaggingSignoff {
    * @param {Array<string>} [handover.acknowledgedSnagItems=[]]
    * @returns {Object}
    */
-  generateHandoverReceipt(handover) {
+  generateHandoverReceipt(handover: any) {
     return {
       receiptNumber: `KEY-RCV-${Date.now().toString(36).toUpperCase()}`,
       propertyRef: handover.propertyRef,

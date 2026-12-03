@@ -10,20 +10,24 @@ export const DEFAULT_MISSED_CALL_TEMPLATE =
   "Hello! I noticed I missed your call. I am currently attending to client inquiries. How may I assist you with Dubai properties today?";
 
 export class MissedCallAutoResponder {
-  constructor({ defaultTemplate = DEFAULT_MISSED_CALL_TEMPLATE, cooldownMs = 300000 } = {}) { // 5m cooldown
+  template: any;
+  cooldownMs: any;
+  lastDispatched: any;
+
+  constructor({ defaultTemplate = DEFAULT_MISSED_CALL_TEMPLATE, cooldownMs = 300000 }: Record<string, any> = {}) { // 5m cooldown
     this.template = defaultTemplate;
     this.cooldownMs = cooldownMs;
     /** @type {Map<string, number>} */
     this.lastDispatched = new Map();
   }
 
-  shouldRespondToCall(callerJid, now = Date.now()) {
+  shouldRespondToCall(callerJid: any, now = Date.now()) {
     if (!callerJid) throw new Error('callerJid is required');
     const last = this.lastDispatched.get(callerJid) || 0;
     return (now - last) >= this.cooldownMs;
   }
 
-  generateMissedCallReply(callerJid, { leadName = null, language = 'en' } = {}) {
+  generateMissedCallReply(callerJid: any, { leadName = null, language = 'en' }: Record<string, any> = {}) {
     this.lastDispatched.set(callerJid, Date.now());
 
     if (language === 'ar') {

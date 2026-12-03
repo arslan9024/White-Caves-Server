@@ -1,6 +1,10 @@
 import { EventEmitter } from 'events';
 
 export class AILeadScorer extends EventEmitter {
+  weights: any;
+  premiumAreas: any;
+  readySignals: any;
+
   constructor() {
     super();
     this.weights = {
@@ -22,9 +26,9 @@ export class AILeadScorer extends EventEmitter {
     this.readySignals = ['mortgage approved', 'cash buyer', 'ready to move', 'looking to close', 'immediate'];
   }
 
-  async scoreLeadFromConversation(conversation) {
+  async scoreLeadFromConversation(conversation: any) {
     let score = 0;
-    const factors = [];
+    const factors: any[] = [];
     const text = (conversation.messages || []).join(' ').toLowerCase();
 
     if (conversation.responseTimeMinutes && conversation.responseTimeMinutes < 30) {
@@ -107,7 +111,7 @@ export class AILeadScorer extends EventEmitter {
     };
   }
 
-  getGrade(score) {
+  getGrade(score: any) {
     if (score >= 80) return 'A';
     if (score >= 60) return 'B';
     if (score >= 40) return 'C';
@@ -115,7 +119,7 @@ export class AILeadScorer extends EventEmitter {
     return 'F';
   }
 
-  getPriority(score) {
+  getPriority(score: any) {
     if (score >= 80) return 'critical';
     if (score >= 60) return 'high';
     if (score >= 40) return 'medium';
@@ -123,7 +127,7 @@ export class AILeadScorer extends EventEmitter {
     return 'minimal';
   }
 
-  getRecommendation(score) {
+  getRecommendation(score: any) {
     if (score >= 80) return 'Hot lead - Immediate follow-up required by senior agent';
     if (score >= 60) return 'Warm lead - Schedule viewing within 24 hours';
     if (score >= 40) return 'Interested - Continue engagement and nurturing';
@@ -131,7 +135,7 @@ export class AILeadScorer extends EventEmitter {
     return 'Cold lead - Monitor for future activity';
   }
 
-  getNextAction(score) {
+  getNextAction(score: any) {
     if (score >= 80) return 'Call within 1 hour';
     if (score >= 60) return 'Send property shortlist';
     if (score >= 40) return 'Schedule follow-up call';
@@ -139,7 +143,7 @@ export class AILeadScorer extends EventEmitter {
     return 'Archive for future reference';
   }
 
-  updateWeight(factor, points) {
+  updateWeight(factor: any, points: any) {
     if (this.weights[factor]) {
       this.weights[factor].points = points;
       return true;

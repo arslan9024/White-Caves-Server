@@ -7,7 +7,10 @@
  */
 
 export class MobileDeviceTelemetryEmulator {
-  constructor({ initialBattery = 88 } = {}) {
+  battery: any;
+  isPlugged: any;
+
+  constructor({ initialBattery = 88 }: Record<string, any> = {}) {
     this.battery = initialBattery;
     this.isPlugged = false;
   }

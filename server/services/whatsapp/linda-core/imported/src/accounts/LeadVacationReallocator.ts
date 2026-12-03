@@ -6,6 +6,8 @@
  */
 
 export class LeadVacationReallocator {
+  vacationRegistry: any;
+
   constructor() {
     this.vacationRegistry = new Map(); // agentId -> { startDate, endDate, coveringAgentId }
   }
@@ -18,7 +20,7 @@ export class LeadVacationReallocator {
    * @param {string} details.endDate - 'YYYY-MM-DD'
    * @param {string} details.coveringAgentId
    */
-  scheduleVacation(agentId, details) {
+  scheduleVacation(agentId: any, details: any) {
     this.vacationRegistry.set(agentId, {
       startDate: new Date(details.startDate),
       endDate: new Date(details.endDate),
@@ -32,7 +34,7 @@ export class LeadVacationReallocator {
    * @param {Date} [checkDate]
    * @returns {boolean}
    */
-  isOnVacation(agentId, checkDate = new Date()) {
+  isOnVacation(agentId: any, checkDate = new Date()) {
     const record = this.vacationRegistry.get(agentId);
     if (!record) return false;
     return checkDate >= record.startDate && checkDate <= record.endDate;
@@ -44,7 +46,7 @@ export class LeadVacationReallocator {
    * @param {Date} [checkDate]
    * @returns {{ effectiveAgentId: string, redirected: boolean, originalAgentId: string }}
    */
-  resolveEffectiveAgent(primaryAgentId, checkDate = new Date()) {
+  resolveEffectiveAgent(primaryAgentId: any, checkDate = new Date()) {
     if (!this.isOnVacation(primaryAgentId, checkDate)) {
       return { effectiveAgentId: primaryAgentId, redirected: false, originalAgentId: primaryAgentId };
     }
@@ -63,7 +65,7 @@ export class LeadVacationReallocator {
    * Cancels or concludes a vacation period early
    * @param {string} agentId
    */
-  concludeVacation(agentId) {
+  concludeVacation(agentId: any) {
     this.vacationRegistry.delete(agentId);
   }
 }

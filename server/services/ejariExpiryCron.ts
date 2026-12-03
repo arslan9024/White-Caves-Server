@@ -79,9 +79,9 @@ export const ejariExpiryCron = {
   start(intervalMs = 24 * 60 * 60 * 1000) {
     if (cronTimer) return;
     // Initial run
-    processEjariExpiries().catch(err => logger.error('Ejari expiry cron initial run error', err));
+    processEjariExpiries().catch((err: any) => logger.error('Ejari expiry cron initial run error', err));
     cronTimer = setInterval(() => {
-      processEjariExpiries().catch(err => logger.error('Ejari expiry cron interval error', err));
+      processEjariExpiries().catch((err: any) => logger.error('Ejari expiry cron interval error', err));
     }, intervalMs);
     logger.info('Ejari expiry cron started', { intervalMs });
   },

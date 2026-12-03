@@ -13,8 +13,8 @@ export class PromptUnitTestAutoGenerator {
    * @param {Array<string>} template.requiredOutputTokens
    * @returns {string} Jest test code snippet
    */
-  generateJestTestFixture(template) {
-    const assertions = template.requiredOutputTokens.map(t =>
+  generateJestTestFixture(template: any) {
+    const assertions = template.requiredOutputTokens.map((t: any) =>
       `    expect(result).toContain('${t}');`
     ).join('\n');
 

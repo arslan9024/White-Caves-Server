@@ -8,7 +8,11 @@ export class UnifiedContactInboxEventBus {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  listeners: any;
+  recentEvents: any;
+  maxEventLog: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.listeners = new Map(); // eventName -> Array<callback>
     this.recentEvents = [];
     this.maxEventLog = options.maxEventLog || 50;
@@ -19,7 +23,7 @@ export class UnifiedContactInboxEventBus {
    * @param {string} eventName
    * @param {Function} callback
    */
-  on(eventName, callback) {
+  on(eventName: any, callback: any) {
     const list = this.listeners.get(eventName) || [];
     list.push(callback);
     this.listeners.set(eventName, list);
@@ -34,7 +38,7 @@ export class UnifiedContactInboxEventBus {
    * @param {string} eventData.payloadSnippet
    * @returns {Object}
    */
-  emitEvent(eventData) {
+  emitEvent(eventData: any) {
     const normalized = {
       eventId: `EVT-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`.toUpperCase(),
       timestamp: new Date().toISOString(),

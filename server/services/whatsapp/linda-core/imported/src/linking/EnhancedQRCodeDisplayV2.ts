@@ -18,6 +18,10 @@ import qrcode from 'qrcode-terminal';
 import QRCode from 'qrcode';
 
 class EnhancedQRCodeDisplayV2 {
+  lastQRTime: any;
+  qrTimeoutMs: any;
+  countdownInterval: any;
+
   constructor() {
     this.lastQRTime = null;
     this.qrTimeoutMs = 240000; // 4 minutes
@@ -27,7 +31,7 @@ class EnhancedQRCodeDisplayV2 {
   /**
    * Display QR code with enhanced UI
    */
-  async display(qr, opts = {}) {
+  async display(qr: any, opts: Record<string, any> = {}) {
     if (!qr) {
       throw new Error('QR code data is required');
     }
@@ -61,7 +65,7 @@ class EnhancedQRCodeDisplayV2 {
   /**
    * Display header with account name and timeout
    */
-  displayHeader(masterAccount, timeout) {
+  displayHeader(masterAccount: any, timeout: any) {
     const timeoutMin = Math.floor(timeout / 60000);
     
     console.log(`\n╔════════════════════════════════════════════════════════════╗`);
@@ -97,12 +101,12 @@ class EnhancedQRCodeDisplayV2 {
   /**
    * Render QR code using best available method
    */
-  async renderQR(qr, method = 'auto') {
+  async renderQR(qr: any, method = 'auto') {
     try {
       if (method === 'auto' || method === 'text') {
         // Use text-based QR (most reliable for terminals)
         console.log(`\n🎯 QR CODE (Text Mode):\n`);
-        qrcode.generate(qr, { small: true }, (code) => {
+        qrcode.generate(qr, { small: true }, (code: any) => {
           console.log(code);
         });
       } else if (method === 'box') {
@@ -125,13 +129,13 @@ class EnhancedQRCodeDisplayV2 {
   /**
    * Render QR using box-drawing characters
    */
-  async renderBoxDrawingQR(qrData) {
+  async renderBoxDrawingQR(qrData: any) {
     try {
       console.log('\n🎯 QR CODE (Box Mode):\n');
       
       // This is a simple fallback - full rendering would use a QR library
       // For now, use the standard terminal rendering
-      qrcode.generate(qrData, { small: true }, (code) => {
+      (qrcode.generate as any)(qrData, { small: true }, (code: any) => {
         console.log(code);
       });
     } catch (error: any) {
@@ -142,15 +146,15 @@ class EnhancedQRCodeDisplayV2 {
   /**
    * Render colored QR code
    */
-  renderColoredQR(qrData) {
+  renderColoredQR(qrData: any) {
     // Use qrcode library for better rendering
-    qrcode.generate(qrData, { 
+    (qrcode.generate as any)(qrData, { 
       small: false,
       type: 'terminal256'
-    }, (err, code) => {
+    } as any, (err: any, code: any) => {
       if (err) {
         console.log('Color QR rendering failed, falling back to text\n');
-        qrcode.generate(qrData, { small: true }, (code) => {
+        (qrcode.generate as any)(qrData, { small: true }, (code: any) => {
           console.log(code);
         });
       } else {
@@ -163,7 +167,7 @@ class EnhancedQRCodeDisplayV2 {
   /**
    * Start countdown timer display
    */
-  startCountdown(timeout) {
+  startCountdown(timeout: any) {
     // Always clear any existing countdown before starting a new one
     this.clearCountdown();
 
@@ -227,7 +231,7 @@ class EnhancedQRCodeDisplayV2 {
   /**
    * Show error message
    */
-  showError(message) {
+  showError(message: any) {
     this.clearCountdown();
     
     console.log(`\n\n❌ ERROR: ${message}\n`);

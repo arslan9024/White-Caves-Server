@@ -6,7 +6,10 @@
  */
 
 export class SandboxedDocumentProcessor {
-  constructor(config = {}) {
+  maxFileSizeMb: any;
+  magicPdfHeader: any;
+
+  constructor(config: Record<string, any> = {}) {
     this.maxFileSizeMb = config.maxFileSizeMb || 15; // 15MB limit
     this.magicPdfHeader = Buffer.from('%PDF-');
   }
@@ -17,7 +20,7 @@ export class SandboxedDocumentProcessor {
    * @param {string} fileName
    * @returns {{ safe: boolean, error?: string, sizeBytes: number }}
    */
-  validateDocument(buffer, fileName = '') {
+  validateDocument(buffer: any, fileName = '') {
     if (!Buffer.isBuffer(buffer)) {
       return { safe: false, error: 'Input must be a valid Buffer', sizeBytes: 0 };
     }

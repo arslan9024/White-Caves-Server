@@ -15,13 +15,13 @@ import DeduplicationService, { normalizePhone } from '../services/DeduplicationS
 import HealthScorer from '../accounts/HealthScorer.js';
 
 const MAX_DEDUPE_BYTES = 10 * 1024 * 1024;
-const pct = value => `${Math.round(value * 100)}%`;
+const pct = (value: any) => `${Math.round(value * 100)}%`;
 
-let sentimentAnalyzer;
-let intentClassifier;
-let healthScorer;
+let sentimentAnalyzer: any;
+let intentClassifier: any;
+let healthScorer: any;
 
-export function analyzeText(text) {
+export function analyzeText(text: any) {
   sentimentAnalyzer ||= new SentimentAnalyzer();
   intentClassifier ||= new IntentClassifier();
   const sentiment = sentimentAnalyzer.analyzeSentiment(text);
@@ -29,7 +29,7 @@ export function analyzeText(text) {
   return { sentiment, intent, mood: sentimentAnalyzer.getMoodEmoji(sentiment.sentiment) };
 }
 
-export function sentimentLines(text) {
+export function sentimentLines(text: any) {
   const { sentiment, mood } = analyzeText(text);
   return [
     `Sentiment: ${mood} ${sentiment.label || 'neutral'} | score ${sentiment.sentiment.toFixed(2)} (-1..1) | confidence ${pct(sentiment.confidence)}`,
@@ -37,24 +37,24 @@ export function sentimentLines(text) {
   ];
 }
 
-export function intentLines(text) {
+export function intentLines(text: any) {
   const { intent } = analyzeText(text);
   const strategy = intentClassifier.getResponseStrategy(intent.intent);
   return [
     `Intent: ${intent.intent} | confidence ${intent.confidence}%${intent.keywords?.length ? ` | keywords: ${intent.keywords.join(', ')}` : ''}`,
     intent.topAlternatives?.length
-      ? `  alternatives: ${intent.topAlternatives.map(alt => `${alt.intent} ${alt.confidence}%`).join(', ')}`
+      ? `  alternatives: ${intent.topAlternatives.map((alt: any) => `${alt.intent} ${alt.confidence}%`).join(', ')}`
       : '',
     strategy ? `  suggested reply: ${strategy.type} (${strategy.tone})${strategy.suggest ? ` → ${strategy.suggest}` : ''}` : '',
   ].filter(Boolean);
 }
 
 /** `similar <a> | <b>` - compare two names or two phone numbers. */
-export function similarLines(input) {
-  const [a, b] = String(input).split('|').map(part => part.trim());
+export function similarLines(input: any) {
+  const [a, b] = String(input).split('|').map((part: any) => part.trim());
   if (!a || !b) return ['Usage: similar <name or phone> | <name or phone>'];
   const service = new DeduplicationService();
-  const looksLikePhone = value => value.replace(/\D/g, '').length >= 7 && !/[a-z]/i.test(value);
+  const looksLikePhone = (value: any) => value.replace(/\D/g, '').length >= 7 && !/[a-z]/i.test(value);
   if (looksLikePhone(a) && looksLikePhone(b)) {
     const score = service.comparePhones(normalizePhone(a).formatted, normalizePhone(b).formatted);
     return [`Phone match: ${pct(score)} | ${normalizePhone(a).formatted} vs ${normalizePhone(b).formatted} | ${score >= 0.9 ? 'SAME CONTACT' : 'DIFFERENT'}`];
@@ -63,7 +63,7 @@ export function similarLines(input) {
   return [`Name similarity: ${pct(score)} (Levenshtein) | ${score >= 0.85 ? 'LIKELY DUPLICATE' : score >= 0.6 ? 'POSSIBLE MATCH' : 'DIFFERENT'}`];
 }
 
-function readRows(file) {
+function readRows(file: any) {
   const resolved = path.resolve(file);
   const stat = fs.statSync(resolved);
   if (!stat.isFile() || stat.size === 0 || stat.size > MAX_DEDUPE_BYTES) {
@@ -81,7 +81,7 @@ function readRows(file) {
 }
 
 /** `dedupe <file>` - run the restored 5-stage deduplication pipeline on a contact file. */
-export async function dedupeLines(file) {
+export async function dedupeLines(file: any) {
   const rows = readRows(file);
   if (!rows.length) return ['No rows found. The first row must contain headers (name, phone, email...).'];
   const service = new DeduplicationService();
@@ -93,9 +93,9 @@ export async function dedupeLines(file) {
   const exact = rows.length - result.records.length;
   const lines = [
     `Dedupe: ${rows.length} rows | unique ${result.records.length} | exact duplicates ${exact} | possible duplicates ${result.potentialDuplicates.length}`,
-    `  columns: ${Object.entries(columns).map(([key, value]) => `${key}=${value}`).join(', ')}`,
+    `  columns: ${Object.entries(columns).map(([key, value]: any) => `${key}=${value}`).join(', ')}`,
   ];
-  result.potentialDuplicates.slice(0, 10).forEach((pair, index) => {
+  result.potentialDuplicates.slice(0, 10).forEach((pair: any, index: any) => {
     lines.push(`  ${index + 1}. row ${pair.record1 + 2} ↔ row ${pair.record2 + 2} | ${pct(pair.similarity)} | ` +
       `${pair.record1Data.name || pair.record1Data.phone || '-'} ↔ ${pair.record2Data.name || pair.record2Data.phone || '-'}`);
   });
@@ -104,7 +104,7 @@ export async function dedupeLines(file) {
 }
 
 /** Normalize and validate a number; optionally confirm it is on WhatsApp. */
-export async function validateLines(number, client = null) {
+export async function validateLines(number: any, client: any = null) {
   const normalized = normalizePhone(number);
   if (!normalized.formatted) return ['Usage: validate <number>'];
   const parsed = parsePhoneNumberFromString(normalized.formatted);
@@ -126,12 +126,12 @@ export async function validateLines(number, client = null) {
 }
 
 /** Health score (0-100) for one or all connection managers, via the restored HealthScorer. */
-export async function scoreLines(connectionManagers, phone = null) {
+export async function scoreLines(connectionManagers: any, phone = null) {
   healthScorer ||= new HealthScorer();
   const managers = [...(connectionManagers || new Map())]
-    .filter(([key]) => !phone || key === phone);
+    .filter(([key]: any) => !phone || key === phone);
   if (!managers.length) return [phone ? `No connection for ${phone}.` : 'No connections to score yet.'];
-  const lines = [];
+  const lines: any[] = [];
   for (const [key, manager] of managers) {
     const report = await healthScorer.calculateScore({ phoneNumber: key, metrics: manager.metrics || {} });
     const connected = manager.state === 'CONNECTED';
@@ -140,7 +140,7 @@ export async function scoreLines(connectionManagers, phone = null) {
     lines.push(`${key}: ${overall}/100 ${rating} | trend ${report.trend?.direction || 'stable'} | ` +
       `connections ${report.metrics?.totalConnections ?? 0} | errors ${report.metrics?.totalErrors ?? 0}`);
     for (const tip of (report.recommendations || []).slice(0, 2)) lines.push(`   → ${tip.suggestion}: ${tip.action}`);
-    const history = (await healthScorer.getHistory(key, 10)).map(item => item.overallScore).reverse();
+    const history = (await healthScorer.getHistory(key, 10)).map((item: any) => item.overallScore).reverse();
     const prediction = healthScorer.predictHealthTrend(history);
     if (prediction.hasPrediction) lines.push(`   next check predicted: ${prediction.predictedNextScore}/100 (${prediction.trend})`);
   }
@@ -149,8 +149,8 @@ export async function scoreLines(connectionManagers, phone = null) {
 }
 
 /** Pick a connected client: the requested/master phone first, otherwise any connected one. */
-export function pickClient(accountClients, connectionManagers, preferredPhone) {
-  const isConnected = phone => accountClients?.has(phone) && connectionManagers?.get(phone)?.state === 'CONNECTED';
+export function pickClient(accountClients: any, connectionManagers: any, preferredPhone: any) {
+  const isConnected = (phone: any) => accountClients?.has(phone) && connectionManagers?.get(phone)?.state === 'CONNECTED';
   if (preferredPhone && isConnected(preferredPhone)) return { phone: preferredPhone, client: accountClients.get(preferredPhone) };
   for (const phone of accountClients?.keys?.() || []) {
     if (isConnected(phone)) return { phone, client: accountClients.get(phone) };
@@ -162,7 +162,7 @@ export function pickClient(accountClients, connectionManagers, preferredPhone) {
  * Send one text message after the caller has confirmed it.
  * With `guard`, a recipient without an existing chat uses the new-conversation budget.
  */
-export async function sendSingleMessage(client, number, message, { guard = null, account = null } = {}) {
+export async function sendSingleMessage(client: any, number: any, message: any, { guard = null, account = null }: Record<string, any> = {}) {
   const normalized = normalizePhone(number);
   if (!normalized.isValid) throw new Error(`Invalid number: ${number}`);
   const digits = normalized.formatted.slice(1);
@@ -171,7 +171,7 @@ export async function sendSingleMessage(client, number, message, { guard = null,
   if (guard) {
     const budget = await guard.reserve({ account, client, phone: digits, source: 'terminal' });
     if (!budget.allowed) {
-      const error = new Error(
+      const error: any = new Error(
         `Not sent: ${budget.reason}. ${normalized.formatted} has no chat yet; next slot ${new Date(budget.retryAt).toLocaleString('en-GB')}.`,
       );
       error.code = 'NEW_CONVERSATION_LIMIT';

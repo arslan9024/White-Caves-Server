@@ -8,6 +8,8 @@
 import crypto from 'node:crypto';
 
 export class ReverseImageListingFinder {
+  exclusiveCatalog: any;
+
   constructor() {
     this.exclusiveCatalog = new Map(); // hash -> { propertyRef, agentId, registeredAt }
   }
@@ -17,7 +19,7 @@ export class ReverseImageListingFinder {
    * @param {Buffer} imageBuffer
    * @returns {string} Hex hash representation
    */
-  computeImageFingerprint(imageBuffer) {
+  computeImageFingerprint(imageBuffer: any) {
     if (!Buffer.isBuffer(imageBuffer) || imageBuffer.length < 16) {
       throw new Error('Valid image Buffer required');
     }
@@ -31,7 +33,7 @@ export class ReverseImageListingFinder {
    * @param {Buffer} imageBuffer
    * @param {string} agentId
    */
-  registerExclusiveImage(propertyRef, imageBuffer, agentId = 'linda_ops') {
+  registerExclusiveImage(propertyRef: any, imageBuffer: any, agentId = 'linda_ops') {
     const hash = this.computeImageFingerprint(imageBuffer);
     this.exclusiveCatalog.set(hash, {
       propertyRef,
@@ -46,7 +48,7 @@ export class ReverseImageListingFinder {
    * @param {Buffer} candidateBuffer
    * @returns {{ matchFound: boolean, details?: Object }}
    */
-  findMatch(candidateBuffer) {
+  findMatch(candidateBuffer: any) {
     const candidateHash = this.computeImageFingerprint(candidateBuffer);
     const match = this.exclusiveCatalog.get(candidateHash);
 

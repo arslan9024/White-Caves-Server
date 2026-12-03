@@ -147,7 +147,7 @@ export async function dispatchDianaCampaign(
         totalRequested: payload.recipients.length,
         sentCount: 0,
         failedCount: payload.recipients.length,
-        results: payload.recipients.map((r) => ({
+        results: payload.recipients.map((r: any) => ({
           email: r.email,
           status: 'FAILED',
           error: ninaCheck.reason,
@@ -185,8 +185,8 @@ export async function dispatchDianaCampaign(
     }
   }
 
-  const sentCount = results.filter(r => r.status === 'SENT' || r.status === 'PREVIEW').length;
-  const failedCount = results.filter(r => r.status === 'FAILED').length;
+  const sentCount = results.filter((r: any) => r.status === 'SENT' || r.status === 'PREVIEW').length;
+  const failedCount = results.filter((r: any) => r.status === 'FAILED').length;
 
   return {
     sender: DEFAULT_SENDER,

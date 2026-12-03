@@ -13,7 +13,7 @@ export class VipLeadEscalationNotifier {
     return budgetAed >= VIP_BUDGET_THRESHOLD_AED;
   }
 
-  formatTelegramAlert({ leadName, phone, budgetAed, community, agentName }) {
+  formatTelegramAlert({ leadName, phone, budgetAed, community, agentName }: any) {
     return [
       '🚨 *VIP HIGH-NET-WORTH LEAD ALERT*',
       `👤 *Client:* ${leadName || 'Verified Investor'}`,

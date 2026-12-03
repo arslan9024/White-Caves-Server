@@ -47,8 +47,8 @@ export async function generateRentSchedule(input: RentScheduleInput): Promise<Re
   const installmentAmount = Math.round(annualRentAED / installmentCount);
   const intervalMonths = 12 / installmentCount;
 
-  const rentPaymentData = [];
-  const pdcScheduleData = [];
+  const rentPaymentData: any[] = [];
+  const pdcScheduleData: any[] = [];
 
   for (let i = 0; i < installmentCount; i++) {
     const dueDate = new Date(startDate);

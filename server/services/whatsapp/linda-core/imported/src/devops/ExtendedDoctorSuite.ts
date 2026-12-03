@@ -14,7 +14,7 @@ export class ExtendedDoctorSuite {
    * @param {string} dirPath
    * @returns {{ path: string, exists: boolean, writable: boolean }}
    */
-  checkDirectory(dirPath) {
+  checkDirectory(dirPath: any) {
     try {
       const resolved = path.resolve(process.cwd(), dirPath);
       const exists = fs.existsSync(resolved);
@@ -34,9 +34,9 @@ export class ExtendedDoctorSuite {
    * @param {Object} [options]
    * @returns {Object} Comprehensive diagnostic report
    */
-  runExtendedDiagnostics(options = {}) {
-    const checkedDirs = ['logs', 'sessions', 'config', 'tools'].map(d => this.checkDirectory(d));
-    const allDirsOk = checkedDirs.every(d => d.exists && d.writable);
+  runExtendedDiagnostics(options: Record<string, any> = {}) {
+    const checkedDirs = ['logs', 'sessions', 'config', 'tools'].map((d: any) => this.checkDirectory(d));
+    const allDirsOk = checkedDirs.every((d: any) => d.exists && d.writable);
 
     const hasNodeKillVulnerability = false; // By architectural design
 

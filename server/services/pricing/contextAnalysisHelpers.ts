@@ -1,5 +1,5 @@
 export class ContextAnalysisHelpers {
-  _detectIntent(content) {
+  _detectIntent(content: any) {
     const intents = {
       SEARCH: ['find', 'search', 'looking for', 'show me'],
       SCHEDULE: ['schedule', 'meeting', 'viewing', 'appointment', 'when', 'time'],
@@ -14,7 +14,7 @@ export class ContextAnalysisHelpers {
     const lowerContent = content.toLowerCase();
 
     for (const [intent, keywords] of Object.entries(intents)) {
-      if (keywords.some(kw => lowerContent.includes(kw))) {
+      if (keywords.some((kw: any) => lowerContent.includes(kw))) {
         return intent;
       }
     }
@@ -25,7 +25,7 @@ export class ContextAnalysisHelpers {
   /**
    * Detect sentiment from message
    */
-  _detectSentiment(content) {
+  _detectSentiment(content: any) {
     const positiveWords = [
       'great',
       'perfect',
@@ -38,8 +38,8 @@ export class ContextAnalysisHelpers {
     const negativeWords = ['bad', 'poor', 'angry', 'unhappy', 'problem', 'issue', 'complaint'];
 
     const lowerContent = content.toLowerCase();
-    const positiveCount = positiveWords.filter(w => lowerContent.includes(w)).length;
-    const negativeCount = negativeWords.filter(w => lowerContent.includes(w)).length;
+    const positiveCount = positiveWords.filter((w: any) => lowerContent.includes(w)).length;
+    const negativeCount = negativeWords.filter((w: any) => lowerContent.includes(w)).length;
 
     if (positiveCount > negativeCount) return 'POSITIVE';
     if (negativeCount > positiveCount) return 'NEGATIVE';
@@ -49,16 +49,16 @@ export class ContextAnalysisHelpers {
   /**
    * Extract keywords from content
    */
-  _extractKeywords(content) {
-    const keywords = [];
+  _extractKeywords(content: any) {
+    const keywords: any[] = [];
     const propertyTypes = ['villa', 'apartment', 'townhouse', 'penthouse', 'studio'];
     const locations = ['damac', 'marina', 'downtown', 'jumeirah', 'deira', 'dubai hills'];
 
     const lowerContent = content.toLowerCase();
-    propertyTypes.forEach(type => {
+    propertyTypes.forEach((type: any) => {
       if (lowerContent.includes(type)) keywords.push(type.toUpperCase());
     });
-    locations.forEach(loc => {
+    locations.forEach((loc: any) => {
       if (lowerContent.includes(loc)) keywords.push(loc.toUpperCase());
     });
 
@@ -68,7 +68,7 @@ export class ContextAnalysisHelpers {
   /**
    * Update context metadata
    */
-  _updateMetadata(context, message) {
+  _updateMetadata(context: any, message: any) {
     if (message.intent) {
       if (!context.metadata.intents.includes(message.intent)) {
         context.metadata.intents.push(message.intent);
@@ -76,7 +76,7 @@ export class ContextAnalysisHelpers {
     }
 
     const keywords = this._extractKeywords(message.content);
-    keywords.forEach(kw => {
+    keywords.forEach((kw: any) => {
       if (!context.metadata.keywords.includes(kw)) {
         context.metadata.keywords.push(kw);
       }
@@ -96,18 +96,18 @@ export class ContextAnalysisHelpers {
   /**
    * Get recent summary
    */
-  _getRecentSummary(context, messageCount) {
+  _getRecentSummary(context: any, messageCount: any) {
     return context.conversationHistory
       .slice(-messageCount)
-      .map(m => `${m.senderName}: ${m.content}`)
+      .map((m: any) => `${m.senderName}: ${m.content}`)
       .join('\n');
   }
 
   /**
    * Generate suggestions for assistant
    */
-  _generateSuggestionsForAssistant(context, assistantId) {
-    const suggestions = [];
+  _generateSuggestionsForAssistant(context: any, assistantId: any) {
+    const suggestions: any[] = [];
 
     // Suggestion based on intents
     if (context.metadata.intents.includes('SEARCH')) {
@@ -131,13 +131,13 @@ export class ContextAnalysisHelpers {
   /**
    * Get warnings for assistant
    */
-  _getContextWarnings(context) {
-    const warnings = [];
+  _getContextWarnings(context: any) {
+    const warnings: any[] = [];
 
     // Check for negative sentiment
     const negativeSentiments = context.conversationHistory
-      .filter(m => m.sender === 'CLIENT')
-      .filter(m => m.sentiment === 'NEGATIVE');
+      .filter((m: any) => m.sender === 'CLIENT')
+      .filter((m: any) => m.sentiment === 'NEGATIVE');
 
     if (negativeSentiments.length > 0) {
       warnings.push(
@@ -149,7 +149,7 @@ export class ContextAnalysisHelpers {
     const recentMessages = context.conversationHistory.slice(-5);
     if (
       recentMessages.some(
-        m =>
+        (m: any) =>
           m.content.toLowerCase().includes("can't") || m.content.toLowerCase().includes('problem')
       )
     ) {
@@ -162,7 +162,7 @@ export class ContextAnalysisHelpers {
   /**
    * Determine conversation stage
    */
-  _determineConversationStage(context) {
+  _determineConversationStage(context: any) {
     const intents = context.metadata.intents;
 
     if (intents.includes('SEARCH')) return 'DISCOVERY';
@@ -176,7 +176,7 @@ export class ContextAnalysisHelpers {
   /**
    * Identify main conversation topic
    */
-  _identifyMainTopic(context) {
+  _identifyMainTopic(context: any) {
     const intents = context.metadata.intents;
     const keywords = context.metadata.keywords;
 
@@ -196,11 +196,11 @@ export class ContextAnalysisHelpers {
   /**
    * Extract pending actions
    */
-  _extractPendingActions(context) {
-    const actions = [];
+  _extractPendingActions(context: any) {
+    const actions: any[] = [];
     const lastMessages = context.conversationHistory.slice(-5);
 
-    lastMessages.forEach(msg => {
+    lastMessages.forEach((msg: any) => {
       if (msg.intent === 'SCHEDULE') {
         actions.push('Schedule viewing');
       }
@@ -218,9 +218,9 @@ export class ContextAnalysisHelpers {
   /**
    * Identify blockers
    */
-  _identifyBlockers(context) {
-    const blockers = [];
-    const allMessages = context.conversationHistory.map(m => m.content.toLowerCase()).join(' ');
+  _identifyBlockers(context: any) {
+    const blockers: any[] = [];
+    const allMessages = context.conversationHistory.map((m: any) => m.content.toLowerCase()).join(' ');
 
     if (allMessages.includes('not available') || allMessages.includes("can't")) {
       blockers.push('Availability or capability constraint');
@@ -238,10 +238,10 @@ export class ContextAnalysisHelpers {
   /**
    * Get average sentiment
    */
-  _getAverageSentiment(messages) {
-    const sentiments = messages.filter(m => m.sender === 'CLIENT').map(m => m.sentiment);
-    const positiveCount = sentiments.filter(s => s === 'POSITIVE').length;
-    const negativeCount = sentiments.filter(s => s === 'NEGATIVE').length;
+  _getAverageSentiment(messages: any) {
+    const sentiments = messages.filter((m: any) => m.sender === 'CLIENT').map((m: any) => m.sentiment);
+    const positiveCount = sentiments.filter((s: any) => s === 'POSITIVE').length;
+    const negativeCount = sentiments.filter((s: any) => s === 'NEGATIVE').length;
 
     if (positiveCount > negativeCount) return 'POSITIVE';
     if (negativeCount > positiveCount) return 'NEGATIVE';
@@ -251,7 +251,7 @@ export class ContextAnalysisHelpers {
   /**
    * Generate personalized greeting for next assistant
    */
-  _generateGreeting(context, newAssistantId) {
+  _generateGreeting(context: any, newAssistantId: any) {
     const clientName = context.clientName;
     const previousAssistant = context.currentAssistant;
 
@@ -263,7 +263,7 @@ export class ContextAnalysisHelpers {
       SOPHIA: `Hi ${clientName}! I'm Sophia, managing your deal timeline. Let's make sure everything stays on track!`,
     };
 
-    return greetings[newAssistantId] || `Hi ${clientName}! Connecting you with our specialist...`;
+    return (greetings as Record<string, any>)[newAssistantId] || `Hi ${clientName}! Connecting you with our specialist...`;
   }
 
   /**

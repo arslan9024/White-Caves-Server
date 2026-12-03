@@ -8,6 +8,11 @@
  */
 
 export class MessageValidationService {
+  maxBodyLength: any;
+  maxPhoneLength: any;
+  maxMediaSize: any;
+  allowedMimeTypes: any;
+
   constructor() {
     this.maxBodyLength = 65536;  // WhatsApp limit
     this.maxPhoneLength = 20;
@@ -27,10 +32,10 @@ export class MessageValidationService {
   /**
    * Validate message
    */
-  validate(message) {
+  validate(message: any) {
     try {
-      const errors = [];
-      const warnings = [];
+      const errors: any[] = [];
+      const warnings: any[] = [];
 
       // Check required fields
       if (!message.messageId) {
@@ -87,7 +92,7 @@ export class MessageValidationService {
   /**
    * Validate body text
    */
-  validateBody(body) {
+  validateBody(body: any) {
     try {
       if (!body || typeof body !== 'string') {
         return { isValid: false, error: 'Body must be a non-empty string' };
@@ -111,7 +116,7 @@ export class MessageValidationService {
   /**
    * Validate phone number
    */
-  validatePhone(phone) {
+  validatePhone(phone: any) {
     try {
       if (!phone) return { isValid: false, error: 'Phone number required' };
 
@@ -134,7 +139,7 @@ export class MessageValidationService {
   /**
    * Validate media
    */
-  validateMedia(media) {
+  validateMedia(media: any) {
     try {
       if (!media) return { isValid: true };  // Media is optional
 
@@ -159,7 +164,7 @@ export class MessageValidationService {
   /**
    * Sanitize message for storage
    */
-  sanitize(message) {
+  sanitize(message: any) {
     try {
       return {
         ...message,
@@ -187,7 +192,16 @@ export class MessageValidationService {
  */
 
 export class RateLimiter {
-  constructor(options = {}) {
+    perSenderLimit: any;
+  perSenderWindow: any;
+  globalLimit: any;
+  globalWindow: any;
+  senderBuckets: any;
+  globalBucket: any;
+  rejectionQueue: any;
+  backoffFactor: any;
+  maxBackoff: any;
+constructor(options: Record<string, any> = {}) {
     this.perSenderLimit = options.perSenderLimit || 10;  // messages/minute per sender
     this.perSenderWindow = options.perSenderWindow || 60000;  // 1 minute
     this.globalLimit = options.globalLimit || 100;  // messages/minute globally
@@ -207,7 +221,7 @@ export class RateLimiter {
   /**
    * Check if sender can send message (token bucket)
    */
-  canSend(phoneNumber) {
+  canSend(phoneNumber: any) {
     try {
       // Refill global bucket
       this.refillGlobal();
@@ -248,7 +262,7 @@ export class RateLimiter {
   /**
    * Refill sender token bucket
    */
-  refillSender(phoneNumber) {
+  refillSender(phoneNumber: any) {
     try {
       if (!this.senderBuckets.has(phoneNumber)) {
         this.senderBuckets.set(phoneNumber, {
@@ -291,7 +305,7 @@ export class RateLimiter {
   /**
    * Queue message for retry
    */
-  queueForRetry(phoneNumber, message, attempt = 1) {
+  queueForRetry(phoneNumber: any, message: any, attempt = 1) {
     try {
       if (attempt > 5) {
         console.warn(`⚠️ Message from ${phoneNumber} dropped after 5 retry attempts`);
@@ -330,7 +344,7 @@ export class RateLimiter {
       let processed = 0;
 
       for (const [phoneNumber, queue] of this.rejectionQueue) {
-        const readyMessages = queue.filter(item => item.scheduledRetry <= now);
+        const readyMessages = queue.filter((item: any) => item.scheduledRetry <= now);
         
         if (readyMessages.length > 0) {
           console.log(`🔄 Processing ${readyMessages.length} queued messages from ${phoneNumber}`);
@@ -339,7 +353,7 @@ export class RateLimiter {
           // Remove processed items
           this.rejectionQueue.set(
             phoneNumber,
-            queue.filter(item => item.scheduledRetry > now)
+            queue.filter((item: any) => item.scheduledRetry > now)
           );
         }
 
@@ -361,18 +375,18 @@ export class RateLimiter {
    */
   getStats() {
     try {
-      const stats = {
+      const stats: Record<string, any> = {
         globalTokens: this.globalBucket.tokens,
         globalLimit: this.globalLimit,
         activeSenders: this.senderBuckets.size,
         queuedMessages: Array.from(this.rejectionQueue.values())
-          .reduce((sum, queue) => sum + queue.length, 0),
+          .reduce((sum: any, queue: any) => sum + queue.length, 0),
       };
 
       // Top senders
       const senderTokens = Array.from(this.senderBuckets.entries())
-        .map(([phone, bucket]) => ({ phone, tokens: bucket.tokens }))
-        .sort((a, b) => a.tokens - b.tokens)
+        .map(([phone, bucket]: any) => ({ phone, tokens: bucket.tokens }))
+        .sort((a: any, b: any) => a.tokens - b.tokens)
         .slice(0, 5);
       
       stats.lowestTokenSenders = senderTokens;
@@ -399,7 +413,7 @@ export class RateLimiter {
   /**
    * Set limits dynamically
    */
-  setLimits(options) {
+  setLimits(options: any) {
     try {
       if (options.perSenderLimit) this.perSenderLimit = options.perSenderLimit;
       if (options.globalLimit) this.globalLimit = options.globalLimit;

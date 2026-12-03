@@ -30,25 +30,26 @@ import {
 } from '../database/schemas/AnalyticsSchema.js';
 
 class PortfolioAnalyticsService {
+  [key: string]: any;
 
   // ====================================================================
   // HELPER: Safe model access (model may not be registered yet)
   // ====================================================================
 
-  _model(name) {
+  _model(name: any) {
     try {
       return mongoose.model(name);
     } catch { return null; }
   }
 
-  async _count(name, query = {}) {
+  async _count(name: any, query: Record<string, any> = {}) {
     const M = this._model(name);
     if (!M) return 0;
     try { return await M.countDocuments(query); }
     catch { return 0; }
   }
 
-  async _aggregate(name, pipeline) {
+  async _aggregate(name: any, pipeline: any) {
     const M = this._model(name);
     if (!M) return [];
     try { return await M.aggregate(pipeline); }
@@ -269,19 +270,19 @@ class PortfolioAnalyticsService {
    * @param {Object} options - { propertyId, clusterId, limit }
    * @returns {Promise<Object>}
    */
-  async getPropertyAnalytics(options = {}) {
+  async getPropertyAnalytics(options: Record<string, any> = {}) {
     try {
       const Property = this._model('Property');
       if (!Property) return { success: true, properties: [], summary: this._emptyPropSummary() };
 
-      const query = {};
+      const query: Record<string, any> = {};
       if (options.propertyId) query.propertyId = options.propertyId;
       if (options.clusterId) query.clusterId = options.clusterId;
 
       const properties = await Property.find(query).limit(options.limit || 50).lean();
       const Tenancy = this._model('PropertyTenancy');
 
-      const analytics = [];
+      const analytics: any[] = [];
       for (const p of properties) {
         const item = {
           propertyId: p.propertyId,
@@ -300,7 +301,7 @@ class PortfolioAnalyticsService {
         if (Tenancy) {
           const tenancies = await Tenancy.find({ propertyId: p.propertyId })
             .sort({ contractStartDate: -1 }).limit(10).lean();
-          const act = tenancies.find(t => t.status === 'active');
+          const act = tenancies.find((t: any) => t.status === 'active');
           item.currentRent = act?.contractAmount || 0;
           item.leaseExpiry = act?.contractExpiryDate || null;
           item.totalTenancies = tenancies.length;
@@ -312,13 +313,13 @@ class PortfolioAnalyticsService {
 
       const summary = {
         totalProperties: analytics.length,
-        totalRentalRevenue: analytics.reduce((s, a) => s + a.currentRent, 0),
-        totalServiceCharges: analytics.reduce((s, a) => s + a.serviceCharges, 0),
+        totalRentalRevenue: analytics.reduce((s: any, a: any) => s + a.currentRent, 0),
+        totalServiceCharges: analytics.reduce((s: any, a: any) => s + a.serviceCharges, 0),
         avgRent: analytics.length > 0
-          ? Math.round(analytics.reduce((s, a) => s + a.currentRent, 0) / analytics.length)
+          ? Math.round(analytics.reduce((s: any, a: any) => s + a.currentRent, 0) / analytics.length)
           : 0,
         avgBuiltUpArea: analytics.length > 0
-          ? Math.round(analytics.reduce((s, a) => s + a.builtUpArea, 0) / analytics.length)
+          ? Math.round(analytics.reduce((s: any, a: any) => s + a.builtUpArea, 0) / analytics.length)
           : 0
       };
 
@@ -333,11 +334,11 @@ class PortfolioAnalyticsService {
     return { totalProperties: 0, totalRentalRevenue: 0, totalServiceCharges: 0, avgRent: 0, avgBuiltUpArea: 0 };
   }
 
-  _avgDuration(tenancies) {
-    const d = tenancies
-      .filter(t => t.contractStartDate && t.contractExpiryDate)
-      .map(t => (new Date(t.contractExpiryDate) - new Date(t.contractStartDate)) / (30 * 864e5));
-    return d.length ? Math.round(d.reduce((a, b) => a + b, 0) / d.length * 10) / 10 : 0;
+  _avgDuration(tenancies: any) {
+    const d: any = tenancies
+      .filter((t: any) => t.contractStartDate && t.contractExpiryDate)
+      .map((t: any) => (new Date(t.contractExpiryDate).getTime() - new Date(t.contractStartDate).getTime()) / (30 * 864e5));
+    return d.length ? Math.round(d.reduce((a: any, b: any) => a + b, 0) / d.length * 10) / 10 : 0;
   }
 
   // ====================================================================
@@ -349,27 +350,27 @@ class PortfolioAnalyticsService {
    * @param {Object} options - optional filters
    * @returns {Promise<Object>}
    */
-  async getTenantAnalytics(options = {}) {
+  async getTenantAnalytics(options: Record<string, any> = {}) {
     try {
       const Tenancy = this._model('PropertyTenancy');
       if (!Tenancy) return { success: true, summary: this._emptyTenantSummary(), totalRecords: 0 };
 
       const now = new Date();
       const tenancies = await Tenancy.find({}).lean();
-      const active = tenancies.filter(t => t.status === 'active');
-      const ended = tenancies.filter(t => ['ended', 'terminated', 'expired'].includes(t.status));
+      const active = tenancies.filter((t: any) => t.status === 'active');
+      const ended = tenancies.filter((t: any) => ['ended', 'terminated', 'expired'].includes(t.status));
 
       // lease durations
       const durations = active
-        .filter(t => t.contractStartDate && t.contractExpiryDate)
-        .map(t => ({
-          months: (new Date(t.contractExpiryDate) - new Date(t.contractStartDate)) / (30 * 864e5),
+        .filter((t: any) => t.contractStartDate && t.contractExpiryDate)
+        .map((t: any) => ({
+          months: (new Date(t.contractExpiryDate).getTime() - new Date(t.contractStartDate).getTime()) / (30 * 864e5),
           rent: t.contractAmount || 0,
           cheques: t.paymentSchedule?.totalCheques || 0
         }));
 
       // payment breakdown
-      const payBreak = {};
+      const payBreak: Record<string, any> = {};
       for (const t of active) {
         const ch = t.paymentSchedule?.totalCheques || 1;
         const k = `${ch}_cheque${ch > 1 ? 's' : ''}`;
@@ -384,17 +385,17 @@ class PortfolioAnalyticsService {
         totalActive: active.length,
         totalEnded: ended.length,
         avgLeaseDuration: durations.length
-          ? Math.round(durations.reduce((s, d) => s + d.months, 0) / durations.length * 10) / 10
+          ? Math.round(durations.reduce((s: any, d: any) => s + d.months, 0) / durations.length * 10) / 10
           : 0,
         avgRent: durations.length
-          ? Math.round(durations.reduce((s, d) => s + d.rent, 0) / durations.length)
+          ? Math.round(durations.reduce((s: any, d: any) => s + d.rent, 0) / durations.length)
           : 0,
         avgCheques: durations.length
-          ? Math.round(durations.reduce((s, d) => s + d.cheques, 0) / durations.length * 10) / 10
+          ? Math.round(durations.reduce((s: any, d: any) => s + d.cheques, 0) / durations.length * 10) / 10
           : 0,
         paymentBreakdown: payBreak,
-        expiringIn30Days: active.filter(t => t.contractExpiryDate && new Date(t.contractExpiryDate) <= d30).length,
-        expiringIn60Days: active.filter(t => t.contractExpiryDate && new Date(t.contractExpiryDate) <= d60).length,
+        expiringIn30Days: active.filter((t: any) => t.contractExpiryDate && new Date(t.contractExpiryDate) <= d30).length,
+        expiringIn60Days: active.filter((t: any) => t.contractExpiryDate && new Date(t.contractExpiryDate) <= d60).length,
         renewalRate: this._renewalRate(tenancies)
       };
 
@@ -412,10 +413,10 @@ class PortfolioAnalyticsService {
     };
   }
 
-  _renewalRate(tenancies) {
-    const by = {};
+  _renewalRate(tenancies: any) {
+    const by: Record<string, any> = {};
     for (const t of tenancies) { by[t.propertyId] = (by[t.propertyId] || 0) + 1; }
-    const multi = Object.values(by).filter(c => c > 1).length;
+    const multi = Object.values(by).filter((c: any) => c > 1).length;
     const total = Object.keys(by).length;
     return total > 0 ? Math.round((multi / total) * 1000) / 10 : 0;
   }
@@ -429,12 +430,12 @@ class PortfolioAnalyticsService {
    * @param {Object} options - { startDate, endDate, agentPhone }
    * @returns {Promise<Object>}
    */
-  async getFinancialAnalytics(options = {}) {
+  async getFinancialAnalytics(options: Record<string, any> = {}) {
     try {
       const startDate = new Date(options.startDate || '2026-01-01');
       const endDate = new Date(options.endDate || new Date());
 
-      const result = {
+      const result: Record<string, any> = {
         period: { startDate, endDate },
         revenue: { rental: 0, sales: 0, commissions: 0, total: 0 },
         commissions: {
@@ -452,13 +453,13 @@ class PortfolioAnalyticsService {
           earnedDate: { $gte: startDate, $lte: endDate }
         }).lean();
 
-        result.commissions.earned = comms.reduce((s, c) => s + (c.commissionAmount || 0), 0);
+        result.commissions.earned = comms.reduce((s: any, c: any) => s + (c.commissionAmount || 0), 0);
         result.commissions.paid = comms
-          .filter(c => c.status === 'paid')
-          .reduce((s, c) => s + (c.commissionAmount || 0), 0);
+          .filter((c: any) => c.status === 'paid')
+          .reduce((s: any, c: any) => s + (c.commissionAmount || 0), 0);
         result.commissions.pending = comms
-          .filter(c => ['pending', 'earned', 'processing'].includes(c.status))
-          .reduce((s, c) => s + (c.commissionAmount || 0), 0);
+          .filter((c: any) => ['pending', 'earned', 'processing'].includes(c.status))
+          .reduce((s: any, c: any) => s + (c.commissionAmount || 0), 0);
 
         for (const c of comms) {
           result.commissions.byStatus[c.status] = (result.commissions.byStatus[c.status] || 0) + (c.commissionAmount || 0);
@@ -467,7 +468,7 @@ class PortfolioAnalyticsService {
         }
 
         // by month
-        const byMo = {};
+        const byMo: Record<string, any> = {};
         for (const c of comms) {
           const mo = c.earnedDate
             ? `${c.earnedDate.getFullYear()}-${String(c.earnedDate.getMonth() + 1).padStart(2, '0')}`
@@ -475,8 +476,8 @@ class PortfolioAnalyticsService {
           byMo[mo] = (byMo[mo] || 0) + (c.commissionAmount || 0);
         }
         result.commissions.byMonth = Object.entries(byMo)
-          .map(([month, amount]) => ({ month, amount }))
-          .sort((a, b) => a.month.localeCompare(b.month));
+          .map(([month, amount]: any) => ({ month, amount }))
+          .sort((a: any, b: any) => a.month.localeCompare(b.month));
 
         result.revenue.commissions = result.commissions.earned;
       }
@@ -488,29 +489,29 @@ class PortfolioAnalyticsService {
           'timeline.createdAt': { $gte: startDate, $lte: endDate }
         }).lean();
         result.deals.count = deals.length;
-        result.deals.totalValue = deals.reduce((s, d) => s + (d.salePrice || 0), 0);
+        result.deals.totalValue = deals.reduce((s: any, d: any) => s + (d.salePrice || 0), 0);
         result.deals.avgValue = deals.length ? Math.round(result.deals.totalValue / deals.length) : 0;
         for (const d of deals) {
           result.deals.byStatus[d.status] = (result.deals.byStatus[d.status] || 0) + 1;
         }
-        result.revenue.sales = deals.filter(d => d.status === 'closed').reduce((s, d) => s + (d.salePrice || 0), 0);
+        result.revenue.sales = deals.filter((d: any) => d.status === 'closed').reduce((s: any, d: any) => s + (d.salePrice || 0), 0);
       }
 
       // payments
       const Payment = this._model('Payment');
       if (Payment) {
         const pays = await Payment.find({ requestDate: { $gte: startDate, $lte: endDate } }).lean();
-        result.payments.completed = pays.filter(p => p.status === 'completed').length;
-        result.payments.pending = pays.filter(p => ['pending', 'initiated', 'processing'].includes(p.status)).length;
-        result.payments.failed = pays.filter(p => p.status === 'failed').length;
-        result.payments.totalPaid = pays.filter(p => p.status === 'completed').reduce((s, p) => s + (p.totalAmount || 0), 0);
+        result.payments.completed = pays.filter((p: any) => p.status === 'completed').length;
+        result.payments.pending = pays.filter((p: any) => ['pending', 'initiated', 'processing'].includes(p.status)).length;
+        result.payments.failed = pays.filter((p: any) => p.status === 'failed').length;
+        result.payments.totalPaid = pays.filter((p: any) => p.status === 'completed').reduce((s: any, p: any) => s + (p.totalAmount || 0), 0);
       }
 
       // rental
       const Tenancy = this._model('PropertyTenancy');
       if (Tenancy) {
         const acts = await Tenancy.find({ status: 'active' }).lean();
-        result.revenue.rental = acts.reduce((s, t) => s + (t.contractAmount || 0), 0);
+        result.revenue.rental = acts.reduce((s: any, t: any) => s + (t.contractAmount || 0), 0);
       }
 
       result.revenue.total = result.revenue.rental + result.revenue.sales + result.revenue.commissions;
@@ -531,7 +532,7 @@ class PortfolioAnalyticsService {
    * @param {Object} options - { agentPhone, limit }
    * @returns {Promise<Object>}
    */
-  async getAgentAnalytics(options = {}) {
+  async getAgentAnalytics(options: Record<string, any> = {}) {
     try {
       // Single agent deep-dive
       if (options.agentPhone) return this._singleAgent(options.agentPhone);
@@ -540,7 +541,7 @@ class PortfolioAnalyticsService {
       if (!AM) return { success: true, agents: [], summary: {} };
 
       const agents = await AM.find({}).lean();
-      const enriched = agents.map(a => ({
+      const enriched = agents.map((a: any) => ({
         agentPhone: a.agentPhone,
         agentName: a.agentName || 'Unknown',
         totalDeals: a.metrics?.totalDeals || 0,
@@ -555,18 +556,18 @@ class PortfolioAnalyticsService {
         lastActivity: a.lastActivityDate
       }));
 
-      enriched.sort((a, b) => b.lifetimeEarnings - a.lifetimeEarnings);
-      enriched.forEach((a, i) => { a.rank = i + 1; });
+      enriched.sort((a: any, b: any) => b.lifetimeEarnings - a.lifetimeEarnings);
+      enriched.forEach((a: any, i: any) => { a.rank = i + 1; });
 
       return {
         success: true,
         agents: enriched.slice(0, options.limit || 20),
         summary: {
           totalAgents: enriched.length,
-          totalEarnings: enriched.reduce((s, a) => s + a.lifetimeEarnings, 0),
-          totalDeals: enriched.reduce((s, a) => s + a.totalDeals, 0),
+          totalEarnings: enriched.reduce((s: any, a: any) => s + a.lifetimeEarnings, 0),
+          totalDeals: enriched.reduce((s: any, a: any) => s + a.totalDeals, 0),
           avgConversionRate: enriched.length
-            ? Math.round(enriched.reduce((s, a) => s + a.conversionRate, 0) / enriched.length * 10) / 10
+            ? Math.round(enriched.reduce((s: any, a: any) => s + a.conversionRate, 0) / enriched.length * 10) / 10
             : 0,
           topAgent: enriched[0] || null
         }
@@ -577,12 +578,12 @@ class PortfolioAnalyticsService {
     }
   }
 
-  async _singleAgent(agentPhone) {
+  async _singleAgent(agentPhone: any) {
     const AM = this._model('AgentMetrics');
     const Commission = this._model('Commission');
     const Deal = this._model('Deal');
 
-    const metrics = AM ? await AM.findOne({ agentPhone }).lean() : null;
+    const metrics: any = AM ? await AM.findOne({ agentPhone }).lean() : null;
     const comms = Commission ? await Commission.find({ agentPhone }).sort({ earnedDate: -1 }).limit(50).lean() : [];
     const deals = Deal ? await Deal.find({ agentPhone }).sort({ 'timeline.createdAt': -1 }).limit(50).lean() : [];
 
@@ -611,7 +612,7 @@ class PortfolioAnalyticsService {
    * @param {Object} options - { metric, days }
    * @returns {Promise<Object>}
    */
-  async getTrends(options = {}) {
+  async getTrends(options: Record<string, any> = {}) {
     try {
       const days = options.days || 30;
       const since = new Date();
@@ -627,13 +628,13 @@ class PortfolioAnalyticsService {
         };
       }
 
-      const trends = {
-        occupancyRate: snaps.map(s => ({ date: s.date, value: s.properties?.occupancyRate || 0 })),
-        rentalRevenue: snaps.map(s => ({ date: s.date, value: s.financial?.totalRentalRevenue || 0 })),
-        commissions: snaps.map(s => ({ date: s.date, value: s.financial?.totalCommissionsEarned || 0 })),
-        activeDeals: snaps.map(s => ({ date: s.date, value: s.deals?.active || 0 })),
-        messageVolume: snaps.map(s => ({ date: s.date, value: s.communication?.messagesSent || 0 })),
-        totalProperties: snaps.map(s => ({ date: s.date, value: s.properties?.total || 0 }))
+      const trends: Record<string, any> = {
+        occupancyRate: snaps.map((s: any) => ({ date: s.date, value: s.properties?.occupancyRate || 0 })),
+        rentalRevenue: snaps.map((s: any) => ({ date: s.date, value: s.financial?.totalRentalRevenue || 0 })),
+        commissions: snaps.map((s: any) => ({ date: s.date, value: s.financial?.totalCommissionsEarned || 0 })),
+        activeDeals: snaps.map((s: any) => ({ date: s.date, value: s.deals?.active || 0 })),
+        messageVolume: snaps.map((s: any) => ({ date: s.date, value: s.communication?.messagesSent || 0 })),
+        totalProperties: snaps.map((s: any) => ({ date: s.date, value: s.properties?.total || 0 }))
       };
 
       // return single metric if requested
@@ -675,7 +676,7 @@ class PortfolioAnalyticsService {
       const dash = await this.getDashboard();
       if (!dash.success) return { success: false, error: 'Failed to generate dashboard' };
 
-      const d = dash.dashboard;
+      const d: any = dash.dashboard;
       const duration = Date.now() - t0;
 
       const snapshot = new DailySnapshot({
@@ -710,7 +711,7 @@ class PortfolioAnalyticsService {
    * @param {Object} config - { name, type, startDate, endDate, filters, createdBy, format }
    * @returns {Promise<Object>}
    */
-  async generateReport(config) {
+  async generateReport(config: any) {
     try {
       const reportId = `rpt-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 
@@ -743,7 +744,7 @@ class PortfolioAnalyticsService {
         default:                   data = await this._rptCustom(config);
       }
 
-      report.data = data;
+      report.data = data as any;
       report.status = 'ready';
       report.expiresAt = new Date(Date.now() + 30 * 864e5 * 1000);
       await report.save();
@@ -755,33 +756,33 @@ class PortfolioAnalyticsService {
     }
   }
 
-  async _rptPortfolio(c) {
+  async _rptPortfolio(c: any) {
     const [d, p, t] = await Promise.all([this.getDashboard(), this.getPropertyAnalytics({ limit: 500 }), this.getTenantAnalytics()]);
     return { summary: d.dashboard, properties: p, tenants: t };
   }
 
-  async _rptFinancial(c) {
+  async _rptFinancial(c: any) {
     return (await this.getFinancialAnalytics({ startDate: c.startDate, endDate: c.endDate })).financial || {};
   }
 
-  async _rptAgent(c) {
+  async _rptAgent(c: any) {
     return await this.getAgentAnalytics({ agentPhone: c.filters?.agentPhone, limit: 50 });
   }
 
-  async _rptCommission(c) {
+  async _rptCommission(c: any) {
     const f = await this.getFinancialAnalytics({ startDate: c.startDate, endDate: c.endDate });
     return { commissions: f.financial?.commissions || {}, payments: f.financial?.payments || {} };
   }
 
-  async _rptOccupancy(c) {
+  async _rptOccupancy(c: any) {
     const p = await this.getPropertyAnalytics({ limit: 500 });
     return { summary: p.summary, properties: p.properties };
   }
 
-  async _rptDeals(c) {
+  async _rptDeals(c: any) {
     const Deal = this._model('Deal');
     if (!Deal) return { deals: [], summary: {} };
-    const q = {};
+    const q: Record<string, any> = {};
     if (c.startDate) q['timeline.createdAt'] = { $gte: new Date(c.startDate) };
     if (c.filters?.status) q.status = c.filters.status;
     const deals = await Deal.find(q).sort({ 'timeline.createdAt': -1 }).lean();
@@ -789,17 +790,17 @@ class PortfolioAnalyticsService {
       deals: deals.slice(0, 100),
       summary: {
         total: deals.length,
-        totalValue: deals.reduce((s, d) => s + (d.salePrice || 0), 0),
-        byStatus: deals.reduce((a, d) => { a[d.status] = (a[d.status] || 0) + 1; return a; }, {})
+        totalValue: deals.reduce((s: any, d: any) => s + (d.salePrice || 0), 0),
+        byStatus: deals.reduce((a: any, d: any) => { a[d.status] = (a[d.status] || 0) + 1; return a; }, {})
       }
     };
   }
 
-  async _rptTenant(c) {
+  async _rptTenant(c: any) {
     return await this.getTenantAnalytics();
   }
 
-  async _rptCustom(c) {
+  async _rptCustom(c: any) {
     const [d, f] = await Promise.all([
       this.getDashboard(),
       this.getFinancialAnalytics({ startDate: c.startDate, endDate: c.endDate })
@@ -812,7 +813,7 @@ class PortfolioAnalyticsService {
    * @param {String} reportId
    * @returns {Promise<Object|null>}
    */
-  async getReportById(reportId) {
+  async getReportById(reportId: any) {
     try {
       const report = await CustomReport.findOne({ reportId }).lean();
       return report ? { success: true, report } : { success: false, error: 'Report not found' };
@@ -827,9 +828,9 @@ class PortfolioAnalyticsService {
    * @param {Object} options - { type, status, createdBy, limit }
    * @returns {Promise<Object>}
    */
-  async listReports(options = {}) {
+  async listReports(options: Record<string, any> = {}) {
     try {
-      const q = {};
+      const q: Record<string, any> = {};
       if (options.type) q.type = options.type;
       if (options.status) q.status = options.status;
       if (options.createdBy) q.createdBy = options.createdBy;
@@ -852,7 +853,7 @@ class PortfolioAnalyticsService {
    * @param {String} reportId 
    * @returns {Promise<Object>}
    */
-  async deleteReport(reportId) {
+  async deleteReport(reportId: any) {
     try {
       const result = await CustomReport.deleteOne({ reportId });
       return result.deletedCount > 0
@@ -874,11 +875,11 @@ class PortfolioAnalyticsService {
    * @param {Array<String>} [columns]
    * @returns {String}
    */
-  exportToCSV(data, columns) {
+  exportToCSV(data: any, columns: any) {
     if (!data?.length) return '';
     const headers = columns || Object.keys(data[0]);
-    const rows = data.map(row =>
-      headers.map(h => {
+    const rows = data.map((row: any) =>
+      headers.map((h: any) => {
         const v = row[h];
         if (v == null) return '';
         if (typeof v === 'string' && v.includes(',')) return `"${v}"`;
@@ -902,7 +903,7 @@ class PortfolioAnalyticsService {
       const r = await this.getDashboard();
       if (!r.success) return '❌ Unable to generate stats at this time.';
 
-      const d = r.dashboard;
+      const d: any = r.dashboard;
       let s = `📊 *System Dashboard*\n\n`;
 
       s += `🏠 *Properties*\n`;

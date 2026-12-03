@@ -4,18 +4,21 @@
  * Handles entity registration, suspicious transaction reports, and portal communications
  */
 
+export {};
 const GoAMLRegistration = require('../models/compliance/GoAMLRegistration');
 const ComplianceOfficerDesignation = require('../models/compliance/ComplianceOfficerDesignation');
 const logger = require('../../config/logger');
 const axios = require('axios');
 
+
 class GoAMLRegistrationService {
+  [key: string]: any;
   /**
    * Initialize company registration data for goAML portal
    * @param {Object} companyData - Company information
    * @returns {Promise<Object>} GoAML registration record
    */
-  async initializeCompanyRegistration(companyData) {
+  async initializeCompanyRegistration(companyData: any) {
     try {
       const {
         companyName,
@@ -93,15 +96,15 @@ class GoAMLRegistrationService {
    * @param {string} registrationId - Registration ID
    * @returns {Promise<Object>} Validation result
    */
-  async validateRegistrationData(registrationId) {
+  async validateRegistrationData(registrationId: any) {
     try {
       const registration = await GoAMLRegistration.findById(registrationId);
       if (!registration) {
         throw new Error('Registration not found');
       }
 
-      const validationErrors = [];
-      const validationWarnings = [];
+      const validationErrors: any[] = [];
+      const validationWarnings: any[] = [];
 
       // Validate company information
       if (!registration.companyName || registration.companyName.trim().length === 0) {

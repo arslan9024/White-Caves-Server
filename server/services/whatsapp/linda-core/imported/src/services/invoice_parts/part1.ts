@@ -27,16 +27,16 @@ import {
   InvoicePayment,
   PaymentReceipt,
   ReconciliationLog
-} from '../database/schemas/InvoiceSchema.js';
+} from '../../database/schemas/InvoiceSchema.js';
 
 
 export const methodsPart1 = {
-  _model(name) {
+  _model(this: any, name: any) {
     try { return mongoose.model(name); }
     catch { return null; }
   },
 
-  async createInvoice(data) {
+  async createInvoice(this: any, data: any) {
     try {
       const invoiceNumber = data.invoiceNumber || await Invoice.generateInvoiceNumber();
       const invoice = new Invoice({ ...data, invoiceNumber });
@@ -47,7 +47,7 @@ export const methodsPart1 = {
     }
   },
 
-  async getInvoice(idOrNumber) {
+  async getInvoice(this: any, idOrNumber: any) {
     try {
       let invoice = null;
       if (mongoose.isValidObjectId(idOrNumber)) {
@@ -63,9 +63,9 @@ export const methodsPart1 = {
     }
   },
 
-  async listInvoices(opts = {}) {
+  async listInvoices(this: any, opts: Record<string, any> = {}) {
     try {
-      const query = {};
+      const query: Record<string, any> = {};
       if (opts.tenantPhone) query.tenantPhone = opts.tenantPhone;
       if (opts.propertyId)  query.propertyId  = opts.propertyId;
       if (opts.status)      query.status      = opts.status;
@@ -83,9 +83,9 @@ export const methodsPart1 = {
 
       const summary = {
         count: invoices.length,
-        totalAmount:   invoices.reduce((s, i) => s + i.totalAmount, 0),
-        totalPaid:     invoices.reduce((s, i) => s + i.paidAmount, 0),
-        totalBalance:  invoices.reduce((s, i) => s + i.balanceDue, 0)
+        totalAmount:   invoices.reduce((s: any, i: any) => s + i.totalAmount, 0),
+        totalPaid:     invoices.reduce((s: any, i: any) => s + i.paidAmount, 0),
+        totalBalance:  invoices.reduce((s: any, i: any) => s + i.balanceDue, 0)
       };
 
       return { success: true, invoices, summary };
@@ -94,7 +94,7 @@ export const methodsPart1 = {
     }
   },
 
-  async updateInvoice(idOrNumber, updates) {
+  async updateInvoice(this: any, idOrNumber: any, updates: any) {
     try {
       const { invoice } = await this.getInvoice(idOrNumber);
       if (!invoice) return { success: false, error: 'Invoice not found' };
@@ -109,7 +109,7 @@ export const methodsPart1 = {
     }
   },
 
-  async cancelInvoice(idOrNumber, reason) {
+  async cancelInvoice(this: any, idOrNumber: any, reason: any) {
     try {
       const { invoice } = await this.getInvoice(idOrNumber);
       if (!invoice) return { success: false, error: 'Invoice not found' };
@@ -125,7 +125,7 @@ export const methodsPart1 = {
     }
   },
 
-  async sendInvoice(idOrNumber, channels = ['whatsapp']) {
+  async sendInvoice(this: any, idOrNumber: any, channels = ['whatsapp']) {
     try {
       const { invoice } = await this.getInvoice(idOrNumber);
       if (!invoice) return { success: false, error: 'Invoice not found' };
@@ -136,7 +136,7 @@ export const methodsPart1 = {
     }
   },
 
-  async generateFromTenancy(tenancyId) {
+  async generateFromTenancy(this: any, tenancyId: any) {
     try {
       const Tenancy = this._model('PropertyTenancy');
       if (!Tenancy) return { success: false, error: 'PropertyTenancy model not available' };
@@ -147,7 +147,7 @@ export const methodsPart1 = {
       const cheques = tenancy.paymentSchedule?.cheques || [];
       if (!cheques.length) return { success: false, error: 'No cheques in payment schedule' };
 
-      const generated = [];
+      const generated: any[] = [];
       for (const cheque of cheques) {
         // Skip already-paid cheques or ones that already have invoices
         const existing = await Invoice.findOne({
@@ -187,7 +187,7 @@ export const methodsPart1 = {
     }
   },
 
-  async initiatePayment(data) {
+  async initiatePayment(this: any, data: any) {
     try {
       const { invoiceNumber, amount, gateway, method, payerPhone, payerName, createdBy, methodDetails } = data;
 
@@ -243,7 +243,7 @@ export const methodsPart1 = {
     }
   },
 
-  async completePayment(paymentId, gatewayResponse = {}) {
+  async completePayment(this: any, paymentId: any, gatewayResponse: Record<string, any> = {}) {
     try {
       const payment = await InvoicePayment.findOne({ paymentId });
       if (!payment) return { success: false, error: 'Payment not found' };
@@ -270,7 +270,7 @@ export const methodsPart1 = {
     }
   },
 
-  async failPayment(paymentId, reason) {
+  async failPayment(this: any, paymentId: any, reason: any) {
     try {
       const payment = await InvoicePayment.findOne({ paymentId });
       if (!payment) return { success: false, error: 'Payment not found' };
@@ -281,7 +281,7 @@ export const methodsPart1 = {
     }
   },
 
-  async getPayment(paymentId) {
+  async getPayment(this: any, paymentId: any) {
     try {
       const payment = await InvoicePayment.findOne({ paymentId });
       if (!payment) return { success: false, error: 'Payment not found' };

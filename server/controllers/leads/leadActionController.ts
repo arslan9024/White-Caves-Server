@@ -158,9 +158,9 @@ export async function executeBulkAction(req: RouteRequest, res: Response): Promi
     activityDescription = 'Bulk archived';
   }
 
-  const validIds = (ids as string[]).filter(id => typeof id === 'string' && id.length > 0);
+  const validIds = (ids as string[]).filter((id: any) => typeof id === 'string' && id.length > 0);
 
-  await prisma.$transaction(async tx => {
+  await prisma.$transaction(async (tx: any) => {
     if (Object.keys(updateData).length > 0) {
       await (tx.lead as any).updateMany({
         where: { id: { in: validIds } },

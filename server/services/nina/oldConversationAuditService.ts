@@ -64,10 +64,10 @@ export function scoreConversationTranscript(
   phone: string,
   messages: Array<{ body?: string; isFromMe?: boolean }>
 ): ConversationAuditFinding {
-  const nonEmpty = messages.filter(m => String(m.body || '').trim().length > 0);
+  const nonEmpty = messages.filter((m: any) => String(m.body || '').trim().length > 0);
   const lastMsg = nonEmpty[nonEmpty.length - 1];
   const unansweredClientReply = Boolean(lastMsg && !lastMsg.isFromMe);
-  const fullText = nonEmpty.map(m => String(m.body || '')).join(' ').toLowerCase();
+  const fullText = nonEmpty.map((m: any) => String(m.body || '')).join(' ').toLowerCase();
 
   let intent: LeadIntentTier = 'COLD';
   if (/\b(viewing|visit|today|tomorrow|ready|cheque|deposit|available|interested|price|rent)\b/i.test(fullText)) {
@@ -183,15 +183,19 @@ export async function syncOldConversationAuditLive(): Promise<OldConversationAud
     try {
       const { GoogleSheetsService } = await import('./GoogleSheetsService.js');
       const sheets = new GoogleSheetsService();
-      await sheets.appendRow(sheetId, 'AuditLedger!A:G', [
-        new Date().toISOString(),
-        stats.totalAudited,
-        stats.hotLeads,
-        stats.warmLeads,
-        stats.coldLeads,
-        stats.unansweredReplies,
-        'DH2_PART_1',
-      ]);
+      await sheets.appendRow(
+        sheetId,
+        [
+          new Date().toISOString(),
+          stats.totalAudited,
+          stats.hotLeads,
+          stats.warmLeads,
+          stats.coldLeads,
+          stats.unansweredReplies,
+          'DH2_PART_1',
+        ],
+        'AuditLedger!A:G'
+      );
     } catch (err: any) {
       log.warn('[OldConvAudit] Google Sheets DH2 Part 1 ledger sync skipped:', err instanceof Error ? err.message : String(err));
     }

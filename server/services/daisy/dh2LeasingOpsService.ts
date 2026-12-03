@@ -44,7 +44,7 @@ export function generateEjariTenancyDraft(input: EjariTenancyInput) {
 
   const chequeAmount = Math.round(input.annualRentAed / input.chequesCount);
   const intervalMonths = Math.max(1, Math.round(12 / input.chequesCount));
-  const chequeSchedule = Array.from({ length: input.chequesCount }, (_, idx) => {
+  const chequeSchedule = Array.from({ length: input.chequesCount }, (_: any, idx: any) => {
     const due = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + idx * intervalMonths, start.getUTCDate()));
     return {
       chequeNumber: idx + 1,
@@ -185,7 +185,7 @@ export async function scan90DayRenewalReminders(windowDays = 90) {
     leases = [];
   }
 
-  const reminders = leases.map(lease => {
+  const reminders = leases.map((lease: any) => {
     const endDate = new Date(lease.endDate);
     const daysRemaining = Math.max(0, Math.ceil((endDate.getTime() - now.getTime()) / (24 * 60 * 60 * 1000)));
     const urgency = daysRemaining <= 30 ? 'URGENT_<=30D' : daysRemaining <= 60 ? 'ACTION_REQUIRED_60D' : 'STATUTORY_NOTICE_90D';

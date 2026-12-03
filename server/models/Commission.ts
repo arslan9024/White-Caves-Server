@@ -102,11 +102,11 @@ const commissionSchema = new mongoose.Schema({
   invoiceDate: Date
 }, { timestamps: true });
 
-commissionSchema.methods.calculateCommission = function() {
+commissionSchema.methods.calculateCommission = function(this: any) {
   const baseRate = this.commissionStructure.baseRate / 100;
   let adjustedRate = baseRate;
   
-  this.commissionStructure.adjustments.forEach(adj => {
+  this.commissionStructure.adjustments.forEach((adj: any) => {
     adjustedRate += (adj.percentage / 100);
   });
   
@@ -126,7 +126,7 @@ commissionSchema.methods.calculateCommission = function() {
   };
 };
 
-commissionSchema.statics.calculateQuickCommission = function(transactionValue, agentSharePercent = 50, baseRate = 2) {
+commissionSchema.statics.calculateQuickCommission = function(this: any, transactionValue: any, agentSharePercent = 50, baseRate = 2) {
   const companyCommission = transactionValue * (baseRate / 100);
   const agentCommission = companyCommission * (agentSharePercent / 100);
   const vatAmount = companyCommission * 0.05;

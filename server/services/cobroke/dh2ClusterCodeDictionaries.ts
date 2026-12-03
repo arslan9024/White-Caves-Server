@@ -195,7 +195,7 @@ export function resolveDh2ClusterCode(rawInput: string): ClusterCodeResolution |
     const canonicalName = BROKER_WHATSAPP_SLANG_AND_TYPOS[upper];
     // Find official 3-letter code if exists
     const officialCode = Object.entries(OFFICIAL_DAMAC_PMS_CODES).find(
-      ([, name]) => name === canonicalName
+      ([, name]: any) => name === canonicalName
     )?.[0];
 
     return {

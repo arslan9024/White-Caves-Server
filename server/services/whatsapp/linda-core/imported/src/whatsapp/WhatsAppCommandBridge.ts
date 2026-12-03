@@ -7,7 +7,8 @@
  *
  * This file only holds construction, lifecycle, message gating and
  * dispatch. Everything else lives in single-purpose modules under
- * ./bridge/ and is mixed into the class prototype below:
+ * ./bridge/ and is mixed into the 
+class prototype below:
  *
  *   bridgeConstants.js            command groups, menu/help text
  *   bridgeUtils.js                pure helpers (phone, uptime, chunking)
@@ -41,7 +42,28 @@ import { menuCommands } from './bridge/MenuCommands.js';
 import { COMMAND_HANDLERS, parseCommand } from './bridge/commandRouter.js';
 
 export class WhatsAppCommandBridge {
-  constructor(opts = {}) {
+  [key: string]: any;
+  logBot: any;
+  accountConfigManager: any;
+  deviceLinkedManager: any;
+  sessionStateManager: any;
+  accountClients: any;
+  connectionManagers: any;
+  adminPhone: any;
+  recoveryRetries: any;
+  recoveryDelay: any;
+  terminalHealthDashboard: any;
+  prefix: any;
+  botActive: any;
+  isInitialized: any;
+  recoveryInProgress: any;
+  pollingInterval: any;
+  lastRecoveryAttempt: any;
+  authenticationPrompt: any;
+  authenticationPromptAttempted: any;
+  stats: any;
+
+  constructor(opts: Record<string, any> = {}) {
     this.logBot = opts.logBot || console.log;
     this.accountConfigManager = opts.accountConfigManager || null;
     this.deviceLinkedManager = opts.deviceLinkedManager || null;
@@ -109,7 +131,7 @@ export class WhatsAppCommandBridge {
     this.terminalHealthDashboard ||= services.get('terminalHealthDashboard');
   }
 
-  async _checkPrimaryMasterOnStartup(masterPhone) {
+  async _checkPrimaryMasterOnStartup(masterPhone: any) {
     this.logBot(`📱 Primary master phone: ${masterPhone}`, 'info');
     if (await this.isPrimaryMasterConnected(masterPhone)) {
       this.botActive = true;
@@ -129,7 +151,7 @@ export class WhatsAppCommandBridge {
    * Should this inbound message be processed as a bridge command?
    * Cheap checks run first so unrelated chats never trigger a reply.
    */
-  shouldHandle(msg, phoneNumber) {
+  shouldHandle(msg: any, phoneNumber: any) {
     const acm = this.accountConfigManager || services.get('accountConfigManager');
     if (!acm) {
       return false;
@@ -155,7 +177,7 @@ export class WhatsAppCommandBridge {
   }
 
   /** Execute a "linda <command>" message. Always returns true (message consumed). */
-  async handleMessage(msg) {
+  async handleMessage(msg: any) {
     try {
       const { command, args } = parseCommand((msg.body || '').trim(), this.prefix);
       this._trackCommand(command || 'help');
@@ -164,7 +186,7 @@ export class WhatsAppCommandBridge {
         await msg.reply(this.getHelpText());
         return true;
       }
-      const handler = Object.hasOwn(COMMAND_HANDLERS, command) ? COMMAND_HANDLERS[command] : null;
+      const handler = Object.hasOwn(COMMAND_HANDLERS, command) ? (COMMAND_HANDLERS as Record<string, any>)[command] : null;
       if (!handler) {
         await msg.reply(`❌ Unknown command: ${command}. Send "linda help" for command list.`);
         return true;
@@ -179,7 +201,7 @@ export class WhatsAppCommandBridge {
   }
 
   /** Only known accounts (other than the primary master) may send commands. */
-  isAuthorizedSender(senderJid) {
+  isAuthorizedSender(senderJid: any) {
     const acm = this.accountConfigManager || services.get('accountConfigManager');
     if (!acm?.getAllAccounts || !acm?.getMasterPhoneNumber) {
       return false;
@@ -195,7 +217,7 @@ export class WhatsAppCommandBridge {
     if (!sender || !master || sender === master) {
       return false;
     }
-    return (acm.getAllAccounts() || []).some((a) => this.normalizePhone(a.phoneNumber) === sender);
+    return (acm.getAllAccounts() || []).some((a: any) => this.normalizePhone(a.phoneNumber) === sender);
   }
 
   destroy() {

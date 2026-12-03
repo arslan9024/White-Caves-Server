@@ -14,7 +14,7 @@ export class MollakServiceChargeArrearsDetector {
    * @param {string} mollakRecord.oaManagementCompany (Owners Association firm)
    * @returns {Object}
    */
-  evaluateMollakStanding(mollakRecord) {
+  evaluateMollakStanding(mollakRecord: any) {
     const hasArrears = mollakRecord.outstandingArrearsAed > 0;
 
     return {

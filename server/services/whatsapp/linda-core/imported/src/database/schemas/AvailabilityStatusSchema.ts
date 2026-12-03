@@ -44,7 +44,7 @@ AvailabilityStatusSchema.index({ category: 1 });
  * STATICS
  */
 
-AvailabilityStatusSchema.statics.findByStatus = function (status) {
+AvailabilityStatusSchema.statics.findByStatus = function (status: any) {
   return this.findOne({ status: status.toLowerCase() });
 };
 
@@ -67,7 +67,7 @@ AvailabilityStatusSchema.statics.getTerminalStatuses = function () {
 AvailabilityStatusSchema.virtual('displayName').get(function () {
   return this.status
     .split('_')
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .map((word: any) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
 });
 

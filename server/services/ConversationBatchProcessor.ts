@@ -26,7 +26,7 @@ export class ConversationBatchProcessor {
    * @param {Object} repository - Database repository with save/update methods
    * @returns {Object} Processing results
    */
-  static async processBatch(jobId, candidates, repository) {
+  static async processBatch(jobId: any, candidates: any, repository: any) {
     if (!jobId || !Array.isArray(candidates)) {
       return {
         success: false,
@@ -39,7 +39,7 @@ export class ConversationBatchProcessor {
 
     console.log(`🔄 Starting batch process for job ${jobId}: ${candidates.length} candidates`);
     
-    const results = {
+    const results: any = {
       jobId,
       processed: 0,
       failed: 0,
@@ -92,7 +92,7 @@ export class ConversationBatchProcessor {
 
       // Add delay between chunks to avoid overload
       if (chunkIndex < chunks.length - 1) {
-        await new Promise(resolve => setTimeout(resolve, 500));
+        await new Promise((resolve: any) => setTimeout(resolve, 500));
       }
     }
 
@@ -112,7 +112,7 @@ export class ConversationBatchProcessor {
    * @param {Object} repository - Database operations
    * @returns {Object} Processing result
    */
-  static async processSingleCandidate(candidate, jobId, repository) {
+  static async processSingleCandidate(candidate: any, jobId: any, repository: any) {
     const candidateId = candidate._id || candidate.id;
 
     // Check if candidate has recent messages to analyze
@@ -125,7 +125,7 @@ export class ConversationBatchProcessor {
     }
 
     // Get application record if exists
-    const application = candidate.applications?.find(app => app.jobId === jobId);
+    const application = candidate.applications?.find((app: any) => app.jobId === jobId);
     if (!application) {
       return {
         success: false,
@@ -161,9 +161,9 @@ export class ConversationBatchProcessor {
 
       // Prepare data for saving
       const dataToSave = {
+        ...leadScore,
         candidateId,
-        jobId,
-        ...leadScore
+        jobId
       };
 
       // Save to database
@@ -198,13 +198,13 @@ export class ConversationBatchProcessor {
    * @param {Number} windowSize - Number of recent messages to return
    * @returns {Array}
    */
-  static extractRecentMessages(allMessages, windowSize) {
+  static extractRecentMessages(allMessages: any, windowSize: any) {
     if (!Array.isArray(allMessages)) return [];
     
     // Sort by timestamp (newest first) and take the most recent
-    const sorted = [...allMessages].sort((a, b) => {
-      const timeA = new Date(a.timestamp || a.createdAt || 0);
-      const timeB = new Date(b.timestamp || b.createdAt || 0);
+    const sorted = [...allMessages].sort((a: any, b: any) => {
+      const timeA = new Date(a.timestamp || a.createdAt || 0).getTime();
+      const timeB = new Date(b.timestamp || b.createdAt || 0).getTime();
       return timeB - timeA;
     });
 
@@ -218,7 +218,7 @@ export class ConversationBatchProcessor {
    * @param {Object} repository
    * @returns {Object} Previous score or null
    */
-  static async getPreviousLeadScore(candidateId, jobId, repository) {
+  static async getPreviousLeadScore(candidateId: any, jobId: any, repository: any) {
     try {
       if (repository.LeadScore && typeof repository.LeadScore.findLatest === 'function') {
         return await repository.LeadScore.findLatest(candidateId, jobId);
@@ -240,7 +240,7 @@ export class ConversationBatchProcessor {
    * @param {Object} repository
    * @returns {Object} Save result
    */
-  static async saveLeadScore(leadScore, repository) {
+  static async saveLeadScore(leadScore: any, repository: any) {
     try {
       if (repository.LeadScore && typeof repository.LeadScore.create === 'function') {
         const saved = await repository.LeadScore.create(leadScore);
@@ -266,7 +266,7 @@ export class ConversationBatchProcessor {
    * @param {Object} repository
    * @returns {Object} Update result
    */
-  static async updateCandidateWithScore(candidateId, leadScore, repository) {
+  static async updateCandidateWithScore(candidateId: any, leadScore: any, repository: any) {
     try {
       const updateData = {
         conversation_score: leadScore.scoreBreakdown.conversationScore,
@@ -296,16 +296,16 @@ export class ConversationBatchProcessor {
    * @param {Number} chunkSize
    * @returns {Array}
    */
-  static chunkArray(array, chunkSize) {
-    const chunks = [];
+  static chunkArray(array: any, chunkSize: any) {
+    const chunks: any[] = [];
     for (let i = 0; i < array.length; i += chunkSize) {
       chunks.push(array.slice(i, i + chunkSize));
     }
     return chunks;
   }
 
-  static async runWithRetry(jobId, candidates, repository, attemptNumber = 1) { return runWithRetryHelper(this, jobId, candidates, repository, attemptNumber); }
-  static generateReport(results) { return generateReportHelper(this, results); }
-  static getTemperatureBreakdown(candidates) { return getTemperatureBreakdownHelper(this, candidates); }
+  static async runWithRetry(jobId: any, candidates: any, repository: any, attemptNumber = 1) { return runWithRetryHelper(this, jobId, candidates, repository, attemptNumber); }
+  static generateReport(results: any) { return generateReportHelper(this, results); }
+  static getTemperatureBreakdown(candidates: any) { return getTemperatureBreakdownHelper(this, candidates); }
 }
 export default ConversationBatchProcessor;

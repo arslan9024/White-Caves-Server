@@ -12,14 +12,14 @@ OwnerRelationshipSchema.index({ createdAt: -1 });
 /**
  * Find owner by WhatsApp number
  */
-OwnerRelationshipSchema.statics.findByWhatsappNumber = function (number) {
+OwnerRelationshipSchema.statics.findByWhatsappNumber = function (this: any, number: any) {
   return this.findOne({ 'ownerProfile.whatsappNumber': number });
 };
 
 /**
  * Find all active owners
  */
-OwnerRelationshipSchema.statics.findActiveOwners = function () {
+OwnerRelationshipSchema.statics.findActiveOwners = function (this: any) {
   return this.find({
     'engagementStatus.status': 'active',
     isActive: true,
@@ -29,7 +29,7 @@ OwnerRelationshipSchema.statics.findActiveOwners = function () {
 /**
  * Find recently discovered owners
  */
-OwnerRelationshipSchema.statics.findRecentlyDiscovered = function (daysAgo = 7) {
+OwnerRelationshipSchema.statics.findRecentlyDiscovered = function (this: any, daysAgo = 7) {
   const startDate = new Date();
   startDate.setDate(startDate.getDate() - daysAgo);
 
@@ -42,7 +42,7 @@ OwnerRelationshipSchema.statics.findRecentlyDiscovered = function (daysAgo = 7) 
 /**
  * Find high-quality owners (good rating)
  */
-OwnerRelationshipSchema.statics.findHighQualityOwners = function (minScore = 7) {
+OwnerRelationshipSchema.statics.findHighQualityOwners = function (this: any, minScore = 7) {
   return this.find({
     'reliabilityRating.overallScore': { $gte: minScore },
     'engagementStatus.status': { $in: ['active', 'prospect'] },
@@ -53,7 +53,7 @@ OwnerRelationshipSchema.statics.findHighQualityOwners = function (minScore = 7) 
 /**
  * Find owners with properties in specific area
  */
-OwnerRelationshipSchema.statics.findByLocation = function (location) {
+OwnerRelationshipSchema.statics.findByLocation = function (this: any, location: any) {
   return this.find({
     'specializations.locations': location,
     isActive: true,
@@ -63,7 +63,7 @@ OwnerRelationshipSchema.statics.findByLocation = function (location) {
 /**
  * Find owners specializing in specific property type
  */
-OwnerRelationshipSchema.statics.findByPropertyType = function (propertyType) {
+OwnerRelationshipSchema.statics.findByPropertyType = function (this: any, propertyType: any) {
   return this.find({
     'specializations.propertyTypes': propertyType,
     isActive: true,
@@ -73,7 +73,7 @@ OwnerRelationshipSchema.statics.findByPropertyType = function (propertyType) {
 /**
  * Find owners needing follow-up
  */
-OwnerRelationshipSchema.statics.findNeedingFollowUp = function () {
+OwnerRelationshipSchema.statics.findNeedingFollowUp = function (this: any) {
   return this.find({
     'contactInfo.nextFollowUpDate': { $lte: new Date() },
     'engagementStatus.status': { $in: ['prospect', 'active'] },
@@ -84,14 +84,14 @@ OwnerRelationshipSchema.statics.findNeedingFollowUp = function () {
 /**
  * Get top performing owners
  */
-OwnerRelationshipSchema.statics.getTopPerformers = function (limit = 10) {
+OwnerRelationshipSchema.statics.getTopPerformers = function (this: any, limit = 10) {
   return this.find({ isActive: true }).sort({ 'metrics.totalDealsValue': -1 }).limit(limit);
 };
 
 /**
  * Get owner statistics
  */
-OwnerRelationshipSchema.statics.getOwnerStats = async function () {
+OwnerRelationshipSchema.statics.getOwnerStats = async function (this: any) {
   return this.aggregate([
     { $match: { isActive: true } },
     {
@@ -110,7 +110,7 @@ OwnerRelationshipSchema.statics.getOwnerStats = async function () {
 /**
  * Add a property owned by this owner
  */
-OwnerRelationshipSchema.methods.addProperty = async function (propertyId, propertyData) {
+OwnerRelationshipSchema.methods.addProperty = async function (this: any, propertyId: any, propertyData: any) {
   this.properties.push({
     propertyId,
     propertyType: propertyData.type,
@@ -136,7 +136,7 @@ OwnerRelationshipSchema.methods.addProperty = async function (propertyId, proper
 /**
  * Update reliability rating based on recent deals
  */
-OwnerRelationshipSchema.methods.updateReliabilityRating = async function (deal) {
+OwnerRelationshipSchema.methods.updateReliabilityRating = async function (this: any, deal: any) {
   if (!this.reliabilityRating.overallScore) {
     this.reliabilityRating.overallScore = 5;
   }
@@ -155,7 +155,7 @@ OwnerRelationshipSchema.methods.updateReliabilityRating = async function (deal) 
 /**
  * Schedule next follow-up
  */
-OwnerRelationshipSchema.methods.scheduleFollowUp = async function (daysFromNow = 7) {
+OwnerRelationshipSchema.methods.scheduleFollowUp = async function (this: any, daysFromNow = 7) {
   const nextDate = new Date();
   nextDate.setDate(nextDate.getDate() + daysFromNow);
 
@@ -166,7 +166,7 @@ OwnerRelationshipSchema.methods.scheduleFollowUp = async function (daysFromNow =
 /**
  * Mark as active owner
  */
-OwnerRelationshipSchema.methods.markActive = async function (updatedBy) {
+OwnerRelationshipSchema.methods.markActive = async function (this: any, updatedBy: any) {
   this.engagementStatus.status = 'active';
   this.engagementStatus.statusChangedAt = new Date();
   this.engagementStatus.statusChangedBy = updatedBy;
@@ -176,7 +176,7 @@ OwnerRelationshipSchema.methods.markActive = async function (updatedBy) {
 /**
  * Calculate deal closure rate
  */
-OwnerRelationshipSchema.methods.calculateDealClosureRate = function () {
+OwnerRelationshipSchema.methods.calculateDealClosureRate = function (this: any) {
   if (this.metrics.totalPropertiesListed === 0) return 0;
 
   const closed = this.metrics.totalPropertiesRented + this.metrics.totalPropertiesSold;

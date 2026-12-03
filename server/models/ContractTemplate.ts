@@ -94,10 +94,10 @@ const contractTemplateSchema = new mongoose.Schema(
 );
 
 // Methods
-contractTemplateSchema.methods.validateFields = function (data) {
-  const errors = [];
+contractTemplateSchema.methods.validateFields = function (this: any, data: any) {
+  const errors: any[] = [];
 
-  this.dynamicFields.forEach((field) => {
+  this.dynamicFields.forEach((field: any) => {
     if (field.required && !data[field.fieldName]) {
       errors.push(`${field.label} is required`);
     }
@@ -131,11 +131,11 @@ contractTemplateSchema.methods.validateFields = function (data) {
   return errors;
 };
 
-contractTemplateSchema.methods.generateContent = function (data) {
+contractTemplateSchema.methods.generateContent = function (this: any, data: any) {
   let content = this.content;
 
   // Replace all placeholders with actual data
-  this.dynamicFields.forEach((field) => {
+  this.dynamicFields.forEach((field: any) => {
     const placeholder = new RegExp(`{{{${field.fieldName}}}}`, 'g');
     const value = data[field.fieldName] || '';
     content = content.replace(placeholder, value);

@@ -51,7 +51,7 @@ class AnalyticsCommands {
    * @param {Object} context - { from, fromName }
    * @returns {Promise<String>} Response text
    */
-  static async handle(command, args, context) {
+  static async handle(command: any, args: any, context: any) {
     switch (command) {
       case '!dashboard':      return AnalyticsCommands.handleDashboard();
       case '!stats':          return AnalyticsCommands.handleQuickStats();
@@ -73,10 +73,11 @@ class AnalyticsCommands {
 
   static async handleDashboard() {
     try {
-      const r = await analyticsService.getDashboard();
+      const r: any = await analyticsService.getDashboard();
       if (!r.success) return `❌ Dashboard error: ${r.error}`;
 
       const d = r.dashboard;
+      if (!d) return;
       let msg = `📊 *PORTFOLIO DASHBOARD*\n`;
       msg += `─────────────────────\n\n`;
 
@@ -146,16 +147,16 @@ class AnalyticsCommands {
   /**
    * !property-stats [clusterId] [limit]
    */
-  static async handlePropertyStats(args) {
+  static async handlePropertyStats(args: any) {
     try {
       const params = AnalyticsCommands._parseArgs(args);
-      const options = {
+      const options: Record<string, any> = {
         clusterId: params.cluster,
         propertyId: params.property,
         limit: params.limit ? parseInt(params.limit) : 10
       };
 
-      const r = await analyticsService.getPropertyAnalytics(options);
+      const r: any = await analyticsService.getPropertyAnalytics(options);
       if (!r.success) return `❌ Property stats error: ${r.error}`;
 
       let msg = `🏠 *PROPERTY ANALYTICS*\n`;
@@ -193,7 +194,7 @@ class AnalyticsCommands {
 
   static async handleTenantStats() {
     try {
-      const r = await analyticsService.getTenantAnalytics();
+      const r: any = await analyticsService.getTenantAnalytics();
       if (!r.success) return `❌ Tenant stats error: ${r.error}`;
 
       const s = r.summary;
@@ -239,10 +240,10 @@ class AnalyticsCommands {
   /**
    * !financial [startDate=2026-01-01] [endDate=2026-12-31]
    */
-  static async handleFinancial(args) {
+  static async handleFinancial(args: any) {
     try {
       const params = AnalyticsCommands._parseArgs(args);
-      const r = await analyticsService.getFinancialAnalytics({
+      const r: any = await analyticsService.getFinancialAnalytics({
         startDate: params.start || params.startDate,
         endDate: params.end || params.endDate
       });
@@ -289,10 +290,10 @@ class AnalyticsCommands {
   // !leaderboard — Agent rankings
   // ====================================================================
 
-  static async handleLeaderboard(args) {
+  static async handleLeaderboard(args: any) {
     try {
       const params = AnalyticsCommands._parseArgs(args);
-      const r = await analyticsService.getAgentAnalytics({
+      const r: any = await analyticsService.getAgentAnalytics({
         limit: params.limit ? parseInt(params.limit) : 10
       });
       if (!r.success) return `❌ Leaderboard error: ${r.error}`;
@@ -330,12 +331,12 @@ class AnalyticsCommands {
   /**
    * !agent-stats [phone=971501234567]
    */
-  static async handleAgentStats(args, context) {
+  static async handleAgentStats(args: any, context: any) {
     try {
       const params = AnalyticsCommands._parseArgs(args);
       const phone = params.phone || context.from;
 
-      const r = await analyticsService.getAgentAnalytics({ agentPhone: phone });
+      const r: any = await analyticsService.getAgentAnalytics({ agentPhone: phone });
       if (!r.success) return `❌ Agent stats error: ${r.error}`;
 
       const a = r.agent;
@@ -375,10 +376,10 @@ class AnalyticsCommands {
   /**
    * !trends [metric=occupancyRate] [days=30]
    */
-  static async handleTrends(args) {
+  static async handleTrends(args: any) {
     try {
       const params = AnalyticsCommands._parseArgs(args);
-      const r = await analyticsService.getTrends({
+      const r: any = await analyticsService.getTrends({
         metric: params.metric,
         days: params.days ? parseInt(params.days) : 30
       });
@@ -418,7 +419,7 @@ class AnalyticsCommands {
 
   static async handleSnapshot() {
     try {
-      const r = await analyticsService.generateDailySnapshot();
+      const r: any = await analyticsService.generateDailySnapshot();
       if (!r.success) return `❌ Snapshot error: ${r.error}`;
 
       let msg = `📸 *Daily Snapshot*\n`;
@@ -453,7 +454,7 @@ class AnalyticsCommands {
    * Types: portfolio_overview, financial_summary, occupancy_report,
    *        agent_performance, commission_summary, tenant_report, deal_pipeline
    */
-  static async handleReport(args, context) {
+  static async handleReport(args: any, context: any) {
     try {
       const params = AnalyticsCommands._parseArgs(args);
 
@@ -472,7 +473,7 @@ class AnalyticsCommands {
         return msg;
       }
 
-      const r = await analyticsService.generateReport({
+      const r: any = await analyticsService.generateReport({
         name: params.name || `${params.type} - ${new Date().toISOString().slice(0, 10)}`,
         type: params.type,
         startDate: params.start || params.startDate,
@@ -503,8 +504,8 @@ class AnalyticsCommands {
   // UTILITY: Parse pipe-separated arguments
   // ====================================================================
 
-  static _parseArgs(argString) {
-    const params = {};
+  static _parseArgs(argString: any) {
+    const params: Record<string, any> = {};
     if (!argString || !argString.trim()) return params;
 
     const parts = argString.split('|');

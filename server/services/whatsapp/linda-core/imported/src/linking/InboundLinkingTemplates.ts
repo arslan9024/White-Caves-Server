@@ -13,7 +13,7 @@
 /**
  * Format message when a WhatsApp privacy ID (LID) is detected without phone mapping.
  */
-export function formatPrivacyIdDetectedPrompt(lidDigits) {
+export function formatPrivacyIdDetectedPrompt(lidDigits: any) {
   return (
     `🔒 *WhatsApp Privacy ID Detected*\n\n` +
     `Linda received your message via WhatsApp Privacy Addressing (ID: +${lidDigits}).\n\n` +
@@ -28,7 +28,7 @@ export function formatPrivacyIdDetectedPrompt(lidDigits) {
 /**
  * Format message for unauthorized sender.
  */
-export function formatUnauthorizedMessage(senderPhone) {
+export function formatUnauthorizedMessage(senderPhone: any) {
   return (
     `🔒 *Unauthorized Device Request — Closed Circle*\n\n` +
     `Your phone number (${senderPhone}) is not registered in Linda's closed circle master list.\n\n` +
@@ -44,7 +44,7 @@ export function formatUnauthorizedMessage(senderPhone) {
 /**
  * Format confirmation message when an authorized master adds a device.
  */
-export function formatDeviceAddedConfirmation(targetPhone, displayName) {
+export function formatDeviceAddedConfirmation(targetPhone: any, displayName: any) {
   const nameSuffix = displayName ? ` (${displayName})` : '';
   return (
     `✅ *Device Added to Closed Circle Master List!*\n\n` +
@@ -60,14 +60,14 @@ export function formatDeviceAddedConfirmation(targetPhone, displayName) {
 /**
  * Format message when primary master tries to link itself.
  */
-export function formatPrimaryMasterSelfMessage(primaryMasterPhone) {
+export function formatPrimaryMasterSelfMessage(primaryMasterPhone: any) {
   return `ℹ️ Primary master (${primaryMasterPhone}) is already online as Linda's active host.`;
 }
 
 /**
  * Format message when device is already connected.
  */
-export function formatAlreadyConnectedMessage(senderPhone) {
+export function formatAlreadyConnectedMessage(senderPhone: any) {
   return (
     `✅ *Device Already Connected*\n\n` +
     `Your device (${senderPhone}) is already online, linked, and active on Linda AI Assistant!`
@@ -77,7 +77,7 @@ export function formatAlreadyConnectedMessage(senderPhone) {
 /**
  * Format message when a pairing request is already active.
  */
-export function formatPairingInProgressMessage(senderPhone) {
+export function formatPairingInProgressMessage(senderPhone: any) {
   return (
     `⏳ *Pairing in Progress*\n\n` +
     `A pairing code request is already active for your device (${senderPhone}).\n` +
@@ -88,7 +88,7 @@ export function formatPairingInProgressMessage(senderPhone) {
 /**
  * Format immediate acknowledgement message.
  */
-export function formatInitiatingLinkingMessage(senderPhone) {
+export function formatInitiatingLinkingMessage(senderPhone: any) {
   return (
     `⏳ *Initiating Device Linking*\n\n` +
     `Hello! Processing request to link your device (*${senderPhone}*)...\n` +
@@ -99,7 +99,7 @@ export function formatInitiatingLinkingMessage(senderPhone) {
 /**
  * Format pairing code message with instructions.
  */
-export function formatPairingCodeInstructions(senderPhone, code) {
+export function formatPairingCodeInstructions(senderPhone: any, code: any) {
   return (
     `📲 *WhatsApp Pairing Code for ${senderPhone}:*\n\n` +
     `🔑 *${code}*\n\n` +
@@ -117,7 +117,7 @@ export function formatPairingCodeInstructions(senderPhone, code) {
 /**
  * Format celebration confirmation message once linked.
  */
-export function formatDeviceLinkedSuccess(senderPhone) {
+export function formatDeviceLinkedSuccess(senderPhone: any) {
   return (
     `🎉 *Device Successfully Linked!*\n\n` +
     `Your phone (*${senderPhone}*) is now connected and operational as a master account on Linda AI Assistant.\n\n` +
@@ -130,7 +130,7 @@ export function formatDeviceLinkedSuccess(senderPhone) {
 /**
  * Format error message.
  */
-export function formatLinkingErrorMessage(errorMessage) {
+export function formatLinkingErrorMessage(errorMessage: any) {
   return (
     `⚠️ *Linking Request Encountered an Issue*\n\n` +
     `${errorMessage}\n\n` +
@@ -145,8 +145,8 @@ export function formatLinkingErrorMessage(errorMessage) {
  * @param {number} timeoutMs
  * @returns {Promise<string>}
  */
-export function awaitPairingCode(newClient, timeoutMs = 90000) {
-  return new Promise((resolve, reject) => {
+export function awaitPairingCode(newClient: any, timeoutMs = 90000) {
+  return new Promise((resolve: any, reject: any) => {
     let resolved = false;
 
     const timer = setTimeout(() => {
@@ -156,7 +156,7 @@ export function awaitPairingCode(newClient, timeoutMs = 90000) {
       }
     }, timeoutMs);
 
-    newClient.once('code', (code) => {
+    newClient.once('code', (code: any) => {
       if (!resolved) {
         resolved = true;
         clearTimeout(timer);
@@ -164,7 +164,7 @@ export function awaitPairingCode(newClient, timeoutMs = 90000) {
       }
     });
 
-    newClient.once('auth_failure', (err) => {
+    newClient.once('auth_failure', (err: any) => {
       if (!resolved) {
         resolved = true;
         clearTimeout(timer);

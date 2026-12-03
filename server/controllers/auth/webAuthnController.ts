@@ -48,7 +48,7 @@ export const webauthnAuthenticateOptionsHandler =   asyncHandler(async (req: Rou
       expiresAt: Date.now() + CHALLENGE_TTL_MS,
     });
 
-    const options = {
+    const options: Record<string, any> = {
       challenge,
       timeout: 60000,
       userVerification: 'required' as const,
@@ -108,7 +108,7 @@ export const webauthnAuthenticateVerifyHandler =   asyncHandler(async (req: Rout
       ).webAuthnCredential.findUnique({
         where: { credentialId },
       });
-    } catch (dbError) {
+    } catch (dbError: any) {
       if (isDatabaseUnavailableError(dbError) || process.env.NODE_ENV !== 'production') {
         const memoryCred = inMemoryCredentials.get(credentialId);
         if (memoryCred) {
@@ -153,7 +153,7 @@ export const webauthnAuthenticateVerifyHandler =   asyncHandler(async (req: Rout
           status: true,
         },
       });
-    } catch (dbError) {
+    } catch (dbError: any) {
       if (isDatabaseUnavailableError(dbError) || process.env.NODE_ENV !== 'production') {
         user = {
           id: storedCred.userId,
@@ -284,7 +284,7 @@ export const webauthnDeleteCredentialHandler =   asyncHandler(async (req: AuthRe
           credentialId: sanitizedCredId,
         },
       });
-    } catch (dbError) {
+    } catch (dbError: any) {
       if (isDatabaseUnavailableError(dbError) || process.env.NODE_ENV !== 'production') {
         inMemoryCredentials.delete(sanitizedCredId);
       } else {

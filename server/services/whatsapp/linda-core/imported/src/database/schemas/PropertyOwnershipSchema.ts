@@ -131,49 +131,49 @@ PropertyOwnershipSchema.index({ status: 1, acquisitionDate: -1 });
  * STATICS
  */
 
-PropertyOwnershipSchema.statics.findByLinkId = function (linkId) {
+PropertyOwnershipSchema.statics.findByLinkId = function (linkId: any) {
   return this.findOne({ linkId });
 };
 
-PropertyOwnershipSchema.statics.findByOwner = function (personId) {
+PropertyOwnershipSchema.statics.findByOwner = function (personId: any) {
   return this.find({ personId, status: 'active' })
     .populate('propertyId')
     .sort({ acquisitionDate: -1 });
 };
 
-PropertyOwnershipSchema.statics.findByProperty = function (propertyId) {
+PropertyOwnershipSchema.statics.findByProperty = function (propertyId: any) {
   return this.find({ propertyId, status: 'active' })
     .populate('personId')
     .sort({ ownershipPercentage: -1 });
 };
 
-PropertyOwnershipSchema.statics.findCoOwners = function (propertyId) {
+PropertyOwnershipSchema.statics.findCoOwners = function (propertyId: any) {
   // Find all people who co-own a property
   return this.find({ propertyId, status: 'active' })
     .populate('personId', 'firstName lastName mobile email');
 };
 
-PropertyOwnershipSchema.statics.findOwnerPortfolio = function (personId) {
+PropertyOwnershipSchema.statics.findOwnerPortfolio = function (personId: any) {
   // All properties owned by a person
   return this.find({ personId, status: 'active' })
     .populate('propertyId')
     .sort({ acquisitionDate: -1 });
 };
 
-PropertyOwnershipSchema.statics.findWithOutstandingValue = function (personId) {
+PropertyOwnershipSchema.statics.findWithOutstandingValue = function (personId: any) {
   // Properties where owner still has value
   return this.find({ personId, status: 'active', disposalDate: null })
     .populate('propertyId');
 };
 
-PropertyOwnershipSchema.statics.findDisposedProperties = function (personId) {
+PropertyOwnershipSchema.statics.findDisposedProperties = function (personId: any) {
   // Properties sold by person
   return this.find({ personId, disposalDate: { $ne: null } });
 };
 
-PropertyOwnershipSchema.statics.getPortfolioStats = function (personId) {
+PropertyOwnershipSchema.statics.getPortfolioStats = function (personId: any) {
   return this.aggregate([
-    { $match: { personId: mongoose.Types.ObjectId(personId), status: 'active' } },
+    { $match: { personId: new mongoose.Types.ObjectId(personId), status: 'active' } },
     {
       $group: {
         _id: '$personId',
@@ -196,13 +196,13 @@ PropertyOwnershipSchema.virtual('appreciationAmount').get(function () {
 });
 
 PropertyOwnershipSchema.virtual('appreciationPercentage').get(function () {
-  if (!this.acquisitionPrice) return null;
+  if (!this.acquisitionPrice || this.currentEstimatedValue == null) return null;
   return ((this.currentEstimatedValue - this.acquisitionPrice) / this.acquisitionPrice) * 100;
 });
 
 PropertyOwnershipSchema.virtual('ownershipYears').get(function () {
   const now = new Date();
-  const years = (now - this.acquisitionDate) / (365.25 * 24 * 60 * 60 * 1000);
+  const years = (now.getTime() - new Date(this.acquisitionDate).getTime()) / (365.25 * 24 * 60 * 60 * 1000);
   return Math.floor(years);
 });
 
@@ -229,14 +229,14 @@ PropertyOwnershipSchema.methods.getOwnershipSummary = function () {
   };
 };
 
-PropertyOwnershipSchema.methods.markAsDisposed = async function (disposalDate, disposalPrice) {
+PropertyOwnershipSchema.methods.markAsDisposed = async function (disposalDate: any, disposalPrice: any) {
   this.disposalDate = disposalDate;
   this.disposalPrice = disposalPrice;
   this.status = 'sold';
   return this.save();
 };
 
-PropertyOwnershipSchema.methods.updateValuation = async function (newValue, valuationDate) {
+PropertyOwnershipSchema.methods.updateValuation = async function (newValue: any, valuationDate: any) {
   this.currentEstimatedValue = newValue;
   this.lastValuationDate = valuationDate;
   return this.save();
@@ -247,11 +247,11 @@ PropertyOwnershipSchema.methods.updateValuation = async function (newValue, valu
  */
 
 // Validate total ownership percentage doesn't exceed 100%
-PropertyOwnershipSchema.pre('save', async function (next) {
+PropertyOwnershipSchema.pre('save', async function (next: any) {
   if (this.isNew || this.isModified('ownershipPercentage')) {
-    const totalOwnership = await this.constructor
+    const totalOwnership = await (this.constructor as any)
       .findByProperty(this.propertyId)
-      .then(docs => docs.reduce((sum, doc) => sum + doc.ownershipPercentage, 0));
+      .then((docs: any) => docs.reduce((sum: any, doc: any) => sum + doc.ownershipPercentage, 0));
 
     if (totalOwnership > 100) {
       throw new Error('Total ownership percentage cannot exceed 100%');
@@ -260,6 +260,6 @@ PropertyOwnershipSchema.pre('save', async function (next) {
   next();
 });
 
-const PropertyOwnership = mongoose.model('PropertyOwnership', PropertyOwnershipSchema);
+const PropertyOwnership: any = mongoose.model('PropertyOwnership', PropertyOwnershipSchema);
 
 export default PropertyOwnership;

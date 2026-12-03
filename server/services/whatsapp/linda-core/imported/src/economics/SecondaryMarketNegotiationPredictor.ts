@@ -19,7 +19,7 @@ export class SecondaryMarketNegotiationPredictor {
     daysOnMarket,
     isVacantOnTransfer = false,
     isDistressedSeller = false
-  }) {
+  }: any) {
     let discountPct = 3.0; // Baseline healthy market discount
 
     if (daysOnMarket > 120) discountPct += 4.5;

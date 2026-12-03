@@ -18,7 +18,7 @@ export class VipDealTeamChannelFormatter {
    * @param {string} [deal.assignedLeadDirector]
    * @returns {string}
    */
-  formatWarRoomAlert(deal) {
+  formatWarRoomAlert(deal: any) {
     const {
       leadName,
       leadPhone,

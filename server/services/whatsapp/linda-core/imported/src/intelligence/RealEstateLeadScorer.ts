@@ -62,10 +62,10 @@ export class RealEstateLeadScorer {
    * @param {number} [params.historyLength] - Count of previous exchanges
    * @returns {{ tier: string, score: number, reasons: string[], isPriority: boolean }}
    */
-  static scoreLead({ text = '', reaction = '', hasVoiceNote = false, historyLength = 0 } = {}) {
+  static scoreLead({ text = '', reaction = '', hasVoiceNote = false, historyLength = 0 }: Record<string, any> = {}) {
     const cleanText = String(text || '').toLowerCase().trim();
     let score = 20; // baseline score
-    const reasons = [];
+    const reasons: any[] = [];
 
     // 1. Reaction Emoji Analysis
     if (reaction) {
@@ -137,7 +137,7 @@ export class RealEstateLeadScorer {
 
     // Determine Tier
     let tier = LEAD_TIERS.BROWSING;
-    if (cleanText && UNRESPONSIVE_KEYWORDS.some(kw => cleanText.includes(kw))) {
+    if (cleanText && UNRESPONSIVE_KEYWORDS.some((kw: any) => cleanText.includes(kw))) {
       tier = LEAD_TIERS.UNRESPONSIVE;
     } else if (matchedHot > 0) {
       tier = LEAD_TIERS.HOT;

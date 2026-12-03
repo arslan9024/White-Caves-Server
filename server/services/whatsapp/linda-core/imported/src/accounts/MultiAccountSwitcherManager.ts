@@ -64,7 +64,7 @@ export class MultiAccountSwitcherManager {
   }
 
   listAccounts(): SwitcherAccountListItem[] {
-    return Array.from(this.accounts.values()).map(acc => ({
+    return Array.from(this.accounts.values()).map((acc: any) => ({
       ...acc,
       isActive: acc.id === this.activeAccountId,
     }));

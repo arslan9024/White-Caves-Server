@@ -16,6 +16,15 @@ import crypto from 'crypto';
 import { logger } from '../core/Logger.js';
 
 export class MessagePersistenceService {
+  batchQueue: any;
+  maxBatchSize: any;
+  flushIntervalMs: any;
+  isConnected: any;
+  fallbackCache: any;
+  maxCacheSize: any;
+  retryAttempts: any;
+  retryDelayMs: any;
+
   constructor() {
     this.batchQueue = [];
     this.maxBatchSize = 50;
@@ -32,7 +41,7 @@ export class MessagePersistenceService {
    */
   async initialize() {
     try {
-      if (global.mongooseConnection && global.mongooseConnection.readyState === 1) {
+      if ((global as any).mongooseConnection && (global as any).mongooseConnection.readyState === 1) {
         this.isConnected = true;
         console.log('✅ MessagePersistenceService initialized (MongoDB connected)');
       } else {
@@ -50,7 +59,7 @@ export class MessagePersistenceService {
   /**
    * Save a single message
    */
-  async saveMessage(msgObj) {
+  async saveMessage(msgObj: any) {
     try {
       if (!msgObj.messageId || !msgObj.fromNumber || !msgObj.timestamp) {
         logger.warn('⚠️ Invalid message object for persistence');
@@ -116,7 +125,7 @@ export class MessagePersistenceService {
   /**
    * Get conversation history
    */
-  async getConversationHistory(phoneNumber, limit = 100) {
+  async getConversationHistory(phoneNumber: any, limit = 100) {
     try {
       if (this.isConnected) {
         const messages = await Message.find({
@@ -139,7 +148,7 @@ export class MessagePersistenceService {
   /**
    * Query messages by criteria
    */
-  async queryMessages(criteria, options = {}) {
+  async queryMessages(criteria: any, options: Record<string, any> = {}) {
     try {
       if (!this.isConnected) {
         logger.warn('⚠️ MongoDB not available, cannot query');
@@ -165,7 +174,7 @@ export class MessagePersistenceService {
   /**
    * Update message properties
    */
-  async updateMessage(messageId, updates) {
+  async updateMessage(messageId: any, updates: any) {
     try {
       if (!this.isConnected) {
         logger.warn('⚠️ MongoDB not available, cannot update');
@@ -187,7 +196,7 @@ export class MessagePersistenceService {
   /**
    * Save message action (reaction, edit, delete, etc)
    */
-  async saveAction(actionObj) {
+  async saveAction(actionObj: any) {
     try {
       if (!this.isConnected) {
         logger.warn('⚠️ MongoDB not available, cannot save action');
@@ -207,7 +216,7 @@ export class MessagePersistenceService {
   /**
    * Get actions for a message
    */
-  async getMessageActions(messageId) {
+  async getMessageActions(messageId: any) {
     try {
       if (!this.isConnected) return [];
 
@@ -234,12 +243,12 @@ export class MessagePersistenceService {
   /**
    * Update conversation metadata based on messages
    */
-  async updateConversationMetadata(messages) {
+  async updateConversationMetadata(messages: any) {
     try {
       if (!this.isConnected) return;
 
       const convs = new Map();
-      messages.forEach(msg => {
+      messages.forEach((msg: any) => {
         if (!convs.has(msg.conversationId)) {
           convs.set(msg.conversationId, {
             conversationId: msg.conversationId,
@@ -298,15 +307,15 @@ export class MessagePersistenceService {
       batchQueueSize: this.batchQueue.length,
       fallbackCacheSize: this.fallbackCache.size,
       fallbackMessagesCount: Array.from(this.fallbackCache.values())
-        .reduce((sum, msgs) => sum + msgs.length, 0),
+        .reduce((sum: any, msgs: any) => sum + msgs.length, 0),
     };
   }
 
   /**
    * Utility: sleep
    */
-  sleep(ms) {
-    return new Promise(resolve => setTimeout(resolve, ms));
+  sleep(ms: any) {
+    return new Promise((resolve: any) => setTimeout(resolve, ms));
   }
 }
 

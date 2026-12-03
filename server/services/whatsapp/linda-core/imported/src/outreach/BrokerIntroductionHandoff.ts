@@ -16,7 +16,7 @@ export class BrokerIntroductionHandoff {
    * @param {string} [params.specialtyArea]
    * @returns {string}
    */
-  formatClientHandoff(params) {
+  formatClientHandoff(params: any) {
     const { clientName, brokerName, brokerPhone, propertyRef, specialtyArea } = params;
     const areaContext = specialtyArea ? ` our Senior ${specialtyArea} Specialist` : ' our Senior Property Consultant';
 
@@ -39,7 +39,7 @@ export class BrokerIntroductionHandoff {
    * @param {Object} params
    * @returns {string}
    */
-  formatBrokerBriefing(params) {
+  formatBrokerBriefing(params: any) {
     const { clientName, clientPhone, budget, requirements, leadScore, source } = params;
     return [
       `🚨 *NEW QUALIFIED LEAD HANDOFF — BOT LINDA*`,

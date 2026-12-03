@@ -13,7 +13,7 @@ export class DynamicQrPayloadGenerator {
    * @param {number} [ttlSeconds]
    * @returns {Object} Structured QR modal payload
    */
-  packageQrPayload(rawQrString, sessionName = 'linda_primary', ttlSeconds = 60) {
+  packageQrPayload(rawQrString: any, sessionName = 'linda_primary', ttlSeconds = 60) {
     if (!rawQrString) {
       throw new Error('rawQrString is required');
     }

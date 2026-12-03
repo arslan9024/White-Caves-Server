@@ -6,6 +6,8 @@
  */
 
 export class SessionAutoHealer {
+  lockArtifacts: any;
+
   constructor() {
     this.lockArtifacts = ['SingletonLock', 'SingletonCookie', 'SingletonSocket', 'DevToolsActivePort'];
   }
@@ -15,8 +17,8 @@ export class SessionAutoHealer {
    * @param {Array<string>} fileNames
    * @returns {Array<string>} Files safe to clear
    */
-  detectStaleLocks(fileNames = []) {
-    return fileNames.filter(name => {
+  detectStaleLocks(fileNames: any[] = []) {
+    return fileNames.filter((name: any) => {
       const baseName = name.split(/[/\\]/).pop();
       return this.lockArtifacts.includes(baseName);
     });
@@ -28,13 +30,13 @@ export class SessionAutoHealer {
    * @param {Array<string>} sessionFiles
    * @returns {{ safeToHeal: boolean, actions: Array<string> }}
    */
-  planHealing(sessionPath, sessionFiles = []) {
+  planHealing(sessionPath: any, sessionFiles: any[] = []) {
     const stale = this.detectStaleLocks(sessionFiles);
 
     // Verify sacred session files are intact (e.g. IndexedDB or Local Storage)
-    const hasCredentials = sessionFiles.some(f => /IndexedDB|Local Storage|Cookies/i.test(f));
+    const hasCredentials = sessionFiles.some((f: any) => /IndexedDB|Local Storage|Cookies/i.test(f));
 
-    const actions = stale.map(file => `Remove lock artifact: ${file}`);
+    const actions = stale.map((file: any) => `Remove lock artifact: ${file}`);
     if (stale.length === 0) {
       actions.push('No lock artifacts found; session clean.');
     }

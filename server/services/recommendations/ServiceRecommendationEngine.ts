@@ -1,16 +1,17 @@
 import { createRecommendationConfig } from './recommendationConfig.js';
 
 export class ServiceRecommendationEngine {
+  [key: string]: any;
   constructor() {
     Object.assign(this, createRecommendationConfig());
   }
 
-  getRecommendations(customerData, options = {}) {
+  getRecommendations(customerData: any, options: Record<string, any> = {}) {
     if (!customerData) {
       return { recommendations: [], reason: 'No customer data' };
     }
 
-    const recommendations = [];
+    const recommendations: any[] = [];
     const usedServices = new Set(customerData.purchasedServices || []);
 
     // 1. Lifecycle-based recommendations
@@ -71,7 +72,7 @@ export class ServiceRecommendationEngine {
     }
 
     // 4. Sort by relevance score
-    recommendations.sort((a, b) => {
+    recommendations.sort((a: any, b: any) => {
       const scoreA = this._calculateRecommendationScore(a);
       const scoreB = this._calculateRecommendationScore(b);
       return scoreB - scoreA;
@@ -100,7 +101,7 @@ export class ServiceRecommendationEngine {
   /**
    * Determine customer lifecycle stage
    */
-  _determineLifecycleStage(customerData) {
+  _determineLifecycleStage(customerData: any) {
     const transactionCount = customerData.transactionCount || 0;
     const totalValue = customerData.totalValue || 0;
     const averageValue = transactionCount > 0 ? totalValue / transactionCount : 0;
@@ -117,7 +118,7 @@ export class ServiceRecommendationEngine {
   /**
    * Calculate total expected revenue from recommended services
    */
-  _estimateRevenueImpact(recommendations) {
+  _estimateRevenueImpact(recommendations: any) {
     let oneTimeRevenue = 0;
     let annualRecurringRevenue = 0;
 
@@ -143,7 +144,7 @@ export class ServiceRecommendationEngine {
   /**
    * Calculate recommendation score for sorting
    */
-  _calculateRecommendationScore(recommendation) {
+  _calculateRecommendationScore(recommendation: any) {
     const factors = recommendation.scoringFactors || {};
     const weight = {
       lifecycle: 0.3,
@@ -164,20 +165,20 @@ export class ServiceRecommendationEngine {
   /**
    * Get priority as numeric score
    */
-  _getPriorityScore(priority) {
+  _getPriorityScore(priority: any) {
     const priorityScores = {
       'CRITICAL': 100,
       'HIGH': 80,
       'MEDIUM': 50,
       'LOW': 20
     };
-    return priorityScores[priority] || 50;
+    return (priorityScores as Record<string, any>)[priority] || 50;
   }
 
   /**
    * Calculate timeliness bonus
    */
-  _calculateTimeliness(window) {
+  _calculateTimeliness(window: any) {
     const windowDays = parseInt(window.split(' ')[0]);
     return Math.max(30, 100 - windowDays * 2); // Fresher recommendations score higher
   }
@@ -196,7 +197,7 @@ export class ServiceRecommendationEngine {
   /**
    * Track recommendation acceptance/conversion
    */
-  recordRecommendationOutcome(recommendationId, customerData, accepted, notes = '') {
+  recordRecommendationOutcome(recommendationId: any, customerData: any, accepted: any, notes = '') {
     return {
       recommendationId,
       customerId: customerData.id,

@@ -28,7 +28,7 @@ export async function getSalesData(): Promise<Record<string, unknown>> {
 
     // Monthly commission revenue (as a proxy for monthly sales)
     Promise.all(
-      months.map(({ start, end }) =>
+      months.map(({ start, end }: any) =>
         prisma.commission.aggregate({
           where: {
             status: { in: ['paid', 'approved'] },
@@ -63,10 +63,10 @@ export async function getSalesData(): Promise<Record<string, unknown>> {
   };
 
   const leadSourceEntries = Object.entries(sourceMap)
-    .sort((a, b) => b[1] - a[1])
+    .sort((a: any, b: any) => b[1] - a[1])
     .slice(0, 5);
 
-  const leadSources = leadSourceEntries.map(([source, value], i) => ({
+  const leadSources = leadSourceEntries.map(([source, value]: any, i: any) => ({
     label: sourceLabels[source] || source.charAt(0).toUpperCase() + source.slice(1),
     value,
     color: COLORS[i % COLORS.length],
@@ -75,7 +75,7 @@ export async function getSalesData(): Promise<Record<string, unknown>> {
   // Monthly revenue from commissions
   const monthlyRevenue = monthlyCommissions[monthlyCommissions.length - 1]._sum.amount ?? 0;
 
-  const monthlySales = months.map(({ label }, i) => ({
+  const monthlySales = months.map(({ label }: any, i: any) => ({
     label,
     value: monthlyCommissions[i]._sum.amount ?? 0,
   }));
@@ -127,7 +127,7 @@ export async function getSalesData(): Promise<Record<string, unknown>> {
       inactiveRecords: totalLeads - activeDeals,
       lastUpdated: new Date().toISOString(),
     },
-    trends: monthlySales.map(m => ({ date: m.label, value: m.value, label: m.label })),
+    trends: monthlySales.map((m: any) => ({ date: m.label, value: m.value, label: m.label })),
     lastFetch: Date.now(),
   };
 }
@@ -158,7 +158,7 @@ export async function getFinanceData(): Promise<Record<string, unknown>> {
 
       // Monthly commission spending
       Promise.all(
-        months.map(({ start, end }) =>
+        months.map(({ start, end }: any) =>
           prisma.commission.aggregate({
             where: { createdAt: { gte: start, lte: end } },
             _sum: { amount: true },
@@ -169,7 +169,7 @@ export async function getFinanceData(): Promise<Record<string, unknown>> {
 
   const totalBudget = totalRevenue._sum.price ?? 0;
 
-  const spentRow = commissionsByStatus.find(r => r.status === 'paid');
+  const spentRow = commissionsByStatus.find((r: any) => r.status === 'paid');
   const spent = spentRow?._sum.amount ?? 0;
   const remaining = Math.max(0, totalBudget - spent);
   const utilizationRate =
@@ -184,13 +184,13 @@ export async function getFinanceData(): Promise<Record<string, unknown>> {
     other: 'Other',
   };
 
-  const departmentBudgets = commissionsByType.slice(0, 5).map((row, i) => ({
+  const departmentBudgets = commissionsByType.slice(0, 5).map((row: any, i: any) => ({
     label: typeLabels[row.type] || row.type,
     value: row._sum.amount ?? 0,
     color: COLORS[i % COLORS.length],
   }));
 
-  const monthlySpending = months.map(({ label }, i) => ({
+  const monthlySpending = months.map(({ label }: any, i: any) => ({
     label,
     value: monthlyCommissions[i]._sum.amount ?? 0,
   }));
@@ -231,12 +231,12 @@ export async function getFinanceData(): Promise<Record<string, unknown>> {
       },
     ],
     summary: {
-      totalRecords: commissionsByStatus.reduce((s, r) => s + r._count._all, 0),
-      activeRecords: commissionsByStatus.find(r => r.status === 'pending')?._count._all ?? 0,
-      inactiveRecords: commissionsByStatus.find(r => r.status === 'paid')?._count._all ?? 0,
+      totalRecords: commissionsByStatus.reduce((s: any, r: any) => s + r._count._all, 0),
+      activeRecords: commissionsByStatus.find((r: any) => r.status === 'pending')?._count._all ?? 0,
+      inactiveRecords: commissionsByStatus.find((r: any) => r.status === 'paid')?._count._all ?? 0,
       lastUpdated: new Date().toISOString(),
     },
-    trends: monthlySpending.map(m => ({ date: m.label, value: m.value, label: m.label })),
+    trends: monthlySpending.map((m: any) => ({ date: m.label, value: m.value, label: m.label })),
     lastFetch: Date.now(),
   };
 }

@@ -14,6 +14,9 @@
 import { normalizeDigits } from './InboundLinkingHelpers.js';
 
 export class ActiveRequestTracker extends Map {
+  defaultTimeoutMs: any;
+  timers: any;
+
   constructor(defaultTimeoutMs = 90000) {
     super();
     this.defaultTimeoutMs = defaultTimeoutMs;
@@ -23,7 +26,7 @@ export class ActiveRequestTracker extends Map {
   /**
    * Set compatibility: add phone with current timestamp
    */
-  add(phone) {
+  add(phone: any) {
     this.start(phone);
     return this;
   }
@@ -36,7 +39,7 @@ export class ActiveRequestTracker extends Map {
    * @param {number} [timeoutMs]
    * @returns {boolean}
    */
-  isActive(phone, timeoutMs = this.defaultTimeoutMs) {
+  isActive(phone: any, timeoutMs = this.defaultTimeoutMs) {
     if (!phone) return false;
     const digits = normalizeDigits(phone);
     const entry = this.get(phone) ?? this.get(digits) ?? this.get(`+${digits}`);
@@ -57,7 +60,7 @@ export class ActiveRequestTracker extends Map {
    * @param {string} phone
    * @param {number} [timeoutMs]
    */
-  start(phone, timeoutMs = this.defaultTimeoutMs) {
+  start(phone: any, timeoutMs = this.defaultTimeoutMs) {
     if (!phone) return;
     const digits = normalizeDigits(phone);
     const now = Date.now();
@@ -85,7 +88,7 @@ export class ActiveRequestTracker extends Map {
    *
    * @param {string} [phone] - If omitted, clears all entries (Map.prototype.clear)
    */
-  clear(phone) {
+  clear(phone?: any) {
     if (!phone) {
       for (const t of this.timers.values()) {
         clearTimeout(t);

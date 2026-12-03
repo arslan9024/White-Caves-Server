@@ -16,7 +16,12 @@
 import reactionMemoryStore from "../whatsapp/ReactionMemoryStore.js";
 
 class ReactionTracker {
-  constructor(mongoDb) {
+  db: any;
+  logger: any;
+  reactionsCollection: any;
+  memoryStore: any;
+
+  constructor(mongoDb: any) {
     this.db = mongoDb;
     this.logger = console;
     this.reactionsCollection = 'reactions';
@@ -28,7 +33,7 @@ class ReactionTracker {
    * @param {Reaction} reaction - Reaction object from event
    * @returns {Promise<Object>} Stored reaction data
    */
-  async trackReaction(reaction) {
+  async trackReaction(reaction: any) {
     try {
       const reactionData = {
         messageId: reaction.msg?.id?.id || reaction.msg?.id || reaction.msgId?._serialized || reaction.msgId?.id || reaction.id?._serialized || 'unknown',
@@ -47,7 +52,7 @@ class ReactionTracker {
           await collection.insertOne(reactionData);
           this.logger.log(`📊 Reaction tracked in MongoDB: ${reaction.reaction} from ${reaction.from}`);
           return reactionData;
-        } catch (dbError) {
+        } catch (dbError: any) {
           this.logger.warn(`⚠️  MongoDB error, using memory store:`, dbError.message);
         }
       }
@@ -67,7 +72,7 @@ class ReactionTracker {
    * @param {string} messageId - WhatsApp message ID
    * @returns {Promise<Array>} Array of reactions
    */
-  async getMessageReactions(messageId) {
+  async getMessageReactions(messageId: any) {
     try {
       // Try MongoDB first
       if (this.db) {
@@ -76,7 +81,7 @@ class ReactionTracker {
           const reactions = await collection.find({ messageId }).toArray();
           this.logger.log(`📊 Found ${reactions.length} reactions in MongoDB for message ${messageId}`);
           return reactions;
-        } catch (dbError) {
+        } catch (dbError: any) {
           this.logger.warn(`⚠️  MongoDB error, using memory store:`, dbError.message);
         }
       }
@@ -99,7 +104,7 @@ class ReactionTracker {
    * @param {Array} reactions - Array of reaction objects
    * @returns {Object} Sentiment metrics
    */
-  calculateSentiment(reactions) {
+  calculateSentiment(reactions: any) {
     const sentimentMap = {
       '❤️': 2,   // Love
       '😂': 1,   // Laugh/Positive
@@ -114,9 +119,9 @@ class ReactionTracker {
     let negative = 0;
     let neutral = 0;
 
-    reactions.forEach((reaction) => {
+    reactions.forEach((reaction: any) => {
       const emoji = reaction.emoji;
-      const score = sentimentMap[emoji] || 0;
+      const score = (sentimentMap as Record<string, any>)[emoji] || 0;
 
       totalScore += score;
       if (score > 0) positive++;
@@ -143,14 +148,14 @@ class ReactionTracker {
    * @param {Object} options - Query options {startDate, endDate, limit}
    * @returns {Promise<Object>} Reaction statistics
    */
-  async getChatReactionStats(chatId, options = {}) {
+  async getChatReactionStats(chatId: any, options: Record<string, any> = {}) {
     try {
       if (!this.db) {
         return null;
       }
 
       const collection = this.db.collection(this.reactionsCollection);
-      const query = { chatId };
+      const query: Record<string, any> = { chatId };
 
       if (options.startDate || options.endDate) {
         query.timestamp = {};
@@ -165,8 +170,8 @@ class ReactionTracker {
         .toArray();
 
       // Group by emoji
-      const emojiCount = {};
-      reactions.forEach((reaction) => {
+      const emojiCount: Record<string, any> = {};
+      reactions.forEach((reaction: any) => {
         emojiCount[reaction.emoji] = (emojiCount[reaction.emoji] || 0) + 1;
       });
 
@@ -177,7 +182,7 @@ class ReactionTracker {
         totalReactions: reactions.length,
         emojiBreakdown: emojiCount,
         sentiment,
-        topEmoji: Object.entries(emojiCount).sort((a, b) => b[1] - a[1])[0],
+        topEmoji: Object.entries(emojiCount).sort((a: any, b: any) => b[1] - a[1])[0],
         recentReactions: reactions.slice(0, 10),
       };
     } catch (error: any) {
@@ -192,7 +197,7 @@ class ReactionTracker {
    * @param {number} limit - Number of results
    * @returns {Promise<Array>} Most reacted messages
    */
-  async getMostReactedMessages(chatId, limit = 10) {
+  async getMostReactedMessages(chatId: any, limit = 10) {
     try {
       if (!this.db) {
         return [];
@@ -223,14 +228,14 @@ class ReactionTracker {
    * @param {string} chatId - Optional: filter by chat
    * @returns {Promise<String>} Most used emoji
    */
-  async getUserFavoriteEmoji(userId, chatId = null) {
+  async getUserFavoriteEmoji(userId: any, chatId = null) {
     try {
       if (!this.db) {
         return null;
       }
 
       const collection = this.db.collection(this.reactionsCollection);
-      const query = { userId };
+      const query: Record<string, any> = { userId };
       if (chatId) query.chatId = chatId;
 
       const favoriteEmoji = await collection
@@ -261,14 +266,14 @@ class ReactionTracker {
    * @param {string} chatId - Optional: specific chat
    * @returns {Promise<Object>} Reaction report
    */
-  async generateReport(startDate, endDate, chatId = null) {
+  async generateReport(startDate: any, endDate: any, chatId = null) {
     try {
       if (!this.db) {
         return null;
       }
 
       const collection = this.db.collection(this.reactionsCollection);
-      const query = {
+      const query: Record<string, any> = {
         timestamp: {
           $gte: startDate,
           $lte: endDate,
@@ -281,8 +286,8 @@ class ReactionTracker {
       const sentiment = this.calculateSentiment(reactions);
 
       // Emoji breakdown
-      const emojiBreakdown = {};
-      reactions.forEach((r) => {
+      const emojiBreakdown: Record<string, any> = {};
+      reactions.forEach((r: any) => {
         emojiBreakdown[r.emoji] = (emojiBreakdown[r.emoji] || 0) + 1;
       });
 
@@ -293,7 +298,7 @@ class ReactionTracker {
         emojiBreakdown,
         sentiment,
         averagePerMessage: reactions.length > 0 ? reactions.length.toFixed(2) : 0,
-        topEmoji: Object.entries(emojiBreakdown).sort((a, b) => b[1] - a[1])[0],
+        topEmoji: Object.entries(emojiBreakdown).sort((a: any, b: any) => b[1] - a[1])[0],
         reportGeneratedAt: new Date(),
       };
     } catch (error: any) {

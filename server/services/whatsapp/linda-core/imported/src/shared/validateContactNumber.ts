@@ -1,4 +1,4 @@
-export const validateContactNumber= (Number) => {
+export const validateContactNumber= (Number: any) => {
     let res = (String(Number) || Number || '')
     .replace(/[^\d]/g, '')
     .replace(/^0+|(?<=971)0+/g, "");

@@ -6,7 +6,7 @@
 import { isPrimaryMasterLinked } from './bridgeUtils.js';
 
 export const monitoringCommands = {
-  async handleRecover(msg, args = []) {
+  async handleRecover(this: any, msg: any, args: any[] = []) {
     if (!args.length) {
       await msg.reply('Usage: linda recover <+phone>');
       return;
@@ -21,7 +21,7 @@ export const monitoringCommands = {
     await msg.reply(success ? '✅ Recovery completed.' : '⚠️ Recovery attempted. Check terminal for details.');
   },
 
-  async handleStatus(msg) {
+  async handleStatus(this: any, msg: any) {
     const masterPhone = this.accountConfigManager?.getMasterPhoneNumber();
     const isLinked = isPrimaryMasterLinked(this.accountConfigManager, this.deviceLinkedManager);
     await msg.reply(`
@@ -36,7 +36,7 @@ export const monitoringCommands = {
 `);
   },
 
-  async handleHealthStatus(msg, args = []) {
+  async handleHealthStatus(this: any, msg: any, args: any[] = []) {
     if (args.length) {
       if (!this.deviceLinkedManager?.getDevice) {
         await msg.reply('❌ Device health not available (device manager missing).');
@@ -60,7 +60,7 @@ export const monitoringCommands = {
     await msg.reply('❌ Health dashboard not available.');
   },
 
-  async handleAccounts(msg) {
+  async handleAccounts(this: any, msg: any) {
     if (!this.accountConfigManager?.getAllAccounts) {
       await msg.reply('❌ Account configuration not available.');
       return;
@@ -70,7 +70,7 @@ export const monitoringCommands = {
       await msg.reply('ℹ️ No accounts configured.');
       return;
     }
-    const lines = accounts.map((a) => {
+    const lines = accounts.map((a: any) => {
       const device = this.deviceLinkedManager?.getDevice?.(a.phoneNumber);
       const icon = device?.isOnline ? '🟢' : '🔴';
       return `${icon} ${a.displayName} (${a.phoneNumber}) [${a.role || 'unknown'}]`;
@@ -78,7 +78,7 @@ export const monitoringCommands = {
     await msg.reply(`📱 Accounts (${accounts.length})\n${lines.join('\n')}`);
   },
 
-  async handleStats(msg, args = []) {
+  async handleStats(this: any, msg: any, args: any[] = []) {
     if (!args.length) {
       await msg.reply('Usage: linda stats <+phone>');
       return;
@@ -98,7 +98,7 @@ export const monitoringCommands = {
     );
   },
 
-  async handleList(msg) {
+  async handleList(this: any, msg: any) {
     if (!this.terminalHealthDashboard?.listAllDevices) {
       await msg.reply('❌ Device list not available.');
       return;
@@ -107,7 +107,7 @@ export const monitoringCommands = {
     await this.sendOutput(msg, out, 'Device list unavailable');
   },
 
-  async handleDevice(msg, args = []) {
+  async handleDevice(this: any, msg: any, args: any[] = []) {
     if (!args.length) {
       await msg.reply('Usage: linda device <+phone>');
       return;
@@ -121,11 +121,11 @@ export const monitoringCommands = {
     await this.sendOutput(msg, out, `No device details for ${phone}`);
   },
 
-  async handleBridgeStats(msg) {
+  async handleBridgeStats(this: any, msg: any) {
     const topCommands = Object.entries(this.stats.commandsByName)
-      .sort((a, b) => b[1] - a[1])
+      .sort((a: any, b: any) => b[1] - a[1])
       .slice(0, 5)
-      .map(([name, count]) => `${name}: ${count}`)
+      .map(([name, count]: any) => `${name}: ${count}`)
       .join(', ') || 'none';
 
     await msg.reply(

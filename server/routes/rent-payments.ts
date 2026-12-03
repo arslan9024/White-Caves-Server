@@ -7,7 +7,7 @@ const router = express.Router();
 router.get('/', async (req: any, res: any) => {
   try {
     const { contractId, tenantId, landlordId, status, page = 1, limit = 20 } = req.query;
-    const filter = {};
+    const filter: Record<string, any> = {};
     if (contractId) filter.contractId = contractId;
     if (tenantId) filter.tenantId = tenantId;
     if (landlordId) filter.landlordId = landlordId;
@@ -101,18 +101,22 @@ router.put('/:id', async (req: any, res: any) => {
 router.post('/:id/mark-paid', async (req: any, res: any) => {
   try {
     const { amountPaid, transactionReference, paymentMethod, notes } = req.body;
+    const updateFields: Record<string, any> = {
+      status: 'paid',
+      paidDate: new Date(),
+      transactionReference,
+      paymentMethod,
+      notes,
+    };
+    if (amountPaid !== undefined) {
+      updateFields.amountPaid = amountPaid;
+    } else {
+      const existing = await RentPayment.findById(req.params.id);
+      if (existing) updateFields.amountPaid = existing.amount;
+    }
     const payment = await RentPayment.findByIdAndUpdate(
       req.params.id,
-      {
-        $set: {
-          status: 'paid',
-          paidDate: new Date(),
-          amountPaid: amountPaid || payment?.amount,
-          transactionReference,
-          paymentMethod,
-          notes,
-        },
-      },
+      { $set: updateFields },
       { new: true }
     );
     if (!payment) return res.status(404).json({ error: 'Payment not found' });

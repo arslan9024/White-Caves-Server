@@ -10,11 +10,11 @@ const SAFE_PLAN_FILENAME_REGEX = /^[a-zA-Z0-9._-]+\.md$/;
 const SAFE_PLAN_ID_REGEX = /^[a-zA-Z0-9_-]{1,128}$/;
 const IMPLEMENTED_STATUSES = new Set(['complete', 'completed', 'done', 'implemented', 'green']);
 
-function normalizeStatus(value) {
+function normalizeStatus(value: any) {
   return String(value || '').trim().toLowerCase();
 }
 
-function hasImplementedMarker(metadata, content) {
+function hasImplementedMarker(metadata: any, content: any) {
   const status = normalizeStatus(metadata?.status);
   if (IMPLEMENTED_STATUSES.has(status)) {
     return true;
@@ -32,7 +32,7 @@ function hasImplementedMarker(metadata, content) {
   return false;
 }
 
-function hasArchivedMarker(metadata) {
+function hasArchivedMarker(metadata: any) {
   if (metadata?.archived === true) {
     return true;
   }
@@ -43,7 +43,7 @@ function hasArchivedMarker(metadata) {
   }
 
   const tags = Array.isArray(metadata?.tags) ? metadata.tags : [];
-  return tags.some(tag => String(tag || '').trim().toLowerCase() === 'archived');
+  return tags.some((tag: any) => String(tag || '').trim().toLowerCase() === 'archived');
 }
 
 /**
@@ -51,19 +51,22 @@ function hasArchivedMarker(metadata) {
  * Plans are stored in the /plans directory with YAML frontmatter metadata
  */
 class PlanService {
+  plansFolder: any;
+  plansIndex: any;
+
   constructor(plansFolder = './plans') {
     this.plansFolder = path.resolve(plansFolder);
     this.plansIndex = new Map();
   }
 
-  validateFilename(filename) {
+  validateFilename(filename: any) {
     if (!SAFE_PLAN_FILENAME_REGEX.test(filename)) {
       throw new Error(`Invalid plan filename: ${filename}`);
     }
     return filename;
   }
 
-  validateIdentifier(identifier) {
+  validateIdentifier(identifier: any) {
     if (identifier.includes('.md')) {
       this.validateFilename(identifier);
       return identifier;
@@ -76,7 +79,7 @@ class PlanService {
     return identifier;
   }
 
-  resolvePlanPath(filename) {
+  resolvePlanPath(filename: any) {
     const safeFilename = this.validateFilename(filename);
     const resolvedPath = path.resolve(this.plansFolder, safeFilename);
 
@@ -88,7 +91,7 @@ class PlanService {
     return resolvedPath;
   }
 
-  async getParsedPlanFile(filepath) {
+  async getParsedPlanFile(filepath: any) {
     const fileContent = await fs.readFile(filepath, 'utf8');
     const { data: metadata, content } = matter(fileContent);
     return { metadata, content, fileContent };
@@ -119,7 +122,7 @@ class PlanService {
   async indexPlans() {
     try {
       const files = await fs.readdir(this.plansFolder);
-      const mdFiles = files.filter(f => f.endsWith('.md'));
+      const mdFiles = files.filter((f: any) => f.endsWith('.md'));
 
       for (const file of mdFiles) {
         try {
@@ -154,7 +157,7 @@ class PlanService {
   /**
    * CREATE - Create a new plan
    */
-  async createPlan(filename, content, metadata = {}) {
+  async createPlan(filename: any, content: any, metadata: Record<string, any> = {}) {
     try {
       const planId = metadata.id || uuidv4();
       const filepath = this.resolvePlanPath(filename);
@@ -203,7 +206,7 @@ class PlanService {
   /**
    * READ - Read a plan by ID or filename
    */
-  async readPlan(identifier) {
+  async readPlan(identifier: any) {
     try {
       let filepath;
       let planId;
@@ -212,7 +215,7 @@ class PlanService {
       // Determine if identifier is filename or ID
       if (identifier.includes('.md')) {
         filepath = this.resolvePlanPath(identifier);
-        const entry = Array.from(this.plansIndex.values()).find(p => p.filename === identifier);
+        const entry = (Array.from(this.plansIndex.values()) as any[]).find((p: any) => p.filename === identifier);
         planId = entry?.id || identifier.replace('.md', '');
       } else {
         const entry = this.plansIndex.get(identifier);
@@ -244,7 +247,7 @@ class PlanService {
   /**
    * UPDATE - Update a plan
    */
-  async updatePlan(identifier, updates) {
+  async updatePlan(identifier: any, updates: any) {
     try {
       const plan = await this.readPlan(identifier);
 
@@ -286,7 +289,7 @@ class PlanService {
   /**
    * DELETE - Delete a plan
    */
-  async deletePlan(identifier) {
+  async deletePlan(identifier: any) {
     try {
       const plan = await this.readPlan(identifier);
       if (!hasArchivedMarker(plan.metadata) || !hasImplementedMarker(plan.metadata, plan.content)) {
@@ -317,14 +320,14 @@ class PlanService {
   /**
    * LIST - List all plans with optional filtering
    */
-  async listPlans(filter = {}) { return listPlansHelper(this, filter); }
-  async searchPlans(query) { return searchPlansHelper(this, query); }
-  async mergePlans(planIds, outputFilename, metadata = {}) { return mergePlansHelper(this, planIds, outputFilename, metadata); }
+  async listPlans(filter: Record<string, any> = {}) { return listPlansHelper(this, filter); }
+  async searchPlans(query: any) { return searchPlansHelper(this, query); }
+  async mergePlans(planIds: any, outputFilename: any, metadata: Record<string, any> = {}) { return mergePlansHelper(this, planIds, outputFilename, metadata); }
   async getPlanStats() { return getPlanStatsHelper(this); }
 
 }
 
-let planServiceInstance = null;
+let planServiceInstance: PlanService | null = null;
 export async function getPlanService() {
   if (!planServiceInstance) {
     planServiceInstance = new PlanService('./plans');

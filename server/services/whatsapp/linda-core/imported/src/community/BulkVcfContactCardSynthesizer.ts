@@ -10,8 +10,8 @@ export class BulkVcfContactCardSynthesizer {
    * @param {Array<{ name: string, phone: string, agency: string, brn: string }>} contacts
    * @returns {string} Raw VCF payload
    */
-  synthesizeVcf(contacts = []) {
-    const cards = [];
+  synthesizeVcf(contacts: any[] = []) {
+    const cards: any[] = [];
 
     for (const c of contacts) {
       const cleanPhone = (c.phone || '').replace(/[^0-9+]/g, '');

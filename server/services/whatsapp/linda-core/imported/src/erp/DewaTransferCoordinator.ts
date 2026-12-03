@@ -14,7 +14,7 @@ export class DewaTransferCoordinator {
    * @param {string} transferData.buyerPhone
    * @returns {Object}
    */
-  coordinateDewaTransfer(transferData) {
+  coordinateDewaTransfer(transferData: any) {
     const isVilla = (transferData.propertyType || '').toLowerCase().includes('villa');
     const depositAed = isVilla ? 4000 : 2000; // DEWA standard residential security deposit
 

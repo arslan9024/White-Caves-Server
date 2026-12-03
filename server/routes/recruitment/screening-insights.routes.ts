@@ -18,14 +18,14 @@ router.get('/candidates/:candidate_id/screening-scores', async (req: any, res: a
     const scores = await ctx.prisma.candidateScore.findMany({
       where: { candidate_id },
       include: { job: true },
-      orderBy: { created_at: 'desc' },
+      orderBy: { created_at: 'desc' } as any,
     });
 
     res.status(200).json({
       success: true,
       candidate_id,
       total_applications: scores.length,
-      scores: scores.map(score => ({
+      scores: scores.map((score: any) => ({
         job: {
           id: score.job.id,
           title: score.job.title,
@@ -62,7 +62,7 @@ router.post('/candidates/:candidate_id/extract-resume', async (req: any, res: an
     const { candidate_id } = req.params;
 
     // Get candidate with latest resume
-    const candidate = await ctx.prisma.candidate.findUnique({
+    const candidate: any = await (ctx.prisma.candidate as any).findUnique({
       where: { id: candidate_id },
       include: {
         resumeUploads: {
@@ -87,7 +87,7 @@ router.post('/candidates/:candidate_id/extract-resume', async (req: any, res: an
     const resumeUpload = candidate.resumeUploads[0];
 
     // Extract text from resume
-    const extracted = await ResumeParserService.extractTextFromResume(resumeUpload.file_path);
+    const extracted: any = await ResumeParserService.extractTextFromResume(resumeUpload.file_path);
 
     // Parse resume text to extract data
     const parsedData = ResumeParserService.parseResumeText(extracted.text);
@@ -101,7 +101,7 @@ router.post('/candidates/:candidate_id/extract-resume', async (req: any, res: an
     });
 
     // Update extraction status
-    await ctx.prisma.resumeUpload.update({
+    await (ctx.prisma as any).resumeUpload.update({
       where: { id: resumeUpload.id },
       data: {
         extraction_status: 'completed',

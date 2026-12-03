@@ -79,7 +79,7 @@ export interface TenancyDealState {
 }
 
 export function getStageSpec(stage: LeasingDealStage): StageRuleSpec {
-  const spec = LEASING_12_STAGE_FORMULA.find(s => s.stage === stage);
+  const spec = LEASING_12_STAGE_FORMULA.find((s: any) => s.stage === stage);
   if (!spec) throw new Error(`Unknown leasing stage: ${stage}`);
   return spec;
 }
@@ -182,7 +182,7 @@ export function advanceTenancyStage(input: {
     });
   }
 
-  const nextSpecAfter = LEASING_12_STAGE_FORMULA.find(s => s.order === nextSpec.order + 1);
+  const nextSpecAfter = LEASING_12_STAGE_FORMULA.find((s: any) => s.order === nextSpec.order + 1);
   const driveStagePath = `${updated.area}/${updated.project}/${updated.unitNumber}/${nextSpec.driveSubfolder}`;
 
   return {

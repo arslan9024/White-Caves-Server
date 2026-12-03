@@ -14,7 +14,7 @@ export class SatelliteConstructionTracker {
    * @param {string} project.scheduledHandover - e.g. '2026-Q4'
    * @returns {Object} Construction health milestone analysis
    */
-  evaluateMilestoneHealth(project = {}) {
+  evaluateMilestoneHealth(project: Record<string, any> = {}) {
     const { projectName = 'Off-Plan Project', completionPercent = 0, scheduledHandover = 'TBD' } = project;
 
     let stage = 'SHORING_EXCAVATION';

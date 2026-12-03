@@ -55,7 +55,7 @@ export async function shutdownAllWhatsAppEngines(timeoutMs = 8_000): Promise<voi
   const list = getAllWhatsAppEngines();
   if (list.length === 0) return;
   await Promise.race([
-    Promise.allSettled(list.map(engine => engine.disconnect())),
-    new Promise<void>(resolve => setTimeout(resolve, timeoutMs)),
+    Promise.allSettled(list.map((engine: any) => engine.disconnect())),
+    new Promise<void>((resolve: any) => setTimeout(resolve, timeoutMs)),
   ]);
 }

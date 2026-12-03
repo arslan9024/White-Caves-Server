@@ -21,7 +21,7 @@ describe('NinaCampaignAntiBanScheduler — Full Fleet Anti-Ban Staging', () => {
 
   it('verifies all 7 active accounts are enrolled as hunters', () => {
     expect(NINA_HUNTER_FLEET.length).toBe(7);
-    const phones = NINA_HUNTER_FLEET.map(a => a.phoneNumber);
+    const phones = NINA_HUNTER_FLEET.map((a: any) => a.phoneNumber);
     expect(phones).toContain('+971505760056'); // Primary Master
     expect(phones).toContain('+971505110636'); // SIM 03
     expect(phones).toContain('+971563616136'); // Master 11

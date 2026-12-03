@@ -38,7 +38,14 @@ class Logger {
    * @param {boolean} options.colorize - Use colored output
    * @param {boolean} options.includeTimestamp - Include timestamp in logs
    */
-  constructor(options = {}) {
+  name: any;
+  level: any;
+  logFile: any;
+  colorize: any;
+  includeTimestamp: any;
+  metrics: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.name = options.name || 'GoogleIntegration';
     this.level = options.level || 'INFO';
     this.logFile = options.logFile || null;
@@ -68,7 +75,7 @@ class Logger {
    * @param {any} data - Additional data
    * @returns {string} Formatted message
    */
-  formatMessage(level, message, data = null) {
+  formatMessage(level: any, message: any, data: any = null) {
     let formattedMessage = '';
 
     // Add timestamp
@@ -105,15 +112,15 @@ class Logger {
    * @param {any} data - Additional data
    * @private
    */
-  write(level, message, data = null) {
-    const levelObj = LOG_LEVELS[level];
+  write(level: any, message: any, data: any = null) {
+    const levelObj = (LOG_LEVELS as Record<string, any>)[level];
 
     if (!levelObj) {
       return; // Invalid level
     }
 
     // Check if we should log this level
-    const currentLevelObj = LOG_LEVELS[this.level];
+    const currentLevelObj = (LOG_LEVELS as Record<string, any>)[this.level];
     if (levelObj.level > currentLevelObj.level) {
       return; // Don't log if level is below threshold
     }
@@ -161,7 +168,7 @@ class Logger {
    * @param {string} message - Log message
    * @param {any} data - Additional data
    */
-  error(message, data = null) {
+  error(message: any, data: any = null) {
     this.write('ERROR', message, data);
   }
 
@@ -170,7 +177,7 @@ class Logger {
    * @param {string} message - Log message
    * @param {any} data - Additional data
    */
-  warn(message, data = null) {
+  warn(message: any, data: any = null) {
     this.write('WARN', message, data);
   }
 
@@ -179,7 +186,7 @@ class Logger {
    * @param {string} message - Log message
    * @param {any} data - Additional data
    */
-  info(message, data = null) {
+  info(message: any, data: any = null) {
     this.write('INFO', message, data);
   }
 
@@ -188,7 +195,7 @@ class Logger {
    * @param {string} message - Log message
    * @param {any} data - Additional data
    */
-  debug(message, data = null) {
+  debug(message: any, data: any = null) {
     this.write('DEBUG', message, data);
   }
 
@@ -197,7 +204,7 @@ class Logger {
    * @param {string} message - Log message
    * @param {any} data - Additional data
    */
-  trace(message, data = null) {
+  trace(message: any, data: any = null) {
     this.write('TRACE', message, data);
   }
 
@@ -207,7 +214,7 @@ class Logger {
    * @param {string} method - HTTP method
    * @param {string} url - Request URL
    */
-  logRequest(service, method, url) {
+  logRequest(service: any, method: any, url: any) {
     this.debug(`${service} API Request`, { method, url });
   }
 
@@ -217,7 +224,7 @@ class Logger {
    * @param {number} status - HTTP status code
    * @param {number} duration - Duration in ms
    */
-  logResponse(service, status, duration) {
+  logResponse(service: any, status: any, duration: any) {
     this.debug(`${service} API Response`, { status, duration: `${duration}ms` });
   }
 
@@ -227,8 +234,8 @@ class Logger {
    * @param {string} error - Error message
    * @param {number} code - Error code
    */
-  logApiError(service, error, code = null) {
-    const data = { service, error };
+  logApiError(service: any, error: any, code: any = null) {
+    const data: Record<string, any> = { service, error };
     if (code) data.code = code;
     this.error(`API Error: ${service}`, data);
   }
@@ -238,7 +245,7 @@ class Logger {
    * @param {string} event - Event name (login, logout, refresh_token, etc.)
    * @param {string} account - Account email
    */
-  logAuthEvent(event, account) {
+  logAuthEvent(event: any, account: any) {
     this.info(`Authentication Event: ${event}`, { account });
   }
 
@@ -267,8 +274,8 @@ class Logger {
    * Set log level
    * @param {string} level - New log level
    */
-  setLevel(level) {
-    if (LOG_LEVELS[level]) {
+  setLevel(level: any) {
+    if ((LOG_LEVELS as Record<string, any>)[level]) {
       this.level = level;
       this.info(`Log level changed to: ${level}`);
     }
@@ -279,14 +286,14 @@ class Logger {
 // SINGLETON INSTANCE
 // ============================================================================
 
-let loggerInstance = null;
+let loggerInstance: Logger | null = null;
 
 /**
  * Get or create logger instance
  * @param {Object} options - Logger options
  * @returns {Logger} Logger instance
  */
-function getLogger(options = {}) {
+function getLogger(options: Record<string, any> = {}) {
   if (!loggerInstance) {
     loggerInstance = new Logger({
       name: options.name || 'GoogleIntegration',

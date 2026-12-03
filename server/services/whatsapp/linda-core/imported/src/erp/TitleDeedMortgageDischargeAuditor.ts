@@ -15,7 +15,7 @@ export class TitleDeedMortgageDischargeAuditor {
    * @param {string} [titleData.liabilityLetterExpiryDate]
    * @returns {Object}
    */
-  auditMortgageDischarge(titleData) {
+  auditMortgageDischarge(titleData: any) {
     if (!titleData.isMortgaged) {
       return {
         isMortgaged: false,

@@ -83,8 +83,8 @@ describe('leadWorkflowService', () => {
     });
 
     expect(timeline[0]?.type).toBe('viewing');
-    expect(timeline.some(entry => entry.type === 'inquiry')).toBe(true);
-    expect(timeline.some(entry => entry.type === 'whatsapp')).toBe(true);
+    expect(timeline.some((entry: any) => entry.type === 'inquiry')).toBe(true);
+    expect(timeline.some((entry: any) => entry.type === 'whatsapp')).toBe(true);
   });
 
   it('sends assignee and manager SLA escalations for severely overdue leads', async () => {

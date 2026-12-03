@@ -62,7 +62,22 @@ export function formatFreshGreeting(ownerName = '') {
 }
 
 export class DamacHills2CampaignManager {
-  constructor(deps = {}) {
+  quotaFile: any;
+  registryFile: any;
+  accountConfigManager: any;
+  accountClients: any;
+  sheetSource: any;
+  dailyLimitPerAccount: any;
+  dispatchPool: any;
+  warmupScheduler: any;
+  jitterScheduler: any;
+  schedulePacer: any;
+  categorizer: any;
+  crmSyncer: any;
+  sleep: any;
+  enforceQuietHours: any;
+
+  constructor(deps: Record<string, any> = {}) {
     this.quotaFile = deps.quotaFile || path.resolve('data', 'outreach', 'daily-quota.json');
     this.registryFile = deps.registryFile || path.resolve('data', 'outreach', 'dispatched-owners.json');
     this.accountConfigManager = deps.accountConfigManager || null;
@@ -85,7 +100,7 @@ export class DamacHills2CampaignManager {
     });
     this.categorizer = deps.categorizer || inboundIntentCategorizer;
     this.crmSyncer = deps.crmSyncer || syncLeadToCrm;
-    this.sleep = deps.sleep || ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
+    this.sleep = deps.sleep || ((ms: any) => new Promise((resolve: any) => setTimeout(resolve, ms)));
     this.enforceQuietHours = deps.enforceQuietHours ?? false;
   }
 
@@ -112,7 +127,7 @@ export class DamacHills2CampaignManager {
   /**
    * Sync outreach status back to Google Sheets if configured.
    */
-  async _syncSheetStatus(lead, statusText, options = {}) {
+  async _syncSheetStatus(lead: any, statusText: any, options: Record<string, any> = {}) {
     const sheetSource = options.sheetSource || this.sheetSource;
     if (!sheetSource || !lead.rowIndex || !options.mainValues) return;
     try {
@@ -136,21 +151,21 @@ export class DamacHills2CampaignManager {
         const today = this.getTodayKey();
         return raw[today] || {};
       }
-    } catch (_) {
+    } catch (_: any) {
       /* fallback empty */
     }
     return {};
   }
 
-  saveQuota(todayQuota) {
+  saveQuota(todayQuota: any) {
     try {
       fs.mkdirSync(path.dirname(this.quotaFile), { recursive: true });
       const today = this.getTodayKey();
-      let all = {};
+      let all: Record<string, any> = {};
       if (fs.existsSync(this.quotaFile)) {
         try {
           all = JSON.parse(fs.readFileSync(this.quotaFile, 'utf8')) || {};
-        } catch (_) {}
+        } catch (_: any) {}
       }
       all[today] = todayQuota;
       fs.writeFileSync(this.quotaFile, JSON.stringify(all, null, 2), 'utf8');
@@ -167,11 +182,11 @@ export class DamacHills2CampaignManager {
       if (fs.existsSync(this.registryFile)) {
         return JSON.parse(fs.readFileSync(this.registryFile, 'utf8')) || {};
       }
-    } catch (_) {}
+    } catch (_: any) {}
     return {};
   }
 
-  saveDispatchedRegistry(registry) {
+  saveDispatchedRegistry(registry: any) {
     try {
       fs.mkdirSync(path.dirname(this.registryFile), { recursive: true });
       fs.writeFileSync(this.registryFile, JSON.stringify(registry, null, 2), 'utf8');
@@ -180,7 +195,7 @@ export class DamacHills2CampaignManager {
     }
   }
 
-  recordDispatchedOwner(lead, sendingAgent, messageId = null) {
+  recordDispatchedOwner(lead: any, sendingAgent: any, messageId: any = null) {
     const key = phoneKey(lead.phone);
     if (!key) return null;
     const registry = this.loadDispatchedRegistry();
@@ -199,7 +214,7 @@ export class DamacHills2CampaignManager {
     return registry[key];
   }
 
-  getDispatchedOwner(phone) {
+  getDispatchedOwner(phone: any) {
     const key = phoneKey(phone);
     if (!key) return null;
     const registry = this.loadDispatchedRegistry();
@@ -209,7 +224,7 @@ export class DamacHills2CampaignManager {
   /**
    * Track WhatsApp message delivery/read receipt acks (1=SENT, 2=DELIVERED, 3=READ, 4=PLAYED).
    */
-  recordDeliveryReceipt(phoneOrJid, ackStatus, messageId = null) {
+  recordDeliveryReceipt(phoneOrJid: any, ackStatus: any, messageId = null) {
     const key = phoneKey(phoneOrJid);
     if (!key) return null;
     const registry = this.loadDispatchedRegistry();
@@ -217,7 +232,7 @@ export class DamacHills2CampaignManager {
     if (!entry) return null;
 
     const statusLabels = { 1: 'SENT', 2: 'DELIVERED', 3: 'READ', 4: 'PLAYED' };
-    const statusLabel = typeof ackStatus === 'number' ? (statusLabels[ackStatus] || 'DELIVERED') : String(ackStatus).toUpperCase();
+    const statusLabel = typeof ackStatus === 'number' ? ((statusLabels as Record<string, any>)[ackStatus] || 'DELIVERED') : String(ackStatus).toUpperCase();
     entry.receiptStatus = statusLabel;
     entry.receiptUpdatedAt = new Date().toISOString();
     if (messageId) entry.lastMessageId = messageId;
@@ -228,7 +243,7 @@ export class DamacHills2CampaignManager {
   /**
    * Get dynamic daily limit for an account via AccountWarmupScheduler (1/day cold -> 12-15/day warmed up).
    */
-  getAccountDailyLimit(accountPhone) {
+  getAccountDailyLimit(accountPhone: any) {
     if (typeof this.dailyLimitPerAccount === 'number') {
       return this.dailyLimitPerAccount;
     }
@@ -239,13 +254,13 @@ export class DamacHills2CampaignManager {
     return 1;
   }
 
-  getUsage(accountPhone) {
+  getUsage(accountPhone: any) {
     const todayQuota = this.loadQuota();
     const key = phoneKey(accountPhone);
     return Number(todayQuota[key] || 0);
   }
 
-  recordUsage(accountPhone) {
+  recordUsage(accountPhone: any) {
     const todayQuota = this.loadQuota();
     const key = phoneKey(accountPhone);
     todayQuota[key] = (todayQuota[key] || 0) + 1;
@@ -253,7 +268,7 @@ export class DamacHills2CampaignManager {
     if (this.warmupScheduler && typeof this.warmupScheduler.recordSend === 'function') {
       try {
         this.warmupScheduler.recordSend(accountPhone);
-      } catch (_) {}
+      } catch (_: any) {}
     }
     return todayQuota[key];
   }
@@ -265,7 +280,7 @@ export class DamacHills2CampaignManager {
   findAvailableAccount() {
     const clients = this.accountClients || services.get('accountClients') || new Map();
     const todayQuota = this.loadQuota();
-    const clientEntries = Array.from(clients.entries());
+    const clientEntries: any[] = Array.from(clients.entries());
     if (clientEntries.length === 0) return null;
 
     // Register all active clients in the dispatch pool
@@ -279,7 +294,7 @@ export class DamacHills2CampaignManager {
       const candidatePhone = this.dispatchPool.acquireNextSender();
       if (!candidatePhone) break;
 
-      const matchedEntry = clientEntries.find(([p]) => phoneKey(p) === phoneKey(candidatePhone));
+      const matchedEntry = clientEntries.find(([p]: any) => phoneKey(p) === phoneKey(candidatePhone));
       if (!matchedEntry) continue;
 
       const [accountPhone, client] = matchedEntry;
@@ -308,7 +323,7 @@ export class DamacHills2CampaignManager {
   /**
    * Process a single Damac Hills 2 property owner candidate.
    */
-  async processLead(lead, options = {}) {
+  async processLead(lead: any, options: Record<string, any> = {}) {
     if (outreachSafetyController.isPaused()) {
       const state = outreachSafetyController.getState();
       logger.warn(`🛑 Cold outreach is currently PAUSED (${state.reason || 'Safety switch'}). Skipping lead.`);
@@ -452,7 +467,7 @@ export class DamacHills2CampaignManager {
    * Trigger an immediate compliant batch run across all linked accounts for a target cluster.
    * Enforces UAE quiet hours (09:00-20:00 GST), warmup limits (1 to 15/day), and 15s-45s Gaussian jitter.
    */
-  async dispatchNowBatch(clusterInput = 'ALL', options = {}) {
+  async dispatchNowBatch(clusterInput = 'ALL', options: Record<string, any> = {}) {
     if (outreachSafetyController.isPaused()) {
       const state = outreachSafetyController.getState();
       return {
@@ -487,13 +502,13 @@ export class DamacHills2CampaignManager {
       if (clusterKey === 'ALL') {
         leads = Object.values(CLUSTER_SAMPLE_LEADS).flat();
       } else {
-        leads = CLUSTER_SAMPLE_LEADS[clusterKey] || [
+        leads = (CLUSTER_SAMPLE_LEADS as Record<string, any>)[clusterKey] || [
           { name: `${clusterKey} Owner`, phone: '+971504128890', community: 'Damac Hills 2', cluster: clusterKey, unit: `${clusterKey} Villa 1` },
         ];
       }
     }
 
-    const results = [];
+    const results: any[] = [];
     const skipJitterSleep = Boolean(options.instant || options.dryRun);
 
     for (let i = 0; i < leads.length; i++) {
@@ -511,10 +526,10 @@ export class DamacHills2CampaignManager {
       if (res.action === 'quota_exhausted_for_today') break;
     }
 
-    const dispatchedCount = results.filter(r =>
+    const dispatchedCount = results.filter((r: any) =>
       r.action === 'fresh_greeting_sent' || r.action === 'fresh_greeting_simulated'
     ).length;
-    const supervisorReminders = results.filter(r =>
+    const supervisorReminders = results.filter((r: any) =>
       r.action === 'supervisor_reminder_dispatched' || r.action === 'supervisor_reminder_simulated'
     ).length;
     const skippedCount = results.length - dispatchedCount - supervisorReminders;
@@ -538,12 +553,12 @@ export class DamacHills2CampaignManager {
    *   2. Sync lead to White-Caves-Server CRM via whiteCavesServerBridge.
    *   3. Forward an instant VIP alert to Primary Master (+971505760056) with unit, cluster, phone, and reply text.
    */
-  async handleOwnerReply({ ownerPhone, replyText, receivingAgentPhone, ownerMeta = {}, primaryClient = null }) {
+  async handleOwnerReply({ ownerPhone, replyText, receivingAgentPhone, ownerMeta = {}, primaryClient = null }: any) {
     const cleanOwner = phoneKey(ownerPhone);
     const formattedPhone = `+${cleanOwner}`;
     const storedOwner = this.getDispatchedOwner(cleanOwner) || {};
     const pendingList = supervisorFollowUpTracker.getPendingAssignments?.() || [];
-    const pendingMatch = pendingList.find(p => phoneKey(p.clientPhone) === cleanOwner) || {};
+    const pendingMatch = pendingList.find((p: any) => phoneKey(p.clientPhone) === cleanOwner) || {};
 
     const ownerName = ownerMeta.name || storedOwner.name || pendingMatch.ownerName || 'DAMAC Hills 2 Owner';
     const unit = ownerMeta.unit || storedOwner.unit || pendingMatch.unit || 'Villa';
@@ -555,7 +570,7 @@ export class DamacHills2CampaignManager {
 
     const intent = this.categorizer.categorize(replyText);
 
-    let crmSync = { success: false };
+    let crmSync: any = { success: false };
     try {
       crmSync = await this.crmSyncer({
         phone: formattedPhone,

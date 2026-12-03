@@ -22,6 +22,7 @@ export function driveOAuth(): InstanceType<typeof google.auth.OAuth2> {
 }
 export class DriveGoogle {
   private readonly api;
+
   constructor(auth: InstanceType<typeof google.auth.OAuth2>) {
     this.api = google.drive({ version: 'v3', auth });
   }

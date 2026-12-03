@@ -50,7 +50,7 @@ import GoogleSheetsManager from '../integrations/google/GoogleSheetsManager.js';
  * @param {Object} params.sharedContext
  * @returns {Promise<Object>} Initialized instances
  */
-export async function initLinkingAndCredentialManagers({ logBot, sessionStateManager, sharedContext }) {
+export async function initLinkingAndCredentialManagers({ logBot, sessionStateManager, sharedContext }: any) {
   const googleServiceAccountManager = new GoogleServiceAccountManager();
   logBot('✅ GoogleServiceAccountManager initialized', 'success');
   services.register('googleServiceAccountManager', googleServiceAccountManager);
@@ -122,7 +122,7 @@ export async function initLinkingAndCredentialManagers({ logBot, sessionStateMan
  * @param {Object} params.googleServiceAccountManager
  * @returns {Promise<Object>} Initialized instances
  */
-export async function initResilienceAndAnalyticsManagers({ logBot, terminalHealthDashboard, googleServiceAccountManager }) {
+export async function initResilienceAndAnalyticsManagers({ logBot, terminalHealthDashboard, googleServiceAccountManager }: any) {
   const autoAccountRelinkingManager = new AutoAccountRelinkingManager({
     unifiedAccountManager: null,
     terminalDashboard: terminalHealthDashboard,

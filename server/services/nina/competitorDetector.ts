@@ -252,7 +252,7 @@ export function scanMessage(
     addAlert(alert);
     console.info(
       `[CompetitorDetector] ${mentions.length} competitor mention(s) detected for lead ${leadId ?? 'unknown'}. ` +
-      mentions.map(m => m.competitor.displayName).join(', ')
+      mentions.map((m: any) => m.competitor.displayName).join(', ')
     );
   }
 
@@ -273,7 +273,7 @@ export function getRecentAlerts(limit = 20): CompetitorAlert[] {
  * Acknowledge an alert (mark as seen by agent).
  */
 export function acknowledgeAlert(alertId: string): boolean {
-  const alert = alertRing.find(a => a.alertId === alertId);
+  const alert = alertRing.find((a: any) => a.alertId === alertId);
   if (!alert) return false;
   alert.acknowledged = true;
   return true;

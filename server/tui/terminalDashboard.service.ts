@@ -112,7 +112,7 @@ export class TerminalDashboardService {
     if (typeof process.stdin.setRawMode === 'function') {
       process.stdin.setRawMode(true);
     }
-    process.stdin.on('keypress', (_str, key: { name?: string; ctrl?: boolean }) => {
+    process.stdin.on('keypress', (_str: any, key: { name?: string; ctrl?: boolean }) => {
       if (key?.ctrl && key.name === 'c') {
         this.options.onShutdown?.();
         return;
@@ -156,11 +156,11 @@ export class TerminalDashboardService {
       `=== COL B: DEDUPLICATED ERRORS (${errors.length}) ===`,
       ...(errors.length === 0
         ? ['(none)']
-        : errors.slice(-5).map(e => `[x${e.count}] ${formatTime(e.latestTimestamp)} ${e.errorCode} (${e.campaignId}): ${e.normalizedMessage}`)),
+        : errors.slice(-5).map((e: any) => `[x${e.count}] ${formatTime(e.latestTimestamp)} ${e.errorCode} (${e.campaignId}): ${e.normalizedMessage}`)),
       `=== LIVE CLEAN EVENT OUTPUT (${events.length}/15) ===`,
       ...(events.length === 0
         ? ['(waiting for events...)']
-        : events.slice(-15).map(ev => `${formatTime(ev.timestamp)} [${ev.level}] (${ev.campaignId}) ${ev.message}`)),
+        : events.slice(-15).map((ev: any) => `${formatTime(ev.timestamp)} [${ev.level}] (${ev.campaignId}) ${ev.message}`)),
     ];
 
     const rows = Math.max(colA.length, colB.length);

@@ -11,7 +11,7 @@ export class CsvExcelReportGenerator {
    * @param {any} val
    * @returns {string}
    */
-  escapeCell(val) {
+  escapeCell(val: any) {
     if (val === null || val === undefined) return '""';
     const str = String(val).replace(/"/g, '""');
     return `"${str}"`;
@@ -23,12 +23,12 @@ export class CsvExcelReportGenerator {
    * @param {Array<Object>} rows
    * @returns {string} UTF-8 CSV with Excel BOM
    */
-  generateCsv(headers = [], rows = []) {
+  generateCsv(headers: any[] = [], rows: any[] = []) {
     const bom = '\uFEFF'; // UTF-8 BOM for Microsoft Excel compatibility
-    const headerLine = headers.map(h => this.escapeCell(h)).join(',');
+    const headerLine = headers.map((h: any) => this.escapeCell(h)).join(',');
 
-    const dataLines = rows.map(row => {
-      return headers.map(h => this.escapeCell(row[h])).join(',');
+    const dataLines = rows.map((row: any) => {
+      return headers.map((h: any) => this.escapeCell(row[h])).join(',');
     });
 
     return bom + [headerLine, ...dataLines].join('\r\n');

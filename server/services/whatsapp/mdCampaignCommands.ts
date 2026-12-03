@@ -22,7 +22,7 @@ function summarize(mode: 'dry' | 'test', res: any): CampaignRunSummary {
   const plan: Array<{ assignedSim: string; status: string; error?: string }> = Array.isArray(res?.plan) ? res.plan : [];
   const bySim: Record<string, number> = {};
   for (const p of plan) bySim[p.assignedSim] = (bySim[p.assignedSim] ?? 0) + 1;
-  const failed = plan.filter(p => !['sent', 'dry_run'].includes(p.status));
+  const failed = plan.filter((p: any) => !['sent', 'dry_run'].includes(p.status));
   return {
     mode,
     at: new Date().toLocaleTimeString('en-GB', { hour12: false }),
@@ -31,18 +31,18 @@ function summarize(mode: 'dry' | 'test', res: any): CampaignRunSummary {
     dryRun: res?.dryRunCount ?? 0,
     failed: failed.length,
     bySim,
-    notes: [...new Set(failed.map(f => `${f.status}${f.error ? `: ${f.error}` : ''}`))].slice(0, 3),
+    notes: [...new Set(failed.map((f: any) => `${f.status}${f.error ? `: ${f.error}` : ''}`))].slice(0, 3),
   };
 }
 
 function formatSummary(s: CampaignRunSummary): string {
-  const sims = Object.entries(s.bySim).map(([sim, n]) => `• +${sim}: ${n}`).join('\n') || '• (none)';
+  const sims = Object.entries(s.bySim).map(([sim, n]: any) => `• +${sim}: ${n}`).join('\n') || '• (none)';
   return [
     `*CAMPAIGN ${s.mode === 'dry' ? 'DRY-RUN' : 'TEST SEND'}* (${s.at})`,
     `Total: ${s.total} | Sent: ${s.sent} | Dry: ${s.dryRun} | Failed: ${s.failed}`,
     `*SIM distribution*`,
     sims,
-    ...(s.notes.length ? ['*Notes*', ...s.notes.map(n => `• ${n}`)] : []),
+    ...(s.notes.length ? ['*Notes*', ...s.notes.map((n: any) => `• ${n}`)] : []),
   ].join('\n');
 }
 
@@ -63,7 +63,7 @@ export async function handleCampaignCommand(text: string): Promise<string | null
 
   if (sub === 'dry') {
     const accounts = lindaMultiSimPool.listPoolAccounts();
-    const recipients = accounts.map((_, i) => ({ phone: `97150000${String(1000 + i)}`, ownerName: `Dry Owner ${i + 1}` }));
+    const recipients = accounts.map((_: any, i: any) => ({ phone: `97150000${String(1000 + i)}`, ownerName: `Dry Owner ${i + 1}` }));
     const res = await lindaMultiSimPool.dispatchRotatedOutreach({
       recipients, dryRun: true, respectBusinessHours: false, scheduleCadence: false,
     });

@@ -1,5 +1,7 @@
 // EventService - Central event bus for system-wide events
 class EventService {
+  subscribers: any;
+
   constructor() {
     this.subscribers = new Map(); // eventType -> [callbacks]
   }
@@ -10,7 +12,7 @@ class EventService {
    * @param {function} callback - Callback function (receives eventData)
    * @returns {function} Unsubscribe function
    */
-  subscribe(eventType, callback) {
+  subscribe(eventType: any, callback: any) {
     if (!this.subscribers.has(eventType)) {
       this.subscribers.set(eventType, []);
     }
@@ -33,7 +35,7 @@ class EventService {
    * @param {object} eventData - Event data payload
    * @param {object} metadata - Optional metadata (userId, source, etc.)
    */
-  async publish(eventType, eventData, metadata = {}) {
+  async publish(eventType: any, eventData: any, metadata: Record<string, any> = {}) {
     const event = {
       eventType,
       eventId: `${eventType}-${Date.now()}-${Math.random().toString(36).substring(7)}`,
@@ -47,7 +49,7 @@ class EventService {
     const callbacks = this.subscribers.get(eventType) || [];
 
     // Execute all callbacks
-    const promises = callbacks.map((callback) => {
+    const promises = callbacks.map((callback: any) => {
       try {
         return Promise.resolve(callback(event));
       } catch (err: any) {
@@ -75,7 +77,7 @@ class EventService {
   /**
    * Get subscriber count for an event
    */
-  getSubscriberCount(eventType) {
+  getSubscriberCount(eventType: any) {
     return (this.subscribers.get(eventType) || []).length;
   }
 

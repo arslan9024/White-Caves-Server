@@ -6,6 +6,8 @@
  */
 
 export class HighTensionPowerBufferGuard {
+  safeBufferThresholdMeters: any;
+
   constructor() {
     this.safeBufferThresholdMeters = 150;
   }

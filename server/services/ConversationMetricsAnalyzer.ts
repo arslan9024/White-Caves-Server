@@ -10,7 +10,7 @@ export class ConversationMetricsAnalyzer {
    * @param {String} candidateId - ID of the candidate
    * @returns {Object} Detailed metrics object
    */
-  static analyzeConversation(messages) {
+  static analyzeConversation(messages: any) {
     if (!Array.isArray(messages) || messages.length === 0) {
       return this.getEmptyMetrics();
     }
@@ -38,13 +38,13 @@ export class ConversationMetricsAnalyzer {
    * @param {Array} messages
    * @returns {Number} Average response time in minutes
    */
-  static calculateAvgResponseTime(messages) {
-    const responseTimes = [];
+  static calculateAvgResponseTime(messages: any) {
+    const responseTimes: any[] = [];
     
     for (let i = 1; i < messages.length; i++) {
       const current = new Date(messages[i].timestamp);
       const previous = new Date(messages[i - 1].timestamp);
-      const diffMinutes = (current - previous) / (1000 * 60);
+      const diffMinutes = (current.getTime() - previous.getTime()) / (1000 * 60);
       
       // Only count if from same person responding (direction changes)
       if (messages[i].direction !== messages[i - 1].direction) {
@@ -54,7 +54,7 @@ export class ConversationMetricsAnalyzer {
 
     if (responseTimes.length === 0) return 0;
     return Math.round(
-      responseTimes.reduce((a, b) => a + b, 0) / responseTimes.length
+      responseTimes.reduce((a: any, b: any) => a + b, 0) / responseTimes.length
     );
   }
 
@@ -64,13 +64,13 @@ export class ConversationMetricsAnalyzer {
    * @param {Array} messages
    * @returns {Object} Pattern analysis
    */
-  static analyzeResponseTimePattern(messages) {
-    const responseTimes = [];
+  static analyzeResponseTimePattern(messages: any) {
+    const responseTimes: any[] = [];
     
     for (let i = 1; i < messages.length; i++) {
       const current = new Date(messages[i].timestamp);
       const previous = new Date(messages[i - 1].timestamp);
-      const diffMinutes = (current - previous) / (1000 * 60);
+      const diffMinutes = (current.getTime() - previous.getTime()) / (1000 * 60);
       
       if (messages[i].direction !== messages[i - 1].direction) {
         responseTimes.push(diffMinutes);
@@ -79,8 +79,8 @@ export class ConversationMetricsAnalyzer {
 
     if (responseTimes.length === 0) return { consistency: 'N/A', speed: 'N/A' };
 
-    const avgTime = responseTimes.reduce((a, b) => a + b, 0) / responseTimes.length;
-    const variance = responseTimes.reduce((sum, time) => sum + Math.pow(time - avgTime, 2), 0) / responseTimes.length;
+    const avgTime = responseTimes.reduce((a: any, b: any) => a + b, 0) / responseTimes.length;
+    const variance = responseTimes.reduce((sum: any, time: any) => sum + Math.pow(time - avgTime, 2), 0) / responseTimes.length;
 
     return {
       avgResponseMinutes: Math.round(avgTime),
@@ -95,12 +95,12 @@ export class ConversationMetricsAnalyzer {
    * @param {Array} messages
    * @returns {Number} Messages per hour of conversation
    */
-  static calculateMessageFrequency(messages) {
+  static calculateMessageFrequency(messages: any) {
     if (messages.length < 2) return 0;
     
     const firstMsg = new Date(messages[0].timestamp);
     const lastMsg = new Date(messages[messages.length - 1].timestamp);
-    const durationHours = (lastMsg - firstMsg) / (1000 * 60 * 60);
+    const durationHours = (lastMsg.getTime() - firstMsg.getTime()) / (1000 * 60 * 60);
     
     if (durationHours === 0) return messages.length;
     return Math.round((messages.length / durationHours) * 10) / 10;
@@ -111,9 +111,9 @@ export class ConversationMetricsAnalyzer {
    * @param {Array} messages
    * @returns {Number} Average character count
    */
-  static calculateAvgMessageLength(messages) {
+  static calculateAvgMessageLength(messages: any) {
     if (messages.length === 0) return 0;
-    const totalChars = messages.reduce((sum, msg) => sum + (msg.content?.length || 0), 0);
+    const totalChars = messages.reduce((sum: any, msg: any) => sum + (msg.content?.length || 0), 0);
     return Math.round(totalChars / messages.length);
   }
 
@@ -122,12 +122,12 @@ export class ConversationMetricsAnalyzer {
    * @param {Array} messages
    * @returns {Object} Duration breakdown (days, hours, minutes)
    */
-  static calculateDuration(messages) {
-    if (messages.length < 2) return { days: 0, hours: 0, minutes: 0 };
+  static calculateDuration(messages: any) {
+    if (messages.length < 2) return { days: 0, hours: 0, minutes: 0, totalMinutes: 0 };
     
     const first = new Date(messages[0].timestamp);
     const last = new Date(messages[messages.length - 1].timestamp);
-    const diffMinutes = (last - first) / (1000 * 60);
+    const diffMinutes = (last.getTime() - first.getTime()) / (1000 * 60);
     
     const days = Math.floor(diffMinutes / (60 * 24));
     const hours = Math.floor((diffMinutes % (60 * 24)) / 60);
@@ -141,7 +141,7 @@ export class ConversationMetricsAnalyzer {
    * @param {Array} messages
    * @returns {String} Trend: 'Increasing', 'Decreasing', 'Stable'
    */
-  static analyzeActivityTrend(messages) {
+  static analyzeActivityTrend(messages: any) {
     if (messages.length < 5) return 'Insufficient data';
     
     const half = Math.floor(messages.length / 2);
@@ -163,7 +163,7 @@ export class ConversationMetricsAnalyzer {
    * @param {Object} metrics
    * @returns {Number} Engagement score
    */
-  static calculateEngagementScore(metrics) {
+  static calculateEngagementScore(metrics: any) {
     let score = 0;
 
     // Message frequency (0-25 points)
@@ -255,7 +255,7 @@ export class ConversationMetricsAnalyzer {
    * @param {Number} sentimentScore
    * @returns {Number} Adjusted engagement score (0-100)
    */
-  static adjustEngagementBySentiment(engagementScore, sentimentScore) {
+  static adjustEngagementBySentiment(engagementScore: any, sentimentScore: any) {
     // Positive sentiment boosts engagement
     // Negative sentiment reduces it
     // sentimentScore ranges from -1 to 1, normalize to 0-1

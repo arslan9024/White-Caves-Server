@@ -11,6 +11,11 @@ import { Logger } from '../core/Logger.js';
 const logger = new Logger('AIContextIntegration');
 
 class AIContextIntegration {
+  dataContextService: any;
+  messageAnalyzer: any;
+  contextCache: any;
+  isInitialized: any;
+
   constructor(dataContextService = null, messageAnalyzer = null) {
     this.dataContextService = dataContextService || new DataContextService();
     this.messageAnalyzer = messageAnalyzer;
@@ -21,7 +26,7 @@ class AIContextIntegration {
   /**
    * Initialize AI context integration
    */
-  async initialize(organizerSheetId) {
+  async initialize(organizerSheetId: any, _options?: any) {
     try {
       logger.info('🚀 Initializing AI Context Integration...');
       await this.dataContextService.loadContext(organizerSheetId);
@@ -38,7 +43,7 @@ class AIContextIntegration {
    * Enrich message with context before processing
    * Called before MessageAnalyzer processes the message
    */
-  async enrichMessage(messageData) {
+  async enrichMessage(messageData: any) {
     if (!this.isInitialized) {
       logger.warn('DataContext not initialized. Skipping enrichment.');
       return messageData;
@@ -64,7 +69,7 @@ class AIContextIntegration {
    * Extract context-aware decision inputs
    * Helps determine bot response type
    */
-  getDecisionInput(enrichedMessage) {
+  getDecisionInput(enrichedMessage: any) {
     const context = enrichedMessage._context || {};
 
     return {
@@ -100,9 +105,9 @@ class AIContextIntegration {
   /**
    * Generate context-aware response suggestions
    */
-  generateResponseSuggestions(enrichedMessage) {
+  generateResponseSuggestions(enrichedMessage: any) {
     const decision = this.getDecisionInput(enrichedMessage);
-    const suggestions = [];
+    const suggestions: any[] = [];
 
     // If property reference found
     if (decision.hasPropertyReference) {
@@ -180,7 +185,7 @@ class AIContextIntegration {
    * Apply context to message response
    * Modifies bot response based on available context
    */
-  applyContextToResponse(enrichedMessage, originalResponse) {
+  applyContextToResponse(enrichedMessage: any, originalResponse: any) {
     const decision = this.getDecisionInput(enrichedMessage);
     let enhancedResponse = originalResponse;
 
@@ -211,11 +216,11 @@ class AIContextIntegration {
   /**
    * Extract codes from user message for bot action
    */
-  extractCodesForAction(messageText) {
+  extractCodesForAction(messageText: any) {
     const context = this.dataContextService.extractContext(messageText);
     
     return {
-      codes: context.codes.map(c => ({ code: c.code, type: c.record._type })),
+      codes: context.codes.map((c: any) => ({ code: c.code, type: c.record._type })),
       codeCount: context.codes.length,
       hasCodes: context.codes.length > 0,
       primaryCode: context.codes[0]?.code || null,
@@ -226,14 +231,14 @@ class AIContextIntegration {
   /**
    * Search and link similar contacts across multiple projects
    */
-  async findSimilarContacts(phone, excludeCode = null) {
+  async findSimilarContacts(phone: any, excludeCode = null) {
     if (!this.isInitialized) return [];
 
     try {
       const matches = this.dataContextService.searchByField('Phone', phone, false);
       return matches
-        .filter(m => m.code !== excludeCode)
-        .sort((a, b) => (b.relevance || 0) - (a.relevance || 0));
+        .filter((m: any) => m.code !== excludeCode)
+        .sort((a: any, b: any) => (b.relevance || 0) - (a.relevance || 0));
     } catch (error: any) {
       logger.error(`Failed to find similar contacts: ${error.message}`);
       return [];
@@ -243,10 +248,10 @@ class AIContextIntegration {
   /**
    * Batch lookup multiple codes
    */
-  batchLookup(codes) {
-    const results = {};
+  batchLookup(codes: any) {
+    const results: Record<string, any> = {};
 
-    codes.forEach(code => {
+    codes.forEach((code: any) => {
       const record = this.dataContextService.getByCode(code);
       results[code] = record 
         ? {
@@ -266,7 +271,7 @@ class AIContextIntegration {
   /**
    * Get AI-ready context object for LLM processing
    */
-  getAIContext(enrichedMessage) {
+  getAIContext(enrichedMessage: any) {
     const decision = this.getDecisionInput(enrichedMessage);
 
     return {
@@ -288,10 +293,10 @@ class AIContextIntegration {
   /**
    * Helper: Build context summary
    */
-  _buildContextSummary(decision) {
+  _buildContextSummary(decision: any) {
     if (!decision.hasRecords) return null;
 
-    const summary = [];
+    const summary: any[] = [];
 
     if (decision.primaryRecord) {
       summary.push(`Reference found: ${decision.primaryCode} (${decision.primaryType})`);
@@ -315,7 +320,7 @@ class AIContextIntegration {
   /**
    * Helper: Suggest bot action based on codes found
    */
-  _suggestActionForCodes(codes) {
+  _suggestActionForCodes(codes: any) {
     if (codes.length === 0) return 'NO_ACTION';
     if (codes.length === 1) {
       const type = codes[0].record._type;
@@ -330,8 +335,8 @@ class AIContextIntegration {
   /**
    * Helper: Generate system prompt additions for context
    */
-  _generateSystemPromptAdditions(decision) {
-    const additions = [];
+  _generateSystemPromptAdditions(decision: any) {
+    const additions: any[] = [];
 
     if (decision.primaryType === 'PROPERTY') {
       additions.push(

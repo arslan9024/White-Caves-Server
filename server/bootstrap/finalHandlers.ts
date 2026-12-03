@@ -19,7 +19,7 @@ export function configureFinalHandlers(app: Express): void {
       if (req.path.startsWith('/api/')) return next();
       if (req.path.startsWith('/uploads/')) return next();
 
-      res.sendFile(path.join(distDir, 'index.html'), err => {
+      res.sendFile(path.join(distDir, 'index.html'), (err: any) => {
         if (err) next();
       });
     });

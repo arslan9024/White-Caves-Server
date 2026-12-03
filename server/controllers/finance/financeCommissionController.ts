@@ -62,7 +62,7 @@ export const getSummary = asyncHandler(async (_req: RouteRequest, res: Response)
             value: approvedCommissions._sum.amount || 0,
           },
         },
-        byType: commissionsByType.map(c => ({
+        byType: commissionsByType.map((c: any) => ({
           type: c.type,
           count: c._count._all,
           value: c._sum.amount || 0,

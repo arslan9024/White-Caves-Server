@@ -5,7 +5,7 @@ class BulkOperationsService {
   /**
    * Update statuses for multiple properties
    */
-  static async updateStatuses(propertyIds, newStatus) {
+  static async updateStatuses(propertyIds: any, newStatus: any) {
     try {
       const result = await PropertyInventory.updateMany(
         { propertyId: { $in: propertyIds } },
@@ -29,10 +29,10 @@ class BulkOperationsService {
   /**
    * Update prices for multiple properties
    */
-  static async updatePrices(propertyIds, priceUpdate) {
+  static async updatePrices(propertyIds: any, priceUpdate: any) {
     try {
       const { type, value } = priceUpdate;
-      let updateOperation = {};
+      let updateOperation: Record<string, any> = {};
 
       if (type === 'set') {
         updateOperation = { rentalRate: value };
@@ -83,7 +83,7 @@ class BulkOperationsService {
   /**
    * Update furnishing type for multiple properties
    */
-  static async updateFurnishing(propertyIds, furnishing) {
+  static async updateFurnishing(propertyIds: any, furnishing: any) {
     try {
       const result = await PropertyInventory.updateMany(
         { propertyId: { $in: propertyIds } },
@@ -107,7 +107,7 @@ class BulkOperationsService {
   /**
    * Update tags for multiple properties
    */
-  static async updateTags(propertyIds, tags, operation = 'add') {
+  static async updateTags(propertyIds: any, tags: any, operation = 'add') {
     try {
       const properties = await PropertyInventory.find({
         propertyId: { $in: propertyIds },
@@ -121,7 +121,7 @@ class BulkOperationsService {
         if (operation === 'add') {
           newTags = [...new Set([...newTags, ...tags])];
         } else if (operation === 'remove') {
-          newTags = newTags.filter((tag) => !tags.includes(tag));
+          newTags = newTags.filter((tag: any) => !tags.includes(tag));
         } else if (operation === 'set') {
           newTags = tags;
         }
@@ -151,9 +151,9 @@ class BulkOperationsService {
   /**
    * Send notifications for multiple properties
    */
-  static async sendNotifications(propertyIds, message, type = 'info') {
+  static async sendNotifications(propertyIds: any, message: any, type = 'info') {
     try {
-      const notifications = propertyIds.map((propertyId) => ({
+      const notifications = propertyIds.map((propertyId: any) => ({
         userId: 'system',
         type: 'property_update',
         title: 'Bulk property update',
@@ -178,7 +178,7 @@ class BulkOperationsService {
   /**
    * Soft delete multiple properties
    */
-  static async deleteProperties(propertyIds) {
+  static async deleteProperties(propertyIds: any) {
     try {
       const result = await PropertyInventory.updateMany(
         { propertyId: { $in: propertyIds } },
@@ -219,7 +219,7 @@ class BulkOperationsService {
   /**
    * Undo last operation (would require operation logging)
    */
-  static async undoLastOperation(ownerId) {
+  static async undoLastOperation(ownerId: any) {
     try {
       // Future enhancement: undo functionality
       return {

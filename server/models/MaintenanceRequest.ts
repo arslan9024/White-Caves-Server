@@ -3,7 +3,7 @@
  * Replacement: prisma/schema.prisma + src/lib/prisma.ts
  * Do NOT add new fields here. Use Prisma schema instead.
  */
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const MaintenanceRequestSchema = new mongoose.Schema({
   // Request reference number (auto-generated)
@@ -213,7 +213,7 @@ const MaintenanceRequestSchema = new mongoose.Schema({
 });
 
 // Auto-generate reference number before save
-MaintenanceRequestSchema.pre('save', async function (next) {
+MaintenanceRequestSchema.pre('save', async function (this: any, next: any) {
   if (!this.referenceNumber) {
     const year = new Date().getFullYear();
     const count = await mongoose.model('MaintenanceRequest').countDocuments();
@@ -223,7 +223,7 @@ MaintenanceRequestSchema.pre('save', async function (next) {
   // Set SLA due date based on priority if not set
   if (!this.slaDueDate && this.createdAt) {
     const slaHours = { emergency: 4, high: 24, medium: 72, low: 168 };
-    const hours = slaHours[this.priority] || 72;
+    const hours = (slaHours as Record<string, any>)[this.priority] || 72;
     this.slaDueDate = new Date(this.createdAt.getTime() + hours * 60 * 60 * 1000);
   }
 
@@ -236,7 +236,7 @@ MaintenanceRequestSchema.index({ tenantId: 1, status: 1, createdAt: -1 });
 MaintenanceRequestSchema.index({ status: 1, priority: 1, createdAt: -1 });
 
 // Static: get open requests for a property
-MaintenanceRequestSchema.statics.getOpenForProperty = function (propertyId) {
+MaintenanceRequestSchema.statics.getOpenForProperty = function (this: any, propertyId: any) {
   return this.find({
     propertyId,
     status: { $nin: ['completed', 'closed', 'cancelled', 'rejected'] }
@@ -244,7 +244,7 @@ MaintenanceRequestSchema.statics.getOpenForProperty = function (propertyId) {
 };
 
 // Static: get overdue requests (past SLA)
-MaintenanceRequestSchema.statics.getOverdueSLA = function () {
+MaintenanceRequestSchema.statics.getOverdueSLA = function (this: any) {
   return this.find({
     status: { $nin: ['completed', 'closed', 'cancelled', 'rejected'] },
     slaDueDate: { $lt: new Date() }
@@ -252,7 +252,7 @@ MaintenanceRequestSchema.statics.getOverdueSLA = function () {
 };
 
 // Instance method: add status change
-MaintenanceRequestSchema.methods.addStatusChange = function (newStatus, changedBy, notes) {
+MaintenanceRequestSchema.methods.addStatusChange = function (this: any, newStatus: any, changedBy: any, notes: any) {
   this.status = newStatus;
   this.statusHistory.push({ status: newStatus, changedBy, notes });
   if (newStatus === 'completed') this.completedDate = new Date();
@@ -261,4 +261,4 @@ MaintenanceRequestSchema.methods.addStatusChange = function (newStatus, changedB
 
 const MaintenanceRequest = mongoose.model('MaintenanceRequest', MaintenanceRequestSchema);
 
-module.exports = MaintenanceRequest;
+export default MaintenanceRequest;

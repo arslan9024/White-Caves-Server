@@ -21,7 +21,7 @@ export class OffPlanCancellationRiskScorer {
     escrowBalanceAed,
     totalEstimatedConstructionCostAed,
     developerPriorProjectsDelivered = 5
-  }) {
+  }: any) {
     const timeVsWorkLagPct = elapsedTimePct - constructionProgressPct;
     const escrowCoverageRatio = totalEstimatedConstructionCostAed > 0
       ? (escrowBalanceAed / totalEstimatedConstructionCostAed)

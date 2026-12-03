@@ -6,7 +6,11 @@
  */
 
 export class LeadSlaEscalationEngine {
-  constructor(config = {}) {
+  warningThresholdMs: any;
+  reassignThresholdMs: any;
+  trackedHandoffs: any;
+
+  constructor(config: Record<string, any> = {}) {
     this.warningThresholdMs = (config.warningMinutes || 15) * 60 * 1000;
     this.reassignThresholdMs = (config.reassignMinutes || 30) * 60 * 1000;
     this.trackedHandoffs = new Map(); // leadId -> handoffRecord
@@ -20,7 +24,7 @@ export class LeadSlaEscalationEngine {
    * @param {string} details.clientPhone
    * @param {string} [details.leadTier] - 'VIP' | 'STANDARD'
    */
-  trackHandoff(leadId, details) {
+  trackHandoff(leadId: any, details: any) {
     this.trackedHandoffs.set(leadId, {
       leadId,
       agentId: details.agentId,
@@ -36,7 +40,7 @@ export class LeadSlaEscalationEngine {
    * Marks a handoff as acknowledged/contacted by the agent
    * @param {string} leadId
    */
-  acknowledgeLead(leadId) {
+  acknowledgeLead(leadId: any) {
     const record = this.trackedHandoffs.get(leadId);
     if (record) {
       record.status = 'acknowledged';
@@ -52,8 +56,8 @@ export class LeadSlaEscalationEngine {
    * @returns {{ warnings: Array<Object>, reassignments: Array<Object> }}
    */
   evaluateSlaBreaches(currentTimeMs = Date.now()) {
-    const warnings = [];
-    const reassignments = [];
+    const warnings: any[] = [];
+    const reassignments: any[] = [];
 
     for (const [leadId, rec] of this.trackedHandoffs.entries()) {
       if (rec.status !== 'pending') continue;

@@ -31,16 +31,16 @@ export function computeClusterValuation(
 ): ClusterValuationSummary {
   const normalized = cluster.trim().toLowerCase();
   const matching = records.filter(
-    (r) => r.cluster.trim().toLowerCase() === normalized && r.areaSqFt > 0 && r.priceAed > 0,
+    (r: any) => r.cluster.trim().toLowerCase() === normalized && r.areaSqFt > 0 && r.priceAed > 0,
   );
 
-  const rentRecords = matching.filter((r) => r.transactionType === 'RENT');
-  const saleRecords = matching.filter((r) => r.transactionType === 'SALE');
+  const rentRecords = matching.filter((r: any) => r.transactionType === 'RENT');
+  const saleRecords = matching.filter((r: any) => r.transactionType === 'SALE');
 
   const avgRentPerSqFt = rentRecords.length
     ? Number(
         (
-          rentRecords.reduce((sum, r) => sum + r.priceAed / r.areaSqFt, 0) /
+          rentRecords.reduce((sum: any, r: any) => sum + r.priceAed / r.areaSqFt, 0) /
           rentRecords.length
         ).toFixed(2),
       )
@@ -49,7 +49,7 @@ export function computeClusterValuation(
   const avgSalePerSqFt = saleRecords.length
     ? Number(
         (
-          saleRecords.reduce((sum, r) => sum + r.priceAed / r.areaSqFt, 0) /
+          saleRecords.reduce((sum: any, r: any) => sum + r.priceAed / r.areaSqFt, 0) /
           saleRecords.length
         ).toFixed(2),
       )

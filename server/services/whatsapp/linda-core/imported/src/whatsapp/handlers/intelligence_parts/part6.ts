@@ -22,7 +22,7 @@ const logger = loggerModule?.logger || loggerModule?.default || loggerModule;
 
 
 export const methodsPart6 = {
-  calculateSentimentTrend(customerId) {
+  calculateSentimentTrend(this: any, customerId: any) {
     try {
       // Get messages from the conversations map
       const conversation = this.conversations.get(customerId);
@@ -30,13 +30,13 @@ export const methodsPart6 = {
       
       if (messages.length === 0) return 'neutral';
 
-      const sentiments = messages.map(msg => {
+      const sentiments = messages.map((msg: any) => {
         const analysis = this.analyzeSentiment([msg]);
         return analysis.overall;
       });
 
-      const positiveCount = sentiments.filter(s => s === 'positive').length;
-      const negativeCount = sentiments.filter(s => s === 'negative').length;
+      const positiveCount = sentiments.filter((s: any) => s === 'positive').length;
+      const negativeCount = sentiments.filter((s: any) => s === 'negative').length;
 
       // If there's at least one positive and more positives than negatives, trend is positive
       if (positiveCount > 0 && positiveCount >= negativeCount) return 'positive';
@@ -48,13 +48,13 @@ export const methodsPart6 = {
     }
   },
 
-  analyzeTopics(history) {
+  analyzeTopics(this: any, history: any) {
     try {
       const messages = Array.isArray(history) ? history : [];
       if (messages.length === 0) return ['general'];
 
-      const text = messages.map(m => m.body?.toLowerCase() || '').join(' ');
-      const detectedTopics = [];
+      const text = messages.map((m: any) => m.body?.toLowerCase() || '').join(' ');
+      const detectedTopics: any[] = [];
 
       // Simple topic detection based on keywords
       const topicKeywords = {
@@ -66,7 +66,7 @@ export const methodsPart6 = {
       };
 
       for (const [topic, keywords] of Object.entries(topicKeywords)) {
-        if (keywords.some(kw => text.includes(kw))) {
+        if (keywords.some((kw: any) => text.includes(kw))) {
           detectedTopics.push(topic);
         }
       }
@@ -78,15 +78,15 @@ export const methodsPart6 = {
     }
   },
 
-  calculateMessageSimilarity(first, second) {
+  calculateMessageSimilarity(this: any, first: any, second: any) {
     try {
       const stopWords = new Set(['i', 'a', 'an', 'the', 'to', 'of', 'in', 'at', 'on', 'and', 'is', 'are', 'was', 'were', 'been', 'be', 'have', 'has', 'had', 'do', 'does', 'did', 'will', 'would', 'could', 'should', 'may', 'might', 'must', 'can', 'my', 'me', 'it', 'this', 'that']);
       
       // Helper function to calculate similarity between two word lists
-      const calculateSimilarity = (words1, words2) => {
+      const calculateSimilarity = (words1: any, words2: any) => {
         // Remove stop words
-        const filtered1 = words1.filter(w => !stopWords.has(w.toLowerCase()));
-        const filtered2 = words2.filter(w => !stopWords.has(w.toLowerCase()));
+        const filtered1 = words1.filter((w: any) => !stopWords.has(w.toLowerCase()));
+        const filtered2 = words2.filter((w: any) => !stopWords.has(w.toLowerCase()));
         
         if (filtered1.length === 0 || filtered2.length === 0) {
           // If one is empty after filtering, be more lenient
@@ -97,7 +97,7 @@ export const methodsPart6 = {
         const allWords = new Set([...filtered1, ...filtered2]);
         
         // Calculate overlap of meaningful words
-        const commonWords = filtered1.filter(word => filtered2.includes(word));
+        const commonWords = filtered1.filter((word: any) => filtered2.includes(word));
         const baseOverlap = commonWords.length / Math.max(filtered1.length, filtered2.length);
         
         // Apply semantic similarity mapping
@@ -171,9 +171,9 @@ export const methodsPart6 = {
         if (text1Words.length === 0 || text2Words.length === 0) return { score: 0, commonWords: [], confidence: 'low' };
         
         const similarity = calculateSimilarity(text1Words, text2Words);
-        const filtered1 = text1Words.filter(w => !stopWords.has(w.toLowerCase()));
-        const filtered2 = text2Words.filter(w => !stopWords.has(w.toLowerCase()));
-        const commonWords = filtered1.filter(word => filtered2.includes(word));
+        const filtered1 = text1Words.filter((w: any) => !stopWords.has(w.toLowerCase()));
+        const filtered2 = text2Words.filter((w: any) => !stopWords.has(w.toLowerCase()));
+        const commonWords = filtered1.filter((word: any) => filtered2.includes(word));
         
         return {
           score: similarity,
@@ -187,9 +187,9 @@ export const methodsPart6 = {
     }
   },
 
-  recognizePatterns(input) {
+  recognizePatterns(this: any, input: any) {
     try {
-      let messageArray = [];
+      let messageArray: any[] = [];
       
       // Handle different input types
       if (typeof input === 'string') {
@@ -209,7 +209,7 @@ export const methodsPart6 = {
         return [];
       }
       
-      const patterns = {
+      const patterns: any = {
         repetition: [],
         escalation: [],
         de_escalation: [],
@@ -219,7 +219,7 @@ export const methodsPart6 = {
       };
       
       let previousSentiment = null;
-      let sentimentTrend = [];
+      let sentimentTrend: any[] = [];
       
       for (const message of messageArray) {
         const text = message.body || message.text || '';
@@ -252,14 +252,14 @@ export const methodsPart6 = {
       }
       
       // Detect repetition (same message appearing multiple times)
-      const texts = messageArray.map(m => (m.body || m.text || '').toLowerCase());
+      const texts = messageArray.map((m: any) => (m.body || m.text || '').toLowerCase());
       const uniqueTexts = new Set(texts);
       if (uniqueTexts.size < texts.length) {
-        patterns.repetition = texts.filter((text, index) => texts.indexOf(text) !== index);
+        patterns.repetition = texts.filter((text: any, index: any) => texts.indexOf(text) !== index);
       }
       
       // Return array of discovered patterns for the test to check length
-      const discoveredPatterns = [];
+      const discoveredPatterns: any[] = [];
       if (patterns.repetition.length > 0) discoveredPatterns.push('repetition');
       if (patterns.escalation.length > 0) discoveredPatterns.push('escalation');
       if (patterns.de_escalation.length > 0) discoveredPatterns.push('de_escalation');
@@ -273,7 +273,7 @@ export const methodsPart6 = {
     }
   },
 
-  reset() {
+  reset(this: any) {
     this.conversations.clear();
     this.conversationPatterns.clear();
     this.conversationHistory = [];

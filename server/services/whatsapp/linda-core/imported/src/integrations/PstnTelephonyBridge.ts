@@ -6,7 +6,10 @@
  */
 
 export class PstnTelephonyBridge {
-  constructor(config = {}) {
+  provider: any;
+  outboundCallerId: any;
+
+  constructor(config: Record<string, any> = {}) {
     this.provider = config.provider || 'twilio';
     this.outboundCallerId = config.outboundCallerId || '+97140001122'; // Dubai landline format
   }
@@ -19,7 +22,7 @@ export class PstnTelephonyBridge {
    * @param {string} [params.propertyRef]
    * @returns {Object} Structured telephony initiation payload
    */
-  createBridgeCall(params) {
+  createBridgeCall(params: any) {
     const { buyerPhone, brokerPhone, propertyRef } = params;
 
     if (!buyerPhone || !brokerPhone) {

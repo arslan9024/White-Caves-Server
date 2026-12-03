@@ -12,10 +12,22 @@
 import { Logger } from '../core/Logger.js';
 
 class LoadBalancingService {
+  failoverDetectionService: any;
+  accountConfigManager: any;
+  strategy: any;
+  enableMetrics: any;
+  rebalanceInterval: any;
+  currentRoundRobinIndex: any;
+  loadMetrics: any;
+  distributionHistory: any;
+  rebalanceTimer: any;
+  logger: any;
+  strategies: any;
+
   constructor(
-    failoverDetectionService,
-    accountConfigManager,
-    config = {}
+    failoverDetectionService: any,
+    accountConfigManager: any,
+    config: Record<string, any> = {}
   ) {
     this.failoverDetectionService = failoverDetectionService;
     this.accountConfigManager = accountConfigManager;
@@ -80,7 +92,7 @@ class LoadBalancingService {
   /**
    * Initialize metrics for a master
    */
-  _initializeMetrics(masterPhone) {
+  _initializeMetrics(masterPhone: any) {
     if (!this.loadMetrics.has(masterPhone)) {
       this.loadMetrics.set(masterPhone, {
         masterPhone,
@@ -112,7 +124,7 @@ class LoadBalancingService {
       }
 
       // Get master phone numbers
-      const masterPhones = healthyMasters.map(s => 
+      const masterPhones = healthyMasters.map((s: any) => 
         this.accountConfigManager.getMasterByStatus(s)?.phoneNumber
       ).filter(Boolean);
 
@@ -148,7 +160,7 @@ class LoadBalancingService {
   /**
    * Round-robin load balancing strategy
    */
-  _selectRoundRobin(masterPhones) {
+  _selectRoundRobin(masterPhones: any) {
     const selected = masterPhones[this.currentRoundRobinIndex % masterPhones.length];
     this.currentRoundRobinIndex = (this.currentRoundRobinIndex + 1) % masterPhones.length;
     return selected;
@@ -157,14 +169,14 @@ class LoadBalancingService {
   /**
    * Priority-based load balancing strategy
    */
-  _selectByPriority(masterPhones) {
+  _selectByPriority(masterPhones: any) {
     const mastersWithPriority = masterPhones
-      .map(phone => ({
+      .map((phone: any) => ({
         phone,
         master: this.accountConfigManager.getMasterByPhone(phone),
       }))
-      .filter(item => item.master)
-      .sort((a, b) => (a.master.priority || 999) - (b.master.priority || 999));
+      .filter((item: any) => item.master)
+      .sort((a: any, b: any) => (a.master.priority || 999) - (b.master.priority || 999));
 
     return mastersWithPriority.length > 0 ? mastersWithPriority[0].phone : masterPhones[0];
   }
@@ -172,7 +184,7 @@ class LoadBalancingService {
   /**
    * Least-loaded strategy
    */
-  _selectLeastLoaded(masterPhones) {
+  _selectLeastLoaded(masterPhones: any) {
     let leastLoadedMaster = masterPhones[0];
     let minLoad = Infinity;
 
@@ -192,18 +204,18 @@ class LoadBalancingService {
   /**
    * Geolocation-based strategy
    */
-  _selectByGeolocation(masterPhones, targetAudience) {
+  _selectByGeolocation(masterPhones: any, targetAudience: any) {
     // If target audience region is specified, prefer masters in that region
     if (!targetAudience || !targetAudience.region) {
       return this._selectRoundRobin(masterPhones);
     }
 
     const regionMasters = masterPhones
-      .map(phone => ({
+      .map((phone: any) => ({
         phone,
         master: this.accountConfigManager.getMasterByPhone(phone),
       }))
-      .filter(item => item.master && item.master.region === targetAudience.region);
+      .filter((item: any) => item.master && item.master.region === targetAudience.region);
 
     if (regionMasters.length > 0) {
       return regionMasters[0].phone;
@@ -216,7 +228,7 @@ class LoadBalancingService {
   /**
    * Record message distribution
    */
-  _recordDistribution(masterPhone) {
+  _recordDistribution(masterPhone: any) {
     const metrics = this.loadMetrics.get(masterPhone);
     if (metrics) {
       metrics.activeMessages++;
@@ -239,7 +251,7 @@ class LoadBalancingService {
   /**
    * Record message completion
    */
-  recordMessageCompleted(masterPhone) {
+  recordMessageCompleted(masterPhone: any) {
     const metrics = this.loadMetrics.get(masterPhone);
     if (metrics) {
       metrics.activeMessages = Math.max(0, metrics.activeMessages - 1);
@@ -251,7 +263,7 @@ class LoadBalancingService {
   /**
    * Record message failure
    */
-  recordMessageFailed(masterPhone) {
+  recordMessageFailed(masterPhone: any) {
     const metrics = this.loadMetrics.get(masterPhone);
     if (metrics) {
       metrics.activeMessages = Math.max(0, metrics.activeMessages - 1);
@@ -263,7 +275,7 @@ class LoadBalancingService {
   /**
    * Update load metrics
    */
-  updateLoadMetrics(masterPhone, metrics) {
+  updateLoadMetrics(masterPhone: any, metrics: any) {
     const existing = this.loadMetrics.get(masterPhone);
     if (existing) {
       Object.assign(existing, metrics);
@@ -288,7 +300,7 @@ class LoadBalancingService {
   /**
    * Get load metrics for specific master
    */
-  getLoadMetrics(masterPhone) {
+  getLoadMetrics(masterPhone: any) {
     return this.loadMetrics.get(masterPhone) || null;
   }
 
@@ -304,9 +316,9 @@ class LoadBalancingService {
    */
   getLoadDistribution() {
     const allMetrics = this.getAllLoadMetrics();
-    const totalLoad = allMetrics.reduce((sum, m) => sum + m.activeMessages, 0);
+    const totalLoad: any = allMetrics.reduce((sum: any, m: any) => sum + m.activeMessages, 0);
     
-    const distribution = allMetrics.map(m => ({
+    const distribution = allMetrics.map((m: any) => ({
       masterPhone: m.masterPhone,
       activeMessages: m.activeMessages,
       percentageOfLoad: totalLoad > 0 ? (m.activeMessages / totalLoad) * 100 : 0,
@@ -329,14 +341,14 @@ class LoadBalancingService {
   /**
    * Calculate load balance quality (0-100)
    */
-  _calculateBalanceQuality(distribution) {
+  _calculateBalanceQuality(distribution: any) {
     if (distribution.length <= 1) return 100;
 
-    const percentages = distribution.map(d => d.percentageOfLoad);
+    const percentages = distribution.map((d: any) => d.percentageOfLoad);
     const ideal = 100 / distribution.length;
     
     // Calculate variance from ideal distribution
-    const variance = percentages.reduce((sum, p) => {
+    const variance = percentages.reduce((sum: any, p: any) => {
       return sum + Math.pow(p - ideal, 2);
     }, 0) / distribution.length;
 
@@ -378,7 +390,7 @@ class LoadBalancingService {
   /**
    * Update routing priorities
    */
-  updateRoutingPriorities(masterPhone, priority) {
+  updateRoutingPriorities(masterPhone: any, priority: any) {
     try {
       const master = this.accountConfigManager.getMasterConfig(masterPhone);
       if (master) {
@@ -405,7 +417,7 @@ class LoadBalancingService {
   /**
    * Get load trending for master
    */
-  getLoadTrending(masterPhone, samples = 50) {
+  getLoadTrending(masterPhone: any, samples = 50) {
     const metrics = this.loadMetrics.get(masterPhone);
     if (!metrics || !metrics.loads) {
       return [];
@@ -417,7 +429,7 @@ class LoadBalancingService {
   /**
    * Change load balancing strategy
    */
-  setStrategy(newStrategy) {
+  setStrategy(newStrategy: any) {
     if (!this.strategies[newStrategy]) {
       this.logger.warn(`Unknown strategy: ${newStrategy}`);
       return false;

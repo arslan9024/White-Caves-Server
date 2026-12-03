@@ -2,7 +2,7 @@ import InventoryProperty from '../models/InventoryProperty.js';
 
 export async function getAreaAnalyticsHelper(svc: any, area = null) {
     try {
-      let query = {};
+      let query: Record<string, any> = {};
       if (area) {
         query.area = area;
       }
@@ -19,11 +19,11 @@ export async function getAreaAnalyticsHelper(svc: any, area = null) {
         };
       }
 
-      const totalPrice = properties.reduce((sum, p) => sum + (p.pricePerMonth || 0), 0);
+      const totalPrice = properties.reduce((sum: any, p: any) => sum + (p.pricePerMonth || 0), 0);
       const averagePrice = Math.round(totalPrice / properties.length);
 
-      const vacantCount = properties.filter(p => p.status === 'Vacant').length;
-      const occupiedCount = properties.filter(p => p.status === 'Occupied').length;
+      const vacantCount = properties.filter((p: any) => p.status === 'Vacant').length;
+      const occupiedCount = properties.filter((p: any) => p.status === 'Occupied').length;
       const occupancyRate = properties.length > 0
         ? Math.round((occupiedCount / properties.length) * 100 * 10) / 10
         : 0;
@@ -57,13 +57,13 @@ export async function getAllAreaAnalyticsHelper(svc: any) {
         return [];
       }
 
-      const areas = [...new Set(properties.map(p => p.area))];
+      const areas = [...new Set(properties.map((p: any) => p.area))];
 
       const areaAnalytics = await Promise.all(
-        areas.map(area => svc.getAreaAnalytics(area))
+        areas.map((area: any) => svc.getAreaAnalytics(area))
       );
 
-      return areaAnalytics.sort((a, b) => b.propertyCount - a.propertyCount);
+      return areaAnalytics.sort((a: any, b: any) => b.propertyCount - a.propertyCount);
     } catch (error: any) {
       console.error('Error getting all area analytics:', error);
       throw new Error(`Failed to get all area analytics: ${error.message}`);
@@ -108,10 +108,10 @@ export async function getTrendDataHelper(svc: any, startDate = null, endDate = n
   /**
    * Helper: Aggregate properties by a field
    */
-export function aggregateByFieldHelper(svc: any, properties, field) {
-    const groups = {};
+export function aggregateByFieldHelper(svc: any, properties: any, field: any) {
+    const groups: Record<string, any> = {};
 
-    properties.forEach(property => {
+    properties.forEach((property: any) => {
       const value = property[field] || 'Unknown';
       if (!groups[value]) {
         groups[value] = 0;
@@ -122,14 +122,14 @@ export function aggregateByFieldHelper(svc: any, properties, field) {
     const total = properties.length;
 
     return Object.entries(groups)
-      .map(([key, count]) => ({
+      .map(([key, count]: any) => ({
         [field === 'propertyType' ? 'type' : 
           field === 'furnishingStatus' ? 'furnishing' : 
           field === 'status' ? 'status' : 'area']: key,
         count,
         percentage: Math.round((count / total) * 100 * 10) / 10
       }))
-      .sort((a, b) => b.count - a.count);
+      .sort((a: any, b: any) => b.count - a.count);
   }
 
   /**

@@ -44,7 +44,7 @@ router.get(
 
         return {
           stats: { leads: leadCount, properties: propertyCount, agents: agentCount, activities: activityCount, hotLeads },
-          recentActivity: recentActivity.map((a) => ({
+          recentActivity: recentActivity.map((a: any) => ({
             id: a.id, type: a.type, action: a.action, description: a.description,
             user: a.user?.name || 'System', timestamp: a.createdAt.toISOString(),
           })),
@@ -83,11 +83,11 @@ router.get(
 
         return {
           leads: {
-            bySource: leadsBySource.map((s) => ({ source: s.source, count: s._count._all })),
-            byStatus: leadsByStatus.map((s) => ({ status: s.status, count: s._count._all })),
+            bySource: leadsBySource.map((s: any) => ({ source: s.source, count: s._count._all })),
+            byStatus: leadsByStatus.map((s: any) => ({ status: s.status, count: s._count._all })),
           },
           properties: {
-            byType: propertiesByType.map((t) => ({ type: t.type, count: t._count._all })),
+            byType: propertiesByType.map((t: any) => ({ type: t.type, count: t._count._all })),
           },
           commissions: {
             total: commissionStats._count._all,
@@ -270,7 +270,7 @@ router.get(
       const keys = data.length > 0 ? Object.keys(data[0]) : [];
       const csvLines = [
         keys.map(escapeCSV).join(','),
-        ...data.map((row) => keys.map((k) => escapeCSV((row as Record<string, unknown>)[k])).join(','))
+        ...data.map((row: any) => keys.map((k: any) => escapeCSV((row as Record<string, unknown>)[k])).join(','))
       ];
       const csvContent = csvLines.join('\n');
       res.setHeader('Content-Type', 'text/csv');

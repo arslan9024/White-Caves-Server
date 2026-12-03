@@ -8,7 +8,13 @@
 import crypto from 'node:crypto';
 
 export class JwtTokenRotator {
-  constructor(config = {}) {
+  secret: any;
+  accessTokenTtlMs: any;
+  refreshTokenTtlMs: any;
+  revokedTokens: any;
+  refreshTokens: any;
+
+  constructor(config: Record<string, any> = {}) {
     this.secret = config.secret || process.env.JWT_SECRET || 'linda_jwt_fallback_secret_key_32chars';
     this.accessTokenTtlMs = (config.accessTokenMinutes || 15) * 60 * 1000;
     this.refreshTokenTtlMs = (config.refreshTokenDays || 7) * 24 * 60 * 60 * 1000;
@@ -22,7 +28,7 @@ export class JwtTokenRotator {
    * @param {number} ttlMs
    * @returns {string} Simulated signed token
    */
-  createToken(payload, ttlMs) {
+  createToken(payload: any, ttlMs: any) {
     const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
     const exp = Date.now() + ttlMs;
     const body = Buffer.from(JSON.stringify({ ...payload, exp })).toString('base64url');
@@ -36,7 +42,7 @@ export class JwtTokenRotator {
    * @param {string} role - 'admin' | 'supervisor' | 'agent'
    * @returns {{ accessToken: string, refreshToken: string, expiresIn: number }}
    */
-  issueTokenPair(userId, role = 'agent') {
+  issueTokenPair(userId: any, role = 'agent') {
     const accessToken = this.createToken({ userId, role, type: 'access' }, this.accessTokenTtlMs);
     const refreshToken = `ref_${Date.now()}_${crypto.randomBytes(16).toString('hex')}`;
 
@@ -58,7 +64,7 @@ export class JwtTokenRotator {
    * @param {string} token
    * @returns {{ valid: boolean, payload?: Object, error?: string }}
    */
-  verifyAccessToken(token) {
+  verifyAccessToken(token: any) {
     if (!token || this.revokedTokens.has(token)) {
       return { valid: false, error: 'Token is revoked or missing' };
     }
@@ -87,7 +93,7 @@ export class JwtTokenRotator {
    * Revokes an access token explicitly
    * @param {string} token
    */
-  revokeToken(token) {
+  revokeToken(token: any) {
     if (token) this.revokedTokens.add(token);
   }
 }

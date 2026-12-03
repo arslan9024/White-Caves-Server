@@ -41,9 +41,9 @@ class DataMigrationService {
    * @param {Object} options - Migration options
    * @returns {Promise<Object>} Migration report
    */
-  static async migrateOwnersFromSheets(sheetsData, options = {}) {
+  static async migrateOwnersFromSheets(sheetsData: any, options: Record<string, any> = {}) {
     const startTime = Date.now();
-    const report = {
+    const report: any = {
       timestamp: new Date().toISOString(),
       source: 'Google Sheets',
       totalRecords: sheetsData?.length || 0,
@@ -109,9 +109,9 @@ class DataMigrationService {
    * @param {Object} options - Migration options
    * @returns {Promise<Object>} Migration report
    */
-  static async migrateContactsFromSheets(sheetsData, options = {}) {
+  static async migrateContactsFromSheets(sheetsData: any, options: Record<string, any> = {}) {
     const startTime = Date.now();
-    const report = {
+    const report: any = {
       timestamp: new Date().toISOString(),
       source: 'Google Sheets',
       dataType: 'Contacts',
@@ -166,9 +166,9 @@ class DataMigrationService {
    * @param {Object} options - Migration options
    * @returns {Promise<Object>} Migration report
    */
-  static async migrateFromJSON(jsonData, dataType = 'owner', options = {}) {
+  static async migrateFromJSON(jsonData: any, dataType = 'owner', options: Record<string, any> = {}) {
     const startTime = Date.now();
-    const report = {
+    const report: any = {
       timestamp: new Date().toISOString(),
       source: 'JSON File',
       dataType: dataType,
@@ -208,9 +208,9 @@ class DataMigrationService {
    * @param {Object} options - Sync options
    * @returns {Promise<Object>} Sync report
    */
-  static async syncOwnerData(newData, options = {}) {
+  static async syncOwnerData(newData: any, options: Record<string, any> = {}) {
     const startTime = Date.now();
-    const report = {
+    const report: any = {
       timestamp: new Date().toISOString(),
       operation: 'Sync',
       totalNewRecords: newData?.length || 0,
@@ -277,8 +277,8 @@ class DataMigrationService {
    * Process a batch of records
    * @private
    */
-  static async _processBatch(batch, dataType) {
-    const result = {
+  static async _processBatch(batch: any, dataType: any) {
+    const result: Record<string, any> = {
       created: 0,
       updated: 0,
       skipped: 0,
@@ -362,7 +362,7 @@ class DataMigrationService {
    * Find duplicate owner by phone, email, or ID number
    * @private
    */
-  static async _findDuplicateOwner(record) {
+  static async _findDuplicateOwner(record: any) {
     return await PropertyOwner.findOne({
       $or: [
         { primaryPhone: record.primaryPhone },
@@ -376,8 +376,8 @@ class DataMigrationService {
    * Link relationships between owners, contacts, and properties
    * @private
    */
-  static async _linkOwnerRelationships(ownerIds) {
-    const result = {
+  static async _linkOwnerRelationships(ownerIds: any) {
+    const result: Record<string, any> = {
       propertiesLinked: 0,
       contactsLinked: 0,
       coOwnersLinked: 0,
@@ -398,8 +398,8 @@ class DataMigrationService {
    * Validate a record against schema requirements
    * @private
    */
-  static _validateRecord(record, dataType) {
-    const errors = [];
+  static _validateRecord(record: any, dataType: any) {
+    const errors: any[] = [];
 
     if (dataType === 'owner') {
       if (!record.firstName || !record.lastName) {
@@ -433,8 +433,8 @@ class DataMigrationService {
    * Transform JSON file data to sheet format
    * @private
    */
-  static _transformJSONToSheetFormat(jsonData, dataType) {
-    return jsonData.map(record => {
+  static _transformJSONToSheetFormat(jsonData: any, dataType: any) {
+    return jsonData.map((record: any) => {
       if (dataType === 'owner') {
         return {
           firstName: record.firstName || record.first_name || '',
@@ -457,7 +457,7 @@ class DataMigrationService {
    * Validate email format
    * @private
    */
-  static _isValidEmail(email) {
+  static _isValidEmail(email: any) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   }
 
@@ -465,7 +465,7 @@ class DataMigrationService {
    * Validate phone format
    * @private
    */
-  static _isValidPhone(phone) {
+  static _isValidPhone(phone: any) {
     // Accept various international formats
     return /^[\+]?[(]?[0-9]{1,4}[)]?[-\s\.]?[(]?[0-9]{1,4}[)]?[-\s\.]?[0-9]{1,9}$/.test(phone);
   }
@@ -474,7 +474,7 @@ class DataMigrationService {
    * Finalize report with timing and summary
    * @private
    */
-  static _finalizeReport(report, startTime) {
+  static _finalizeReport(report: any, startTime: any) {
     const endTime = Date.now();
     report.duration = {
       ms: endTime - startTime,
@@ -500,7 +500,7 @@ class DataMigrationService {
    */
   static async getMigrationStatus() {
     try {
-      const stats = {
+      const stats: Record<string, any> = {
         timestamp: new Date().toISOString(),
         owners: await PropertyOwner.countDocuments(),
         contacts: await PropertyContact.countDocuments(),
@@ -529,7 +529,7 @@ class DataMigrationService {
    * @param {String} migrationId - Migration ID to rollback
    * @returns {Promise<Object>} Rollback result
    */
-  static async rollbackMigration(migrationId) {
+  static async rollbackMigration(migrationId: any) {
     return {
       status: 'ROLLBACK_NOT_YET_IMPLEMENTED',
       message: 'Rollback functionality can be implemented with migration tracking IDs',

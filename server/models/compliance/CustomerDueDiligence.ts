@@ -3,7 +3,7 @@
  * Mongoose model for Customer Due Diligence (CDD) and Enhanced Due Diligence (EDD) records
  */
 
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const customerDueDiligenceSchema = new mongoose.Schema(
   {
@@ -293,19 +293,19 @@ customerDueDiligenceSchema.index({ approvalStatus: 1, riskLevel: 1 });
 customerDueDiligenceSchema.index({ pepStatus: 1, riskLevel: 1 });
 
 // Middleware to update timestamps
-customerDueDiligenceSchema.pre('save', function (next) {
+customerDueDiligenceSchema.pre('save', function (this: any, next: any) {
   this.updatedDate = new Date();
   next();
 });
 
 // Method to check if CDD needs renewal
-customerDueDiligenceSchema.methods.needsRenewal = function () {
+customerDueDiligenceSchema.methods.needsRenewal = function (this: any) {
   const renewalPeriod = 3 * 365 * 24 * 60 * 60 * 1000; // 3 years
   return Date.now() - this.createdDate.getTime() > renewalPeriod;
 };
 
 // Method to get CDD summary for compliance dashboard
-customerDueDiligenceSchema.methods.getSummary = function () {
+customerDueDiligenceSchema.methods.getSummary = function (this: any) {
   return {
     customerId: this.customerId,
     customerName: this.customerName,
@@ -323,4 +323,4 @@ customerDueDiligenceSchema.methods.getSummary = function () {
 // Create and export model
 const CustomerDueDiligence = mongoose.model('CustomerDueDiligence', customerDueDiligenceSchema);
 
-module.exports = CustomerDueDiligence;
+export default CustomerDueDiligence;

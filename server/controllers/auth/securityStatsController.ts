@@ -78,9 +78,9 @@ export const getActiveLockoutsHandler =   asyncHandler(async (req: AuthRequest, 
       Math.max(1, Math.ceil((oldest.getTime() + windowMs - now) / 1000));
 
     const accounts = [...accountBuckets.values()]
-      .filter(b => b.failures >= LOGIN_LOCKOUT_THRESHOLD)
-      .sort((a, b) => b.failures - a.failures)
-      .map(b => ({
+      .filter((b: any) => b.failures >= LOGIN_LOCKOUT_THRESHOLD)
+      .sort((a: any, b: any) => b.failures - a.failures)
+      .map((b: any) => ({
         userId: b.key,
         email: b.label,
         failures: b.failures,
@@ -88,9 +88,9 @@ export const getActiveLockoutsHandler =   asyncHandler(async (req: AuthRequest, 
       }));
 
     const ips = [...ipBuckets.values()]
-      .filter(b => b.failures >= LOGIN_IP_LOCKOUT_THRESHOLD)
-      .sort((a, b) => b.failures - a.failures)
-      .map(b => ({
+      .filter((b: any) => b.failures >= LOGIN_IP_LOCKOUT_THRESHOLD)
+      .sort((a: any, b: any) => b.failures - a.failures)
+      .map((b: any) => ({
         ip: b.key,
         failures: b.failures,
         retryAfterSeconds: computeRetry(b.oldest),
@@ -191,13 +191,13 @@ export const getSecurityStatsHandler =   asyncHandler(async (req: AuthRequest, r
     }
 
     const topOffendingIps = [...ipCounts.entries()]
-      .sort((a, b) => b[1] - a[1])
+      .sort((a: any, b: any) => b[1] - a[1])
       .slice(0, 5)
-      .map(([ip, failures]) => ({ ip, failures }));
+      .map(([ip, failures]: any) => ({ ip, failures }));
     const topTargetedEmails = [...emailCounts.entries()]
-      .sort((a, b) => b[1] - a[1])
+      .sort((a: any, b: any) => b[1] - a[1])
       .slice(0, 5)
-      .map(([email, failures]) => ({ email, failures }));
+      .map(([email, failures]: any) => ({ email, failures }));
 
     res.status(200).json({
       success: true,

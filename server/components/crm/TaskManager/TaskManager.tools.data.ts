@@ -15,7 +15,7 @@ export const ALL_RAW_OPERATIONAL_TASKS = [...BASE_OPERATIONAL_TASKS, ...RUP_OPER
 
 import { CORPORATE_DEPARTMENTS_12 } from '../../../data/assistants108Registry.data';
 
-export const OPERATIONAL_TOOL_TASKS: TaskNode[] = ALL_RAW_OPERATIONAL_TASKS.map((t, idx) => {
+export const OPERATIONAL_TOOL_TASKS: TaskNode[] = ALL_RAW_OPERATIONAL_TASKS.map((t: any, idx: any) => {
   const deptNum = (idx % 12) + 1;
   const canonicalDept = CORPORATE_DEPARTMENTS_12[deptNum - 1];
   const subDeptNum = (idx % 9) + 1;

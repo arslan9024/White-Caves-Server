@@ -20,15 +20,15 @@ export function layoutSupported(stream = process.stdout) {
   return Boolean(stream?.isTTY) && process.env.LINDA_PLAIN_TERMINAL !== '1';
 }
 
-export function colorize(text, color, { bold = false, stream = process.stdout } = {}) {
+export function colorize(text: any, color: any, { bold = false, stream = process.stdout }: Record<string, any> = {}) {
   if (!stream?.isTTY || process.env.NO_COLOR) return text;
   return `${CSI}${bold ? '1;' : ''}${color}m${text}${CSI}0m`;
 }
 
-function wrap(text, width) {
+function wrap(text: any, width: any) {
   const plain = stripVTControlCharacters(String(text));
   if (plain.length <= width) return [plain];
-  const out = [];
+  const out: any[] = [];
   let rest = plain;
   while (rest.length > width) {
     let cut = rest.lastIndexOf(' ', width);
@@ -41,6 +41,15 @@ function wrap(text, width) {
 }
 
 export class TerminalLayout {
+  stream: any;
+  state: any;
+  height: any;
+  outputBody: any;
+  panels: any;
+  originalClear: any;
+  exitHookInstalled: any;
+  onResize: any;
+
   constructor(stream = process.stdout) {
     this.stream = stream;
     this.state = 'idle'; // idle | pinned | unpinnable | released
@@ -65,10 +74,10 @@ export class TerminalLayout {
     return this.state === 'pinned' || this.state === 'unpinnable';
   }
 
-  buildPanel({ title, lines }, color, width, minBody = 0, maxBody = Infinity) {
+  buildPanel({ title, lines }: any, color: any, width: any, minBody = 0, maxBody = Infinity) {
     const inner = width - 4;
     const source = typeof lines === 'function' ? lines(inner) : lines;
-    let body = source.flatMap(line => wrap(line, inner));
+    let body = source.flatMap((line: any) => wrap(line, inner));
     if (body.length > maxBody) {
       const hidden = body.length - maxBody + 1;
       body = [...body.slice(0, maxBody - 1), `… +${hidden} more line${hidden === 1 ? '' : 's'} (enlarge the window to see all)`];
@@ -77,12 +86,12 @@ export class TerminalLayout {
     const head = `╭─ ${title} `;
     return [
       colorize(head + '─'.repeat(Math.max(0, width - 2 - head.length)), color, { bold: true, stream: this.stream }),
-      ...body.map(line => `${colorize('│', color, { bold: true, stream: this.stream })} ${colorize(line, color, { stream: this.stream })}`),
+      ...body.map((line: any) => `${colorize('│', color, { bold: true, stream: this.stream })} ${colorize(line, color, { stream: this.stream })}`),
       colorize(`╰${'─'.repeat(width - 3)}`, color, { bold: true, stream: this.stream }),
     ];
   }
 
-  processBar(width) {
+  processBar(width: any) {
     const label = '── PROCESS VIEWBOARD · live logs & processing below ';
     return colorize(label + '─'.repeat(Math.max(0, width - 1 - label.length)), PANEL_COLORS.process, { bold: true, stream: this.stream });
   }
@@ -92,7 +101,7 @@ export class TerminalLayout {
    * OUTPUT and a PROCESS VIEWBOARD bar; logs scroll below it. When the window is short,
    * features and header switch to their `compactLines`, then the OUTPUT body is truncated.
    */
-  render(output, input, features = null, header = null) {
+  render(output: any, input: any, features: any = null, header: any = null) {
     if (!this.enabled) return false;
     this.panels = { output, input, features, header };
     this.installHooks();
@@ -149,13 +158,13 @@ export class TerminalLayout {
   }
 
   /** Redraw with new INPUT content, keeping the last HEADER, FEATURES and OUTPUT content. */
-  updateInput(input) {
+  updateInput(input: any) {
     if (!this.panels || !this.current) return false;
     return this.render(this.panels.output, input, this.panels.features, this.panels.header);
   }
 
-  drawRows(lines) {
-    return lines.map((line, index) => `${CSI}${index + 1};1H${CSI}2K${line}`).join('');
+  drawRows(lines: any) {
+    return lines.map((line: any, index: any) => `${CSI}${index + 1};1H${CSI}2K${line}`).join('');
   }
 
   clearLogArea() {

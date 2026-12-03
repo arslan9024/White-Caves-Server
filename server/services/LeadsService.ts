@@ -72,7 +72,7 @@ export class LeadsService {
       throw new Error('Lead name is required');
     }
 
-    const payload = {
+    const payload: Record<string, any> = {
       name: sanitizeString(leadData.name.trim()),
       email: leadData.email?.trim().toLowerCase() || null,
       phone: leadData.phone?.trim() || null,
@@ -83,7 +83,7 @@ export class LeadsService {
     };
 
     return prisma.lead.create({
-      data: payload,
+      data: payload as any,
       include: {
         assignedTo: { select: { id: true, name: true, email: true } },
       },
@@ -154,12 +154,12 @@ export class LeadsService {
     ]);
 
     const byStatus: Record<string, number> = {};
-    byStatusRows.forEach((row) => {
+    byStatusRows.forEach((row: any) => {
       byStatus[row.status] = row._count._all;
     });
 
     const bySource: Record<string, number> = {};
-    bySourceRows.forEach((row) => {
+    bySourceRows.forEach((row: any) => {
       bySource[row.source] = row._count._all;
     });
 

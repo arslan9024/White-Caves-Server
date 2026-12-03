@@ -7,12 +7,12 @@ class TemplateEngine {
    * @param {Object} variables - Variables to inject
    * @returns {String} Populated template content
    */
-  populateTemplate(template, variables) {
+  populateTemplate(template: any, variables: any) {
     try {
       let content = template.content;
 
       // Replace simple variables
-      Object.keys(variables).forEach((key) => {
+      Object.keys(variables).forEach((key: any) => {
         const regex = new RegExp(`{{${key}}}`, 'g');
         const value = variables[key];
         content = content.replace(regex, this.formatValue(value));
@@ -30,12 +30,12 @@ class TemplateEngine {
    * @param {Object} data - Data to validate
    * @returns {Object} Validation result
    */
-  validateVariables(template, data) {
+  validateVariables(template: any, data: any) {
     try {
       const requiredVars = this.extractVariables(template.content);
-      const missingVars = [];
+      const missingVars: any[] = [];
 
-      requiredVars.forEach((varName) => {
+      requiredVars.forEach((varName: any) => {
         if (!data[varName]) {
           missingVars.push(varName);
         }
@@ -56,9 +56,9 @@ class TemplateEngine {
    * @param {String} content - Template content
    * @returns {Array<String>} Variable names
    */
-  extractVariables(content) {
+  extractVariables(content: any) {
     const regex = /{{(\w+)}}/g;
-    const variables = [];
+    const variables: any[] = [];
     let match;
 
     while ((match = regex.exec(content)) !== null) {
@@ -75,7 +75,7 @@ class TemplateEngine {
    * @param {*} value - Value to format
    * @returns {String} Formatted value
    */
-  formatValue(value) {
+  formatValue(value: any) {
     if (value === null || value === undefined) {
       return '';
     }
@@ -96,14 +96,14 @@ class TemplateEngine {
    * @param {String} propertyType - Type of property
    * @returns {Array} Filtered clauses
    */
-  formatClauses(clauses, propertyType) {
+  formatClauses(clauses: any, propertyType: any) {
     try {
       if (!clauses || clauses.length === 0) {
         return [];
       }
 
       // Filter clauses applicable to property type
-      return clauses.filter((clause) => {
+      return clauses.filter((clause: any) => {
         if (!clause.appliesTo) return true;
         if (Array.isArray(clause.appliesTo)) {
           return (
@@ -123,7 +123,7 @@ class TemplateEngine {
    * @param {Object} contract - Contract object
    * @returns {String} Plain text summary
    */
-  generateSummary(contract) {
+  generateSummary(contract: any) {
     try {
       const summary = `
 CONTRACT SUMMARY
@@ -163,7 +163,7 @@ ADDITIONAL TERMS:
 
 CUSTOM CLAUSES: ${contract.customClauses?.length || 0}
 ${
-  contract.customClauses?.map((c) => `- ${c.title}: ${c.content}`).join('\n') ||
+  contract.customClauses?.map((c: any) => `- ${c.title}: ${c.content}`).join('\n') ||
   'None'
 }
       `.trim();
@@ -194,7 +194,7 @@ ${
    * @param {String} category - Template category
    * @returns {Promise<Array>} Templates in category
    */
-  async getTemplatesByCategory(category) {
+  async getTemplatesByCategory(category: any) {
     try {
       const templates = await ContractTemplate.find({
         category,
@@ -212,7 +212,7 @@ ${
    * @param {Object} data - Data to populate
    * @returns {Promise<Object>} Validation and populated template
    */
-  async createWithValidation(templateId, data) {
+  async createWithValidation(templateId: any, data: any) {
     try {
       const template = await ContractTemplate.findById(templateId);
       if (!template) {
@@ -253,7 +253,7 @@ ${
    * @param {Array<String>} attachmentIds - Attachment template IDs
    * @returns {Promise<String>} Merged content
    */
-  async mergeTemplates(mainTemplateId, attachmentIds = []) {
+  async mergeTemplates(mainTemplateId: any, attachmentIds: any[] = []) {
     try {
       const mainTemplate = await ContractTemplate.findById(mainTemplateId);
       if (!mainTemplate) {

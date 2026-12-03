@@ -14,7 +14,7 @@ export class DualAgencyConflictDiscloser {
    * @param {string} deal.propertyRef
    * @returns {Object}
    */
-  evaluateDualAgency(deal) {
+  evaluateDualAgency(deal: any) {
     const isDualAgency = deal.sellerBrokerAgencyOrn === deal.agencyOrn &&
       deal.buyerBrokerAgencyOrn === deal.agencyOrn;
 

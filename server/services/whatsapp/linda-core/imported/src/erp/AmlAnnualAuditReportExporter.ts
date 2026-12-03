@@ -15,7 +15,7 @@ export class AmlAnnualAuditReportExporter {
    * @param {number} auditData.pepDealsCount (Politically Exposed Persons)
    * @returns {Object}
    */
-  exportAnnualAudit(auditData) {
+  exportAnnualAudit(auditData: any) {
     const isCompliant = auditData.totalTransactionsAudited > 0;
 
     return {

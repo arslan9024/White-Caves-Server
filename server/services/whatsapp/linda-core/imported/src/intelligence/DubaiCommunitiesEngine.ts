@@ -99,12 +99,12 @@ export class DubaiCommunitiesEngine {
    * @param {string} text
    * @returns {object|null} Matched community metadata or null
    */
-  static matchCommunity(text) {
+  static matchCommunity(text: any) {
     if (!text || typeof text !== 'string') return null;
     const lower = text.toLowerCase();
 
     for (const key of Object.keys(DUBAI_COMMUNITIES)) {
-      const comm = DUBAI_COMMUNITIES[key];
+      const comm = (DUBAI_COMMUNITIES as Record<string, any>)[key];
       if (lower.includes(comm.name.toLowerCase())) {
         return comm;
       }
@@ -126,8 +126,8 @@ export class DubaiCommunitiesEngine {
    * @param {number} sqft
    * @returns {{ priceMin: number, priceMax: number, avgYield: string, serviceChargesAnnual: number }|null}
    */
-  static estimateValuation(communityKey, sqft) {
-    const comm = DUBAI_COMMUNITIES[communityKey];
+  static estimateValuation(communityKey: any, sqft: any) {
+    const comm = (DUBAI_COMMUNITIES as Record<string, any>)[communityKey];
     if (!comm || !sqft || sqft <= 0) return null;
 
     const priceMin = Math.round(sqft * comm.avgPricePerSqft.min);
@@ -150,7 +150,7 @@ export class DubaiCommunitiesEngine {
    * @param {string} text
    * @returns {string|null}
    */
-  static generateBriefing(text) {
+  static generateBriefing(text: any) {
     const match = this.matchCommunity(text);
     if (!match) return null;
 

@@ -6,6 +6,8 @@
  */
 
 export class TrafficCommutePredictor {
+  baselineMinutes: any;
+
   constructor() {
     this.baselineMinutes = {
       'DUBAI_HILLS_TO_DIFC': { offPeak: 14, morningPeak: 22 },

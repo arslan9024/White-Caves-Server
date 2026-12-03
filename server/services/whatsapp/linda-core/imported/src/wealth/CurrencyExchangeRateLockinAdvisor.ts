@@ -8,7 +8,9 @@ export class CurrencyExchangeRateLockinAdvisor {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  rateHistory90d: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.rateHistory90d = options.rateHistory90d || {
       'EUR': { average: 3.98, current: 3.92, low90d: 3.90, high90d: 4.08 },
       'GBP': { average: 4.75, current: 4.68, low90d: 4.65, high90d: 4.86 },
@@ -23,7 +25,7 @@ export class CurrencyExchangeRateLockinAdvisor {
    * @param {number} params.targetAedAmount
    * @returns {Object}
    */
-  evaluateFxWindow({ sourceCurrency, targetAedAmount }) {
+  evaluateFxWindow({ sourceCurrency, targetAedAmount }: any) {
     const symbol = (sourceCurrency || 'EUR').toUpperCase().trim();
     const history = this.rateHistory90d[symbol] || { average: 1.0, current: 1.0, low90d: 0.95, high90d: 1.05 };
 

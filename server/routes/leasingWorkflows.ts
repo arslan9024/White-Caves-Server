@@ -36,7 +36,7 @@ const db = prisma as any;
 
 // ─── WAVE 2: LISTING READINESS GATE & PORTAL FEEDS ─────────────────────────
 
-router.post('/listings/:propertyId/publish', asyncHandler(async (req: AuthRequest, res) => {
+router.post('/listings/:propertyId/publish', asyncHandler(async (req: AuthRequest, res: any) => {
   const propertyId = String(req.params.propertyId || '');
   const { mdApproved, approvedAnnualRentAed, approvedChequesCount, photoUrlsOverride, skipDriveLookup } = req.body || {};
   const report = await evaluateAndAutoPublishListing({
@@ -51,13 +51,13 @@ router.post('/listings/:propertyId/publish', asyncHandler(async (req: AuthReques
   res.json({ success: true, data: report });
 }));
 
-router.get('/feeds/bayut-pf.xml', asyncHandler(async (_req, res) => {
+router.get('/feeds/bayut-pf.xml', asyncHandler(async (_req: any, res: any) => {
   const props = await listVerifiedActivePortalProperties();
   res.setHeader('Content-Type', 'application/xml; charset=utf-8');
   res.send(generateBayutPropertyFinderXmlFeed(props));
 }));
 
-router.get('/feeds/portals.csv', asyncHandler(async (_req, res) => {
+router.get('/feeds/portals.csv', asyncHandler(async (_req: any, res: any) => {
   const props = await listVerifiedActivePortalProperties();
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
   res.setHeader('Content-Disposition', 'attachment; filename="whitecaves-dh2-rentals.csv"');
@@ -132,7 +132,7 @@ router.post('/tenancy-deals', asyncHandler(async (req: any, res: any) => {
   res.status(201).json({ success: true, data: created });
 }));
 
-router.post('/tenancy-deals/:dealId/advance', asyncHandler(async (req: AuthRequest, res) => {
+router.post('/tenancy-deals/:dealId/advance', asyncHandler(async (req: AuthRequest, res: any) => {
   const contractId = String(req.params.dealId || '');
   const role = normalizeAppRoleToOrgRole(req.user?.role);
   const { nextStage, vipProxyOnBehalfOfClient, note, evidence, archiveToDrive } = req.body || {};
@@ -171,7 +171,7 @@ router.get('/tenancy-deals/:dealId/receipt-pdf', asyncHandler(async (req: any, r
   res.send(buf);
 }));
 
-router.post('/queue/process-due', asyncHandler(async (req: AuthRequest, res) => {
+router.post('/queue/process-due', asyncHandler(async (req: AuthRequest, res: any) => {
   const limit = req.body?.limit ? Number(req.body.limit) : 20;
   const result = await processDueQueueBatch(limit);
   res.json({ success: true, data: result });
@@ -179,7 +179,7 @@ router.post('/queue/process-due', asyncHandler(async (req: AuthRequest, res) => 
 
 // ─── WAVE 3: UNIFIED MD DAILY LEASING COCKPIT AGGREGATION ──────────────────
 
-router.get('/cockpit/daily-summary', asyncHandler(async (_req, res) => {
+router.get('/cockpit/daily-summary', asyncHandler(async (_req: any, res: any) => {
   const simTelemetry = lindaMultiSimPool.getPoolTelemetry();
   const [dncList, mdQueue, activeListings, upcomingViewings, activeDeals, renewalAlerts] = await Promise.all([
     listSuppressedPhones(),

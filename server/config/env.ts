@@ -150,7 +150,7 @@ export const CORS_ORIGINS = (
   ].join(',')
 )
   .split(',')
-  .map(s => s.trim());
+  .map((s: any) => s.trim());
 
 // ─── Webhooks ────────────────────────────────────────────────────────────
 const _whatsappSecret = process.env.WHATSAPP_WEBHOOK_SECRET;

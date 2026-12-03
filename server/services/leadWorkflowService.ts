@@ -99,19 +99,19 @@ function mapCockpitLead(lead: LeadTaskLead, now: Date): CockpitLead {
 
 export function buildLeadTaskCockpit(leads: LeadTaskLead[], now = new Date()) {
   const columnByLeadId = new Map<string, TaskColumnKey>(
-    leads.map(lead => [lead.id, getTaskColumn(lead, now)])
+    leads.map((lead: any) => [lead.id, getTaskColumn(lead, now)])
   );
   const sorted = leads
-    .map(lead => mapCockpitLead(lead, now))
-    .sort((a, b) => b.priorityScore - a.priorityScore || b.score - a.score || a.hoursOpen - b.hoursOpen)
-    .map((lead, index) => ({ ...lead, priorityRank: index + 1 }));
+    .map((lead: any) => mapCockpitLead(lead, now))
+    .sort((a: any, b: any) => b.priorityScore - a.priorityScore || b.score - a.score || a.hoursOpen - b.hoursOpen)
+    .map((lead: any, index: any) => ({ ...lead, priorityRank: index + 1 }));
 
   const columns: Record<TaskColumnKey, CockpitLead[]> = {
     overdue: [],
     today: [],
     upcoming: [],
   };
-  sorted.forEach(lead => {
+  sorted.forEach((lead: any) => {
     columns[columnByLeadId.get(lead.id) ?? 'upcoming'].push(lead);
   });
 
@@ -121,7 +121,7 @@ export function buildLeadTaskCockpit(leads: LeadTaskLead[], now = new Date()) {
       overdue: columns.overdue.length,
       today: columns.today.length,
       upcoming: columns.upcoming.length,
-      breached: sorted.filter(lead => lead.slaRisk === 'breached').length,
+      breached: sorted.filter((lead: any) => lead.slaRisk === 'breached').length,
     },
     columns,
     leads: sorted,
@@ -178,7 +178,7 @@ export function buildLeadTimeline(input: {
     },
   };
 
-  const activityEntries = input.activities.map(activity => {
+  const activityEntries = input.activities.map((activity: any) => {
     const type = getTimelineType(activity.action);
     return {
       id: activity.id,
@@ -191,7 +191,7 @@ export function buildLeadTimeline(input: {
     } satisfies LeadTimelineEntry;
   });
 
-  const viewingEntries = input.viewings.map(viewing => ({
+  const viewingEntries = input.viewings.map((viewing: any) => ({
     id: `viewing-${viewing.id}`,
     type: 'viewing' as const,
     title: 'Viewing milestone',
@@ -206,6 +206,6 @@ export function buildLeadTimeline(input: {
   }));
 
   return [inquiryEntry, ...activityEntries, ...viewingEntries].sort(
-    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    (a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
   );
 }

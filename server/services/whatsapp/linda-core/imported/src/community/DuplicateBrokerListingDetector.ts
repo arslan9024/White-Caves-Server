@@ -10,7 +10,7 @@ export class DuplicateBrokerListingDetector {
    * @param {Array<{ brokerPhone: string, brokerName: string, building: string, sqFt: number, priceAed: number, rawSnippet: string }>} listings
    * @returns {Object}
    */
-  detectDuplicates(listings = []) {
+  detectDuplicates(listings: any[] = []) {
     const clusterMap = new Map();
 
     for (const item of listings) {
@@ -23,17 +23,17 @@ export class DuplicateBrokerListingDetector {
       clusterMap.set(key, existing);
     }
 
-    const duplicateClusters = [];
+    const duplicateClusters: any[] = [];
     for (const [key, items] of clusterMap.entries()) {
       if (items.length > 1) {
-        const prices = items.map(i => i.priceAed);
+        const prices = items.map((i: any) => i.priceAed);
         const minPrice = Math.min(...prices);
         const maxPrice = Math.max(...prices);
         duplicateClusters.push({
           fingerprintKey: key,
           building: items[0].building,
           brokerCount: items.length,
-          brokersInvolved: items.map(i => ({ name: i.brokerName, phone: i.brokerPhone, price: i.priceAed })),
+          brokersInvolved: items.map((i: any) => ({ name: i.brokerName, phone: i.brokerPhone, price: i.priceAed })),
           priceSpreadAed: maxPrice - minPrice,
           cheapestAskingPriceAed: minPrice,
           isDistressMultiBrokerWar: items.length >= 3

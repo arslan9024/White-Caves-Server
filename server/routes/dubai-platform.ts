@@ -14,7 +14,7 @@ router.use(amlAndCommissionRoutes);
 router.get('/user-types', async (req: any, res: any) => {
   try {
     const { tier, category } = req.query;
-    const filter = { isActive: true };
+    const filter: Record<string, any> = { isActive: true };
     if (tier) filter.tier = tier;
     if (category) filter.category = category;
     
@@ -50,7 +50,7 @@ router.post('/user-types', async (req: any, res: any) => {
 router.get('/services', async (req: any, res: any) => {
   try {
     const { category, tier, amlRequired } = req.query;
-    const filter = { isActive: true };
+    const filter: Record<string, any> = { isActive: true };
     if (category) filter.category = category;
     if (tier) filter['eligibility.minimumTier'] = tier;
     if (amlRequired !== undefined) filter['dubaiCompliance.amlCheckRequired'] = amlRequired === 'true';
@@ -98,7 +98,7 @@ router.post('/services', async (req: any, res: any) => {
 router.get('/communities', async (req: any, res: any) => {
   try {
     const { tier, freehold, minYield, lifestyle } = req.query;
-    const filter = { isActive: true };
+    const filter: Record<string, any> = { isActive: true };
     if (tier) filter.tier = tier;
     if (freehold !== undefined) filter['regulations.freeholdAvailable'] = freehold === 'true';
     if (minYield) filter['marketData.rentalYieldPercent'] = { $gte: parseFloat(minYield) };
@@ -135,13 +135,14 @@ router.get('/communities/tier/:tier', async (req: any, res: any) => {
 
 router.get('/communities/recommendations/:userType', async (req: any, res: any) => {
   try {
-    const scoreField = {
+    const scoreMap: Record<string, string> = {
       investor: 'aiRecommendationScore.forInvestors',
       family: 'aiRecommendationScore.forFamilies',
       young_professional: 'aiRecommendationScore.forYoungProfessionals',
       retiree: 'aiRecommendationScore.forRetirees',
       luxury: 'aiRecommendationScore.forLuxurySeekers'
-    }[req.params.userType] || 'aiRecommendationScore.forInvestors';
+    };
+    const scoreField = scoreMap[req.params.userType] || 'aiRecommendationScore.forInvestors';
     
     const communities = await DubaiCommunity.find({ isActive: true })
       .sort({ [scoreField]: -1 })
@@ -179,7 +180,7 @@ router.post('/lead-score', async (req: any, res: any) => {
     } = req.body;
     
     let score = 0;
-    const factors = [];
+    const factors: any[] = [];
     
     if (budgetAED > 50000000) {
       score += 40;
@@ -234,7 +235,7 @@ router.post('/lead-score', async (req: any, res: any) => {
       factors.push({ factor: 'Active saver', score: 5 });
     }
     
-    const primeCommunitiesMatch = preferredCommunities.filter(c => 
+    const primeCommunitiesMatch = preferredCommunities.filter((c: any) => 
       ['Palm Jumeirah', 'Emirates Hills', 'Downtown Dubai', 'Dubai Marina'].includes(c)
     ).length;
     if (primeCommunitiesMatch > 0) {

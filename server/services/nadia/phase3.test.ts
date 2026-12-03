@@ -88,26 +88,26 @@ describe('Nina NLP Engine', () => {
   describe('Entity Extraction', () => {
     it('should extract property type', () => {
       const result = nina.processMessage('I want to buy a villa', context);
-      const propertyTypes = result.entities.filter(e => e.type === 'PROPERTY_TYPE');
+      const propertyTypes = result.entities.filter((e: any) => e.type === 'PROPERTY_TYPE');
       expect(propertyTypes.length).toBeGreaterThan(0);
       expect(propertyTypes[0].value).toBe('villa');
     });
 
     it('should extract location', () => {
       const result = nina.processMessage('Show me properties in Dubai Marina', context);
-      const locations = result.entities.filter(e => e.type === 'LOCATION');
+      const locations = result.entities.filter((e: any) => e.type === 'LOCATION');
       expect(locations.length).toBeGreaterThan(0);
     });
 
     it('should extract price range', () => {
       const result = nina.processMessage('Budget is 2,000,000 AED', context);
-      const prices = result.entities.filter(e => e.type === 'PRICE');
+      const prices = result.entities.filter((e: any) => e.type === 'PRICE');
       expect(prices.length).toBeGreaterThan(0);
     });
 
     it('should extract bedrooms', () => {
       const result = nina.processMessage('Looking for 3BR apartment', context);
-      const bedrooms = result.entities.filter(e => e.type === 'BEDROOMS');
+      const bedrooms = result.entities.filter((e: any) => e.type === 'BEDROOMS');
       expect(bedrooms.length).toBeGreaterThan(0);
       expect(bedrooms[0].value).toBe('3BR');
     });

@@ -12,6 +12,6 @@ export function validateReraFormsCompleteness(
       : ['FORM_A'];
 
   const set = new Set(presentForms);
-  const missing = required.filter((form) => !set.has(form));
+  const missing = required.filter((form: any) => !set.has(form));
   return { complete: missing.length === 0, missing };
 }

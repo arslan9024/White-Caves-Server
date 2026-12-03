@@ -6,6 +6,8 @@
  */
 
 export class DubaiAmbientNoiseSimulator {
+  ambientProfiles: any;
+
   constructor() {
     this.ambientProfiles = {
       'DIFC_EXECUTIVE_CAFE': {

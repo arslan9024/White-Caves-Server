@@ -6,6 +6,8 @@
  */
 
 export class HourlyActivityHeatmap {
+  matrix: any;
+
   constructor() {
     // 7 days (0=Sun..6=Sat) x 24 hours (0..23)
     this.matrix = Array.from({ length: 7 }, () => Array(24).fill(0));
@@ -26,7 +28,7 @@ export class HourlyActivityHeatmap {
    * Ingests a collection of event timestamps
    * @param {Array<string|Date>} timestamps
    */
-  ingestEvents(timestamps = []) {
+  ingestEvents(timestamps: any[] = []) {
     for (const t of timestamps) {
       this.recordEvent(t);
     }

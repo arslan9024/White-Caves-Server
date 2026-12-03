@@ -25,7 +25,19 @@ class AuthenticationService {
    * @param {string[]} config.scopes - OAuth scopes
    * @param {Object} config.options - Additional options
    */
-  constructor(config = {}) {
+  credentials: any;
+  scopes: any;
+  options: any;
+  accessToken: any;
+  accessTokenExpires: any;
+  _refreshToken: any;
+  isAuthenticated: any;
+  authMethod: any;
+  accounts: any;
+  activeAccount: any;
+  metrics: any;
+
+  constructor(config: Record<string, any> = {}) {
     this.credentials = config.credentials || null;
     this.scopes = config.scopes || [];
     this.options = config.options || {};
@@ -33,7 +45,7 @@ class AuthenticationService {
     // Token management
     this.accessToken = null;
     this.accessTokenExpires = null;
-    this.refreshToken = null;
+    this._refreshToken = null;
     
     // Authentication state
     this.isAuthenticated = false;
@@ -58,7 +70,7 @@ class AuthenticationService {
    * Load credentials
    * @param {Object} credentials - Credentials object
    */
-  loadCredentials(credentials) {
+  loadCredentials(credentials: any) {
     if (!credentials) {
       throw errorHandler.handleValidationError('Credentials cannot be null');
     }
@@ -146,7 +158,7 @@ class AuthenticationService {
    * @returns {Promise<Object>} Token response
    * @private
    */
-  async exchangeJWTForToken(jwt) {
+  async exchangeJWTForToken(jwt: any) {
     try {
       const params = new URLSearchParams({
         grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
@@ -178,7 +190,7 @@ class AuthenticationService {
    * @param {Object} clientConfig - Client configuration (client_id, client_secret, redirect_uri)
    * @returns {Promise<Object>} Token response
    */
-  async authenticateOAuth2(authCode, clientConfig = null) {
+  async authenticateOAuth2(authCode: any, clientConfig = null) {
     try {
       this.metrics.authAttempts++;
 
@@ -212,7 +224,7 @@ class AuthenticationService {
 
       // Store token information
       this.accessToken = response.data.access_token;
-      this.refreshToken = response.data.refresh_token || this.refreshToken;
+      this._refreshToken = response.data.refresh_token || this._refreshToken;
       this.accessTokenExpires = Math.floor(Date.now() / 1000) + response.data.expires_in;
       this.isAuthenticated = true;
       this.authMethod = 'oauth2';
@@ -236,7 +248,7 @@ class AuthenticationService {
     try {
       this.metrics.tokenRefreshes++;
 
-      if (!this.refreshToken) {
+      if (!this._refreshToken) {
         throw errorHandler.handleAuthError(
           new Error('No refresh token available')
         );
@@ -247,7 +259,7 @@ class AuthenticationService {
       const params = new URLSearchParams({
         client_id: this.credentials.client_id,
         client_secret: this.credentials.client_secret,
-        refresh_token: this.refreshToken,
+        refresh_token: this._refreshToken,
         grant_type: 'refresh_token',
       });
 
@@ -382,7 +394,7 @@ class AuthenticationService {
    * Set scopes
    * @param {string[]} scopes - Array of scope strings
    */
-  setScopes(scopes) {
+  setScopes(scopes: any) {
     if (!Array.isArray(scopes)) {
       throw errorHandler.handleValidationError('Scopes must be an array');
     }
@@ -394,7 +406,7 @@ class AuthenticationService {
    * Add scope
    * @param {string} scope - Scope to add
    */
-  addScope(scope) {
+  addScope(scope: any) {
     if (!this.scopes.includes(scope)) {
       this.scopes.push(scope);
       logger.debug('Scope added', { scope });
@@ -420,7 +432,7 @@ class AuthenticationService {
    * @param {string} email - Account email
    * @param {Object} accountInfo - Account information
    */
-  addAccount(email, accountInfo) {
+  addAccount(email: any, accountInfo: any) {
     this.accounts.set(email, accountInfo);
     logger.info('Account added', { email });
   }
@@ -429,7 +441,7 @@ class AuthenticationService {
    * Switch active account
    * @param {string} email - Account email
    */
-  switchAccount(email) {
+  switchAccount(email: any) {
     if (!this.accounts.has(email)) {
       throw errorHandler.handleValidationError(`Account not found: ${email}`);
     }
@@ -467,14 +479,14 @@ class AuthenticationService {
 // SINGLETON INSTANCE
 // ============================================================================
 
-let authServiceInstance = null;
+let authServiceInstance: any = null;
 
 /**
  * Get or create authentication service instance
  * @param {Object} config - Configuration
  * @returns {AuthenticationService} Service instance
  */
-function getAuthenticationService(config = {}) {
+function getAuthenticationService(config: Record<string, any> = {}) {
   if (!authServiceInstance) {
     authServiceInstance = new AuthenticationService(config);
   }

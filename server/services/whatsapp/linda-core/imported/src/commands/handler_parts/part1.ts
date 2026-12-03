@@ -24,7 +24,7 @@ import CampaignCommands from '../CampaignCommands.js';
 
 
 export const methodsPart1 = {
-  initializeHandlers() {
+  initializeHandlers(this: any) {
     // WhatsApp Commands
     this.registerHandler('ping', this.handlePing.bind(this));
     this.registerHandler('status', this.handleStatus.bind(this));
@@ -126,11 +126,11 @@ export const methodsPart1 = {
     this.registerHandler('campaign-schedule', this.handleCampaignSchedule.bind(this));
   },
 
-  registerHandler(commandName, handler) {
+  registerHandler(this: any, commandName: any, handler: any) {
     this.commandHandlers.set(commandName, handler);
   },
 
-  async processMessage(msg, phoneNumber, context = {}) {
+  async processMessage(this: any, msg: any, phoneNumber: any, context: Record<string, any> = {}) {
     try {
       const messageBody = msg.body.trim();
       const isMasterAccount = context.isMasterAccount || false;
@@ -239,7 +239,7 @@ export const methodsPart1 = {
           `❌ Command execution failed: ${error.message}\n\n` +
           `Please try again or type \`!help\` for assistance.`
         );
-      } catch (replyError) {
+      } catch (replyError: any) {
         this.logBot(`Failed to send error message: ${replyError.message}`, 'error');
       }
 
@@ -247,7 +247,7 @@ export const methodsPart1 = {
     }
   },
 
-  parseCommand(messageBody) {
+  parseCommand(this: any, messageBody: any) {
     const parts = messageBody.trim().split(/\s+/);
     const commandPart = parts[0].substring(1).toLowerCase(); // Remove ! and lowercase
     const args = parts.slice(1);
@@ -255,7 +255,7 @@ export const methodsPart1 = {
     return { command: commandPart, args };
   },
 
-  validateArguments(command, args, cmdInfo) {
+  validateArguments(this: any, command: any, args: any, cmdInfo: any) {
     if (['link-code', 'link-qr'].includes(command)) {
       return args.length === 0
         ? { valid: true }
@@ -284,7 +284,7 @@ export const methodsPart1 = {
     return { valid: true };
   },
 
-  async handleLinkMethod({ msg }) {
+  async handleLinkMethod(this: any, { msg }: any) {
     await msg.reply('Linking preferences are no longer saved. Use !link-code or !link-qr to start master linking directly. Complete linking in the bot terminal.');
   }
 };

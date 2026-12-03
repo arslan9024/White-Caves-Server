@@ -65,7 +65,7 @@ contactHistorySchema.index({ contactDate: -1 });
 contactHistorySchema.index({ nextFollowUpDate: 1 });
 
 // Methods
-contactHistorySchema.statics.getContactHistory = async function(ownerId, days = 30) {
+contactHistorySchema.statics.getContactHistory = async function(this: any, ownerId: any, days = 30) {
   const since = new Date();
   since.setDate(since.getDate() - days);
 
@@ -75,7 +75,7 @@ contactHistorySchema.statics.getContactHistory = async function(ownerId, days = 
   }).sort({ contactDate: -1 });
 };
 
-contactHistorySchema.statics.getPendingFollowUps = async function(limit = 100) {
+contactHistorySchema.statics.getPendingFollowUps = async function(this: any, limit = 100) {
   return this.find({
     nextFollowUpDate: {
       $lte: new Date(),

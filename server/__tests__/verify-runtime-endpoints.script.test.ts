@@ -15,10 +15,10 @@ describe('verify-runtime-endpoints helpers', () => {
   it('builds required + optional checks', () => {
     const checks = buildRuntimeChecks('https://whitecaves.com');
     expect(checks).toHaveLength(4);
-    expect(checks.some(c => c.required && c.path === '/')).toBe(true);
-    expect(checks.some(c => c.required && c.path === '/api/health')).toBe(true);
-    expect(checks.some(c => !c.required && c.path === '/robots.txt')).toBe(true);
-    expect(checks.some(c => !c.required && c.path === '/sitemap.xml')).toBe(true);
+    expect(checks.some((c: any) => c.required && c.path === '/')).toBe(true);
+    expect(checks.some((c: any) => c.required && c.path === '/api/health')).toBe(true);
+    expect(checks.some((c: any) => !c.required && c.path === '/robots.txt')).toBe(true);
+    expect(checks.some((c: any) => !c.required && c.path === '/sitemap.xml')).toBe(true);
   });
 
   it('supports split frontend and api origins', () => {
@@ -26,8 +26,8 @@ describe('verify-runtime-endpoints helpers', () => {
       'https://frontend.whitecaves.com',
       'https://api.whitecaves.com'
     );
-    const homepage = checks.find(c => c.path === '/');
-    const apiHealth = checks.find(c => c.path === '/api/health');
+    const homepage = checks.find((c: any) => c.path === '/');
+    const apiHealth = checks.find((c: any) => c.path === '/api/health');
 
     expect(homepage?.url).toBe('https://frontend.whitecaves.com/');
     expect(apiHealth?.url).toBe('https://api.whitecaves.com/api/health');
@@ -100,7 +100,7 @@ describe('verify-runtime-endpoints helpers', () => {
       requester: fakeRequester,
     });
 
-    const apiHealth = result.checks.find(c => c.path === '/api/health');
+    const apiHealth = result.checks.find((c: any) => c.path === '/api/health');
     expect(result.success).toBe(true);
     expect(apiHealth?.attempts).toBe(2);
   });

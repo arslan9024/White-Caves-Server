@@ -32,7 +32,7 @@ export const ESCALATION_KEYWORDS = [
 
 export function isHandoffKeyword(message: string): boolean {
   const lowerMsg = message.toLowerCase();
-  return ESCALATION_KEYWORDS.some(kw => lowerMsg.includes(kw));
+  return ESCALATION_KEYWORDS.some((kw: any) => lowerMsg.includes(kw));
 }
 
 export function getHandoffMessage(content: string): string {
@@ -130,7 +130,7 @@ export async function processHandoffTriggers(
           },
         });
       }
-    } catch (queueErr) {
+    } catch (queueErr: any) {
       console.warn('[HandoffManager] Queue assignment skipped or unavailable:', queueErr);
     }
 

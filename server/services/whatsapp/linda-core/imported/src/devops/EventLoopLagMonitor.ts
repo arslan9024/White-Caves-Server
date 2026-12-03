@@ -6,7 +6,11 @@
  */
 
 export class EventLoopLagMonitor {
-  constructor(config = {}) {
+  thresholdMs: any;
+  history: any;
+  maxHistory: any;
+
+  constructor(config: Record<string, any> = {}) {
     this.thresholdMs = config.thresholdMs || 100; // Alert if lag > 100ms
     this.history = [];
     this.maxHistory = 60;
@@ -17,7 +21,7 @@ export class EventLoopLagMonitor {
    * @param {number} lagMs
    * @returns {{ lagMs: number, status: 'NORMAL'|'BLOCKED', isWarning: boolean }}
    */
-  recordSample(lagMs) {
+  recordSample(lagMs: any) {
     const isWarning = lagMs >= this.thresholdMs;
     const sample = {
       timestamp: new Date().toISOString(),
@@ -46,8 +50,8 @@ export class EventLoopLagMonitor {
       return { avgLagMs: 0, p95LagMs: 0, totalSamples: 0 };
     }
 
-    const values = this.history.map(s => s.lagMs).sort((a, b) => a - b);
-    const sum = values.reduce((acc, v) => acc + v, 0);
+    const values = this.history.map((s: any) => s.lagMs).sort((a: any, b: any) => a - b);
+    const sum = values.reduce((acc: any, v: any) => acc + v, 0);
     const avgLagMs = Math.round((sum / values.length) * 10) / 10;
     const p95Idx = Math.floor(values.length * 0.95);
     const p95LagMs = values[p95Idx] ?? values[values.length - 1];

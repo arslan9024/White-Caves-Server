@@ -36,7 +36,10 @@ export class UserAgentRotator {
    * @param {Object} [options]
    * @param {Array<Object>} [options.pool=BROWSER_POOL]
    */
-  constructor({ pool = BROWSER_POOL } = {}) {
+  pool: any;
+  sessionProfiles: any;
+
+  constructor({ pool = BROWSER_POOL }: Record<string, any> = {}) {
     this.pool = pool;
     /** @type {Map<string, Object>} */
     this.sessionProfiles = new Map();
@@ -49,7 +52,7 @@ export class UserAgentRotator {
    * @param {string} sessionId
    * @returns {Object} { userAgent, platform, osName }
    */
-  getProfileForSession(sessionId) {
+  getProfileForSession(sessionId: any) {
     if (!sessionId) {
       throw new Error('sessionId is required for profile retrieval');
     }
@@ -77,9 +80,9 @@ export class UserAgentRotator {
    * @param {string} sessionId
    * @returns {Object}
    */
-  rotate(sessionId) {
+  rotate(sessionId: any) {
     const current = this.getProfileForSession(sessionId);
-    const available = this.pool.filter(p => p.userAgent !== current.userAgent);
+    const available = this.pool.filter((p: any) => p.userAgent !== current.userAgent);
     const chosen = available[Math.floor(Math.random() * available.length)] || this.pool[0];
     this.sessionProfiles.set(sessionId, chosen);
     return chosen;

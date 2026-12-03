@@ -8,7 +8,9 @@ export class FastFallbackLatencyRouter {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  primaryTimeoutMs: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.primaryTimeoutMs = options.primaryTimeoutMs || 1200; // 1,200ms max latency threshold
   }
 
@@ -20,7 +22,7 @@ export class FastFallbackLatencyRouter {
    * @param {boolean} [params.isUrgentHumanChat=true]
    * @returns {Object}
    */
-  resolveRouting({ primaryProvider, observedLatencyMs, isUrgentHumanChat = true }) {
+  resolveRouting({ primaryProvider, observedLatencyMs, isUrgentHumanChat = true }: any) {
     const exceedsSla = observedLatencyMs > this.primaryTimeoutMs;
     const shouldFallback = exceedsSla && isUrgentHumanChat;
 

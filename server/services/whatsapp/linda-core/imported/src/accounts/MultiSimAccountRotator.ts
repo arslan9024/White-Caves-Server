@@ -43,7 +43,7 @@ export class MultiSimAccountRotator {
       const oneDayAgo = Date.now() - 86_400_000;
       for (const [phone, timestamps] of Object.entries(raw)) {
         if (Array.isArray(timestamps)) {
-          const active = timestamps.filter((t) => typeof t === 'number' && t > oneDayAgo);
+          const active = timestamps.filter((t: any) => typeof t === 'number' && t > oneDayAgo);
           if (active.length > 0) this.history.set(phone, active);
         }
       }
@@ -59,7 +59,7 @@ export class MultiSimAccountRotator {
       const payload: Record<string, number[]> = {};
       const oneDayAgo = Date.now() - 86_400_000;
       for (const [phone, timestamps] of this.history.entries()) {
-        const active = timestamps.filter((t) => t > oneDayAgo);
+        const active = timestamps.filter((t: any) => t > oneDayAgo);
         if (active.length > 0) payload[phone] = active;
       }
       fs.writeFileSync(this.persistPath, JSON.stringify(payload, null, 2), 'utf8');
@@ -70,7 +70,7 @@ export class MultiSimAccountRotator {
 
   recordSend(phone: string, now: number = Date.now()): void {
     const oneDayAgo = now - 86_400_000;
-    const timestamps = (this.history.get(phone) ?? []).filter((t) => t > oneDayAgo);
+    const timestamps = (this.history.get(phone) ?? []).filter((t: any) => t > oneDayAgo);
     timestamps.push(now);
     this.history.set(phone, timestamps);
     this.saveToDisk();
@@ -79,13 +79,13 @@ export class MultiSimAccountRotator {
   getHourlyCount(phone: string, now: number = Date.now()): number {
     const timestamps = this.history.get(phone) ?? [];
     const oneHourAgo = now - 3_600_000;
-    return timestamps.filter((t) => t > oneHourAgo).length;
+    return timestamps.filter((t: any) => t > oneHourAgo).length;
   }
 
   getDailyCount(phone: string, now: number = Date.now()): number {
     const timestamps = this.history.get(phone) ?? [];
     const oneDayAgo = now - 86_400_000;
-    const active = timestamps.filter((t) => t > oneDayAgo);
+    const active = timestamps.filter((t: any) => t > oneDayAgo);
     this.history.set(phone, active);
     return active.length;
   }

@@ -8,6 +8,14 @@ import WhatsAppBotService from '../services/WhatsAppBotService.js';
 
 const router = express.Router();
 
+const emitContactEvent = (event: string, payload: Record<string, any>) => {
+  if (typeof (eventService as any)?.emit === 'function') {
+    (eventService as any).emit(event, payload);
+  } else {
+    eventService?.publish?.(event, payload);
+  }
+};
+
 /**
  * Create agent contact request
  * POST /api/agent-contact
@@ -65,7 +73,7 @@ router.post('/', async (req: any, res: any) => {
       }
     }
 
-    eventService?.emit?.('agent-contact-request', {
+    emitContactEvent('agent-contact-request', {
       contactRequestId: contactRequest._id,
       agentId,
       propertyId,
@@ -93,7 +101,7 @@ router.get('/', async (req: any, res: any) => {
   try {
     const { agentId, status, propertyId, limit = 20, skip = 0 } = req.query;
 
-    const filter = {};
+    const filter: Record<string, any> = {};
     if (agentId) filter.agentId = agentId;
     if (status) filter.status = status;
     if (propertyId) filter.propertyId = propertyId;
@@ -174,7 +182,7 @@ router.put('/:id', async (req: any, res: any) => {
       );
     }
 
-    eventService?.emit?.('agent-contact-status-updated', {
+    emitContactEvent('agent-contact-status-updated', {
       contactRequestId: request._id,
       status,
       agentId: request.agentId,
@@ -215,7 +223,7 @@ router.post('/:id/respond', async (req: any, res: any) => {
 
     await request.save();
 
-    eventService?.emit?.('agent-response-received', {
+    emitContactEvent('agent-response-received', {
       contactRequestId: request._id,
       agentId: request.agentId,
       propertyId: request.propertyId,
@@ -225,7 +233,7 @@ router.post('/:id/respond', async (req: any, res: any) => {
 
     if (request.contactMethod === 'whatsapp' && request.whatsAppLeadId) {
       const property = await Property.findById(request.propertyId);
-      await WhatsAppBotService?.sendMessage?.(request.whatsAppLeadId, message);
+      await WhatsAppBotService?.sendMessage?.(String(request.whatsAppLeadId), response || message);
     }
 
     res.json({ success: true, request });

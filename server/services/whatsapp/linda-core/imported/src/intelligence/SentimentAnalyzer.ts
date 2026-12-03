@@ -22,6 +22,11 @@
  */
 
 class SentimentAnalyzer {
+  emojiSentiment: any;
+  keywordSentiment: any;
+  conversationSentiments: any;
+  confidenceWeights: any;
+
   constructor() {
     // Emoji mappings to sentiment (-1 to +1)
     this.emojiSentiment = {
@@ -31,18 +36,18 @@ class SentimentAnalyzer {
       "❤️": 1.0, "💚": 1.0, "💙": 1.0, "💛": 0.95, "💜": 0.9,
       
       // Positive
-      "😌": 0.6, "😐": 0.3, "🤔": 0.2, "👍": 0.7, "👌": 0.75,
+      "😌": 0.6, "🤔": 0.2, "👍": 0.7, "👌": 0.75,
       "✅": 0.75, "🟢": 0.7, "☀️": 0.8, "🌟": 0.85,
       
       // Neutral
       "👋": 0.4, "🙏": 0.5, "🤝": 0.6,
       
       // Negative
-      "😕": -0.4, "😐": -0.2, "😔": -0.6, "😞": -0.75, "😢": -0.8,
-      "😭": -1.0, "😠": -0.9, "😡": -1.0, "🤬": -1.0, "😤": -0.85,
-      "😤": -0.8, "😒": -0.6, "🙄": -0.5, "🤮": -1.0,
+      "😐": -0.2, "😔": -0.6, "😞": -0.75, "😢": -0.8,
+      "😭": -1.0, "😠": -0.9, "😡": -1.0, "🤬": -1.0,
+      "😒": -0.6, "🙄": -0.5, "🤮": -1.0,
       "❌": -0.8, "🚫": -0.8, "⚠️": -0.6, "😰": -0.7, "😨": -0.8,
-      "😱": -0.75, "😖": -0.85, "😫": -0.8, "😩": -0.7,
+      "😱": -0.75, "😫": -0.8, "😩": -0.7,
       
       // Confused/Frustrated
       "😕": -0.4, "😖": -0.65, "😤": -0.7, "🤷": -0.3,
@@ -90,7 +95,7 @@ class SentimentAnalyzer {
    * @param {string} message - Message text
    * @returns {object} - Sentiment score and details
    */
-  analyzeSentiment(message) {
+  analyzeSentiment(message: any) {
     try {
       if (!message || message.length === 0) {
         return {
@@ -113,7 +118,7 @@ class SentimentAnalyzer {
       const lengthScore = this._analyzeLength(message);
 
       // Weighted combination
-      const sentiment =
+      const sentiment: any =
         emojiScore.score * this.confidenceWeights.emoji +
         keywordScore.score * this.confidenceWeights.keyword +
         punctuationScore.score * this.confidenceWeights.punctuation +
@@ -154,7 +159,7 @@ class SentimentAnalyzer {
    * @param {Array} recentMessages - Recent messages in order
    * @returns {object} - Sentiment trend analysis
    */
-  analyzeSentimentTrend(phoneNumber, recentMessages = []) {
+  analyzeSentimentTrend(phoneNumber: any, recentMessages: any[] = []) {
     try {
       if (recentMessages.length === 0) {
         return {
@@ -166,7 +171,7 @@ class SentimentAnalyzer {
       }
 
       // Analyze each message
-      const sentiments = recentMessages.map((msg) =>
+      const sentiments = recentMessages.map((msg: any) =>
         this.analyzeSentiment(msg.content || msg).sentiment
       );
 
@@ -185,8 +190,8 @@ class SentimentAnalyzer {
       // Calculate trend (moving average)
       const recent5 = sentiments.slice(-5);
       const recent10 = sentiments.slice(-10);
-      const avg5 = recent5.reduce((a, b) => a + b, 0) / recent5.length;
-      const avg10 = recent10.reduce((a, b) => a + b, 0) / recent10.length;
+      const avg5 = recent5.reduce((a: any, b: any) => a + b, 0) / recent5.length;
+      const avg10 = recent10.reduce((a: any, b: any) => a + b, 0) / recent10.length;
 
       // Trend direction
       const trend = avg5 - avg10;
@@ -225,7 +230,7 @@ class SentimentAnalyzer {
    * @param {number} currentSentiment - Current sentiment score
    * @returns {object} - Alert info or null
    */
-  checkSentimentAlert(phoneNumber, currentSentiment) {
+  checkSentimentAlert(phoneNumber: any, currentSentiment: any) {
     try {
       const history = this.conversationSentiments.get(phoneNumber) || [];
 
@@ -234,7 +239,7 @@ class SentimentAnalyzer {
       }
 
       const previousSentiment = history[history.length - 2];
-      const avgSentiment = history.reduce((a, b) => a + b) / history.length;
+      const avgSentiment = history.reduce((a: any, b: any) => a + b) / history.length;
 
       // Check for significant drop
       const drop = previousSentiment - currentSentiment;
@@ -277,7 +282,7 @@ class SentimentAnalyzer {
    * @param {number} sentiment - Sentiment score (-1 to 1)
    * @returns {string} - Mood emoji
    */
-  getMoodEmoji(sentiment) {
+  getMoodEmoji(sentiment: any) {
     if (sentiment > 0.7) return "😍";
     if (sentiment > 0.4) return "😊";
     if (sentiment > 0.1) return "😐";
@@ -289,11 +294,11 @@ class SentimentAnalyzer {
   /**
    * PRIVATE: Analyze emoji sentiment
    */
-  _analyzeEmoji(message) {
+  _analyzeEmoji(message: any) {
     let score = 0;
     let count = 0;
 
-    for (const [emoji, sentiment] of Object.entries(this.emojiSentiment)) {
+    for (const [emoji, sentiment] of Object.entries<any>(this.emojiSentiment)) {
       const regex = new RegExp(emoji, "g");
       const matches = message.match(regex) || [];
       count += matches.length;
@@ -313,12 +318,12 @@ class SentimentAnalyzer {
   /**
    * PRIVATE: Analyze keyword sentiment
    */
-  _analyzeKeywords(message) {
+  _analyzeKeywords(message: any) {
     const lower = message.toLowerCase();
     let score = 0;
     let count = 0;
 
-    for (const [keyword, sentiment] of Object.entries(this.keywordSentiment)) {
+    for (const [keyword, sentiment] of Object.entries<any>(this.keywordSentiment)) {
       const regex = new RegExp(`\\b${keyword}\\b`, "gi");
       const matches = message.match(regex) || [];
       count += matches.length;
@@ -338,7 +343,7 @@ class SentimentAnalyzer {
   /**
    * PRIVATE: Analyze punctuation (enthusiasm markers)
    */
-  _analyzePunctuation(message) {
+  _analyzePunctuation(message: any) {
     let score = 0;
 
     // Exclamation marks = positive enthusiasm
@@ -370,7 +375,7 @@ class SentimentAnalyzer {
   /**
    * PRIVATE: Analyze message length indicator
    */
-  _analyzeLength(message) {
+  _analyzeLength(message: any) {
     const words = message.split(/\s+/).length;
 
     // Very short messages might be frustration or brevity (context dependent)
@@ -392,7 +397,7 @@ class SentimentAnalyzer {
   /**
    * PRIVATE: Get sentiment label
    */
-  _getSentimentLabel(sentiment) {
+  _getSentimentLabel(sentiment: any) {
     if (sentiment > 0.6) return "very_positive";
     if (sentiment > 0.2) return "positive";
     if (sentiment > -0.2) return "neutral";
@@ -403,7 +408,7 @@ class SentimentAnalyzer {
   /**
    * PRIVATE: Get recommendation based on mood
    */
-  _getRecommendation(mood, trend) {
+  _getRecommendation(mood: any, trend: any) {
     const recommendations = {
       very_positive: "✨ User is very satisfied. Encourage action.",
       positive: "😊 User is engaged. Continue conversation.",
@@ -412,7 +417,7 @@ class SentimentAnalyzer {
       very_negative: "😡 User is very upset. Escalate to human agent.",
     };
 
-    let rec = recommendations[mood] || "Unknown mood";
+    let rec = (recommendations as Record<string, any>)[mood] || "Unknown mood";
 
     if (trend === "declining") {
       rec += " ⚠️ Mood is declining - address concerns.";

@@ -17,7 +17,7 @@ export class DatabaseTlsEnforcer {
       return { secure: false, enforcedUri: '', warnings: ['Empty database URI'] };
     }
 
-    const warnings = [];
+    const warnings: any[] = [];
     let enforced = uri;
 
     const isSrv = uri.startsWith('mongodb+srv://');

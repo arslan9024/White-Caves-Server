@@ -5,11 +5,11 @@ import encryptionService from '../../security/encryptionService.js';
 import { KYCPolicyEngine } from './kycPolicies.js';
 
 const KYCService = {
-  ...Object.getOwnPropertyNames(KYCPolicyEngine).reduce((acc, k) => { if (typeof KYCPolicyEngine[k] === 'function') acc[k] = KYCPolicyEngine[k]; return acc; }, {})
+  ...Object.getOwnPropertyNames(KYCPolicyEngine).reduce((acc: any, k: any) => { if (typeof (KYCPolicyEngine as Record<string, any>)[k] === 'function') acc[k] = (KYCPolicyEngine as Record<string, any>)[k]; return acc; }, {})
 };
 
 export const kycWorkflowMethods = {
-  async createKYCProfile(data, actor) {
+  async createKYCProfile(this: any, data: any, actor: any) {
     const customerId = `KYC-${Date.now()}-${Math.random().toString(36).substr(2, 6).toUpperCase()}`;
     
     const factors = {
@@ -43,9 +43,9 @@ export const kycWorkflowMethods = {
     
     const reviewDate = new Date();
     const reviewPeriods = { LOW: 365, MEDIUM: 180, HIGH: 90, PROHIBITED: 0 };
-    reviewDate.setDate(reviewDate.getDate() + (reviewPeriods[riskResult.category] || 365));
+    reviewDate.setDate(reviewDate.getDate() + ((reviewPeriods as Record<string, any>)[riskResult.category] || 365));
     
-    const profile = new KYCProfile({
+    const profile: any = new KYCProfile({
       customerId,
       ...data,
       riskAssessment: {
@@ -77,7 +77,7 @@ export const kycWorkflowMethods = {
     
     await profile.save();
     
-    await ComplianceAudit.logAction({
+    await (ComplianceAudit as any).logAction({
       entityType: 'kyc_profile',
       entityId: customerId,
       action: 'create',
@@ -120,12 +120,12 @@ export const kycWorkflowMethods = {
     return profile;
   },
   
-  async updateKYCProfile(customerId, updates, actor) {
-    const profile = await KYCProfile.findOne({ customerId });
+  async updateKYCProfile(this: any, customerId: any, updates: any, actor: any) {
+    const profile: any = await KYCProfile.findOne({ customerId });
     if (!profile) throw new Error('KYC profile not found');
     
-    const previousValues = {};
-    const changedFields = [];
+    const previousValues: Record<string, any> = {};
+    const changedFields: any[] = [];
     
     for (const [key, value] of Object.entries(updates)) {
       if (JSON.stringify(profile[key]) !== JSON.stringify(value)) {
@@ -135,7 +135,7 @@ export const kycWorkflowMethods = {
       }
     }
     
-    if (changedFields.some(f => ['customerType', 'personalInfo', 'employmentInfo', 'transactionProfile'].includes(f))) {
+    if (changedFields.some((f: any) => ['customerType', 'personalInfo', 'employmentInfo', 'transactionProfile'].includes(f))) {
       const factors = {
         customerType: profile.customerType,
         nationality: profile.personalInfo?.nationality,
@@ -167,7 +167,7 @@ export const kycWorkflowMethods = {
     profile.lastActivityAt = new Date();
     await profile.save();
     
-    await ComplianceAudit.logAction({
+    await (ComplianceAudit as any).logAction({
       entityType: 'kyc_profile',
       entityId: customerId,
       action: 'update',
@@ -189,11 +189,11 @@ export const kycWorkflowMethods = {
     return profile;
   },
   
-  async verifyDocument(customerId, documentType, verificationData, actor) {
-    const profile = await KYCProfile.findOne({ customerId });
+  async verifyDocument(customerId: any, documentType: any, verificationData: any, actor: any) {
+    const profile: any = await KYCProfile.findOne({ customerId });
     if (!profile) throw new Error('KYC profile not found');
     
-    const docIndex = profile.documents.findIndex(d => d.type === documentType);
+    const docIndex = profile.documents.findIndex((d: any) => d.type === documentType);
     if (docIndex === -1) throw new Error('Document not found');
     
     profile.documents[docIndex].status = verificationData.approved ? 'verified' : 'rejected';
@@ -206,7 +206,7 @@ export const kycWorkflowMethods = {
       profile.documents[docIndex].rejectionReason = verificationData.rejectionReason;
     }
     
-    const allVerified = profile.documents.every(d => d.status === 'verified');
+    const allVerified = profile.documents.every((d: any) => d.status === 'verified');
     if (allVerified) {
       profile.verificationWorkflow.currentStep = 'identity_verification';
       profile.verificationWorkflow.completedSteps.push('document_verification');
@@ -215,7 +215,7 @@ export const kycWorkflowMethods = {
     profile.lastActivityAt = new Date();
     await profile.save();
     
-    await ComplianceAudit.logAction({
+    await (ComplianceAudit as any).logAction({
       entityType: 'document',
       entityId: `${customerId}/${documentType}`,
       action: 'document_verify',

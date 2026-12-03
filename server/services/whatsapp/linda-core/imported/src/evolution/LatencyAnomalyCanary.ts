@@ -8,7 +8,9 @@ export class LatencyAnomalyCanary {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  p99ThresholdMs: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.p99ThresholdMs = options.p99ThresholdMs || 2500;
   }
 
@@ -17,12 +19,12 @@ export class LatencyAnomalyCanary {
    * @param {Array<number>} latencySamplesMs
    * @returns {Object}
    */
-  auditLatencyPercentiles(latencySamplesMs = []) {
+  auditLatencyPercentiles(latencySamplesMs: any[] = []) {
     if (latencySamplesMs.length === 0) {
       return { sampleCount: 0, p95Ms: 0, p99Ms: 0, isAnomalyDetected: false };
     }
 
-    const sorted = [...latencySamplesMs].sort((a, b) => a - b);
+    const sorted = [...latencySamplesMs].sort((a: any, b: any) => a - b);
     const p95Index = Math.min(sorted.length - 1, Math.round(sorted.length * 0.95));
     const p99Index = Math.min(sorted.length - 1, Math.round(sorted.length * 0.99));
 

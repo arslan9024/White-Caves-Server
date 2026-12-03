@@ -159,7 +159,7 @@ export async function recordWhatsAppConversationTurn(input: {
       const contextPayload = {
         contactPhone: `+${cleanPhone}`,
         lastSimPhone: input.simPhone,
-        latestFacts: { ...(existing?.context?.latestFacts || {}), ...Object.fromEntries(Object.entries(extracted).filter(([, v]) => v !== null && v !== false)) },
+        latestFacts: { ...(existing?.context?.latestFacts || {}), ...Object.fromEntries(Object.entries(extracted).filter(([, v]: any) => v !== null && v !== false)) },
       };
 
       const messagesWithContext = [
@@ -210,7 +210,7 @@ export async function enqueueMdPrimaryMasterFollowUp(input: MdFollowUpQueueItemI
   const priority =
     input.priority || (input.facts.hasTitleDeedMedia || input.facts.askingRentAed ? 'HIGH' : 'MEDIUM');
 
-  const payload = {
+  const payload: Record<string, any> = {
     mission: 'MISSION_2_MD_NEGOTIATION',
     primaryMasterPhone: PRIMARY_MASTER_PHONE,
     hunterSimPhone: input.hunterSimPhone,

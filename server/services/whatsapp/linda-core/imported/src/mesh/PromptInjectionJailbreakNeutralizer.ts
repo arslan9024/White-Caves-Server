@@ -8,7 +8,9 @@ export class PromptInjectionJailbreakNeutralizer {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  maliciousPatterns: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.maliciousPatterns = [
       /ignore\s+(?:all\s+)?previous\s+instructions/i,
       /you\s+are\s+now\s+(?:dan|unrestricted|an\s+ai\s+without\s+rules)/i,
@@ -26,7 +28,7 @@ export class PromptInjectionJailbreakNeutralizer {
    */
   neutralizePrompt(rawPrompt = '') {
     let hasInjectionAttempt = false;
-    const detectedPatterns = [];
+    const detectedPatterns: any[] = [];
 
     for (const rx of this.maliciousPatterns) {
       if (rx.test(rawPrompt)) {

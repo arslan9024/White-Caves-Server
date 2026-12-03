@@ -262,7 +262,8 @@ router.get('/history', async (req: any, res: any) => {
  */
 router.post('/undo', async (req: any, res: any) => {
   try {
-    const result = await BulkOperationsService.undoLastOperation();
+    const ownerId = req.user?.id || req.user?._id || req.body?.ownerId;
+    const result = await BulkOperationsService.undoLastOperation(ownerId);
 
     res.json({
       success: true,

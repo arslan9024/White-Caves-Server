@@ -3,7 +3,7 @@
  * Replacement: prisma/schema.prisma + src/lib/prisma.ts
  * Do NOT add new fields here. Use Prisma schema instead.
  */
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const TenancyContractSchema = new mongoose.Schema({
   // Reference to original contract (if created from Contract model)
@@ -214,7 +214,7 @@ TenancyContractSchema.index({ 'signatures.landlordSignature.signatureToken': 1 }
 TenancyContractSchema.index({ 'signatures.tenantSignature.signatureToken': 1 });
 
 // Generate reference number before saving
-TenancyContractSchema.pre('save', async function(next) {
+TenancyContractSchema.pre('save', async function(this: any, next: any) {
   if (!this.referenceNumber) {
     const year = new Date().getFullYear();
     const count = await mongoose.model('TenancyContract').countDocuments({
@@ -237,12 +237,12 @@ TenancyContractSchema.pre('save', async function(next) {
 });
 
 // Method to check if all signatures collected
-TenancyContractSchema.methods.isFullySigned = function() {
+TenancyContractSchema.methods.isFullySigned = function(this: any) {
   return this.signatures?.landlordSignature?.signed && this.signatures?.tenantSignature?.signed;
 };
 
 // Method to get signature status
-TenancyContractSchema.methods.getSignatureStatus = function() {
+TenancyContractSchema.methods.getSignatureStatus = function(this: any) {
   return {
     landlordSigned: this.signatures?.landlordSignature?.signed || false,
     tenantSigned: this.signatures?.tenantSignature?.signed || false,
@@ -255,7 +255,7 @@ TenancyContractSchema.methods.getSignatureStatus = function() {
 };
 
 // Method to add audit trail entry
-TenancyContractSchema.methods.addAuditEntry = function(action, performedBy, details, ipAddress) {
+TenancyContractSchema.methods.addAuditEntry = function(this: any, action: any, performedBy: any, details: any, ipAddress: any) {
   this.auditTrail.push({
     action,
     performedBy,
@@ -266,7 +266,7 @@ TenancyContractSchema.methods.addAuditEntry = function(action, performedBy, deta
 };
 
 // Static method to create draft
-TenancyContractSchema.statics.createDraft = function(agentId, formData) {
+TenancyContractSchema.statics.createDraft = function(this: any, agentId: any, formData: any) {
   return new this({
     agentId,
     status: 'Draft',
@@ -279,4 +279,4 @@ TenancyContractSchema.statics.createDraft = function(agentId, formData) {
   });
 };
 
-module.exports = mongoose.model('TenancyContract', TenancyContractSchema);
+export default mongoose.model('TenancyContract', TenancyContractSchema);

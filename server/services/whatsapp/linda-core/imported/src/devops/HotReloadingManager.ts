@@ -6,6 +6,9 @@
  */
 
 export class HotReloadingManager {
+  reloadableModules: any;
+  reloadHooks: any;
+
   constructor() {
     this.reloadableModules = new Map(); // key -> { currentConfig, lastReloaded }
     this.reloadHooks = new Map(); // key -> Array<callback>
@@ -16,7 +19,7 @@ export class HotReloadingManager {
    * @param {string} key - e.g. 'message_templates', 'area_prices'
    * @param {Object} initialConfig
    */
-  registerModule(key, initialConfig) {
+  registerModule(key: any, initialConfig: any) {
     this.reloadableModules.set(key, {
       config: initialConfig,
       lastReloaded: new Date().toISOString()
@@ -28,7 +31,7 @@ export class HotReloadingManager {
    * @param {string} key
    * @param {Function} callback
    */
-  onReload(key, callback) {
+  onReload(key: any, callback: any) {
     if (!this.reloadHooks.has(key)) {
       this.reloadHooks.set(key, []);
     }
@@ -41,7 +44,7 @@ export class HotReloadingManager {
    * @param {Object} newConfig
    * @returns {{ success: boolean, reloadedAt: string }}
    */
-  reload(key, newConfig) {
+  reload(key: any, newConfig: any) {
     const timestamp = new Date().toISOString();
     this.reloadableModules.set(key, {
       config: newConfig,
@@ -65,7 +68,7 @@ export class HotReloadingManager {
    * @param {string} key
    * @returns {Object|null}
    */
-  getConfig(key) {
+  getConfig(key: any) {
     const entry = this.reloadableModules.get(key);
     return entry ? entry.config : null;
   }

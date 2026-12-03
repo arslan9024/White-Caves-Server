@@ -424,7 +424,7 @@ propertyOwnerPropertiesSchema.index({ lastSyncedAt: -1 });
 
 propertyOwnerPropertiesSchema.virtual('ownershipYears').get(function() {
   if (!this.acquisitionDate) return null;
-  return Math.floor((new Date() - this.acquisitionDate) / (1000 * 60 * 60 * 24 * 365));
+  return Math.floor((Date.now() - new Date(this.acquisitionDate).getTime()) / (1000 * 60 * 60 * 24 * 365));
 });
 
 propertyOwnerPropertiesSchema.virtual('appreciationAmount').get(function() {
@@ -449,7 +449,7 @@ propertyOwnerPropertiesSchema.virtual('isLoanCleared').get(function() {
 // HOOKS
 // ========================================================================
 
-propertyOwnerPropertiesSchema.pre('save', function(next) {
+propertyOwnerPropertiesSchema.pre('save', function(next: any) {
   this.updatedAt = new Date();
   next();
 });
@@ -500,7 +500,7 @@ propertyOwnerPropertiesSchema.methods.isCurrentlyOwned = function() {
 /**
  * Mark property as rented
  */
-propertyOwnerPropertiesSchema.methods.markAsRented = function(rentalAmount, startDate) {
+propertyOwnerPropertiesSchema.methods.markAsRented = function(rentalAmount: any, startDate: any) {
   this.isRented = true;
   this.rentalAmount = rentalAmount;
   this.rentalStartDate = startDate || new Date();
@@ -521,7 +521,7 @@ propertyOwnerPropertiesSchema.methods.endRental = function() {
 /**
  * Sell/dispose the property
  */
-propertyOwnerPropertiesSchema.methods.disposeProperty = function(disposalDate) {
+propertyOwnerPropertiesSchema.methods.disposeProperty = function(disposalDate: any) {
   this.status = 'sold';
   this.disposalDate = disposalDate || new Date();
   return this.save();
@@ -534,28 +534,28 @@ propertyOwnerPropertiesSchema.methods.disposeProperty = function(disposalDate) {
 /**
  * Get all properties for an owner
  */
-propertyOwnerPropertiesSchema.statics.findByOwner = function(ownerId) {
+propertyOwnerPropertiesSchema.statics.findByOwner = function(ownerId: any) {
   return this.find({ ownerId, status: 'active' });
 };
 
 /**
  * Get all owners for a property
  */
-propertyOwnerPropertiesSchema.statics.findByProperty = function(propertyId) {
+propertyOwnerPropertiesSchema.statics.findByProperty = function(propertyId: any) {
   return this.find({ propertyId, status: 'active' });
 };
 
 /**
  * Get rented properties
  */
-propertyOwnerPropertiesSchema.statics.findRentedProperties = function(ownerId) {
+propertyOwnerPropertiesSchema.statics.findRentedProperties = function(ownerId: any) {
   return this.find({ ownerId, isRented: true, status: 'active' });
 };
 
 /**
  * Get properties with outstanding dues
  */
-propertyOwnerPropertiesSchema.statics.findWithOutstandingDues = function(ownerId) {
+propertyOwnerPropertiesSchema.statics.findWithOutstandingDues = function(ownerId: any) {
   return this.find({ 
     ownerId, 
     hasOutstandingDues: true, 
@@ -566,7 +566,7 @@ propertyOwnerPropertiesSchema.statics.findWithOutstandingDues = function(ownerId
 /**
  * Get financed properties (with mortgage)
  */
-propertyOwnerPropertiesSchema.statics.findFinancedProperties = function(ownerId) {
+propertyOwnerPropertiesSchema.statics.findFinancedProperties = function(ownerId: any) {
   return this.find({ 
     ownerId, 
     hasFinancing: true, 
@@ -577,10 +577,10 @@ propertyOwnerPropertiesSchema.statics.findFinancedProperties = function(ownerId)
 /**
  * Get portfolio statistics for owners
  */
-propertyOwnerPropertiesSchema.statics.getPortfolioStats = function(ownerId) {
+propertyOwnerPropertiesSchema.statics.getPortfolioStats = function(ownerId: any) {
   return this.find({ ownerId, status: 'active' })
-    .then(ownerships => {
-      const stats = {
+    .then((ownerships: any) => {
+      const stats: Record<string, any> = {
         totalProperties: ownerships.length,
         totalValue: 0,
         totalRental: 0,
@@ -590,7 +590,7 @@ propertyOwnerPropertiesSchema.statics.getPortfolioStats = function(ownerId) {
         ownershipYears: []
       };
 
-      ownerships.forEach(ownership => {
+      ownerships.forEach((ownership: any) => {
         if (ownership.currentEstimatedValue) {
           stats.totalValue += ownership.currentEstimatedValue;
         }
@@ -610,7 +610,7 @@ propertyOwnerPropertiesSchema.statics.getPortfolioStats = function(ownerId) {
       });
 
       stats.averageOwnershipYears = stats.ownershipYears.length > 0
-        ? Math.round(stats.ownershipYears.reduce((a, b) => a + b) / stats.ownershipYears.length)
+        ? Math.round(stats.ownershipYears.reduce((a: any, b: any) => a + b) / stats.ownershipYears.length)
         : 0;
 
       return stats;
@@ -621,4 +621,5 @@ propertyOwnerPropertiesSchema.statics.getPortfolioStats = function(ownerId) {
 // MODEL EXPORT
 // ========================================================================
 
-export default mongoose.model('PropertyOwnerProperties', propertyOwnerPropertiesSchema);
+const PropertyOwnerProperties: any = mongoose.model('PropertyOwnerProperties', propertyOwnerPropertiesSchema);
+export default PropertyOwnerProperties;

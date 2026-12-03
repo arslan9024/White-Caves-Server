@@ -62,7 +62,7 @@ export class PushNotificationService {
 
         // Remove stale tokens
         const staleTokens: string[] = [];
-        response.responses.forEach((res, idx) => {
+        response.responses.forEach((res: any, idx: any) => {
           if (!res.success && res.error?.code === 'messaging/registration-token-not-registered') {
             staleTokens.push(tokens[idx].token);
           }
@@ -118,7 +118,7 @@ export class PushNotificationService {
         const response = await admin.messaging().sendEach(messages);
 
         const staleTokens: string[] = [];
-        response.responses.forEach((res, idx) => {
+        response.responses.forEach((res: any, idx: any) => {
           if (!res.success && res.error?.code === 'messaging/registration-token-not-registered') {
             staleTokens.push(tokens[idx].token);
           }

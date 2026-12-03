@@ -61,7 +61,7 @@ export function loadNinaPendingDraftsSummary(
       mode: raw.mode || 'PENDING_MD_APPROVAL',
       breakdownByStage: raw.breakdownByStage || {},
       breakdownBySenderAccount: raw.breakdownBySenderAccount || {},
-      sampleDrafts: drafts.slice(0, sampleLimit).map(d => ({
+      sampleDrafts: drafts.slice(0, sampleLimit).map((d: any) => ({
         recipientPhone: d.recipientPhone,
         ownerName: d.ownerName || 'Property Owner',
         cluster: d.cluster || 'DAMAC Hills 2',

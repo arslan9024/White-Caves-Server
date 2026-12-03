@@ -87,7 +87,7 @@ export function analyzeConversationThreads(
   for (const thread of threads) {
     // Ignore empty-body WhatsApp system banners (e.g. E2E encryption notices with timestamp=now)
     const msgs = (Array.isArray(thread.messages) ? thread.messages : []).filter(
-      m => String(m.body || '').trim().length > 0
+      (m: any) => String(m.body || '').trim().length > 0
     );
     if (msgs.length === 0) continue;
     totalPriorMessages += msgs.length;
@@ -206,7 +206,7 @@ async function fetchWithTimeout<T>(promise: Promise<T>, timeoutMs: number, fallb
   try {
     return await Promise.race([
       promise,
-      new Promise<T>(resolve => {
+      new Promise<T>((resolve: any) => {
         timer = setTimeout(() => resolve(fallback), timeoutMs);
       }),
     ]);
@@ -227,10 +227,10 @@ export async function inspectLiveFleetHistoryBeforeSend(
   historyLimit = 25
 ): Promise<NinaPreSendAnalysis> {
   const cleanDigits = normalizePhoneDigits(recipientPhone);
-  const connectedAccounts = lindaMultiSimPool.listPoolAccounts().filter(a => a.isConnected);
+  const connectedAccounts = lindaMultiSimPool.listPoolAccounts().filter((a: any) => a.isConnected);
 
   const threads = await Promise.all(
-    connectedAccounts.map(async acc => {
+    connectedAccounts.map(async (acc: any) => {
       const engine = lindaMultiSimPool.getEngineForAccount(acc);
       const msgs = await fetchWithTimeout(
         engine.getConversationHistory(cleanDigits, historyLimit),

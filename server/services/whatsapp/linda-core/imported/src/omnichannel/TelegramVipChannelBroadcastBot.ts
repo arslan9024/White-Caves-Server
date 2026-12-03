@@ -15,7 +15,7 @@ export class TelegramVipChannelBroadcastBot {
    * @param {string} [deal.botWhatsAppNumber='971501234567']
    * @returns {Object}
    */
-  formatTelegramPost(deal) {
+  formatTelegramPost(deal: any) {
     const waNumber = (deal.botWhatsAppNumber || '971501234567').replace(/[^0-9]/g, '');
     const encodedMsg = encodeURIComponent(`Hi Linda, I saw the VIP Telegram deal for ${deal.projectName} in ${deal.community}. Please send me the brochure.`);
     const waDeepLink = `https://wa.me/${waNumber}?text=${encodedMsg}`;

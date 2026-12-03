@@ -19,6 +19,21 @@ import { SessionManager } from '../sessions/SessionManager.js';
 import { getSessionRecovery } from '../sessions/SessionRecoveryService.js';
 
 export class ManualLinkingHandler {
+  logBot: any;
+  bootstrapManager: any;
+  recoveryManager: any;
+  sessionStateManager: any;
+  deviceLinkedManager: any;
+  accountConfigManager: any;
+  connectionManagers: any;
+  accountClients: any;
+  clientHealthMonitor: any;
+  terminalHealthDashboard: any;
+  createDeviceStatusFile: any;
+  sharedContext: any;
+  getFlowDeps: any;
+  isLinking: any;
+
   constructor({
     logBot,
     bootstrapManager,
@@ -33,7 +48,7 @@ export class ManualLinkingHandler {
     createDeviceStatusFile,
     sharedContext,
     getFlowDeps,
-  }) {
+  }: any) {
     this.logBot = logBot;
     this.bootstrapManager = bootstrapManager;
     this.recoveryManager = recoveryManager;
@@ -129,7 +144,7 @@ export class ManualLinkingHandler {
 
     // Summary
     this.logBot("\n───────────────────────────────────────────────────────────", "info");
-    const passCount = Object.values(checks).filter(v => v).length;
+    const passCount = Object.values(checks).filter((v: any) => v).length;
     const totalCount = Object.keys(checks).length;
     
     if (passCount === totalCount) {
@@ -146,7 +161,7 @@ export class ManualLinkingHandler {
   /**
    * Cleanup existing browser processes and clients before linking
    */
-  async cleanupExistingConnections(phoneNumber) {
+  async cleanupExistingConnections(phoneNumber: any) {
     const recovery = getSessionRecovery({
       getFlowDeps: this.getFlowDeps, setupClientFlow,
       createClient: CreatingNewWhatsAppClient, accountClients: this.accountClients,
@@ -168,7 +183,7 @@ export class ManualLinkingHandler {
   /**
    * Initiate master account linking with full flow
    */
-  async initiateMasterAccountLinking(linkingMethod) {
+  async initiateMasterAccountLinking(linkingMethod: any) {
     if (linkingMethod !== undefined && !['code', 'qr'].includes(linkingMethod)) {
       this.logBot('Invalid linking method. Use code or qr.', 'error');
       return false;
@@ -193,8 +208,8 @@ export class ManualLinkingHandler {
       const masterPhone = this.accountConfigManager?.getMasterPhoneNumber();
       const configs = this.bootstrapManager.getAccountConfigs();
       const masterConfig = masterPhone
-        ? configs.find(config => config.phoneNumber === masterPhone)
-        : configs.find(config => config.role === 'primary') || configs[0];
+        ? configs.find((config: any) => config.phoneNumber === masterPhone)
+        : configs.find((config: any) => config.role === 'primary') || configs[0];
 
       if (!masterConfig) {
         this.logBot("❌ No master account configured!", "error");
@@ -307,7 +322,7 @@ export class ManualLinkingHandler {
   /**
    * Check if account is already linked
    */
-  isAccountLinked(phoneNumber) {
+  isAccountLinked(phoneNumber: any) {
     const client = this.accountClients.get(phoneNumber);
     const manager = this.connectionManagers.get(phoneNumber);
     return Boolean(client && manager?.client === client && manager.state === 'CONNECTED');
@@ -318,7 +333,7 @@ export class ManualLinkingHandler {
    */
   getLinkingStatus() {
     const configs = this.bootstrapManager.getAccountConfigs();
-    return configs.map(config => ({
+    return configs.map((config: any) => ({
       name: config.displayName,
       phone: config.phoneNumber,
       linked: this.isAccountLinked(config.phoneNumber),
@@ -336,13 +351,13 @@ export class ManualLinkingHandler {
     this.logBot("║         📱 ACCOUNT LINKING STATUS REPORT                 ║", "info");
     this.logBot("╚════════════════════════════════════════════════════════════╝\n", "info");
 
-    const linked = status.filter(s => s.linked).length;
+    const linked = status.filter((s: any) => s.linked).length;
     const total = status.length;
 
     this.logBot(`Total Accounts: ${total} | Linked: ${linked} | Pending: ${total - linked}`, "info");
     this.logBot("", "info");
 
-    status.forEach((acc, idx) => {
+    status.forEach((acc: any, idx: any) => {
       const icon = acc.linked ? "✅" : "❌";
       const linkStatus = acc.linked ? "CONNECTED" : "PENDING";
       this.logBot(`${icon} [${idx + 1}] ${acc.name} (${acc.phone}) - ${linkStatus}`, acc.linked ? "success" : "info");

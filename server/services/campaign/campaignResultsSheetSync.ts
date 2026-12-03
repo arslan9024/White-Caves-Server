@@ -173,7 +173,7 @@ export async function upsertDailyCampaignSummaryRow(summary: DailySummaryPayload
       range: 'Daily_Summary!A1:A200',
     });
     const rows = existing.data.values || [];
-    const matchIdx = rows.findIndex(r => String(r[0] || '').trim() === dateGst);
+    const matchIdx = rows.findIndex((r: any) => String(r[0] || '').trim() === dateGst);
 
     if (matchIdx >= 0) {
       const sheetRowNum = matchIdx + 1;

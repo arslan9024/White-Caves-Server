@@ -6,7 +6,7 @@ import { AppError } from '../middleware/errorHandler.js';
 
 const router = Router();
 
-router.param('agentId', (_req, _res, next, value: unknown) => {
+router.param('agentId', (_req: any, _res: any, next: any, value: unknown) => {
   if (typeof value !== 'string' || !value.trim()) {
     return next(new AppError('agentId must be a non-empty string', 400));
   }
@@ -143,7 +143,7 @@ router.post('/:agentId/pair-code', async (req: Request, res: Response) => {
   let validated: WhatsAppPairCodePayload;
   try {
     validated = validatePairCodePayload(req.body);
-  } catch (valErr) {
+  } catch (valErr: any) {
     return res
       .status(400)
       .json({
@@ -182,7 +182,7 @@ router.post('/:agentId/send', async (req: Request, res: Response) => {
   let validated: WhatsAppSendMessagePayload;
   try {
     validated = validateSendMessagePayload(req.body);
-  } catch (valErr) {
+  } catch (valErr: any) {
     return res
       .status(400)
       .json({
@@ -249,7 +249,7 @@ router.post('/:agentId/process', async (req: Request, res: Response) => {
   let validated: WhatsAppNinaPayload;
   try {
     validated = validateNinaProcessPayload(req.body);
-  } catch (valErr) {
+  } catch (valErr: any) {
     return res
       .status(400)
       .json({

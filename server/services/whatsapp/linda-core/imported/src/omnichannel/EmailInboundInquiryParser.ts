@@ -13,7 +13,7 @@ export class EmailInboundInquiryParser {
    * @param {string} email.bodyText
    * @returns {Object}
    */
-  parseInquiryEmail(email) {
+  parseInquiryEmail(email: any) {
     const rawText = `${email.subject || ''} ${email.bodyText || ''}`;
 
     // Extract international phone number

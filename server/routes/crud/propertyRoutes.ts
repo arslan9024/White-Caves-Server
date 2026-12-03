@@ -20,7 +20,7 @@ router.get('/properties', async (req: any, res: any) => {
       search
     } = req.query;
     
-    const query = { isActive: true };
+    const query: Record<string, any> = { isActive: true };
     
     if (status) query.status = status;
     if (area) query.area = { $regex: area, $options: 'i' };
@@ -56,9 +56,9 @@ router.get('/properties', async (req: any, res: any) => {
     ]);
     
     const safeProperties = properties
-      .map((p) => (typeof p.toObject === 'function' ? p.toObject() : p))
-      .filter((p) => evaluateTrakheesiPublishability(p).publishable)
-      .map((p) => maskPublicPropertyDto(p));
+      .map((p: any) => (typeof p.toObject === 'function' ? p.toObject() : p))
+      .filter((p: any) => evaluateTrakheesiPublishability(p).allowed)
+      .map((p: any) => maskPublicPropertyDto(p));
 
     res.json({
       success: true,
@@ -119,7 +119,7 @@ router.get('/properties/:id', async (req: any, res: any) => {
       return res.status(404).json({ success: false, error: 'Property not found' });
     }
     const rawProperty = typeof property.toObject === 'function' ? property.toObject() : property;
-    const guard = evaluateTrakheesiPublishability(rawProperty);
+    const guard: any = evaluateTrakheesiPublishability(rawProperty);
     if (!guard.publishable) {
       return res.status(404).json({ success: false, error: 'Property not available for public listing' });
     }

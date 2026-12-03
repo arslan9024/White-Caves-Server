@@ -3,7 +3,7 @@
    * @param {Object} candidateData - Complete candidate data
    * @returns {Object} Comprehensive assessment
    */
-export function generateComprehensiveAssessmentHelper(config, candidateData) {
+export function generateComprehensiveAssessmentHelper(config: any, candidateData: any) {
     const { leadScore, resumeScore } = candidateData;
 
     if (!leadScore) {
@@ -55,7 +55,7 @@ export function generateComprehensiveAssessmentHelper(config, candidateData) {
    * @param {Object} leadScore
    * @returns {String}
    */
-export function getOverallRecommendationHelper(config, leadScore) {
+export function getOverallRecommendationHelper(config: any, leadScore: any) {
     const score = leadScore.overallScore;
 
     if (score >= 85) {
@@ -77,8 +77,8 @@ export function getOverallRecommendationHelper(config, leadScore) {
    * @param {Number} resumeScore
    * @returns {Array}
    */
-export function identifyStrengthsHelper(config, leadScore, resumeScore) {
-    const strengths = [];
+export function identifyStrengthsHelper(config: any, leadScore: any, resumeScore: any) {
+    const strengths: any[] = [];
 
     if (resumeScore >= 75) strengths.push('Strong resume match');
     if (leadScore.conversationMetrics.engagementScore >= 75) strengths.push('High engagement level');
@@ -95,8 +95,8 @@ export function identifyStrengthsHelper(config, leadScore, resumeScore) {
    * @param {Number} resumeScore
    * @returns {Array}
    */
-export function identifyWeaknessesHelper(config, leadScore, resumeScore) {
-    const weaknesses = [];
+export function identifyWeaknessesHelper(config: any, leadScore: any, resumeScore: any) {
+    const weaknesses: any[] = [];
 
     if (resumeScore < 60) weaknesses.push('Resume has gaps or less relevant experience');
     if (leadScore.conversationMetrics.engagementScore < 40) weaknesses.push('Low engagement level');
@@ -112,7 +112,7 @@ export function identifyWeaknessesHelper(config, leadScore, resumeScore) {
    * @param {Object} leadScore
    * @returns {String}
    */
-export function assessCulturalFitHelper(config, leadScore) {
+export function assessCulturalFitHelper(config: any, leadScore: any) {
     const sentiment = leadScore.intentAnalysis?.sentiment || 0;
     const engagement = leadScore.conversationMetrics.engagementScore || 0;
 
@@ -130,7 +130,7 @@ export function assessCulturalFitHelper(config, leadScore) {
    * @param {Object} leadScore
    * @returns {String}
    */
-export function assessRiskHelper(config, leadScore) {
+export function assessRiskHelper(config: any, leadScore: any) {
     const score = leadScore.overallScore;
     const sentiment = leadScore.intentAnalysis?.sentiment || 0;
 
@@ -148,7 +148,7 @@ export function assessRiskHelper(config, leadScore) {
    * @param {String} context
    * @param {Object} decision
    */
-export function logDecisionHelper(config, context, decision) {
+export function logDecisionHelper(config: any, context: any, decision: any) {
     if (!config.logging.enabled) return;
 
     const logEntry = {

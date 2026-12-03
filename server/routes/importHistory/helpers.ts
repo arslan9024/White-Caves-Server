@@ -14,14 +14,14 @@ const adminOnly = (req: any, res: any, next: any) => {
   return next();
 };
 
-const getAuthenticatedUserId = req => req.user?.id || req.user?._id || null;
+const getAuthenticatedUserId = (req: any) => req.user?.id || req.user?._id || null;
 
-const buildOwnershipQuery = userId => ({
+const buildOwnershipQuery = (userId: any) => ({
   $or: [{ userId }, { importedBy: userId }],
 });
 
-const buildSessionLookupQuery = (rawSessionId, userId) => {
-  const conditions = [{ sessionId: rawSessionId }];
+const buildSessionLookupQuery = (rawSessionId: any, userId: any) => {
+  const conditions: Array<Record<string, any>> = [{ sessionId: rawSessionId }];
 
   if (mongoose.Types.ObjectId.isValid(rawSessionId)) {
     conditions.push({ _id: rawSessionId });
@@ -41,7 +41,7 @@ const ADMIN_COLLECTIONS = [
 
 const MAX_HISTORY_LIMIT = 500;
 
-const parseStrictInteger = value => {
+const parseStrictInteger = (value: any) => {
   const raw = String(value ?? '').trim();
   if (!/^\d+$/.test(raw)) {
     return null;

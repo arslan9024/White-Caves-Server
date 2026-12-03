@@ -18,7 +18,7 @@ export class IntentDetectionService {
   static DECLINE_KEYWORDS = /(decline|not interested|no thanks|not right now|cancel)/i;
   static QUESTION_KEYWORDS = /(question|when|how|where|what|tell me more|more info|unclear|don't understand)/i;
 
-  static detectIntent(message) {
+  static detectIntent(message: any) {
     const lowerMessage = message.toLowerCase().trim();
     const slotMatch = lowerMessage.match(this.SLOT_KEYWORDS);
     if (slotMatch) {
@@ -47,7 +47,7 @@ export class IntentDetectionService {
     return { type: this.INTENT_TYPES.UNSURE, confidence: 0.5 };
   }
 
-  static extractDeclineReason(message) {
+  static extractDeclineReason(message: any) {
     if (/busy|don't have time|schedule|can't/i.test(message)) return 'Scheduling conflict';
     if (/interested|right role|looking for/i.test(message)) return 'Not interested in role';
     if (/already found|other job|accepted/i.test(message)) return 'Already accepted another offer';

@@ -16,7 +16,7 @@ export class BayutDubizzleLeadResponder {
    * @param {number} lead.priceAed
    * @returns {Object}
    */
-  processPortalLead(lead) {
+  processPortalLead(lead: any) {
     const portal = (lead.portalName || 'Bayut').toUpperCase();
     const cleanPhone = (lead.userPhone || '').replace(/[^0-9+]/g, '');
 

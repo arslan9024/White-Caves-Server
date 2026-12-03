@@ -52,7 +52,7 @@ router.post('/upload', uploadSingleImportFile, async (req: any, res: any) => {
     });
 
     // Create import session
-    const session = new ImportSession({
+    const session: any = new ImportSession({
       fileName: req.file.originalname,
       filePath: req.file.path,
       fileHash: req.file.filename,
@@ -107,7 +107,7 @@ router.post('/:sessionId/preview', async (req: any, res: any) => {
       });
     }
 
-    const session = await findSessionForUser(req.params.sessionId, userId);
+    const session: any = await findSessionForUser(req.params.sessionId, userId);
     if (!session) {
       return res.status(404).json({
         success: false,
@@ -181,7 +181,7 @@ router.post('/:sessionId/mapping', async (req: any, res: any) => {
       });
     }
 
-    const session = await ImportSession.findOneAndUpdate(
+    const session: any = await ImportSession.findOneAndUpdate(
       buildSessionOwnershipQuery(req.params.sessionId, userId),
       { columnMapping: normalizedMapping },
       { new: true }

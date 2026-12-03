@@ -6,6 +6,8 @@
  */
 
 export class MetroTransitRadiusScorer {
+  keyStations: any;
+
   constructor() {
     this.keyStations = [
       { name: 'Burj Khalifa / Dubai Mall', line: 'RED', lat: 25.1972, lng: 55.2744 },
@@ -18,7 +20,7 @@ export class MetroTransitRadiusScorer {
   /**
    * Approximates walking distance in meters from latitude/longitude (Haversine formula)
    */
-  calculateDistanceMeters(lat1, lon1, lat2, lon2) {
+  calculateDistanceMeters(lat1: any, lon1: any, lat2: any, lon2: any) {
     const R = 6371e3; // Earth radius in meters
     const phi1 = (lat1 * Math.PI) / 180;
     const phi2 = (lat2 * Math.PI) / 180;
@@ -39,7 +41,7 @@ export class MetroTransitRadiusScorer {
    * @param {number} propertyLng
    * @returns {Object} Nearest station details and pedestrian walkability score
    */
-  evaluateTransitProximity(propertyLat, propertyLng) {
+  evaluateTransitProximity(propertyLat: any, propertyLng: any) {
     let closestStation = null;
     let minDistance = Infinity;
 

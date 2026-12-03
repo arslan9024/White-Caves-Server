@@ -14,7 +14,7 @@ export class MetaLeadAdsWebhookProcessor {
    * @param {Array<{ name: string, values: Array<string> }>} metaEvent.field_data
    * @returns {Object}
    */
-  processMetaLead(metaEvent) {
+  processMetaLead(metaEvent: any) {
     let fullName = 'Valued Investor';
     let phone = '';
     let email = '';

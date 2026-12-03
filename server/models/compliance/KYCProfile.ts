@@ -296,7 +296,7 @@ kycProfileSchema.index({ kycStatus: 1, priority: -1, createdAt: -1 });
 kycProfileSchema.index({ 'riskAssessment.category': 1 });
 kycProfileSchema.index({ nextReviewDate: 1 });
 
-kycProfileSchema.methods.calculateRiskScore = function () {
+kycProfileSchema.methods.calculateRiskScore = function (this: any) {
   const factors = {
     customerType: this.customerType,
     nationality: this.personalInfo?.nationality?.toLowerCase().includes('gcc')
@@ -313,7 +313,7 @@ kycProfileSchema.methods.calculateRiskScore = function () {
   return factors;
 };
 
-kycProfileSchema.statics.getPendingVerifications = function (limit = 50) {
+kycProfileSchema.statics.getPendingVerifications = function (this: any, limit = 50) {
   return this.find({
     kycStatus: { $in: ['pending', 'documents_required', 'under_review'] },
   })
@@ -321,7 +321,7 @@ kycProfileSchema.statics.getPendingVerifications = function (limit = 50) {
     .limit(limit);
 };
 
-kycProfileSchema.statics.getUpcomingReviews = function (daysAhead = 30) {
+kycProfileSchema.statics.getUpcomingReviews = function (this: any, daysAhead = 30) {
   const futureDate = new Date();
   futureDate.setDate(futureDate.getDate() + daysAhead);
 
@@ -331,11 +331,11 @@ kycProfileSchema.statics.getUpcomingReviews = function (daysAhead = 30) {
   }).sort({ nextReviewDate: 1 });
 };
 
-kycProfileSchema.statics.getStatsByStatus = function () {
+kycProfileSchema.statics.getStatsByStatus = function (this: any) {
   return this.aggregate([{ $group: { _id: '$kycStatus', count: { $sum: 1 } } }]);
 };
 
-kycProfileSchema.statics.getStatsByRiskCategory = function () {
+kycProfileSchema.statics.getStatsByRiskCategory = function (this: any) {
   return this.aggregate([
     { $match: { kycStatus: 'approved' } },
     { $group: { _id: '$riskAssessment.category', count: { $sum: 1 } } },

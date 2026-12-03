@@ -309,7 +309,7 @@ export function renderTemplate(templateName: string, params: string[] = []): str
   }
 
   let text = template.bodyText;
-  params.forEach((param, index) => {
+  params.forEach((param: any, index: any) => {
     text = text.replace(new RegExp(`\\{\\{${index + 1}\\}\\}`, 'g'), param || '');
   });
   return text;

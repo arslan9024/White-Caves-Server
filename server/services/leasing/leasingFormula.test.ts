@@ -49,17 +49,17 @@ describe('White Caves 10-SIM Hunter/Closer, RBAC & 12-Stage Tenancy Formula', ()
     expect(tree.department.leasingManager.reportingToId).toBe('clara');
     expect(tree.counts.assistantManagers).toBe(12);
     expect(tree.counts.supervisors).toBe(108);
-    expect(tree.assistantManagers.every(am => am.supervisors.length === 9)).toBe(true);
+    expect(tree.assistantManagers.every((am: any) => am.supervisors.length === 9)).toBe(true);
     expect(tree.counts.teamLeaders).toBe(1);
     expect(tree.teamLeader.reportingToId).toBe('sup-05-2-01-1');
     expect(tree.counts.leasingAgents).toBe(10);
-    expect(tree.leasingAgents.every(a => a.reportingToId === 'tl-05-2-01')).toBe(true);
+    expect(tree.leasingAgents.every((a: any) => a.reportingToId === 'tl-05-2-01')).toBe(true);
 
     // 3. DMS Open Human Job Positions & TMS Labeled Task Collections
     expect(OPEN_HUMAN_LEASING_POSITIONS.length).toBe(6);
-    expect(OPEN_HUMAN_LEASING_POSITIONS.every(p => p.dmsDraggable && p.departmentCode === 'DEPT-05')).toBe(true);
+    expect(OPEN_HUMAN_LEASING_POSITIONS.every((p: any) => p.dmsDraggable && p.departmentCode === 'DEPT-05')).toBe(true);
     expect(TMS_LEASING_TASK_COLLECTIONS.length).toBe(6);
-    expect(TMS_LEASING_TASK_COLLECTIONS.every(c => c.assignedAiActorId && c.humanFallbackActor.includes('Arslan Malik'))).toBe(true);
+    expect(TMS_LEASING_TASK_COLLECTIONS.every((c: any) => c.assignedAiActorId && c.humanFallbackActor.includes('Arslan Malik'))).toBe(true);
   });
   it('enforces 10-SIM Hunter/Closer separation and future employee SIM onboarding', () => {
     expect(getAllSimLines().length).toBeGreaterThanOrEqual(10);
@@ -241,7 +241,7 @@ describe('White Caves 10-SIM Hunter/Closer, RBAC & 12-Stage Tenancy Formula', ()
       contractEndDateIso: '2027-11-30',
     });
     expect(notifications.length).toBe(2);
-    expect(notifications.every(n => n.senderWhatsApp === PRIMARY_MASTER_PHONE)).toBe(true);
+    expect(notifications.every((n: any) => n.senderWhatsApp === PRIMARY_MASTER_PHONE)).toBe(true);
   });
 
   it('schedules MD Google Calendar appointments & 90-day RERA renewal milestones', async () => {

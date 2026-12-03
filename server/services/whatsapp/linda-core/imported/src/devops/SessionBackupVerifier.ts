@@ -8,7 +8,9 @@
 import crypto from 'node:crypto';
 
 export class SessionBackupVerifier {
-  constructor(config = {}) {
+  minValidArchiveBytes: any;
+
+  constructor(config: Record<string, any> = {}) {
     this.minValidArchiveBytes = config.minValidArchiveBytes || 50000; // ~50KB
   }
 
@@ -19,8 +21,8 @@ export class SessionBackupVerifier {
    * @param {Array<string>} internalFileListing
    * @returns {{ valid: boolean, errors: Array<string>, computedChecksum: string }}
    */
-  verifyArchive(archiveBuffer, expectedChecksum, internalFileListing = []) {
-    const errors = [];
+  verifyArchive(archiveBuffer: any, expectedChecksum: any, internalFileListing: any[] = []) {
+    const errors: any[] = [];
 
     if (!Buffer.isBuffer(archiveBuffer) || archiveBuffer.length < this.minValidArchiveBytes) {
       errors.push(`Archive buffer is missing or below minimum size threshold (${this.minValidArchiveBytes} bytes)`);
@@ -35,7 +37,7 @@ export class SessionBackupVerifier {
     }
 
     // Check essential authentication artifacts
-    const hasAuthData = internalFileListing.some(f => /IndexedDB|Local Storage|Cookies/i.test(f));
+    const hasAuthData = internalFileListing.some((f: any) => /IndexedDB|Local Storage|Cookies/i.test(f));
     if (internalFileListing.length > 0 && !hasAuthData) {
       errors.push('Archive lacks essential WhatsApp Web authentication records');
     }

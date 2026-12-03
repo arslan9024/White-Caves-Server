@@ -6,7 +6,9 @@
  */
 
 export class DynamicConfigBackend {
-  constructor(initialSettings = {}) {
+  settings: any;
+
+  constructor(initialSettings: Record<string, any> = {}) {
     this.settings = {
       dailyOutboundLimit: initialSettings.dailyOutboundLimit || 500,
       minJitterSeconds: initialSettings.minJitterSeconds || 4,
@@ -30,7 +32,7 @@ export class DynamicConfigBackend {
    * @param {Object} patch
    * @returns {{ success: boolean, updated: Object }}
    */
-  updateSettings(patch = {}) {
+  updateSettings(patch: Record<string, any> = {}) {
     if (patch.dailyOutboundLimit !== undefined) {
       this.settings.dailyOutboundLimit = Math.max(1, Math.min(2000, Number(patch.dailyOutboundLimit)));
     }

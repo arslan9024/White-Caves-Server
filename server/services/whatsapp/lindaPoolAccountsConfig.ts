@@ -21,7 +21,7 @@ export const isPrimaryMasterAccount = (account: Pick<PoolAccountConfig, 'phoneNu
   account.simTier === 'PRIMARY_MASTER_CLOSER' ||
   normalizePhoneDigits(account.phoneNumber) === normalizePhoneDigits(PRIMARY_MASTER_PHONE);
 
-const DEFAULT_10_SIM_ACCOUNTS: PoolAccountConfig[] = CANONICAL_10_SIM_FLEET.map(s => ({
+const DEFAULT_10_SIM_ACCOUNTS: PoolAccountConfig[] = CANONICAL_10_SIM_FLEET.map((s: any) => ({
   id: s.id,
   phoneNumber: s.phoneNumber,
   sessionId: s.sessionId,
@@ -36,9 +36,9 @@ export function savePoolAccountsConfig(accounts: PoolAccountConfig[]): void {
     const configPath = path.resolve(process.cwd(), 'data/app/whatsapp-accounts.json');
     const dir = path.dirname(configPath);
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    const payload = {
+    const payload: Record<string, any> = {
       accounts,
-      masterAccount: accounts.find(a => a.role === 'master')?.id || 'sim-01-master',
+      masterAccount: accounts.find((a: any) => a.role === 'master')?.id || 'sim-01-master',
       totalAccounts: accounts.length,
       policy: 'Multi-Role White Caves WhatsApp Pool (Master / Employee / Servant / Hunter)',
       lastUpdated: new Date().toISOString(),

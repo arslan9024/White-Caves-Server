@@ -97,7 +97,7 @@ export class DevCliDashboardService {
   }
 
   getFilteredEntries(): DeduplicatedCliLogEntry[] {
-    return this.entries.filter((e) => {
+    return this.entries.filter((e: any) => {
       if (this.filterMode === 'ERRORS') return e.level === 'ERROR' || e.level === 'WARN';
       if (this.filterMode === 'PART1') return /part[-_ ]?1|camp-damac-hills-2(?!-part6)/i.test(`${e.channel} ${e.fullMessage}`);
       if (this.filterMode === 'PART6') return /part[-_ ]?6/i.test(`${e.channel} ${e.fullMessage}`);
@@ -195,7 +195,7 @@ export class DevCliDashboardService {
         const saved = this.dumpReport();
         this.pushLog({ channel: 'CLI', level: 'INFO', message: `Dumped deduplicated report to ${saved}` });
       } else if (key === 'r' && this.onRetryFailed) {
-        void Promise.resolve(this.onRetryFailed()).catch((err) => {
+        void Promise.resolve(this.onRetryFailed()).catch((err: any) => {
           this.pushLog({
             channel: 'CLI',
             level: 'ERROR',

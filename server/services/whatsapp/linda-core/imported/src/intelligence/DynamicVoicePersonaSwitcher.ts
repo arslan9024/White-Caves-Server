@@ -6,6 +6,8 @@
  */
 
 export class DynamicVoicePersonaSwitcher {
+  personas: any;
+
   constructor() {
     this.personas = {
       WARM_CONCIERGE: {
@@ -36,7 +38,7 @@ export class DynamicVoicePersonaSwitcher {
    * @param {string} [context.intent] - 'FINANCIAL_ROI' | 'POCKET_LISTING'
    * @returns {Object} Active voice persona
    */
-  resolvePersona(context = {}) {
+  resolvePersona(context: Record<string, any> = {}) {
     if (context.leadTier === 'UHNW_VIP' || context.intent === 'POCKET_LISTING') {
       return this.personas.PRIVATE_OFFICE_DIRECTOR;
     }

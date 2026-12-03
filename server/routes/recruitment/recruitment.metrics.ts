@@ -4,10 +4,10 @@
  */
 const OFFER_PIPELINE_STATUSES = ['offer', 'offer_approved', 'offer_accepted'];
 
-export function computeScreeningMetrics(scores = [], options = {}) {
+export function computeScreeningMetrics(scores: any[] = [], options: Record<string, any> = {}) {
   const includeLegacyAliases = options.includeLegacyAliases === true;
 
-  const withOptionalLegacyAliases = metrics => {
+  const withOptionalLegacyAliases = (metrics: any) => {
     if (!includeLegacyAliases) {
       return metrics;
     }
@@ -54,17 +54,17 @@ export function computeScreeningMetrics(scores = [], options = {}) {
   };
 
   let totalScore = 0;
-  const sortedScores = [];
+  const sortedScores: any[] = [];
 
-  scores.forEach(score => {
-    if (statusCounts[score.screening_status] !== undefined) {
-      statusCounts[score.screening_status]++;
+  scores.forEach((score: any) => {
+    if ((statusCounts as Record<string, any>)[score.screening_status] !== undefined) {
+      (statusCounts as Record<string, any>)[score.screening_status]++;
     }
     totalScore += score.overall_score || 0;
     sortedScores.push(score.overall_score || 0);
   });
 
-  sortedScores.sort((a, b) => a - b);
+  sortedScores.sort((a: any, b: any) => a - b);
   const medianScore =
     sortedScores.length % 2 === 0
       ? (sortedScores[sortedScores.length / 2 - 1] + sortedScores[sortedScores.length / 2]) / 2
@@ -79,18 +79,18 @@ export function computeScreeningMetrics(scores = [], options = {}) {
     average_score: Math.round(totalScore / scores.length),
     median_score: Math.round(medianScore),
     factor_averages: {
-      skills: Math.round(scores.reduce((sum, s) => sum + (s.skills_score || 0), 0) / scores.length),
+      skills: Math.round(scores.reduce((sum: any, s: any) => sum + (s.skills_score || 0), 0) / scores.length),
       experience: Math.round(
-        scores.reduce((sum, s) => sum + (s.experience_score || 0), 0) / scores.length
+        scores.reduce((sum: any, s: any) => sum + (s.experience_score || 0), 0) / scores.length
       ),
       education: Math.round(
-        scores.reduce((sum, s) => sum + (s.education_score || 0), 0) / scores.length
+        scores.reduce((sum: any, s: any) => sum + (s.education_score || 0), 0) / scores.length
       ),
       cultural_fit: Math.round(
-        scores.reduce((sum, s) => sum + (s.cultural_fit_score || 0), 0) / scores.length
+        scores.reduce((sum: any, s: any) => sum + (s.cultural_fit_score || 0), 0) / scores.length
       ),
       location_match: Math.round(
-        scores.reduce((sum, s) => sum + (s.location_match_score || 0), 0) / scores.length
+        scores.reduce((sum: any, s: any) => sum + (s.location_match_score || 0), 0) / scores.length
       ),
     },
     score_distribution: (() => {
@@ -108,9 +108,9 @@ export function computeScreeningMetrics(scores = [], options = {}) {
   });
 }
 
-export function buildRecruitmentOverview(jobs = [], applications = [], scores = []) {
+export function buildRecruitmentOverview(jobs: any[] = [], applications: any[] = [], scores: any[] = []) {
   const metrics = computeScreeningMetrics(scores);
-  const openJobs = jobs.filter(job => job.status === 'open');
+  const openJobs = jobs.filter((job: any) => job.status === 'open');
 
   // 300% Acceleration Protocol: Single pass O(n) application pipeline categorization
   const offerStatusesSet = new Set(OFFER_PIPELINE_STATUSES);
@@ -137,7 +137,7 @@ export function buildRecruitmentOverview(jobs = [], applications = [], scores = 
       hired,
     },
     screening: metrics,
-    recent_jobs: jobs.slice(0, 5).map(job => ({
+    recent_jobs: jobs.slice(0, 5).map((job: any) => ({
       id: job.id,
       title: job.title,
       department: job.department,
@@ -147,7 +147,7 @@ export function buildRecruitmentOverview(jobs = [], applications = [], scores = 
   };
 }
 
-export function buildKpiTrends(recruitmentMetrics = []) {
+export function buildKpiTrends(recruitmentMetrics: any[] = []) {
   if (!recruitmentMetrics.length) {
     return {
       latest: {
@@ -165,13 +165,13 @@ export function buildKpiTrends(recruitmentMetrics = []) {
   }
 
   const sorted = [...recruitmentMetrics].sort(
-    (a, b) =>
-      new Date(a.metric_date || a.createdAt || 0) - new Date(b.metric_date || b.createdAt || 0)
+    (a: any, b: any) =>
+      new Date(a.metric_date || a.createdAt || 0).getTime() - new Date(b.metric_date || b.createdAt || 0).getTime()
   );
 
   const latest = sorted[sorted.length - 1];
   const previous = sorted.length > 1 ? sorted[sorted.length - 2] : null;
-  const toNumber = value => (Number.isFinite(Number(value)) ? Number(value) : 0);
+  const toNumber = (value: any) => (Number.isFinite(Number(value)) ? Number(value) : 0);
 
   return {
     latest: {
@@ -190,7 +190,7 @@ export function buildKpiTrends(recruitmentMetrics = []) {
         ? toNumber(latest.automation_percentage) - toNumber(previous.automation_percentage)
         : 0,
     },
-    points: sorted.slice(-6).map(metric => ({
+    points: sorted.slice(-6).map((metric: any) => ({
       date: metric.metric_date || metric.createdAt,
       avg_time_to_hire: toNumber(metric.avg_time_to_hire),
       avg_cost_per_hire: toNumber(metric.avg_cost_per_hire),
@@ -199,9 +199,9 @@ export function buildKpiTrends(recruitmentMetrics = []) {
   };
 }
 
-export function buildKpiTrendExportRows(kpiTrends = {}) {
+export function buildKpiTrendExportRows(kpiTrends: Record<string, any> = {}) {
   const points = Array.isArray(kpiTrends.points) ? kpiTrends.points : [];
-  return points.map(point => ({
+  return points.map((point: any) => ({
     date: point.date,
     avg_time_to_hire: point.avg_time_to_hire,
     avg_cost_per_hire: point.avg_cost_per_hire,
@@ -209,18 +209,18 @@ export function buildKpiTrendExportRows(kpiTrends = {}) {
   }));
 }
 
-export function toCsv(rows = []) {
+export function toCsv(rows: any[] = []) {
   if (!rows.length) {
     return 'date,avg_time_to_hire,avg_cost_per_hire,automation_percentage\n';
   }
 
   const headers = Object.keys(rows[0]);
-  const escapeCell = value => `"${String(value ?? '').replace(/"/g, '""')}"`;
-  const lines = rows.map(row => headers.map(header => escapeCell(row[header])).join(','));
+  const escapeCell = (value: any) => `"${String(value ?? '').replace(/"/g, '""')}"`;
+  const lines = rows.map((row: any) => headers.map((header: any) => escapeCell(row[header])).join(','));
   return `${headers.join(',')}\n${lines.join('\n')}\n`;
 }
 
-export function buildOnboardingChecklist(candidate, job, startDate) {
+export function buildOnboardingChecklist(candidate: any, job: any, startDate: any) {
   const fullName =
     [candidate.first_name, candidate.last_name].filter(Boolean).join(' ') ||
     candidate.email ||

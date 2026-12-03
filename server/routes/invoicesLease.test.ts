@@ -103,7 +103,7 @@ describe('Lease Invoices API Routes', () => {
         pdfApp.use('/api/invoices/lease/:id/pdf', (req, _res, next) => {
           req.params.id = invalidId;
           // Preserve the injected Express 5 parameter shape for the handler.
-          const handler = invoicesLeaseRouter.stack.find(layer => layer.route?.path === '/:id/pdf');
+          const handler = invoicesLeaseRouter.stack.find((layer: any) => layer.route?.path === '/:id/pdf');
           handler?.handle(req, _res, next);
         });
       } else {
@@ -161,7 +161,7 @@ describe('Lease Invoices API Routes', () => {
         try {
           const pdf = await task.promise;
           const content = await (await pdf.getPage(1)).getTextContent();
-          const text = content.items.map(item => 'str' in item ? item.str : '').join('\n');
+          const text = content.items.map((item: any) => 'str' in item ? item.str : '').join('\n');
           expect(text).toContain('Client: أحمد محمد Trading 123');
           expect(text).toContain('Net Amount: AED 15000.00');
           expect(text).toContain('VAT Amount: AED 750.00');

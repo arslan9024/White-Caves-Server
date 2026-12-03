@@ -7,7 +7,7 @@
 export const DubaiRegulatorsMock = {
   verifyTitleDeed: async (titleDeedNumber: string) => {
     // Simulate network latency
-    await new Promise(resolve => setTimeout(resolve, 800));
+    await new Promise((resolve: any) => setTimeout(resolve, 800));
     
     // Mock validation logic
     const isValid = titleDeedNumber.startsWith('DLD-') && titleDeedNumber.length > 8;
@@ -22,7 +22,7 @@ export const DubaiRegulatorsMock = {
   },
 
   checkAgentReraLicense: async (reraBrn: string) => {
-    await new Promise(resolve => setTimeout(resolve, 600));
+    await new Promise((resolve: any) => setTimeout(resolve, 600));
 
     const isValid = reraBrn.length === 5 && !isNaN(Number(reraBrn));
     
@@ -36,7 +36,7 @@ export const DubaiRegulatorsMock = {
   },
 
   registerEjariContract: async (contractDetails: Record<string, unknown>) => {
-    await new Promise(resolve => setTimeout(resolve, 1200));
+    await new Promise((resolve: any) => setTimeout(resolve, 1200));
 
     return {
       success: true,

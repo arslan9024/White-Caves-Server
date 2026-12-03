@@ -35,7 +35,7 @@ class CommissionService {
    * @param {Object} commissionData - Commission details
    * @returns {Promise<Object>} Created commission
    */
-  async createCommission(commissionData) {
+  async createCommission(commissionData: any) {
     try {
       const commissionId = `comm-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
       
@@ -69,7 +69,7 @@ class CommissionService {
    * @param {String} commissionId - Commission ID
    * @returns {Promise<Object|null>} Commission data
    */
-  async getCommissionById(commissionId) {
+  async getCommissionById(commissionId: any) {
     try {
       return await Commission.findOne({ commissionId });
     } catch (error: any) {
@@ -84,9 +84,9 @@ class CommissionService {
    * @param {Object} options - Query options (dateRange, status, etc.)
    * @returns {Promise<Array>} Array of commissions
    */
-  async getCommissionsByAgent(agentPhone, options = {}) {
+  async getCommissionsByAgent(agentPhone: any, options: Record<string, any> = {}) {
     try {
-      let query = { agentPhone };
+      let query: Record<string, any> = { agentPhone };
       
       if (options.status) {
         query.status = options.status;
@@ -115,7 +115,7 @@ class CommissionService {
    * @param {Object} updates - Fields to update
    * @returns {Promise<Object>} Updated commission
    */
-  async updateCommission(commissionId, updates) {
+  async updateCommission(commissionId: any, updates: any) {
     try {
       const commission = await Commission.findOneAndUpdate(
         { commissionId },
@@ -147,7 +147,7 @@ class CommissionService {
    * @param {String} paymentId - Payment transaction ID
    * @returns {Promise<Object>} Updated commission
    */
-  async markAsPaid(commissionId, paymentId) {
+  async markAsPaid(commissionId: any, paymentId: any) {
     return this.updateCommission(commissionId, {
       status: 'paid',
       paidDate: new Date(),
@@ -166,7 +166,7 @@ class CommissionService {
    * @param {Object} split - Commission split details
    * @returns {Object} Calculated amounts
    */
-  calculateCommissionAmount(salePrice, commissionPercent, split = {}) {
+  calculateCommissionAmount(salePrice: any, commissionPercent: any, split: Record<string, any> = {}) {
     const totalCommission = (salePrice * commissionPercent) / 100;
     
     const agentPercent = split.agentPercent || 100;
@@ -185,9 +185,9 @@ class CommissionService {
    * @param {String} period - 'month' | 'year' | 'lifetime'
    * @returns {Promise<Number>} Total earnings
    */
-  async getEarnings(agentPhone, period = 'lifetime') {
+  async getEarnings(agentPhone: any, period = 'lifetime') {
     try {
-      let query = { agentPhone, status: 'paid' };
+      let query: Record<string, any> = { agentPhone, status: 'paid' };
       
       const now = new Date();
       
@@ -216,7 +216,7 @@ class CommissionService {
    * @param {String} agentPhone - Agent phone
    * @returns {Promise<Number>} Pending amount
    */
-  async getPendingEarnings(agentPhone) {
+  async getPendingEarnings(agentPhone: any) {
     try {
       const result = await Commission.aggregate([
         {
@@ -244,7 +244,7 @@ class CommissionService {
    * @param {String} agentPhone - Agent phone
    * @returns {Promise<Object>} Updated metrics
    */
-  async updateAgentMetrics(agentPhone) {
+  async updateAgentMetrics(agentPhone: any) {
     try {
       // Get commission data
       const commissionData = await Commission.aggregate([
@@ -318,7 +318,7 @@ class CommissionService {
    * @param {String} agentPhone - Agent phone
    * @returns {Promise<Object>} Agent metrics
    */
-  async getAgentMetrics(agentPhone) {
+  async getAgentMetrics(agentPhone: any) {
     try {
       return await AgentMetrics.findOne({ agentPhone });
     } catch (error: any) {
@@ -336,7 +336,7 @@ class CommissionService {
    * @param {Object} paymentData - Payment details
    * @returns {Promise<Object>} Created payment
    */
-  async createPayment(paymentData) {
+  async createPayment(paymentData: any) {
     try {
       const paymentId = `pay-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
       
@@ -368,9 +368,9 @@ class CommissionService {
    * @param {Object} options - Query options
    * @returns {Promise<Array>} Payment history
    */
-  async getPaymentHistory(agentPhone, options = {}) {
+  async getPaymentHistory(agentPhone: any, options: Record<string, any> = {}) {
     try {
-      let query = { agentPhone };
+      let query: Record<string, any> = { agentPhone };
       
       if (options.status) {
         query.status = options.status;
@@ -392,7 +392,7 @@ class CommissionService {
    * @param {String} receipt - Receipt URL
    * @returns {Promise<Object>} Updated payment
    */
-  async completePayment(paymentId, receipt) {
+  async completePayment(paymentId: any, receipt: any) {
     try {
       const payment = await Payment.findOneAndUpdate(
         { paymentId },
@@ -434,11 +434,11 @@ class CommissionService {
    * @param {Object} dealData - Deal details
    * @returns {Promise<Object>} Created deal
    */
-  async createDeal(dealData) {
+  async createDeal(dealData: any) {
     try {
       const dealId = `deal-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
       
-      const deal = new Deal({
+      const deal: any = new Deal({
         dealId,
         ...dealData,
         timeline: {
@@ -468,9 +468,9 @@ class CommissionService {
    * @param {String} newStatus - New status
    * @returns {Promise<Object>} Updated deal
    */
-  async updateDealStatus(dealId, newStatus) {
+  async updateDealStatus(dealId: any, newStatus: any) {
     try {
-      const update = {
+      const update: Record<string, any> = {
         status: newStatus,
         updatedAt: new Date()
       };
@@ -482,7 +482,7 @@ class CommissionService {
         update['timeline.inspectionDate'] = new Date();
       }
       
-      const deal = await Deal.findOneAndUpdate(
+      const deal: any = await Deal.findOneAndUpdate(
         { dealId },
         update,
         { new: true }
@@ -511,9 +511,9 @@ class CommissionService {
    * @param {Object} options - Query options
    * @returns {Promise<Array>} Deals
    */
-  async getDealsByAgent(agentPhone, options = {}) {
+  async getDealsByAgent(agentPhone: any, options: Record<string, any> = {}) {
     try {
-      let query = { agentPhone };
+      let query: Record<string, any> = { agentPhone };
       
       if (options.status) {
         query.status = options.status;
@@ -534,9 +534,9 @@ class CommissionService {
    * @param {String} dealId - Deal ID
    * @returns {Promise<Object>} Commission generated
    */
-  async closeDealAndGenerateCommission(dealId) {
+  async closeDealAndGenerateCommission(dealId: any) {
     try {
-      const deal = await Deal.findOne({ dealId });
+      const deal: any = await Deal.findOne({ dealId });
       
       if (!deal) {
         return { success: false, error: 'Deal not found' };
@@ -601,7 +601,7 @@ class CommissionService {
    * @param {Object} dateRange - Date range
    * @returns {Promise<Object>} Commission report
    */
-  async generateCommissionReport(agentPhone, dateRange = {}) {
+  async generateCommissionReport(agentPhone: any, dateRange: Record<string, any> = {}) {
     try {
       const startDate = new Date(dateRange.startDate || '2026-01-01');
       const endDate = new Date(dateRange.endDate || new Date());
@@ -613,13 +613,13 @@ class CommissionService {
       
       const summary = {
         totalCommissions: commissions.length,
-        totalAmount: commissions.reduce((sum, c) => sum + (c.commissionAmount || 0), 0),
+        totalAmount: commissions.reduce((sum: any, c: any) => sum + (c.commissionAmount || 0), 0),
         paidAmount: commissions
-          .filter(c => c.status === 'paid')
-          .reduce((sum, c) => sum + (c.commissionAmount || 0), 0),
+          .filter((c: any) => c.status === 'paid')
+          .reduce((sum: any, c: any) => sum + (c.commissionAmount || 0), 0),
         pendingAmount: commissions
-          .filter(c => c.status !== 'paid')
-          .reduce((sum, c) => sum + (c.commissionAmount || 0), 0)
+          .filter((c: any) => c.status !== 'paid')
+          .reduce((sum: any, c: any) => sum + (c.commissionAmount || 0), 0)
       };
       
       return {

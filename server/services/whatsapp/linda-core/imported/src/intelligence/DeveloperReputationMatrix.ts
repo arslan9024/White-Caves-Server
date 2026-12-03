@@ -19,8 +19,8 @@ export const DEVELOPER_DIRECTORY = Object.freeze({
 export class DeveloperReputationMatrix {
   getDeveloperFactsheet(developerName = '') {
     const key = developerName.toUpperCase().replace(/[^A-Z]/g, '');
-    const foundKey = Object.keys(DEVELOPER_DIRECTORY).find(k => key.includes(k));
-    return foundKey ? { developer: foundKey, ...DEVELOPER_DIRECTORY[foundKey] } : null;
+    const foundKey = Object.keys(DEVELOPER_DIRECTORY).find((k: any) => key.includes(k));
+    return foundKey ? { developer: foundKey, ...(DEVELOPER_DIRECTORY as Record<string, any>)[foundKey] } : null;
   }
 }
 

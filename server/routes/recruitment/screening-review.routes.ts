@@ -30,7 +30,7 @@ router.get('/jobs/:job_id/manager-shortlist', requireManagerReviewAccess(), asyn
       take,
     });
 
-    const candidateIds = scores.map(score => score.candidate_id);
+    const candidateIds = scores.map((score: any) => score.candidate_id);
     const applications = candidateIds.length
       ? await ctx.prisma.application.findMany({
           where: {
@@ -40,9 +40,9 @@ router.get('/jobs/:job_id/manager-shortlist', requireManagerReviewAccess(), asyn
         })
       : [];
 
-    const applicationByCandidate = new Map(applications.map(app => [app.candidate_id, app]));
+    const applicationByCandidate = new Map(applications.map((app: any) => [app.candidate_id, app]));
 
-    const shortlist = scores.map(score => {
+    const shortlist = scores.map((score: any) => {
       const application = applicationByCandidate.get(score.candidate_id);
       const recommendation =
         score.screening_status === 'strong_match'
@@ -134,7 +134,7 @@ router.post(
         reject: { applicationStatus: 'rejected', candidateStatus: 'rejected' },
       };
 
-      const decisionConfig = decisionMap[decision];
+      const decisionConfig = (decisionMap as Record<string, any>)[decision];
       const noteParts = [
         `Manager review decision: ${decision} on ${new Date().toISOString()}`,
         review_note ? `Note: ${review_note}` : null,

@@ -5,7 +5,8 @@ import { WhatsAppMessage } from '../../lib/database.js';
 const prisma = new PrismaClient();
 
 export class InterviewActionsHelper {
-  detectInterviewIntent(message) {
+  [key: string]: any;
+  detectInterviewIntent(message: any) {
     const lowerMessage = message.toLowerCase().trim();
 
     // Check for slot selection (numbers 1-5)
@@ -65,7 +66,7 @@ export class InterviewActionsHelper {
   /**
    * Book selected time slot for interview
    */
-  async bookSelectedSlot(session, slotIndex, phoneNumber) {
+  async bookSelectedSlot(session: any, slotIndex: any, phoneNumber: any) {
     try {
       const slot = session.availableSlots[slotIndex];
 
@@ -159,12 +160,12 @@ Reply REMINDER to get a reminder 24 hours before.
   /**
    * Offer different time slots if candidate wants to reschedule
    */
-  async offerRescheduleSlots(session, phoneNumber) {
+  async offerRescheduleSlots(session: any, phoneNumber: any) {
     try {
       // Generate new slot options
       const newSlots = this.generateAlternativeSlots();
 
-      const slotsText = newSlots.map((slot, i) => `${i + 1}. ${this.formatSlot(slot)}`).join('\n');
+      const slotsText = newSlots.map((slot: any, i: any) => `${i + 1}. ${this.formatSlot(slot)}`).join('\n');
 
       const rescheduleMessage = `
 ⏰ No problem! Here are alternative times:
@@ -219,7 +220,7 @@ Reply with your preferred number (1-3) or let us know if you need more flexibili
   /**
    * Handle interview decline
    */
-  async declineInterview(session, phoneNumber, reason) {
+  async declineInterview(session: any, phoneNumber: any, reason: any) {
     try {
       // Update session status
       await prisma.interviewSchedule.update({

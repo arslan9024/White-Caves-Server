@@ -90,7 +90,7 @@ export class LindaCoBrokeResponder {
         where: { status: 'AVAILABLE' },
       });
       const matches = matchCoBrokeToInternalInventory(intent, internalProps);
-      matchedPropertyIds = matches.map((m) => m.id);
+      matchedPropertyIds = matches.map((m: any) => m.id);
       sanitizedInventoryCount = matches.length;
     } else {
       const internalLeads = await this.prisma.lead.findMany({
@@ -98,7 +98,7 @@ export class LindaCoBrokeResponder {
         where: { status: { in: ['NEW', 'ACTIVE', 'QUALIFIED', 'ACTIVE_QUALIFIED'] } },
       });
       const matches = matchCoBrokeToInternalLeads(intent, internalLeads);
-      matchedLeadIds = matches.map((m) => m.id);
+      matchedLeadIds = matches.map((m: any) => m.id);
       sanitizedLeadsCount = matches.length;
     }
 

@@ -23,7 +23,10 @@ const execAsync = promisify(exec);
 const logger = new Logger('ZombieBrowserReaper');
 
 export class ZombieBrowserReaper {
-  constructor(options = {}) {
+  execImpl: any;
+  isWindows: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.execImpl = options.execImpl || execAsync;
     this.isWindows = options.isWindows !== undefined ? options.isWindows : process.platform === 'win32';
   }
@@ -34,7 +37,7 @@ export class ZombieBrowserReaper {
    * @param {Map|object} [activeClients]
    * @returns {Set<number>}
    */
-  getActiveClientPids(activeClients) {
+  getActiveClientPids(activeClients: any) {
     const pids = new Set();
     const clients = activeClients || services.get('accountClients') || new Map();
 
@@ -58,9 +61,9 @@ export class ZombieBrowserReaper {
    * @param {boolean} [options.dryRun]
    * @returns {Promise<{ found: number, reaped: number, pids: number[] }>}
    */
-  async reapZombies({ activeClients = null, dryRun = false } = {}) {
+  async reapZombies({ activeClients = null, dryRun = false }: Record<string, any> = {}) {
     const healthyPids = this.getActiveClientPids(activeClients);
-    const orphanedPids = [];
+    const orphanedPids: any[] = [];
 
     try {
       if (this.isWindows) {
@@ -80,7 +83,7 @@ export class ZombieBrowserReaper {
       } else {
         // Query on POSIX
         const { stdout } = await this.execImpl('pgrep -f "chrome|chromium" || true');
-        const pids = stdout.split('\n').map((p) => parseInt(p.trim(), 10)).filter(Boolean);
+        const pids = stdout.split('\n').map((p: any) => parseInt(p.trim(), 10)).filter(Boolean);
 
         for (const pid of pids) {
           if (!healthyPids.has(pid)) {
@@ -101,7 +104,7 @@ export class ZombieBrowserReaper {
           const killCmd = this.isWindows ? `taskkill /F /PID ${pid}` : `kill -9 ${pid}`;
           await this.execImpl(killCmd);
           reapedCount++;
-        } catch (_) {
+        } catch (_: any) {
           /* process may have exited already */
         }
       }

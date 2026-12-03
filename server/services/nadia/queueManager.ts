@@ -93,7 +93,7 @@ export async function getQueuedConversations(limit: number = 10) {
     },
   });
 
-  return queued.map(q => ({
+  return queued.map((q: any) => ({
     queueId: q.id,
     conversationId: q.conversation.id,
     priority: q.priority,

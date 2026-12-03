@@ -70,7 +70,6 @@ export function createPricingConfig() {
         max: 5000, // Maximum AED 5,000
       },
     };
-  }
 
   /**
    * Calculate dynamic price for a service
@@ -92,3 +91,4 @@ export function createPricingConfig() {
    * @returns {Object} Pricing calculation with breakdown
    */
   return config;
+}

@@ -15,7 +15,7 @@ export class ExhibitionRoadshowLeadCatchment {
    * @param {string} [rawLead.timelineToPurchase] ('IMMEDIATE', '1_MONTH', 'CURIOUS')
    * @returns {Object}
    */
-  processExhibitionLead(rawLead) {
+  processExhibitionLead(rawLead: any) {
     const budget = rawLead.budgetRange || '1M-2M';
     const timeline = rawLead.timelineToPurchase || '1_MONTH';
 

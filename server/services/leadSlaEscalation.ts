@@ -51,7 +51,7 @@ export async function runLeadSlaEscalationTick({
     typeof prismaClient.activity?.findMany === 'function'
       ? prismaClient.activity.findMany({
           where: {
-            leadId: { in: escalatedLeads.map(lead => lead.id) },
+            leadId: { in: escalatedLeads.map((lead: any) => lead.id) },
             action: { in: ['sla_nudge_sent', 'sla_escalated'] },
             createdAt: { gte: cooldownThreshold },
           },
@@ -105,11 +105,11 @@ export async function runLeadSlaEscalationTick({
     }
 
     if (isManagerEscalation) {
-      managers.forEach(manager => recipientIds.add(manager.id));
+      managers.forEach((manager: any) => recipientIds.add(manager.id));
     }
 
     await Promise.all(
-      Array.from(recipientIds).map(userId =>
+      Array.from(recipientIds).map((userId: any) =>
         notifications.pushToUser({
           userId,
           type: 'lead',
@@ -151,7 +151,7 @@ export async function runLeadSlaEscalationTick({
       await prismaClient.activity.createMany({ data: pendingActivities });
     } else {
       await Promise.all(
-        pendingActivities.map(data => prismaClient.activity.create({ data }))
+        pendingActivities.map((data: any) => prismaClient.activity.create({ data }))
       );
     }
   }

@@ -8,7 +8,9 @@ export class MultiAgentRoundRobinRouter {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  agents: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.agents = options.agents || [
       { id: 'AG-01', name: 'Zaid Al-Harbi', languages: ['ar', 'en'], territory: 'Downtown Dubai', activeLeads: 4, isOnline: true },
       { id: 'AG-02', name: 'Sophie Laurent', languages: ['fr', 'en'], territory: 'Palm Jumeirah', activeLeads: 2, isOnline: true },
@@ -23,23 +25,23 @@ export class MultiAgentRoundRobinRouter {
    * @param {string} [leadRequirements.targetCommunity='Downtown Dubai']
    * @returns {Object}
    */
-  routeLead(leadRequirements = {}) {
+  routeLead(leadRequirements: Record<string, any> = {}) {
     const lang = (leadRequirements.language || 'en').toLowerCase();
     const comm = (leadRequirements.targetCommunity || '').toLowerCase();
 
     // Filter available online agents
-    let candidates = this.agents.filter(a => a.isOnline);
+    let candidates = this.agents.filter((a: any) => a.isOnline);
 
     // Prefer language match
-    const langMatches = candidates.filter(a => a.languages.includes(lang));
+    const langMatches = candidates.filter((a: any) => a.languages.includes(lang));
     if (langMatches.length > 0) candidates = langMatches;
 
     // Prefer territory match
-    const territoryMatches = candidates.filter(a => a.territory.toLowerCase().includes(comm));
+    const territoryMatches = candidates.filter((a: any) => a.territory.toLowerCase().includes(comm));
     if (territoryMatches.length > 0) candidates = territoryMatches;
 
     // Pick agent with lowest active workload
-    candidates.sort((a, b) => a.activeLeads - b.activeLeads);
+    candidates.sort((a: any, b: any) => a.activeLeads - b.activeLeads);
     const assigned = candidates[0] || this.agents[0];
     assigned.activeLeads++;
 

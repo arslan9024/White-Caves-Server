@@ -65,7 +65,7 @@ export class SchedulerService {
   }
 
   getStatus(): Array<Omit<CronJobInfo, 'task'>> {
-    return Array.from(this.jobs.values()).map(({ task, ...status }) => status);
+    return Array.from(this.jobs.values()).map(({ task, ...status }: any) => status);
   }
 
   private scheduleTask(

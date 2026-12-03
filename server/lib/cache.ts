@@ -25,7 +25,7 @@ class CacheManager {
    * @param {*} value - Value to cache
    * @param {number} ttlSeconds - Time to live in seconds (default: 300)
    */
-  set(key, value, ttlSeconds = 300) {
+  set(key: any, value: any, ttlSeconds = 300) {
     const expiresAt = Date.now() + (ttlSeconds * 1000);
     this.cache.set(key, value);
     this.ttls.set(key, expiresAt);
@@ -37,7 +37,7 @@ class CacheManager {
    * @param {string} key - Cache key
    * @returns {*} Cached value or null if expired/missing
    */
-  get(key) {
+  get(key: any) {
     const expiresAt = this.ttls.get(key);
     
     if (!expiresAt) return null;
@@ -54,14 +54,14 @@ class CacheManager {
   /**
    * Check if key exists and is valid
    */
-  has(key) {
+  has(key: any) {
     return this.get(key) !== null;
   }
 
   /**
    * Delete a cache entry
    */
-  delete(key) {
+  delete(key: any) {
     this.cache.delete(key);
     this.ttls.delete(key);
     return true;
@@ -71,7 +71,7 @@ class CacheManager {
    * Delete all entries matching a pattern
    * Useful for cache invalidation
    */
-  deletePattern(pattern) {
+  deletePattern(pattern: any) {
     const regex = new RegExp(pattern);
     let deleted = 0;
     
@@ -163,7 +163,7 @@ export const cacheMiddleware = (ttlSeconds = 300, keyPrefix = 'cache') => {
 
     // Intercept res.json to cache the response
     const originalJson = res.json.bind(res);
-    res.json = function(data) {
+    res.json = function(data: any) {
       // Cache successful responses only (status 200)
       if (res.statusCode === 200) {
         cacheManager.set(cacheKey, data, ttlSeconds);
@@ -180,31 +180,31 @@ export const cacheMiddleware = (ttlSeconds = 300, keyPrefix = 'cache') => {
  */
 
 // Strategy 1: Property list caching (10-minute TTL)
-export const propertyListCacheKey = (filters = {}) => {
+export const propertyListCacheKey = (filters: Record<string, any> = {}) => {
   const sortedFilters = Object.keys(filters)
     .sort()
-    .map(k => `${k}=${JSON.stringify(filters[k])}`)
+    .map((k: any) => `${k}=${JSON.stringify(filters[k])}`)
     .join('&');
   return `property_list:${sortedFilters || 'all'}`;
 };
 
 // Strategy 2: Property detail caching (5-minute TTL)
-export const propertyDetailCacheKey = (propertyId) => {
+export const propertyDetailCacheKey = (propertyId: any) => {
   return `property_detail:${propertyId}`;
 };
 
 // Strategy 3: Owner information caching (15-minute TTL)
-export const ownerCacheKey = (ownerId) => {
+export const ownerCacheKey = (ownerId: any) => {
   return `owner:${ownerId}`;
 };
 
 // Strategy 4: Opportunity caching (5-minute TTL)
-export const opportunityCacheKey = (opportunityId) => {
+export const opportunityCacheKey = (opportunityId: any) => {
   return `opportunity:${opportunityId}`;
 };
 
 // Strategy 5: Search results caching (10-minute TTL)
-export const searchResultsCacheKey = (query) => {
+export const searchResultsCacheKey = (query: any) => {
   return `search:${query.toLowerCase().replace(/\s+/g, '_')}`;
 };
 
@@ -214,7 +214,7 @@ export const statisticsCacheKey = (type = 'general') => {
 };
 
 // Strategy 7: Neighborhood/Location caching (24-hour TTL)
-export const locationCacheKey = (location) => {
+export const locationCacheKey = (location: any) => {
   return `location:${location.toLowerCase().replace(/\s+/g, '_')}`;
 };
 
@@ -223,20 +223,20 @@ export const locationCacheKey = (location) => {
  * Clears related cache entries when data changes
  */
 export const invalidateCache = {
-  property: (propertyId) => {
+  property: (propertyId: any) => {
     cacheManager.delete(propertyDetailCacheKey(propertyId));
     cacheManager.deletePattern(`^property_list:`);
     cacheManager.deletePattern(`^search:`);
     return true;
   },
   
-  owner: (ownerId) => {
+  owner: (ownerId: any) => {
     cacheManager.delete(ownerCacheKey(ownerId));
     cacheManager.deletePattern(`^owner:`);
     return true;
   },
   
-  opportunity: (opportunityId) => {
+  opportunity: (opportunityId: any) => {
     cacheManager.delete(opportunityCacheKey(opportunityId));
     cacheManager.deletePattern(`^search:`);
     return true;
@@ -258,7 +258,7 @@ export const invalidateCache = {
  * Cache prewarming - load frequently accessed data into cache
  * Call this on server startup
  */
-export const prewarmCache = async (propertyModel, ownerModel) => {
+export const prewarmCache = async (propertyModel: any, ownerModel: any) => {
   try {
     // Cache top 100 most viewed properties
     const topProperties = await propertyModel
@@ -267,7 +267,7 @@ export const prewarmCache = async (propertyModel, ownerModel) => {
       .limit(100)
       .lean();
 
-    topProperties.forEach(prop => {
+    topProperties.forEach((prop: any) => {
       cacheManager.set(
         propertyDetailCacheKey(prop._id),
         prop,
@@ -282,7 +282,7 @@ export const prewarmCache = async (propertyModel, ownerModel) => {
       .limit(50)
       .lean();
 
-    topOwners.forEach(owner => {
+    topOwners.forEach((owner: any) => {
       cacheManager.set(
         ownerCacheKey(owner._id),
         owner,

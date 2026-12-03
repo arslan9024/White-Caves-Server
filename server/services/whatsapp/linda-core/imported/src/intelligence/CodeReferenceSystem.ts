@@ -3,6 +3,11 @@ import { Logger } from '../core/Logger.js';
 const logger = new Logger('CodeReferenceSystem');
 
 class CodeReferenceSystem {
+  codeMap: any;
+  reverseMap: any;
+  countersByType: any;
+  typeDetectionRules: any;
+
   constructor() {
     this.codeMap = new Map(); // code -> record
     this.reverseMap = new Map(); // recordKey -> code
@@ -20,21 +25,21 @@ class CodeReferenceSystem {
    */
   initializeTypeDetectionRules() {
     return {
-      PROPERTY: (record) => {
-        const keys = Object.keys(record).map(k => k.toLowerCase());
-        return keys.some(k => 
+      PROPERTY: (record: any) => {
+        const keys = Object.keys(record).map((k: any) => k.toLowerCase());
+        return keys.some((k: any) => 
           k.includes('property') || k.includes('project') || k.includes('unit') || k.includes('apt')
         );
       },
-      CONTACT: (record) => {
-        const keys = Object.keys(record).map(k => k.toLowerCase());
-        return keys.some(k => 
+      CONTACT: (record: any) => {
+        const keys = Object.keys(record).map((k: any) => k.toLowerCase());
+        return keys.some((k: any) => 
           k.includes('phone') || k.includes('email') || k.includes('contact') || k.includes('name')
         );
       },
-      FINANCIAL: (record) => {
-        const keys = Object.keys(record).map(k => k.toLowerCase());
-        return keys.some(k => 
+      FINANCIAL: (record: any) => {
+        const keys = Object.keys(record).map((k: any) => k.toLowerCase());
+        return keys.some((k: any) => 
           k.includes('price') || k.includes('amount') || k.includes('payment') || k.includes('cost')
         );
       }
@@ -44,8 +49,8 @@ class CodeReferenceSystem {
   /**
    * Detect record type from content
    */
-  detectRecordType(record) {
-    for (const [type, rule] of Object.entries(this.typeDetectionRules)) {
+  detectRecordType(record: any) {
+    for (const [type, rule] of Object.entries<any>(this.typeDetectionRules)) {
       if (rule(record)) {
         return type;
       }
@@ -56,7 +61,7 @@ class CodeReferenceSystem {
   /**
    * Generate unique code for a record
    */
-  generateCode(recordType) {
+  generateCode(recordType: any) {
     if (!this.countersByType.hasOwnProperty(recordType)) {
       recordType = 'OTHER';
     }
@@ -71,10 +76,10 @@ class CodeReferenceSystem {
   /**
    * Assign codes to all deduplicated records
    */
-  assignCodes(deduplicatedRecords) {
+  assignCodes(deduplicatedRecords: any) {
     logger.info(`🔢 Assigning unique codes to ${deduplicatedRecords.length} records...`);
 
-    const codedRecords = deduplicatedRecords.map((record) => {
+    const codedRecords = deduplicatedRecords.map((record: any) => {
       const recordType = this.detectRecordType(record);
       const code = this.generateCode(recordType);
       
@@ -104,14 +109,14 @@ class CodeReferenceSystem {
   /**
    * Lookup record by code
    */
-  lookupByCode(code) {
+  lookupByCode(code: any) {
     return this.codeMap.get(code) || null;
   }
 
   /**
    * Lookup code by record
    */
-  lookupCodeByRecord(record) {
+  lookupCodeByRecord(record: any) {
     const key = this.createRecordKey(record);
     return this.reverseMap.get(key) || null;
   }
@@ -119,8 +124,8 @@ class CodeReferenceSystem {
   /**
    * Get all codes of a specific type
    */
-  getCodesByType(type) {
-    const codes = [];
+  getCodesByType(type: any) {
+    const codes: any[] = [];
     for (const [code, record] of this.codeMap.entries()) {
       if (record._type === type) {
         codes.push(code);
@@ -132,8 +137,8 @@ class CodeReferenceSystem {
   /**
    * Search records by code or partial code
    */
-  searchByCode(searchTerm) {
-    const results = [];
+  searchByCode(searchTerm: any) {
+    const results: any[] = [];
     const term = searchTerm.toUpperCase();
 
     for (const [code, record] of this.codeMap.entries()) {
@@ -148,8 +153,8 @@ class CodeReferenceSystem {
   /**
    * Search records by any field value
    */
-  searchByValue(fieldName, value, exactMatch = true) {
-    const results = [];
+  searchByValue(fieldName: any, value: any, exactMatch = true) {
+    const results: any[] = [];
     const searchValue = exactMatch ? value : String(value).toLowerCase();
 
     for (const [code, record] of this.codeMap.entries()) {
@@ -172,7 +177,7 @@ class CodeReferenceSystem {
   /**
    * Create compact key for record (for reverse lookup)
    */
-  createRecordKey(record) {
+  createRecordKey(record: any) {
     const phone = record._normalizedFields?.phone || record.Phone || record.phone || '';
     const email = record._normalizedFields?.email || record.Email || record.email || '';
     const name = record._normalizedFields?.name || record.Name || record.name || '';
@@ -184,7 +189,7 @@ class CodeReferenceSystem {
    * Export code reference map as structured data
    */
   exportCodeReferenceMap() {
-    const map = [];
+    const map: any[] = [];
 
     for (const [code, record] of this.codeMap.entries()) {
       map.push({
@@ -255,10 +260,10 @@ class CodeReferenceSystem {
   /**
    * Load existing code map from array of records
    */
-  loadFromRecords(records) {
+  loadFromRecords(records: any) {
     logger.info(`📂 Loading ${records.length} records with existing codes...`);
 
-    records.forEach(record => {
+    records.forEach((record: any) => {
       const code = record._code;
       const type = record._type || this.detectRecordType(record);
 
@@ -270,7 +275,7 @@ class CodeReferenceSystem {
         // Update counters
         const prefix = code.charAt(0);
         const typeMap = { 'P': 'PROPERTY', 'C': 'CONTACT', 'F': 'FINANCIAL', 'O': 'OTHER' };
-        const recordType = typeMap[prefix] || 'OTHER';
+        const recordType = (typeMap as Record<string, any>)[prefix] || 'OTHER';
         
         const counter = parseInt(code.substring(1));
         if (counter > this.countersByType[recordType]) {

@@ -255,7 +255,7 @@ export async function updateDocumentStatus(
 // ─── Get available document types ───────────────────────────────────────
 
 export function getAvailableDocumentTypes(): Array<{ type: string; label: string }> {
-  return Object.entries(DOCUMENT_TYPE_LABELS).map(([type, label]) => ({ type, label }));
+  return Object.entries(DOCUMENT_TYPE_LABELS).map(([type, label]: any) => ({ type, label }));
 }
 
 // ─── Helper: generate reference number ──────────────────────────────────

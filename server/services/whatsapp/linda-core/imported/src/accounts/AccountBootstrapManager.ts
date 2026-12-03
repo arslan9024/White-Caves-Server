@@ -23,6 +23,11 @@ const PROJECT_ROOT = path.resolve(__dirname, "../../");
 const BOTS_CONFIG_FILE = path.join(PROJECT_ROOT, "config", "bots-config.json");
 
 class AccountBootstrapManager {
+  botsConfig: any;
+  initializedAccounts: any;
+  accountToClient: any;
+  initializationProgress: any;
+
   constructor() {
     this.botsConfig = null;
     this.initializedAccounts = [];
@@ -78,7 +83,7 @@ class AccountBootstrapManager {
   /**
    * Record account initialization result (Phase 4)
    */
-  async recordInitialization(accountId, success) {
+  async recordInitialization(accountId: any, success: any) {
     if (success) {
       this.initializationProgress.completed = (this.initializationProgress.completed || 0) + 1;
     } else {
@@ -92,8 +97,8 @@ class AccountBootstrapManager {
   getEnabledBotsList() {
     if (!this.botsConfig) return [];
 
-    const bots = [];
-    for (const [name, config] of Object.entries(this.botsConfig.whatsappBots)) {
+    const bots: any[] = [];
+    for (const [name, config] of Object.entries<any>(this.botsConfig.whatsappBots)) {
       if (config.enabled !== false) {
         bots.push({
           id: config.id,
@@ -108,9 +113,9 @@ class AccountBootstrapManager {
 
     // Sort by role priority: primary, secondary, tertiary
     const rolePriority = { primary: 0, secondary: 1, tertiary: 2 };
-    return bots.sort((a, b) => {
-      const priorityA = rolePriority[a.role] ?? 99;
-      const priorityB = rolePriority[b.role] ?? 99;
+    return bots.sort((a: any, b: any) => {
+      const priorityA = (rolePriority as Record<string, any>)[a.role] ?? 99;
+      const priorityB = (rolePriority as Record<string, any>)[b.role] ?? 99;
       return priorityA - priorityB;
     });
   }
@@ -119,7 +124,7 @@ class AccountBootstrapManager {
    * Initialize all accounts sequentially
    * Returns map of accountId -> { client, config, recovered }
    */
-  async initializeAllAccounts(clientFactory, options = {}) {
+  async initializeAllAccounts(clientFactory: any, options: Record<string, any> = {}) {
     try {
       // Load config
       const configLoaded = await this.loadBotsConfig();
@@ -172,7 +177,7 @@ class AccountBootstrapManager {
 
         // Small delay between accounts to prevent issues
         if (index < bots.length - 1) {
-          await new Promise((resolve) => setTimeout(resolve, 1000));
+          await new Promise((resolve: any) => setTimeout(resolve, 1000));
         }
       }
 
@@ -191,13 +196,13 @@ class AccountBootstrapManager {
   /**
    * Initialize a single account
    */
-  async bootAccount(botInfo, clientFactory, options = {}) {
+  async bootAccount(botInfo: any, clientFactory: any, options: Record<string, any> = {}) {
     try {
       const { id: accountId, phoneNumber, displayName, config } = botInfo;
 
       // Step 1: Check if account should be recovered
-      const recoveryAccounts = await sessionStateManager.getAccountsToRecover();
-      const shouldRecover = recoveryAccounts.some((acc) => acc.accountId === accountId);
+      const recoveryAccounts = await (sessionStateManager as any).getAccountsToRecover();
+      const shouldRecover = recoveryAccounts.some((acc: any) => acc.accountId === accountId);
 
       if (shouldRecover && !options.forceNewQR) {
         // Attempt recovery using existing session
@@ -205,7 +210,7 @@ class AccountBootstrapManager {
 
         try {
           // Validate session exists
-          const validation = await sessionStateManager.validateSession(accountId);
+          const validation = await (sessionStateManager as any).validateSession(accountId);
 
           if (validation.valid) {
             console.log(`    ✓ Session validated (Last activity: ${validation.estimatedAge} ago)`);
@@ -214,7 +219,7 @@ class AccountBootstrapManager {
 
             if (client) {
               // Save successful recovery
-              await sessionStateManager.markRecoverySuccess(accountId);
+              await (sessionStateManager as any).markRecoverySuccess(accountId);
 
               return {
                 success: true,
@@ -242,7 +247,7 @@ class AccountBootstrapManager {
 
       if (client) {
         // Initialize session state for new account
-        await sessionStateManager.saveAccountState(accountId, {
+        await (sessionStateManager as any).saveAccountState(accountId, {
           phoneNumber,
           displayName,
           deviceLinked: false,
@@ -266,7 +271,7 @@ class AccountBootstrapManager {
       }
     } catch (error: any) {
       // Record failed recovery attempt
-      await sessionStateManager.markRecoveryFailed(botInfo.id, error);
+      await (sessionStateManager as any).markRecoveryFailed(botInfo.id, error);
 
       return {
         success: false,
@@ -281,7 +286,7 @@ class AccountBootstrapManager {
   /**
    * Get account by ID
    */
-  getAccount(accountId) {
+  getAccount(accountId: any) {
     return this.accountToClient.get(accountId) || null;
   }
 
@@ -314,13 +319,13 @@ class AccountBootstrapManager {
       try {
         const accounts = this.getAllAccounts();
 
-        for (const account of accounts) {
+        for (const account of accounts as any[]) {
           if (account.client && account.client.info) {
             // Account is still responsive
-            const state = sessionStateManager.getAccountState(account.accountId);
+            const state = (sessionStateManager as any).getAccountState(account.accountId);
             if (state) {
               state.lastPing = new Date().toISOString();
-              await sessionStateManager.saveAccountState(account.accountId, state);
+              await (sessionStateManager as any).saveAccountState(account.accountId, state);
             }
           }
         }

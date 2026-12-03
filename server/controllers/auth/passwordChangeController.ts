@@ -206,7 +206,7 @@ export const changePasswordHandler =   asyncHandler(async (req: RouteRequest, re
               } as Prisma.InputJsonValue,
             },
           })
-          .catch(err => logger.warn('Failed to audit password_change_failed', { err }));
+          .catch((err: any) => logger.warn('Failed to audit password_change_failed', { err }));
         throw new AppError('Current password is required to change password', 400);
       }
       const valid = await verifyPassword(currentPassword, storedHash);
@@ -225,7 +225,7 @@ export const changePasswordHandler =   asyncHandler(async (req: RouteRequest, re
               } as Prisma.InputJsonValue,
             },
           })
-          .catch(err => logger.warn('Failed to audit password_change_failed', { err }));
+          .catch((err: any) => logger.warn('Failed to audit password_change_failed', { err }));
         throw new AppError('Current password is incorrect', 401);
       }
     }

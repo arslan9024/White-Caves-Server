@@ -6,6 +6,8 @@
  */
 
 export class RegionalAccentVoiceCloner {
+  voiceProfiles: any;
+
   constructor() {
     this.voiceProfiles = {
       'BRITISH_LUXURY': {

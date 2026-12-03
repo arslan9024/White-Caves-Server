@@ -49,7 +49,7 @@ router.get('/projects/:id/summary', async (req: any, res: any) => {
 router.post('/phone/validate', (req: any, res: any) => {
   try {
     const { numbers } = req.body;
-    const results = numbers.map(n => PhoneNumberService.validateAndFormat(n));
+    const results = numbers.map((n: any) => PhoneNumberService.validateAndFormat(n));
     let validCount = 0;
     for (const r of results) {
       if (r && r.valid) validCount++;
@@ -279,7 +279,7 @@ router.get('/schedule', (req: any, res: any) => {
 
 router.get('/stats', (req: any, res: any) => {
   try {
-    const stats = {
+    const stats: Record<string, any> = {
       campaigns: BroadcastManager.getStats(),
       projects: ProjectService.getProjectStats(),
       blocklist: CampaignService.getBlocklist().length,

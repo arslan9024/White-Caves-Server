@@ -9,6 +9,12 @@
  */
 
 export class ActionAggregator {
+  actions: any;
+  actionsByMessage: any;
+  actionsByActor: any;
+  actionsByType: any;
+  actionSequence: any;
+
   constructor() {
     this.actions = new Map();  // actionId -> action object
     this.actionsByMessage = new Map();  // messageId -> actions array
@@ -20,7 +26,7 @@ export class ActionAggregator {
   /**
    * Register a message action
    */
-  registerAction(actionObj) {
+  registerAction(actionObj: any) {
     try {
       // Validate required fields
       if (!actionObj.actionId || !actionObj.messageId || !actionObj.actionType || !actionObj.actor) {
@@ -75,33 +81,33 @@ export class ActionAggregator {
   /**
    * Get actions for a message
    */
-  getMessageActions(messageId) {
+  getMessageActions(messageId: any) {
     return this.actionsByMessage.get(messageId) || [];
   }
 
   /**
    * Get actions by actor
    */
-  getActorActions(actor) {
+  getActorActions(actor: any) {
     return this.actionsByActor.get(actor) || [];
   }
 
   /**
    * Get actions by type
    */
-  getActionsByType(actionType) {
+  getActionsByType(actionType: any) {
     return this.actionsByType.get(actionType) || [];
   }
 
   /**
    * Get action timeline for message
    */
-  getMessageTimeline(messageId) {
+  getMessageTimeline(messageId: any) {
     try {
       const actions = this.getMessageActions(messageId);
       if (actions.length === 0) return [];
 
-      return actions.sort((a, b) => a.timestamp - b.timestamp);
+      return actions.sort((a: any, b: any) => a.timestamp - b.timestamp);
     } catch (error: any) {
       console.error('❌ Error getting timeline:', error.message);
       return [];
@@ -111,12 +117,12 @@ export class ActionAggregator {
   /**
    * Get action summary for message
    */
-  getMessageActionSummary(messageId) {
+  getMessageActionSummary(messageId: any) {
     try {
       const actions = this.getMessageActions(messageId);
       if (actions.length === 0) return null;
 
-      const summary = {
+      const summary: any = {
         messageId,
         totalActions: actions.length,
         actionBreakdown: {},
@@ -138,7 +144,7 @@ export class ActionAggregator {
       if (timeline.length > 0) {
         summary.firstAction = timeline[0];
         summary.lastAction = timeline[timeline.length - 1];
-        summary.timeline = timeline.map(a => ({
+        summary.timeline = timeline.map((a: any) => ({
           type: a.actionType,
           actor: a.actor,
           timestamp: a.timestamp,
@@ -158,7 +164,7 @@ export class ActionAggregator {
    */
   getStats() {
     try {
-      const stats = {
+      const stats: Record<string, any> = {
         totalActions: this.actions.size,
         actionsByType: {},
         topActors: [],
@@ -173,15 +179,15 @@ export class ActionAggregator {
 
       // Get top actors
       const actorCounts = Array.from(this.actionsByActor.entries())
-        .map(([actor, actions]) => ({ actor, count: actions.length }))
-        .sort((a, b) => b.count - a.count)
+        .map(([actor, actions]: any) => ({ actor, count: actions.length }))
+        .sort((a: any, b: any) => b.count - a.count)
         .slice(0, 5);
       
       stats.topActors = actorCounts;
 
       // Time span
       if (this.actionSequence.length > 0) {
-        const times = this.actionSequence.map(a => a.timestamp.getTime());
+        const times = this.actionSequence.map((a: any) => a.timestamp.getTime());
         stats.timeSpan = {
           start: new Date(Math.min(...times)),
           end: new Date(Math.max(...times)),
@@ -199,54 +205,54 @@ export class ActionAggregator {
   /**
    * Check if message was edited
    */
-  wasEdited(messageId) {
+  wasEdited(messageId: any) {
     const edits = this.getMessageActions(messageId)
-      .filter(a => a.actionType === 'edit');
+      .filter((a: any) => a.actionType === 'edit');
     return edits.length > 0;
   }
 
   /**
    * Get all edits for a message
    */
-  getEdits(messageId) {
+  getEdits(messageId: any) {
     return this.getMessageActions(messageId)
-      .filter(a => a.actionType === 'edit')
-      .sort((a, b) => a.timestamp - b.timestamp);
+      .filter((a: any) => a.actionType === 'edit')
+      .sort((a: any, b: any) => a.timestamp - b.timestamp);
   }
 
   /**
    * Check if message was deleted
    */
-  wasDeleted(messageId) {
+  wasDeleted(messageId: any) {
     return this.getMessageActions(messageId)
-      .some(a => a.actionType === 'delete');
+      .some((a: any) => a.actionType === 'delete');
   }
 
   /**
    * Get deletion info
    */
-  getDeletionInfo(messageId) {
+  getDeletionInfo(messageId: any) {
     const deletion = this.getMessageActions(messageId)
-      .find(a => a.actionType === 'delete');
+      .find((a: any) => a.actionType === 'delete');
     return deletion || null;
   }
 
   /**
    * Check if message was forwarded
    */
-  wasForwarded(messageId) {
+  wasForwarded(messageId: any) {
     const forwards = this.getMessageActions(messageId)
-      .filter(a => a.actionType === 'forward');
+      .filter((a: any) => a.actionType === 'forward');
     return forwards.length > 0;
   }
 
   /**
    * Get forward chain
    */
-  getForwardChain(messageId) {
+  getForwardChain(messageId: any) {
     return this.getMessageActions(messageId)
-      .filter(a => a.actionType === 'forward')
-      .map(a => ({
+      .filter((a: any) => a.actionType === 'forward')
+      .map((a: any) => ({
         actor: a.actor,
         forwardedTo: a.data.forwardedTo,
         timestamp: a.timestamp,
@@ -256,20 +262,20 @@ export class ActionAggregator {
   /**
    * Check if message was read
    */
-  wasRead(messageId) {
+  wasRead(messageId: any) {
     const reads = this.getMessageActions(messageId)
-      .filter(a => a.actionType === 'read');
+      .filter((a: any) => a.actionType === 'read');
     return reads.length > 0;
   }
 
   /**
    * Get read receipts
    */
-  getReadReceipts(messageId) {
+  getReadReceipts(messageId: any) {
     return this.getMessageActions(messageId)
-      .filter(a => a.actionType === 'read')
-      .sort((a, b) => a.timestamp - b.timestamp)
-      .map(a => ({
+      .filter((a: any) => a.actionType === 'read')
+      .sort((a: any, b: any) => a.timestamp - b.timestamp)
+      .map((a: any) => ({
         actor: a.actor,
         timestamp: a.timestamp,
       }));
@@ -278,7 +284,7 @@ export class ActionAggregator {
   /**
    * Get action engagement score (0-100)
    */
-  getEngagementScore(messageId) {
+  getEngagementScore(messageId: any) {
     try {
       const actions = this.getMessageActions(messageId);
       if (actions.length === 0) return 0;
@@ -293,7 +299,7 @@ export class ActionAggregator {
 
       let score = 0;
       for (const action of actions) {
-        score += typeWeights[action.actionType] || 0;
+        score += (typeWeights as Record<string, any>)[action.actionType] || 0;
       }
 
       // Cap at 100
@@ -310,7 +316,7 @@ export class ActionAggregator {
   cleanup(ttlMs = 604800000) {  // 7 days default
     try {
       const now = Date.now();
-      const toDelete = [];
+      const toDelete: any[] = [];
 
       for (const [actionId, action] of this.actions) {
         if (now - action.timestamp > ttlMs) {
@@ -325,7 +331,7 @@ export class ActionAggregator {
         const msgActions = this.actionsByMessage.get(action.messageId) || [];
         this.actionsByMessage.set(
           action.messageId,
-          msgActions.filter(a => a.actionId !== actionId)
+          msgActions.filter((a: any) => a.actionId !== actionId)
         );
 
         // Remove deleted message entry if empty

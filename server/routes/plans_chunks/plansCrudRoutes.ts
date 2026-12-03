@@ -7,8 +7,8 @@ export const router = express.Router();
 export const SAFE_PLAN_ID_REGEX = /^[a-zA-Z0-9_-]{1,128}$/;
 export const SAFE_PLAN_FILENAME_REGEX = /^[a-zA-Z0-9._-]+\.md$/;
 
-export let planService = null;
-export let planAIService = null;
+export let planService: any = null;
+export let planAIService: any = null;
 
 export async function initializePlanServices() {
   try {
@@ -21,7 +21,7 @@ export async function initializePlanServices() {
 }
 
 export function startTimer() { return Date.now(); }
-export function durationMs(startedAt) { return Date.now() - startedAt; }
+export function durationMs(startedAt: any) { return Date.now() - startedAt; }
 export function validatePlanIdParam(req: any, res: any, next: any) {
   const { id } = req.params;
   if (!SAFE_PLAN_ID_REGEX.test(id)) {
@@ -29,7 +29,7 @@ export function validatePlanIdParam(req: any, res: any, next: any) {
   }
   next();
 }
-export function isValidFilename(filename) { return SAFE_PLAN_FILENAME_REGEX.test(filename); }
+export function isValidFilename(filename: any) { return SAFE_PLAN_FILENAME_REGEX.test(filename); }
 
 router.use(async (req: any, res: any, next: any) => {
   if (!planService || !planAIService) {
@@ -77,7 +77,7 @@ router.get('/list', async (req: any, res: any) => {
     }
 
     const { status, tags, search } = req.query;
-    const filter = {};
+    const filter: Record<string, any> = {};
     if (status) filter.status = status;
     if (tags) filter.tags = tags.split(',');
     if (search) filter.search = search;

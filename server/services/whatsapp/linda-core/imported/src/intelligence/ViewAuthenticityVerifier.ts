@@ -15,7 +15,7 @@ export class ViewAuthenticityVerifier {
    * @param {string} [unit.facingDirection] - 'North' | 'South' | 'East' | 'West'
    * @returns {{ verified: boolean, confidence: number, remarks: string }}
    */
-  verifyViewPlausibility(unit = {}) {
+  verifyViewPlausibility(unit: Record<string, any> = {}) {
     const { community = '', floorLevel = 1, claimedView = '' } = unit;
     const viewLower = claimedView.toLowerCase();
     const commLower = community.toLowerCase();

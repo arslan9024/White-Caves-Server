@@ -15,7 +15,7 @@ export class RouteLatencyTracker {
   }
 
   getStats(route: string): { count: number; p95Ms: number; p99Ms: number } {
-    const sorted = [...(this.samples.get(route) ?? [])].sort((a, b) => a - b);
+    const sorted = [...(this.samples.get(route) ?? [])].sort((a: any, b: any) => a - b);
     return {
       count: sorted.length,
       p95Ms: computePercentile(sorted, 95),

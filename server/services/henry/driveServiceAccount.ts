@@ -130,7 +130,7 @@ export async function listServiceAccountFolders(parentId?: string): Promise<{
     orderBy: 'folder,name',
   });
 
-  const folders: DriveFolderItem[] = (response.data.files || []).map(f => ({
+  const folders: DriveFolderItem[] = (response.data.files || []).map((f: any) => ({
     id: f.id || '',
     name: f.name || 'Untitled',
     mimeType: f.mimeType || '',
@@ -170,7 +170,7 @@ export async function indexDH2ClusterFolders(rootFolderId?: string): Promise<{
 
   if (!targetRoot) {
     const roots = await listServiceAccountFolders();
-    const dh2Folder = roots.folders.find(f => /damac\s*hills\s*2|akoya|dh2/i.test(f.name)) || roots.folders[0];
+    const dh2Folder = roots.folders.find((f: any) => /damac\s*hills\s*2|akoya|dh2/i.test(f.name)) || roots.folders[0];
     if (!dh2Folder) {
       return { serviceAccount: status, rootFolderId: null, clusters: [], units: [], totalPhotos: 0, totalDocuments: 0 };
     }
@@ -178,23 +178,23 @@ export async function indexDH2ClusterFolders(rootFolderId?: string): Promise<{
   }
 
   const level1 = (await listServiceAccountFolders(targetRoot)).folders;
-  const clusterFolders = level1.filter(f => f.mimeType === FOLDER_MIME);
+  const clusterFolders = level1.filter((f: any) => f.mimeType === FOLDER_MIME);
   const units: IndexedDH2Unit[] = [];
   const clusters: string[] = [];
 
   for (const clusterFolder of clusterFolders.slice(0, 30)) {
     clusters.push(clusterFolder.name);
     const clusterChildren = (await listServiceAccountFolders(clusterFolder.id)).folders;
-    const subUnitFolders = clusterChildren.filter(f => f.mimeType === FOLDER_MIME);
+    const subUnitFolders = clusterChildren.filter((f: any) => f.mimeType === FOLDER_MIME);
 
     const inspectUnit = async (folderId: string, unitName: string, files: DriveFolderItem[]) => {
       const photos = files
-        .filter(f => IMAGE_MIMES.has(f.mimeType))
-        .map(f => ({ id: f.id, name: f.name, mimeType: f.mimeType, webViewLink: f.webViewLink, thumbnailLink: f.thumbnailLink }));
+        .filter((f: any) => IMAGE_MIMES.has(f.mimeType))
+        .map((f: any) => ({ id: f.id, name: f.name, mimeType: f.mimeType, webViewLink: f.webViewLink, thumbnailLink: f.thumbnailLink }));
       const documents = files
-        .filter(f => DOC_MIMES.has(f.mimeType))
-        .map(f => ({ id: f.id, name: f.name, mimeType: f.mimeType, webViewLink: f.webViewLink }));
-      const descFile = files.find(f => /desc|info|spec|detail|readme/i.test(f.name) && DOC_MIMES.has(f.mimeType));
+        .filter((f: any) => DOC_MIMES.has(f.mimeType))
+        .map((f: any) => ({ id: f.id, name: f.name, mimeType: f.mimeType, webViewLink: f.webViewLink }));
+      const descFile = files.find((f: any) => /desc|info|spec|detail|readme/i.test(f.name) && DOC_MIMES.has(f.mimeType));
       const descriptionText = descFile ? await readTextFile(drive, descFile.id, descFile.mimeType) : undefined;
       units.push({ folderId, cluster: clusterFolder.name, unitName, photos, documents, descriptionText });
     };
@@ -214,8 +214,8 @@ export async function indexDH2ClusterFolders(rootFolderId?: string): Promise<{
     rootFolderId: targetRoot,
     clusters,
     units,
-    totalPhotos: units.reduce((sum, u) => sum + u.photos.length, 0),
-    totalDocuments: units.reduce((sum, u) => sum + u.documents.length, 0),
+    totalPhotos: units.reduce((sum: any, u: any) => sum + u.photos.length, 0),
+    totalDocuments: units.reduce((sum: any, u: any) => sum + u.documents.length, 0),
   };
 }
 
@@ -230,9 +230,9 @@ export async function syncDH2UnitFolderToListing(input: {
   const { drive } = createServiceAccountDriveClient();
   const files = (await listServiceAccountFolders(input.folderId)).folders;
   const photos = files
-    .filter(f => IMAGE_MIMES.has(f.mimeType))
-    .map(f => f.thumbnailLink?.replace(/=s\d+$/, '=s1200') || `https://drive.google.com/uc?export=view&id=${f.id}`);
-  const descFile = files.find(f => /desc|info|spec|detail|readme/i.test(f.name) && DOC_MIMES.has(f.mimeType));
+    .filter((f: any) => IMAGE_MIMES.has(f.mimeType))
+    .map((f: any) => f.thumbnailLink?.replace(/=s\d+$/, '=s1200') || `https://drive.google.com/uc?export=view&id=${f.id}`);
+  const descFile = files.find((f: any) => /desc|info|spec|detail|readme/i.test(f.name) && DOC_MIMES.has(f.mimeType));
   const description = (descFile ? await readTextFile(drive, descFile.id, descFile.mimeType) : undefined)
     || `Verified DAMAC Hills 2 (${input.cluster}) residence — ${input.unitName}. Media indexed by Henry (MGR-11-1) from Google Drive.`;
 

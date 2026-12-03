@@ -288,7 +288,7 @@ router.post('/cron/ejari-expiry', async (req: any, res: any) => {
       }
     });
 
-    const notificationsSent = [];
+    const notificationsSent: any[] = [];
     for (const lease of expiringLeases) {
       const daysUntilExpiry = Math.ceil((lease.endDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
       

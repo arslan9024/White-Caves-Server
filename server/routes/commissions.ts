@@ -42,7 +42,7 @@ router.get(
       prisma.commission.count({ where }),
     ]);
 
-    const commissions = rows.map(c => ({
+    const commissions = rows.map((c: any) => ({
       _id: c.id,
       agentName: c.agent?.name ?? 'Unknown',
       propertyTitle: c.property?.title ?? '—',
@@ -93,7 +93,7 @@ router.get(
         ]);
 
         const sumByStatus = (status: string): number => {
-          const row = byStatus.find(r => r.status === status);
+          const row = byStatus.find((r: any) => r.status === status);
           return row?._sum?.amount ?? 0;
         };
 

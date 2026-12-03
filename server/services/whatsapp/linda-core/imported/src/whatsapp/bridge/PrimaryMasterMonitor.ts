@@ -6,7 +6,7 @@
 import { POLL_INTERVAL_MS } from './bridgeConstants.js';
 
 export const monitorMethods = {
-  startRecoveryPolling() {
+  startRecoveryPolling(this: any) {
     if (this.pollingInterval) {
       return;
     }
@@ -14,7 +14,7 @@ export const monitorMethods = {
     this.logBot('🔄 Recovery polling started (60s interval, session-aware)', 'info');
   },
 
-  async _pollPrimaryMaster() {
+  async _pollPrimaryMaster(this: any) {
     try {
       const masterPhone = this.accountConfigManager?.getMasterPhoneNumber();
       if (!masterPhone || this.recoveryInProgress || this.isLinkingInProgress(masterPhone)) {
@@ -35,13 +35,13 @@ export const monitorMethods = {
         this.botActive = true;
         this.logBot('✅ Primary master reconnected - Bot active', 'success');
       }
-    } catch (pollingError) {
+    } catch (pollingError: any) {
       // Never let a polling error kill the interval — just log it
       this.logBot(`⚠️ Recovery polling error (will retry): ${pollingError.message}`, 'warn');
     }
   },
 
-  stopRecoveryPolling() {
+  stopRecoveryPolling(this: any) {
     if (this.pollingInterval) {
       clearInterval(this.pollingInterval);
       this.pollingInterval = null;
@@ -49,14 +49,14 @@ export const monitorMethods = {
     }
   },
 
-  setupEventListeners() {
+  setupEventListeners(this: any) {
     const dm = this.deviceLinkedManager;
     const masterPhone = this.accountConfigManager?.getMasterPhoneNumber();
     if (!dm || !dm.on) {
       return;
     }
 
-    dm.on('device:unlinked', ({ phoneNumber, reason }) => {
+    dm.on('device:unlinked', ({ phoneNumber, reason }: any) => {
       if (phoneNumber !== masterPhone) {
         return;
       }
@@ -68,7 +68,7 @@ export const monitorMethods = {
       this.logBot('Primary master disconnected; connection recovery is monitored by polling.', 'warn');
     });
 
-    dm.on('device:linked', ({ phoneNumber }) => {
+    dm.on('device:linked', ({ phoneNumber }: any) => {
       if (phoneNumber === masterPhone) {
         this.botActive = true;
         this.authenticationPromptAttempted = false;

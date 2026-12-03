@@ -59,7 +59,7 @@ function copyRequestHeaders(request: Request): Headers {
 }
 
 function copyResponseHeaders(source: Headers, target: Response): void {
-  source.forEach((value, name) => {
+  source.forEach((value: any, name: any) => {
     if (name.toLowerCase() !== 'set-cookie' && !HOP_BY_HOP_HEADERS.has(name.toLowerCase())) {
       target.setHeader(name, value);
     }
@@ -78,7 +78,7 @@ export function createAuthProxy(
     logger.error('Invalid BACKEND_API_ORIGIN; auth proxy will fail closed');
   }
 
-  return async (req, res, next: NextFunction) => {
+  return async (req: any, res: any, next: NextFunction) => {
     if (!origin) {
       res.status(503).json({
         success: false,

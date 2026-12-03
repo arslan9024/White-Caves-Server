@@ -13,6 +13,11 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 class CodeAnalysisService {
+  projectRoot: any;
+  analysisCache: any;
+  lastAnalysisTime: any;
+  cacheValidityMs: any;
+
   constructor() {
     this.projectRoot = path.resolve(__dirname, '../..');
     this.analysisCache = null;
@@ -20,7 +25,7 @@ class CodeAnalysisService {
     this.cacheValidityMs = 5 * 60 * 1000;
   }
 
-  async walkDirectory(dir, fileList = [], extensions = ['.js', '.jsx', '.ts', '.tsx', '.css']) {
+  async walkDirectory(dir: any, fileList: any[] = [], extensions = ['.js', '.jsx', '.ts', '.tsx', '.css']) {
     try {
       const files = await fs.readdir(dir, { withFileTypes: true });
       
@@ -46,7 +51,7 @@ class CodeAnalysisService {
     return fileList;
   }
 
-  async analyzeFile(filePath) {
+  async analyzeFile(filePath: any) {
     try {
       const content = await fs.readFile(filePath, 'utf-8');
       const relativePath = path.relative(this.projectRoot, filePath);
@@ -81,7 +86,7 @@ class CodeAnalysisService {
     }
   }
 
-  determineFileType(filePath, content) {
+  determineFileType(filePath: any, content: any) {
     const relativePath = path.relative(this.projectRoot, filePath);
     const fileName = path.basename(filePath);
     
@@ -107,7 +112,7 @@ class CodeAnalysisService {
     return 'other';
   }
 
-  isReactComponent(content) {
+  isReactComponent(content: any) {
     return (
       content.includes('import React') ||
       content.includes("from 'react'") ||
@@ -118,7 +123,7 @@ class CodeAnalysisService {
     );
   }
 
-  extractComponentName(content, fileName) {
+  extractComponentName(content: any, fileName: any) {
     const exportMatch = content.match(/export\s+(?:default\s+)?(?:function|const|class)\s+(\w+)/);
     if (exportMatch) return exportMatch[1];
     
@@ -128,11 +133,11 @@ class CodeAnalysisService {
     return fileName.replace(/\.(jsx?|tsx?)$/, '');
   }
 
-  extractExports(content) {
-    const exports = [];
+  extractExports(content: any) {
+    const exports: any[] = [];
     
     const namedExports = content.match(/export\s+(?:const|function|class|let|var)\s+(\w+)/g) || [];
-    namedExports.forEach(exp => {
+    namedExports.forEach((exp: any) => {
       const name = exp.match(/export\s+(?:const|function|class|let|var)\s+(\w+)/);
       if (name) exports.push({ name: name[1], type: 'named' });
     });
@@ -148,8 +153,8 @@ class CodeAnalysisService {
     return exports;
   }
 
-  extractImports(content) {
-    const imports = [];
+  extractImports(content: any) {
+    const imports: any[] = [];
     const importRegex = /import\s+(?:{[^}]+}|[\w*]+(?:\s*,\s*{[^}]+})?)\s+from\s+['"]([^'"]+)['"]/g;
     
     let match;
@@ -164,8 +169,8 @@ class CodeAnalysisService {
     return imports;
   }
 
-  extractEventHandlers(content) {
-    const handlers = [];
+  extractEventHandlers(content: any) {
+    const handlers: any[] = [];
     const handlerPatterns = [
       { pattern: /onClick\s*=\s*\{([^}]+)\}/g, type: 'click' },
       { pattern: /onChange\s*=\s*\{([^}]+)\}/g, type: 'change' },
@@ -179,7 +184,7 @@ class CodeAnalysisService {
       { pattern: /onScroll\s*=\s*\{([^}]+)\}/g, type: 'scroll' }
     ];
     
-    handlerPatterns.forEach(({ pattern, type }) => {
+    handlerPatterns.forEach(({ pattern, type }: any) => {
       let match;
       while ((match = pattern.exec(content)) !== null) {
         handlers.push({
@@ -194,7 +199,7 @@ class CodeAnalysisService {
     return handlers;
   }
 
-  isPlaceholderHandler(handlerCode) {
+  isPlaceholderHandler(handlerCode: any) {
     const placeholderPatterns = [
       /console\.log/,
       new RegExp('\\/\\/\\s*' + 'TO' + 'DO'),
@@ -205,20 +210,20 @@ class CodeAnalysisService {
       /\(\)\s*=>\s*null/
     ];
     
-    return placeholderPatterns.some(p => p.test(handlerCode));
+    return placeholderPatterns.some((p: any) => p.test(handlerCode));
   }
 
-  extractAPICalls(content) {
-    const apiCalls = [];
+  extractAPICalls(content: any) {
+    const apiCalls: any[] = [];
     
     const fetchMatches = content.match(/fetch\s*\(\s*['"`]([^'"`]+)['"`]/g) || [];
-    fetchMatches.forEach(match => {
+    fetchMatches.forEach((match: any) => {
       const url = match.match(/fetch\s*\(\s*['"`]([^'"`]+)['"`]/);
       if (url) apiCalls.push({ type: 'fetch', url: url[1] });
     });
     
     const axiosMatches = content.match(/axios\.(get|post|put|patch|delete)\s*\(\s*['"`]([^'"`]+)['"`]/g) || [];
-    axiosMatches.forEach(match => {
+    axiosMatches.forEach((match: any) => {
       const parsed = match.match(/axios\.(get|post|put|patch|delete)\s*\(\s*['"`]([^'"`]+)['"`]/);
       if (parsed) apiCalls.push({ type: 'axios', method: parsed[1], url: parsed[2] });
     });
@@ -226,7 +231,7 @@ class CodeAnalysisService {
     return apiCalls;
   }
 
-  extractReduxUsage(content) {
+  extractReduxUsage(content: any) {
     return {
       usesUseSelector: content.includes('useSelector'),
       usesUseDispatch: content.includes('useDispatch'),
@@ -237,27 +242,27 @@ class CodeAnalysisService {
     };
   }
 
-  extractReduxActions(content) {
-    const actions = [];
+  extractReduxActions(content: any) {
+    const actions: any[] = [];
     const actionMatches = content.match(/dispatch\s*\(\s*(\w+)\s*\(/g) || [];
-    actionMatches.forEach(match => {
+    actionMatches.forEach((match: any) => {
       const action = match.match(/dispatch\s*\(\s*(\w+)/);
       if (action) actions.push(action[1]);
     });
     return [...new Set(actions)];
   }
 
-  extractStateVariables(content) {
-    const states = [];
+  extractStateVariables(content: any) {
+    const states: any[] = [];
     const stateMatches = content.match(/const\s+\[\s*(\w+)\s*,\s*set\w+\s*\]\s*=\s*useState/g) || [];
-    stateMatches.forEach(match => {
+    stateMatches.forEach((match: any) => {
       const state = match.match(/const\s+\[\s*(\w+)/);
       if (state) states.push(state[1]);
     });
     return states;
   }
 
-  hasPlaceholders(content) {
+  hasPlaceholders(content: any) {
     return (
       content.includes('// TO' + 'DO') ||
       content.includes('// FIX' + 'ME') ||
@@ -267,12 +272,12 @@ class CodeAnalysisService {
     );
   }
 
-  countTodos(content) {
+  countTodos(content: any) {
     const todoMatches = content.match(/\/\/\s*(TODO|FIXME|XXX|HACK)/gi) || [];
     return todoMatches.length;
   }
 
-  hasMockData(content) {
+  hasMockData(content: any) {
     return (
       content.includes('mockData') ||
       content.includes('mock_data') ||
@@ -284,7 +289,7 @@ class CodeAnalysisService {
     );
   }
 
-  extractDependencies(content) {
+  extractDependencies(content: any) {
     const deps = new Set();
     const importRegex = /from\s+['"]([^'"./][^'"]*)['"]/g;
     

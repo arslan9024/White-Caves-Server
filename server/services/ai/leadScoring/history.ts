@@ -69,7 +69,7 @@ export async function getScoreTrending(
     select: { id: true, score: true },
   });
 
-  const trends = [];
+  const trends: any[] = [];
 
   for (const lead of leads) {
     const history = await prisma.leadScoreHistory.findMany({
@@ -98,7 +98,7 @@ export async function getScoreTrending(
   }
 
   // Sort by absolute delta (biggest changes first)
-  trends.sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
+  trends.sort((a: any, b: any) => Math.abs(b.delta) - Math.abs(a.delta));
 
   return trends;
 }

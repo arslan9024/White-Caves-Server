@@ -45,13 +45,13 @@ export const getDashboardStats = async (_req: Request, res: Response): Promise<v
 };
 
 export const getCadenceTemplates = async (_req: Request, res: Response): Promise<void> => {
-  const cadences = Object.values(CADENCE_MAP).map(c => ({
+  const cadences = Object.values(CADENCE_MAP).map((c: any) => ({
     cadenceType: c.cadenceType,
     name: c.name,
     description: c.description,
     totalSteps: c.totalSteps,
     maxDurationDays: c.maxDurationDays,
-    steps: c.steps.map(s => ({
+    steps: c.steps.map((s: any) => ({
       stepNumber: s.stepNumber,
       channel: s.channel,
       delayDescription: formatDelay(s.delayMs),

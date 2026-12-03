@@ -6,7 +6,7 @@
 import { prisma } from '../database.js';
 
 export class JobModel {
-  static async create(data) {
+  static async create(data: any) {
     return prisma.job.create({
       data: {
         title: data.title,
@@ -22,7 +22,7 @@ export class JobModel {
     });
   }
 
-  static async findById(id) {
+  static async findById(id: any) {
     return prisma.job.findUnique({
       where: { id },
       include: {
@@ -35,7 +35,7 @@ export class JobModel {
     });
   }
 
-  static async findAll(filters = {}) {
+  static async findAll(filters: Record<string, any> = {}) {
     return prisma.job.findMany({
       where: filters,
       include: {
@@ -55,7 +55,7 @@ export class JobModel {
     });
   }
 
-  static async update(id, data) {
+  static async update(id: any, data: any) {
     return prisma.job.update({
       where: { id },
       data: {
@@ -72,19 +72,19 @@ export class JobModel {
     });
   }
 
-  static async delete(id) {
+  static async delete(id: any) {
     return prisma.job.delete({
       where: { id }
     });
   }
 
-  static async getApplicationCount(jobId) {
+  static async getApplicationCount(jobId: any) {
     return prisma.application.count({
       where: { job_id: jobId }
     });
   }
 
-  static async getApplicationsByStatus(jobId, status) {
+  static async getApplicationsByStatus(jobId: any, status: any) {
     return prisma.application.findMany({
       where: {
         job_id: jobId,

@@ -11,7 +11,7 @@ export class LlmTriMeshConsensusEngine {
    * @param {number} [tolerancePct=5.0]
    * @returns {Object}
    */
-  evaluateConsensus(modelOutputs = [], tolerancePct = 5.0) {
+  evaluateConsensus(modelOutputs: any[] = [], tolerancePct = 5.0) {
     if (!modelOutputs || modelOutputs.length === 0) {
       throw new Error('Consensus engine requires at least 1 model response.');
     }
@@ -27,11 +27,11 @@ export class LlmTriMeshConsensusEngine {
     }
 
     // Sort numeric outputs to find median
-    const sorted = [...modelOutputs].sort((a, b) => a.numericValue - b.numericValue);
+    const sorted = [...modelOutputs].sort((a: any, b: any) => a.numericValue - b.numericValue);
     const medianIndex = Math.floor(sorted.length / 2);
     const medianItem = sorted[medianIndex];
 
-    const values = sorted.map(s => s.numericValue);
+    const values = sorted.map((s: any) => s.numericValue);
     const minVal = Math.min(...values);
     const maxVal = Math.max(...values);
     const variancePct = minVal > 0 ? ((maxVal - minVal) / minVal) * 100 : 0;
@@ -41,7 +41,7 @@ export class LlmTriMeshConsensusEngine {
       consensusReached: isConsensusReached,
       finalValue: medianItem.numericValue,
       chosenResponse: medianItem.textResponse,
-      participatingModels: modelOutputs.map(m => m.model),
+      participatingModels: modelOutputs.map((m: any) => m.model),
       variancePct: Number(variancePct.toFixed(2)),
       arbitrationMethod: 'MEDIAN_NUMERICAL_STABILIZER',
       advisory: isConsensusReached

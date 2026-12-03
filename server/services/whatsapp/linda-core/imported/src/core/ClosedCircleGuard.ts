@@ -22,7 +22,7 @@ import { lidPhoneStore, normalizeDigits } from '../linking/InboundLinkingHelpers
 
 const logger = new Logger('ClosedCircleGuard');
 
-export function maskPhone(value) {
+export function maskPhone(value: any) {
   const digits = String(value || '').replace(/\D/g, '');
   if (digits.length <= 4) return digits ? '***' : 'unknown';
   return `***${digits.slice(-4)}`;
@@ -32,7 +32,15 @@ const PROTECTED_CLIENT_FLAG = Symbol('isClosedCircleProtectedClient');
 const PROTECTED_MSG_FLAG = Symbol('isClosedCircleProtectedMsg');
 
 export class ClosedCircleGuard {
-  constructor(deps = {}) {
+  [key: string]: any;
+  accountConfigManager: any;
+  adminConfigModule: any;
+  enabled: any;
+  cachedMasters: any;
+  lastCacheTime: any;
+  cacheTtlMs: any;
+
+  constructor(deps: Record<string, any> = {}) {
     this.accountConfigManager = deps.accountConfigManager || null;
     this.adminConfigModule = deps.adminConfigModule || null;
     this.enabled = true; // Strict closed circle active by default
@@ -82,14 +90,14 @@ export class ClosedCircleGuard {
       const botsConfigPath = path.resolve('config', 'bots-config.json');
       if (fs.existsSync(botsConfigPath)) {
         const botsConfig = JSON.parse(fs.readFileSync(botsConfigPath, 'utf8'));
-        const bots = Object.values(botsConfig.whatsappBots || {});
+        const bots = Object.values<any>(botsConfig.whatsappBots || {});
         for (const bot of bots) {
           if (['primary', 'master'].includes(bot.role) && bot.phoneNumber) {
             masters.add(normalizeDigits(bot.phoneNumber));
           }
         }
       }
-    } catch (_) {
+    } catch (_: any) {
       // Best effort fallback
     }
 
@@ -98,14 +106,14 @@ export class ClosedCircleGuard {
       const adminConfigPath = path.resolve('data', 'app', 'admin-config.json');
       if (fs.existsSync(adminConfigPath)) {
         const adminConfig = JSON.parse(fs.readFileSync(adminConfigPath, 'utf8'));
-        const adminBots = Object.values(adminConfig.whatsappBots || {});
+        const adminBots = Object.values<any>(adminConfig.whatsappBots || {});
         for (const bot of adminBots) {
           if (['primary', 'master'].includes(bot.role) && bot.phoneNumber) {
             masters.add(normalizeDigits(bot.phoneNumber));
           }
         }
       }
-    } catch (_) {
+    } catch (_: any) {
       // Best effort fallback
     }
 
@@ -123,7 +131,7 @@ export class ClosedCircleGuard {
    * @param {string|object} target - Phone number, JID, or contact object
    * @returns {boolean}
    */
-  isMasterRecipient(target) {
+  isMasterRecipient(target: any) {
     if (!this.enabled) return true;
     if (!target) return false;
 
@@ -173,7 +181,7 @@ export class ClosedCircleGuard {
    * @param {string} clientPhone - Host phone number of the client
    * @returns {object} The protected client instance
    */
-  protectClient(client, clientPhone = '') {
+  protectClient(client: any, clientPhone = '') {
     if (!client || typeof client.sendMessage !== 'function' || client[PROTECTED_CLIENT_FLAG]) {
       return client;
     }
@@ -181,7 +189,7 @@ export class ClosedCircleGuard {
     const originalSendMessage = client.sendMessage.bind(client);
     const guard = this;
 
-    client.sendMessage = async function (chatId, content, options) {
+    client.sendMessage = async function (chatId: any, content: any, options: any) {
       const isLinkingPrompt = Boolean(
         options?.allowClosedCirclePrompt ||
         (typeof content === 'string' && (
@@ -195,7 +203,7 @@ export class ClosedCircleGuard {
           `🛑 [ClosedCircleGuard] Blocked outbound message to non-master: ${maskPhone(chatId)} ` +
           `(from ${maskPhone(clientPhone || client.info?.wid?.user || 'bot')}) — Closed circle dev phase active`
         );
-        const err = new Error(
+        const err: any = new Error(
           `ClosedCircleGuard: Blocked outbound message to non-master ${maskPhone(chatId)} (dev phase active)`
         );
         err.code = 'BLOCKED_BY_CLOSED_CIRCLE_GUARD';
@@ -216,7 +224,7 @@ export class ClosedCircleGuard {
    * @param {object} msg - Incoming WhatsApp message object
    * @returns {object} The protected message object
    */
-  protectMessage(msg) {
+  protectMessage(msg: any) {
     if (!msg || typeof msg.reply !== 'function' || msg[PROTECTED_MSG_FLAG]) {
       return msg;
     }
@@ -224,7 +232,7 @@ export class ClosedCircleGuard {
     const originalReply = msg.reply.bind(msg);
     const guard = this;
 
-    msg.reply = async function (content, chatId, options) {
+    msg.reply = async function (content: any, chatId: any, options: any) {
       let opts = options;
       let target = chatId;
       if (typeof chatId === 'object' && chatId !== null && !options) {
@@ -246,7 +254,7 @@ export class ClosedCircleGuard {
           `🛑 [ClosedCircleGuard] Blocked msg.reply to non-master: ${maskPhone(target)} ` +
           `— Closed circle dev phase active`
         );
-        const err = new Error(
+        const err: any = new Error(
           `ClosedCircleGuard: Blocked outbound message to non-master ${maskPhone(target)} (dev phase active)`
         );
         err.code = 'BLOCKED_BY_CLOSED_CIRCLE_GUARD';

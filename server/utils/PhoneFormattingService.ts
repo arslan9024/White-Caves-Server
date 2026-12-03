@@ -3,7 +3,7 @@
  * Standardizes phone numbers to E.164 format
  */
 export class PhoneFormattingService {
-  static formatForWhatsApp(phone) {
+  static formatForWhatsApp(phone: any) {
     if (!phone) return '';
     const cleaned = phone.replace(/\D/g, '');
     if (cleaned.startsWith('971')) return `+${cleaned}`;
@@ -14,7 +14,7 @@ export class PhoneFormattingService {
     return `+${cleaned}`;
   }
 
-  static formatForDisplay(phone) {
+  static formatForDisplay(phone: any) {
     const cleaned = phone.replace(/\D/g, '');
     if (cleaned.length === 12) {
       return `+${cleaned.slice(0, 3)} ${cleaned.slice(3, 5)} ${cleaned.slice(5, 8)} ${cleaned.slice(8)}`;
@@ -22,7 +22,7 @@ export class PhoneFormattingService {
     return phone;
   }
 
-  static getCountryCode(phone) {
+  static getCountryCode(phone: any) {
     const cleaned = phone.replace(/\D/g, '');
     if (cleaned.startsWith('971')) return '971';
     if (cleaned.startsWith('1')) return '1';
@@ -30,7 +30,7 @@ export class PhoneFormattingService {
     return null;
   }
 
-  static isValid(phone) {
+  static isValid(phone: any) {
     const cleaned = phone.replace(/\D/g, '');
     return cleaned.length >= 9 && cleaned.length <= 15;
   }

@@ -7,7 +7,7 @@ import { InterviewActionsHelper } from './interview/interviewActions.js';
 const prisma = new PrismaClient();
 
 export class InterviewSchedulingService extends InterviewSlotsHelper {
-  static async createInterviewSession(candidateId, jobId, interviewerIds, slotOptions) {
+  static async createInterviewSession(candidateId: any, jobId: any, interviewerIds: any, slotOptions: any) {
     try {
       // Find candidate and job
       const candidate = await prisma.candidate.findUnique({
@@ -38,6 +38,10 @@ export class InterviewSchedulingService extends InterviewSlotsHelper {
         })
       );
 
+      if (!session) {
+        throw new Error('Failed to create interview session');
+      }
+
       // Send WhatsApp with available slots
       await this.sendInterviewInvitation(candidate, job, session, slotOptions);
 
@@ -55,7 +59,7 @@ export class InterviewSchedulingService extends InterviewSlotsHelper {
     }
   }
 
-  static async processInterviewResponse(waId, phoneNumber, messageContent, sessionId) {
+  static async processInterviewResponse(waId: any, phoneNumber: any, messageContent: any, sessionId: any) {
     try {
       // Detect intent from message
       const intent = this.detectInterviewIntent(messageContent);
@@ -117,35 +121,35 @@ export class InterviewSchedulingService extends InterviewSlotsHelper {
    * Detect interview-related intent from candidate message
    */
 
-  static async sendInterviewInvitation(candidate, job, session, slots) {
+  static async sendInterviewInvitation(candidate: any, job: any, session: any, slots: any) {
     return InterviewMessagingHelper.prototype.sendInterviewInvitation.call(this, candidate, job, session, slots);
   }
-  static async sendTimeSlotOptions(session, phoneNumber) {
+  static async sendTimeSlotOptions(session: any, phoneNumber: any) {
     return InterviewMessagingHelper.prototype.sendTimeSlotOptions.call(this, session, phoneNumber);
   }
-  static async sendSupportMessage(session, phoneNumber, questionContent) {
+  static async sendSupportMessage(session: any, phoneNumber: any, questionContent: any) {
     return InterviewMessagingHelper.prototype.sendSupportMessage.call(this, session, phoneNumber, questionContent);
   }
-  static async sendGuideMessage(session, phoneNumber) {
+  static async sendGuideMessage(session: any, phoneNumber: any) {
     return InterviewMessagingHelper.prototype.sendGuideMessage.call(this, session, phoneNumber);
   }
-  static async sendInterviewReminder(interviewId) {
+  static async sendInterviewReminder(interviewId: any) {
     return InterviewMessagingHelper.prototype.sendInterviewReminder.call(this, interviewId);
   }
-  static detectInterviewIntent(message) {
+  static detectInterviewIntent(message: any) {
     return InterviewActionsHelper.prototype.detectInterviewIntent.call(this, message);
   }
-  static async bookSelectedSlot(session, slotIndex, phoneNumber) {
+  static async bookSelectedSlot(session: any, slotIndex: any, phoneNumber: any) {
     return InterviewActionsHelper.prototype.bookSelectedSlot.call(this, session, slotIndex, phoneNumber);
   }
-  static async offerRescheduleSlots(session, phoneNumber) {
+  static async offerRescheduleSlots(session: any, phoneNumber: any) {
     return InterviewActionsHelper.prototype.offerRescheduleSlots.call(this, session, phoneNumber);
   }
-  static async declineInterview(session, phoneNumber, reason) {
+  static async declineInterview(session: any, phoneNumber: any, reason: any) {
     return InterviewActionsHelper.prototype.declineInterview.call(this, session, phoneNumber, reason);
   }
 
-  static async getInterviewStats(jobId) {
+  static async getInterviewStats(jobId: any) {
     try {
       const interviews = await prisma.interview.findMany({
         where: { job_id: jobId },
@@ -160,11 +164,11 @@ export class InterviewSchedulingService extends InterviewSlotsHelper {
 
       return {
         total_sessions: sessions.length,
-        scheduled: sessions.filter(s => s.session_status === 'scheduled').length,
-        pending: sessions.filter(s => s.session_status === 'pending_scheduling').length,
-        declined: sessions.filter(s => s.session_status === 'declined').length,
-        completed: interviews.filter(i => i.status === 'completed').length,
-        no_show: interviews.filter(i => i.status === 'no_show').length,
+        scheduled: sessions.filter((s: any) => s.session_status === 'scheduled').length,
+        pending: sessions.filter((s: any) => s.session_status === 'pending_scheduling').length,
+        declined: sessions.filter((s: any) => s.session_status === 'declined').length,
+        completed: interviews.filter((i: any) => i.status === 'completed').length,
+        no_show: interviews.filter((i: any) => i.status === 'no_show').length,
       };
     } catch (error: any) {
       console.error('❌ Error getting stats:', error.message);

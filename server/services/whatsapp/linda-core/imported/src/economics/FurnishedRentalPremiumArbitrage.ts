@@ -8,7 +8,9 @@ export class FurnishedRentalPremiumArbitrage {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  furnitureDepreciationYears: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.furnitureDepreciationYears = options.furnitureDepreciationYears || 4; // 4-year straight-line depreciation
   }
 
@@ -20,7 +22,7 @@ export class FurnishedRentalPremiumArbitrage {
    * @param {number} params.furnishingCapexAed
    * @returns {Object}
    */
-  evaluateFurnishingRoi({ unfurnishedRentAed, projectedFurnishedRentAed, furnishingCapexAed }) {
+  evaluateFurnishingRoi({ unfurnishedRentAed, projectedFurnishedRentAed, furnishingCapexAed }: any) {
     const annualRentUpliftAed = projectedFurnishedRentAed - unfurnishedRentAed;
     const annualDepreciationAed = furnishingCapexAed / this.furnitureDepreciationYears;
     const netAnnualUpliftAed = annualRentUpliftAed - annualDepreciationAed;

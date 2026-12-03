@@ -18,7 +18,14 @@ import DeviceRecoveryManager from "../linking/DeviceRecoveryManager.js";
 import fs from 'fs';
 import path from 'path';
 
+
 class AccountHealthMonitor {
+  [key: string]: any;
+  accounts: any;
+  healthCheckInterval: any;
+  healthChecker: any;
+  metrics: any;
+
   constructor() {
     this.accounts = new Map(); // phoneNumber → account health data
     this.healthCheckInterval = 5 * 60 * 1000; // 5 minutes in milliseconds
@@ -36,7 +43,7 @@ class AccountHealthMonitor {
   /**
    * Register an account for health monitoring
    */
-  registerAccount(phoneNumber, client) {
+  registerAccount(phoneNumber: any, client: any) {
     if (!phoneNumber || !client) {
       console.error(`❌ Cannot register account - missing phoneNumber or client`);
       return false;
@@ -111,7 +118,7 @@ class AccountHealthMonitor {
       warning: 0,
       unhealthy: 0,
       recovered: 0,
-      results: []
+      results: [] as any[]
     };
 
     console.log(`\n${'═'.repeat(60)}`);
@@ -169,7 +176,7 @@ class AccountHealthMonitor {
   /**
    * Check health of a single account
    */
-  async checkAccountHealth(phoneNumber, accountData) {
+  async checkAccountHealth(phoneNumber: any, accountData: any) {
     const checkStartTime = new Date();
     
     try {
@@ -182,14 +189,14 @@ class AccountHealthMonitor {
       
       if (client && client.info) {
         // Client is initialized and has connection
-        responseTime = new Date() - checkStartTime;
+        responseTime = Date.now() - checkStartTime.getTime();
         isHealthy = true;
         
         // Update last activity
         accountData.lastActivity = new Date();
       } else if (client) {
         // Client exists but might be initializing
-        responseTime = new Date() - checkStartTime;
+        responseTime = Date.now() - checkStartTime.getTime();
         isWarning = true; // Not yet ready but not failed
       } else {
         // No client
@@ -233,7 +240,7 @@ class AccountHealthMonitor {
         phoneNumber,
         isHealthy: false,
         isWarning: false,
-        responseTime: new Date() - checkStartTime,
+        responseTime: Date.now() - checkStartTime.getTime(),
         uptime: accountData.metrics.uptime,
         consecutiveFailures: accountData.consecutiveFailures,
         timestamp: checkStartTime,
@@ -245,7 +252,7 @@ class AccountHealthMonitor {
   /**
    * Attempt to recover an unhealthy account
    */
-  async attemptAccountRecovery(phoneNumber, accountData) {
+  async attemptAccountRecovery(phoneNumber: any, accountData: any) {
     try {
       console.log(`  🔄 Attempting recovery...`);
       
@@ -253,7 +260,8 @@ class AccountHealthMonitor {
       this.metrics.totalRecoveries++;
 
       // Check if device was previously linked
-      const wasLinked = await DeviceRecoveryManager.prototype.wasDevicePreviouslyLinked(phoneNumber);
+      const drm: any = DeviceRecoveryManager;
+      const wasLinked = await (drm.wasDevicePreviouslyLinked ? drm.wasDevicePreviouslyLinked(phoneNumber) : drm.prototype?.wasDevicePreviouslyLinked?.(phoneNumber));
       
       if (!wasLinked) {
         console.log(`  ℹ️  Device was not previously linked - cannot auto-recover`);
@@ -267,7 +275,7 @@ class AccountHealthMonitor {
           accountData.client.initialize();
           
           // Wait for ready event (max 10 seconds)
-          const recoveryPromise = new Promise((resolve) => {
+          const recoveryPromise = new Promise((resolve: any) => {
             const timeout = setTimeout(() => resolve(false), 10000);
             
             accountData.client.once('ready', () => {
@@ -306,7 +314,7 @@ class AccountHealthMonitor {
   /**
    * Get health report for a specific account
    */
-  getAccountHealth(phoneNumber) {
+  getAccountHealth(phoneNumber: any) {
     const accountData = this.accounts.get(phoneNumber);
     
     if (!accountData) {
@@ -328,10 +336,10 @@ class AccountHealthMonitor {
    * Get health report for all accounts
    */
   getAllAccountsHealth() {
-    const report = {
+    const report: any = {
       timestamp: new Date(),
       totalAccounts: this.accounts.size,
-      accounts: [],
+      accounts: [] as any[],
       summary: {
         healthy: 0,
         warning: 0,
@@ -360,7 +368,7 @@ class AccountHealthMonitor {
    * Get system health metrics
    */
   getSystemMetrics() {
-    const accountHealthReports = [];
+    const accountHealthReports: any[] = [];
     let totalUptime = 0;
     let totalAccounts = 0;
 
@@ -396,7 +404,7 @@ class AccountHealthMonitor {
    * Get historical health data (trending)
    */
   getHealthTrend(lastNChecks = 10) {
-    const trend = {
+    const trend: any = {
       timestamp: new Date(),
       dataPoints: this.metrics.checks.slice(-lastNChecks),
       totalDataPoints: this.metrics.checks.length
@@ -404,8 +412,8 @@ class AccountHealthMonitor {
 
     // Calculate trend line
     if (trend.dataPoints.length > 1) {
-      const healthyTrend = trend.dataPoints.map(check => check.healthy);
-      const avgHealthy = (healthyTrend.reduce((a, b) => a + b, 0) / healthyTrend.length).toFixed(1);
+      const healthyTrend = trend.dataPoints.map((check: any) => check.healthy);
+      const avgHealthy = (healthyTrend.reduce((a: any, b: any) => a + b, 0) / healthyTrend.length).toFixed(1);
       trend.averageHealthyAccounts = avgHealthy;
     }
 
@@ -418,7 +426,7 @@ class AccountHealthMonitor {
   generateDashboardData() {
     const allHealth = this.getAllAccountsHealth();
     const metrics = this.getSystemMetrics();
-    const trend = this.getHealthTrend();
+    const trend: any = this.getHealthTrend();
 
     return {
       title: "Linda Bot - Health Dashboard",
@@ -441,7 +449,7 @@ class AccountHealthMonitor {
   /**
    * Print health check summary with WhatsApp and Google accounts
    */
-  _printHealthSummary(results) {
+  _printHealthSummary(results: any) {
     console.log(`${'─'.repeat(60)}`);
     console.log(`📱 WHATSAPP ACCOUNTS - Summary: ${results.healthy}/${results.totalAccounts} healthy, ${results.warning} warning, ${results.unhealthy} unhealthy`);
     if (results.recovered > 0) {
@@ -470,11 +478,11 @@ class AccountHealthMonitor {
         console.log(`${'─'.repeat(60)}`);
         
         // Support both array and object formats for registry.accounts
-        let accountList = [];
+        let accountList: any[] = [];
         if (registry.accounts && Array.isArray(registry.accounts)) {
           accountList = registry.accounts;
         } else if (registry.accounts && typeof registry.accounts === 'object') {
-          accountList = Object.entries(registry.accounts).map(([key, val]) => ({
+          accountList = Object.entries(registry.accounts).map(([key, val]: any) => ({
             ...val,
             id: val.id || key,
             displayName: val.displayName || val.name || key,
@@ -482,7 +490,7 @@ class AccountHealthMonitor {
         }
 
         if (accountList.length > 0) {
-          accountList.forEach((account, index) => {
+          accountList.forEach((account: any, index: any) => {
             const isActive = account.status === 'active' || account.enabled !== false;
             const status = isActive ? "✅ Active" : "⚠️  Inactive";
             const accountName = account.displayName || account.name || `Account ${index + 1}`;
@@ -506,7 +514,7 @@ class AccountHealthMonitor {
   /**
    * Prompt user to re-link an inactive WhatsApp account
    */
-  async promptReLinkAccount(phoneNumber) {
+  async promptReLinkAccount(phoneNumber: any) {
     try {
       const accountData = this.accounts.get(phoneNumber);
       
@@ -565,7 +573,7 @@ class AccountHealthMonitor {
    * Generate detailed health JSON report
    */
   generateDetailedHealthReport() {
-    const report = {
+    const report: any = {
       timestamp: new Date().toISOString(),
       whatsappAccounts: {
         total: this.accounts.size,
@@ -615,9 +623,9 @@ class AccountHealthMonitor {
         
         if (registry.accounts && Array.isArray(registry.accounts)) {
           report.googleAccounts.total = registry.accounts.length;
-          report.googleAccounts.connected = registry.accounts.filter(a => a.enabled !== false).length;
+          report.googleAccounts.connected = registry.accounts.filter((a: any) => a.enabled !== false).length;
           
-          registry.accounts.forEach(account => {
+          registry.accounts.forEach((account: any) => {
             report.googleAccounts.details.push({
               name: account.displayName || account.name,
               enabled: account.enabled !== false,

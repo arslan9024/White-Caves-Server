@@ -8,7 +8,9 @@ export class KnowledgeGraphFactChecker {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  entityRegistry: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.entityRegistry = options.entityRegistry || {
       'creek waters': { masterCommunity: 'Dubai Creek Harbour', masterDeveloper: 'Emaar Properties', metroStation: 'Creek Metro Station' },
       'burj crown': { masterCommunity: 'Downtown Dubai', masterDeveloper: 'Emaar Properties', metroStation: 'Burj Khalifa / Dubai Mall Metro' },
@@ -24,7 +26,7 @@ export class KnowledgeGraphFactChecker {
    * @param {string} [claim.assertedCommunity]
    * @returns {Object}
    */
-  verifyProjectClaim({ projectName, assertedDeveloper, assertedCommunity }) {
+  verifyProjectClaim({ projectName, assertedDeveloper, assertedCommunity }: any) {
     const key = (projectName || '').toLowerCase().trim();
     const groundTruth = this.entityRegistry[key];
 

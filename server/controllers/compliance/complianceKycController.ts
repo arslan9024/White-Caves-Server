@@ -194,9 +194,9 @@ export async function reviewKycDocument(req: Request, res: Response): Promise<vo
       let nextTags = [...(lead.tags || [])];
       if (decision === 'approved') {
         if (!hasVerified) nextTags.push('kyc_verified');
-        nextTags = nextTags.filter(t => String(t).toLowerCase() !== 'kyc_rejected');
+        nextTags = nextTags.filter((t: any) => String(t).toLowerCase() !== 'kyc_rejected');
       } else {
-        nextTags = nextTags.filter(t => String(t).toLowerCase() !== 'kyc_verified');
+        nextTags = nextTags.filter((t: any) => String(t).toLowerCase() !== 'kyc_verified');
         if (!hasRejected) nextTags.push('kyc_rejected');
       }
 

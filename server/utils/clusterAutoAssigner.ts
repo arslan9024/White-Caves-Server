@@ -80,7 +80,7 @@ const PLOT_CLUSTER_MAPPING = {
  * @param {string} area - Area name for fallback
  * @returns {object} - { cluster: string, confidence: number, source: string }
  */
-export function assignClusterFromPlotNumber(plotNumber, area = '') {
+export function assignClusterFromPlotNumber(plotNumber: any, area = '') {
   if (!plotNumber || plotNumber === '.' || plotNumber === '') {
     return { cluster: null, confidence: 0, source: 'none' };
   }
@@ -118,7 +118,7 @@ export function assignClusterFromPlotNumber(plotNumber, area = '') {
  * @param {string} areaName - Area name
  * @returns {object} - { cluster: string, confidence: number, source: string }
  */
-export function assignClusterFromProject(projectName, areaName) {
+export function assignClusterFromProject(projectName: any, areaName: any) {
   const searchText = `${projectName || ''} ${areaName || ''}`.toUpperCase().trim();
   
   if (!searchText) {
@@ -138,7 +138,7 @@ export function assignClusterFromProject(projectName, areaName) {
   }
   
   // Fuzzy matching - first word
-  const words = searchText.split(/[\s-]+/).filter(w => w.length > 3);
+  const words = searchText.split(/[\s-]+/).filter((w: any) => w.length > 3);
   for (const word of words) {
     for (const cluster of MASTER_CLUSTERS) {
       if (cluster.toUpperCase().startsWith(word)) {
@@ -163,7 +163,7 @@ export function assignClusterFromProject(projectName, areaName) {
  * @param {string} manualOverride - User-selected cluster override
  * @returns {object} - { cluster: string, confidence: number, source: string, reason: string }
  */
-export function assignCluster(plotNumber, area, project, manualOverride = null) {
+export function assignCluster(plotNumber: any, area: any, project: any, manualOverride = null) {
   // Priority 1: Manual override (user has final say)
   if (manualOverride && MASTER_CLUSTERS.includes(manualOverride)) {
     return {
@@ -207,7 +207,7 @@ export function assignCluster(plotNumber, area, project, manualOverride = null) 
  * @param {string} reason - Reason for assignment
  * @returns {object} - { updated: number, cluster: string }
  */
-export function bulkAssignUnassigned(unassignedProperties, selectedCluster, reason = '') {
+export function bulkAssignUnassigned(unassignedProperties: any, selectedCluster: any, reason = '') {
   if (!MASTER_CLUSTERS.includes(selectedCluster)) {
     return {
       success: false,
@@ -216,7 +216,7 @@ export function bulkAssignUnassigned(unassignedProperties, selectedCluster, reas
     };
   }
   
-  const updates = unassignedProperties.map(prop => ({
+  const updates = unassignedProperties.map((prop: any) => ({
     propertyId: prop._id || prop.id,
     cluster: selectedCluster,
     confidence: 50,
@@ -245,7 +245,7 @@ export function getMasterClusterList() {
  * @param {string} cluster - Cluster name to validate
  * @returns {boolean} - True if valid cluster
  */
-export function isValidCluster(cluster) {
+export function isValidCluster(cluster: any) {
   if (!cluster) return false;
   return MASTER_CLUSTERS.includes(cluster) || cluster === 'Unassigned';
 }
@@ -255,13 +255,13 @@ export function isValidCluster(cluster) {
  * @param {string} partialInput - Partial cluster name
  * @returns {array} - Matching cluster suggestions
  */
-export function getClusterSuggestions(partialInput) {
+export function getClusterSuggestions(partialInput: any) {
   if (!partialInput || partialInput.length < 2) {
     return MASTER_CLUSTERS;
   }
   
   const search = partialInput.toLowerCase();
-  return MASTER_CLUSTERS.filter(cluster =>
+  return MASTER_CLUSTERS.filter((cluster: any) =>
     cluster.toLowerCase().includes(search)
   );
 }

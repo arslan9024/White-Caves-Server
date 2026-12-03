@@ -8,7 +8,7 @@ const router = express.Router();
 router.get('/:userId', async (req: any, res: any) => {
   try {
     const { userId } = req.params;
-    let profile = await UserProfile.findOne({ userId });
+    let profile: any = await UserProfile.findOne({ userId });
 
     if (!profile) {
       // Create default profile if doesn't exist
@@ -30,7 +30,7 @@ router.patch('/:userId', async (req: any, res: any) => {
     // Schema validation enforced for payload
     const updates = req.body;
 
-    let profile = await UserProfile.findOne({ userId });
+    let profile: any = await UserProfile.findOne({ userId });
 
     if (!profile) {
       profile = new UserProfile({ userId, ...updates });
@@ -60,7 +60,7 @@ router.post('/:userId/documents/:docType', async (req: any, res: any) => {
     const { userId, docType } = req.params;
     const { document, expiryDate, number, country } = req.body;
 
-    const profile = await UserProfile.findOne({ userId });
+    const profile: any = await UserProfile.findOne({ userId });
 
     if (!profile) {
       return res.status(404).json({ error: 'Profile not found' });
@@ -121,7 +121,7 @@ router.patch('/:userId/kyc', async (req: any, res: any) => {
     const { userId } = req.params;
     const { status, rejectionReason } = req.body;
 
-    const profile = await UserProfile.findOne({ userId });
+    const profile: any = await UserProfile.findOne({ userId });
 
     if (!profile) {
       return res.status(404).json({ error: 'Profile not found' });
@@ -152,7 +152,7 @@ router.post('/:userId/favorites/:type/:itemId', async (req: any, res: any) => {
   try {
     const { userId, type, itemId } = req.params;
 
-    const profile = await UserProfile.findOne({ userId });
+    const profile: any = await UserProfile.findOne({ userId });
 
     if (!profile) {
       return res.status(404).json({ error: 'Profile not found' });
@@ -189,7 +189,7 @@ router.delete('/:userId/favorites/:type/:itemId', async (req: any, res: any) => 
   try {
     const { userId, type, itemId } = req.params;
 
-    const profile = await UserProfile.findOne({ userId });
+    const profile: any = await UserProfile.findOne({ userId });
 
     if (!profile) {
       return res.status(404).json({ error: 'Profile not found' });
@@ -197,15 +197,15 @@ router.delete('/:userId/favorites/:type/:itemId', async (req: any, res: any) => 
 
     if (type === 'property') {
       profile.favorites.properties = profile.favorites.properties.filter(
-        (id) => id.toString() !== itemId
+        (id: any) => id.toString() !== itemId
       );
     } else if (type === 'search') {
       profile.favorites.searches = profile.favorites.searches.filter(
-        (id) => id.toString() !== itemId
+        (id: any) => id.toString() !== itemId
       );
     } else if (type === 'agent') {
       profile.favorites.agents = profile.favorites.agents.filter(
-        (id) => id.toString() !== itemId
+        (id: any) => id.toString() !== itemId
       );
     }
 
@@ -226,7 +226,7 @@ router.get('/:userId/preferences', async (req: any, res: any) => {
   try {
     const { userId } = req.params;
 
-    const profile = await UserProfile.findOne({ userId });
+    const profile: any = await UserProfile.findOne({ userId });
 
     if (!profile) {
       return res.status(404).json({ error: 'Profile not found' });
@@ -249,7 +249,7 @@ router.patch('/:userId/preferences', async (req: any, res: any) => {
     const { userId } = req.params;
     const { preferences, notifications, privacy } = req.body;
 
-    const profile = await UserProfile.findOne({ userId });
+    const profile: any = await UserProfile.findOne({ userId });
 
     if (!profile) {
       return res.status(404).json({ error: 'Profile not found' });

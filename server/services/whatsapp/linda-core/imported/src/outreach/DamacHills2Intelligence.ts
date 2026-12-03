@@ -82,7 +82,7 @@ export function detectCluster(text = '') {
 /**
  * Formats a clean WhatsApp cluster brief.
  */
-export function formatClusterBrief(clusterNameOrKey) {
+export function formatClusterBrief(clusterNameOrKey: any) {
   const cluster = typeof clusterNameOrKey === 'object' && clusterNameOrKey !== null
     ? clusterNameOrKey
     : detectCluster(clusterNameOrKey) || DAMAC2_CLUSTERS.amazon;
@@ -104,7 +104,7 @@ export function formatClusterBrief(clusterNameOrKey) {
  */
 export function formatValuationReport(beds = 3) {
   const num = Number(beds) || 3;
-  const benchmark = VALUATION_BENCHMARKS[num] || VALUATION_BENCHMARKS[3];
+  const benchmark = (VALUATION_BENCHMARKS as Record<string, any>)[num] || VALUATION_BENCHMARKS[3];
 
   return (
     `📊 *DAMAC HILLS 2 VALUATION ESTIMATE (${benchmark.beds}-BEDROOM)*\n` +
@@ -132,8 +132,8 @@ const END_USER_KEYWORDS = ['live', 'family', 'stay', 'home', 'living', 'move', '
  */
 export function classifyLeadIntent(text = '') {
   const lower = String(text || '').toLowerCase();
-  const matchedInvestor = INVESTOR_KEYWORDS.filter((k) => new RegExp(`\\b${k}\\b`, 'i').test(lower));
-  const matchedEndUser = END_USER_KEYWORDS.filter((k) => new RegExp(`\\b${k}\\b`, 'i').test(lower));
+  const matchedInvestor = INVESTOR_KEYWORDS.filter((k: any) => new RegExp(`\\b${k}\\b`, 'i').test(lower));
+  const matchedEndUser = END_USER_KEYWORDS.filter((k: any) => new RegExp(`\\b${k}\\b`, 'i').test(lower));
 
   if (matchedInvestor.length > matchedEndUser.length) {
     return {

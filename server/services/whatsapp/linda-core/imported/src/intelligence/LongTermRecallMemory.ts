@@ -7,12 +7,14 @@
  */
 
 export class LongTermRecallMemory {
+  memoryStore: any;
+
   constructor() {
     /** @type {Map<string, Object>} */
     this.memoryStore = new Map();
   }
 
-  updateLeadProfile(leadJid, facts = {}) {
+  updateLeadProfile(leadJid: any, facts: Record<string, any> = {}) {
     if (!leadJid) throw new Error('leadJid is required');
     const existing = this.memoryStore.get(leadJid) || {
       leadJid,
@@ -35,15 +37,15 @@ export class LongTermRecallMemory {
     return updated;
   }
 
-  getLeadProfile(leadJid) {
+  getLeadProfile(leadJid: any) {
     return this.memoryStore.get(leadJid) || null;
   }
 
-  generateContextPromptSnippet(leadJid) {
+  generateContextPromptSnippet(leadJid: any) {
     const profile = this.getLeadProfile(leadJid);
     if (!profile) return '';
 
-    const parts = [];
+    const parts: any[] = [];
     if (profile.preferredAreas?.length) parts.push(`Preferred areas: ${profile.preferredAreas.join(', ')}`);
     if (profile.budgetMaxAed) parts.push(`Budget: ${profile.budgetMaxAed.toLocaleString()} AED`);
     if (profile.unitType) parts.push(`Unit Type: ${profile.unitType}`);

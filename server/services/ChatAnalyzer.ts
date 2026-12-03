@@ -5,6 +5,12 @@ const natural = require('natural');
  * Uses NLP to analyze WhatsApp messages and extract intents/entities
  */
 class ChatAnalyzer {
+    intentPatterns: any;
+  entityPatterns: any;
+tokenizer: any;
+  stemmer: any;
+  classifier: any;
+
   constructor() {
     this.tokenizer = new natural.WordTokenizer();
     this.stemmer = natural.PorterStemmer;
@@ -111,10 +117,10 @@ class ChatAnalyzer {
   /**
    * Analyze a message and extract intent, sentiment, and entities
    */
-  async analyzeMessage(messageText, leadContext = {}) {
+  async analyzeMessage(messageText: any, leadContext: Record<string, any> = {}) {
     try {
       const tokens = this.tokenizer.tokenize(messageText.toLowerCase());
-      const stemmedTokens = tokens.map((token) => this.stemmer.stem(token));
+      const stemmedTokens = tokens.map((token: any) => this.stemmer.stem(token));
 
       // Extract intent
       const intent = this.extractIntent(messageText, stemmedTokens);
@@ -150,11 +156,11 @@ class ChatAnalyzer {
   /**
    * Extract intent from message
    */
-  extractIntent(messageText, stemmedTokens) {
-    const scores = {};
+  extractIntent(messageText: any, stemmedTokens: any) {
+    const scores: Record<string, any> = {};
 
     // Score each intent based on pattern matches
-    for (const [intentName, patterns] of Object.entries(this.intentPatterns)) {
+    for (const [intentName, patterns] of Object.entries(this.intentPatterns) as Array<[string, any]>) {
       let score = 0;
 
       // Check keywords
@@ -177,15 +183,15 @@ class ChatAnalyzer {
     }
 
     // Return intent with highest score, default to 'help'
-    const maxIntent = Object.entries(scores).sort(([, a], [, b]) => b - a)[0];
+    const maxIntent = Object.entries(scores).sort(([, a]: any, [, b]: any) => b - a)[0];
     return maxIntent && maxIntent[1] > 0 ? maxIntent[0] : 'general_inquiry';
   }
 
   /**
    * Extract entities from message
    */
-  extractEntities(messageText, leadContext = {}) {
-    const entities = {};
+  extractEntities(messageText: any, leadContext: Record<string, any> = {}) {
+    const entities: Record<string, any> = {};
     const lowerMessage = messageText.toLowerCase();
 
     // Extract area
@@ -213,7 +219,7 @@ class ChatAnalyzer {
     // Extract price range
     const priceMatch = messageText.match(/(?:aed|dhs?|aed)?\s*(\d+(?:,\d{3})?(?:\.\d+)?)\s*[kmb]?/gi);
     if (priceMatch) {
-      const prices = priceMatch.map((p) => {
+      const prices = priceMatch.map((p: any) => {
         const num = parseInt(p.replace(/[^\d]/g, ''), 10);
         if (p.includes('k')) return num * 1000;
         if (p.includes('m')) return num * 1000000;
@@ -239,7 +245,7 @@ class ChatAnalyzer {
   /**
    * Analyze sentiment of message
    */
-  analyzeSentiment(messageText) {
+  analyzeSentiment(messageText: any) {
     const positiveWords = [
       'good',
       'great',
@@ -266,8 +272,8 @@ class ChatAnalyzer {
     ];
 
     const lowerMessage = messageText.toLowerCase();
-    const positiveCount = positiveWords.filter((w) => lowerMessage.includes(w)).length;
-    const negativeCount = negativeWords.filter((w) => lowerMessage.includes(w)).length;
+    const positiveCount = positiveWords.filter((w: any) => lowerMessage.includes(w)).length;
+    const negativeCount = negativeWords.filter((w: any) => lowerMessage.includes(w)).length;
 
     if (positiveCount > negativeCount) return 'positive';
     if (negativeCount > positiveCount) return 'negative';
@@ -277,7 +283,7 @@ class ChatAnalyzer {
   /**
    * Extract keywords from tokens
    */
-  extractKeywords(stemmedTokens) {
+  extractKeywords(stemmedTokens: any) {
     const stopWords = new Set([
       'the',
       'a',
@@ -307,14 +313,14 @@ class ChatAnalyzer {
     ]);
 
     return stemmedTokens
-      .filter((token) => token.length > 3 && !stopWords.has(token))
+      .filter((token: any) => token.length > 3 && !stopWords.has(token))
       .slice(0, 5);
   }
 
   /**
    * Calculate confidence score
    */
-  calculateConfidence(messageText, intent) {
+  calculateConfidence(messageText: any, intent: any) {
     // Confidence based on message length and clarity
     const wordCount = messageText.split(' ').length;
     const baseConfidence = 0.5;

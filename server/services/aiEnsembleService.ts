@@ -43,7 +43,11 @@ const PROVIDERS = {
   },
 };
 
+
 class AIEnsembleService {
+  [key: string]: any;
+  providers: any;
+
   constructor() {
     this.providers = {};
     this.initializeProviders();
@@ -70,9 +74,9 @@ class AIEnsembleService {
 
   getAvailableProviders() {
     return Object.entries(this.providers)
-      .filter(([_, p]) => p.available)
-      .sort((a, b) => a[1].priority - b[1].priority)
-      .map(([key, provider]) => ({
+      .filter(([_, p]: any) => p.available)
+      .sort((a: any, b: any) => a[1].priority - b[1].priority)
+      .map(([key, provider]: any) => ({
         id: key,
         name: provider.name,
         model: provider.model,
@@ -84,8 +88,8 @@ class AIEnsembleService {
       }));
   }
 
-  async callProvider(providerId, messages, options = {}) {
-    const provider = this.providers[providerId];
+  async callProvider(providerId: any, messages: any, options: Record<string, any> = {}) {
+    const provider: any = this.providers[providerId];
     if (!provider || !provider.available) {
       throw new Error(`Provider ${providerId} not available`);
     }
@@ -114,7 +118,7 @@ class AIEnsembleService {
 
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
-        const apiError = new Error(data.error?.message || `HTTP ${response.status}`);
+        const apiError: any = new Error(data.error?.message || `HTTP ${response.status}`);
         apiError.responseData = data;
         throw apiError;
       }
@@ -141,12 +145,12 @@ class AIEnsembleService {
     }
   }
 
-  async generateWithFallback(messages, options = {}) {
+  async generateWithFallback(messages: any, options: Record<string, any> = {}) {
     const sortedProviders = Object.entries(this.providers)
-      .filter(([_, p]) => p.available)
-      .sort((a, b) => a[1].priority - b[1].priority);
+      .filter(([_, p]: any) => p.available)
+      .sort((a: any, b: any) => a[1].priority - b[1].priority);
 
-    for (const [providerId, provider] of sortedProviders) {
+    for (const [providerId, provider] of sortedProviders as Array<[string, any]>) {
       console.log(`🔄 Trying ${provider.name}...`);
       const result = await this.callProvider(providerId, messages, options);
 
@@ -161,7 +165,7 @@ class AIEnsembleService {
     throw new Error('All AI providers failed');
   }
 
-  async generateWithEnsemble(messages, options = {}) {
+  async generateWithEnsemble(messages: any, options: Record<string, any> = {}) {
     const { useParallel = false, combineResults = false, preferredProvider = null } = options;
 
     if (preferredProvider && this.providers[preferredProvider]?.available) {
@@ -173,16 +177,16 @@ class AIEnsembleService {
     }
 
     const availableProviders = Object.entries(this.providers)
-      .filter(([_, p]) => p.available)
+      .filter(([_, p]: any) => p.available)
       .slice(0, 3);
 
     const results = await Promise.allSettled(
-      availableProviders.map(([id]) => this.callProvider(id, messages, options))
+      availableProviders.map(([id]: any) => this.callProvider(id, messages, options))
     );
 
     const successfulResults = results
-      .filter(r => r.status === 'fulfilled' && r.value.success)
-      .map(r => r.value);
+      .filter((r: any) => r.status === 'fulfilled' && r.value.success)
+      .map((r: any) => r.value);
 
     if (successfulResults.length === 0) {
       throw new Error('All parallel AI providers failed');
@@ -195,13 +199,13 @@ class AIEnsembleService {
     return successfulResults[0];
   }
 
-  async combineResponses(results, originalMessages) {
+  async combineResponses(results: any, originalMessages: any) {
     const combinedPrompt = `You are synthesizing multiple AI responses into one optimal answer.
 
 Original question: ${originalMessages[originalMessages.length - 1]?.content || 'N/A'}
 
 Responses from different AI models:
-${results.map((r, i) => `--- Response ${i + 1} (${r.provider}) ---\n${r.content}`).join('\n\n')}
+${results.map((r: any, i: any) => `--- Response ${i + 1} (${r.provider}) ---\n${r.content}`).join('\n\n')}
 
 Please synthesize these responses into a single, comprehensive, and well-structured answer that takes the best elements from each response.`;
 
@@ -213,7 +217,7 @@ Please synthesize these responses into a single, comprehensive, and well-structu
     return this.generateWithFallback(synthesisMessages, { maxTokens: 4096 });
   }
 
-  async generateSRS(analysisData, options = {}) {
+  async generateSRS(analysisData: any, options: Record<string, any> = {}) {
     const {
       detailLevel = 'standard',
       includeDiagrams = true,
@@ -268,7 +272,7 @@ Use the actual file counts, component names, and structure from the analysis dat
     });
   }
 
-  async analyzeCode(codeContent, analysisType = 'quality') {
+  async analyzeCode(codeContent: any, analysisType = 'quality') {
     const prompts = {
       quality: `Analyze this code for quality issues, best practices, and improvements:`,
       security: `Perform a security audit of this code, identifying vulnerabilities and risks:`,
@@ -284,14 +288,14 @@ Use the actual file counts, component names, and structure from the analysis dat
       },
       {
         role: 'user',
-        content: `${prompts[analysisType] || prompts.quality}\n\n\`\`\`\n${codeContent}\n\`\`\``,
+        content: `${(prompts as Record<string, any>)[analysisType] || prompts.quality}\n\n\`\`\`\n${codeContent}\n\`\`\``,
       },
     ];
 
     return this.generateWithFallback(messages, { maxTokens: 2048, temperature: 0.2 });
   }
 
-  async generateAuditReport(analysisData) {
+  async generateAuditReport(analysisData: any) {
     const systemPrompt = `You are a senior software architect performing a comprehensive audit.
 Generate a detailed audit report with specific findings, scores, and actionable recommendations.`;
 
@@ -319,7 +323,7 @@ Generate an audit report with:
   }
 
   getProviderStatus() {
-    return Object.entries(this.providers).map(([id, p]) => ({
+    return Object.entries(this.providers).map(([id, p]: any) => ({
       id,
       name: p.name,
       available: p.available,

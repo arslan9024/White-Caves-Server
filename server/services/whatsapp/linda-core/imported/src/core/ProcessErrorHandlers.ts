@@ -45,9 +45,9 @@ const NON_CRITICAL_ERROR_PATTERNS = [
  * @param {string} errorMsg
  * @returns {boolean}
  */
-export function isNonCriticalError(errorMsg) {
+export function isNonCriticalError(errorMsg: any) {
   const lower = errorMsg.toLowerCase();
-  return NON_CRITICAL_ERROR_PATTERNS.some((p) => lower.includes(p.toLowerCase()));
+  return NON_CRITICAL_ERROR_PATTERNS.some((p: any) => lower.includes(p.toLowerCase()));
 }
 
 // ─── debouncer ───────────────────────────────────────────────────────
@@ -55,7 +55,7 @@ const _lastLoggedAt = new Map(); // errorKey → timestamp
 const DEBOUNCE_MS = 10_000;      // max 1 log per error key per 10 s
 const MAX_DEBOUNCE_KEYS = 500;   // prevent unbounded Map growth
 
-function isDebouncedOut(key) {
+function isDebouncedOut(key: any) {
   const last = _lastLoggedAt.get(key) || 0;
   if (Date.now() - last < DEBOUNCE_MS) return true;
   // Evict oldest key when at capacity to prevent memory leak
@@ -68,9 +68,9 @@ function isDebouncedOut(key) {
 }
 
 // ─── recent error ring buffer ────────────────────────────────────────
-const _recentErrors = [];
+const _recentErrors: any[] = [];
 
-function recordError(type, msg, stack) {
+function recordError(type: any, msg: any, stack: any) {
   _recentErrors.push({ type, msg, stack, ts: new Date().toISOString() });
   if (_recentErrors.length > MAX_RECENT_ERRORS) _recentErrors.shift();
 }
@@ -85,7 +85,7 @@ export function getRecentErrors(n = 10) {
 }
 
 // ─── crash dump writer ───────────────────────────────────────────────
-function writeCrashDump(type, error) {
+function writeCrashDump(type: any, error: any) {
   try {
     if (!fs.existsSync(LOG_DIR)) fs.mkdirSync(LOG_DIR, { recursive: true });
 
@@ -120,8 +120,8 @@ function writeCrashDump(type, error) {
  * Install global process error handlers.
  * @param {Function} logBot - (msg, level) => void
  */
-export function installProcessErrorHandlers(logBot) {
-  process.on('unhandledRejection', (reason, _promise) => {
+export function installProcessErrorHandlers(logBot: any) {
+  process.on('unhandledRejection', (reason: any, _promise: any) => {
     const error    = reason instanceof Error ? reason : new Error(String(reason));
     const errorMsg = error.message;
     const key      = errorMsg.slice(0, 60); // debounce key
@@ -144,7 +144,7 @@ export function installProcessErrorHandlers(logBot) {
     }
   });
 
-  process.on('uncaughtException', (error) => {
+  process.on('uncaughtException', (error: any) => {
     const errorMsg = error?.message || String(error);
     const key      = errorMsg.slice(0, 60);
 

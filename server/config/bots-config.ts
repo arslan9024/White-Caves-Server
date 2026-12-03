@@ -218,8 +218,8 @@ export const BOTS_CONFIG: BotsRegistryConfig = {
   format: 'Dynamic WhatsApp Bot Accounts Registry',
   metadata: {
     totalBots: Object.keys(WHATSAPP_BOTS).length,
-    activeBots: Object.values(WHATSAPP_BOTS).filter((b) => b.status === 'authenticated' || b.status === 'ready').length,
-    pendingBots: Object.values(WHATSAPP_BOTS).filter((b) => b.status === 'pending').length,
+    activeBots: Object.values(WHATSAPP_BOTS).filter((b: any) => b.status === 'authenticated' || b.status === 'ready').length,
+    pendingBots: Object.values(WHATSAPP_BOTS).filter((b: any) => b.status === 'pending').length,
     lastModified: '2026-10-31T04:47:00Z',
     managedBy: 'DynamicAccountManager',
     notes: 'Configured multi-master bot accounts.',
@@ -240,11 +240,11 @@ export const getBotById = (id: string): BotConfig | undefined => WHATSAPP_BOTS[i
 
 export const getBotByPhone = (phone: string): BotConfig | undefined => {
   const clean = phone.replace(/\D/g, '');
-  return Object.values(WHATSAPP_BOTS).find((b) => b.phoneNumber.replace(/\D/g, '') === clean);
+  return Object.values(WHATSAPP_BOTS).find((b: any) => b.phoneNumber.replace(/\D/g, '') === clean);
 };
 
 export const getActiveBots = (): BotConfig[] =>
-  Object.values(WHATSAPP_BOTS).filter((b) => b.enabled);
+  Object.values(WHATSAPP_BOTS).filter((b: any) => b.enabled);
 
 export const getDefaultBot = (): BotConfig =>
   WHATSAPP_BOTS[BOTS_CONFIG.default] || Object.values(WHATSAPP_BOTS)[0];

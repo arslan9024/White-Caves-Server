@@ -105,7 +105,7 @@ export async function checkBRNExpirations(): Promise<ExpiryCheckResult> {
             tags: [{ name: 'type', value: 'rera_expiry' }],
           });
           channels.push('email');
-        } catch (emailErr) {
+        } catch (emailErr: any) {
           logger.warn('Failed to send BRN expiry email', { agentId: agent.id, error: emailErr });
         }
       }
@@ -141,7 +141,7 @@ export async function checkBRNExpirations(): Promise<ExpiryCheckResult> {
               agentId: agent.id,
             });
           }
-        } catch (waErr) {
+        } catch (waErr: any) {
           logger.warn('Failed to send BRN expiry WhatsApp', { agentId: agent.id, error: waErr });
         }
       }
@@ -284,7 +284,7 @@ export function startRERAExpiryScheduler(): NodeJS.Timeout {
 
   // Run once on startup (after 60s delay to allow DB connection)
   setTimeout(() => {
-    runRERAExpirySchedulerTick().catch(err =>
+    runRERAExpirySchedulerTick().catch((err: any) =>
       logger.error('Initial BRN expiry check failed', { error: err })
     );
   }, 60_000);

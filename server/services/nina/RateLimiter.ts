@@ -1,4 +1,6 @@
 class RateLimiter {
+  defaultConfig: any;
+
   constructor() {
     this.defaultConfig = {
       minDelayMs: 120000,
@@ -12,7 +14,7 @@ class RateLimiter {
     };
   }
 
-  calculateDelay(config = {}) {
+  calculateDelay(config: Record<string, any> = {}) {
     const settings = { ...this.defaultConfig, ...config };
     const baseDelay = Math.floor(
       Math.random() * (settings.maxDelayMs - settings.minDelayMs) + settings.minDelayMs
@@ -20,7 +22,7 @@ class RateLimiter {
     return Math.floor(baseDelay / settings.speed);
   }
 
-  isWithinWorkingHours(config = {}) {
+  isWithinWorkingHours(config: Record<string, any> = {}) {
     const settings = { ...this.defaultConfig, ...config };
     const now = new Date();
     const hour = now.getHours();
@@ -36,7 +38,7 @@ class RateLimiter {
     return { allowed: true, reason: null };
   }
 
-  getTimeUntilNextWindow(config = {}) {
+  getTimeUntilNextWindow(config: Record<string, any> = {}) {
     const status = this.isWithinWorkingHours(config);
     
     if (status.allowed) {
@@ -58,7 +60,7 @@ class RateLimiter {
     return next.getTime() - now.getTime();
   }
 
-  async waitForNextWindow(config = {}) {
+  async waitForNextWindow(config: Record<string, any> = {}) {
     const waitMs = this.getTimeUntilNextWindow(config);
     if (waitMs > 0) {
       console.log(`RateLimiter: Waiting ${this.formatDuration(waitMs)} until next window`);
@@ -67,7 +69,7 @@ class RateLimiter {
     return true;
   }
 
-  async delay(config = {}) {
+  async delay(config: Record<string, any> = {}) {
     const status = this.isWithinWorkingHours(config);
     
     if (!status.allowed) {
@@ -80,7 +82,7 @@ class RateLimiter {
     return delayMs;
   }
 
-  formatDuration(ms) {
+  formatDuration(ms: any) {
     const seconds = Math.floor(ms / 1000);
     const minutes = Math.floor(seconds / 60);
     const hours = Math.floor(minutes / 60);
@@ -94,11 +96,11 @@ class RateLimiter {
     return `${seconds}s`;
   }
 
-  sleep(ms) {
-    return new Promise(resolve => setTimeout(resolve, ms));
+  sleep(ms: any) {
+    return new Promise((resolve: any) => setTimeout(resolve, ms));
   }
 
-  getScheduleInfo(config = {}) {
+  getScheduleInfo(config: Record<string, any> = {}) {
     const settings = { ...this.defaultConfig, ...config };
     const status = this.isWithinWorkingHours(config);
     const now = new Date();

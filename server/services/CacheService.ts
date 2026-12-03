@@ -46,7 +46,7 @@ class CacheService {
           connectTimeout: 5000,
           keepAlive: 10000,
           autoResendUnfulfilledCommands: true,
-          retryStrategy: (times) => {
+          retryStrategy: (times: any) => {
             if (times > 5) return null;
             return Math.min(times * 200, 2000);
           },
@@ -55,11 +55,11 @@ class CacheService {
           this.connected = true;
           this.log.info('Redis cache client connected successfully with sized connection pool');
         });
-        this.client.on('error', (err) => {
+        this.client.on('error', (err: any) => {
           this.connected = false;
           this.log.warn('Redis cache connection error:', err.message);
         });
-        void this.client.connect().catch(err => {
+        void this.client.connect().catch((err: any) => {
           this.log.warn('Redis lazy connect failed, falling back to memory cache pool:', err.message);
         });
       } catch (err: unknown) {
@@ -241,7 +241,7 @@ class CacheService {
    */
   async invalidateMany(patterns: string[]): Promise<void> {
     if (this.isTestBypass() || patterns.length === 0) return;
-    await Promise.all(patterns.map(p => this.invalidate(p)));
+    await Promise.all(patterns.map((p: any) => this.invalidate(p)));
   }
 
   /**

@@ -24,7 +24,7 @@ export class WebSocketService {
   private connectedUsers: Map<string, ConnectedUser> = new Map();
   private typingUsers: Map<string, TypingUser> = new Map();
   private userSockets: Map<string, string[]> = new Map(); // userId -> socketIds
-  private conversationRooms: Map<string, Set<string>> = new Map(); // conversationId -> socketIds
+  private conversationRooms: Map<string, Set<string>> = new Map();
 
   constructor(server: HTTPServer) {
     this.io = new SocketIOServer(server, {
@@ -234,7 +234,7 @@ export class WebSocketService {
   public emitToUser(userId: string, event: string, data: Record<string, any>): void {
     const sockets = this.userSockets.get(userId);
     if (sockets) {
-      sockets.forEach(socketId => {
+      sockets.forEach((socketId: any) => {
         this.io.to(socketId).emit(event, {
           ...data,
           timestamp: new Date(),
@@ -269,7 +269,7 @@ export class WebSocketService {
     if (!room) return [];
 
     const members: string[] = [];
-    room.forEach(socketId => {
+    room.forEach((socketId: any) => {
       const user = this.connectedUsers.get(socketId);
       if (user && !members.includes(user.userId)) {
         members.push(user.userId);
@@ -299,7 +299,7 @@ export class WebSocketService {
   public disconnectUser(userId: string): void {
     const sockets = this.userSockets.get(userId);
     if (sockets) {
-      sockets.forEach(socketId => {
+      sockets.forEach((socketId: any) => {
         const socket = this.io.sockets.sockets.get(socketId);
         if (socket) {
           socket.disconnect();

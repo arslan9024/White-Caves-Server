@@ -6,6 +6,8 @@
  */
 
 export class DubaiMasterPlan2040Zoning {
+  urbanCenters: any;
+
   constructor() {
     this.urbanCenters = {
       DOWNTOWN_BUSINESS_BAY: {

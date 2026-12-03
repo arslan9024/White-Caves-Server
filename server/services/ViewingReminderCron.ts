@@ -88,7 +88,7 @@ async function processViewingReminders(): Promise<void> {
         });
 
         console.log(`[ViewingReminderCron] Reminder sent for viewing ${viewing.id}`);
-      } catch (viewingError) {
+      } catch (viewingError: any) {
         console.error(
           `[ViewingReminderCron] Failed to process viewing ${viewing.id}:`,
           viewingError

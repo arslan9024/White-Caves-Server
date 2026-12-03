@@ -6,6 +6,8 @@
  */
 
 export class GatedSecurityIngressEstimator {
+  estateGates: any;
+
   constructor() {
     this.estateGates = {
       'ARABIAN_RANCHES_1': { gateCount: 2, hasAnprFastLane: true, peakWaitMinutes: 3 },

@@ -31,7 +31,7 @@ export const DEFAULT_FINGERPRINT_CONFIG = {
 /**
  * Returns stringified client script for injection into browser page.
  */
-export function buildEmulationScript(config = {}) {
+export function buildEmulationScript(config: Record<string, any> = {}) {
   const cfg = { ...DEFAULT_FINGERPRINT_CONFIG, ...config };
 
   return `
@@ -42,7 +42,7 @@ export function buildEmulationScript(config = {}) {
           get: () => undefined,
           configurable: true,
         });
-      } catch (_) {}
+      } catch (_: any) {}
 
       // 2. Emulate realistic Hardware & Platform
       try {
@@ -50,7 +50,7 @@ export function buildEmulationScript(config = {}) {
         Object.defineProperty(navigator, 'deviceMemory', { get: () => ${cfg.deviceMemory} });
         Object.defineProperty(navigator, 'platform', { get: () => '${cfg.platform}' });
         Object.defineProperty(navigator, 'languages', { get: () => ${JSON.stringify(cfg.languages)} });
-      } catch (_) {}
+      } catch (_: any) {}
 
       // 3. Emulate Battery API (Level 2 Enhanced)
       try {
@@ -69,7 +69,7 @@ export function buildEmulationScript(config = {}) {
         };
 
         navigator.getBattery = () => Promise.resolve(mockBattery);
-      } catch (_) {}
+      } catch (_: any) {}
 
       // 4. WebGL vendor & renderer consistency
       try {
@@ -81,7 +81,7 @@ export function buildEmulationScript(config = {}) {
           if (parameter === 37446) return '${cfg.webglRenderer}';
           return getParameterOrig.apply(this, arguments);
         };
-      } catch (_) {}
+      } catch (_: any) {}
 
       // 5. Notification permissions default
       try {
@@ -94,7 +94,7 @@ export function buildEmulationScript(config = {}) {
             return origQuery.apply(navigator.permissions, [parameters]);
           };
         }
-      } catch (_) {}
+      } catch (_: any) {}
     })();
   `;
 }
@@ -107,7 +107,7 @@ export class DeviceFingerprintEmulator {
    * @param {object} [customConfig]
    * @returns {Promise<boolean>}
    */
-  static async apply(page, customConfig = {}) {
+  static async apply(page: any, customConfig: Record<string, any> = {}) {
     if (!page) return false;
 
     try {

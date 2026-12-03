@@ -11,10 +11,10 @@ const SCORING_WEIGHTS = {
 const DAYS_CONSIDERED_NEW = 7;
 
 class OliviaService {
-  static calculatePropertyScore(property) {
+  static calculatePropertyScore(property: any) {
     const now = new Date();
     const createdAt = new Date(property.createdAt);
-    const daysOld = Math.floor((now - createdAt) / (1000 * 60 * 60 * 24));
+    const daysOld = Math.floor((now.getTime() - createdAt.getTime()) / (1000 * 60 * 60 * 24));
     const isNew = daysOld <= DAYS_CONSIDERED_NEW;
 
     const qualityScore = this.calculateQualityScore(property);
@@ -37,7 +37,7 @@ class OliviaService {
     };
   }
 
-  static calculateQualityScore(property) {
+  static calculateQualityScore(property: any) {
     let score = 0;
 
     if (property.images && property.images.length > 0) score += 2;
@@ -71,7 +71,7 @@ class OliviaService {
         return { success: false, message: 'No available properties', properties: [] };
       }
 
-      const scoredProperties = availableProperties.map(property => {
+      const scoredProperties = availableProperties.map((property: any) => {
         const { totalScore, breakdown } = this.calculatePropertyScore(property);
         return {
           ...property,
@@ -80,11 +80,11 @@ class OliviaService {
         };
       });
 
-      scoredProperties.sort((a, b) => b.score - a.score);
+      scoredProperties.sort((a: any, b: any) => b.score - a.score);
 
       const topProperties = scoredProperties.slice(0, count);
 
-      const featuredProperties = topProperties.map(prop => ({
+      const featuredProperties = topProperties.map((prop: any) => ({
         propertyRef: prop._id.toString(),
         pNumber: prop.pNumber,
         title: `${prop.propertyType || 'Property'} in ${prop.area}`,
@@ -138,18 +138,18 @@ class OliviaService {
 
   static async getTodaysFeatured() {
     try {
-      let featured = await HomepageFeature.getTodaysFeatured();
+      let featured = await (HomepageFeature as any).getTodaysFeatured();
 
       if (!featured) {
         console.log('[Olivia] No featured properties for today, generating...');
         const result = await this.selectDailyFeatured();
         if (result.success) {
-          featured = await HomepageFeature.getTodaysFeatured();
+          featured = await (HomepageFeature as any).getTodaysFeatured();
         }
       }
 
       if (!featured) {
-        featured = await HomepageFeature.getMostRecent();
+        featured = await (HomepageFeature as any).getMostRecent();
         if (featured) {
           console.log('[Olivia] Using fallback from most recent featured list');
         }
@@ -162,7 +162,7 @@ class OliviaService {
     }
   }
 
-  static async getPropertyDetails(propertyRefs) {
+  static async getPropertyDetails(propertyRefs: any) {
     try {
       const properties = await InventoryProperty.find({
         _id: { $in: propertyRefs }

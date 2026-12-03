@@ -4,10 +4,10 @@ import { PrismaClient } from '@prisma/client';
 import mammoth from 'mammoth';
 import WordExtractor from 'word-extractor';
 
-const prisma = new PrismaClient();
+const prisma: any = new PrismaClient();
 
 // Lazy-load pdf-parse only when needed (due to compatibility issues)
-let pdfParse = null;
+let pdfParse: any = null;
 
 async function getPdfParser() {
   if (!pdfParse) {
@@ -32,7 +32,7 @@ export class ResumeParserService {
    * Extract text from different file formats
    * Currently supports TXT (immediate), PDF and DOCX (requires additional dependencies)
    */
-  static async extractTextFromResume(filePath) {
+  static async extractTextFromResume(filePath: any) {
     try {
       const fileExt = path.extname(filePath).toLowerCase();
 
@@ -61,7 +61,7 @@ export class ResumeParserService {
   /**
    * Extract text from TXT files (immediate implementation)
    */
-  static extractFromTxt(filePath) {
+  static extractFromTxt(filePath: any) {
     try {
       const text = fs.readFileSync(filePath, 'utf-8');
       return {
@@ -78,11 +78,11 @@ export class ResumeParserService {
    * Extract text from PDF files
    * Uses pdf-parse library for robust PDF extraction
    */
-  static async extractFromPdf(filePath) {
+  static async extractFromPdf(filePath: any) {
     try {
       // Attempt PDF extraction with dynamic import
       try {
-        const pdfModule = await import('pdf-parse');
+        const pdfModule: any = await import('pdf-parse');
         const fileBuffer = fs.readFileSync(filePath);
         const data = await pdfModule.default(fileBuffer);
         
@@ -92,7 +92,7 @@ export class ResumeParserService {
           method: 'pdf_extraction',
           pageCount: data.numpages
         };
-      } catch (pdfError) {
+      } catch (pdfError: any) {
         // Fallback: basic PDF text extraction using regex patterns
         // For Phase 1B, we return a placeholder that indicates manual review needed
         console.warn('PDF parsing library unavailable, using fallback method:', pdfError.message);
@@ -120,7 +120,7 @@ export class ResumeParserService {
    * Extract text from DOCX files
    * Uses mammoth library for clean DOCX extraction
    */
-  static async extractFromDocx(filePath) {
+  static async extractFromDocx(filePath: any) {
     try {
       const result = await mammoth.extractRawText({ path: filePath });
       
@@ -139,7 +139,7 @@ export class ResumeParserService {
    * Extract text from DOC files (legacy Word format)
    * Uses word-extractor for older DOC format support
    */
-  static async extractFromDoc(filePath) {
+  static async extractFromDoc(filePath: any) {
     try {
       const extractor = new WordExtractor();
       const extracted = await extractor.extract(filePath);
@@ -160,7 +160,7 @@ export class ResumeParserService {
    * Supports: Skills, Experience, Education, Contact Info, etc.
    * Rule-based extraction (Rule-based approach used in Phase 1, upgraded to ML in Phase 3)
    */
-  static parseResumeText(resumeText) {
+  static parseResumeText(resumeText: any) {
     try {
       const extracted = {
         skills: this.extractSkills(resumeText),
@@ -181,7 +181,7 @@ export class ResumeParserService {
    * Extract skills from resume text
    * Uses keyword matching against common skill lists
    */
-  static extractSkills(text) {
+  static extractSkills(text: any) {
     const commonSkills = [
       // Languages
       'javascript', 'python', 'java', 'c\\+\\+', 'csharp', 'php', 'ruby', 'swift',
@@ -204,10 +204,10 @@ export class ResumeParserService {
       'rest api', 'graphql', 'microservices', 'devops'
     ];
 
-    const foundSkills = [];
+    const foundSkills: any[] = [];
     const lowerText = text.toLowerCase();
 
-    commonSkills.forEach(skill => {
+    commonSkills.forEach((skill: any) => {
       const regex = new RegExp(`\\b${skill}\\b`, 'gi');
       if (regex.test(lowerText)) {
         foundSkills.push(skill.charAt(0).toUpperCase() + skill.slice(1));
@@ -221,8 +221,8 @@ export class ResumeParserService {
    * Extract work experience from resume text
    * Looks for patterns like "Company", "Position", dates, etc.
    */
-  static extractExperience(text) {
-    const experiences = [];
+  static extractExperience(text: any) {
+    const experiences: any[] = [];
     
     // Pattern: "Title at Company for X years"
     const experiencePattern = /([A-Za-z\s]+)\s+(?:at|for)\s+([A-Za-z\s&\.]+)\s*(?:for|during)?\s*(\d+\s*(?:years?|yrs?|months?|mons?))?/gi;
@@ -243,8 +243,8 @@ export class ResumeParserService {
    * Extract education information from resume text
    * Looks for degrees, universities, graduation dates
    */
-  static extractEducation(text) {
-    const degrees = [];
+  static extractEducation(text: any) {
+    const degrees: any[] = [];
     
     // Pattern: "Bachelor/Master/PhD in/of [Field] from [University]"
     const degreePattern = /(?:bachelor|master|phd|b\.s\.|m\.s\.|b\.a\.|m\.a\.|diploma|associate)\s*(?:of|in)?\s*([A-Za-z\s]+?)(?:\s+from|\s+at|\s+,|\s*-|\s*$|\n)/gi;
@@ -264,8 +264,8 @@ export class ResumeParserService {
    * Extract contact information from resume text
    * Looks for email, phone, website, LinkedIn, etc.
    */
-  static extractContactInfo(text) {
-    const contact = {};
+  static extractContactInfo(text: any) {
+    const contact: Record<string, any> = {};
 
     // Email pattern
     const emailMatch = text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
@@ -297,7 +297,7 @@ export class ResumeParserService {
   /**
    * Update resume extraction status in database
    */
-  static async updateExtractionStatus(uploadId, status, error = null) {
+  static async updateExtractionStatus(uploadId: any, status: any, error = null) {
     try {
       return await prisma.resumeUpload.update({
         where: { id: uploadId },
@@ -315,7 +315,7 @@ export class ResumeParserService {
   /**
    * Store extracted resume text in candidate record
    */
-  static async storeExtractedText(candidateId, resumeText, extractedData) {
+  static async storeExtractedText(candidateId: any, resumeText: any, extractedData: any) {
     try {
       return await prisma.candidate.update({
         where: { id: candidateId },

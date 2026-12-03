@@ -8,7 +8,7 @@ import { requirePermission, scopeToOwn } from '../middleware/rbac.js';
 
 const log = createLogger('ServerlessHealth');
 export function mountHealthProperties(app: Express): void {
-  app.get('/api/health', (_req, res) => {
+  app.get('/api/health', (_req: any, res: any) => {
     res.json({
       status: 'healthy',
       environment: 'production',
@@ -17,7 +17,7 @@ export function mountHealthProperties(app: Express): void {
       timestamp: new Date().toISOString(),
     });
   });
-  app.get('/api/system/health', async (_req, res) => {
+  app.get('/api/system/health', async (_req: any, res: any) => {
     let dbConnected = false;
     try {
       await getPrismaClient().$runCommandRaw({ ping: 1 });

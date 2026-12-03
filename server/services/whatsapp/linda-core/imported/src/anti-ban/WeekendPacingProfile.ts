@@ -7,7 +7,10 @@
  */
 
 export class WeekendPacingProfile {
-  constructor({ timezone = 'Asia/Dubai', weekendReductionRatio = 0.65 } = {}) {
+  timezone: any;
+  weekendReductionRatio: any;
+
+  constructor({ timezone = 'Asia/Dubai', weekendReductionRatio = 0.65 }: Record<string, any> = {}) {
     this.timezone = timezone;
     this.weekendReductionRatio = weekendReductionRatio;
   }
@@ -21,7 +24,7 @@ export class WeekendPacingProfile {
     return day === 'Sat' || day === 'Sun';
   }
 
-  getAdjustedQuota(weekdayQuota, date = new Date()) {
+  getAdjustedQuota(weekdayQuota: any, date = new Date()) {
     if (!this.isWeekend(date)) return weekdayQuota;
     return Math.max(1, Math.round(weekdayQuota * (1 - this.weekendReductionRatio)));
   }

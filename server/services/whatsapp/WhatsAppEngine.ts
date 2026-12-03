@@ -41,5 +41,5 @@ export function getWhatsAppEngine(
   clientId: string,
   config?: Omit<WhatsAppEngineConfig, 'clientId'>
 ): WhatsAppEngine {
-  return getFromRegistry(clientId, config, (cfg) => new WhatsAppEngine(cfg));
+  return getFromRegistry(clientId, config, (cfg: any) => new WhatsAppEngine(cfg));
 }

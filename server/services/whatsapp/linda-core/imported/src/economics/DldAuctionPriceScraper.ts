@@ -8,7 +8,10 @@ export class DldAuctionPriceScraper {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  courtExecutionFeeRate: any;
+  dldTransferFeeRate: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.courtExecutionFeeRate = options.courtExecutionFeeRate || 0.05; // 5% Emirates Auction commission
     this.dldTransferFeeRate = options.dldTransferFeeRate || 0.04;
   }
@@ -22,7 +25,7 @@ export class DldAuctionPriceScraper {
    * @param {string} auctionItem.community
    * @returns {Object}
    */
-  benchmarkAuctionResult({ hammerPriceAed, estimatedFairMarketValueAed, caseId, community }) {
+  benchmarkAuctionResult({ hammerPriceAed, estimatedFairMarketValueAed, caseId, community }: any) {
     const totalAcquisitionCost = hammerPriceAed * (1 + this.courtExecutionFeeRate + this.dldTransferFeeRate);
     const nominalDiscountAed = estimatedFairMarketValueAed - hammerPriceAed;
     const nominalDiscountPct = estimatedFairMarketValueAed > 0 ? (nominalDiscountAed / estimatedFairMarketValueAed) * 100 : 0;

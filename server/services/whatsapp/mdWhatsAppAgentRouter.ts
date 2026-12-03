@@ -44,7 +44,7 @@ export async function routeMdAgentOrKeypadCommand(trimmed: string): Promise<stri
   }
   if (lower === 'sims' || lower === 'sim') {
     const accs = lindaMultiSimPool.listPoolAccounts();
-    return `*SIM POOL (${accs.filter(a => a.isConnected).length}/${accs.length} online)*\n${accs.map(a => `${a.isConnected ? '●' : '○'} ${a.id} (+${a.phoneNumber}) [${a.engineStatus}]`).join('\n')}\n\n_Reply 0 for keypad_`;
+    return `*SIM POOL (${accs.filter((a: any) => a.isConnected).length}/${accs.length} online)*\n${accs.map((a: any) => `${a.isConnected ? '●' : '○'} ${a.id} (+${a.phoneNumber}) [${a.engineStatus}]`).join('\n')}\n\n_Reply 0 for keypad_`;
   }
   if (lower === 'ports') {
     return `*MONOREPO PORTS*\nServer: :5001 | CRM: :3000 | Web: :3001 | Aegis: :3333 | Mobile: :8081\n\n_Reply 0 for keypad_`;

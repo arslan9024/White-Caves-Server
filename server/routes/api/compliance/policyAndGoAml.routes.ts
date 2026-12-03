@@ -1,6 +1,7 @@
 /**
  * policyAndGoAml.routes.ts — Compliance Policy & UAE FIU goAML Sub-Router (< 350 lines, AEG-042)
  */
+export {};
 const express = require('express');
 const router = express.Router();
 const { verifyToken, requireRole } = require('../../../middleware/auth');

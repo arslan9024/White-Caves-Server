@@ -8,7 +8,9 @@ export class ModelBiasFairnessAuditor {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  prohibitedStereotypeTokens: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.prohibitedStereotypeTokens = [
       'buyers from your country always',
       'people of your background usually prefer',
@@ -25,7 +27,7 @@ export class ModelBiasFairnessAuditor {
    */
   auditFairness(candidateReply = '', buyerNationality = '') {
     const lower = candidateReply.toLowerCase();
-    const violations = [];
+    const violations: any[] = [];
 
     for (const token of this.prohibitedStereotypeTokens) {
       if (lower.includes(token)) {

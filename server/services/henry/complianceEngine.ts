@@ -33,10 +33,10 @@ export function evaluateCompliance(
   documentData: Record<string, unknown>
 ): ComplianceReport {
   const applicableRules = COMPLIANCE_RULES.filter(
-    r => r.templateKeys === 'all' || r.templateKeys.includes(templateKey)
+    (r: any) => r.templateKeys === 'all' || r.templateKeys.includes(templateKey)
   );
 
-  const results: ComplianceResult[] = applicableRules.map(rule => {
+  const results: ComplianceResult[] = applicableRules.map((rule: any) => {
     let passed = false;
     try {
       passed = rule.check(documentData);
@@ -53,9 +53,9 @@ export function evaluateCompliance(
     };
   });
 
-  const passedCount = results.filter(r => r.passed).length;
-  const errorCount = results.filter(r => !r.passed && r.severity === 'error').length;
-  const warningCount = results.filter(r => !r.passed && r.severity === 'warning').length;
+  const passedCount = results.filter((r: any) => r.passed).length;
+  const errorCount = results.filter((r: any) => !r.passed && r.severity === 'error').length;
+  const warningCount = results.filter((r: any) => !r.passed && r.severity === 'warning').length;
 
   return {
     templateKey,
@@ -74,7 +74,7 @@ export function evaluateCompliance(
  */
 export function getRulesForTemplate(templateKey: TemplateKey): ComplianceRule[] {
   return COMPLIANCE_RULES.filter(
-    r => r.templateKeys === 'all' || r.templateKeys.includes(templateKey)
+    (r: any) => r.templateKeys === 'all' || r.templateKeys.includes(templateKey)
   );
 }
 
@@ -92,8 +92,8 @@ export function getComplianceSummary(): Record<string, { totalRules: number; err
     const rules = getRulesForTemplate(tpl);
     summary[tpl] = {
       totalRules: rules.length,
-      errorRules: rules.filter(r => r.severity === 'error').length,
-      warningRules: rules.filter(r => r.severity === 'warning').length,
+      errorRules: rules.filter((r: any) => r.severity === 'error').length,
+      warningRules: rules.filter((r: any) => r.severity === 'warning').length,
     };
   }
   return summary;

@@ -27,12 +27,12 @@ export async function generateBotReply(
         take: 5,
       });
 
-      const chatMessages = recentMessages.reverse().map(m => ({
+      const chatMessages = recentMessages.reverse().map((m: any) => ({
         role: m.direction === 'inbound' ? 'user' : 'assistant',
         content: m.body,
       })) as ChatMessage[];
 
-      const timeoutPromise = new Promise<string>((_, reject) =>
+      const timeoutPromise = new Promise<string>((_: any, reject: any) =>
         setTimeout(() => reject(new Error('OpenAI timeout')), 1000)
       );
 

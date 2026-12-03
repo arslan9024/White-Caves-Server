@@ -43,20 +43,20 @@ router.get(
 
     if (pillar && pillar !== 'all') {
       result = result.filter(
-        t =>
+        (t: any) =>
           t.pillarId === pillar || t.pillarName.toLowerCase().includes(String(pillar).toLowerCase())
       );
     }
     if (category && category !== 'all') {
-      result = result.filter(t => t.category === category);
+      result = result.filter((t: any) => t.category === category);
     }
     if (status && status !== 'all') {
-      result = result.filter(t => t.status === status);
+      result = result.filter((t: any) => t.status === status);
     }
     if (search && typeof search === 'string') {
       const q = search.toLowerCase();
       result = result.filter(
-        t =>
+        (t: any) =>
           t.title.toLowerCase().includes(q) ||
           t.taskCode.toLowerCase().includes(q) ||
           t.description.toLowerCase().includes(q)
@@ -81,7 +81,7 @@ router.get(
       return res.status(400).json({ success: false, error: 'Task ID is required.' });
     }
     const task = inMemoryTasks.find(
-      t => t._id.toLowerCase() === id.toLowerCase() || t.taskCode.toLowerCase() === id.toLowerCase()
+      (t: any) => t._id.toLowerCase() === id.toLowerCase() || t.taskCode.toLowerCase() === id.toLowerCase()
     );
 
     if (!task) {
@@ -149,7 +149,7 @@ router.post(
     const { awardedXp, outputs = {}, entityId } = req.body;
 
     const taskIndex = inMemoryTasks.findIndex(
-      t => t._id.toLowerCase() === id.toLowerCase() || t.taskCode.toLowerCase() === id.toLowerCase()
+      (t: any) => t._id.toLowerCase() === id.toLowerCase() || t.taskCode.toLowerCase() === id.toLowerCase()
     );
 
     if (taskIndex === -1) {

@@ -122,8 +122,8 @@ export const broadcastMessages = async (req: Request, res: Response) => {
 
     messageBridge
       .broadcast({ phoneNumbers: cleanNumbers, message: broadcastMessage })
-      .then(results => {
-        const failed = results.filter(r => r.error).length;
+      .then((results: any) => {
+        const failed = results.filter((r: any) => r.error).length;
         log.warn(`[Linda] Broadcast complete: ${results.length - failed} sent, ${failed} failed`);
         getSocketServer()?.emitLindaMessage({
           id: `broadcast_${Date.now()}`,
@@ -135,7 +135,7 @@ export const broadcastMessages = async (req: Request, res: Response) => {
         });
         if (mode === 'shadow') emitLindaParitySnapshot(buildLindaParitySnapshot('route_broadcast', linda, mode));
       })
-      .catch(err => log.error('[Linda] Broadcast error:', err));
+      .catch((err: any) => log.error('[Linda] Broadcast error:', err));
   } catch (err: any) {
     res.status(500).json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' });
   }
@@ -202,7 +202,7 @@ export const webhookIngestion = async (req: Request, res: Response) => {
       emitLindaParitySnapshot(buildLindaParitySnapshot('route_webhook_poll', linda, mode));
     }
 
-    const processedMessages = messages.map(msg => {
+    const processedMessages = messages.map((msg: any) => {
       const payload = { ...msg };
       getSocketServer()?.emitLindaMessage(payload);
       return {

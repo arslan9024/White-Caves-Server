@@ -23,6 +23,14 @@
 import CacheManager from '../../core/CacheManager.js';
 
 class GorahaServicesBridge {
+  googleServiceAccountManager: any;
+  googleContactsBridge: any;
+  cache: any;
+  contactStatsCache: any;
+  accountStatusCache: any;
+  cacheTimestamp: any;
+  logger: any;
+
   constructor() {
     this.googleServiceAccountManager = null;
     this.googleContactsBridge = null;
@@ -47,10 +55,10 @@ class GorahaServicesBridge {
    */
   createLogger() {
     return {
-      debug: (msg) => process.env.LOG_LEVEL === 'debug' && console.log(`🔗 [GORAHA] ${msg}`),
-      info: (msg) => console.log(`ℹ️  [GORAHA] ${msg}`),
-      warn: (msg) => console.warn(`⚠️  [GORAHA] ${msg}`),
-      error: (msg) => console.error(`❌ [GORAHA] ${msg}`),
+      debug: (msg: any) => process.env.LOG_LEVEL === 'debug' && console.log(`🔗 [GORAHA] ${msg}`),
+      info: (msg: any) => console.log(`ℹ️  [GORAHA] ${msg}`),
+      warn: (msg: any) => console.warn(`⚠️  [GORAHA] ${msg}`),
+      error: (msg: any) => console.error(`❌ [GORAHA] ${msg}`),
     };
   }
 
@@ -60,7 +68,7 @@ class GorahaServicesBridge {
    * @param {GoogleContactsBridge} gcb - Contacts API bridge (optional, can be null)
    * @returns {Promise<boolean>} - True if initialized successfully
    */
-  async initialize(gsam, gcb) {
+  async initialize(gsam: any, gcb: any) {
     try {
       if (!gsam) {
         throw new Error('GoogleServiceAccountManager is required');
@@ -125,7 +133,7 @@ class GorahaServicesBridge {
           const d2SecurityCount = d2SecurityContacts.length;
 
           // Create stats object
-          const stats = {
+          const stats: Record<string, any> = {
             total: totalCount,
             d2SecurityCount: d2SecurityCount,
             lastFetched: new Date(),
@@ -144,7 +152,7 @@ class GorahaServicesBridge {
             ...stats,
             cached: false,
           };
-        } catch (bridgeError) {
+        } catch (bridgeError: any) {
           this.logger.warn(`GoogleContactsBridge API call failed: ${bridgeError.message}`);
           // Fall through to direct API approach below
         }
@@ -326,7 +334,7 @@ class GorahaServicesBridge {
           try {
             const testResult = await this.googleContactsBridge.listAllContacts({ pageSize: 1 });
             apiAccessValid = testResult.totalCount !== undefined;
-          } catch (testError) {
+          } catch (testError: any) {
             this.logger.debug(`API test via contact listing failed: ${testError.message}`);
             apiAccessValid = false;
           }
@@ -336,7 +344,7 @@ class GorahaServicesBridge {
         try {
           const testResult = await this.googleContactsBridge.listAllContacts({ pageSize: 1 });
           apiAccessValid = testResult.totalCount !== undefined;
-        } catch (testError) {
+        } catch (testError: any) {
           this.logger.debug(`API access test failed: ${testError.message}`);
           apiAccessValid = false;
         }
@@ -386,7 +394,7 @@ class GorahaServicesBridge {
   /**
    * Clear contact stats cache (force next call to fetch from API)
    */
-  clearCache() {
+  _clearContactStatsCache() {
     this.contactStatsCache = null;
     this.cacheTimestamp = null;
     this.logger.debug('Contact stats cache cleared');
@@ -413,7 +421,7 @@ class GorahaServicesBridge {
    * @param {boolean} forceRefresh - Force API call
    * @returns {Promise<Object>} - {contacts: Array, totalMatched: number, filterString: string, lastFetched: timestamp, error?: string}
    */
-  async getFilteredContacts(filterString, forceRefresh = false) {
+  async getFilteredContacts(filterString: any, forceRefresh = false) {
     try {
       if (!filterString || filterString.trim().length === 0) {
         return {
@@ -445,7 +453,7 @@ class GorahaServicesBridge {
           // Search for contacts matching the filter string
           const filteredContacts = await this.googleContactsBridge.searchContacts(filterString);
           
-          const result = {
+          const result: Record<string, any> = {
             contacts: filteredContacts || [],
             totalMatched: (filteredContacts || []).length,
             filterString: filterString,
@@ -458,7 +466,7 @@ class GorahaServicesBridge {
           this.cache.set(cacheKey, result, 1800);
 
           return result;
-        } catch (bridgeError) {
+        } catch (bridgeError: any) {
           this.logger.warn(`GoogleContactsBridge filter search failed: ${bridgeError.message}`);
           // Fall through to direct API approach
         }
@@ -468,7 +476,7 @@ class GorahaServicesBridge {
       this.logger.debug('Using direct Google People API for filtered search...');
       const filteredContacts = await this._searchContactsViaDirectAPI(filterString);
 
-      const result = {
+      const result: Record<string, any> = {
         contacts: filteredContacts || [],
         totalMatched: (filteredContacts || []).length,
         filterString: filterString,
@@ -501,7 +509,7 @@ class GorahaServicesBridge {
    * @param {string} searchString - String to search for
    * @returns {Promise<Array>} - Array of matching contacts
    */
-  async _searchContactsViaDirectAPI(searchString) {
+  async _searchContactsViaDirectAPI(searchString: any) {
     try {
       const credentials = await this.googleServiceAccountManager.getCredentials('goraha');
       
@@ -540,6 +548,8 @@ class GorahaServicesBridge {
    */
   clearCache() {
     this.cache.clear();
+    this.contactStatsCache = null;
+    this.cacheTimestamp = null;
     this.logger.info('GorahaServicesBridge cache cleared');
   }
 
@@ -547,9 +557,9 @@ class GorahaServicesBridge {
    * Phase 29: Clear specific cache pattern
    * @param {string} pattern - Cache key pattern (e.g., 'goraha:filter:*')
    */
-  clearCacheByPattern(pattern) {
+  clearCacheByPattern(pattern: any) {
     const keys = this.cache.keys(pattern);
-    keys.forEach(key => this.cache.delete(key));
+    keys.forEach((key: any) => this.cache.delete(key));
     this.logger.info(`Cleared ${keys.length} cache entries matching: ${pattern}`);
   }
 

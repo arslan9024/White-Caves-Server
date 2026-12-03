@@ -1,4 +1,9 @@
 class MessageRouter {
+  routes: any;
+  defaultHandler: any;
+  autoReplies: any;
+  blockedPatterns: any;
+
   constructor() {
     this.routes = [];
     this.defaultHandler = null;
@@ -6,7 +11,7 @@ class MessageRouter {
     this.blockedPatterns = [];
   }
 
-  addRoute(pattern, handler, options = {}) {
+  addRoute(pattern: any, handler: any, options: Record<string, any> = {}) {
     this.routes.push({
       pattern: typeof pattern === 'string' ? new RegExp(pattern, 'i') : pattern,
       handler,
@@ -14,14 +19,14 @@ class MessageRouter {
       type: options.type || 'text',
       description: options.description || ''
     });
-    this.routes.sort((a, b) => b.priority - a.priority);
+    this.routes.sort((a: any, b: any) => b.priority - a.priority);
   }
 
-  setDefaultHandler(handler) {
+  setDefaultHandler(handler: any) {
     this.defaultHandler = handler;
   }
 
-  addAutoReply(trigger, response, options = {}) {
+  addAutoReply(trigger: any, response: any, options: Record<string, any> = {}) {
     this.autoReplies.set(trigger.toLowerCase(), {
       response,
       caseSensitive: options.caseSensitive || false,
@@ -29,17 +34,17 @@ class MessageRouter {
     });
   }
 
-  addBlockedPattern(pattern) {
+  addBlockedPattern(pattern: any) {
     this.blockedPatterns.push(
       typeof pattern === 'string' ? new RegExp(pattern, 'i') : pattern
     );
   }
 
-  isBlocked(message) {
-    return this.blockedPatterns.some(pattern => pattern.test(message));
+  isBlocked(message: any) {
+    return this.blockedPatterns.some((pattern: any) => pattern.test(message));
   }
 
-  async route(msg, context = {}) {
+  async route(msg: any, context: Record<string, any> = {}) {
     const body = msg.body || '';
     const type = msg.type || 'chat';
     const from = msg.from || '';
@@ -94,33 +99,33 @@ class MessageRouter {
   setupDefaultRoutes() {
     this.addAutoReply('ping', 'pong', { exactMatch: true });
     
-    this.addRoute(/^!help$/i, async (msg) => {
+    this.addRoute(/^!help$/i, async (msg: any) => {
       await msg.reply('Available commands:\n!help - Show this message\n!status - Check bot status');
     }, { priority: 100, description: 'Help command' });
 
-    this.addRoute(/^!status$/i, async (msg) => {
+    this.addRoute(/^!status$/i, async (msg: any) => {
       await msg.reply('Bot is online and running.');
     }, { priority: 100, description: 'Status command' });
 
-    this.addRoute(/^(السلام عليكم|مرحبا|اهلا)/i, async (msg) => {
+    this.addRoute(/^(السلام عليكم|مرحبا|اهلا)/i, async (msg: any) => {
       await msg.reply('وعليكم السلام ورحمة الله وبركاته');
     }, { priority: 50, description: 'Arabic greeting' });
 
-    this.addRoute(/^(hello|hi|hey)\b/i, async (msg) => {
+    this.addRoute(/^(hello|hi|hey)\b/i, async (msg: any) => {
       await msg.reply('Hello! How can I help you today?');
     }, { priority: 50, description: 'English greeting' });
   }
 
-  setupPropertyRoutes(propertyHandler) {
-    this.addRoute(/property|house|villa|apartment|flat|unit/i, async (msg, context) => {
+  setupPropertyRoutes(propertyHandler: any) {
+    this.addRoute(/property|house|villa|apartment|flat|unit/i, async (msg: any, context: any) => {
       return propertyHandler.handleInquiry(msg, context);
     }, { priority: 30, description: 'Property inquiry' });
 
-    this.addRoute(/price|cost|rent|buy|sale/i, async (msg, context) => {
+    this.addRoute(/price|cost|rent|buy|sale/i, async (msg: any, context: any) => {
       return propertyHandler.handlePriceInquiry(msg, context);
     }, { priority: 25, description: 'Price inquiry' });
 
-    this.addRoute(/view|visit|viewing|schedule|appointment/i, async (msg, context) => {
+    this.addRoute(/view|visit|viewing|schedule|appointment/i, async (msg: any, context: any) => {
       return propertyHandler.handleViewingRequest(msg, context);
     }, { priority: 20, description: 'Viewing request' });
   }
@@ -130,7 +135,7 @@ class MessageRouter {
       totalRoutes: this.routes.length,
       autoReplies: this.autoReplies.size,
       blockedPatterns: this.blockedPatterns.length,
-      routes: this.routes.map(r => ({
+      routes: this.routes.map((r: any) => ({
         pattern: r.pattern.toString(),
         priority: r.priority,
         type: r.type,

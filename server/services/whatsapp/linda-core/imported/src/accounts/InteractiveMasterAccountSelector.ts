@@ -20,6 +20,12 @@ import chalk from 'chalk';
 import { SessionStateManager } from '../sessions/SessionStateManager.js';
 
 class InteractiveMasterAccountSelector {
+  rl: any;
+  selectedMasterNumber: any;
+  isSelecting: any;
+  sessionStateManager: any;
+  logBot: any;
+
   constructor(sessionStateManager = null, logBotFn = null) {
     this.rl = null;
     this.selectedMasterNumber = null;
@@ -44,9 +50,9 @@ class InteractiveMasterAccountSelector {
   /**
    * Ask user a yes/no question
    */
-  async askYesNo(question) {
-    return new Promise((resolve) => {
-      this.rl.question(question + ' (y/n): ', (answer) => {
+  async askYesNo(question: any) {
+    return new Promise((resolve: any) => {
+      this.rl.question(question + ' (y/n): ', (answer: any) => {
         resolve(answer.toLowerCase() === 'y');
       });
     });
@@ -55,9 +61,9 @@ class InteractiveMasterAccountSelector {
   /**
    * Ask user for input
    */
-  async askQuestion(question) {
-    return new Promise((resolve) => {
-      this.rl.question(question, (answer) => {
+  async askQuestion(question: any) {
+    return new Promise((resolve: any) => {
+      this.rl.question(question, (answer: any) => {
         resolve(answer.trim());
       });
     });
@@ -89,7 +95,7 @@ class InteractiveMasterAccountSelector {
   /**
    * Get the master WhatsApp number from user (with session state recovery)
    */
-  async getMasterPhoneNumber() {
+  async getMasterPhoneNumber(): Promise<any> {
     // STEP 1: Load session state
     await this.sessionStateManager.loadState();
     
@@ -143,7 +149,7 @@ class InteractiveMasterAccountSelector {
   /**
    * Prompt user to enter phone number with validation
    */
-  async enterPhoneNumber() {
+  async enterPhoneNumber(): Promise<any> {
     const number = await this.askQuestion(`\nEnter your WhatsApp phone number (e.g., +971505760056): `);
     
     // Basic validation
@@ -161,7 +167,7 @@ class InteractiveMasterAccountSelector {
   /**
    * Validate phone number format
    */
-  validatePhoneNumber(number) {
+  validatePhoneNumber(number: any) {
     // Accept: +[digits] or [digits only]
     const phoneRegex = /^(\+?\d{10,15})$/;
     return phoneRegex.test(number.replace(/\s/g, ''));
@@ -170,7 +176,7 @@ class InteractiveMasterAccountSelector {
   /**
    * Normalize phone number to +[country][number] format
    */
-  normalizePhoneNumber(number) {
+  normalizePhoneNumber(number: any) {
     let cleaned = number.replace(/[\s\-\(\)]/g, '');
     
     // If already starts with +, return as-is
@@ -192,7 +198,7 @@ class InteractiveMasterAccountSelector {
   /**
    * Guide user through QR code linking process
    */
-  async guideQRCodeLinking(phoneNumber, qrCodeFn) {
+  async guideQRCodeLinking(phoneNumber: any, qrCodeFn: any) {
     this.initializeInput();
 
     console.log(`\n╔════════════════════════════════════════════════════════════╗`);
@@ -224,7 +230,7 @@ class InteractiveMasterAccountSelector {
   /**
    * Show recovery menu if QR linking failed
    */
-  async showRecoveryMenu() {
+  async showRecoveryMenu(): Promise<any> {
     this.initializeInput();
 
     console.log(`\n╔════════════════════════════════════════════════════════════╗`);
@@ -296,7 +302,7 @@ class InteractiveMasterAccountSelector {
   /**
    * Show success message after linking
    */
-  showSuccessMessage(phoneNumber) {
+  showSuccessMessage(phoneNumber: any) {
     console.log(`\n╔════════════════════════════════════════════════════════════╗`);
     console.log(`║              ✅ DEVICE LINKED SUCCESSFULLY!              ║`);
     console.log(`╚════════════════════════════════════════════════════════════╝\n`);
@@ -317,8 +323,8 @@ class InteractiveMasterAccountSelector {
   /**
    * Sleep for a given milliseconds
    */
-  sleep(ms) {
-    return new Promise(resolve => setTimeout(resolve, ms));
+  sleep(ms: any) {
+    return new Promise((resolve: any) => setTimeout(resolve, ms));
   }
 
   /**

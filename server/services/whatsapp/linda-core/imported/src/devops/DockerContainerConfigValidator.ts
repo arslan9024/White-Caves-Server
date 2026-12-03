@@ -6,6 +6,8 @@
  */
 
 export class DockerContainerConfigValidator {
+  requiredChromiumFlags: any;
+
   constructor() {
     this.requiredChromiumFlags = [
       '--no-sandbox',
@@ -20,8 +22,8 @@ export class DockerContainerConfigValidator {
    * @param {Array<string>} args
    * @returns {{ valid: boolean, missingFlags: Array<string> }}
    */
-  validateLaunchArgs(args = []) {
-    const missing = [];
+  validateLaunchArgs(args: any[] = []) {
+    const missing: any[] = [];
     for (const flag of this.requiredChromiumFlags) {
       if (!args.includes(flag)) {
         missing.push(flag);

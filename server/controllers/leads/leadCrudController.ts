@@ -99,7 +99,7 @@ export async function createLead(req: RouteRequest, res: Response): Promise<void
         html: template.html,
         text: template.text,
         tags: [{ name: 'type', value: 'lead_assigned' }],
-      }).catch(err => log.error('[email] leadAssigned send failed:', err));
+      }).catch((err: any) => log.error('[email] leadAssigned send failed:', err));
     } catch (err: any) {
       log.error('[email] leadAssigned import failed:', err);
     }
@@ -267,7 +267,7 @@ export async function deleteLead(req: RouteRequest, res: Response): Promise<void
     throw new AppError('You do not have permission to delete this lead', 403);
   }
 
-  await prisma.$transaction(async tx => {
+  await prisma.$transaction(async (tx: any) => {
     await tx.commission.updateMany({ where: { leadId: id }, data: { leadId: null } });
     await tx.activity.deleteMany({ where: { leadId: id } });
     await tx.lead.delete({ where: { id } });

@@ -6,7 +6,7 @@ router.get('/users', async (req: any, res: any) => {
   try {
     const { page = 1, limit = 20, role, kycStatus, search } = req.query;
     
-    const query = { isActive: true };
+    const query: Record<string, any> = { isActive: true };
     if (role) query.role = role;
     if (kycStatus) query.kycStatus = kycStatus;
     if (search) {
@@ -36,7 +36,7 @@ router.get('/users', async (req: any, res: any) => {
 
 router.get('/users/stats', async (req: any, res: any) => {
   try {
-    const roleStats = await User.getRoleStats();
+    const roleStats = await (User as any).getRoleStats();
     const kycStats = await User.aggregate([
       { $match: { isActive: true } },
       { $group: { _id: '$kycStatus', count: { $sum: 1 } } }
@@ -93,7 +93,7 @@ router.get('/leads', async (req: any, res: any) => {
   try {
     const { page = 1, limit = 20, status, source, stage, minScore, search } = req.query;
     
-    const query = { isActive: true };
+    const query: Record<string, any> = { isActive: true };
     if (status) query.status = status;
     if (source) query.source = source;
     if (stage) query.stage = stage;
@@ -126,17 +126,17 @@ router.get('/leads', async (req: any, res: any) => {
 router.get('/leads/stats', async (req: any, res: any) => {
   try {
     const [byStatus, bySource, byStage, avgScore, total] = await Promise.all([
-      Lead.getLeadsByStatus(),
-      Lead.getLeadsBySource(),
+      (Lead as any).getLeadsByStatus(),
+      (Lead as any).getLeadsBySource(),
       Lead.aggregate([
         { $match: { isActive: true } },
         { $group: { _id: '$stage', count: { $sum: 1 } } }
       ]),
-      Lead.getAverageScore(),
+      (Lead as any).getAverageScore(),
       Lead.countDocuments({ isActive: true })
     ]);
     
-    const conversionRate = await Lead.getConversionRate();
+    const conversionRate = await (Lead as any).getConversionRate();
     
     res.json({ success: true, data: { byStatus, bySource, byStage, avgScore: avgScore[0]?.avgScore || 0, conversionRate, total } });
   } catch (error: any) {

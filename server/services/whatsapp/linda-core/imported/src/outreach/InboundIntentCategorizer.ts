@@ -66,10 +66,10 @@ export class InboundIntentCategorizer {
 
     // Check categories with priority: Broker -> Seller -> Landlord -> Buyer -> Tenant
     for (const [key, keywords] of Object.entries(CATEGORY_PATTERNS)) {
-      const matches = keywords.filter(kw => lower.includes(kw));
+      const matches = keywords.filter((kw: any) => lower.includes(kw));
       if (matches.length > 0) {
         const confidence = Math.min(0.98, 0.70 + (matches.length * 0.1));
-        const category = RE_INTENT_CATEGORIES[key];
+        const category = (RE_INTENT_CATEGORIES as Record<string, any>)[key];
         const isHighPriority = category === RE_INTENT_CATEGORIES.SELLER || 
                                (category === RE_INTENT_CATEGORIES.BUYER && (lower.includes('cash') || lower.includes('ready') || lower.includes('كاش')));
         return {
@@ -91,7 +91,7 @@ export class InboundIntentCategorizer {
    * @param {import('./BroadcastListManager.js').BroadcastListManager} broadcastManager
    * @returns {{ phone: string, category: string, confidence: number, isHighPriority: boolean }}
    */
-  categorizeAndEnroll(phone, text, broadcastManager) {
+  categorizeAndEnroll(phone: any, text: any, broadcastManager: any) {
     const result = this.categorize(text);
     if (broadcastManager && typeof broadcastManager.addRecipient === 'function') {
       const listName = `LIST_${result.category.toUpperCase().replace(/\s+/g, '_')}`;

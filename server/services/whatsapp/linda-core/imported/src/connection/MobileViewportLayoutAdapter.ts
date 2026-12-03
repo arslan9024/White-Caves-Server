@@ -6,6 +6,8 @@
  */
 
 export class MobileViewportLayoutAdapter {
+  breakpoints: any;
+
   constructor() {
     this.breakpoints = {
       mobileMax: 640,

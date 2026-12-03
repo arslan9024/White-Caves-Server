@@ -14,7 +14,7 @@ export class ReraContractMetadataPreparer {
     budgetMaxAed,
     communityPreferences = [],
     brokerBrdId,
-  }) {
+  }: any) {
     if (!buyerName || !buyerPhone) throw new Error('buyerName and buyerPhone are required for Form B');
 
     return {

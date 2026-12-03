@@ -24,7 +24,11 @@
  */
 
 class ReportGenerator {
-  constructor(analyticsManager, uptimeTracker) {
+  analytics: any;
+  uptime: any;
+  enableLogging: any;
+
+  constructor(analyticsManager: any, uptimeTracker: any) {
     this.analytics = analyticsManager;
     this.uptime = uptimeTracker;
     this.enableLogging = true;
@@ -138,7 +142,7 @@ class ReportGenerator {
           offline: systemReport.accounts.offline,
           total: systemReport.accounts.total
         },
-        breakdown: accountsSummary.map(acc => ({
+        breakdown: accountsSummary.map((acc: any) => ({
           accountId: acc.accountId,
           status: acc.currentStatus,
           uptime: acc.uptime.percentage,
@@ -159,7 +163,7 @@ class ReportGenerator {
   generateIncidentReport(accountId = null) {
     const analytics = this.analytics.getAllMetrics();
 
-    let incidents = [];
+    let incidents: any[] = [];
 
     if (accountId) {
       const accountReport = this.uptime.getAccountUptimeReport(accountId);
@@ -168,7 +172,7 @@ class ReportGenerator {
       incidents = this.uptime.getSystemUptimeReport().statusChanges || [];
     }
 
-    const downtimeIncidents = incidents.filter(i => i.status === 'offline' || i.status === 'degraded');
+    const downtimeIncidents = incidents.filter((i: any) => i.status === 'offline' || i.status === 'degraded');
 
     return {
       reportType: 'INCIDENT_REPORT',
@@ -177,12 +181,12 @@ class ReportGenerator {
 
       incident_summary: {
         totalIncidents: downtimeIncidents.length,
-        resolvedIncidents: downtimeIncidents.filter(i => i.recovered).length,
-        activeIncidents: downtimeIncidents.filter(i => !i.recovered).length,
+        resolvedIncidents: downtimeIncidents.filter((i: any) => i.recovered).length,
+        activeIncidents: downtimeIncidents.filter((i: any) => !i.recovered).length,
         avgResolutionTime: this._calculateAvgResolution(downtimeIncidents)
       },
 
-      incidents: downtimeIncidents.slice(-20).map(incident => ({
+      incidents: downtimeIncidents.slice(-20).map((incident: any) => ({
         timestamp: incident.timestamp,
         status: incident.status,
         reason: incident.reason,
@@ -263,7 +267,7 @@ class ReportGenerator {
       }
     };
 
-    const overallStatus = Object.values(checks).every(c => c.status === 'healthy') ? 'HEALTHY' : 'DEGRADED';
+    const overallStatus = Object.values(checks).every((c: any) => c.status === 'healthy') ? 'HEALTHY' : 'DEGRADED';
 
     return {
       reportType: 'HEALTH_CHECK_REPORT',
@@ -279,18 +283,18 @@ class ReportGenerator {
   /**
    * Export report as JSON
    */
-  exportAsJSON(report) {
+  exportAsJSON(report: any) {
     return JSON.stringify(report, null, 2);
   }
 
   /**
    * Export report as CSV (flattened format)
    */
-  exportAsCSV(report) {
-    const lines = [];
+  exportAsCSV(report: any) {
+    const lines: any[] = [];
     lines.push('Metric,Value');
 
-    const flattenObject = (obj, prefix = '') => {
+    const flattenObject = (obj: any, prefix = '') => {
       for (const [key, value] of Object.entries(obj)) {
         const fullKey = prefix ? `${prefix}.${key}` : key;
         if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
@@ -311,7 +315,7 @@ class ReportGenerator {
   /**
    * Export report as formatted text
    */
-  exportAsText(report) {
+  exportAsText(report: any) {
     let text = '';
     text += '═'.repeat(80) + '\n';
     text += `${report.reportType}\n`;
@@ -329,7 +333,7 @@ class ReportGenerator {
 
   // ===== Helper Methods =====
 
-  _generateExecutiveSummary(summary) {
+  _generateExecutiveSummary(summary: any) {
     const messageRate = summary.messages && summary.messages.total > 0 
       ? `${summary.messages.total} messages processed` 
       : 'No messages';
@@ -341,47 +345,47 @@ class ReportGenerator {
     return `${messageRate}. ${errorStatus}. ${cacheStatus}.`;
   }
 
-  _calculateRate(total, seconds) {
+  _calculateRate(total: any, seconds: any) {
     return seconds > 0 ? (total / seconds).toFixed(2) : '0';
   }
 
-  _ratePerformance(percentage) {
+  _ratePerformance(percentage: any) {
     if (percentage >= 95) return 'excellent';
     if (percentage >= 80) return 'good';
     if (percentage >= 70) return 'fair';
     return 'poor';
   }
 
-  _calculateAvgDuration(operations) {
+  _calculateAvgDuration(operations: any) {
     if (operations.length === 0) return '0ms';
-    const sum = operations.reduce((acc, op) => acc + (op.duration || 0), 0);
+    const sum = operations.reduce((acc: any, op: any) => acc + (op.duration || 0), 0);
     return Math.round(sum / operations.length) + 'ms';
   }
 
-  _getRecentDatabaseErrors(operations) {
-    return operations.filter(op => !op.success).slice(-5);
+  _getRecentDatabaseErrors(operations: any) {
+    return operations.filter((op: any) => !op.success).slice(-5);
   }
 
-  _categorizeErrors(errors) {
-    const categories = {};
+  _categorizeErrors(errors: any) {
+    const categories: Record<string, any> = {};
     for (const error of errors) {
       categories[error.errorType] = (categories[error.errorType] || 0) + 1;
     }
     return categories;
   }
 
-  _getSeverityBreakdown(errors) {
+  _getSeverityBreakdown(errors: any) {
     const breakdown = { critical: 0, error: 0, warning: 0 };
     for (const error of errors) {
-      breakdown[error.severity] = (breakdown[error.severity] || 0) + 1;
+      (breakdown as Record<string, any>)[error.severity] = ((breakdown as Record<string, any>)[error.severity] || 0) + 1;
     }
     return breakdown;
   }
 
-  _analyzeErrorTrend(errors) {
+  _analyzeErrorTrend(errors: any) {
     const now = Date.now();
     const fiveMinutesAgo = now - 5 * 60000;
-    const recentErrors = errors.filter(e => new Date(e.timestamp).getTime() > fiveMinutesAgo).length;
+    const recentErrors = errors.filter((e: any) => new Date(e.timestamp).getTime() > fiveMinutesAgo).length;
     
     return {
       last5Minutes: recentErrors,
@@ -389,19 +393,19 @@ class ReportGenerator {
     };
   }
 
-  _getTopErrorTypes(errors) {
-    const types = {};
+  _getTopErrorTypes(errors: any) {
+    const types: Record<string, any> = {};
     for (const error of errors) {
       types[error.errorType] = (types[error.errorType] || 0) + 1;
     }
     return Object.entries(types)
-      .sort(([, a], [, b]) => b - a)
+      .sort(([, a]: any, [, b]: any) => b - a)
       .slice(0, 5)
-      .map(([type, count]) => ({ type, count }));
+      .map(([type, count]: any) => ({ type, count }));
   }
 
-  _generateRecommendations(summary, analytics) {
-    const recommendations = [];
+  _generateRecommendations(summary: any, analytics: any) {
+    const recommendations: any[] = [];
 
     if (summary.cache && parseFloat(summary.cache.hitRate) < 0.80) {
       recommendations.push('Increase cache TTL to improve hit rate');
@@ -428,22 +432,22 @@ class ReportGenerator {
       : ['System performing normally - continue monitoring'];
   }
 
-  _calculateAvgResolution(incidents) {
-    const resolved = incidents.filter(i => i.recovered);
+  _calculateAvgResolution(incidents: any) {
+    const resolved = incidents.filter((i: any) => i.recovered);
     if (resolved.length === 0) return 'N/A';
-    const total = resolved.reduce((sum, i) => sum + (i.duration || 0), 0);
+    const total = resolved.reduce((sum: any, i: any) => sum + (i.duration || 0), 0);
     return Math.round(total / resolved.length) + ' minutes';
   }
 
-  _determineSeverity(incident) {
+  _determineSeverity(incident: any) {
     if (incident.duration > 60) return 'high';
     if (incident.duration > 5) return 'medium';
     return 'low';
   }
 
-  _generateHealthySummary(checks) {
-    const statuses = Object.values(checks).map(c => c.status);
-    const degraded = statuses.filter(s => s !== 'healthy').length;
+  _generateHealthySummary(checks: any) {
+    const statuses = Object.values(checks).map((c: any) => c.status);
+    const degraded = statuses.filter((s: any) => s !== 'healthy').length;
 
     if (degraded === 0) {
       return 'All systems operational.';
@@ -456,7 +460,7 @@ class ReportGenerator {
     }
   }
 
-  _formatSection(key, value, indent = 0) {
+  _formatSection(key: any, value: any, indent = 0) {
     let text = '';
     const prefix = ' '.repeat(indent * 2);
     const maxIndent = 5; // Prevent infinite recursion

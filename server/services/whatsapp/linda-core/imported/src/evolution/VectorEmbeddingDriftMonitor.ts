@@ -8,7 +8,10 @@ export class VectorEmbeddingDriftMonitor {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  baselineMeanSimilarity: any;
+  driftThreshold: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.baselineMeanSimilarity = options.baselineMeanSimilarity || 0.78;
     this.driftThreshold = options.driftThreshold || 0.12;
   }
@@ -19,12 +22,12 @@ export class VectorEmbeddingDriftMonitor {
    * @param {Array<string>} [unmappedQueryTokens=[]]
    * @returns {Object}
    */
-  detectDrift(observedSimilarities = [], unmappedQueryTokens = []) {
+  detectDrift(observedSimilarities: any[] = [], unmappedQueryTokens: any[] = []) {
     if (observedSimilarities.length === 0) {
       return { isDriftDetected: false, meanSimilarity: this.baselineMeanSimilarity, driftDelta: 0 };
     }
 
-    const mean = observedSimilarities.reduce((a, b) => a + b, 0) / observedSimilarities.length;
+    const mean = observedSimilarities.reduce((a: any, b: any) => a + b, 0) / observedSimilarities.length;
     const delta = Math.abs(this.baselineMeanSimilarity - mean);
     const hasDrift = delta > this.driftThreshold || unmappedQueryTokens.length > 5;
 

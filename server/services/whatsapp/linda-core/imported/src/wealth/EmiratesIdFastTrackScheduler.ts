@@ -8,7 +8,9 @@ export class EmiratesIdFastTrackScheduler {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  icpCenters: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.icpCenters = options.icpCenters || [
       { id: 'AL_BARSHA', name: 'ICP Customer Happiness Center - Al Barsha', isVipCenter: true },
       { id: 'AL_RASHIDIYA', name: 'ICP Customer Happiness Center - Al Rashidiya', isVipCenter: true },
@@ -24,8 +26,8 @@ export class EmiratesIdFastTrackScheduler {
    * @param {Array<{ applicantName: string, passportNumber: string }>} params.applicants
    * @returns {Object}
    */
-  scheduleFastTrackBiometrics({ preferredCenterId, preferredDate, applicants = [] }) {
-    const center = this.icpCenters.find(c => c.id === preferredCenterId) || this.icpCenters[0];
+  scheduleFastTrackBiometrics({ preferredCenterId, preferredDate, applicants = [] }: any) {
+    const center = this.icpCenters.find((c: any) => c.id === preferredCenterId) || this.icpCenters[0];
     const totalApplicants = Math.max(1, applicants.length);
 
     return {

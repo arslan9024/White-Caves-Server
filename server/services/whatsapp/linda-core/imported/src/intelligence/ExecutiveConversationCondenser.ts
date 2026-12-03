@@ -7,13 +7,13 @@
  */
 
 export class ExecutiveConversationCondenser {
-  condenseChat(messages = []) {
+  condenseChat(messages: any[] = []) {
     if (!Array.isArray(messages) || messages.length === 0) {
       return { summary: 'No conversation history recorded.', bullets: [] };
     }
 
     const messageCount = messages.length;
-    const userMessages = messages.filter(m => m.fromMe === false || m.role === 'user');
+    const userMessages = messages.filter((m: any) => m.fromMe === false || m.role === 'user');
     const lastUserText = userMessages.length ? (userMessages[userMessages.length - 1].body || '') : '';
 
     const bullets = [

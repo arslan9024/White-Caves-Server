@@ -27,7 +27,7 @@ services.register('lidPhoneStore', lidPhoneStore);
  * @param {string|number} value
  * @returns {string}
  */
-export function normalizeDigits(value) {
+export function normalizeDigits(value: any) {
   return String(value || '').replace(/\D/g, '');
 }
 
@@ -38,7 +38,7 @@ export function normalizeDigits(value) {
  * @param {string} jid
  * @returns {boolean}
  */
-export function isLidJid(jid) {
+export function isLidJid(jid: any) {
   if (!jid || typeof jid !== 'string') {
     return false;
   }
@@ -57,7 +57,7 @@ export function isLidJid(jid) {
  * @param {string} fromJid
  * @returns {string}
  */
-export function extractSenderPhone(fromJid) {
+export function extractSenderPhone(fromJid: any) {
   if (!fromJid || typeof fromJid !== 'string') {
     return '';
   }
@@ -75,13 +75,13 @@ export function extractSenderPhone(fromJid) {
  * @param {string} text
  * @returns {string[]} Array of normalized E.164 phone numbers (e.g. ['+971589969886'])
  */
-export function extractPhonesFromText(text) {
+export function extractPhonesFromText(text: any) {
   if (!text || typeof text !== 'string') {
     return [];
   }
   const regex = /(?:\+?971[\s-]?5[0-9][\s-]?[0-9]{3}[\s-]?[0-9]{4}|05[0-9][\s-]?[0-9]{3}[\s-]?[0-9]{4}|\+?[1-9]\d{9,14})/g;
   const matches = text.match(regex) || [];
-  const results = [];
+  const results: any[] = [];
   for (const m of matches) {
     let digits = m.replace(/\D/g, '');
     if (digits.startsWith('05') && digits.length === 10) {
@@ -103,7 +103,7 @@ export function extractPhonesFromText(text) {
  * @param {string} text
  * @returns {boolean}
  */
-export function isDeviceLinkingRequest(text) {
+export function isDeviceLinkingRequest(text: any) {
   if (!text || typeof text !== 'string') {
     return false;
   }
@@ -154,7 +154,7 @@ export function isDeviceLinkingRequest(text) {
  * @param {Map<string, string>} [customStore] - Optional LID cache
  * @returns {Promise<{ phone: string|null, isLid: boolean, lidDigits: string }>}
  */
-export async function resolveSenderPhone(msg, primaryClient = null, accountConfigManager = null, customStore = null) {
+export async function resolveSenderPhone(msg: any, primaryClient: any = null, accountConfigManager: any = null, customStore: any = null) {
   const store = customStore || lidPhoneStore;
   const rawJid = msg?.author || msg?.from || '';
   const isLid = isLidJid(rawJid);
@@ -185,7 +185,7 @@ export async function resolveSenderPhone(msg, primaryClient = null, accountConfi
           return { phone, isLid: true, lidDigits: rawDigits };
         }
       }
-    } catch (_) {
+    } catch (_: any) {
       // Proceed to next fallback
     }
   }
@@ -211,7 +211,7 @@ export async function resolveSenderPhone(msg, primaryClient = null, accountConfi
           }
         }
       }
-    } catch (_) {
+    } catch (_: any) {
       // Proceed to next fallback
     }
   }
@@ -238,7 +238,7 @@ export async function resolveSenderPhone(msg, primaryClient = null, accountConfi
     const allAccounts = accountConfigManager.getAllAccounts?.() || [];
     for (const bPhone of bodyPhones) {
       const bDigits = normalizeDigits(bPhone);
-      const isConfigured = allAccounts.some(acc => normalizeDigits(acc.phoneNumber) === bDigits);
+      const isConfigured = allAccounts.some((acc: any) => normalizeDigits(acc.phoneNumber) === bDigits);
       if (isConfigured) {
         store.set(rawDigits, bPhone);
         return { phone: bPhone, isLid: true, lidDigits: rawDigits };
@@ -262,7 +262,7 @@ export async function resolveSenderPhone(msg, primaryClient = null, accountConfi
  * @param {Object} [deps.ssm]
  * @returns {Promise<boolean>}
  */
-export async function isAccountConnected(phoneNumber, deps = {}) {
+export async function isAccountConnected(phoneNumber: any, deps: Record<string, any> = {}) {
   const { clients, connManagers, dlm, ssm } = deps;
   const digits = normalizeDigits(phoneNumber);
   if (!digits) return false;
@@ -291,12 +291,12 @@ export async function isAccountConnected(phoneNumber, deps = {}) {
           try {
             const state = await Promise.race([
               Promise.resolve().then(() => client.getState()),
-              new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 2000)),
+              new Promise((_: any, reject: any) => setTimeout(() => reject(new Error('timeout')), 2000)),
             ]);
             if (state === 'CONNECTED') {
               return true;
             }
-          } catch (_) {
+          } catch (_: any) {
             // Ignore error/timeout
           }
         }

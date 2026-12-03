@@ -74,7 +74,7 @@ export const resolveProfileCompletion = (user: {
   };
 } => {
   const roleCategory = resolveProfileRoleCategory(user.role);
-  const schema = PROFILE_COMPLETION_SCHEMA[roleCategory];
+  const schema = (PROFILE_COMPLETION_SCHEMA as Record<string, any>)[roleCategory];
 
   const fieldValues: Record<ProfileCompletionField, boolean> = {
     name: typeof user.name === 'string' && user.name.trim().length > 0,
@@ -82,7 +82,7 @@ export const resolveProfileCompletion = (user: {
     department: typeof user.department === 'string' && user.department.trim().length > 0,
   };
 
-  const missingFields = schema.required.filter(field => !fieldValues[field]);
+  const missingFields = schema.required.filter((field: any) => !(fieldValues as Record<string, any>)[field]);
   const normalizedStatus = user.status?.toLowerCase().trim();
   const statusBlocksCompletion = normalizedStatus === 'pending' || normalizedStatus === 'suspended';
 

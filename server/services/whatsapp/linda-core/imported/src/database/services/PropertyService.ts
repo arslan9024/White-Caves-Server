@@ -16,7 +16,7 @@ class PropertyService {
    * Create new property
    * Validates: cluster exists, unit number unique in cluster, required fields
    */
-  static async createProperty(propertyData) {
+  static async createProperty(propertyData: any) {
     try {
       // Validate cluster exists
       const cluster = await Cluster.findById(propertyData.clusterId);
@@ -38,7 +38,7 @@ class PropertyService {
       const propertyId = `PROP-${propertyData.clusterId}-${propertyData.unitNumber}`.toUpperCase();
 
       // Create property
-      const property = new Property({
+      const property: any = new Property({
         propertyId,
         clusterId: propertyData.clusterId,
         unitNumber: propertyData.unitNumber,
@@ -80,9 +80,9 @@ class PropertyService {
   /**
    * Get property details with current tenant and owners
    */
-  static async getFullDetails(propertyId) {
+  static async getFullDetails(propertyId: any) {
     try {
-      const property = await Property.findOne({ propertyId })
+      const property: any = await Property.findOne({ propertyId })
         .populate('clusterId');
 
       if (!property) {
@@ -90,7 +90,7 @@ class PropertyService {
       }
 
       // Get current tenant
-      const tenancy = await PropertyTenancy.findOne({
+      const tenancy: any = await PropertyTenancy.findOne({
         propertyId: property._id,
         status: 'active'
       }).populate('personId');
@@ -113,7 +113,7 @@ class PropertyService {
           startDate: tenancy.contractStartDate,
           endDate: tenancy.contractEndDate
         } : null,
-        owners: ownerships.map(o => ({
+        owners: ownerships.map((o: any) => ({
           personId: o.personId._id,
           firstName: o.personId.firstName,
           lastName: o.personId.lastName,
@@ -128,9 +128,9 @@ class PropertyService {
   /**
    * Update property status
    */
-  static async updateStatus(propertyId, statusType, statusValue) {
+  static async updateStatus(propertyId: any, statusType: any, statusValue: any) {
     try {
-      const property = await Property.findOne({ propertyId });
+      const property: any = await Property.findOne({ propertyId });
       if (!property) {
         return { success: false, error: 'Property not found' };
       }
@@ -157,9 +157,9 @@ class PropertyService {
   /**
    * Update property valuation
    */
-  static async updateValuation(propertyId, newValue) {
+  static async updateValuation(propertyId: any, newValue: any) {
     try {
-      const property = await Property.findOne({ propertyId });
+      const property: any = await Property.findOne({ propertyId });
       if (!property) {
         return { success: false, error: 'Property not found' };
       }
@@ -181,9 +181,9 @@ class PropertyService {
   /**
    * Add image to property
    */
-  static async addImage(propertyId, imageUrl, caption = '') {
+  static async addImage(propertyId: any, imageUrl: any, caption = '') {
     try {
-      const property = await Property.findOne({ propertyId });
+      const property: any = await Property.findOne({ propertyId });
       if (!property) {
         return { success: false, error: 'Property not found' };
       }
@@ -209,9 +209,9 @@ class PropertyService {
   /**
    * Get available properties
    */
-  static async getAvailable(filter = {}) {
+  static async getAvailable(filter: Record<string, any> = {}) {
     try {
-      const query = {
+      const query: Record<string, any> = {
         availabilityStatus: 'available',
         ...filter
       };
@@ -223,7 +223,7 @@ class PropertyService {
       return {
         success: true,
         count: properties.length,
-        properties: properties.map(p => p.toObject())
+        properties: properties.map((p: any) => p.toObject())
       };
     } catch (error: any) {
       return { success: false, error: error.message };
@@ -233,9 +233,9 @@ class PropertyService {
   /**
    * Get occupied properties
    */
-  static async getOccupied(filter = {}) {
+  static async getOccupied(filter: Record<string, any> = {}) {
     try {
-      const query = {
+      const query: Record<string, any> = {
         occupancyStatus: 'occupied',
         ...filter
       };
@@ -247,7 +247,7 @@ class PropertyService {
       return {
         success: true,
         count: properties.length,
-        properties: properties.map(p => p.toObject())
+        properties: properties.map((p: any) => p.toObject())
       };
     } catch (error: any) {
       return { success: false, error: error.message };
@@ -257,9 +257,9 @@ class PropertyService {
   /**
    * Get vacant properties
    */
-  static async getVacant(filter = {}) {
+  static async getVacant(filter: Record<string, any> = {}) {
     try {
-      const query = {
+      const query: Record<string, any> = {
         occupancyStatus: 'vacant',
         ...filter
       };
@@ -271,7 +271,7 @@ class PropertyService {
       return {
         success: true,
         count: properties.length,
-        properties: properties.map(p => p.toObject())
+        properties: properties.map((p: any) => p.toObject())
       };
     } catch (error: any) {
       return { success: false, error: error.message };
@@ -281,9 +281,9 @@ class PropertyService {
   /**
    * Search properties in cluster
    */
-  static async searchInCluster(clusterId, filter = {}) {
+  static async searchInCluster(clusterId: any, filter: Record<string, any> = {}) {
     try {
-      const query = {
+      const query: Record<string, any> = {
         clusterId,
         ...filter
       };
@@ -295,7 +295,7 @@ class PropertyService {
       return {
         success: true,
         count: properties.length,
-        properties: properties.map(p => p.toObject())
+        properties: properties.map((p: any) => p.toObject())
       };
     } catch (error: any) {
       return { success: false, error: error.message };
@@ -305,9 +305,9 @@ class PropertyService {
   /**
    * Get by type (Studio, 1BR, 2BR, etc.)
    */
-  static async getByType(unitType, filter = {}) {
+  static async getByType(unitType: any, filter: Record<string, any> = {}) {
     try {
-      const query = {
+      const query: Record<string, any> = {
         unitType,
         ...filter
       };
@@ -319,7 +319,7 @@ class PropertyService {
       return {
         success: true,
         count: properties.length,
-        properties: properties.map(p => p.toObject())
+        properties: properties.map((p: any) => p.toObject())
       };
     } catch (error: any) {
       return { success: false, error: error.message };
@@ -329,9 +329,9 @@ class PropertyService {
   /**
    * Get by built-up area range
    */
-  static async getByAreaRange(minArea, maxArea, filter = {}) {
+  static async getByAreaRange(minArea: any, maxArea: any, filter: Record<string, any> = {}) {
     try {
-      const query = {
+      const query: Record<string, any> = {
         builtUpArea: { $gte: minArea, $lte: maxArea },
         ...filter
       };
@@ -343,7 +343,7 @@ class PropertyService {
       return {
         success: true,
         count: properties.length,
-        properties: properties.map(p => p.toObject())
+        properties: properties.map((p: any) => p.toObject())
       };
     } catch (error: any) {
       return { success: false, error: error.message };
@@ -353,9 +353,9 @@ class PropertyService {
   /**
    * Get by value range
    */
-  static async getByValueRange(minValue, maxValue, filter = {}) {
+  static async getByValueRange(minValue: any, maxValue: any, filter: Record<string, any> = {}) {
     try {
-      const query = {
+      const query: Record<string, any> = {
         estimatedValue: { $gte: minValue, $lte: maxValue },
         ...filter
       };
@@ -367,7 +367,7 @@ class PropertyService {
       return {
         success: true,
         count: properties.length,
-        properties: properties.map(p => p.toObject())
+        properties: properties.map((p: any) => p.toObject())
       };
     } catch (error: any) {
       return { success: false, error: error.message };
@@ -377,9 +377,9 @@ class PropertyService {
   /**
    * Get cluster portfolio statistics
    */
-  static async getClusterStats(clusterId) {
+  static async getClusterStats(clusterId: any) {
     try {
-      const stats = await QueryHelper.getClusterStats(Property, clusterId);
+      const stats = await (QueryHelper as any).getClusterStats(Property, clusterId);
 
       return {
         success: true,
@@ -454,9 +454,9 @@ class PropertyService {
   /**
    * Get property by ID
    */
-  static async findById(propertyId) {
+  static async findById(propertyId: any) {
     try {
-      const property = await Property.findOne({ propertyId })
+      const property: any = await Property.findOne({ propertyId })
         .populate('clusterId');
 
       return {
@@ -472,9 +472,9 @@ class PropertyService {
   /**
    * Delete property (only if no tenancies or ownerships)
    */
-  static async delete(propertyId) {
+  static async delete(propertyId: any) {
     try {
-      const property = await Property.findOne({ propertyId });
+      const property: any = await Property.findOne({ propertyId });
       if (!property) {
         return { success: false, error: 'Property not found' };
       }

@@ -23,7 +23,7 @@ export const generateTaxInvoice = async (
     let baseAmount = 0;
     let vatAmount = 0;
     
-    lineItems.forEach(item => {
+    lineItems.forEach((item: any) => {
       const itemBase = item.quantity * item.unitPrice;
       baseAmount += itemBase;
       const type = item.transactionType ? VATService.getTransactionType(item.transactionType) : VATService.getTransactionType('sale');
@@ -54,7 +54,7 @@ export const generateTaxInvoice = async (
         dueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days
         createdById: userId,
         invoiceLineItems: {
-          create: lineItems.map(item => ({
+          create: lineItems.map((item: any) => ({
             description: item.description,
             quantity: item.quantity,
             unitPrice: item.unitPrice,
@@ -69,7 +69,7 @@ export const generateTaxInvoice = async (
     const fileName = `invoice_${invoice.invoiceNumber}.pdf`;
     const filePath = path.join(uploadsDir, fileName);
 
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve: any, reject: any) => {
       const doc = new PDFDocument({ margin: 50 });
       const stream = fs.createWriteStream(filePath);
 
@@ -96,7 +96,7 @@ export const generateTaxInvoice = async (
       doc.moveDown(0.5);
       doc.font('Helvetica');
 
-      lineItems.forEach(item => {
+      lineItems.forEach((item: any) => {
         const itemTotal = item.quantity * item.unitPrice;
         doc.text(item.description, 50, doc.y, { continued: true, width: 250 });
         doc.text(item.quantity.toString(), 300, doc.y, { continued: true, width: 50 });
@@ -177,7 +177,7 @@ export async function generateInvoice(
       const fileName = `invoice_${invoiceNumber}.pdf`;
       const filePath = path.join(uploadsDir, fileName);
 
-      return new Promise((resolve, reject) => {
+      return new Promise((resolve: any, reject: any) => {
         const doc = new PDFDocument({ margin: 50 });
         const stream = fs.createWriteStream(filePath);
 

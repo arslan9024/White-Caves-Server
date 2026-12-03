@@ -7,7 +7,10 @@
  */
 
 export class ChromiumIdleGhostEmulation {
-  constructor({ minIntervalMs = 60000, maxIntervalMs = 180000 } = {}) {
+  minIntervalMs: any;
+  maxIntervalMs: any;
+
+  constructor({ minIntervalMs = 60000, maxIntervalMs = 180000 }: Record<string, any> = {}) {
     this.minIntervalMs = minIntervalMs;
     this.maxIntervalMs = maxIntervalMs;
   }

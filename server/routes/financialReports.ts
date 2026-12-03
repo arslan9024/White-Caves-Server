@@ -38,8 +38,8 @@ router.get(
       }),
     ]);
 
-    const totalRentalRevenueAED = rentPayments.reduce((sum, r) => sum + (r.amountAED || 0), 0);
-    const totalMaintenanceCostAED = maintenanceRecords.reduce((sum, m) => sum + (m.cost || 0), 0);
+    const totalRentalRevenueAED = rentPayments.reduce((sum: any, r: any) => sum + (r.amountAED || 0), 0);
+    const totalMaintenanceCostAED = maintenanceRecords.reduce((sum: any, m: any) => sum + (m.cost || 0), 0);
     const netOperatingIncomeAED = totalRentalRevenueAED - totalMaintenanceCostAED;
 
     res.status(200).json({
@@ -86,7 +86,7 @@ router.get(
 
     const incomeByLandlord: Record<string, { landlordName: string; activeLeasesCount: number; annualIncomeAED: number }> = {};
 
-    leases.forEach(l => {
+    leases.forEach((l: any) => {
       const id = l.landlordId || 'unknown';
       const annualRent = (l.monthlyRent || 0) * 12;
       if (!incomeByLandlord[id]) {
@@ -102,7 +102,7 @@ router.get(
 
     res.status(200).json({
       success: true,
-      data: Object.entries(incomeByLandlord).map(([id, stats]) => ({
+      data: Object.entries(incomeByLandlord).map(([id, stats]: any) => ({
         landlordId: id,
         ...stats,
       })),

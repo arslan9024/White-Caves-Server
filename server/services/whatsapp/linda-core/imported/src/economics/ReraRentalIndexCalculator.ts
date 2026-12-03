@@ -12,7 +12,7 @@ export class ReraRentalIndexCalculator {
    * @param {number} params.reraBenchmarkAverageRentAed
    * @returns {Object}
    */
-  calculateAllowableIncrease({ currentContractRentAed, reraBenchmarkAverageRentAed }) {
+  calculateAllowableIncrease({ currentContractRentAed, reraBenchmarkAverageRentAed }: any) {
     if (reraBenchmarkAverageRentAed <= 0 || currentContractRentAed <= 0) {
       return { allowableIncreasePct: 0, maxNewRentAed: currentContractRentAed, isIncreasePermitted: false };
     }

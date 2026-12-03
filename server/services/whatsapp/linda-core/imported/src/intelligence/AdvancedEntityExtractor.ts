@@ -16,6 +16,10 @@ import { parsePhoneNumber, isValidPhoneNumber } from 'libphonenumber-js';
 import { parse as parseDate, isValid as isValidDate } from 'date-fns';
 
 export class AdvancedEntityExtractor {
+  propertyKeywords: any;
+  projectNames: any;
+  currencyCodes: any;
+
   constructor() {
     this.propertyKeywords = [
       'villa', 'apartment', 'apt', 'studio', '1br', '1 br', '2br', '2 br', 
@@ -40,7 +44,7 @@ export class AdvancedEntityExtractor {
   /**
    * Extract all entities from message text
    */
-  extractAll(text, phoneNumber = null) {
+  extractAll(text: any, phoneNumber = null) {
     if (!text || typeof text !== 'string') {
       return {
         phones: [],
@@ -81,9 +85,9 @@ export class AdvancedEntityExtractor {
   /**
    * Extract and validate phone numbers
    */
-  extractPhones(text) {
+  extractPhones(text: any) {
     try {
-      const results = [];
+      const results: any[] = [];
       
       // International format: +971501234567
       const intlRegex = /\+\d{1,3}\d{6,14}/g;
@@ -129,7 +133,7 @@ export class AdvancedEntityExtractor {
       }
       
       // Remove duplicates based on value
-      return Array.from(new Map(results.map(r => [r.value, r])).values());
+      return Array.from(new Map(results.map((r: any) => [r.value, r])).values());
     } catch (error: any) {
       console.warn('⚠️ Phone extraction error:', error.message);
       return [];
@@ -139,11 +143,11 @@ export class AdvancedEntityExtractor {
   /**
    * Extract URLs
    */
-  extractUrls(text) {
+  extractUrls(text: any) {
     try {
       const urlRegex = /https?:\/\/[^\s]+|www\.[^\s]+/gi;
       const matches = text.matchAll(urlRegex);
-      const results = [];
+      const results: any[] = [];
       
       for (const match of matches) {
         const url = match[0];
@@ -170,11 +174,11 @@ export class AdvancedEntityExtractor {
   /**
    * Extract email addresses
    */
-  extractEmails(text) {
+  extractEmails(text: any) {
     try {
       const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
       const matches = text.matchAll(emailRegex);
-      const results = [];
+      const results: any[] = [];
       
       for (const match of matches) {
         const email = match[0];
@@ -188,7 +192,7 @@ export class AdvancedEntityExtractor {
         }
       }
       
-      return Array.from(new Map(results.map(r => [r.value, r])).values());
+      return Array.from(new Map(results.map((r: any) => [r.value, r])).values());
     } catch (error: any) {
       console.warn('⚠️ Email extraction error:', error.message);
       return [];
@@ -198,9 +202,9 @@ export class AdvancedEntityExtractor {
   /**
    * Extract dates
    */
-  extractDates(text) {
+  extractDates(text: any) {
     try {
-      const results = [];
+      const results: any[] = [];
       
       // ISO format: 2026-02-16, 2026/02/16
       const isoRegex = /(\d{4}[-\/]\d{2}[-\/]\d{2})/g;
@@ -266,9 +270,9 @@ export class AdvancedEntityExtractor {
   /**
    * Extract currency amounts
    */
-  extractCurrencies(text) {
+  extractCurrencies(text: any) {
     try {
-      const results = [];
+      const results: any[] = [];
       
       // Format: AED 100,000 or 100,000 AED or $100,000
       const currencyRegex = /(\$|aed|usd|eur|gbp)?\s*(\d{1,3}(?:[,\s]\d{3})*|\d+)\s*(aed|usd|eur|gbp)?/gi;
@@ -303,9 +307,9 @@ export class AdvancedEntityExtractor {
   /**
    * Extract property references
    */
-  extractProperties(text) {
+  extractProperties(text: any) {
     try {
-      const results = [];
+      const results: any[] = [];
       const lowerText = text.toLowerCase();
       
       // Find property types
@@ -338,7 +342,7 @@ export class AdvancedEntityExtractor {
   /**
    * Extract project name from text
    */
-  extractProject(text) {
+  extractProject(text: any) {
     try {
       const lowerText = text.toLowerCase();
       
@@ -357,16 +361,16 @@ export class AdvancedEntityExtractor {
   /**
    * Get extraction confidence score
    */
-  getConfidenceScore(extractionResult) {
+  getConfidenceScore(extractionResult: any) {
     try {
       const scores = [
-        extractionResult.phones.reduce((sum, p) => sum + p.confidence, 0) / Math.max(extractionResult.phones.length, 1),
-        extractionResult.emails.reduce((sum, e) => sum + e.confidence, 0) / Math.max(extractionResult.emails.length, 1),
-        extractionResult.urls.reduce((sum, u) => sum + u.confidence, 0) / Math.max(extractionResult.urls.length, 1),
+        extractionResult.phones.reduce((sum: any, p: any) => sum + p.confidence, 0) / Math.max(extractionResult.phones.length, 1),
+        extractionResult.emails.reduce((sum: any, e: any) => sum + e.confidence, 0) / Math.max(extractionResult.emails.length, 1),
+        extractionResult.urls.reduce((sum: any, u: any) => sum + u.confidence, 0) / Math.max(extractionResult.urls.length, 1),
       ];
       
-      return scores.filter(s => s > 0).length > 0 
-        ? scores.filter(s => s > 0).reduce((a, b) => a + b, 0) / scores.filter(s => s > 0).length
+      return scores.filter((s: any) => s > 0).length > 0 
+        ? scores.filter((s: any) => s > 0).reduce((a: any, b: any) => a + b, 0) / scores.filter((s: any) => s > 0).length
         : 0;
     } catch (error: any) {
       return 0;

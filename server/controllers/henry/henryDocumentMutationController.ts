@@ -33,14 +33,14 @@ export const saveDocument = asyncHandler(async (req: AuthRequest, res: Response)
   ) {
     throw new AppError('Original source required for archival', 400);
   }
-  const data = {
+  const data: Record<string, any> = {
     ...prepareDocument(req.body, ownerUserId),
     ...prepareSource(sources),
     ...(await validateDriveProvenance(ownerUserId, req.body.driveOrigin, sources)),
   };
   const links = await validateDocumentLinks(ownerUserId, req.body);
   const result = await vaultOperation('save', () =>
-    prisma.$transaction(async tx => {
+    prisma.$transaction(async (tx: any) => {
       const replacesId = req.body.replacesId ? documentId(req.body.replacesId) : null;
       if (replacesId) {
         const previous = await tx.henryScannedDocument.findFirst({
@@ -82,7 +82,7 @@ export const patchDocument = asyncHandler(async (req: AuthRequest, res: Response
   const data = prepareDocument(req.body, ownerUserId);
   const links = await validateDocumentLinks(ownerUserId, req.body);
   const row = await vaultOperation('update', () =>
-    prisma.$transaction(async tx => {
+    prisma.$transaction(async (tx: any) => {
       const found = await tx.henryScannedDocument.findFirst({
         where: { id, ownerUserId, docType: data.docType, ...activeDocumentFilter },
       });
@@ -115,7 +115,7 @@ export const patchDocumentReminder = asyncHandler(async (req: AuthRequest, res: 
   const id = documentId(req.params.id);
   vaultKey();
   await vaultOperation('reminder', () =>
-    prisma.$transaction(async tx => {
+    prisma.$transaction(async (tx: any) => {
       const changed = await tx.henryScannedDocument.updateMany({
         where: { id, ownerUserId, ...activeDocumentFilter },
         data: { reminderDismissedAt: req.body.dismissed === true ? new Date() : null },
@@ -135,7 +135,7 @@ export const deleteDocumentHandler = asyncHandler(async (req: AuthRequest, res: 
     throw new AppError('Explicit document deletion confirmation required', 400);
   }
   await vaultOperation('delete', () =>
-    prisma.$transaction(async tx => {
+    prisma.$transaction(async (tx: any) => {
       const deleted = await tx.henryScannedDocument.deleteMany({ where: { id, ownerUserId } });
       if (deleted.count !== 1) throw new AppError('Document not found', 404);
       await tx.henryDocumentAudit.create({

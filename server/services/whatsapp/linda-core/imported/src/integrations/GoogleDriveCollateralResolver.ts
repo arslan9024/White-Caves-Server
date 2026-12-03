@@ -14,7 +14,9 @@ export const DEFAULT_DRIVE_VAULT = Object.freeze({
 });
 
 export class GoogleDriveCollateralResolver {
-  constructor({ vault = DEFAULT_DRIVE_VAULT } = {}) {
+  vault: any;
+
+  constructor({ vault = DEFAULT_DRIVE_VAULT }: Record<string, any> = {}) {
     this.vault = { ...vault };
   }
 

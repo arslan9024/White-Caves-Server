@@ -30,7 +30,7 @@ function findZombieChromiumPids(sessionMarker: string): { pid: number; cmdLine: 
       { encoding: 'utf-8', timeout: 10_000 },
     );
 
-    const lines = raw.split('\n').filter((l) => l.trim().length > 0);
+    const lines = raw.split('\n').filter((l: any) => l.trim().length > 0);
 
     for (const line of lines) {
       // CSV columns: Node, CommandLine, ProcessId

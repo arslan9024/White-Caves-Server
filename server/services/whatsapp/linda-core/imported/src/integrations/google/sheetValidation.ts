@@ -26,7 +26,7 @@ import GoogleServiceAccountManager from './GoogleServiceAccountManager.js';
  * @param {boolean} [options.checkTabs=true] - Verify required tabs exist
  * @returns {Promise<Object>} Validation result
  */
-export async function validateSheetAccess(sheetId, options = {}) {
+export async function validateSheetAccess(sheetId: any, options: Record<string, any> = {}) {
   const {
     requireWrite = true,
     checkTabs = true,
@@ -35,7 +35,7 @@ export async function validateSheetAccess(sheetId, options = {}) {
 
   console.log('\n📋 Validating sheet access for serviceman11...\n');
 
-  const result = {
+  const result: Record<string, any> = {
     sheetId,
     hasReadAccess: false,
     hasWriteAccess: false,
@@ -79,7 +79,7 @@ export async function validateSheetAccess(sheetId, options = {}) {
       });
       result.hasReadAccess = true;
       console.log('✅ Read access confirmed');
-      console.log(`   Sheet Name: ${sheetMetadata.data.properties.title}`);
+      console.log(`   Sheet Name: ${sheetMetadata?.data?.properties?.title}`);
     } catch (error: any) {
       result.errors.push(`Cannot read sheet: ${error.message}`);
       console.error('❌ Read access failed:', error.message);
@@ -89,17 +89,17 @@ export async function validateSheetAccess(sheetId, options = {}) {
     // Step 3: Check for required tabs
     if (checkTabs && sheetMetadata) {
       console.log('\n📑 Checking for required tabs...');
-      const foundTabNames = sheetMetadata.data.sheets.map(s => s.properties.title);
+      const foundTabNames = (sheetMetadata.data.sheets || []).map((s: any) => s.properties.title);
       result.foundTabs = foundTabNames;
 
-      const hasAllTabs = tabsToCheck.every(tab => foundTabNames.includes(tab));
+      const hasAllTabs = tabsToCheck.every((tab: any) => foundTabNames.includes(tab));
       result.hasRequiredTabs = hasAllTabs;
 
       if (hasAllTabs) {
         console.log('✅ All required tabs found:');
-        tabsToCheck.forEach(tab => console.log(`   ✓ ${tab}`));
+        tabsToCheck.forEach((tab: any) => console.log(`   ✓ ${tab}`));
       } else {
-        const missingTabs = tabsToCheck.filter(tab => !foundTabNames.includes(tab));
+        const missingTabs = tabsToCheck.filter((tab: any) => !foundTabNames.includes(tab));
         result.warnings.push(`Missing tabs: ${missingTabs.join(', ')}`);
         console.warn('⚠️  Missing tabs:', missingTabs.join(', '));
         console.log('   Found tabs:', foundTabNames.join(', '));
@@ -185,7 +185,7 @@ export async function validateSheetAccess(sheetId, options = {}) {
  * Quick validation check during bot startup
  * Used in index.js to ensure sheet is accessible before processing messages
  */
-export async function quickValidateSheet(sheetId) {
+export async function quickValidateSheet(sheetId: any) {
   try {
     const validation = await validateSheetAccess(sheetId, {
       requireWrite: true,

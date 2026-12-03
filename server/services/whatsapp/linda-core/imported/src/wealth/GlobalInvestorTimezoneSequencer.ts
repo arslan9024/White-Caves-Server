@@ -8,7 +8,9 @@ export class GlobalInvestorTimezoneSequencer {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  timezoneOffsets: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.timezoneOffsets = options.timezoneOffsets || {
       'LONDON': { utcOffset: 0, preferredWindowLocal: '10:00-17:00', lunchBreak: '13:00-14:00' },
       'PARIS': { utcOffset: 1, preferredWindowLocal: '10:00-17:30', lunchBreak: '12:30-14:00' },
@@ -25,7 +27,7 @@ export class GlobalInvestorTimezoneSequencer {
    * @param {number} localHourTarget (e.g. 11 for 11:00 AM in client's city)
    * @returns {Object}
    */
-  calculateDubaiDispatchTime(cityOrTz, localHourTarget = 11) {
+  calculateDubaiDispatchTime(cityOrTz: any, localHourTarget = 11) {
     const key = (cityOrTz || 'LONDON').toUpperCase().trim().replace(/\s+/g, '_');
     const profile = this.timezoneOffsets[key] || { utcOffset: 0, preferredWindowLocal: '10:00-17:00' };
 

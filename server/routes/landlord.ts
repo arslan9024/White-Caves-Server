@@ -51,7 +51,7 @@ router.get(
       where: { landlordId: userId, status: 'active' },
       select: { monthlyRent: true, currency: true },
     });
-    const monthlyIncomeAED = activeLeases.reduce((sum, l) => sum + l.monthlyRent, 0);
+    const monthlyIncomeAED = activeLeases.reduce((sum: any, l: any) => sum + l.monthlyRent, 0);
 
     res.json({
       success: true,
@@ -98,7 +98,7 @@ router.get(
     });
 
     // Flatten for portal consumption
-    const data = properties.map(p => {
+    const data = properties.map((p: any) => {
       const activeLease = p.leases[0] ?? null;
       return {
         id: p.id,
@@ -275,9 +275,9 @@ router.get(
       }),
     ]);
 
-    const totalMonthlyIncome = activeLeases.reduce((sum, l) => sum + l.monthlyRent, 0);
-    const totalDepositsHeld = activeLeases.reduce((sum, l) => sum + l.depositAmount, 0);
-    const maintenanceCostThisMonth = maintenanceCosts.reduce((sum, m) => sum + (m.cost ?? 0), 0);
+    const totalMonthlyIncome = activeLeases.reduce((sum: any, l: any) => sum + l.monthlyRent, 0);
+    const totalDepositsHeld = activeLeases.reduce((sum: any, l: any) => sum + l.depositAmount, 0);
+    const maintenanceCostThisMonth = maintenanceCosts.reduce((sum: any, m: any) => sum + (m.cost ?? 0), 0);
     const netIncomeThisMonth = totalMonthlyIncome - maintenanceCostThisMonth;
 
     res.json({
@@ -289,7 +289,7 @@ router.get(
         netIncomeThisMonth,
         activeLeaseCount: activeLeases.length,
         totalLeaseCount: allLeases,
-        leases: activeLeases.map(l => ({
+        leases: activeLeases.map((l: any) => ({
           id: l.id,
           tenantName: l.tenant.name,
           propertyTitle: l.property.title,

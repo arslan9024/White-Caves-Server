@@ -15,7 +15,7 @@ const config: VercelConfig = JSON.parse(readFileSync(new URL('vercel.json', root
 
 describe('deployment bindings', () => {
   it('points API rewrites at an existing configured function', () => {
-    const rewrite = config.rewrites.find(value => value.source === '/api/(.*)');
+    const rewrite = config.rewrites.find((value: any) => value.source === '/api/(.*)');
     expect(rewrite?.destination).toBe('/api/index.ts');
     expect(config.functions['api/index.ts'].maxDuration).toBe(30);
     expect(existsSync(fileURLToPath(new URL('api/index.ts', root)))).toBe(true);
@@ -25,7 +25,7 @@ describe('deployment bindings', () => {
   it('allows the named API over HTTPS and WebSocket without trusting quick-tunnel wildcards', () => {
     const csp = config.headers
       .flatMap(rule => rule.headers)
-      .find(header => header.key === 'Content-Security-Policy')?.value;
+      .find((header: any) => header.key === 'Content-Security-Policy')?.value;
     expect(csp).toContain('https://api.whitecaves.com');
     expect(csp).toContain('wss://api.whitecaves.com');
     expect(csp).not.toContain('*.trycloudflare.com');

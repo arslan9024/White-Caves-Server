@@ -187,7 +187,7 @@ export class SocketServer {
   // ─── Authentication ───────────────────────────────────────────────────────
 
   private setupAuthentication(): void {
-    this.io.use((socket: SocketLike, next) => {
+    this.io.use((socket: SocketLike, next: any) => {
       const token =
         (socket.handshake.auth?.token as string | undefined) ||
         (socket.handshake.headers?.authorization as string | undefined)?.replace('Bearer ', '');

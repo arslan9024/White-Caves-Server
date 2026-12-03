@@ -6,6 +6,9 @@
  */
 
 export class ChatMirrorBridge {
+  takeovers: any;
+  defaultMuteMinutes: any;
+
   constructor() {
     this.takeovers = new Map(); // chatJid -> { agentId, expiresAt }
     this.defaultMuteMinutes = 120; // 2 hours
@@ -17,7 +20,7 @@ export class ChatMirrorBridge {
    * @param {string} agentId
    * @param {number} [durationMinutes]
    */
-  engageTakeover(chatJid, agentId, durationMinutes = this.defaultMuteMinutes) {
+  engageTakeover(chatJid: any, agentId: any, durationMinutes = this.defaultMuteMinutes) {
     const expiresAt = Date.now() + (durationMinutes * 60 * 1000);
     this.takeovers.set(chatJid, {
       agentId,
@@ -32,7 +35,7 @@ export class ChatMirrorBridge {
    * @param {string} chatJid
    * @returns {boolean}
    */
-  isTakeoverActive(chatJid) {
+  isTakeoverActive(chatJid: any) {
     const record = this.takeovers.get(chatJid);
     if (!record) return false;
 
@@ -48,7 +51,7 @@ export class ChatMirrorBridge {
    * @param {string} chatJid
    * @returns {boolean}
    */
-  releaseTakeover(chatJid) {
+  releaseTakeover(chatJid: any) {
     return this.takeovers.delete(chatJid);
   }
 }

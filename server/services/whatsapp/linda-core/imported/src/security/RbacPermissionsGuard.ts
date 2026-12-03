@@ -6,6 +6,8 @@
  */
 
 export class RbacPermissionsGuard {
+  rolePermissions: any;
+
   constructor() {
     this.rolePermissions = {
       ADMIN: new Set([
@@ -36,7 +38,7 @@ export class RbacPermissionsGuard {
    * @param {string} permission
    * @returns {boolean}
    */
-  hasPermission(role, permission) {
+  hasPermission(role: any, permission: any) {
     if (!role) return false;
     const permissions = this.rolePermissions[role.toUpperCase()];
     return Boolean(permissions && permissions.has(permission));
@@ -46,7 +48,7 @@ export class RbacPermissionsGuard {
    * Express middleware factory asserting a required permission
    * @param {string} requiredPermission
    */
-  requirePermission(requiredPermission) {
+  requirePermission(requiredPermission: any) {
     return (req: any, res: any, next: any) => {
       const userRole = req.user?.role || 'AGENT';
       if (!this.hasPermission(userRole, requiredPermission)) {

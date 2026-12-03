@@ -212,7 +212,7 @@ export async function patchProperty(req: Request, res: Response): Promise<void> 
     'rentIndexRef',
   ] as const;
 
-  stringFields.forEach(field => {
+  stringFields.forEach((field: any) => {
     if (body[field] !== undefined) {
       (updateData as Record<string, unknown>)[field] =
         body[field] !== null ? sanitizeString(String(body[field])) : null;
@@ -319,7 +319,7 @@ export async function deleteProperty(req: Request, res: Response): Promise<void>
     throw new AppError('You do not have permission to delete this property', 403);
   }
 
-  await prisma.$transaction(async tx => {
+  await prisma.$transaction(async (tx: any) => {
     await tx.commission.updateMany({ where: { propertyId: id }, data: { propertyId: null } });
     await tx.lead.updateMany({ where: { propertyId: id }, data: { propertyId: null } });
     await tx.property.delete({ where: { id } });

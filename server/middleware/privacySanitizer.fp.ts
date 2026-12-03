@@ -34,7 +34,7 @@ export function maskPhoneContact(value: unknown): string {
 export function sanitizePublicPayload<T>(payload: T, depth = 0): T {
   if (depth > 8 || payload === null || payload === undefined) return payload;
   if (Array.isArray(payload)) {
-    return payload.map(item => sanitizePublicPayload(item, depth + 1)) as unknown as T;
+    return payload.map((item: any) => sanitizePublicPayload(item, depth + 1)) as unknown as T;
   }
   if (typeof payload === 'object' && !(payload instanceof Date)) {
     const out: Record<string, unknown> = {};

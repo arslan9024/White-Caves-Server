@@ -16,7 +16,7 @@ export class VirtualOpenHouseLivestreamHost {
    * @param {string} clientName
    * @returns {Object} Structured digital entry pass
    */
-  createAttendeePass(event, clientName = 'Valued Guest') {
+  createAttendeePass(event: any, clientName = 'Valued Guest') {
     const { eventId, propertyTitle, streamDateTime, livestreamUrl } = event;
     const passCode = `VIP-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
 

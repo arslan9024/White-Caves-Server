@@ -16,10 +16,11 @@ import CommunicationTemplate from '../../schemas/CommunicationTemplateSchema.js'
 import CommunicationLog from '../../schemas/CommunicationLogSchema.js';
 import { createHash } from 'node:crypto';
 import ContactConsentService from '../../../campaigns/ContactConsentService.js';
+import CommunicationService from '../CommunicationService.js';
 
 
 export const methodsPart3 = {
-  async sendBulkMessage(options) {
+  async sendBulkMessage(options: any) {
     try {
       const {
         templateId,
@@ -40,7 +41,7 @@ export const methodsPart3 = {
       }
 
       // Load template
-      const template = await CommunicationTemplate.findOne({ templateId, status: 'active' });
+      const template: any = await CommunicationTemplate.findOne({ templateId, status: 'active' });
       if (!template) {
         return { success: false, error: `Active template ${templateId} not found` };
       }
@@ -50,7 +51,7 @@ export const methodsPart3 = {
         ? `BULK-${createHash('sha256').update(normalizedKey).digest('hex').slice(0, 20).toUpperCase()}`
         : `BULK-${new Date().toISOString().split('T')[0].replace(/-/g, '')}-${Math.random().toString(36).substring(2, 7).toUpperCase()}`;
 
-      const results = [];
+      const results: any[] = [];
       let sent = 0;
       let failed = 0;
       let queued = 0;
@@ -80,7 +81,7 @@ export const methodsPart3 = {
           }
         }
 
-        const log = new CommunicationLog({
+        const log: any = new CommunicationLog({
           logId: CommunicationLog.generateLogId(),
           templateId: template.templateId,
           templateName: template.name,
@@ -112,7 +113,7 @@ export const methodsPart3 = {
             await log.markSent();
             sent++;
             results.push({ phone: recipient.phone, status: 'sent', logId: log.logId });
-          } catch (sendError) {
+          } catch (sendError: any) {
             await log.markFailed(sendError.message, 'BULK_SEND_FAILED');
             failed++;
             results.push({ phone: recipient.phone, status: 'failed', error: sendError.message, logId: log.logId });
@@ -120,7 +121,7 @@ export const methodsPart3 = {
 
           // Rate limiting delay
           if (delayMs > 0) {
-            await new Promise(resolve => setTimeout(resolve, delayMs));
+            await new Promise((resolve: any) => setTimeout(resolve, delayMs));
           }
         } else {
           queued++;
@@ -153,7 +154,7 @@ export const methodsPart3 = {
     }
   },
 
-  async scheduleMessage(options) {
+  async scheduleMessage(options: any) {
     try {
       const { scheduledFor, ...sendOptions } = options;
 
@@ -200,7 +201,7 @@ export const methodsPart3 = {
 
       return {
         success: true,
-        messages: messages.map(m => m.toObject()),
+        messages: messages.map((m: any) => m.toObject()),
         count: messages.length
       };
     } catch (error: any) {
@@ -208,10 +209,10 @@ export const methodsPart3 = {
     }
   },
 
-  async getRecipientHistory(recipientPhone, options = {}) {
+  async getRecipientHistory(recipientPhone: any, options: Record<string, any> = {}) {
     try {
       const { page = 1, limit = 20, status } = options;
-      const filter = { recipientPhone };
+      const filter: Record<string, any> = { recipientPhone };
       if (status) filter.status = status;
 
       const skip = (page - 1) * limit;
@@ -224,7 +225,7 @@ export const methodsPart3 = {
 
       return {
         success: true,
-        logs: logs.map(l => l.toObject()),
+        logs: logs.map((l: any) => l.toObject()),
         pagination: {
           page: parseInt(page),
           limit: parseInt(limit),
@@ -237,7 +238,7 @@ export const methodsPart3 = {
     }
   },
 
-  async getDeliveryStats(filter = {}) {
+  async getDeliveryStats(filter: Record<string, any> = {}) {
     try {
       const stats = await CommunicationLog.getDeliveryStats(filter);
       return { success: true, stats };
@@ -246,7 +247,7 @@ export const methodsPart3 = {
     }
   },
 
-  async getBulkStatus(bulkId) {
+  async getBulkStatus(bulkId: any) {
     try {
       const stats = await CommunicationLog.getBulkStatus(bulkId);
       const logs = await CommunicationLog.find({ bulkId }).sort({ createdAt: 1 });
@@ -255,7 +256,7 @@ export const methodsPart3 = {
         success: true,
         bulkId,
         stats,
-        messages: logs.map(l => ({
+        messages: logs.map((l: any) => ({
           logId: l.logId,
           recipientPhone: l.recipientPhone,
           recipientName: l.recipientName,

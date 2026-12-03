@@ -9,13 +9,16 @@
 export const MAX_BROADCAST_RECIPIENTS = 256;
 
 export class BroadcastListManager {
-  constructor({ maxRecipients = MAX_BROADCAST_RECIPIENTS } = {}) {
+  maxRecipients: any;
+  lists: any;
+
+  constructor({ maxRecipients = MAX_BROADCAST_RECIPIENTS }: Record<string, any> = {}) {
     this.maxRecipients = maxRecipients;
     /** @type {Map<string, Set<string>>} */
     this.lists = new Map();
   }
 
-  createList(listId, initialRecipients = []) {
+  createList(listId: any, initialRecipients: any[] = []) {
     if (!listId) throw new Error('listId is required');
     if (initialRecipients.length > this.maxRecipients) {
       throw new Error(`Broadcast list cannot exceed ${this.maxRecipients} recipients.`);
@@ -24,7 +27,7 @@ export class BroadcastListManager {
     return { listId, recipientCount: this.lists.get(listId).size };
   }
 
-  addRecipient(listId, phone) {
+  addRecipient(listId: any, phone: any) {
     if (!this.lists.has(listId)) {
       this.lists.set(listId, new Set());
     }
@@ -36,12 +39,12 @@ export class BroadcastListManager {
     return set.size;
   }
 
-  getRecipients(listId) {
+  getRecipients(listId: any) {
     return Array.from(this.lists.get(listId) || []);
   }
 
-  chunkForBroadcast(recipients = []) {
-    const chunks = [];
+  chunkForBroadcast(recipients: any[] = []) {
+    const chunks: any[] = [];
     for (let i = 0; i < recipients.length; i += this.maxRecipients) {
       chunks.push(recipients.slice(i, i + this.maxRecipients));
     }

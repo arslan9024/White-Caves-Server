@@ -28,7 +28,7 @@ export function matchCoBrokeToInternalInventory(
   const isLease = intent.dealType === 'LEASING';
 
   return properties
-    .filter((p) => {
+    .filter((p: any) => {
       // Must match deal type (Rental statusCode 1 vs Sale statusCode 5 or 7, or string type)
       const pType = (p.type || p.listingType || '').toUpperCase();
       const matchType = isLease
@@ -58,7 +58,7 @@ export function matchCoBrokeToInternalInventory(
       return true;
     })
     .slice(0, 5)
-    .map((p) => ({
+    .map((p: any) => ({
       id: String(p.id || p._id),
       referenceNumber: p.referenceNumber || `WC-${String(p.id).slice(-4)}`,
       title: sanitizeListingText(p.title || `${p.bedrooms || 3}BR Villa in ${p.community || 'DH2'}`),
@@ -86,7 +86,7 @@ export function matchCoBrokeToInternalLeads(
   const targetClientType = isLease ? 'TENANT' : 'BUYER';
 
   return leads
-    .filter((l) => {
+    .filter((l: any) => {
       const role = (l.type || l.clientType || l.role || '').toUpperCase();
       if (!role.includes(targetClientType)) return false;
 
@@ -103,7 +103,7 @@ export function matchCoBrokeToInternalLeads(
       return true;
     })
     .slice(0, 5)
-    .map((l) => ({
+    .map((l: any) => ({
       id: String(l.id || l._id),
       leadCode: l.leadCode || `LEAD-${String(l.id).slice(-4)}`,
       clientType: targetClientType,

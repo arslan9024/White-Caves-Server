@@ -43,7 +43,7 @@ class LindaMultiSimPoolService {
   constructor() {
     this.accounts = loadPoolAccountsConfig();
     this.switcher = new MultiAccountSwitcherManager(
-      this.accounts.map(a => ({ id: a.id, name: a.displayName, phone: a.phoneNumber, status: 'DISCONNECTED' }))
+      this.accounts.map((a: any) => ({ id: a.id, name: a.displayName, phone: a.phoneNumber, status: 'DISCONNECTED' }))
     );
     this.rotator = new MultiSimAccountRotator({ maxHourlySends: 18 });
   }
@@ -51,16 +51,16 @@ class LindaMultiSimPoolService {
   public findAccount(idOrPhone: string): PoolAccountConfig | undefined {
     const clean = normalizePhoneDigits(idOrPhone);
     return this.accounts.find(
-      a => a.id === idOrPhone || a.phoneNumber === idOrPhone || normalizePhoneDigits(a.phoneNumber) === clean
+      (a: any) => a.id === idOrPhone || a.phoneNumber === idOrPhone || normalizePhoneDigits(a.phoneNumber) === clean
     );
   }
 
   public getHunterPoolAccounts(): PoolAccountConfig[] {
-    return this.accounts.filter(a => !isPrimaryMasterAccount(a));
+    return this.accounts.filter((a: any) => !isPrimaryMasterAccount(a));
   }
 
   public getPrimaryAccount(): PoolAccountConfig {
-    return this.accounts.find(a => isPrimaryMasterAccount(a)) || this.accounts[0];
+    return this.accounts.find((a: any) => isPrimaryMasterAccount(a)) || this.accounts[0];
   }
 
   public addAccount(input: {
@@ -133,7 +133,7 @@ class LindaMultiSimPoolService {
       this.attachedInbound.add(digits);
       engine.on('message', (msg: { from?: string; body?: string; isFromMe?: boolean; senderPhone?: string }) => {
         if (!msg.isFromMe && msg.from && msg.body) {
-          void this.handleInboundWhatsAppMessage(account, msg.from, msg.body, msg.senderPhone).catch(err =>
+          void this.handleInboundWhatsAppMessage(account, msg.from, msg.body, msg.senderPhone).catch((err: any) =>
             log.warn('Inbound WhatsApp routing error', err)
           );
         }
@@ -148,7 +148,7 @@ class LindaMultiSimPoolService {
   public listPoolAccounts(): PoolAccountLiveStatus[] {
     const active = this.switcher.getActiveAccount();
     const sessionsBase = path.resolve(process.cwd(), process.env.LINDA_SESSIONS_PATH || LINDA_SESSIONS_PATH || './.linda-sessions');
-    return this.accounts.map(account => {
+    return this.accounts.map((account: any) => {
       const digits = normalizePhoneDigits(account.phoneNumber);
       const engine = this.getEngineForAccount(account);
       const stats = engine.getStats();
@@ -167,13 +167,13 @@ class LindaMultiSimPoolService {
 
   public getPoolTelemetry() {
     const accounts = this.listPoolAccounts();
-    const hunters = accounts.filter(a => !isPrimaryMasterAccount(a));
-    const totalHunterHourlyCapacity = hunters.reduce((sum, a) => sum + a.hourlyLimit, 0);
-    const totalHunterHourlyUsed = hunters.reduce((sum, a) => sum + a.hourlySent, 0);
+    const hunters = accounts.filter((a: any) => !isPrimaryMasterAccount(a));
+    const totalHunterHourlyCapacity = hunters.reduce((sum: any, a: any) => sum + a.hourlyLimit, 0);
+    const totalHunterHourlyUsed = hunters.reduce((sum: any, a: any) => sum + a.hourlySent, 0);
     return {
       poolSize: accounts.length, hunterPoolSize: hunters.length, primaryMasterPhone: PRIMARY_MASTER_PHONE,
-      primaryMasterProtectedFromColdOutreach: true, connectedCount: accounts.filter(a => a.isConnected).length,
-      connectedHunterCount: hunters.filter(a => a.isConnected).length, activeAccount: this.switcher.getActiveAccount(),
+      primaryMasterProtectedFromColdOutreach: true, connectedCount: accounts.filter((a: any) => a.isConnected).length,
+      connectedHunterCount: hunters.filter((a: any) => a.isConnected).length, activeAccount: this.switcher.getActiveAccount(),
       antiBanPolicy: {
         pacingRangeSeconds: [35, 65], distribution: 'gaussian', perSimHourlyCap: 18,
         totalHourlyCapacity: totalHunterHourlyCapacity, totalHourlyUsed: totalHunterHourlyUsed,
@@ -195,7 +195,7 @@ class LindaMultiSimPoolService {
     if (!account) throw new Error(`WhatsApp account "${idOrPhone}" not found in 10-SIM pool`);
     const engine = this.getEngineForAccount(account);
     if (!engine.isConnected() && engine.getStatus() !== WhatsAppEngineStatus.AUTHENTICATING) {
-      void engine.initialize().catch(err => log.error(`Failed initializing ${account.phoneNumber}:`, err));
+      void engine.initialize().catch((err: any) => log.error(`Failed initializing ${account.phoneNumber}:`, err));
     }
     return {
       account: account.phoneNumber, displayName: account.displayName, simTier: account.simTier,
@@ -204,7 +204,7 @@ class LindaMultiSimPoolService {
   }
 
   public async connectAllAccounts() {
-    const results = [];
+    const results: any[] = [];
     for (const account of this.accounts) results.push(await this.connectAccount(account.phoneNumber));
     return results;
   }

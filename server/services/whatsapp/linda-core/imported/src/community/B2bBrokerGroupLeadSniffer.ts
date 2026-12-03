@@ -12,7 +12,7 @@ export class B2bBrokerGroupLeadSniffer {
    * @param {string} groupName
    * @returns {Object|null}
    */
-  sniffBrokerBrief(rawText, senderPhone, groupName) {
+  sniffBrokerBrief(rawText: any, senderPhone: any, groupName: any) {
     if (!rawText || typeof rawText !== 'string') return null;
 
     const lower = rawText.toLowerCase();

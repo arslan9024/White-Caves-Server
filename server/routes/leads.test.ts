@@ -728,7 +728,7 @@ describe('POST /api/leads/import/file (W18.1-P1-001)', () => {
     const header = rows[0].join(',');
     const body = rows
       .slice(1)
-      .map(r => r.join(','))
+      .map((r: any) => r.join(','))
       .join('\n');
     return Buffer.from(`${header}\n${body}`);
   };
@@ -843,7 +843,7 @@ describe('POST /api/leads/import/file (W18.1-P1-001)', () => {
 
     expect(res.status).toBe(201);
     const errors = res.body.data.errors as { row: number; field: string; message: string }[];
-    expect(errors.some(e => e.field === 'name')).toBe(true);
+    expect(errors.some((e: any) => e.field === 'name')).toBe(true);
     expect(errors[0].row).toBe(2);
   });
 
@@ -862,7 +862,7 @@ describe('POST /api/leads/import/file (W18.1-P1-001)', () => {
 
     expect(res.status).toBe(201);
     const errors = res.body.data.errors as { row: number; field: string; message: string }[];
-    expect(errors.some(e => e.field === 'email')).toBe(true);
+    expect(errors.some((e: any) => e.field === 'email')).toBe(true);
   });
 
   it('returns 400 when file has no data rows', async () => {

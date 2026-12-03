@@ -27,13 +27,13 @@ import {
   InvoicePayment,
   PaymentReceipt,
   ReconciliationLog
-} from '../database/schemas/InvoiceSchema.js';
+} from '../../database/schemas/InvoiceSchema.js';
 
 
 export const methodsPart2 = {
-  async listPayments(opts = {}) {
+  async listPayments(this: any, opts: Record<string, any> = {}) {
     try {
-      const query = {};
+      const query: Record<string, any> = {};
       if (opts.payerPhone)    query.payerPhone    = opts.payerPhone;
       if (opts.invoiceNumber) query.invoiceNumber = opts.invoiceNumber;
       if (opts.gateway)       query.gateway       = opts.gateway;
@@ -46,10 +46,10 @@ export const methodsPart2 = {
 
       const summary = {
         count:    payments.length,
-        total:    payments.reduce((s, p) => s + p.amount, 0),
-        completed: payments.filter(p => p.status === 'completed').length,
-        pending:   payments.filter(p => ['initiated', 'pending', 'processing'].includes(p.status)).length,
-        failed:    payments.filter(p => p.status === 'failed').length
+        total:    payments.reduce((s: any, p: any) => s + p.amount, 0),
+        completed: payments.filter((p: any) => p.status === 'completed').length,
+        pending:   payments.filter((p: any) => ['initiated', 'pending', 'processing'].includes(p.status)).length,
+        failed:    payments.filter((p: any) => p.status === 'failed').length
       };
 
       return { success: true, payments, summary };
@@ -58,7 +58,7 @@ export const methodsPart2 = {
     }
   },
 
-  async processRefund(paymentId, refundData = {}) {
+  async processRefund(this: any, paymentId: any, refundData: Record<string, any> = {}) {
     try {
       const payment = await InvoicePayment.findOne({ paymentId });
       if (!payment) return { success: false, error: 'Payment not found' };
@@ -89,7 +89,7 @@ export const methodsPart2 = {
     }
   },
 
-  async _generateReceipt(payment, invoice) {
+  async _generateReceipt(this: any, payment: any, invoice: any) {
     try {
       const receiptId = await PaymentReceipt.generateReceiptId();
 
@@ -126,7 +126,7 @@ export const methodsPart2 = {
     }
   },
 
-  _formatReceiptText(payment, invoice) {
+  _formatReceiptText(this: any, payment: any, invoice: any) {
     const lines = [
       '🧾 *PAYMENT RECEIPT*',
       '━━━━━━━━━━━━━━━━━━━━━━━━',
@@ -162,7 +162,7 @@ export const methodsPart2 = {
     return lines.join('\n');
   },
 
-  async getReceipt(receiptId) {
+  async getReceipt(this: any, receiptId: any) {
     try {
       const receipt = await PaymentReceipt.findOne({ receiptId });
       if (!receipt) return { success: false, error: 'Receipt not found' };
@@ -172,7 +172,7 @@ export const methodsPart2 = {
     }
   },
 
-  async getReceiptByPayment(paymentId) {
+  async getReceiptByPayment(this: any, paymentId: any) {
     try {
       const receipt = await PaymentReceipt.findOne({ paymentId });
       if (!receipt) return { success: false, error: 'Receipt not found for this payment' };
@@ -182,7 +182,7 @@ export const methodsPart2 = {
     }
   },
 
-  async autoReconcile() {
+  async autoReconcile(this: any) {
     try {
       const unreconciled = await InvoicePayment.find({
         status: 'completed',
@@ -190,7 +190,7 @@ export const methodsPart2 = {
         invoiceNumber: { $exists: true, $ne: null }
       });
 
-      const results = { matched: 0, failed: 0, errors: [] };
+      const results = { matched: 0, failed: 0, errors: [] as string[] };
 
       for (const payment of unreconciled) {
         try {
@@ -236,7 +236,7 @@ export const methodsPart2 = {
     }
   },
 
-  async manualReconcile(paymentId, invoiceNumber, performedBy) {
+  async manualReconcile(this: any, paymentId: any, invoiceNumber: any, performedBy: any) {
     try {
       const payment = await InvoicePayment.findOne({ paymentId });
       if (!payment) return { success: false, error: 'Payment not found' };
@@ -279,9 +279,9 @@ export const methodsPart2 = {
     }
   },
 
-  async getReconciliationHistory(opts = {}) {
+  async getReconciliationHistory(this: any, opts: Record<string, any> = {}) {
     try {
-      const query = {};
+      const query: Record<string, any> = {};
       if (opts.paymentId)     query.paymentId     = opts.paymentId;
       if (opts.invoiceNumber) query.invoiceNumber = opts.invoiceNumber;
       if (opts.type)          query.type          = opts.type;

@@ -6,6 +6,8 @@
  */
 
 export class InteriorDesignClassifier {
+  styleSignatures: any;
+
   constructor() {
     this.styleSignatures = [
       { style: 'MODERN_MINIMALIST', keywords: ['minimalist', 'clean lines', 'open concept', 'frameless glass', 'monochrome'] },
@@ -24,7 +26,7 @@ export class InteriorDesignClassifier {
     const text = descriptionText.toLowerCase();
 
     for (const item of this.styleSignatures) {
-      if (item.keywords.some(kw => text.includes(kw))) {
+      if (item.keywords.some((kw: any) => text.includes(kw))) {
         return {
           primaryStyle: item.style,
           confidence: 85

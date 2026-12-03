@@ -49,10 +49,10 @@ export const getDirectorsLoanSummary = asyncHandler(async (_req: Request, res: R
     },
   });
 
-  const totalAdvances = directorExpenses.reduce((acc, curr) => acc + curr.amount, 0);
+  const totalAdvances = directorExpenses.reduce((acc: any, curr: any) => acc + curr.amount, 0);
   const reimbursed = directorExpenses
-    .filter(e => e.status === 'reimbursed' || e.status === 'processed')
-    .reduce((acc, curr) => acc + curr.amount, 0);
+    .filter((e: any) => e.status === 'reimbursed' || e.status === 'processed')
+    .reduce((acc: any, curr: any) => acc + curr.amount, 0);
   const outstanding = totalAdvances - reimbursed;
 
   res.status(200).json({

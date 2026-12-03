@@ -26,6 +26,7 @@
 import { categorizeError, QRAutoRegenerator, getLiveConnectionState } from './ConnectionEnhancements.js';
 
 export default class ConnectionManager {
+  [key: string]: any;
   /**
    * @param {string} phoneNumber - Account phone number (e.g. "+971505760056")
    * @param {object} client      - whatsapp-web.js Client instance
@@ -46,7 +47,49 @@ export default class ConnectionManager {
    *   - ctx.setupMessageListeners    {Function} (client, phoneNumber, connManager) => void
    *   - ctx.allInitializedAccounts   {Array<Client>}
    */
-  constructor(phoneNumber, client, logFunc, botId = null, ctx = {}) {
+    acceptEvents: any;
+  authRequired: any;
+  authenticationFailed: any;
+  cancelInitialization: any;
+  reconnectRequested: any;
+  destroyPromise: any;
+phoneNumber: any;
+  client: any;
+  log: any;
+  botId: any;
+  _ctx: any;
+  state: any;
+  isInitializing: any;
+  isReconnecting: any;
+  isDestroyed: any;
+  initializationPending: any;
+  reconnectAttempts: any;
+  maxReconnectAttempts: any;
+  baseRetryDelay: any;
+  maxRetryDelay: any;
+  reconnectTimer: any;
+  errorCount: any;
+  circuitBreakerThreshold: any;
+  circuitBreakerDuration: any;
+  circuitBreakerTrips: any;
+  errorResetTimer: any;
+  lastQRTime: any;
+  qrDebounceDelay: any;
+  qrAttempts: any;
+  qrTimer: any;
+  qrRegenerator: any;
+  sessionCreatedAt: any;
+  lastActivityTime: any;
+  healthCheckInterval: any;
+  keepAliveInterval: any;
+  healthCheckPending: any;
+  healthCheckFailures: any;
+  lastSuccessfulConnection: any;
+  connectionFailureReason: any;
+  metrics: any;
+  _browserPid: any;
+
+  constructor(phoneNumber: any, client: any, logFunc: any, botId = null, ctx: Record<string, any> = {}) {
     this.phoneNumber = phoneNumber;
     this.client = client;
     this.log = logFunc;
@@ -125,7 +168,7 @@ export default class ConnectionManager {
   // STATE MANAGEMENT
   // ═══════════════════════════════════════════════════════════════════════════
 
-  setState(newState) {
+  setState(newState: any) {
     if (newState === this.state) return;
     const oldState = this.state;
     this.state = newState;
@@ -146,7 +189,7 @@ export default class ConnectionManager {
         this.metrics.sessionDurations.push(duration);
         if (this.metrics.sessionDurations.length > 10) this.metrics.sessionDurations.shift();
         this.metrics.averageSessionDuration = Math.round(
-          this.metrics.sessionDurations.reduce((a, b) => a + b, 0) / this.metrics.sessionDurations.length
+          this.metrics.sessionDurations.reduce((a: any, b: any) => a + b, 0) / this.metrics.sessionDurations.length
         );
       }
     }
@@ -180,11 +223,11 @@ export default class ConnectionManager {
 
     const client = this.client;
     this.acceptEvents = true;
-    let timer;
-    let settle;
-    const outcome = new Promise((resolve, reject) => { settle = { resolve, reject }; });
+    let timer: any;
+    let settle: any;
+    const outcome = new Promise((resolve: any, reject: any) => { settle = { resolve, reject }; });
     const onReady = () => settle.resolve(true);
-    const onAuthFailure = msg => {
+    const onAuthFailure = (msg: any) => {
       this.authRequired = true;
       this.authenticationFailed = true;
       settle.reject(new Error(`Authentication failed: ${msg}`));
@@ -194,8 +237,8 @@ export default class ConnectionManager {
       this.authRequired = true;
       settle.reject(new Error('WhatsApp requested fresh authentication; saved profile retained'));
     };
-    const onDisconnected = reason => settle.reject(new Error(`Disconnected during initialization: ${reason}`));
-    const onError = error => settle.reject(error instanceof Error ? error : new Error(String(error)));
+    const onDisconnected = (reason: any) => settle.reject(new Error(`Disconnected during initialization: ${reason}`));
+    const onError = (error: any) => settle.reject(error instanceof Error ? error : new Error(String(error)));
     this.cancelInitialization = () => settle.reject(new Error('Session initialization cancelled'));
     client.once('ready', onReady);
     client.once('auth_failure', onAuthFailure);
@@ -230,7 +273,7 @@ export default class ConnectionManager {
     }
   }
 
-  handleInitializeError(errorMsg) {
+  handleInitializeError(errorMsg: any) {
     if (this.authRequired) {
       this.connectionFailureReason = errorMsg;
       this.setState('AUTH_REQUIRED');
@@ -437,7 +480,7 @@ export default class ConnectionManager {
    * Handle QR code generation with auto-regeneration on timeout
    * Phase 15: Replaces simple timeout warning with active regeneration
    */
-  handleQR(qrCode) {
+  handleQR(qrCode: any) {
     const now = Date.now();
     if (now - this.lastQRTime < this.qrDebounceDelay) return false;
 
@@ -457,7 +500,7 @@ export default class ConnectionManager {
     }
 
     // Phase 15: Start/restart timeout tracking with auto-regeneration
-    this.qrRegenerator.startTracking((attemptNum) => {
+    this.qrRegenerator.startTracking((attemptNum: any) => {
       this.metrics.qrRegenerationAttempts++;
       this.log(
         `[${this.phoneNumber}] 🔄 QR regeneration attempt ${attemptNum}/3`,
@@ -553,7 +596,7 @@ export default class ConnectionManager {
     }
   }
 
-  attemptSmartRecovery(errorMsg) {
+  attemptSmartRecovery(errorMsg: any) {
     this.handleInitializeError(errorMsg);
     return true;
   }
@@ -566,7 +609,7 @@ export default class ConnectionManager {
     this.scheduleReconnect();
   }
 
-  _trackBrowserPid(client) {
+  _trackBrowserPid(client: any) {
     try {
       if (client?.pupBrowser) {
         const proc = client.pupBrowser.process();
@@ -575,7 +618,7 @@ export default class ConnectionManager {
           this.log(`[${this.phoneNumber}] Browser PID tracked: ${proc.pid}`, 'info');
         }
       }
-    } catch (_) { /* best effort */ }
+    } catch (_: any) { /* best effort */ }
   }
 
   _killBrowserProcesses() {
@@ -677,14 +720,14 @@ export default class ConnectionManager {
       qrCodesGenerated: this.metrics.qrCodesGenerated,
       browserProcessKills: this.metrics.browserProcessKills,
       lockRecoveries: this.metrics.lockRecoveries,
-      recentTransitions: this.metrics.stateHistory.slice(-5).map(t => ({
+      recentTransitions: this.metrics.stateHistory.slice(-5).map((t: any) => ({
         ...t, at: new Date(t.at).toLocaleTimeString()
       })),
       browserPid: this._browserPid,
     };
   }
 
-  _formatDuration(ms) {
+  _formatDuration(ms: any) {
     if (!ms || ms <= 0) return '0s';
     const s = Math.floor(ms / 1000);
     const m = Math.floor(s / 60);

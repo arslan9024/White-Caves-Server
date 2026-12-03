@@ -7,7 +7,12 @@
  */
 
 export class GaussianJitterScheduler {
-  constructor({ meanMs = 45000, stdDevMs = 15000, minMs = 15000, maxMs = 90000 } = {}) {
+  meanMs: any;
+  stdDevMs: any;
+  minMs: any;
+  maxMs: any;
+
+  constructor({ meanMs = 45000, stdDevMs = 15000, minMs = 15000, maxMs = 90000 }: Record<string, any> = {}) {
     this.meanMs = meanMs;
     this.stdDevMs = stdDevMs;
     this.minMs = minMs;

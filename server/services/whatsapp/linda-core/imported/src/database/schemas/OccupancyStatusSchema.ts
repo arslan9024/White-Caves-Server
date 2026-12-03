@@ -37,7 +37,7 @@ OccupancyStatusSchema.index({ status: 1 });
  * STATICS
  */
 
-OccupancyStatusSchema.statics.findByStatus = function (status) {
+OccupancyStatusSchema.statics.findByStatus = function (status: any) {
   return this.findOne({ status: status.toLowerCase() });
 };
 
@@ -52,7 +52,7 @@ OccupancyStatusSchema.statics.getAllStatuses = function () {
 OccupancyStatusSchema.virtual('displayName').get(function () {
   return this.status
     .split('_')
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .map((word: any) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
 });
 

@@ -1,6 +1,6 @@
 import type { Express, RequestHandler } from 'express';
 
-const unavailable: RequestHandler = (_req, res) => {
+const unavailable: RequestHandler = (_req: any, res: any) => {
   res.status(501).json({
     success: false,
     error: 'SERVICE_BOOKING_NOT_CONFIGURED',

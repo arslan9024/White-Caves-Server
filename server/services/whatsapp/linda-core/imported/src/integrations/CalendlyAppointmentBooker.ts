@@ -6,7 +6,9 @@
  */
 
 export class CalendlyAppointmentBooker {
-  constructor(config = {}) {
+  baseUrl: any;
+
+  constructor(config: Record<string, any> = {}) {
     this.baseUrl = config.baseUrl || 'https://cal.com/linda-properties';
   }
 
@@ -19,7 +21,7 @@ export class CalendlyAppointmentBooker {
    * @param {string} params.propertyRef
    * @returns {string} URL with URL-encoded query parameters
    */
-  generateBookingUrl(params) {
+  generateBookingUrl(params: any) {
     const { clientName, clientEmail, clientPhone, propertyRef } = params;
     const url = new URL(this.baseUrl);
 
@@ -36,7 +38,7 @@ export class CalendlyAppointmentBooker {
    * @param {Object} webhookPayload
    * @returns {Object} Normalized appointment
    */
-  parseBookingWebhook(webhookPayload = {}) {
+  parseBookingWebhook(webhookPayload: Record<string, any> = {}) {
     const payload = webhookPayload.payload || webhookPayload;
     return {
       bookingId: payload.uid || payload.id || `book_${Date.now()}`,

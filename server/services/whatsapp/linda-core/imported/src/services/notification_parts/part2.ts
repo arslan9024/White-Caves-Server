@@ -27,7 +27,7 @@ import mongoose from 'mongoose';
 
 
 export const methodsPart2 = {
-  async sendNotification(id) {
+  async sendNotification(this: any, id: any) {
     try {
       const res = await this.getNotification(id);
       if (!res.success) return res;
@@ -69,7 +69,7 @@ export const methodsPart2 = {
           });
           return { success: true, notification: notif, delivered: false };
         }
-      } catch (sendError) {
+      } catch (sendError: any) {
         await notif.markFailed(sendError.message);
         await this._log(notif._id, notif.ruleId, 'failed', {
           error: sendError.message, success: false
@@ -81,7 +81,7 @@ export const methodsPart2 = {
     }
   },
 
-  async processPending(limit = 50) {
+  async processPending(this: any, limit = 50) {
     try {
       const Notif = this._model('Notification');
       if (!Notif) return { success: false, error: 'Model not available' };
@@ -111,7 +111,7 @@ export const methodsPart2 = {
     }
   },
 
-  async retryFailed() {
+  async retryFailed(this: any) {
     try {
       const Notif = this._model('Notification');
       if (!Notif) return { success: false, error: 'Model not available' };
@@ -143,7 +143,7 @@ export const methodsPart2 = {
     }
   },
 
-  async runAllScanners() {
+  async runAllScanners(this: any) {
     try {
       const results = {
         leaseExpiry: await this.scanLeaseExpiry(),
@@ -153,7 +153,7 @@ export const methodsPart2 = {
         overdueInvoices: await this.scanOverdueInvoices()
       };
 
-      const totalGenerated = Object.values(results).reduce((sum, r) =>
+      const totalGenerated = Object.values(results).reduce((sum: any, r: any) =>
         sum + (r.success ? (r.generated || 0) : 0), 0);
 
       return { success: true, results, totalGenerated };
@@ -162,7 +162,7 @@ export const methodsPart2 = {
     }
   },
 
-  async scanLeaseExpiry() {
+  async scanLeaseExpiry(this: any) {
     try {
       const Tenancy = this._model('PropertyTenancy');
       const Rule = this._model('NotificationRule');
@@ -180,7 +180,7 @@ export const methodsPart2 = {
 
         for (const tenancy of expiring) {
           const expiryDate = tenancy.contractExpiryDate;
-          const daysLeft = Math.ceil((expiryDate - new Date()) / (1000 * 60 * 60 * 24));
+          const daysLeft = Math.ceil((new Date(expiryDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
           const phone = tenancy.tenantPhone || tenancy.contactNumber;
 
           const result = await this.createNotification({
@@ -219,7 +219,7 @@ export const methodsPart2 = {
     }
   },
 
-  async scanPaymentDue() {
+  async scanPaymentDue(this: any) {
     try {
       const Invoice = this._model('Invoice');
       const Rule = this._model('NotificationRule');
@@ -240,7 +240,7 @@ export const methodsPart2 = {
         }).limit(200);
 
         for (const inv of invoices) {
-          const daysLeft = Math.ceil((inv.dueDate - new Date()) / (1000 * 60 * 60 * 24));
+          const daysLeft = Math.ceil((new Date(inv.dueDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
 
           const result = await this.createNotification({
             ruleId: rule._id,

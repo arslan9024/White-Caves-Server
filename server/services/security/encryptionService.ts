@@ -19,7 +19,7 @@ const getEncryptionKey = () => {
   return crypto.pbkdf2Sync(key, salt, ITERATIONS, KEY_LENGTH, 'sha256');
 };
 
-export const encrypt = (plaintext) => {
+export const encrypt = (plaintext: any) => {
   if (!plaintext) return null;
   
   try {
@@ -39,7 +39,7 @@ export const encrypt = (plaintext) => {
   }
 };
 
-export const decrypt = (ciphertext) => {
+export const decrypt = (ciphertext: any) => {
   if (!ciphertext) return null;
   
   try {
@@ -66,7 +66,7 @@ export const decrypt = (ciphertext) => {
   }
 };
 
-export const encryptObject = (obj, fieldsToEncrypt) => {
+export const encryptObject = (obj: any, fieldsToEncrypt: any) => {
   if (!obj || !fieldsToEncrypt || !Array.isArray(fieldsToEncrypt)) return obj;
   
   const encrypted = { ...obj };
@@ -80,7 +80,7 @@ export const encryptObject = (obj, fieldsToEncrypt) => {
   return encrypted;
 };
 
-export const decryptObject = (obj, fieldsToDecrypt) => {
+export const decryptObject = (obj: any, fieldsToDecrypt: any) => {
   if (!obj || !fieldsToDecrypt || !Array.isArray(fieldsToDecrypt)) return obj;
   
   const decrypted = { ...obj };
@@ -98,33 +98,33 @@ export const decryptObject = (obj, fieldsToDecrypt) => {
   return decrypted;
 };
 
-export const hashValue = (value, salt = null) => {
+export const hashValue = (value: any, salt = null) => {
   const useSalt = salt || crypto.randomBytes(SALT_LENGTH).toString('hex');
   const hash = crypto.pbkdf2Sync(value, useSalt, ITERATIONS, KEY_LENGTH, 'sha512').toString('hex');
   return `${useSalt}:${hash}`;
 };
 
-export const verifyHash = (value, storedHash) => {
+export const verifyHash = (value: any, storedHash: any) => {
   const [salt, originalHash] = storedHash.split(':');
   const hash = crypto.pbkdf2Sync(value, salt, ITERATIONS, KEY_LENGTH, 'sha512').toString('hex');
   return crypto.timingSafeEqual(Buffer.from(hash), Buffer.from(originalHash));
 };
 
-export const maskValue = (value, visibleChars = 4, maskChar = '*') => {
+export const maskValue = (value: any, visibleChars = 4, maskChar = '*') => {
   if (!value || value.length <= visibleChars) return value;
   const visible = value.slice(-visibleChars);
   const masked = maskChar.repeat(Math.min(value.length - visibleChars, 10));
   return masked + visible;
 };
 
-export const maskEmiratesId = (emiratesId) => {
+export const maskEmiratesId = (emiratesId: any) => {
   if (!emiratesId) return null;
   const parts = emiratesId.split('-');
   if (parts.length !== 4) return maskValue(emiratesId);
   return `${parts[0]}-****-*******-${parts[3]}`;
 };
 
-export const maskPassportNumber = (passport) => {
+export const maskPassportNumber = (passport: any) => {
   if (!passport || passport.length < 3) return passport;
   return passport.slice(0, 2) + '*'.repeat(passport.length - 3) + passport.slice(-1);
 };
@@ -143,11 +143,11 @@ const SENSITIVE_FIELDS = [
   'annualIncome'
 ];
 
-export const encryptKYCData = (data) => {
+export const encryptKYCData = (data: any) => {
   return encryptObject(data, SENSITIVE_FIELDS);
 };
 
-export const decryptKYCData = (data) => {
+export const decryptKYCData = (data: any) => {
   return decryptObject(data, SENSITIVE_FIELDS);
 };
 

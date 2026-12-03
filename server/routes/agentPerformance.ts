@@ -61,7 +61,7 @@ router.get(
     });
 
     const leaderboard = await Promise.all(
-      agents.map(async (agent, index) => {
+      agents.map(async (agent: any, index: any) => {
         const [leadCount, closedCount] = await Promise.all([
           prisma.lead.count({ where: { assignedToId: agent.id } }),
           prisma.lead.count({ where: { assignedToId: agent.id, status: 'closed' } }),
@@ -79,11 +79,11 @@ router.get(
       })
     );
 
-    leaderboard.sort((a, b) => b.closedDeals - a.closedDeals || b.conversionRatePercent - a.conversionRatePercent);
+    leaderboard.sort((a: any, b: any) => b.closedDeals - a.closedDeals || b.conversionRatePercent - a.conversionRatePercent);
 
     res.status(200).json({
       success: true,
-      data: leaderboard.map((item, idx) => ({ ...item, rank: idx + 1 })),
+      data: leaderboard.map((item: any, idx: any) => ({ ...item, rank: idx + 1 })),
     });
   })
 );

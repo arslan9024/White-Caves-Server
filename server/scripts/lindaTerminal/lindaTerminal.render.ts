@@ -90,7 +90,7 @@ export function scheduleRender(): void {
 
 export function interceptConsoleLogs(): void {
   const formatArgs = (args: unknown[]) =>
-    args.map(a => (typeof a === 'string' ? a : a instanceof Error ? a.message : JSON.stringify(a))).join(' ');
+    args.map((a: any) => (typeof a === 'string' ? a : a instanceof Error ? a.message : JSON.stringify(a))).join(' ');
 
   console.log = (...args: unknown[]) => { pushUniqueOutput('INFO', formatArgs(args)); };
   console.info = (...args: unknown[]) => { pushUniqueOutput('INFO', formatArgs(args)); };
@@ -168,7 +168,7 @@ function buildColALines(memMb: number, uptime: string, primaryBadge: string, fil
     );
   } else if (st.pairingSelectMode === 'account_list') {
     colALines.push(`${ANSI.slate}ROOT > PAIR > SELECT${ANSI.reset}`, `${ANSI.yellow}${ANSI.bold}Select Account:${ANSI.reset}`);
-    filteredAccounts.slice(0, 5).forEach((a, idx) => {
+    filteredAccounts.slice(0, 5).forEach((a: any, idx: any) => {
       colALines.push(`  ${ANSI.cyan}[${idx + 1}]${ANSI.reset} ${a.id}`);
     });
     colALines.push(`  ${ANSI.cyan}[n]${ANSI.reset} Add Number`, `  ${ANSI.cyan}[0]${ANSI.reset} Back  | ${ANSI.cyan}[00]${ANSI.reset} Home`, '', `  ${ANSI.red}${ANSI.bold}acc>${ANSI.reset} ${ANSI.white}${st.inputBuffer}${ANSI.reset}`);
@@ -202,17 +202,17 @@ export function renderDashboard(): void {
   const rightW = width - 3 - leftW;
   const divider = `${ANSI.slate}${'─'.repeat(width)}${ANSI.reset}`;
   const accounts = lindaMultiSimPool.listPoolAccounts();
-  const connectedCount = accounts.filter(a => a.isConnected).length;
-  const totalSent = accounts.reduce((sum, a) => sum + a.messagesSent, 0);
-  const totalRecv = accounts.reduce((sum, a) => sum + a.messagesReceived, 0);
+  const connectedCount = accounts.filter((a: any) => a.isConnected).length;
+  const totalSent = accounts.reduce((sum: any, a: any) => sum + a.messagesSent, 0);
+  const totalRecv = accounts.reduce((sum: any, a: any) => sum + a.messagesReceived, 0);
   const memMb = Math.round(process.memoryUsage().rss / 1024 / 1024);
   const uptime = formatUptime(Date.now() - st.startedAt);
   const liveDot = st.tickCount % 2 === 0 ? `${ANSI.green}● LIVE${ANSI.reset}` : `${ANSI.dim}○ LIVE${ANSI.reset}`;
 
   const primaryCfg = lindaMultiSimPool.getPrimaryAccount();
-  const primaryAcc = accounts.find(a => a.phoneNumber === primaryCfg.phoneNumber) || accounts[0];
+  const primaryAcc = accounts.find((a: any) => a.phoneNumber === primaryCfg.phoneNumber) || accounts[0];
   const primaryBadge = primaryAcc?.isConnected ? `${ANSI.green}● READY${ANSI.reset}` : `${ANSI.yellow}○ ${primaryAcc?.engineStatus || 'OFFLINE'}${ANSI.reset}`;
-  const filteredAccounts = st.selectedCategory === 'all' ? accounts : accounts.filter(a => a.role === st.selectedCategory);
+  const filteredAccounts = st.selectedCategory === 'all' ? accounts : accounts.filter((a: any) => a.role === st.selectedCategory);
 
   const initSequence = st.hasRenderedOnce ? '\x1b[H' : ANSI.clearScreen;
   st.hasRenderedOnce = true;
@@ -237,11 +237,11 @@ export function renderDashboard(): void {
     const row1Left = [`${ANSI.magenta}${ANSI.bold}Server (:5001)${ANSI.reset}`, `  RAM: ${ANSI.white}${memMb}MB${ANSI.reset}`, `  Uptime: ${ANSI.dim}${uptime}${ANSI.reset}`, `  Watch: ${ANSI.dim}src, server${ANSI.reset}`];
     const nodemonRows = [
       `${ANSI.cyan}${ANSI.bold}Nodemon & Server Logs${ANSI.reset} ${ANSI.dim}(${st.suppressedDuplicates} dupes filtered)${ANSI.reset}`,
-      ...(st.serverFeed.length === 0 ? [`  ${ANSI.dim}Waiting for server activity...${ANSI.reset}`] : st.serverFeed.slice(-3).map(e => `  ${ANSI.dim}${e.time}${ANSI.reset} ${levelColor(e.level)}[${e.level.padEnd(4)}]${ANSI.reset} ${ANSI.white}${truncate(e.message, maxRightMsg)}${ANSI.reset}`)),
+      ...(st.serverFeed.length === 0 ? [`  ${ANSI.dim}Waiting for server activity...${ANSI.reset}`] : st.serverFeed.slice(-3).map((e: any) => `  ${ANSI.dim}${e.time}${ANSI.reset} ${levelColor(e.level)}[${e.level.padEnd(4)}]${ANSI.reset} ${ANSI.white}${truncate(e.message, maxRightMsg)}${ANSI.reset}`)),
     ];
     const rosterRows = [
       `${ANSI.yellow}${ANSI.bold}WhatsApp Roster${ANSI.reset} ${ANSI.dim}(${connectedCount}/${accounts.length} online)${ANSI.reset} | Primary: ${primaryBadge}`,
-      ...accounts.slice(0, 3).map(acc => {
+      ...accounts.slice(0, 3).map((acc: any) => {
         const badge = acc.isConnected ? `${ANSI.green}● LIVE${ANSI.reset}` : `${ANSI.yellow}○ OFF ${ANSI.reset}`;
         const roleTag = acc.role === 'master' ? `${ANSI.red}M${ANSI.reset}` : acc.role === 'employee' ? `${ANSI.cyan}E${ANSI.reset}` : `${ANSI.slate}H${ANSI.reset}`;
         return `  ${ANSI.white}${acc.id.padEnd(8)}${ANSI.reset} ${badge} [${roleTag}] +${acc.phoneNumber.replace(/\D/g, '').padEnd(12)} ${ANSI.dim}(S:${acc.messagesSent} R:${acc.messagesReceived})${ANSI.reset}`;
@@ -253,7 +253,7 @@ export function renderDashboard(): void {
     const sanctumRows = [
       `${ANSI.cyan}${ANSI.bold}AI ${st.activeAgent.toUpperCase()} Feed${ANSI.reset}`,
       `  ${ANSI.yellow}Gates:${ANSI.reset} ${ANSI.green}PASS=${gateStats.passed}${ANSI.reset} ${ANSI.red}BLOCK=${gateStats.blocked}${ANSI.reset}  ${ANSI.yellow}Audit:${ANSI.reset} ${ANSI.white}${auditStats.totalAudited}${ANSI.reset} (${ANSI.red}H:${auditStats.hotLeads}${ANSI.reset} ${ANSI.yellow}W:${auditStats.warmLeads}${ANSI.reset} ${ANSI.cyan}C:${auditStats.coldLeads}${ANSI.reset} ${ANSI.magenta}Unans:${auditStats.unansweredReplies}${ANSI.reset})`,
-      ...(activeFeed.length === 0 ? [`  ${ANSI.dim}No ${st.activeAgent} events recorded yet.${ANSI.reset}`] : activeFeed.slice(-2).map(e => `  ${ANSI.dim}${e.time}${ANSI.reset} ${levelColor(e.level)}[${e.level.padEnd(4)}]${ANSI.reset} ${ANSI.white}${truncate(e.message, maxRightMsg)}${ANSI.reset}`)),
+      ...(activeFeed.length === 0 ? [`  ${ANSI.dim}No ${st.activeAgent} events recorded yet.${ANSI.reset}`] : activeFeed.slice(-2).map((e: any) => `  ${ANSI.dim}${e.time}${ANSI.reset} ${levelColor(e.level)}[${e.level.padEnd(4)}]${ANSI.reset} ${ANSI.white}${truncate(e.message, maxRightMsg)}${ANSI.reset}`)),
     ];
     const renderMultiSection = (title: string, leftRows: string[], rightRows: string[]) => {
       lines.push(`${ANSI.slate}┌─ ${ANSI.white}${ANSI.bold}${title}${ANSI.reset} ${ANSI.slate}${'─'.repeat(Math.max(0, width - title.length - 6))}┐${ANSI.reset}\x1b[K`);
@@ -270,11 +270,11 @@ export function renderDashboard(): void {
       colBTitle = `WHATSAPP FLEET (${connectedCount}/${accounts.length} ONLINE)`;
       if (st.activeQrDisplay) {
         colBLines.push(`${ANSI.green}${ANSI.bold}LINK DEVICE (+${st.activeQrDisplay.phone})${ANSI.reset} | WhatsApp → Linked Devices → Link a Device:`);
-        st.activeQrDisplay.lines.forEach(line => colBLines.push(`  ${line}`));
+        st.activeQrDisplay.lines.forEach((line: any) => colBLines.push(`  ${line}`));
         colBLines.push(`  ${ANSI.dim}Press [4] or 'qr' to refresh, [2] to return to All panels.${ANSI.reset}`);
       } else {
         colBLines.push(`${ANSI.yellow}${ANSI.bold}ID        STATUS  ROLE  PHONE          SENT/RECV${ANSI.reset}`);
-        accounts.forEach(acc => {
+        accounts.forEach((acc: any) => {
           const badge = acc.isConnected ? `${ANSI.green}● LIVE${ANSI.reset}` : `${ANSI.yellow}○ OFF ${ANSI.reset}`;
           const roleTag = acc.role === 'master' ? `${ANSI.red}[MASTER]  ${ANSI.reset}` : acc.role === 'employee' ? `${ANSI.cyan}[EMPLOYEE]${ANSI.reset}` : `${ANSI.slate}[HUNTER]  ${ANSI.reset}`;
           colBLines.push(`  ${ANSI.white}${acc.id.padEnd(9)}${ANSI.reset} ${badge}  ${roleTag} +${acc.phoneNumber.replace(/\D/g, '').padEnd(12)}  ${ANSI.dim}S:${acc.messagesSent} R:${acc.messagesReceived}${ANSI.reset}`);
@@ -283,14 +283,14 @@ export function renderDashboard(): void {
     } else if (st.activePanelView === 'linda' || st.activePanelView === 'sanctum') {
       const target = st.activePanelView === 'linda' ? 'linda' : st.activeAgent;
       colBTitle = st.activePanelView === 'linda' ? 'AI LINDA (LEASING & OUTREACH FEED)' : `AICC-SANCTUM (AI ${st.activeAgent.toUpperCase()} FEED)`;
-      const feed = st.agentFeeds[target].filter(e => !st.filterQuery || e.message.toLowerCase().includes(st.filterQuery.toLowerCase()));
+      const feed = st.agentFeeds[target].filter((e: any) => !st.filterQuery || e.message.toLowerCase().includes(st.filterQuery.toLowerCase()));
       if (feed.length === 0) colBLines.push(`  ${ANSI.dim}No events recorded yet.${ANSI.reset}`);
-      else feed.slice(-maxOutputLines).forEach(e => colBLines.push(`  ${ANSI.dim}${e.time}${ANSI.reset} ${levelColor(e.level)}[${e.level.padEnd(4)}]${ANSI.reset} ${ANSI.white}${truncate(e.message, maxRightMsg)}${ANSI.reset}`));
+      else feed.slice(-maxOutputLines).forEach((e: any) => colBLines.push(`  ${ANSI.dim}${e.time}${ANSI.reset} ${levelColor(e.level)}[${e.level.padEnd(4)}]${ANSI.reset} ${ANSI.white}${truncate(e.message, maxRightMsg)}${ANSI.reset}`));
     } else if (st.activePanelView === 'gates') {
       const gs = getGateTelemetryStats();
       colBTitle = `PRE-CONVERSATION GATES (PASS: ${gs.passed} | BLOCK: ${gs.blocked})`;
       colBLines.push(`  ${ANSI.green}Passed:${ANSI.reset} ${gs.passed}   ${ANSI.red}Blocked:${ANSI.reset} ${gs.blocked}`);
-      Object.entries((gs as any).reasons || {}).slice(0, maxOutputLines - 2).forEach(([reason, count]) => {
+      Object.entries((gs as any).reasons || {}).slice(0, maxOutputLines - 2).forEach(([reason, count]: any) => {
         colBLines.push(`  ${ANSI.yellow}${reason}:${ANSI.reset} ${ANSI.white}${count}${ANSI.reset}`);
       });
     } else if (st.activePanelView === 'audit') {
@@ -305,7 +305,7 @@ export function renderDashboard(): void {
         if (logs.length === 0) colBLines.push(`  ${ANSI.dim}No dispatched messages in buffer yet.${ANSI.reset}`);
         else {
           colBLines.push(`${ANSI.yellow}${ANSI.bold}TIME      STATUS       TO (PHONE)      SIM           RESULT${ANSI.reset}`);
-          logs.forEach(l => {
+          logs.forEach((l: any) => {
             const statusBadge = l.status === 'sent' ? `${ANSI.green}✓ SENT   ${ANSI.reset}` : l.status === 'dry_run' ? `${ANSI.cyan}○ DRY_RUN${ANSI.reset}` : `${ANSI.red}✗ FAILED ${ANSI.reset}`;
             colBLines.push(`  ${ANSI.dim}${l.timestamp.slice(11, 19)}${ANSI.reset} ${statusBadge} ${ANSI.white}${padAnsi(truncate(l.to, 14), 14)}${ANSI.reset} ${ANSI.dim}${padAnsi(truncate(l.assignedSim.replace(/\D/g, '').slice(-6), 8), 8)}${ANSI.reset} ${l.error ? `${ANSI.red}${truncate(l.error, 25)}${ANSI.reset}` : `${ANSI.slate}${truncate(l.message, 25)}${ANSI.reset}`}`);
           });
@@ -319,14 +319,14 @@ export function renderDashboard(): void {
       if (!summary.loaded || summary.totalDrafts === 0) colBLines.push(`  ${ANSI.dim}No pending Nina drafts found in vault.${ANSI.reset}`);
       else {
         colBLines.push(`  ${ANSI.yellow}Batch:${ANSI.reset} ${ANSI.white}${summary.batchId}${ANSI.reset}  ${ANSI.green}[${summary.mode}]${ANSI.reset}  ${ANSI.red}ZERO AUTO-SEND${ANSI.reset}`);
-        summary.sampleDrafts.forEach(d => colBLines.push(`  ${ANSI.white}${padAnsi(truncate(d.recipientPhone, 15), 15)}${ANSI.reset} ${ANSI.cyan}${padAnsi(truncate(d.senderAccountPhone.slice(-10), 10), 10)}${ANSI.reset} ${ANSI.magenta}${padAnsi(truncate(d.lifecycleStage.replace('STAGE_', 'S'), 9), 9)}${ANSI.reset} ${ANSI.dim}${truncate(d.messagePreview, Math.max(15, maxRightMsg - 40))}${ANSI.reset}`));
+        summary.sampleDrafts.forEach((d: any) => colBLines.push(`  ${ANSI.white}${padAnsi(truncate(d.recipientPhone, 15), 15)}${ANSI.reset} ${ANSI.cyan}${padAnsi(truncate(d.senderAccountPhone.slice(-10), 10), 10)}${ANSI.reset} ${ANSI.magenta}${padAnsi(truncate(d.lifecycleStage.replace('STAGE_', 'S'), 9), 9)}${ANSI.reset} ${ANSI.dim}${truncate(d.messagePreview, Math.max(15, maxRightMsg - 40))}${ANSI.reset}`));
       }
     } else {
       const fq = st.filterQuery ? ` | FILTER: "${st.filterQuery}"` : '';
       colBTitle = `NODEMON & SERVER LOGS (${st.suppressedDuplicates} DUPES FILTERED${fq})`;
-      const filteredFeed = st.serverFeed.filter(e => !st.filterQuery || e.message.toLowerCase().includes(st.filterQuery.toLowerCase()));
+      const filteredFeed = st.serverFeed.filter((e: any) => !st.filterQuery || e.message.toLowerCase().includes(st.filterQuery.toLowerCase()));
       if (filteredFeed.length === 0) colBLines.push(`  ${ANSI.dim}Waiting for nodemon or server activity...${ANSI.reset}`);
-      else filteredFeed.slice(-maxOutputLines).forEach(e => colBLines.push(`  ${ANSI.dim}${e.time}${ANSI.reset} ${levelColor(e.level)}[${e.level.padEnd(4)}]${ANSI.reset} ${ANSI.white}${truncate(e.message, maxRightMsg)}${ANSI.reset}`));
+      else filteredFeed.slice(-maxOutputLines).forEach((e: any) => colBLines.push(`  ${ANSI.dim}${e.time}${ANSI.reset} ${levelColor(e.level)}[${e.level.padEnd(4)}]${ANSI.reset} ${ANSI.white}${truncate(e.message, maxRightMsg)}${ANSI.reset}`));
     }
     lines.push(`${ANSI.slate}┌─ ${ANSI.white}${ANSI.bold}CONTROLS${ANSI.reset} ${ANSI.slate}${'─'.repeat(Math.max(0, leftW - 10))}┬─ ${ANSI.white}${ANSI.bold}${colBTitle}${ANSI.reset} ${ANSI.slate}${'─'.repeat(Math.max(0, rightW - colBTitle.length - 5))}┐${ANSI.reset}\x1b[K`);
     const totalRows = Math.max(colALines.length, colBLines.length);

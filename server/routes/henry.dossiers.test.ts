@@ -132,12 +132,12 @@ describe('Henry owner-scoped operations', () => {
   it('reports empty and bounded truncated inventories without pretending missing or latest is conclusive', async () => {
     const empty = await readDossier(owner, 'tenancy', entityId);
     expect(empty.result.active).toEqual([]);
-    expect(empty.result.checklist.every(item => item.status === 'missing')).toBe(true);
+    expect(empty.result.checklist.every((item: any) => item.status === 'missing')).toBe(true);
     db.henryScannedDocument.findMany.mockResolvedValueOnce(Array.from({ length: 101 }, () => row())).mockResolvedValueOnce([]);
     const truncated = await readDossier(owner, 'tenancy', entityId);
     expect(truncated.result.active).toHaveLength(100);
     expect(truncated.result.complete).toBe(false);
-    expect(truncated.result.checklist.every(item => item.status === 'unknown_incomplete')).toBe(true);
+    expect(truncated.result.checklist.every((item: any) => item.status === 'unknown_incomplete')).toBe(true);
     expect(answerDossier('latest_signed_agreement', truncated).message).toContain('not conclusive');
   });
   it('uses persisted transaction workflow, not a requested workflow', async () => {

@@ -19,15 +19,15 @@ router.get(
     let result = [...inMemoryDocuments];
 
     if (docType && typeof docType === 'string' && docType !== 'ALL') {
-      result = result.filter(d => d.docType === docType);
+      result = result.filter((d: any) => d.docType === docType);
     }
     if (status && typeof status === 'string' && status !== 'ALL') {
-      result = result.filter(d => d.status === status);
+      result = result.filter((d: any) => d.status === status);
     }
     if (search && typeof search === 'string') {
       const q = search.toLowerCase();
       result = result.filter(
-        d =>
+        (d: any) =>
           d.title.toLowerCase().includes(q) ||
           d.id.toLowerCase().includes(q) ||
           (d.documentNumber || d.docCode).toLowerCase().includes(q) ||
@@ -45,7 +45,7 @@ router.get(
   '/:id',
   asyncHandler(async (req: Request, res: Response) => {
     const { id } = req.params;
-    const doc = inMemoryDocuments.find(d => d.id === id || d._id === id || d.documentNumber === id);
+    const doc = inMemoryDocuments.find((d: any) => d.id === id || d._id === id || d.documentNumber === id);
     if (!doc) {
       return res.status(404).json({ success: false, error: `Document ${id} not found.` });
     }
@@ -58,7 +58,7 @@ router.post(
   '/verify',
   asyncHandler(async (req: Request, res: Response) => {
     const { id, verifiedBy } = req.body;
-    const doc = inMemoryDocuments.find(d => d.id === id || d._id === id);
+    const doc = inMemoryDocuments.find((d: any) => d.id === id || d._id === id);
     if (!doc) {
       return res.status(404).json({ success: false, error: `Document ${id} not found.` });
     }

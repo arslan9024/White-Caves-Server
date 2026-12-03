@@ -24,7 +24,7 @@ import {
   handleGorahaVerification,
 } from './routing/LegacyCommandHandlers.js';
 
-export function setupMessageListeners(client, phoneNumber = 'Unknown', connManager = null, deps = {}) {
+export function setupMessageListeners(client: any, phoneNumber = 'Unknown', connManager: any = null, deps: Record<string, any> = {}) {
   const {
     logBot,
     analyticsModule,
@@ -49,7 +49,7 @@ export function setupMessageListeners(client, phoneNumber = 'Unknown', connManag
   for (const event of messageEvents) {
     try {
       client.removeAllListeners(event);
-    } catch (_) {
+    } catch (_: any) {
       /* best effort */
     }
   }
@@ -64,7 +64,7 @@ export function setupMessageListeners(client, phoneNumber = 'Unknown', connManag
   const reactionHandlerInstance = services.get('reactionHandler') || new ReactionHandler(null);
   const groupHandlerInstance = services.get('groupEventHandler') || new GroupEventHandler(null);
 
-  client.on('message_reaction', async (reaction) => {
+  client.on('message_reaction', async (reaction: any) => {
     try {
       if (!reaction) return;
       await reactionHandlerInstance.handleReaction(reaction);
@@ -75,7 +75,7 @@ export function setupMessageListeners(client, phoneNumber = 'Unknown', connManag
     }
   });
 
-  client.on('group_update', async (notification) => {
+  client.on('group_update', async (notification: any) => {
     try {
       await groupHandlerInstance.handleGroupUpdate(notification);
       logBot(`✅ Group update tracked: ${notification.chatId}`, 'success');
@@ -84,7 +84,7 @@ export function setupMessageListeners(client, phoneNumber = 'Unknown', connManag
     }
   });
 
-  client.on('group_join', async (notification) => {
+  client.on('group_join', async (notification: any) => {
     try {
       await groupHandlerInstance.handleGroupJoin(notification);
       logBot(`✅ Group join tracked: ${notification.contact.length} member(s) joined`, 'success');
@@ -93,7 +93,7 @@ export function setupMessageListeners(client, phoneNumber = 'Unknown', connManag
     }
   });
 
-  client.on('group_leave', async (notification) => {
+  client.on('group_leave', async (notification: any) => {
     try {
       await groupHandlerInstance.handleGroupLeave(notification);
       logBot(`✅ Group leave tracked: ${notification.contact.length} member(s) left`, 'success');
@@ -105,7 +105,7 @@ export function setupMessageListeners(client, phoneNumber = 'Unknown', connManag
   logBot(`✅ Phase 1 event handlers bound for ${maskPhone(phoneNumber)}`, 'success');
 
   // ─── Main message handler ─────────────────────────────────────────
-  client.on('message', async (msg) => {
+  client.on('message', async (msg: any) => {
     const timestamp = new Date().toLocaleTimeString();
     const from = msg.from.includes('@g.us') ? 'Group message' : `User: ${maskPhone(msg.from)}`;
     const messageText = typeof msg.body === 'string' ? msg.body : '';
@@ -133,7 +133,7 @@ export function setupMessageListeners(client, phoneNumber = 'Unknown', connManag
     // ── Inbound Device Linking Check (Allowed even if non-master so device can receive linking guidance) ──
     const linkingService = inboundDeviceLinkingService || services.get('inboundDeviceLinkingService');
     const masterPhone = accountConfigManager?.getMasterPhoneNumber();
-    const normalize = (p) => String(p || '').replace(/\D/g, '');
+    const normalize = (p: any) => String(p || '').replace(/\D/g, '');
     const isMasterAccount = normalize(phoneNumber) === normalize(masterPhone);
     const isLinkingRequest = Boolean(
       isMasterAccount &&
@@ -178,7 +178,7 @@ export function setupMessageListeners(client, phoneNumber = 'Unknown', connManag
 
       // ── Master account detection ────────────────────────────────
       const masterPhone = accountConfigManager?.getMasterPhoneNumber();
-      const normalize = (p) => String(p || '').replace(/\D/g, '');
+      const normalize = (p: any) => String(p || '').replace(/\D/g, '');
       const isMasterAccount = normalize(phoneNumber) === normalize(masterPhone);
 
       // ── Inbound Device Linking (Phase 32) ──────────────────────
@@ -300,7 +300,7 @@ export function setupMessageListeners(client, phoneNumber = 'Unknown', connManag
   logBot(`✅ Message listeners ready for ${maskPhone(phoneNumber)}`, 'success');
 }
 
-function maskPhone(value) {
+function maskPhone(value: any) {
   const digits = String(value || '').replace(/\D/g, '');
   return digits.length < 5 ? '[redacted]' : `***${digits.slice(-4)}`;
 }

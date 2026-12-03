@@ -249,8 +249,8 @@ function recommendNextBuy(
   targetYieldPct: number,
 ): NextBuyRecommendation {
   const candidates = Object.entries(COMMUNITY_YIELD_ESTIMATES)
-    .filter(([, e]) => e.price <= budget && e.yield >= targetYieldPct)
-    .sort((a, b) => b[1].yield - a[1].yield);
+    .filter(([, e]: any) => e.price <= budget && e.yield >= targetYieldPct)
+    .sort((a: any, b: any) => b[1].yield - a[1].yield);
 
   const best = candidates[0];
   if (!best) {
@@ -292,20 +292,20 @@ export interface ROIOptimizationInput {
 export function optimizePortfolioROI(input: ROIOptimizationInput): ROIOptimizationResult {
   const now = new Date().getFullYear();
 
-  const perPropertyROI: PropertyROI[] = input.portfolio.map(p =>
+  const perPropertyROI: PropertyROI[] = input.portfolio.map((p: any) =>
     calculatePropertyROI(p, now - p.yearPurchased)
   );
 
-  const totalPortfolioValue  = input.portfolio.reduce((s, p) => s + p.currentValueAED,    0);
-  const totalInvested        = input.portfolio.reduce((s, p) => s + p.purchasePriceAED,   0);
-  const totalAnnualRent      = input.portfolio.reduce((s, p) => s + p.annualRentAED,       0);
-  const totalAnnualCosts     = input.portfolio.reduce((s, p) => s + p.annualServiceFeeAED, 0);
+  const totalPortfolioValue  = input.portfolio.reduce((s: any, p: any) => s + p.currentValueAED,    0);
+  const totalInvested        = input.portfolio.reduce((s: any, p: any) => s + p.purchasePriceAED,   0);
+  const totalAnnualRent      = input.portfolio.reduce((s: any, p: any) => s + p.annualRentAED,       0);
+  const totalAnnualCosts     = input.portfolio.reduce((s: any, p: any) => s + p.annualServiceFeeAED, 0);
   const totalAnnualNet       = totalAnnualRent - totalAnnualCosts;
 
   const portfolioGrossYield  = totalInvested > 0 ? (totalAnnualRent / totalInvested) * 100 : 0;
   const portfolioNetYield    = totalInvested > 0 ? (totalAnnualNet  / totalInvested) * 100 : 0;
   const avgPayback = perPropertyROI.length > 0
-    ? perPropertyROI.reduce((s, r) => s + (r.paybackYears === 999 ? 0 : r.paybackYears), 0) / perPropertyROI.length
+    ? perPropertyROI.reduce((s: any, r: any) => s + (r.paybackYears === 999 ? 0 : r.paybackYears), 0) / perPropertyROI.length
     : 0;
 
   // Appreciation projection using first property community (or default)

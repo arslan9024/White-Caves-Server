@@ -8,8 +8,10 @@ export class GroupMentionAutoDmTrigger {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
-    this.monitoredKeywords = (options.monitoredKeywords || ['linda', '@linda', 'goraha', 'poweragent']).map(k => k.toLowerCase());
+  monitoredKeywords: any;
+
+  constructor(options: Record<string, any> = {}) {
+    this.monitoredKeywords = (options.monitoredKeywords || ['linda', '@linda', 'goraha', 'poweragent']).map((k: any) => k.toLowerCase());
   }
 
   /**
@@ -19,18 +21,18 @@ export class GroupMentionAutoDmTrigger {
    * @param {string} groupName
    * @returns {Object|null}
    */
-  detectMentionAndBuildDm(rawText, senderPhone, groupName) {
+  detectMentionAndBuildDm(rawText: any, senderPhone: any, groupName: any) {
     if (!rawText || typeof rawText !== 'string') return null;
 
     const lower = rawText.toLowerCase();
-    const hasMention = this.monitoredKeywords.some(kw => lower.includes(kw));
+    const hasMention = this.monitoredKeywords.some((kw: any) => lower.includes(kw));
 
     if (!hasMention) return null;
 
     return {
       senderPhone,
       sourceGroup: groupName,
-      triggeredKeyword: this.monitoredKeywords.find(kw => lower.includes(kw)),
+      triggeredKeyword: this.monitoredKeywords.find((kw: any) => lower.includes(kw)),
       divertToDm: true,
       suggestedGroupReply: `@${senderPhone.replace(/[^0-9]/g, '')} I've sent you a direct message to assist you privately! 📩`,
       privateDmPayload: {

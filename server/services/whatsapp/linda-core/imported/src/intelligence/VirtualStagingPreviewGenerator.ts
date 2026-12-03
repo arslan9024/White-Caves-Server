@@ -6,6 +6,8 @@
  */
 
 export class VirtualStagingPreviewGenerator {
+  roomRecipes: any;
+
   constructor() {
     this.roomRecipes = {
       LIVING_ROOM: {
@@ -32,7 +34,7 @@ export class VirtualStagingPreviewGenerator {
    * @param {string} [customStyle]
    * @returns {Object} Staging synthesis recipe
    */
-  generateStagingRecipe(roomType = 'LIVING_ROOM', customStyle) {
+  generateStagingRecipe(roomType = 'LIVING_ROOM', customStyle: any) {
     const base = this.roomRecipes[roomType] || this.roomRecipes.LIVING_ROOM;
 
     return {

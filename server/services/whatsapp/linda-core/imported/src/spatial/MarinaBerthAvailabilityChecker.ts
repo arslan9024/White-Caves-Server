@@ -6,6 +6,8 @@
  */
 
 export class MarinaBerthAvailabilityChecker {
+  marinaHubs: any;
+
   constructor() {
     this.marinaHubs = {
       'DUBAI_HARBOUR': { maxVesselLengthFeet: 160, superyachtReady: true, annualRatePerFootAed: 1800 },
@@ -33,7 +35,7 @@ export class MarinaBerthAvailabilityChecker {
       superyachtFacility: hub.superyachtReady,
       estimatedAnnualBerthCostAed: annualMooringCostAed,
       advisory: canAccommodate
-        ? `Berth capacity verified. Estimated annual mooring cost: AED ${annualMooringCostAed.toLocaleString()}.`
+        ? `Berth capacity verified. Estimated annual mooring cost: AED ${annualMooringCostAed!.toLocaleString()}.`
         : `Vessel exceeds max length (${hub.maxVesselLengthFeet} ft) for this marina. Route to Dubai Harbour.`
     };
   }

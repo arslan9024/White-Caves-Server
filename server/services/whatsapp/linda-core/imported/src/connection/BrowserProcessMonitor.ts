@@ -14,7 +14,17 @@ import { execSync } from 'child_process';
 import os from 'os';
 
 class BrowserProcessMonitor {
-  constructor(connectionManagers = new Map(), logFunc = null) {
+    connectionManagers: any;
+  log: any;
+  monitorInterval: any;
+  isRunning: any;
+  platform: any;
+  monitorIntervalMs: any;
+  processCheckTimeoutMs: any;
+  totalChecks: any;
+  totalRecoveries: any;
+  lastCheckTime: any;
+constructor(connectionManagers = new Map(), logFunc = null) {
     this.connectionManagers = connectionManagers; // Reference to global Map
     this.log = logFunc || console.log;
     this.monitorInterval = null;
@@ -126,7 +136,7 @@ class BrowserProcessMonitor {
    * Verify if a WhatsApp client's browser process is still running
    * Uses multiple detection strategies for reliability
    */
-  _verifyClientProcess(client) {
+  _verifyClientProcess(client: any) {
     if (!client) return false;
 
     try {
@@ -161,7 +171,7 @@ class BrowserProcessMonitor {
   /**
    * Check if a process ID is still running (platform-aware)
    */
-  _pidExists(pid) {
+  _pidExists(pid: any) {
     try {
       if (this.platform === 'win32') {
         const output = execSync(

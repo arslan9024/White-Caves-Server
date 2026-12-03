@@ -13,7 +13,7 @@ class PersonService {
    * Create a new person
    * Includes duplicate check
    */
-  static async createPerson(personData) {
+  static async createPerson(personData: any) {
     try {
       // Check for duplicates
       const duplicates = await ValidationHelper.checkPersonDuplicates(
@@ -27,7 +27,7 @@ class PersonService {
         return {
           success: false,
           error: `Person with similar details already exists (${duplicates.duplicateCount} found)`,
-          duplicates: duplicates.duplicates.map(p => ({
+          duplicates: duplicates.duplicates.map((p: any) => ({
             personId: p.personId,
             name: p.fullName,
             email: p.email
@@ -39,7 +39,7 @@ class PersonService {
       const personId = `PERSON-${new Date().toISOString().split('T')[0].replace(/-/g, '')}-${Math.random().toString(36).substr(2, 5).toUpperCase()}`;
 
       // Create person
-      const person = new Person({
+      const person: any = new Person({
         personId,
         firstName: personData.firstName.trim(),
         lastName: personData.lastName.trim(),
@@ -69,9 +69,9 @@ class PersonService {
   /**
    * Find person by ID
    */
-  static async findById(personId) {
+  static async findById(personId: any) {
     try {
-      const person = await Person.findOne({ personId });
+      const person: any = await Person.findOne({ personId });
       return {
         success: !!person,
         person: person ? person.toObject() : null,
@@ -85,9 +85,9 @@ class PersonService {
   /**
    * Find person by mobile
    */
-  static async findByMobile(mobile) {
+  static async findByMobile(mobile: any) {
     try {
-      const person = await Person.findByMobile(mobile);
+      const person: any = await Person.findByMobile(mobile);
       return {
         success: !!person,
         person: person ? person.toObject() : null,
@@ -101,9 +101,9 @@ class PersonService {
   /**
    * Find person by email
    */
-  static async findByEmail(email) {
+  static async findByEmail(email: any) {
     try {
-      const person = await Person.findByEmail(email.toLowerCase());
+      const person: any = await Person.findByEmail(email.toLowerCase());
       return {
         success: !!person,
         person: person ? person.toObject() : null,
@@ -117,9 +117,9 @@ class PersonService {
   /**
    * Find person by name
    */
-  static async findByName(firstName, lastName) {
+  static async findByName(firstName: any, lastName: any) {
     try {
-      const person = await Person.findByName(firstName, lastName);
+      const person: any = await Person.findByName(firstName, lastName);
       return {
         success: !!person,
         person: person ? person.toObject() : null,
@@ -139,7 +139,7 @@ class PersonService {
       return {
         success: true,
         count: people.length,
-        people: people.map(p => p.toObject())
+        people: people.map((p: any) => p.toObject())
       };
     } catch (error: any) {
       return { success: false, error: error.message };
@@ -149,13 +149,13 @@ class PersonService {
   /**
    * Search persons by text
    */
-  static async searchPersons(query) {
+  static async searchPersons(query: any) {
     try {
       const people = await Person.searchByText(query);
       return {
         success: true,
         count: people.length,
-        people: people.map(p => p.toObject())
+        people: people.map((p: any) => p.toObject())
       };
     } catch (error: any) {
       return { success: false, error: error.message };
@@ -165,9 +165,9 @@ class PersonService {
   /**
    * Update person
    */
-  static async updatePerson(personId, updateData) {
+  static async updatePerson(personId: any, updateData: any) {
     try {
-      const person = await Person.findOne({ personId });
+      const person: any = await Person.findOne({ personId });
       if (!person) {
         return { success: false, error: 'Person not found' };
       }
@@ -192,7 +192,7 @@ class PersonService {
   /**
    * Get person with all roles
    */
-  static async getPersonWithRoles(personId) {
+  static async getPersonWithRoles(personId: any) {
     try {
       const result = await QueryHelper.findPersonWithAllRoles(Person, personId);
       if (!result) {
@@ -227,9 +227,9 @@ class PersonService {
   /**
    * Mark person as inactive
    */
-  static async markInactive(personId) {
+  static async markInactive(personId: any) {
     try {
-      const person = await Person.findOne({ personId });
+      const person: any = await Person.findOne({ personId });
       if (!person) {
         return { success: false, error: 'Person not found' };
       }
@@ -268,7 +268,7 @@ class PersonService {
           active,
           inactive,
           archived,
-          bySource: Object.fromEntries(bySource.map(s => [s._id, s.count]))
+          bySource: Object.fromEntries(bySource.map((s: any) => [s._id, s.count]))
         }
       };
     } catch (error: any) {

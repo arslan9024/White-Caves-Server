@@ -39,7 +39,7 @@ const SENSITIVE_META_KEYS = new Set([
 ]);
 
 export function maskPhoneInText(text: string): string {
-  return text.replace(/(?:\+?971|00971|0)?5\d{8}\b|\+\d{8,15}\b/g, (match) => {
+  return text.replace(/(?:\+?971|00971|0)?5\d{8}\b|\+\d{8,15}\b/g, (match: any) => {
     const digits = match.replace(/\D/g, '');
     if (digits.length <= 4) return '***';
     return `***${digits.slice(-4)}`;
@@ -50,7 +50,7 @@ export function maskSensitiveText(text: string): string {
   let masked = maskPhoneInText(text);
   masked = masked.replace(
     /\b(doorNumber|plotNumber|sdNumber|municipalityNo|dewaPremiseNo)\s*[:=]\s*([^\s,;]+)/gi,
-    (_m, key: string) => `${key}=***MASKED***`
+    (_m: any, key: string) => `${key}=***MASKED***`
   );
   return masked;
 }
@@ -108,7 +108,7 @@ export function appendDeduplicatedLog(
   const maskedMetadata = maskSensitiveMetadata(input.metadata);
   const normalizedMessage = normalizeLogMessage(input.message || '');
 
-  const existingIndex = entries.findIndex((e) => e.fingerprint === fingerprint);
+  const existingIndex = entries.findIndex((e: any) => e.fingerprint === fingerprint);
   if (existingIndex >= 0) {
     const existing = entries[existingIndex];
     const updated: DeduplicatedCliLogEntry = {
@@ -150,7 +150,7 @@ export function formatDeduplicatedReport(entries: DeduplicatedCliLogEntry[]): st
     return 'No log entries recorded.\n';
   }
   return entries
-    .map((e) => {
+    .map((e: any) => {
       const header = `[${e.level}] [${e.channel}] [x${e.count}] (first=${e.firstSeenAt}, last=${e.lastSeenAt}) ${e.fullMessage}`;
       const stackPart = e.fullStack ? `\n${e.fullStack}` : '';
       const metaPart = e.maskedMetadata ? `\n  meta: ${JSON.stringify(e.maskedMetadata)}` : '';

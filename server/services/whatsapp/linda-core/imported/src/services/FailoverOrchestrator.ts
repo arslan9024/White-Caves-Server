@@ -14,11 +14,22 @@ import { EventEmitter } from 'events';
 import { Logger } from '../core/Logger.js';
 
 class FailoverOrchestrator extends EventEmitter {
+  failoverDetectionService: any;
+  accountConfigManager: any;
+  deviceLinkedManager: any;
+  failoverTimeout: any;
+  stateTransferTimeout: any;
+  enableRollback: any;
+  activeFailovers: any;
+  failoverHistory: any;
+  maxHistorySize: any;
+  logger: any;
+
   constructor(
-    failoverDetectionService,
-    accountConfigManager,
-    deviceLinkedManager,
-    config = {}
+    failoverDetectionService: any,
+    accountConfigManager: any,
+    deviceLinkedManager: any,
+    config: Record<string, any> = {}
   ) {
     super();
     this.failoverDetectionService = failoverDetectionService;
@@ -46,12 +57,12 @@ class FailoverOrchestrator extends EventEmitter {
    * Setup event listeners for failover detection
    */
   _setupEventListeners() {
-    this.failoverDetectionService.on('master-failed', (event) => {
+    this.failoverDetectionService.on('master-failed', (event: any) => {
       this.logger.info(`Master failed event received: ${event.masterPhone}`);
       this._handleMasterFailure(event.masterPhone);
     });
 
-    this.failoverDetectionService.on('recovery-initiated', (event) => {
+    this.failoverDetectionService.on('recovery-initiated', (event: any) => {
       this.logger.info(`Recovery initiated for: ${event.masterPhone}`);
     });
   }
@@ -59,7 +70,7 @@ class FailoverOrchestrator extends EventEmitter {
   /**
    * Handle master failure and initiate failover
    */
-  async _handleMasterFailure(failedMasterPhone) {
+  async _handleMasterFailure(failedMasterPhone: any) {
     try {
       // Check if failover already in progress
       if (this.activeFailovers.has(failedMasterPhone)) {
@@ -103,7 +114,7 @@ class FailoverOrchestrator extends EventEmitter {
   /**
    * Execute complete failover procedure
    */
-  async executeFailover(failedMasterPhone, backupMasterPhone) {
+  async executeFailover(failedMasterPhone: any, backupMasterPhone: any) {
     const failoverId = `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
     
     try {
@@ -227,13 +238,13 @@ class FailoverOrchestrator extends EventEmitter {
   /**
    * Select backup master based on priority
    */
-  selectBackupMaster(failedMasterPhone) {
+  selectBackupMaster(failedMasterPhone: any) {
     try {
       const allMasters = this.accountConfigManager.getAllMasters();
       
       // Filter out failed master
       const availableMasters = allMasters.filter(
-        m => m.phoneNumber !== failedMasterPhone
+        (m: any) => m.phoneNumber !== failedMasterPhone
       );
 
       if (availableMasters.length === 0) {
@@ -241,7 +252,7 @@ class FailoverOrchestrator extends EventEmitter {
       }
 
       // Get health status
-      const healthyMasters = availableMasters.filter(m => {
+      const healthyMasters = availableMasters.filter((m: any) => {
         const status = this.failoverDetectionService.getMasterStatus(
           m.phoneNumber
         );
@@ -254,7 +265,7 @@ class FailoverOrchestrator extends EventEmitter {
       }
 
       // Sort by priority (ascending) and return highest priority healthy master
-      healthyMasters.sort((a, b) => (a.priority || 999) - (b.priority || 999));
+      healthyMasters.sort((a: any, b: any) => (a.priority || 999) - (b.priority || 999));
 
       this.logger.info(`Selected backup master`, {
         failedMaster: failedMasterPhone,
@@ -272,8 +283,8 @@ class FailoverOrchestrator extends EventEmitter {
   /**
    * Prepare backup master for failover
    */
-  async _prepareBackupMaster(backupMasterPhone) {
-    return new Promise((resolve, reject) => {
+  async _prepareBackupMaster(backupMasterPhone: any) {
+    return new Promise((resolve: any, reject: any) => {
       const timeout = setTimeout(() => {
         reject(new Error(`Backup master preparation timeout`));
       }, this.failoverTimeout);
@@ -301,8 +312,8 @@ class FailoverOrchestrator extends EventEmitter {
   /**
    * Transfer state from failed to backup master
    */
-  async _transferState(failedMasterPhone, backupMasterPhone) {
-    return new Promise((resolve, reject) => {
+  async _transferState(failedMasterPhone: any, backupMasterPhone: any) {
+    return new Promise((resolve: any, reject: any) => {
       const timeout = setTimeout(() => {
         reject(new Error(`State transfer timeout`));
       }, this.stateTransferTimeout);
@@ -350,7 +361,7 @@ class FailoverOrchestrator extends EventEmitter {
   /**
    * Activate backup master as new active master
    */
-  async _activateBackupMaster(backupMasterPhone) {
+  async _activateBackupMaster(backupMasterPhone: any) {
     try {
       this.logger.info(`Activating backup master: ${backupMasterPhone}`);
 
@@ -371,7 +382,7 @@ class FailoverOrchestrator extends EventEmitter {
   /**
    * Update routing to use new master
    */
-  async _updateRouting(failedMasterPhone, newActiveMasterPhone) {
+  async _updateRouting(failedMasterPhone: any, newActiveMasterPhone: any) {
     try {
       this.logger.info(`Updating routing`, {
         from: failedMasterPhone,
@@ -394,7 +405,7 @@ class FailoverOrchestrator extends EventEmitter {
   /**
    * Rollback failover if it fails
    */
-  async _rollbackFailover(failedMasterPhone, backupMasterPhone) {
+  async _rollbackFailover(failedMasterPhone: any, backupMasterPhone: any) {
     try {
       this.logger.warn(`Rolling back failover`, {
         failedMaster: failedMasterPhone,
@@ -420,7 +431,7 @@ class FailoverOrchestrator extends EventEmitter {
   /**
    * Log failover event to history
    */
-  _logFailoverEvent(event) {
+  _logFailoverEvent(event: any) {
     this.failoverHistory.push(event);
     
     // Keep history size manageable
@@ -448,7 +459,7 @@ class FailoverOrchestrator extends EventEmitter {
   /**
    * Get failover status for specific master
    */
-  getFailoverStatus(masterPhone) {
+  getFailoverStatus(masterPhone: any) {
     return this.activeFailovers.get(masterPhone) || null;
   }
 
@@ -456,10 +467,10 @@ class FailoverOrchestrator extends EventEmitter {
    * Get failover statistics
    */
   getFailoverStats() {
-    const completed = this.failoverHistory.filter(e => e.status === 'completed');
-    const failed = this.failoverHistory.filter(e => e.status === 'failed');
+    const completed = this.failoverHistory.filter((e: any) => e.status === 'completed');
+    const failed = this.failoverHistory.filter((e: any) => e.status === 'failed');
     const avgDuration = completed.length > 0
-      ? completed.reduce((sum, e) => sum + (e.duration || 0), 0) / completed.length
+      ? completed.reduce((sum: any, e: any) => sum + (e.duration || 0), 0) / completed.length
       : 0;
 
     return {
@@ -477,7 +488,7 @@ class FailoverOrchestrator extends EventEmitter {
   /**
    * Manually reset a failed master
    */
-  async manualReset(masterPhone) {
+  async manualReset(masterPhone: any) {
     try {
       this.logger.info(`Manual reset initiated for: ${masterPhone}`);
 

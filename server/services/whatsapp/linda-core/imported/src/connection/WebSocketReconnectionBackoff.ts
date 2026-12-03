@@ -16,12 +16,18 @@ export class WebSocketReconnectionBackoff {
    * @param {number} [options.factor=1.8]       - Multiplier per retry
    * @param {number} [options.jitterRatio=0.25] - Randomization ratio (0 to 1)
    */
+  baseDelayMs: any;
+  maxDelayMs: any;
+  factor: any;
+  jitterRatio: any;
+  retryCounts: any;
+
   constructor({
     baseDelayMs = 1000,
     maxDelayMs = 30000,
     factor = 1.8,
     jitterRatio = 0.25,
-  } = {}) {
+  }: Record<string, any> = {}) {
     this.baseDelayMs = baseDelayMs;
     this.maxDelayMs = maxDelayMs;
     this.factor = factor;
@@ -36,7 +42,7 @@ export class WebSocketReconnectionBackoff {
    * @param {string} sessionId
    * @returns {number} Delay in milliseconds
    */
-  getNextDelay(sessionId) {
+  getNextDelay(sessionId: any) {
     const attempts = (this.retryCounts.get(sessionId) || 0) + 1;
     this.retryCounts.set(sessionId, attempts);
 
@@ -57,7 +63,7 @@ export class WebSocketReconnectionBackoff {
    * Resets the retry counter upon successful reconnection.
    * @param {string} sessionId
    */
-  reset(sessionId) {
+  reset(sessionId: any) {
     this.retryCounts.delete(sessionId);
   }
 
@@ -66,7 +72,7 @@ export class WebSocketReconnectionBackoff {
    * @param {string} sessionId
    * @returns {number}
    */
-  getAttempts(sessionId) {
+  getAttempts(sessionId: any) {
     return this.retryCounts.get(sessionId) || 0;
   }
 }

@@ -32,7 +32,7 @@ export const getSnapshotHistory = asyncHandler(async (req: RouteRequest, res: Re
   const limit = Number.isFinite(rawLimit) ? Math.min(50, Math.max(1, rawLimit)) : 10;
 
   const all = listSnapshotSummaries();
-  const ordered = all.slice().sort((left, right) => {
+  const ordered = all.slice().sort((left: any, right: any) => {
     const leftValue = left.createdAt;
     const rightValue = right.createdAt;
     const compare = leftValue.localeCompare(rightValue);
@@ -40,7 +40,7 @@ export const getSnapshotHistory = asyncHandler(async (req: RouteRequest, res: Re
   });
   const searched =
     q.length > 0
-      ? ordered.filter(snapshot => {
+      ? ordered.filter((snapshot: any) => {
           const label = snapshot.label ? snapshot.label.toLowerCase() : '';
           return (
             snapshot.fileName.toLowerCase().includes(q) ||
@@ -54,7 +54,7 @@ export const getSnapshotHistory = asyncHandler(async (req: RouteRequest, res: Re
   const filtered =
     normalizedLabelFilter === null
       ? searched
-      : searched.filter(snapshot => {
+      : searched.filter((snapshot: any) => {
           if (normalizedLabelFilter === 'unlabeled') {
             return snapshot.label === null;
           }

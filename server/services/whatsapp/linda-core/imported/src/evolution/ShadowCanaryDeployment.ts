@@ -14,7 +14,7 @@ export class ShadowCanaryDeployment {
    * @param {number} [comparison.shadowExecutionLatencyMs=150]
    * @returns {Object}
    */
-  evaluateShadowExecution(comparison) {
+  evaluateShadowExecution(comparison: any) {
     const isCandidateLonger = comparison.shadowCandidateOutput.length > comparison.liveProductionOutput.length;
     const hasHallucinationRisk = /guaranteed|100% risk free|zero deposit/i.test(comparison.shadowCandidateOutput);
 

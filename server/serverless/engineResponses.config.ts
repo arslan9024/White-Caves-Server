@@ -36,14 +36,14 @@ export const pricingRequest = requestObject
       .passthrough()
       .default({}),
   })
-  .superRefine((request, context) => {
-    const requiredAmount = {
+  .superRefine((request: any, context: any) => {
+    const requiredAmount = ({
       PROPERTY_SALE: request.propertyData.value,
       LEASING: request.propertyData.annualRent,
       PROPERTY_MANAGEMENT: request.propertyData.monthlyRent,
       CONSULTATION: 1,
       DOCUMENTATION: 1,
-    }[request.serviceType];
+    } as Record<string, any>)[request.serviceType];
     if (!requiredAmount) {
       context.addIssue({
         code: 'custom',

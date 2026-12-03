@@ -36,11 +36,11 @@ const OWNERSHIP_TYPE_ENUM = ['individual', 'company', 'joint', 'trust', 'estate'
 /**
  * Validate owner data from Google Sheets
  */
-function validateOwnerData(row, rowIndex) {
-  const errors = [];
+function validateOwnerData(row: any, rowIndex: any) {
+  const errors: any[] = [];
 
   // Check required fields
-  OWNER_REQUIRED_FIELDS.forEach(field => {
+  OWNER_REQUIRED_FIELDS.forEach((field: any) => {
     if (!row[field] || String(row[field]).trim() === '') {
       errors.push(`Row ${rowIndex}: Missing required field '${field}'`);
     }
@@ -78,11 +78,11 @@ function validateOwnerData(row, rowIndex) {
 /**
  * Validate contact data from Google Sheets
  */
-function validateContactData(row, rowIndex) {
-  const errors = [];
+function validateContactData(row: any, rowIndex: any) {
+  const errors: any[] = [];
 
   // Check required fields
-  CONTACT_REQUIRED_FIELDS.forEach(field => {
+  CONTACT_REQUIRED_FIELDS.forEach((field: any) => {
     if (!row[field] || String(row[field]).trim() === '') {
       errors.push(`Row ${rowIndex}: Missing required field '${field}'`);
     }
@@ -116,7 +116,7 @@ function validateContactData(row, rowIndex) {
 /**
  * Transform raw Google Sheets owner row to database format
  */
-function transformOwnerRow(row) {
+function transformOwnerRow(row: any) {
   return {
     firstName: String(row.firstName || '').trim(),
     lastName: String(row.lastName || '').trim(),
@@ -143,7 +143,7 @@ function transformOwnerRow(row) {
 /**
  * Transform raw Google Sheets contact row to database format
  */
-function transformContactRow(row) {
+function transformContactRow(row: any) {
   return {
     firstName: String(row.firstName || '').trim(),
     lastName: row.lastName ? String(row.lastName).trim() : undefined,
@@ -176,7 +176,7 @@ function transformContactRow(row) {
 /**
  * Check if owner already exists (by phone, email, or ID)
  */
-async function findDuplicateOwner(ownerData) {
+async function findDuplicateOwner(ownerData: any) {
   if (ownerData.primaryPhone) {
     const byPhone = await PropertyOwnerService.getOwnerByPhone(ownerData.primaryPhone);
     if (byPhone) return byPhone;
@@ -193,7 +193,7 @@ async function findDuplicateOwner(ownerData) {
 /**
  * Check if contact already exists (by phone or email)
  */
-async function findDuplicateContact(contactData) {
+async function findDuplicateContact(contactData: any) {
   if (contactData.primaryPhone) {
     const byPhone = await PropertyOwnerService.getContactByPhone(contactData.primaryPhone);
     if (byPhone) return byPhone;
@@ -215,14 +215,14 @@ export const PropertyImportService = {
   /**
    * Import owners from Google Sheets data
    */
-  async importOwners(sheetsData, options = {}) {
+  async importOwners(sheetsData: any, options: Record<string, any> = {}) {
     const {
       updateExisting = false,
       performedBy = 'system',
       skipDuplicates = false
     } = options;
 
-    const results = {
+    const results: any = {
       total: sheetsData.length,
       created: 0,
       updated: 0,
@@ -290,14 +290,14 @@ export const PropertyImportService = {
   /**
    * Import contacts from Google Sheets data
    */
-  async importContacts(sheetsData, options = {}) {
+  async importContacts(sheetsData: any, options: Record<string, any> = {}) {
     const {
       updateExisting = false,
       performedBy = 'system',
       skipDuplicates = false
     } = options;
 
-    const results = {
+    const results: any = {
       total: sheetsData.length,
       created: 0,
       updated: 0,
@@ -365,8 +365,8 @@ export const PropertyImportService = {
   /**
    * Sync owners from Google Sheets (full sync with update detection)
    */
-  async syncOwners(sheetsData, performedBy = 'system') {
-    const results = {
+  async syncOwners(sheetsData: any, performedBy = 'system') {
+    const results: any = {
       total: sheetsData.length,
       created: 0,
       updated: 0,
@@ -395,7 +395,7 @@ export const PropertyImportService = {
         if (duplicate) {
           // Check if data has changed
           const hasChanges = Object.keys(transformedData).some(
-            key => transformedData[key] !== duplicate[key]
+            (key: any) => (transformedData as Record<string, any>)[key] !== duplicate[key]
           );
 
           if (hasChanges) {
@@ -407,8 +407,8 @@ export const PropertyImportService = {
             results.updated++;
             results.syncedOwners.push({
               action: 'updated',
-              ownerId: updated.ownerId,
-              name: updated.fullName
+              ownerId: updated?.ownerId,
+              name: updated?.fullName
             });
           } else {
             results.unchanged++;
@@ -441,11 +441,11 @@ export const PropertyImportService = {
   /**
    * Verify all imported data for compliance
    */
-  async verifyImportedData(importStartDate, importEndDate) {
+  async verifyImportedData(importStartDate: any, importEndDate: any) {
     try {
       const auditLogs = await PropertyOwnerAuditLog.getRecentChanges(30);
       
-      const verification = {
+      const verification: any = {
         totalRecords: auditLogs.length,
         byAction: {},
         byRecordType: {},
@@ -483,8 +483,8 @@ export const PropertyImportService = {
   /**
    * Export validation report
    */
-  generateValidationReport(importResults) {
-    const report = {
+  generateValidationReport(importResults: any) {
+    const report: any = {
       timestamp: new Date().toISOString(),
       summary: {
         totalProcessed: importResults.total,
@@ -508,7 +508,7 @@ export const PropertyImportService = {
       report.recommendations.push('Check data format and required fields');
     }
 
-    if (importResults.errors.some(e => e.includes('duplicate'))) {
+    if (importResults.errors.some((e: any) => e.includes('duplicate'))) {
       report.recommendations.push('Review duplicate handling strategy');
     }
 

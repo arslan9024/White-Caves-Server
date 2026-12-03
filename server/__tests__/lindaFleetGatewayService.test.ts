@@ -8,7 +8,7 @@ describe('LindaFleetGatewayService Fleet Operations', () => {
     expect(lines[0].lineId).toBe('sim-01-master');
     expect(lines[0].phoneNumber).toBe('+971505760056');
     expect(lines[0].simTier).toBe('PRIMARY_MASTER_CLOSER');
-    expect(lines.filter(l => l.simTier === 'HUNTER_OUTREACH')).toHaveLength(9);
+    expect(lines.filter((l: any) => l.simTier === 'HUNTER_OUTREACH')).toHaveLength(9);
   });
 
   it('selects a healthy Hunter Outreach SIM and protects Primary Master (+971505760056) from cold blasts', () => {

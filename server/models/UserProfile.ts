@@ -226,7 +226,7 @@ userProfileSchema.index({ role: 1 });
 userProfileSchema.index({ 'kyc.status': 1 });
 
 // Calculate profile completion percentage
-userProfileSchema.methods.calculateCompletion = function () {
+userProfileSchema.methods.calculateCompletion = function (this: any) {
   const fields = [
     'name',
     'email',
@@ -241,14 +241,14 @@ userProfileSchema.methods.calculateCompletion = function () {
   ];
 
   let completed = 0;
-  fields.forEach(field => {
-    const value = field.split('.').reduce((obj, key) => obj?.[key], this);
+  fields.forEach((field: any) => {
+    const value = field.split('.').reduce((obj: any, key: any) => obj?.[key], this);
     if (value) completed++;
   });
 
   this.profileCompletion.percentage = Math.round((completed / fields.length) * 100);
-  this.profileCompletion.completedFields = fields.filter(field => {
-    const value = field.split('.').reduce((obj, key) => obj?.[key], this);
+  this.profileCompletion.completedFields = fields.filter((field: any) => {
+    const value = field.split('.').reduce((obj: any, key: any) => obj?.[key], this);
     return !!value;
   });
   this.profileCompletion.lastUpdated = new Date();

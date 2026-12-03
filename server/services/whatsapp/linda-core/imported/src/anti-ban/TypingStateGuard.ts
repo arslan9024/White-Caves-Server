@@ -7,7 +7,11 @@
  */
 
 export class TypingStateGuard {
-  constructor({ charsPerSecond = 14, minTypingMs = 1200, maxTypingMs = 15000 } = {}) {
+  charsPerSecond: any;
+  minTypingMs: any;
+  maxTypingMs: any;
+
+  constructor({ charsPerSecond = 14, minTypingMs = 1200, maxTypingMs = 15000 }: Record<string, any> = {}) {
     this.charsPerSecond = charsPerSecond;
     this.minTypingMs = minTypingMs;
     this.maxTypingMs = maxTypingMs;
@@ -19,8 +23,8 @@ export class TypingStateGuard {
     return Math.max(this.minTypingMs, Math.min(this.maxTypingMs, duration));
   }
 
-  getHeartbeatIntervals(totalDurationMs) {
-    const intervals = [];
+  getHeartbeatIntervals(totalDurationMs: any) {
+    const intervals: any[] = [];
     const step = 4500; // WhatsApp client typing state expires ~5s
     let remaining = totalDurationMs;
 

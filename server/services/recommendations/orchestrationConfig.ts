@@ -82,14 +82,14 @@ export function createOrchestrationConfig() {
 
     config.orchestrationHistory = [];
     config.routingLearning = {}; // Stores success rates for different routes
-  }
 
   /**
    * Orchestrate a complex task using multiple AI assistants
    */
   return config;
+}
 
-export function simulateAssistantOutput(assistantId, taskType, input) {
+export function simulateAssistantOutput(assistantId: any, taskType: any, input: any) {
     const outputs = {
       'MARY_PROPERTY_SEARCH': {
         properties: [
@@ -128,7 +128,7 @@ export function simulateAssistantOutput(assistantId, taskType, input) {
     };
 
     const key = `${assistantId}_${taskType}`;
-    return outputs[key] || { success: true, data: input };
+    return (outputs as Record<string, any>)[key] || { success: true, data: input };
   }
 
   /**

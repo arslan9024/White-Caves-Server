@@ -6,6 +6,9 @@
  */
 
 export class PrometheusMetricsExporter {
+  counters: any;
+  gauges: any;
+
   constructor() {
     this.counters = new Map();
     this.gauges = new Map();
@@ -20,12 +23,12 @@ export class PrometheusMetricsExporter {
     this.gauges.set('linda_queue_depth', 0);
   }
 
-  incrementCounter(name, delta = 1) {
+  incrementCounter(name: any, delta = 1) {
     const current = this.counters.get(name) || 0;
     this.counters.set(name, current + delta);
   }
 
-  setGauge(name, value) {
+  setGauge(name: any, value: any) {
     this.gauges.set(name, value);
   }
 
@@ -34,7 +37,7 @@ export class PrometheusMetricsExporter {
    * @returns {string} Prometheus metric lines
    */
   renderMetrics() {
-    const lines = [];
+    const lines: any[] = [];
 
     for (const [key, val] of this.counters.entries()) {
       lines.push(`# TYPE ${key} counter`);

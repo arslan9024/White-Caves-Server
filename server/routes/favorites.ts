@@ -86,7 +86,7 @@ router.get(
 
     res.status(200).json({
       success: true,
-      data: favorites.map(f => f.propertyId),
+      data: favorites.map((f: any) => f.propertyId),
     });
   })
 );

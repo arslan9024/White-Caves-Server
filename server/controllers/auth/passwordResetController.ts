@@ -209,7 +209,7 @@ export const forgotPasswordVerifyHandler =   asyncHandler(async (req: Request, r
     });
 
     const tokenHash = hashResetToken(token);
-    const matchingToken = candidates.find(record => {
+    const matchingToken = candidates.find((record: any) => {
       const metadata = toMetadataRecord(record.metadata);
       const used = metadata.used === true;
       const expiresAt = parseIsoDate(metadata.expiresAt);

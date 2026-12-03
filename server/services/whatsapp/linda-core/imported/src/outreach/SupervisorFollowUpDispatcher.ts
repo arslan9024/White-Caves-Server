@@ -33,7 +33,7 @@ export function formatSupervisorAssignmentMessage({
   unit = '',
   lastInteractionAt = null,
   agentName = '',
-}) {
+}: any) {
   const formattedPhone = clientPhone.startsWith('+') ? clientPhone : `+${clientPhone}`;
   let lastChatInfo = '';
 
@@ -72,7 +72,7 @@ export async function dispatchSupervisorReminder({
   agentName = '',
   historyDetails = null,
   primaryClient = null,
-}) {
+}: any) {
   const acm = services.get('accountConfigManager');
   const masterPhone = acm?.getMasterPhoneNumber?.();
   const clients = services.get('accountClients');

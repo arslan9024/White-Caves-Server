@@ -13,6 +13,8 @@ import { Logger } from '../core/Logger.js';
 const logger = new Logger('AnalyticsService');
 
 class AnalyticsService {
+  metrics: any;
+
   constructor() {
     this.metrics = {
       deduplication: {},
@@ -25,7 +27,7 @@ class AnalyticsService {
   /**
    * Analyze deduplication results
    */
-  analyzeDeduplication(deduplicationResult) {
+  analyzeDeduplication(deduplicationResult: any) {
     logger.info('📊 Analyzing deduplication results...');
 
     const stats = deduplicationResult.stats;
@@ -54,17 +56,17 @@ class AnalyticsService {
   /**
    * Analyze data quality
    */
-  analyzeDataQuality(records) {
+  analyzeDataQuality(records: any) {
     logger.info('🔍 Analyzing data quality...');
 
-    const qualityScores = records.map(r => r._deduplicationStats?.dataQualityScore || 0);
-    const avgScore = qualityScores.reduce((a, b) => a + b, 0) / qualityScores.length;
+    const qualityScores = records.map((r: any) => r._deduplicationStats?.dataQualityScore || 0);
+    const avgScore = qualityScores.reduce((a: any, b: any) => a + b, 0) / qualityScores.length;
 
     const distribution = {
-      excellent: qualityScores.filter(s => s >= 90).length,
-      good: qualityScores.filter(s => s >= 70 && s < 90).length,
-      acceptable: qualityScores.filter(s => s >= 50 && s < 70).length,
-      poor: qualityScores.filter(s => s < 50).length
+      excellent: qualityScores.filter((s: any) => s >= 90).length,
+      good: qualityScores.filter((s: any) => s >= 70 && s < 90).length,
+      acceptable: qualityScores.filter((s: any) => s >= 50 && s < 70).length,
+      poor: qualityScores.filter((s: any) => s < 50).length
     };
 
     // Field completeness analysis
@@ -98,7 +100,7 @@ class AnalyticsService {
   /**
    * Analyze record distribution by type
    */
-  analyzeRecordDistribution(codeStats) {
+  analyzeRecordDistribution(codeStats: any) {
     logger.info('📈 Analyzing record distribution...');
 
     const total = codeStats.totalCodes;
@@ -140,7 +142,7 @@ class AnalyticsService {
   /**
    * Track bot usage patterns
    */
-  trackBotUsage(messageContext) {
+  trackBotUsage(messageContext: any) {
     if (!this.metrics.botUsage.calls) {
       this.metrics.botUsage = {
         calls: 0,
@@ -157,7 +159,7 @@ class AnalyticsService {
 
     if (messageContext.hasRecords) {
       this.metrics.botUsage.successfulLookups++;
-      messageContext.extracted.allMatches.forEach(match => {
+      messageContext.extracted.allMatches.forEach((match: any) => {
         this.metrics.botUsage.recordsAccessed.push({
           code: match.code,
           type: match.type,
@@ -257,7 +259,7 @@ class AnalyticsService {
       ['Records Accessed', report.details.botUsage.recordsAccessed],
       [],
       ['RECOMMENDATIONS'],
-      ...report.recommendations.map(rec => [rec])
+      ...report.recommendations.map((rec: any) => [rec])
     ];
 
     return data;
@@ -266,7 +268,7 @@ class AnalyticsService {
   /**
    * Helper: Categorize duplicates
    */
-  _categorizeDuplicates(duplicateMap) {
+  _categorizeDuplicates(duplicateMap: any) {
     const categories = {
       exactPhoneMatches: 0,
       exactEmailMatches: 0,
@@ -274,7 +276,7 @@ class AnalyticsService {
       mixed: 0
     };
 
-    duplicateMap.forEach((duplicates) => {
+    duplicateMap.forEach((duplicates: any) => {
       if (duplicates.length > 0) {
         // Simple categorization based on key pattern
         const key = duplicates[0];
@@ -291,19 +293,19 @@ class AnalyticsService {
   /**
    * Helper: Analyze fuzzy matches
    */
-  _analyzeFuzzyMatches(potentialDuplicates = []) {
+  _analyzeFuzzyMatches(potentialDuplicates: any[] = []) {
     if (!potentialDuplicates || potentialDuplicates.length === 0) {
       return { count: 0, averageSimilarity: 0, distribution: {} };
     }
 
-    const similarities = potentialDuplicates.map(m => m.similarity);
-    const avgSimilarity = similarities.reduce((a, b) => a + b, 0) / similarities.length;
+    const similarities = potentialDuplicates.map((m: any) => m.similarity);
+    const avgSimilarity = similarities.reduce((a: any, b: any) => a + b, 0) / similarities.length;
 
     const distribution = {
-      veryHigh: similarities.filter(s => s >= 0.95).length,
-      high: similarities.filter(s => s >= 0.85 && s < 0.95).length,
-      medium: similarities.filter(s => s >= 0.75 && s < 0.85).length,
-      low: similarities.filter(s => s < 0.75).length
+      veryHigh: similarities.filter((s: any) => s >= 0.95).length,
+      high: similarities.filter((s: any) => s >= 0.85 && s < 0.95).length,
+      medium: similarities.filter((s: any) => s >= 0.75 && s < 0.85).length,
+      low: similarities.filter((s: any) => s < 0.75).length
     };
 
     return {
@@ -316,11 +318,11 @@ class AnalyticsService {
   /**
    * Helper: Analyze field completeness
    */
-  _analyzeFieldCompleteness(records) {
-    const fieldStats = {};
+  _analyzeFieldCompleteness(records: any) {
+    const fieldStats: Record<string, any> = {};
 
-    records.forEach(record => {
-      Object.keys(record).forEach(field => {
+    records.forEach((record: any) => {
+      Object.keys(record).forEach((field: any) => {
         if (!fieldStats[field]) {
           fieldStats[field] = { total: 0, filled: 0 };
         }
@@ -331,7 +333,7 @@ class AnalyticsService {
       });
     });
 
-    const completeness = {};
+    const completeness: Record<string, any> = {};
     for (const [field, stats] of Object.entries(fieldStats)) {
       completeness[field] = Math.round((stats.filled / stats.total) * 100);
     }
@@ -342,16 +344,16 @@ class AnalyticsService {
   /**
    * Helper: Generate quality recommendations
    */
-  _generateQualityRecommendations(distribution, fieldCompleteness) {
-    const recommendations = [];
+  _generateQualityRecommendations(distribution: any, fieldCompleteness: any) {
+    const recommendations: any[] = [];
 
     if (distribution.poor > 0) {
       recommendations.push(`${distribution.poor} records have poor quality. Consider reviewing and cleaning these records.`);
     }
 
     const incompletionFields = Object.entries(fieldCompleteness)
-      .filter(([_, completeness]) => completeness < 70)
-      .map(([field, _]) => field);
+      .filter(([_, completeness]: any) => completeness < 70)
+      .map(([field, _]: any) => field);
 
     if (incompletionFields.length > 0) {
       recommendations.push(`The following fields are less than 70% complete: ${incompletionFields.join(', ')}. Consider data cleanup.`);
@@ -367,11 +369,11 @@ class AnalyticsService {
   /**
    * Helper: Visualize distribution
    */
-  _visualizeDistribution(typeStats, total) {
-    const visualization = {};
+  _visualizeDistribution(typeStats: any, total: any) {
+    const visualization: Record<string, any> = {};
     const barLength = 30;
 
-    for (const [type, count] of Object.entries(typeStats)) {
+    for (const [type, count] of Object.entries<any>(typeStats)) {
       const percentage = Math.round((count / total) * 100);
       const barFill = Math.round((count / total) * barLength);
       const bar = '█'.repeat(barFill) + '░'.repeat(barLength - barFill);
@@ -385,7 +387,7 @@ class AnalyticsService {
    * Helper: Generate overall recommendations
    */
   _generateOverallRecommendations() {
-    const recommendations = [];
+    const recommendations: any[] = [];
 
     if (this.metrics.deduplication.reductionPercentage > 20) {
       recommendations.push(`✅ High deduplication rate (${this.metrics.deduplication.reductionPercentage}%). Data is clean.`);
@@ -413,7 +415,7 @@ class AnalyticsService {
   /**
    * Analyze organized sheet data from Google Sheets
    */
-  analyzeOrganizedSheetData(data, headers) {
+  analyzeOrganizedSheetData(data: any, headers: any) {
     if (!data || data.length === 0) {
       return { error: 'No data provided for analysis' };
     }
@@ -439,14 +441,14 @@ class AnalyticsService {
   /**
    * Analyze record types (P, C, F codes)
    */
-  _analyzeRecordTypes(data) {
+  _analyzeRecordTypes(data: any) {
     const types = { P: 0, C: 0, F: 0, Other: 0 };
 
-    data.forEach(row => {
+    data.forEach((row: any) => {
       if (row && row[0]) {
         const code = String(row[0]).charAt(0);
         if (types.hasOwnProperty(code)) {
-          types[code]++;
+          (types as Record<string, any>)[code]++;
         } else {
           types.Other++;
         }
@@ -470,11 +472,11 @@ class AnalyticsService {
   /**
    * Analyze location distribution
    */
-  _analyzeLocations(data, headers) {
-    const locations = {};
-    const locationIdx = headers ? headers.findIndex(h => h && h.toLowerCase().includes('location')) : 2;
+  _analyzeLocations(data: any, headers: any) {
+    const locations: Record<string, any> = {};
+    const locationIdx = headers ? headers.findIndex((h: any) => h && h.toLowerCase().includes('location')) : 2;
 
-    data.forEach(row => {
+    data.forEach((row: any) => {
       if (row && row[locationIdx]) {
         const loc = String(row[locationIdx]).trim();
         if (loc) {
@@ -485,7 +487,7 @@ class AnalyticsService {
 
     // Sort and get top 20
     const sorted = Object.entries(locations)
-      .sort((a, b) => b[1] - a[1])
+      .sort((a: any, b: any) => b[1] - a[1])
       .slice(0, 20);
 
     return {
@@ -497,14 +499,14 @@ class AnalyticsService {
   /**
    * Analyze contact information availability
    */
-  _analyzeContactInfo(data, headers) {
+  _analyzeContactInfo(data: any, headers: any) {
     let phones = 0, emails = 0, whatsapp = 0;
 
-    const phoneIdx = headers ? headers.findIndex(h => h && h.toLowerCase().includes('phone')) : -1;
-    const emailIdx = headers ? headers.findIndex(h => h && h.toLowerCase().includes('email')) : -1;
-    const whatsappIdx = headers ? headers.findIndex(h => h && h.toLowerCase().includes('whatsapp')) : -1;
+    const phoneIdx = headers ? headers.findIndex((h: any) => h && h.toLowerCase().includes('phone')) : -1;
+    const emailIdx = headers ? headers.findIndex((h: any) => h && h.toLowerCase().includes('email')) : -1;
+    const whatsappIdx = headers ? headers.findIndex((h: any) => h && h.toLowerCase().includes('whatsapp')) : -1;
 
-    data.forEach(row => {
+    data.forEach((row: any) => {
       if (row) {
         if (phoneIdx >= 0 && row[phoneIdx]) phones++;
         if (emailIdx >= 0 && row[emailIdx]) emails++;
@@ -525,12 +527,12 @@ class AnalyticsService {
   /**
    * Analyze pricing and budget data
    */
-  _analyzePricingData(data, headers) {
-    const prices = [];
-    const priceIdx = headers ? headers.findIndex(h => h && h.toLowerCase().includes('price')) : -1;
-    const budgetIdx = headers ? headers.findIndex(h => h && h.toLowerCase().includes('budget')) : -1;
+  _analyzePricingData(data: any, headers: any) {
+    const prices: any[] = [];
+    const priceIdx = headers ? headers.findIndex((h: any) => h && h.toLowerCase().includes('price')) : -1;
+    const budgetIdx = headers ? headers.findIndex((h: any) => h && h.toLowerCase().includes('budget')) : -1;
 
-    data.forEach(row => {
+    data.forEach((row: any) => {
       if (row) {
         if (priceIdx >= 0 && row[priceIdx]) {
           const p = parseFloat(String(row[priceIdx]).replace(/[^\d.-]/g, ''));
@@ -545,12 +547,12 @@ class AnalyticsService {
 
     if (prices.length === 0) return null;
 
-    const sorted = prices.sort((a, b) => a - b);
+    const sorted = prices.sort((a: any, b: any) => a - b);
     return {
       count: prices.length,
       min: Math.min(...prices).toFixed(0),
       max: Math.max(...prices).toFixed(0),
-      avg: (prices.reduce((a, b) => a + b, 0) / prices.length).toFixed(0),
+      avg: (prices.reduce((a: any, b: any) => a + b, 0) / prices.length).toFixed(0),
       median: sorted[Math.floor(sorted.length / 2)].toFixed(0),
       currency: 'AED'
     };
@@ -559,16 +561,16 @@ class AnalyticsService {
   /**
    * Analyze data quality
    */
-  _analyzeDataQuality(data, headers) {
+  _analyzeDataQuality(data: any, headers: any) {
     let totalCells = 0;
     let filledCells = 0;
     let duplicateCodes = new Set();
-    const seenCodes = {};
+    const seenCodes: Record<string, any> = {};
 
-    data.forEach(row => {
+    data.forEach((row: any) => {
       if (row) {
         totalCells += row.length;
-        row.forEach((cell, idx) => {
+        row.forEach((cell: any, idx: any) => {
           if (cell && String(cell).trim()) {
             filledCells++;
           }
@@ -583,8 +585,9 @@ class AnalyticsService {
       }
     });
 
-    const fillRate = ((filledCells / totalCells) * 100).toFixed(1);
-    const quality = fillRate > 70 ? 'Good' : fillRate > 50 ? 'Fair' : 'Poor';
+    const fillRateNum = (filledCells / totalCells) * 100;
+    const fillRate = fillRateNum.toFixed(1);
+    const quality = fillRateNum > 70 ? 'Good' : fillRateNum > 50 ? 'Fair' : 'Poor';
 
     return {
       totalCells,
@@ -600,7 +603,7 @@ class AnalyticsService {
   /**
    * Generate formatted text report
    */
-  generateSheetReport(analysis) {
+  generateSheetReport(analysis: any) {
     if (!analysis || analysis.error) {
       return `❌ Unable to generate report: ${analysis?.error || 'Unknown error'}`;
     }
@@ -625,7 +628,7 @@ Total Records: ${analysis.totalRecords}
 
     Object.entries(analysis.locations.topLocations)
       .slice(0, 10)
-      .forEach(([loc, count]) => {
+      .forEach(([loc, count]: any) => {
         report += `  ${loc}: ${count} records\n`;
       });
 

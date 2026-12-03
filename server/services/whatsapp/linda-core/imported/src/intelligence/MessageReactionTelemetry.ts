@@ -18,15 +18,15 @@ export const REACTION_SENTIMENT_MAP = Object.freeze({
 });
 
 export class MessageReactionTelemetry {
-  decodeReaction(emoji) {
+  decodeReaction(emoji: any) {
     if (!emoji || typeof emoji !== 'string') {
       return { sentiment: 'UNKNOWN', weight: 0.0, intent: 'UNKNOWN' };
     }
     const clean = emoji.trim();
-    return REACTION_SENTIMENT_MAP[clean] || { sentiment: 'NEUTRAL', weight: 0.2, intent: 'GENERIC_REACTION' };
+    return (REACTION_SENTIMENT_MAP as Record<string, any>)[clean] || { sentiment: 'NEUTRAL', weight: 0.2, intent: 'GENERIC_REACTION' };
   }
 
-  recordReactionEvent(messageId, emoji, senderJid) {
+  recordReactionEvent(messageId: any, emoji: any, senderJid: any) {
     if (!messageId || !emoji) throw new Error('messageId and emoji are required');
     const decoded = this.decodeReaction(emoji);
     return {

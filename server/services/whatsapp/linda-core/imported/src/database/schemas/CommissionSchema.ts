@@ -237,7 +237,7 @@ const paymentSchema = new mongoose.Schema({
   receipt: {
     type: String,
     validate: {
-      validator: (v) => !v || /^https?:\/\//.test(v),
+      validator: (v: any) => !v || /^https?:\/\//.test(v),
       message: 'Invalid receipt URL'
     }
   },

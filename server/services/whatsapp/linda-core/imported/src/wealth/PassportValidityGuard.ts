@@ -13,7 +13,7 @@ export class PassportValidityGuard {
    * @param {string} [params.intendedTravelDate]
    * @returns {Object}
    */
-  checkPassportValidity({ passportExpiryDate, currentDate, intendedTravelDate }) {
+  checkPassportValidity({ passportExpiryDate, currentDate, intendedTravelDate }: any) {
     const today = currentDate ? new Date(currentDate) : new Date();
     const expiry = new Date(passportExpiryDate);
     const targetDate = intendedTravelDate ? new Date(intendedTravelDate) : today;

@@ -8,7 +8,11 @@ export class TokenBudgetAutoCapper {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  dailyBudgetLimitUsd: any;
+  currentDailySpendUsd: any;
+  lastResetDate: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.dailyBudgetLimitUsd = options.dailyBudgetLimitUsd || 15.0; // $15.00 daily safety cap
     this.currentDailySpendUsd = 0;
     this.lastResetDate = new Date().toISOString().slice(0, 10);
@@ -19,7 +23,7 @@ export class TokenBudgetAutoCapper {
    * @param {number} costUsd
    * @returns {Object}
    */
-  recordUsageAndCheckCap(costUsd) {
+  recordUsageAndCheckCap(costUsd: any) {
     const today = new Date().toISOString().slice(0, 10);
     if (today !== this.lastResetDate) {
       this.currentDailySpendUsd = 0;

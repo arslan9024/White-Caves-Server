@@ -16,7 +16,7 @@ export class EjariTenancyRenewalGenerator {
    * @param {number} [tenancy.maintenanceCapAed=500] (Tenant covers minor repairs under AED 500)
    * @returns {Object}
    */
-  generateTenancyContract(tenancy) {
+  generateTenancyContract(tenancy: any) {
     const chequeCount = tenancy.chequeCount || 4;
     const perChequeAed = Math.round(tenancy.annualRentAed / chequeCount);
     const securityDepositAed = Math.round(tenancy.annualRentAed * 0.05); // 5% unfurnished deposit

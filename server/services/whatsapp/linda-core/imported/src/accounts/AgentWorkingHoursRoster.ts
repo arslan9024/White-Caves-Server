@@ -27,7 +27,11 @@ export const DEFAULT_SCHEDULE = {
 };
 
 export class AgentWorkingHoursRoster {
-  constructor(options = {}) {
+  schedule: any;
+  agents: any;
+  roundRobinIndex: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.schedule = { ...DEFAULT_SCHEDULE, ...options.schedule };
     this.agents = options.agents || []; // [{ phone, name, isOnLeave, lastAssignedAt }]
     this.roundRobinIndex = 0;
@@ -41,9 +45,9 @@ export class AgentWorkingHoursRoster {
    * @param {string} agent.name
    * @param {boolean} [agent.isOnLeave]
    */
-  registerAgent({ phone, name, isOnLeave = false }) {
+  registerAgent({ phone, name, isOnLeave = false }: any) {
     const key = phoneKey(phone);
-    const existingIdx = this.agents.findIndex((a) => phoneKey(a.phone) === key);
+    const existingIdx = this.agents.findIndex((a: any) => phoneKey(a.phone) === key);
 
     const agentData = {
       phone,
@@ -87,7 +91,7 @@ export class AgentWorkingHoursRoster {
    * @returns {Array<object>}
    */
   getAvailableAgents() {
-    return this.agents.filter((a) => !a.isOnLeave);
+    return this.agents.filter((a: any) => !a.isOnLeave);
   }
 
   /**

@@ -6,7 +6,9 @@
  */
 
 export class CommissionDistributionCalculator {
-  constructor(config = {}) {
+  vatRate: any;
+
+  constructor(config: Record<string, any> = {}) {
     this.vatRate = config.vatRate ?? 0.05; // 5% UAE VAT
   }
 
@@ -19,7 +21,7 @@ export class CommissionDistributionCalculator {
    * @param {number} [deal.brokerSplitRatio] - e.g. 0.50 (50% to agent, 50% to brokerage)
    * @returns {Object} Full breakdown of amounts
    */
-  calculateCommission(deal) {
+  calculateCommission(deal: any) {
     const { dealValueAed, marketType = 'secondary', commissionPercent, brokerSplitRatio = 0.50 } = deal;
 
     if (!dealValueAed || dealValueAed <= 0) {

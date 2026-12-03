@@ -15,7 +15,7 @@ export class TikTokLeadGenFormSync {
    * @param {string} ttLead.phone_number
    * @returns {Object}
    */
-  processTikTokLead(ttLead) {
+  processTikTokLead(ttLead: any) {
     const rawPhone = (ttLead.phone_number || '').replace(/[^0-9+]/g, '');
 
     return {

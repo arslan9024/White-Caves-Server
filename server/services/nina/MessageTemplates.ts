@@ -59,12 +59,15 @@ const MESSAGE_TEMPLATES = {
 };
 
 class MessageTemplateService {
+  templates: any;
+  customTemplates: any;
+
   constructor() {
     this.templates = MESSAGE_TEMPLATES;
     this.customTemplates = new Map();
   }
 
-  getTemplate(category, key) {
+  getTemplate(category: any, key: any) {
     if (this.templates[category] && this.templates[category][key]) {
       return this.templates[category][key];
     }
@@ -108,7 +111,7 @@ class MessageTemplateService {
     return `${en}\n\n${ar}`;
   }
 
-  fillTemplate(template, variables) {
+  fillTemplate(template: any, variables: any) {
     let result = template;
     for (const [key, value] of Object.entries(variables)) {
       result = result.replace(new RegExp(`\\{${key}\\}`, 'g'), value);
@@ -116,16 +119,16 @@ class MessageTemplateService {
     return result;
   }
 
-  addCustomTemplate(category, key, template) {
+  addCustomTemplate(category: any, key: any, template: any) {
     this.customTemplates.set(`${category}.${key}`, template);
   }
 
-  removeCustomTemplate(category, key) {
+  removeCustomTemplate(category: any, key: any) {
     return this.customTemplates.delete(`${category}.${key}`);
   }
 
   getAllTemplates() {
-    const result = { ...this.templates };
+    const result: Record<string, any> = { ...this.templates };
     
     for (const [key, value] of this.customTemplates) {
       const [category, templateKey] = key.split('.');
@@ -141,7 +144,7 @@ class MessageTemplateService {
     return Object.keys(this.templates);
   }
 
-  getTemplatesInCategory(category) {
+  getTemplatesInCategory(category: any) {
     return this.templates[category] || {};
   }
 }

@@ -8,7 +8,9 @@ export class MultiChannelSlaEscalationTimer {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  slaThresholdSeconds: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.slaThresholdSeconds = options.slaThresholdSeconds || 180; // 3-minute SLA for hot inbound leads
   }
 
@@ -21,7 +23,7 @@ export class MultiChannelSlaEscalationTimer {
    * @param {string} leadStatus.assignedAgentName
    * @returns {Object}
    */
-  checkSlaBreach(leadStatus) {
+  checkSlaBreach(leadStatus: any) {
     const now = Date.now();
     const respondedAt = leadStatus.firstResponseTimestampMs || now;
     const elapsedSeconds = Math.round((respondedAt - leadStatus.inboundTimestampMs) / 1000);

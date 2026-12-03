@@ -379,7 +379,7 @@ propertyOwnerSchema.virtual('isVerified').get(function() {
 
 propertyOwnerSchema.virtual('daysAsOwner').get(function() {
   const now = new Date();
-  const daysDiff = Math.floor((now - this.createdAt) / (1000 * 60 * 60 * 24));
+  const daysDiff = Math.floor((now.getTime() - new Date(this.createdAt).getTime()) / (1000 * 60 * 60 * 24));
   return daysDiff;
 });
 
@@ -459,7 +459,7 @@ propertyOwnerSchema.methods.archive = function() {
 /**
  * Find owner by phone number
  */
-propertyOwnerSchema.statics.findByPhone = function(phone) {
+propertyOwnerSchema.statics.findByPhone = function(phone: any) {
   return this.findOne({
     $or: [
       { primaryPhone: phone },
@@ -471,7 +471,7 @@ propertyOwnerSchema.statics.findByPhone = function(phone) {
 /**
  * Find owner by email
  */
-propertyOwnerSchema.statics.findByEmail = function(email) {
+propertyOwnerSchema.statics.findByEmail = function(email: any) {
   return this.findOne({
     $or: [
       { email: email.toLowerCase() },
@@ -483,7 +483,7 @@ propertyOwnerSchema.statics.findByEmail = function(email) {
 /**
  * Find owner by ID number
  */
-propertyOwnerSchema.statics.findByIdNumber = function(idNumber) {
+propertyOwnerSchema.statics.findByIdNumber = function(idNumber: any) {
   return this.findOne({ idNumber: idNumber.trim() });
 };
 
@@ -510,8 +510,8 @@ propertyOwnerSchema.statics.getStatistics = function() {
     this.countDocuments({ verified: true }),
     this.countDocuments(),
     this.find({ status: 'active' }).select('linkedPropertyIds').lean()
-  ]).then(([active, verified, total, ownersWithProps]) => {
-    const totalProperties = ownersWithProps.reduce((sum, owner) => sum + (owner.linkedPropertyIds?.length || 0), 0);
+  ]).then(([active, verified, total, ownersWithProps]: any) => {
+    const totalProperties = ownersWithProps.reduce((sum: any, owner: any) => sum + (owner.linkedPropertyIds?.length || 0), 0);
     return {
       totalOwners: total,
       activeOwners: active,
@@ -527,4 +527,5 @@ propertyOwnerSchema.statics.getStatistics = function() {
 // MODEL EXPORT
 // ========================================================================
 
-export default mongoose.model('PropertyOwner', propertyOwnerSchema);
+const PropertyOwner: any = mongoose.model('PropertyOwner', propertyOwnerSchema);
+export default PropertyOwner;

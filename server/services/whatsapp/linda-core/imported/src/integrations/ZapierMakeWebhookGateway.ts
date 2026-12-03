@@ -12,7 +12,7 @@ export class ZapierMakeWebhookGateway {
    * @param {Object} data
    * @returns {Object} Standard webhook payload
    */
-  createWebhookPayload(eventType, data = {}) {
+  createWebhookPayload(eventType: any, data: Record<string, any> = {}) {
     return {
       eventId: `evt_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
       event: eventType,

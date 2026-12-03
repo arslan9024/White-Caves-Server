@@ -42,7 +42,7 @@ export async function getExecutiveAnalytics(req: Request, res: Response): Promis
         keyField: string
       ) => {
         const map: Record<string, number> = {};
-        arr.forEach(item => {
+        arr.forEach((item: any) => {
           map[String(item[keyField])] = item._count._all;
         });
         return map;
@@ -57,7 +57,7 @@ export async function getExecutiveAnalytics(req: Request, res: Response): Promis
           byStatus: toMap(propertiesByStatus, 'status'),
           byType: toMap(propertiesByType, 'type'),
         },
-        commissions: commissionsByStatus.map(c => ({
+        commissions: commissionsByStatus.map((c: any) => ({
           status: c.status,
           count: c._count._all,
           totalValue: c._sum.amount || 0,
@@ -124,11 +124,11 @@ export async function getLeadFunnel(_req: Request, res: Response): Promise<void>
         by: ['status'],
         _count: true,
       });
-      const stageCountMap = Object.fromEntries(stageGrouped.map(g => [g.status, g._count]));
-      const counts = stages.map(status => stageCountMap[status] ?? 0);
-      const total = counts.reduce((sum, c) => sum + c, 0);
+      const stageCountMap = Object.fromEntries(stageGrouped.map((g: any) => [g.status, g._count]));
+      const counts = stages.map((status: any) => stageCountMap[status] ?? 0);
+      const total = counts.reduce((sum: any, c: any) => sum + c, 0);
 
-      const funnel = stages.map((stage, i) => ({
+      const funnel = stages.map((stage: any, i: any) => ({
         stage,
         count: counts[i],
         percentage: total > 0 ? Math.round((counts[i] / total) * 100) : 0,
@@ -139,9 +139,9 @@ export async function getLeadFunnel(_req: Request, res: Response): Promise<void>
         by: ['scoreTier'],
         _count: true,
       });
-      const tierCountMap = Object.fromEntries(tierGrouped.map(g => [g.scoreTier, g._count]));
-      const tierCounts = tiers.map(tier => tierCountMap[tier] ?? 0);
-      const tierDistribution = tiers.map((tier, i) => ({
+      const tierCountMap = Object.fromEntries(tierGrouped.map((g: any) => [g.scoreTier, g._count]));
+      const tierCounts = tiers.map((tier: any) => tierCountMap[tier] ?? 0);
+      const tierDistribution = tiers.map((tier: any, i: any) => ({
         tier,
         count: tierCounts[i],
       }));
@@ -199,8 +199,8 @@ export async function getTrends(req: Request, res: Response): Promise<void> {
       };
 
       const leadsByDate = groupByDate(leads);
-      const transactionsByDate = groupByDate(transactions, t => t.amount);
-      const commissionsByDate = groupByDate(commissions, c => c.amount);
+      const transactionsByDate = groupByDate(transactions, (t: any) => t.amount);
+      const commissionsByDate = groupByDate(commissions, (c: any) => c.amount);
 
       const series: Array<{
         date: string;

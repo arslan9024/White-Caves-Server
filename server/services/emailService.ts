@@ -143,7 +143,7 @@ export async function sendEmailWithRetry(
     if (attempt < maxRetries) {
       const delayMs = Math.pow(2, attempt) * 1000; // 2s, 4s, 8s
       logger.warn(`[Email] Retry ${attempt}/${maxRetries} in ${delayMs}ms`);
-      await new Promise(resolve => setTimeout(resolve, delayMs));
+      await new Promise((resolve: any) => setTimeout(resolve, delayMs));
     }
   }
 

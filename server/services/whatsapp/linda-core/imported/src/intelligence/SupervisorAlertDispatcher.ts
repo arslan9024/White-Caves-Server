@@ -20,7 +20,13 @@ import { maskPhone } from '../outreach/OwnerPhoneNormalizer.js';
 const logger = new Logger('SupervisorAlertDispatcher');
 
 export class SupervisorAlertDispatcher {
-  constructor(options = {}) {
+  telegramBotToken: any;
+  telegramChatId: any;
+  webhookUrl: any;
+  fetchImpl: any;
+  enabled: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.telegramBotToken = options.telegramBotToken || process.env.TELEGRAM_BOT_TOKEN || null;
     this.telegramChatId = options.telegramChatId || process.env.TELEGRAM_CHAT_ID || null;
     this.webhookUrl = options.webhookUrl || process.env.SUPERVISOR_WEBHOOK_URL || null;
@@ -35,7 +41,7 @@ export class SupervisorAlertDispatcher {
    * @param {object} [metadata]
    * @returns {Promise<{ sent: boolean, provider: string, error?: string }>}
    */
-  async sendAlert(text, metadata = {}) {
+  async sendAlert(text: any, metadata: Record<string, any> = {}) {
     logger.info(`🚨 [Supervisor Alert]: ${text}`);
 
     if (!this.enabled && !this.fetchImpl) {
@@ -88,7 +94,7 @@ export class SupervisorAlertDispatcher {
   /**
    * Alert supervisor regarding a HOT or INVESTOR lead.
    */
-  async notifyHotLead({ ownerName = 'Property Owner', phone, tier, text, assignedAgent }) {
+  async notifyHotLead({ ownerName = 'Property Owner', phone, tier, text, assignedAgent }: any) {
     const masked = maskPhone(phone);
     const alertMsg = [
       `🔥 <b>HOT LEAD DETECTED [${tier}]</b>`,
@@ -104,7 +110,7 @@ export class SupervisorAlertDispatcher {
   /**
    * Alert supervisor when 24h follow-up SLA is breached.
    */
-  async notifySlaBreach({ ownerName, clientPhone, assignedAgentPhone, elapsedHours }) {
+  async notifySlaBreach({ ownerName, clientPhone, assignedAgentPhone, elapsedHours }: any) {
     const maskedClient = maskPhone(clientPhone);
     const maskedAgent = maskPhone(assignedAgentPhone);
     const alertMsg = [
@@ -120,7 +126,7 @@ export class SupervisorAlertDispatcher {
   /**
    * Alert supervisor when an account is disconnected or needs authentication.
    */
-  async notifyAccountState(phone, state, reason = '') {
+  async notifyAccountState(phone: any, state: any, reason = '') {
     const masked = maskPhone(phone);
     const alertMsg = [
       `📱 <b>ACCOUNT STATUS CHANGE</b>`,

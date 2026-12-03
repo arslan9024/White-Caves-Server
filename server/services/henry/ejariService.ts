@@ -138,7 +138,7 @@ function dldPost(path: string, body: Record<string, unknown>): Promise<Record<st
 
   const payload = JSON.stringify({ ...body, agencyId });
 
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve: any, reject: any) => {
     const req = https.request(
       {
         hostname,
@@ -150,7 +150,7 @@ function dldPost(path: string, body: Record<string, unknown>): Promise<Record<st
           'Content-Length': Buffer.byteLength(payload),
         },
       },
-      (res) => {
+      (res: any) => {
         let data = '';
         res.on('data', (chunk: Buffer) => { data += chunk.toString(); });
         res.on('end', () => {

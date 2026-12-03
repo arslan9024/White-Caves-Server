@@ -95,19 +95,19 @@ PersonSchema.index({ firstName: 'text', lastName: 'text', mobile: 'text', email:
  * STATICS
  */
 
-PersonSchema.statics.findByPersonId = function (personId) {
+PersonSchema.statics.findByPersonId = function (personId: any) {
   return this.findOne({ personId });
 };
 
-PersonSchema.statics.findByMobile = function (mobile) {
+PersonSchema.statics.findByMobile = function (mobile: any) {
   return this.findOne({ mobile });
 };
 
-PersonSchema.statics.findByEmail = function (email) {
+PersonSchema.statics.findByEmail = function (email: any) {
   return this.findOne({ email: email.toLowerCase() });
 };
 
-PersonSchema.statics.findByName = function (firstName, lastName) {
+PersonSchema.statics.findByName = function (firstName: any, lastName: any) {
   return this.findOne({
     firstName: new RegExp(firstName, 'i'),
     lastName: new RegExp(lastName, 'i')
@@ -118,7 +118,7 @@ PersonSchema.statics.getActive = function () {
   return this.find({ status: 'active' }).sort({ lastName: 1, firstName: 1 });
 };
 
-PersonSchema.statics.searchByText = function (query) {
+PersonSchema.statics.searchByText = function (query: any) {
   return this.find({ $text: { $search: query } }).limit(20);
 };
 
@@ -183,13 +183,13 @@ PersonSchema.methods.archive = async function () {
  * HOOKS
  */
 
-PersonSchema.pre('save', function (next) {
+PersonSchema.pre('save', function (next: any) {
   if (!this.fullName || this.isModified('firstName') || this.isModified('lastName')) {
     this.fullName = `${this.firstName} ${this.lastName}`;
   }
   next();
 });
 
-const Person = mongoose.model('Person', PersonSchema);
+const Person: any = mongoose.model('Person', PersonSchema);
 
 export default Person;

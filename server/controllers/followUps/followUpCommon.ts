@@ -60,7 +60,7 @@ export function normalizeChannelSequence(value: unknown): NormalizedRuleStep[] {
   if (!Array.isArray(value)) return [];
 
   const normalized = value
-    .map((item, index) => {
+    .map((item: any, index: any) => {
       const step = item as {
         channel?: unknown;
         delayMs?: unknown;
@@ -97,7 +97,7 @@ export function normalizeChannelSequence(value: unknown): NormalizedRuleStep[] {
             : `Rule step ${index + 1}`,
       } satisfies NormalizedRuleStep;
     })
-    .filter((step): step is NormalizedRuleStep => Boolean(step));
+    .filter((step: any): step is NormalizedRuleStep => Boolean(step));
 
   return normalized;
 }
@@ -105,8 +105,8 @@ export function normalizeChannelSequence(value: unknown): NormalizedRuleStep[] {
 export function normalizeStringArray(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
   return value
-    .filter((v): v is string => typeof v === 'string')
-    .map(v => v.trim())
+    .filter((v: any): v is string => typeof v === 'string')
+    .map((v: any) => v.trim())
     .filter(Boolean);
 }
 

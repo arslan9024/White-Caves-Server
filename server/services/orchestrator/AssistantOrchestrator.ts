@@ -204,14 +204,14 @@ class AssistantOrchestrator extends EventEmitter {
   registerLindaHandlers(): void {
     this.registeredAssistants.add('linda');
 
-    this.onEvent('mary:property_status_changed', payload => {
+    this.onEvent('mary:property_status_changed', (payload: any) => {
       console.info(
         `[Orchestrator→Linda] Property ${payload.propertyId} → "${payload.newStatus}". ` +
           `Queuing WA broadcast to ${payload.targetPhones?.length ?? 0} contacts.`
       );
     });
 
-    this.onEvent('cross:offer_accepted', payload => {
+    this.onEvent('cross:offer_accepted', (payload: any) => {
       console.info(
         `[Orchestrator→Linda] Offer accepted on ${payload.propertyId}. ` +
           `Notifying agent ${payload.agentPhone ?? 'N/A'} via WhatsApp.`
@@ -228,7 +228,7 @@ class AssistantOrchestrator extends EventEmitter {
   registerNadiaHandlers(): void {
     this.registeredAssistants.add('nadia');
 
-    this.onEvent('henry:compliance_failed', payload => {
+    this.onEvent('henry:compliance_failed', (payload: any) => {
       console.info(
         `[Orchestrator→Nadia] Compliance failure in conversation ` +
           `"${payload.conversationId ?? 'unknown'}": ${payload.violations.length} violation(s) ` +
@@ -236,14 +236,14 @@ class AssistantOrchestrator extends EventEmitter {
       );
     });
 
-    this.onEvent('cross:viewing_booked', payload => {
+    this.onEvent('cross:viewing_booked', (payload: any) => {
       console.info(
         `[Orchestrator→Nadia] Viewing booked for ${payload.propertyId}. ` +
           `Sending confirmation to ${payload.contactPhone}.`
       );
     });
 
-    this.onEvent('cross:offer_accepted', payload => {
+    this.onEvent('cross:offer_accepted', (payload: any) => {
       console.info(
         `[Orchestrator→Nadia] Offer accepted — notifying buyer at ${payload.buyerPhone}.`
       );
@@ -259,7 +259,7 @@ class AssistantOrchestrator extends EventEmitter {
   registerNinaHandlers(): void {
     this.registeredAssistants.add('nina');
 
-    this.onEvent('linda:message_received', payload => {
+    this.onEvent('linda:message_received', (payload: any) => {
       const preview = payload.message.slice(0, 60);
       console.info(
         `[Orchestrator→Nina] Message from ${payload.from}: ` +
@@ -277,7 +277,7 @@ class AssistantOrchestrator extends EventEmitter {
   registerMaryHandlers(): void {
     this.registeredAssistants.add('mary');
 
-    this.onEvent('nina:intent_classified', payload => {
+    this.onEvent('nina:intent_classified', (payload: any) => {
       const inventoryIntents = ['property_search', 'information_request', 'make_offer'];
       if (inventoryIntents.includes(payload.intent)) {
         console.info(

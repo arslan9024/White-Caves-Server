@@ -6,6 +6,8 @@
  */
 
 export class EvChargingDensityIndex {
+  evHubsByCommunity: any;
+
   constructor() {
     this.evHubsByCommunity = {
       'DOWNTOWN_DUBAI': { fastChargers: 14, standardDewaPorts: 32, teslaSuperchargers: 8 },

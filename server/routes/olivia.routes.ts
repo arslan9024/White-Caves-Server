@@ -4,7 +4,11 @@ import HomepageFeature from '../models/HomepageFeature.js';
 
 const router = express.Router();
 
-let cache = {
+let cache: {
+  data: Record<string, any> | null;
+  timestamp: number | null;
+  dateKey: string | null;
+} = {
   data: null,
   timestamp: null,
   dateKey: null
@@ -22,7 +26,7 @@ router.get('/', async (req: any, res: any) => {
   try {
     const todayKey = getDubaiDateKey();
 
-    if (cache.data && cache.dateKey === todayKey && 
+    if (cache.data && cache.timestamp !== null && cache.dateKey === todayKey && 
         (Date.now() - cache.timestamp) < CACHE_DURATION) {
       return res.json({
         success: true,
@@ -113,7 +117,7 @@ router.get('/history', async (req: any, res: any) => {
 
     res.json({
       success: true,
-      history: history.map(h => ({
+      history: history.map((h: any) => ({
         date: h.dateActive,
         propertyCount: h.featuredProperties.length,
         totalAvailable: h.totalAvailable,

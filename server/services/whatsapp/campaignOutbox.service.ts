@@ -140,19 +140,19 @@ export async function getOutboxSummary(campaignId: string): Promise<{
   if (model) {
     const docs = await model.find({ campaignId }, { status: 1 }).lean();
     return {
-      queued: docs.filter((d) => d.status === 'pending').length,
-      sending: docs.filter((d) => d.status === 'leased').length,
-      sent: docs.filter((d) => d.status === 'sent').length,
-      failed: docs.filter((d) => d.status === 'failed').length,
-      skippedInvalidJid: docs.filter((d) => (d.status as string) === 'skipped_invalid_jid').length,
+      queued: docs.filter((d: any) => d.status === 'pending').length,
+      sending: docs.filter((d: any) => d.status === 'leased').length,
+      sent: docs.filter((d: any) => d.status === 'sent').length,
+      failed: docs.filter((d: any) => d.status === 'failed').length,
+      skippedInvalidJid: docs.filter((d: any) => (d.status as string) === 'skipped_invalid_jid').length,
     };
   }
-  const entries = Array.from(memoryOutbox.values()).filter((e) => e.campaignId === campaignId);
+  const entries = Array.from(memoryOutbox.values()).filter((e: any) => e.campaignId === campaignId);
   return {
-    queued: entries.filter((e) => e.status === 'pending').length,
-    sending: entries.filter((e) => e.status === 'leased').length,
-    sent: entries.filter((e) => e.status === 'sent').length,
-    failed: entries.filter((e) => e.status === 'failed').length,
-    skippedInvalidJid: entries.filter((e) => (e.status as string) === 'skipped_invalid_jid').length,
+    queued: entries.filter((e: any) => e.status === 'pending').length,
+    sending: entries.filter((e: any) => e.status === 'leased').length,
+    sent: entries.filter((e: any) => e.status === 'sent').length,
+    failed: entries.filter((e: any) => e.status === 'failed').length,
+    skippedInvalidJid: entries.filter((e: any) => (e.status as string) === 'skipped_invalid_jid').length,
   };
 }

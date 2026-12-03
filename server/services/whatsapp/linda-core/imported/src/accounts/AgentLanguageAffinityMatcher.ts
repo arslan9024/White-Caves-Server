@@ -6,6 +6,8 @@
  */
 
 export class AgentLanguageAffinityMatcher {
+  agentLanguages: any;
+
   constructor() {
     this.agentLanguages = new Map();
   }
@@ -15,7 +17,7 @@ export class AgentLanguageAffinityMatcher {
    * @param {string} agentId
    * @param {Array<{language: string, level: string}>} spokenLanguages
    */
-  registerAgentLanguages(agentId, spokenLanguages = []) {
+  registerAgentLanguages(agentId: any, spokenLanguages: any[] = []) {
     const langMap = new Map();
     for (const item of spokenLanguages) {
       if (typeof item === 'string') {
@@ -33,7 +35,7 @@ export class AgentLanguageAffinityMatcher {
    * @param {string} agentId
    * @returns {number} Score: 100 for native, 80 for fluent, 40 for conversational, 0 for none
    */
-  getAffinityScore(detectedLanguage, agentId) {
+  getAffinityScore(detectedLanguage: any, agentId: any) {
     if (!detectedLanguage) return 50; // Default fallback to English/standard
     const agentLangs = this.agentLanguages.get(agentId);
     if (!agentLangs) return 0;
@@ -61,12 +63,12 @@ export class AgentLanguageAffinityMatcher {
    * @param {Array<string>} candidateAgentIds
    * @returns {Array<{ agentId: string, score: number }>}
    */
-  rankAgentsByLanguage(detectedLanguage, candidateAgentIds) {
+  rankAgentsByLanguage(detectedLanguage: any, candidateAgentIds: any) {
     const list = candidateAgentIds || Array.from(this.agentLanguages.keys());
 
     return list
-      .map(id => ({ agentId: id, score: this.getAffinityScore(detectedLanguage, id) }))
-      .sort((a, b) => b.score - a.score);
+      .map((id: any) => ({ agentId: id, score: this.getAffinityScore(detectedLanguage, id) }))
+      .sort((a: any, b: any) => b.score - a.score);
   }
 }
 

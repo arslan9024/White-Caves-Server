@@ -6,7 +6,10 @@
  */
 
 export class ProcessTelemetryAggregator {
-  constructor(config = {}) {
+  bufferSize: any;
+  history: any;
+
+  constructor(config: Record<string, any> = {}) {
     this.bufferSize = config.bufferSize || 60; // 60 data points (e.g. 1 hour at 1 min interval)
     this.history = [];
   }
@@ -16,7 +19,7 @@ export class ProcessTelemetryAggregator {
    * @param {Object} [customMetrics]
    * @returns {Object} Appended telemetry point
    */
-  captureSnapshot(customMetrics = {}) {
+  captureSnapshot(customMetrics: Record<string, any> = {}) {
     const mem = process.memoryUsage();
     const point = {
       timestamp: new Date().toISOString(),

@@ -35,7 +35,7 @@ router.post('/jobs/:jobId/send-whatsapp-results', async (req: any, res: any) => 
 
     // Optional filter by screening status
     if (filter_status) {
-      scoredCandidates = scoredCandidates.filter(score => score.screening_status === filter_status);
+      scoredCandidates = scoredCandidates.filter((score: any) => score.screening_status === filter_status);
     }
 
     // Send WhatsApp message to each candidate
@@ -43,7 +43,7 @@ router.post('/jobs/:jobId/send-whatsapp-results', async (req: any, res: any) => 
       total: scoredCandidates.length,
       sent: 0,
       failed: 0,
-      messages: [],
+      messages: [] as any[],
     };
 
     for (const scoreRecord of scoredCandidates) {
@@ -52,14 +52,14 @@ router.post('/jobs/:jobId/send-whatsapp-results', async (req: any, res: any) => 
         results.sent++;
         results.messages.push({
           candidate_id: scoreRecord.candidate_id,
-          phone: scoreRecord.candidate.whatsapp_phone || scoreRecord.candidate.phone_number,
+          phone: scoreRecord.candidate.whatsapp_phone || scoreRecord.candidate.phone,
           status: 'sent',
         });
       } catch (error: any) {
         results.failed++;
         results.messages.push({
           candidate_id: scoreRecord.candidate_id,
-          phone: scoreRecord.candidate.whatsapp_phone || scoreRecord.candidate.phone_number,
+          phone: scoreRecord.candidate.whatsapp_phone || scoreRecord.candidate.phone,
           status: 'failed',
           error: error.message,
         });
@@ -102,13 +102,13 @@ router.post('/jobs/:jobId/batch-score-and-notify', async (req: any, res: any) =>
       scored: 0,
       messaged: 0,
       failed: 0,
-      candidates: [],
+      candidates: [] as any[],
     };
 
     for (const candidateId of candidate_ids) {
       try {
         // Score the candidate
-        const scoreRecord = await ctx.scoringService.scoreCandidateForJob(candidateId, jobId);
+        const scoreRecord: any = await ctx.scoringService.scoreCandidateForJob(candidateId, jobId);
 
         results.scored++;
 
@@ -118,11 +118,11 @@ router.post('/jobs/:jobId/batch-score-and-notify', async (req: any, res: any) =>
         });
 
         // Send WhatsApp message
-        if (candidate?.whatsapp_phone || candidate?.phone_number) {
+        if (candidate?.whatsapp_phone || candidate?.phone) {
           try {
             await ctx.scoringService.sendScoringResultViaMeta(candidate, job, scoreRecord);
             results.messaged++;
-          } catch (msgError) {
+          } catch (msgError: any) {
             console.warn('Failed to send message for candidate:', candidateId);
           }
         }
@@ -163,7 +163,7 @@ router.get('/whatsapp/templates', async (req: any, res: any) => {
     const templates = ctx.templateService.getAll();
     res.json({
       success: true,
-      templates: templates.map(t => ({
+      templates: templates.map((t: any) => ({
         id: t.id,
         name: t.name,
         category: t.category,

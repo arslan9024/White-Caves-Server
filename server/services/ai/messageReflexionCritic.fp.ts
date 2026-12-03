@@ -135,7 +135,7 @@ export function evaluateMessageWithCritic(
     violations,
     requiresHumanTakeover:
       commercialCheck.triggerHumanTakeover ||
-      violations.some((v) => v.includes('AEG-043-P')),
+      violations.some((v: any) => v.includes('AEG-043-P')),
     characterCount: sanitized.length,
   };
 }

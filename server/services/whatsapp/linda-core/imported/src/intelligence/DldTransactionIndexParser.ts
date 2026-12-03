@@ -20,12 +20,12 @@ export class DldTransactionIndexParser {
     return name.toUpperCase().replace(/[^A-Z0-9]/g, '_').replace(/_+/g, '_').trim();
   }
 
-  getBenchmark(communityName) {
+  getBenchmark(communityName: any) {
     const key = this.normalizeCommunityKey(communityName);
-    return DUBAI_COMMUNITY_BENCHMARKS[key] || { avgPricePerSqft: 1400, medianRentalYield: 7.0, type: 'GENERAL' };
+    return (DUBAI_COMMUNITY_BENCHMARKS as Record<string, any>)[key] || { avgPricePerSqft: 1400, medianRentalYield: 7.0, type: 'GENERAL' };
   }
 
-  evaluateValuation(communityName, priceAed, buaSqft) {
+  evaluateValuation(communityName: any, priceAed: any, buaSqft: any) {
     if (!priceAed || !buaSqft || buaSqft <= 0) {
       return { status: 'INSUFFICIENT_DATA', pricePerSqft: null };
     }

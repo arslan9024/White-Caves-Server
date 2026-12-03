@@ -6,6 +6,9 @@
  */
 
 export class MultiBotSwarmCoordinator {
+  activeLocks: any;
+  lockTtlMs: any;
+
   constructor() {
     this.activeLocks = new Map(); // chatJid -> { botId, role, lockedAt }
     this.lockTtlMs = 10 * 60 * 1000; // 10 minutes lock
@@ -18,7 +21,7 @@ export class MultiBotSwarmCoordinator {
    * @param {string} role - 'inbound_concierge' | 'campaign_outreach' | 'support'
    * @returns {{ success: boolean, holder: string|null, reason?: string }}
    */
-  acquireLock(chatJid, botId, role) {
+  acquireLock(chatJid: any, botId: any, role: any) {
     const existing = this.activeLocks.get(chatJid);
     const now = Date.now();
 
@@ -50,7 +53,7 @@ export class MultiBotSwarmCoordinator {
    * @param {string} botId
    * @returns {boolean}
    */
-  releaseLock(chatJid, botId) {
+  releaseLock(chatJid: any, botId: any) {
     const existing = this.activeLocks.get(chatJid);
     if (existing && existing.botId === botId) {
       this.activeLocks.delete(chatJid);
@@ -64,7 +67,7 @@ export class MultiBotSwarmCoordinator {
    * @param {string} chatJid
    * @returns {Object|null}
    */
-  getLockStatus(chatJid) {
+  getLockStatus(chatJid: any) {
     const lock = this.activeLocks.get(chatJid);
     if (!lock) return null;
     if (Date.now() - lock.lockedAt > this.lockTtlMs) {

@@ -8,7 +8,11 @@ export class AntiSpamGroupPostingCadenceController {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  minIntervalMinutes: any;
+  maxDailyPostsPerGroup: any;
+  postingHistory: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.minIntervalMinutes = options.minIntervalMinutes || 35; // At least 35 mins between posts in same group
     this.maxDailyPostsPerGroup = options.maxDailyPostsPerGroup || 3;
     this.postingHistory = new Map(); // groupId -> Array<timestamps>
@@ -20,10 +24,10 @@ export class AntiSpamGroupPostingCadenceController {
    * @param {number} [currentTimeMs]
    * @returns {Object}
    */
-  canPostToGroup(groupId, currentTimeMs = Date.now()) {
+  canPostToGroup(groupId: any, currentTimeMs = Date.now()) {
     const history = this.postingHistory.get(groupId) || [];
     const oneDayAgo = currentTimeMs - (24 * 60 * 60 * 1000);
-    const recentHistory = history.filter(ts => ts > oneDayAgo);
+    const recentHistory = history.filter((ts: any) => ts > oneDayAgo);
 
     if (recentHistory.length >= this.maxDailyPostsPerGroup) {
       return {
@@ -60,7 +64,7 @@ export class AntiSpamGroupPostingCadenceController {
    * @param {string} groupId
    * @param {number} [timestamp]
    */
-  recordPost(groupId, timestamp = Date.now()) {
+  recordPost(groupId: any, timestamp = Date.now()) {
     const history = this.postingHistory.get(groupId) || [];
     history.push(timestamp);
     this.postingHistory.set(groupId, history);

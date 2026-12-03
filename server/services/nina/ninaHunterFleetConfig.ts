@@ -124,11 +124,11 @@ export const NINA_HUNTER_FLEET: HunterAccount[] = [
   },
 ];
 
-export const PRIMARY_MASTER_ACCOUNT = NINA_HUNTER_FLEET.find(a => a.isPrimaryMaster)!;
+export const PRIMARY_MASTER_ACCOUNT = NINA_HUNTER_FLEET.find((a: any) => a.isPrimaryMaster)!;
 
 /** Total fleet daily new-conversation capacity */
 export function fleetDailyCapacity(): number {
-  return NINA_HUNTER_FLEET.reduce((sum, a) => sum + a.dailyNewConvLimit, 0);
+  return NINA_HUNTER_FLEET.reduce((sum: any, a: any) => sum + a.dailyNewConvLimit, 0);
 }
 
 /** Estimated days to cover all owner targets at current fleet capacity */
@@ -145,7 +145,7 @@ export function distributeTargetsAcrossFleet(
   totalOwners: number
 ): Map<string, number[]> {
   const distribution = new Map<string, number[]>(
-    NINA_HUNTER_FLEET.map(a => [a.id, []])
+    NINA_HUNTER_FLEET.map((a: any) => [a.id, []])
   );
 
   let ownerIdx = 0;

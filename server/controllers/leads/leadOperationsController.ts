@@ -62,7 +62,7 @@ export async function getSlaBreaches(req: RouteRequest, res: Response): Promise<
   ]);
 
   const now = Date.now();
-  const enriched = leads.map(lead => ({
+  const enriched = leads.map((lead: any) => ({
     ...lead,
     slaBreachHours: Math.round(((now - lead.createdAt.getTime()) / (1000 * 60 * 60)) * 10) / 10,
   }));
@@ -218,7 +218,7 @@ export async function getLeadTimeline(req: RouteRequest, res: Response): Promise
     }),
   ]);
 
-  const normalizedActivities = activities.map(activity => ({
+  const normalizedActivities = activities.map((activity: any) => ({
     ...activity,
     metadata: normalizeJsonRecord(activity.metadata),
   }));

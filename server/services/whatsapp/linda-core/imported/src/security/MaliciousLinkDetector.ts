@@ -6,6 +6,9 @@
  */
 
 export class MaliciousLinkDetector {
+  knownBadDomains: any;
+  suspiciousKeywords: any;
+
   constructor() {
     this.knownBadDomains = new Set([
       'grabify.link',
@@ -39,7 +42,7 @@ export class MaliciousLinkDetector {
    * @param {string} urlString
    * @returns {{ isSafe: boolean, riskLevel: 'NONE'|'LOW'|'HIGH', reason?: string }}
    */
-  evaluateUrl(urlString) {
+  evaluateUrl(urlString: any) {
     try {
       const parsed = new URL(urlString);
       const hostname = parsed.hostname.toLowerCase();
@@ -74,7 +77,7 @@ export class MaliciousLinkDetector {
    */
   scanMessage(text = '') {
     const urls = this.extractUrls(text);
-    const threats = [];
+    const threats: any[] = [];
 
     for (const url of urls) {
       const check = this.evaluateUrl(url);

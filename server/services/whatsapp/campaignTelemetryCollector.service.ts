@@ -124,7 +124,7 @@ export class CampaignTelemetryCollector extends EventEmitter {
         part1: { ...this.parts.part1 },
         part6: { ...this.parts.part6 },
         ...Object.fromEntries(
-          Object.entries(this.parts).map(([k, v]) => [k, { ...v }])
+          Object.entries(this.parts).map(([k, v]: any) => [k, { ...v }])
         ),
       },
     };

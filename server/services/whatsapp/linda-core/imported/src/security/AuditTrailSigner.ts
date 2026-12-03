@@ -8,7 +8,11 @@
 import crypto from 'node:crypto';
 
 export class AuditTrailSigner {
-  constructor(signingSecret) {
+  secret: any;
+  lastHash: any;
+  chain: any;
+
+  constructor(signingSecret?: any) {
     this.secret = signingSecret || process.env.AUDIT_SIGNING_SECRET;
     if (!this.secret) {
       throw new Error('CRITICAL: AUDIT_SIGNING_SECRET must be set');
@@ -23,7 +27,7 @@ export class AuditTrailSigner {
    * @param {string} prevHash
    * @returns {string}
    */
-  computeHash(record, prevHash) {
+  computeHash(record: any, prevHash: any) {
     const serialized = JSON.stringify(record) + prevHash;
     return crypto.createHmac('sha256', this.secret).update(serialized).digest('hex');
   }
@@ -36,7 +40,7 @@ export class AuditTrailSigner {
    * @param {Object} [actionData.details]
    * @returns {Object} Signed audit block
    */
-  recordAction(actionData) {
+  recordAction(actionData: any) {
     const timestamp = new Date().toISOString();
     const entry = {
       index: this.chain.length,

@@ -29,7 +29,7 @@ import OutreachCommand from '../../outreach/OutreachCommand.js';
 import OutreachDailyRunner from '../../outreach/OutreachDailyRunner.js';
 import {
   dedupeLines, intentLines, pickClient, scoreLines, sendSingleMessage, sentimentLines, similarLines, validateLines,
-} from './TerminalFeatureCommands.js';
+} from '../TerminalFeatureCommands.js';
 
 const COMMAND_HINT = 'First: master check | master ready = restore if offline | features = all commands | menu = choose options | help';
 const APP_VERSION = (() => {
@@ -41,32 +41,32 @@ const APP_VERSION = (() => {
 })();
 
 /** Lay out short cells in as many columns as fit `width`. */
-const gridLines = (cells, width) => {
+const gridLines = (cells: any, width: any) => {
   if (!cells.length) return [];
-  const cellWidth = Math.max(...cells.map(cell => cell.length)) + 2;
+  const cellWidth = Math.max(...cells.map((cell: any) => cell.length)) + 2;
   const columns = Math.max(1, Math.floor((width + 2) / cellWidth));
-  const lines = [];
+  const lines: any[] = [];
   for (let i = 0; i < cells.length; i += columns) {
-    lines.push(cells.slice(i, i + columns).map(cell => cell.padEnd(cellWidth)).join('').trimEnd());
+    lines.push(cells.slice(i, i + columns).map((cell: any) => cell.padEnd(cellWidth)).join('').trimEnd());
   }
   return lines;
 };
 
 
 export const methodsPart3 = {
-  displayHealthDashboard(force = false) {
+  displayHealthDashboard(this: any, force = false) {
     const accounts = this.accountConfigManager?.getAllAccounts() || [];
     const devices = this.deviceManager?.getAllDevices() || [];
-    const rows = new Map(accounts.map(account => [account.phoneNumber, account]));
+    const rows = new Map<any, any>(accounts.map((account: any) => [account.phoneNumber, account]));
     for (const device of devices) rows.set(device.phoneNumber, { ...rows.get(device.phoneNumber), ...device });
     const sessionState = services.get('sessionStateManager');
-    const lines = [];
+    const lines: any[] = [];
     let active = 0;
     let saved = 0;
     let linked = 0;
     let deviceNumber = 0;
     let masterInfo = null;
-    const onlinePhones = [];
+    const onlinePhones: any[] = [];
     for (const [phone, device] of rows) {
       const metadata = sessionState?.getDeviceMetadata(phone) || {};
       const clientId = SessionManager.resolveClientId(phone, metadata, device);
@@ -123,7 +123,7 @@ export const methodsPart3 = {
     const devicesLine = `Devices: ${rows.size} | Linked: ${linked} | Active (online): ${active} | Offline: ${rows.size - active} | Saved sessions: ${saved}`;
     const conversationLines = [
       ...this.masterSectionLines(masterInfo),
-      ...this.conversationLines(onlinePhones.filter(entry => !entry.master)),
+      ...this.conversationLines(onlinePhones.filter((entry: any) => !entry.master)),
     ];
     const screen = [
       'LINDA | DEVICE DASHBOARD',
@@ -162,7 +162,7 @@ export const methodsPart3 = {
     console.log(`\n${screen}\n`);
   },
 
-  displayGorahaStatus(stats, validation) {
+  displayGorahaStatus(this: any, stats: any, validation: any) {
     try {
       const timestamp = new Date().toLocaleTimeString();
       
@@ -223,7 +223,7 @@ export const methodsPart3 = {
     }
   },
 
-  displayGorahaFilterResults(result) {
+  displayGorahaFilterResults(this: any, result: any) {
     try {
       const timestamp = new Date().toLocaleTimeString();
       
@@ -245,11 +245,11 @@ export const methodsPart3 = {
           console.log(`  📋 MATCHING CONTACTS:`);
           console.log(`  ────────────────────────────────────────────────────`);
           
-          result.contacts.slice(0, 50).forEach((contact, index) => {
+          result.contacts.slice(0, 50).forEach((contact: any, index: any) => {
             // Extract contact name/email
             let displayName = contact.names?.[0]?.displayName || 'Unknown';
-            let emails = contact.emailAddresses?.map(e => e.value).join(', ') || 'No email';
-            let phones = contact.phoneNumbers?.map(p => p.value).join(', ') || 'No phone';
+            let emails = contact.emailAddresses?.map((e: any) => e.value).join(', ') || 'No email';
+            let phones = contact.phoneNumbers?.map((p: any) => p.value).join(', ') || 'No phone';
             
             console.log(`  ${index + 1}. ${displayName}`);
             if (emails !== 'No email') {

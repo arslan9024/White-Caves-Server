@@ -65,7 +65,7 @@ class TemplateRotatorSingleton {
       state = {
         templateId,
         currentIndex: 0,
-        variants: variants.map((text, i) => ({
+        variants: variants.map((text: any, i: any) => ({
           id: `${templateId}-v${i}`,
           text,
         })),

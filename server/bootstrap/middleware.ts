@@ -87,7 +87,7 @@ export function configureMiddleware(app: Express, runtime: ServerRuntime): void 
     next();
   });
   app.use(
-    cors((req, callback) => {
+    cors((req: any, callback: any) => {
       const requestOrigin = inferRequestOrigin(req);
       const origin = req.header('Origin');
       const isAllowed = isCorsOriginAllowed(
@@ -182,7 +182,7 @@ export function configureMiddleware(app: Express, runtime: ServerRuntime): void 
     '/api/security/csp-report',
     '/api/csp-report',
   ]);
-  app.use('/api', (req: Request, res: Response, next) => {
+  app.use('/api', (req: Request, res: Response, next: any) => {
     if (
       ['POST', 'PUT', 'PATCH'].includes(req.method) &&
       !req.is('json') &&

@@ -37,7 +37,7 @@ FurnishingStatusSchema.index({ status: 1 });
  * STATICS
  */
 
-FurnishingStatusSchema.statics.findByStatus = function (status) {
+FurnishingStatusSchema.statics.findByStatus = function (status: any) {
   return this.findOne({ status: status.toLowerCase() });
 };
 
@@ -52,7 +52,7 @@ FurnishingStatusSchema.statics.getAllStatuses = function () {
 FurnishingStatusSchema.virtual('displayName').get(function () {
   return this.status
     .split('-')
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .map((word: any) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
 });
 

@@ -141,7 +141,7 @@ export function encodeClusterName(rawName: string): number | null {
   if (!rawName) return null;
   const normalized = rawName.trim().toLowerCase().replace(/@\s*akoya\s*oxygen/g, '').replace(/cluster/g, '').trim();
   const match = Object.values(DAMAC_HILLS_2_CLUSTERS).find(
-    (c) => c.name.toLowerCase() === normalized || c.slug === normalized || normalized.includes(c.name.toLowerCase())
+    (c: any) => c.name.toLowerCase() === normalized || c.slug === normalized || normalized.includes(c.name.toLowerCase())
   );
   return match ? match.code : null;
 }
@@ -151,12 +151,12 @@ export function encodeStatusLabel(rawStatus: string): PropertyStatusCode | null 
   const normalized = rawStatus.trim().toLowerCase();
   // Exact match first to differentiate "vacant" from "looks vacant"
   const exact = Object.values(PROPERTY_STATUS_DICTIONARY).find(
-    (s) => s.label.toLowerCase() === normalized
+    (s: any) => s.label.toLowerCase() === normalized
   );
   if (exact) return exact.code;
 
   const substring = Object.values(PROPERTY_STATUS_DICTIONARY).find(
-    (s) => s.label.toLowerCase().includes(normalized)
+    (s: any) => s.label.toLowerCase().includes(normalized)
   );
   return substring ? substring.code : null;
 }

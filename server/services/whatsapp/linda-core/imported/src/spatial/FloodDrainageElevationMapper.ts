@@ -6,6 +6,8 @@
  */
 
 export class FloodDrainageElevationMapper {
+  communityElevationProfiles: any;
+
   constructor() {
     this.communityElevationProfiles = {
       'EMIRATES_HILLS': { elevationMeters: 45, drainageSystem: 'GRAVITY_STORM_RUNOFF', floodRiskTier: 'LOW_RESILIENT' },

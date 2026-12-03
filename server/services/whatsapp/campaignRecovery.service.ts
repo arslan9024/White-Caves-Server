@@ -66,7 +66,7 @@ export class CampaignRecoveryService {
 
     logger.info(
       `[CampaignRecovery] Startup recovery complete: SIMs=${diag.connectedSimsCount}/${diag.totalSimsCount}, ` +
-        recoveredParts.map((p) => `Part${p.part}=${p.recoveredStatus}(sent=${p.sent},queued=${p.queued})`).join(' | ')
+        recoveredParts.map((p: any) => `Part${p.part}=${p.recoveredStatus}(sent=${p.sent},queued=${p.queued})`).join(' | ')
     );
 
     return {

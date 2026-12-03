@@ -17,7 +17,14 @@ import getSafeLogger from '../core/SafeLogger.js';
 const logger = getSafeLogger('AdvancedConversationFeatures');
 
 class AdvancedConversationFeatures {
-  constructor(config = {}) {
+  conversationPath: any;
+  contextWindow: any;
+  activeConversations: any;
+  conversationTemplates: any;
+  intents: any;
+  sentimentKeywords: any;
+
+  constructor(config: Record<string, any> = {}) {
     this.conversationPath = config.conversationPath || './data/app/conversations.json';
     this.contextWindow = config.contextWindow || 5; // previous messages
 
@@ -69,7 +76,7 @@ class AdvancedConversationFeatures {
   /**
    * Process message with full conversation context
    */
-  processMessage(userId, messageBody) {
+  processMessage(userId: any, messageBody: any) {
     try {
       // Get or create conversation
       let conversation = this.activeConversations.get(userId);
@@ -121,7 +128,7 @@ class AdvancedConversationFeatures {
   /**
    * Generate intelligent responses based on context
    */
-  generateResponse(userId, messageBody, responseType = 'auto') {
+  generateResponse(userId: any, messageBody: any, responseType = 'auto') {
     try {
       const conversation = this.activeConversations.get(userId);
       if (!conversation) {
@@ -173,14 +180,14 @@ class AdvancedConversationFeatures {
   /**
    * Get conversation summary
    */
-  getConversationSummary(userId) {
+  getConversationSummary(userId: any) {
     try {
       const conversation = this.activeConversations.get(userId);
       if (!conversation) return null;
 
       const recentMessages = conversation.messages.slice(-this.contextWindow);
-      const intents = {};
-      const sentiments = {};
+      const intents: Record<string, any> = {};
+      const sentiments: Record<string, any> = {};
 
       for (const msg of conversation.messages) {
         intents[msg.intent] = (intents[msg.intent] || 0) + 1;
@@ -196,7 +203,7 @@ class AdvancedConversationFeatures {
         intents,
         sentiments,
         state: conversation.state,
-        recentMessages: recentMessages.map(m => ({
+        recentMessages: recentMessages.map((m: any) => ({
           content: m.content,
           intent: m.intent,
           sentiment: m.sentiment
@@ -212,7 +219,7 @@ class AdvancedConversationFeatures {
   /**
    * End conversation and archive
    */
-  endConversation(userId) {
+  endConversation(userId: any) {
     try {
       const conversation = this.activeConversations.get(userId);
       if (!conversation) return { success: false, error: 'No active conversation' };
@@ -236,12 +243,12 @@ class AdvancedConversationFeatures {
   /**
    * Get conversation history
    */
-  getConversationHistory(userId, limit = 50) {
+  getConversationHistory(userId: any, limit = 50) {
     try {
       const conversation = this.activeConversations.get(userId);
       if (!conversation) return [];
 
-      return conversation.messages.slice(-limit).map(msg => ({
+      return conversation.messages.slice(-limit).map((msg: any) => ({
         timestamp: msg.timestamp,
         content: msg.content,
         intent: msg.intent,
@@ -258,7 +265,7 @@ class AdvancedConversationFeatures {
    */
   async _persistConversations() {
     try {
-      const data = {
+      const data: Record<string, any> = {
         conversations: {},
         lastUpdated: new Date().toISOString()
       };
@@ -275,7 +282,7 @@ class AdvancedConversationFeatures {
 
   // ===== PRIVATE HELPER METHODS =====
 
-  _createConversation(userId) {
+  _createConversation(userId: any) {
     return {
       id: `conv-${Date.now()}`,
       userId,
@@ -288,11 +295,11 @@ class AdvancedConversationFeatures {
     };
   }
 
-  _detectIntent(messageBody) {
+  _detectIntent(messageBody: any) {
     const text = messageBody.toLowerCase();
 
-    for (const [intent, keywords] of Object.entries(this.intents)) {
-      if (keywords.some(keyword => text.includes(keyword))) {
+    for (const [intent, keywords] of Object.entries<any>(this.intents)) {
+      if (keywords.some((keyword: any) => text.includes(keyword))) {
         return intent;
       }
     }
@@ -300,12 +307,12 @@ class AdvancedConversationFeatures {
     return 'general_inquiry';
   }
 
-  _analyzeSentiment(messageBody) {
+  _analyzeSentiment(messageBody: any) {
     const text = messageBody.toLowerCase();
     let sentiment = 'neutral';
 
-    for (const [sent, keywords] of Object.entries(this.sentimentKeywords)) {
-      if (keywords.some(keyword => text.includes(keyword))) {
+    for (const [sent, keywords] of Object.entries<any>(this.sentimentKeywords)) {
+      if (keywords.some((keyword: any) => text.includes(keyword))) {
         sentiment = sent;
         break;
       }
@@ -314,8 +321,8 @@ class AdvancedConversationFeatures {
     return sentiment;
   }
 
-  _extractEntities(messageBody) {
-    const entities = {
+  _extractEntities(messageBody: any) {
+    const entities: any = {
       locations: [],
       propertyTypes: [],
       prices: [],
@@ -324,7 +331,7 @@ class AdvancedConversationFeatures {
 
     // Extract property types
     const propertyKeywords = ['apartment', 'villa', 'townhouse', 'penthouse', 'flat', 'condo'];
-    propertyKeywords.forEach(prop => {
+    propertyKeywords.forEach((prop: any) => {
       if (messageBody.toLowerCase().includes(prop)) {
         entities.propertyTypes.push(prop);
       }
@@ -339,7 +346,7 @@ class AdvancedConversationFeatures {
     return entities;
   }
 
-  _updateConversationState(conversation, intent, sentiment) {
+  _updateConversationState(conversation: any, intent: any, sentiment: any) {
     if (sentiment === 'negative') {
       conversation.state = 'needs_assistance';
     } else if (intent === 'property_query') {
@@ -349,27 +356,27 @@ class AdvancedConversationFeatures {
     }
   }
 
-  _getConversationContext(conversation) {
+  _getConversationContext(conversation: any) {
     const recentMessages = conversation.messages.slice(-this.contextWindow);
     return {
       previousMessagesCount: conversation.messages.length,
-      recent: recentMessages.map(m => ({ content: m.content, intent: m.intent })),
+      recent: recentMessages.map((m: any) => ({ content: m.content, intent: m.intent })),
       totalSentiment: this._calculateOverallSentiment(conversation)
     };
   }
 
-  _calculateOverallSentiment(conversation) {
-    const sentiments = conversation.messages.map(m => m.sentiment);
-    const positive = sentiments.filter(s => s === 'positive').length;
-    const negative = sentiments.filter(s => s === 'negative').length;
+  _calculateOverallSentiment(conversation: any) {
+    const sentiments = conversation.messages.map((m: any) => m.sentiment);
+    const positive = sentiments.filter((s: any) => s === 'positive').length;
+    const negative = sentiments.filter((s: any) => s === 'negative').length;
 
     if (positive > negative) return 'positive';
     if (negative > positive) return 'negative';
     return 'neutral';
   }
 
-  _generateSuggestedResponses(conversation, intent) {
-    const suggestions = [];
+  _generateSuggestedResponses(conversation: any, intent: any) {
+    const suggestions: any[] = [];
 
     if (intent === 'property_query') {
       suggestions.push('Would you like to see available properties?');
@@ -383,7 +390,7 @@ class AdvancedConversationFeatures {
     return suggestions;
   }
 
-  _generateSmartResponse(conversation, messageData) {
+  _generateSmartResponse(conversation: any, messageData: any) {
     const state = conversation.state;
 
     if (state === 'needs_assistance') {
@@ -397,11 +404,11 @@ class AdvancedConversationFeatures {
     return this._getTemplate('clarification')[0];
   }
 
-  _generateHelpResponse(conversation) {
+  _generateHelpResponse(conversation: any) {
     return `I can help you with:\n1. Finding properties\n2. Scheduling viewings\n3. Getting information\n\nWhat would you like to do?`;
   }
 
-  _generatePropertyResponse(conversation, entities) {
+  _generatePropertyResponse(conversation: any, entities: any) {
     let response = 'Let me help you find the perfect property';
 
     if (entities.propertyTypes.length > 0) {
@@ -423,7 +430,7 @@ class AdvancedConversationFeatures {
     return 'Thank you for your feedback! We appreciate your input and will work to improve.';
   }
 
-  _suggestNextAction(conversation) {
+  _suggestNextAction(conversation: any) {
     const lastMessage = conversation.messages[conversation.messages.length - 1];
 
     if (lastMessage.intent === 'property_query') {
@@ -437,7 +444,7 @@ class AdvancedConversationFeatures {
     return 'Continue conversation';
   }
 
-  _getTemplate(type) {
+  _getTemplate(type: any) {
     return this.conversationTemplates[type] || ['How can I help?'];
   }
 }

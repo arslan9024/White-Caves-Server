@@ -1,9 +1,10 @@
+export {};
 const GoAMLRegistration = require('../../models/compliance/GoAMLRegistration');
 const logger = require('../../../config/logger');
 const axios = require('axios');
 
 module.exports = {
-  async submitToGoAMLPortal(registrationId, portalCredentials) {
+  async submitToGoAMLPortal(registrationId: any, portalCredentials: any) {
     try {
       const registration = await GoAMLRegistration.findById(registrationId);
       if (!registration) {
@@ -90,7 +91,7 @@ module.exports = {
    * @param {Object} strData - STR information
    * @returns {Promise<Object>} STR submission result
    */
-  async fileSuspiciousTransactionReport(strData) {
+  async fileSuspiciousTransactionReport(strData: any) {
     try {
       const {
         registrationId,
@@ -184,7 +185,7 @@ module.exports = {
    * @param {string} registrationId - Registration ID
    * @returns {Promise<Object>} Current account status
    */
-  async checkGoAMLAccountStatus(registrationId) {
+  async checkGoAMLAccountStatus(registrationId: any) {
     try {
       const registration = await GoAMLRegistration.findById(registrationId);
       if (!registration) {
@@ -224,7 +225,7 @@ module.exports = {
    * @param {string} registrationId - Registration ID
    * @returns {Promise<Object>} Detailed registration information
    */
-  async getRegistrationDetails(registrationId) {
+  async getRegistrationDetails(registrationId: any) {
     try {
       const registration = await GoAMLRegistration.findById(registrationId)
         .populate('complianceOfficerId', 'firstName lastName email phone')
@@ -250,9 +251,9 @@ module.exports = {
    * @param {Object} filters - Filter options
    * @returns {Promise<Array>} Filtered registrations
    */
-  async getRegistrations(filters = {}) {
+  async getRegistrations(filters: Record<string, any> = {}) {
     try {
-      const query = {};
+      const query: Record<string, any> = {};
 
       if (filters.status) query.registrationStatus = filters.status;
       if (filters.goAMLStatus) query.goAMLAccountStatus = filters.goAMLStatus;
@@ -267,7 +268,7 @@ module.exports = {
         .sort({ createdAt: -1 })
         .lean();
 
-      return registrations.map((reg) => ({
+      return registrations.map((reg: any) => ({
         ...reg,
         strCount: reg.str_filings ? reg.str_filings.length : 0,
       }));
@@ -282,7 +283,7 @@ module.exports = {
    * @param {string} registrationId - Registration ID
    * @returns {Promise<Array>} STR filings
    */
-  async getSTRFilingHistory(registrationId) {
+  async getSTRFilingHistory(registrationId: any) {
     try {
       const registration = await GoAMLRegistration.findById(registrationId)
         .select('str_filings companyName')

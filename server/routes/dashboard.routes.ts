@@ -2,10 +2,11 @@ import express from 'express';
 import dashboardService from '../services/dashboardService.js';
 
 const router = express.Router();
+const dashboardSvc = dashboardService as any;
 
 router.get('/owner/summary', async (req: any, res: any) => {
   try {
-    const dashboardData = await dashboardService.getDashboardData();
+    const dashboardData = await dashboardSvc.getDashboardData();
     res.json(dashboardData);
   } catch (error: any) {
     console.error('Error fetching owner dashboard:', error);
@@ -18,7 +19,7 @@ router.get('/owner/summary', async (req: any, res: any) => {
 
 router.get('/summary', async (req: any, res: any) => {
   try {
-    const summary = await dashboardService.getSummary();
+    const summary = await dashboardSvc.getSummary();
     res.json(summary);
   } catch (error: any) {
     console.error('Error fetching summary:', error);
@@ -29,7 +30,7 @@ router.get('/summary', async (req: any, res: any) => {
 router.get('/properties/recent', async (req: any, res: any) => {
   try {
     const limit = parseInt(req.query.limit) || 10;
-    const properties = await dashboardService.getRecentProperties(limit);
+    const properties = await dashboardSvc.getRecentProperties(limit);
     res.json(properties);
   } catch (error: any) {
     console.error('Error fetching recent properties:', error);
@@ -40,7 +41,7 @@ router.get('/properties/recent', async (req: any, res: any) => {
 router.get('/leads/recent', async (req: any, res: any) => {
   try {
     const limit = parseInt(req.query.limit) || 5;
-    const leads = await dashboardService.getRecentLeads(limit);
+    const leads = await dashboardSvc.getRecentLeads(limit);
     res.json(leads);
   } catch (error: any) {
     console.error('Error fetching recent leads:', error);
@@ -50,7 +51,7 @@ router.get('/leads/recent', async (req: any, res: any) => {
 
 router.get('/metrics', async (req: any, res: any) => {
   try {
-    const metrics = await dashboardService.getPerformanceMetrics();
+    const metrics = await dashboardSvc.getPerformanceMetrics();
     res.json(metrics);
   } catch (error: any) {
     console.error('Error fetching performance metrics:', error);
@@ -60,7 +61,7 @@ router.get('/metrics', async (req: any, res: any) => {
 
 router.get('/analytics', async (req: any, res: any) => {
   try {
-    const analytics = await dashboardService.getMarketAnalytics();
+    const analytics = await dashboardSvc.getMarketAnalytics();
     res.json(analytics);
   } catch (error: any) {
     console.error('Error fetching market analytics:', error);
@@ -71,7 +72,7 @@ router.get('/analytics', async (req: any, res: any) => {
 router.get('/activities', async (req: any, res: any) => {
   try {
     const limit = parseInt(req.query.limit) || 10;
-    const activities = await dashboardService.getRecentActivities(limit);
+    const activities = await dashboardSvc.getRecentActivities(limit);
     res.json(activities);
   } catch (error: any) {
     console.error('Error fetching activities:', error);

@@ -9,10 +9,10 @@ export function getPresenceAnalyticsHelper(
   peakOnlineTime: number;
 } {
     const cutoff = new Date(Date.now() - hoursBack * 60 * 60 * 1000);
-    const recentHistory = presenceHistory.filter(p => p.timestamp >= cutoff);
+    const recentHistory = presenceHistory.filter((p: any) => p.timestamp >= cutoff);
 
     // Unique users
-    const uniqueUsers = new Set(recentHistory.map(p => p.userId)).size;
+    const uniqueUsers = new Set(recentHistory.map((p: any) => p.userId)).size;
 
     // Currently online
     const onlineUsers = onlineUsersCount;

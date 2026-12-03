@@ -240,7 +240,7 @@ contractSchema.index({ 'leaseTerms.rentalPeriod.endDate': 1 });
 contractSchema.index({ 'leaseTerms.endDate': 1 });
 
 // Generate contract number
-contractSchema.pre('save', async function (next) {
+contractSchema.pre('save', async function (next: any) {
   if (!this.contractNumber) {
     const year = new Date().getFullYear();
     const random = Math.random().toString(36).substring(7).toUpperCase();

@@ -2,7 +2,9 @@ import { createScoringConfig } from './scoringConfig.js';
 import { LeadScoringHelpers } from './scoringHelpers.js';
 
 export class LeadScoringEngine extends LeadScoringHelpers {
+  [key: string]: any;
   constructor() {
+    super();
     Object.assign(this, createScoringConfig());
   }
 
@@ -12,12 +14,12 @@ export class LeadScoringEngine extends LeadScoringHelpers {
    * @param {Object} lead - Lead data
    * @returns {Object} Score breakdown with components
    */
-  scoreLeadQuality(lead) {
+  scoreLeadQuality(lead: any) {
     if (!lead) {
       return { score: 0, reason: 'No lead data provided', breakdown: {} };
     }
 
-    let scoreComponents = {};
+    let scoreComponents: Record<string, any> = {};
     let totalScore = 0;
 
     // 1. Profile Fit (20 points max)
@@ -64,7 +66,7 @@ export class LeadScoringEngine extends LeadScoringHelpers {
    * Does their budget and property preferences match available inventory?
    */
 
-  updateScoreWithInteraction(lead, interactionType) {
+  updateScoreWithInteraction(lead: any, interactionType: any) {
     const currentScore = lead.score || 0;
     const timeBoost = this.timeDecayFactor; // Refresh the score
 
@@ -77,7 +79,7 @@ export class LeadScoringEngine extends LeadScoringHelpers {
       'OFFER_SUBMITTED': 10 // Submitted offer = critical signal
     };
 
-    const boost = interactionBoost[interactionType] || 1;
+    const boost = (interactionBoost as Record<string, any>)[interactionType] || 1;
     const newScore = Math.min(100, (currentScore * timeBoost + boost));
 
     return {

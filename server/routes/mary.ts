@@ -132,8 +132,8 @@ router.post('/inventory-organize', requireMinRole('agent'), async (req: Request,
     }
 
     const normalized = inventory
-      .filter(item => item?.id && item?.area && item?.status)
-      .map(item => ({
+      .filter((item: any) => item?.id && item?.area && item?.status)
+      .map((item: any) => ({
         id: String(item.id),
         area: String(item.area).trim(),
         status: String(item.status).toLowerCase(),
@@ -141,19 +141,19 @@ router.post('/inventory-organize', requireMinRole('agent'), async (req: Request,
         source: item.source ? String(item.source) : 'manual',
       }));
 
-    const byStatus = normalized.reduce<Record<string, number>>((acc, item) => {
+    const byStatus = normalized.reduce<Record<string, number>>((acc: any, item: any) => {
       acc[item.status] = (acc[item.status] ?? 0) + 1;
       return acc;
     }, {});
 
-    const byArea = normalized.reduce<Record<string, number>>((acc, item) => {
+    const byArea = normalized.reduce<Record<string, number>>((acc: any, item: any) => {
       acc[item.area] = (acc[item.area] ?? 0) + 1;
       return acc;
     }, {});
 
     const staleCutoff = Date.now() - 14 * 24 * 60 * 60 * 1000;
     const staleUnits = normalized.filter(
-      item => item.updatedAt && item.updatedAt.getTime() < staleCutoff
+      (item: any) => item.updatedAt && item.updatedAt.getTime() < staleCutoff
     );
 
     const recommendations = [
@@ -161,7 +161,7 @@ router.post('/inventory-organize', requireMinRole('agent'), async (req: Request,
         ? `Refresh ${staleUnits.length} stale inventory record(s) older than 14 days.`
         : 'No stale inventory records detected in the current payload.',
       `Prioritize demand review for top area: ${
-        Object.entries(byArea).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'N/A'
+        Object.entries(byArea).sort((a: any, b: any) => b[1] - a[1])[0]?.[0] ?? 'N/A'
       }.`,
       `Create a daily organizer board by status (available/reserved/sold/leased/maintenance).`,
     ];
@@ -172,7 +172,7 @@ router.post('/inventory-organize', requireMinRole('agent'), async (req: Request,
         totalUnits: normalized.length,
         byStatus,
         byArea,
-        staleUnits: staleUnits.map(unit => ({
+        staleUnits: staleUnits.map((unit: any) => ({
           id: unit.id,
           area: unit.area,
           status: unit.status,

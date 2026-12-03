@@ -127,7 +127,7 @@ export const connectDatabase = async (): Promise<void> => {
       // Exponential backoff: 1s, 2s, 4s
       const delayMs = Math.pow(2, attempt - 1) * 1000;
       log.info(`Retrying database connection in ${delayMs}ms...`);
-      await new Promise(resolve => setTimeout(resolve, delayMs));
+      await new Promise((resolve: any) => setTimeout(resolve, delayMs));
     }
   }
 };

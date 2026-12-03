@@ -13,6 +13,7 @@ const logger = new Logger('CampaignService');
  * - Campaign statistics
  */
 class CampaignService {
+  [key: string]: any;
   _idempotencyIndexPromise = null;
 
   async _ensureIdempotencyIndex() {
@@ -28,7 +29,7 @@ class CampaignService {
   /**
    * Create a new campaign
    */
-  async createCampaign(campaignConfig) {
+  async createCampaign(campaignConfig: any) {
     try {
       logger.info(`Creating campaign: ${campaignConfig.name}`);
       
@@ -70,7 +71,7 @@ class CampaignService {
   /**
    * Get campaign by ID
    */
-  async getCampaignById(campaignId) {
+  async getCampaignById(campaignId: any) {
     try {
       const campaign = await Campaign.findOne({ campaignId });
       
@@ -88,9 +89,9 @@ class CampaignService {
   /**
    * List all campaigns with optional filtering
    */
-  async listCampaigns(filters = {}) {
+  async listCampaigns(filters: Record<string, any> = {}) {
     try {
-      const query = {};
+      const query: Record<string, any> = {};
       
       if (filters.status) query.status = filters.status;
       if (filters.enabled !== undefined) query['schedule.enabled'] = filters.enabled;
@@ -109,7 +110,7 @@ class CampaignService {
   /**
    * Update campaign configuration
    */
-  async updateCampaign(campaignId, updates) {
+  async updateCampaign(campaignId: any, updates: any) {
     try {
       const campaign = await Campaign.findOneAndUpdate(
         { campaignId },
@@ -132,7 +133,7 @@ class CampaignService {
   /**
    * Delete campaign
    */
-  async deleteCampaign(campaignId) {
+  async deleteCampaign(campaignId: any) {
     try {
       const result = await Campaign.deleteOne({ campaignId });
       
@@ -151,7 +152,7 @@ class CampaignService {
   /**
    * Get or create daily limit tracker for a campaign
    */
-  async getOrCreateDailyLimit(campaignId, accountNumber) {
+  async getOrCreateDailyLimit(campaignId: any, accountNumber: any) {
     try {
       const today = new Date();
       today.setUTCHours(0, 0, 0, 0);
@@ -190,7 +191,7 @@ class CampaignService {
   /**
    * Check if campaign can send another message today
    */
-  async canSendMessage(campaignId, accountNumber, messagesPerDay) {
+  async canSendMessage(campaignId: any, accountNumber: any, messagesPerDay: any) {
     try {
       const result = await this.getOrCreateDailyLimit(campaignId, accountNumber);
       
@@ -218,7 +219,7 @@ class CampaignService {
   /**
    * Record a message as sent
    */
-  async recordMessageSent(campaignId, contactPhone, contactName, messageText, agentPhone = null) {
+  async recordMessageSent(campaignId: any, contactPhone: any, contactName: any, messageText: any, agentPhone = null) {
     try {
       if (!campaignId || !contactPhone || !messageText) {
         throw new Error('Missing required fields: campaignId, contactPhone, messageText');
@@ -268,7 +269,7 @@ class CampaignService {
     }
   }
 
-  async reserveCampaignMessage(campaignId, contactPhone, contactName, messageText, accountPhone, messagePart = '') {
+  async reserveCampaignMessage(campaignId: any, contactPhone: any, contactName: any, messageText: any, accountPhone: any, messagePart = '') {
     await this._ensureIdempotencyIndex();
     const utcDay = new Date().toISOString().slice(0, 10);
     const idempotencyKey = `${campaignId}:${utcDay}:${String(contactPhone).replace(/\D/g, '')}${messagePart ? `:${messagePart}` : ''}`;
@@ -299,7 +300,7 @@ class CampaignService {
     }
   }
 
-  async completeReservedCampaignMessage(messageId) {
+  async completeReservedCampaignMessage(messageId: any) {
     const log = await CampaignMessageLog.findOneAndUpdate(
       { messageId, status: 'queued' },
       { $set: { status: 'sent', sentAt: new Date() } },
@@ -320,7 +321,7 @@ class CampaignService {
     return { success: true, log };
   }
 
-  async failReservedCampaignMessage(messageId, reason) {
+  async failReservedCampaignMessage(messageId: any, reason: any) {
     return CampaignMessageLog.updateOne(
       { messageId, status: 'queued' },
       { $set: { status: 'failed', failedAt: new Date(), errorReason: reason } }
@@ -331,7 +332,7 @@ class CampaignService {
    * Count a delivered message toward today's per-account cap for a non-campaign
    * sender (e.g. the API queue worker), using the same DailyLimit rows as campaigns.
    */
-  async incrementDailySent(limitId, accountNumber) {
+  async incrementDailySent(limitId: any, accountNumber: any) {
     const today = new Date();
     today.setUTCHours(0, 0, 0, 0);
     return DailyLimit.updateOne(
@@ -348,7 +349,7 @@ class CampaignService {
   /**
    * Record a message as failed for retry
    */
-  async recordMessageFailed(campaignId, accountNumber, contactPhone, contactName, messageText, failureReason) {
+  async recordMessageFailed(campaignId: any, accountNumber: any, contactPhone: any, contactName: any, messageText: any, failureReason: any) {
     try {
       if (!campaignId || !contactPhone) {
         throw new Error('Missing required fields');
@@ -395,7 +396,7 @@ class CampaignService {
   /**
    * Get failed messages from previous day for retry
    */
-  async getFailedMessagesForRetry(campaignId, accountNumber) {
+  async getFailedMessagesForRetry(campaignId: any, accountNumber: any) {
     try {
       const today = new Date();
       today.setUTCHours(0, 0, 0, 0);
@@ -424,7 +425,7 @@ class CampaignService {
   /**
    * Get campaign statistics
    */
-  async getCampaignStats(campaignId) {
+  async getCampaignStats(campaignId: any) {
     try {
       const campaign = await Campaign.findOne({ campaignId });
       
@@ -434,9 +435,9 @@ class CampaignService {
       
       // Get message logs for additional analytics
       const messageLogs = await CampaignMessageLog.find({ campaignId });
-      const deliveredCount = messageLogs.filter(m => m.status === 'delivered').length;
-      const readCount = messageLogs.filter(m => m.status === 'read').length;
-      const failedCount = messageLogs.filter(m => m.status === 'failed').length;
+      const deliveredCount = messageLogs.filter((m: any) => m.status === 'delivered').length;
+      const readCount = messageLogs.filter((m: any) => m.status === 'read').length;
+      const failedCount = messageLogs.filter((m: any) => m.status === 'failed').length;
       
       return {
         success: true,
@@ -465,7 +466,7 @@ class CampaignService {
   /**
    * Get daily statistics for a campaign
    */
-  async getDailyStats(campaignId, accountNumber) {
+  async getDailyStats(campaignId: any, accountNumber: any) {
     try {
       const today = new Date();
       today.setUTCHours(0, 0, 0, 0);

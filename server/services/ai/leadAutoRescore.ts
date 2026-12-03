@@ -12,7 +12,7 @@ export function triggerLeadRescore(
   if (!leadId) return;
 
   Promise.resolve(scoreLead(leadId))
-    .then(result => {
+    .then((result: any) => {
       if (result.changed) {
         logger.info('Lead auto-rescored', {
           leadId,
@@ -24,7 +24,7 @@ export function triggerLeadRescore(
         });
       }
     })
-    .catch(error => {
+    .catch((error: any) => {
       logger.warn('Lead auto-rescore failed', {
         leadId,
         context,

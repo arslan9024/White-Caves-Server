@@ -31,9 +31,9 @@ describe('NinaAreaTargetManager — Exact Area Targets & Play/Pause Controls', (
     manager.setCampaignStatus(campaign.campaignId, 'paused', 'part-2-docs-and-listing');
 
     const updated = manager.getOrCreateAreaCampaign('DAMAC_HILLS_2');
-    const p1 = updated.parts.find(p => p.partId === 'part-1-discovery-greeting');
-    const p2 = updated.parts.find(p => p.partId === 'part-2-docs-and-listing');
-    const p3 = updated.parts.find(p => p.partId === 'part-3-renewal-winback');
+    const p1 = updated.parts.find((p: any) => p.partId === 'part-1-discovery-greeting');
+    const p2 = updated.parts.find((p: any) => p.partId === 'part-2-docs-and-listing');
+    const p3 = updated.parts.find((p: any) => p.partId === 'part-3-renewal-winback');
 
     expect(p1?.status).toBe('running');
     expect(p2?.status).toBe('paused');
@@ -42,7 +42,7 @@ describe('NinaAreaTargetManager — Exact Area Targets & Play/Pause Controls', (
     // Pausing the area status does not mutate the sub-parts
     manager.setCampaignStatus(campaign.campaignId, 'paused');
     const reloaded = manager.getOrCreateAreaCampaign('DAMAC_HILLS_2');
-    const reloadedP1 = reloaded.parts.find(p => p.partId === 'part-1-discovery-greeting');
+    const reloadedP1 = reloaded.parts.find((p: any) => p.partId === 'part-1-discovery-greeting');
     expect(reloadedP1?.status).toBe('running');
   });
 });

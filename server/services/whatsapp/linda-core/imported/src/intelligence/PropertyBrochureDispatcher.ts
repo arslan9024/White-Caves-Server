@@ -49,7 +49,9 @@ export const COMMUNITY_DOCS = {
 };
 
 export class PropertyBrochureDispatcher {
-  constructor(options = {}) {
+  assetsDir: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.assetsDir = options.assetsDir || path.resolve('data', 'assets', 'brochures');
   }
 
@@ -61,7 +63,7 @@ export class PropertyBrochureDispatcher {
    */
   isBrochureRequest(text = '') {
     const lower = String(text || '').toLowerCase();
-    return BROCHURE_KEYWORDS.some((kw) => lower.includes(kw));
+    return BROCHURE_KEYWORDS.some((kw: any) => lower.includes(kw));
   }
 
   /**
@@ -73,8 +75,8 @@ export class PropertyBrochureDispatcher {
   resolveBrochure(communityKey = '') {
     const key = String(communityKey || '').toLowerCase();
 
-    if (COMMUNITY_DOCS[key]) {
-      return COMMUNITY_DOCS[key];
+    if ((COMMUNITY_DOCS as Record<string, any>)[key]) {
+      return (COMMUNITY_DOCS as Record<string, any>)[key];
     }
 
     if (key.includes('dubai hills') || key.includes('dhe') || key.includes('maple') || key.includes('sidra')) {
@@ -96,7 +98,7 @@ export class PropertyBrochureDispatcher {
    * @param {object} [options]
    * @returns {Promise<{ sent: boolean, brochure: object, error?: string }>}
    */
-  async dispatchBrochure(client, chatId, communityKey, options = {}) {
+  async dispatchBrochure(client: any, chatId: any, communityKey: any, options: Record<string, any> = {}) {
     const brochure = this.resolveBrochure(communityKey);
     if (!brochure) {
       return { sent: false, reason: 'brochure_not_found' };

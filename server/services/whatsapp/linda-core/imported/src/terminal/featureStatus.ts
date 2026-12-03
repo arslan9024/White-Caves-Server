@@ -2,7 +2,7 @@ import fs from "fs";
 import path from "path";
 import GoogleServiceAccountManager from "../integrations/google/GoogleServiceAccountManager.js";
 
-export const checkSessionExists = (number) => {
+export const checkSessionExists = (number: any) => {
   const sessionPath = path.join(process.cwd(), "sessions", `session-${number}`);
   return fs.existsSync(sessionPath);
 };
@@ -43,7 +43,7 @@ export const checkGoogleSheetConnected = () => {
   }
 };
 
-export const displayFeatureStatus = (number) => {
+export const displayFeatureStatus = (number: any) => {
   console.clear();
   console.log("\n╔════════════════════════════════════════════════════════════╗");
   console.log("║         📊 WhatsApp Bot - Connected Features & Status      ║");
@@ -69,7 +69,7 @@ export const displayFeatureStatus = (number) => {
   }
 
   // Check Google API
-  const googleAPI = checkGoogleAccountConnected();
+  const googleAPI: any = checkGoogleAccountConnected();
   if (googleAPI.connected) {
     console.log("  ✅ Google Cloud API");
     console.log(`     └─ Account: ${googleAPI.email}`);
@@ -94,7 +94,7 @@ export const displayFeatureStatus = (number) => {
   console.log("═".repeat(60) + "\n");
 };
 
-export const displaySessionRestored = (number) => {
+export const displaySessionRestored = (number: any) => {
   console.clear();
   console.log("\n╔════════════════════════════════════════════════════════════╗");
   console.log("║        ✅ Session Restored Successfully                    ║");
@@ -109,7 +109,7 @@ export const displaySessionRestored = (number) => {
   console.log("🔄 Reconnecting to WhatsApp...\n");
 };
 
-export const displayNewSetup = (number) => {
+export const displayNewSetup = (number: any) => {
   console.clear();
   console.log("\n╔════════════════════════════════════════════════════════════╗");
   console.log("║     🚀 New Setup - First Time Authentication (Lion0)       ║");

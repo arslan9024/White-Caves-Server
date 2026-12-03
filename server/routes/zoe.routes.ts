@@ -24,7 +24,7 @@ const requireExecutive = async (req: any, res: any, next: any) => {
     const decodedToken = await admin.auth().verifyIdToken(token);
     const userEmail = decodedToken.email;
 
-    if (!EXECUTIVE_EMAILS.includes(userEmail)) {
+    if (!userEmail || !EXECUTIVE_EMAILS.includes(userEmail)) {
       return res.status(403).json({
         success: false,
         message: 'Executive access required. This feature is restricted to authorized executives only.'
@@ -105,9 +105,9 @@ router.get('/history', async (req: any, res: any) => {
 
     let history;
     if (sessionId) {
-      history = await ZoeConversation.getSessionHistory(sessionId, parseInt(limit));
+      history = await (ZoeConversation as any).getSessionHistory(sessionId, parseInt(limit));
     } else if (userId) {
-      history = await ZoeConversation.getUserHistory(userId, parseInt(limit));
+      history = await (ZoeConversation as any).getUserHistory(userId, parseInt(limit));
     } else {
       history = await ZoeConversation.find({})
         .sort({ createdAt: -1 })
@@ -116,7 +116,7 @@ router.get('/history', async (req: any, res: any) => {
 
     res.json({
       success: true,
-      history: history.map(h => ({
+      history: history.map((h: any) => ({
         id: h._id,
         query: h.query,
         response: h.response,
@@ -166,10 +166,10 @@ router.get('/services', async (req: any, res: any) => {
   ];
 
   if (category) {
-    services = services.filter(s => s.category.toLowerCase() === category.toLowerCase());
+    services = services.filter((s: any) => s.category.toLowerCase() === category.toLowerCase());
   }
   if (department) {
-    services = services.filter(s => s.department === department.toUpperCase());
+    services = services.filter((s: any) => s.department === department.toUpperCase());
   }
 
   res.json({

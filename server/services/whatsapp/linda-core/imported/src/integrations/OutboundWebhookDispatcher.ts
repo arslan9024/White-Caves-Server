@@ -7,7 +7,7 @@
  */
 
 export class OutboundWebhookDispatcher {
-  formatWebhookEvent(eventType, payload = {}) {
+  formatWebhookEvent(eventType: any, payload: Record<string, any> = {}) {
     if (!eventType) throw new Error('eventType is required');
     return {
       eventId: `evt_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,

@@ -13,7 +13,7 @@ class DocumentProcessingService {
    * - Extract text using OCR
    * - Validate extracted data
    */
-  static async processDocument(documentPath, documentType) {
+  static async processDocument(documentPath: any, documentType: any) {
     try {
       logger.info(`Processing document: ${documentType}`);
 
@@ -48,16 +48,16 @@ class DocumentProcessingService {
   /**
    * Validate and read image file
    */
-  static async validateAndReadImage(documentPath) {
+  static async validateAndReadImage(documentPath: any) {
     try {
-      const fs = await import('fs').then(m => m.promises);
+      const fs = await import('fs').then((m: any) => m.promises);
       const imageBuffer = await fs.readFile(documentPath);
 
       // Validate image format using magic bytes
       const validFormats = ['FFD8FF', '89504E47', '47494638']; // JPG, PNG, GIF
       const header = imageBuffer.toString('hex', 0, 3).toUpperCase();
       
-      if (!validFormats.some(format => header.startsWith(format))) {
+      if (!validFormats.some((format: any) => header.startsWith(format))) {
         throw new Error('Invalid image format. Only JPG, PNG, and GIF are supported.');
       }
 
@@ -76,7 +76,7 @@ class DocumentProcessingService {
   /**
    * Enhance image quality for OCR using sharp
    */
-  static async enhanceImageQuality(imageBuffer) {
+  static async enhanceImageQuality(imageBuffer: any) {
     try {
       const enhanced = await sharp(imageBuffer)
         .normalize() // Normalize the image
@@ -95,11 +95,11 @@ class DocumentProcessingService {
   /**
    * Extract text using Tesseract OCR
    */
-  static async extractTextWithOCR(imageBuffer, documentType) {
+  static async extractTextWithOCR(imageBuffer: any, documentType: any) {
     try {
-      const worker = await Tesseract.createWorker();
+      const worker = await Tesseract.createWorker('eng');
       
-      const result = await worker.recognize(imageBuffer, 'eng');
+      const result = await worker.recognize(imageBuffer);
       
       const confidence = result.data.confidence;
       const text = result.data.text;
@@ -116,7 +116,7 @@ class DocumentProcessingService {
   /**
    * Parse extracted text based on document type
    */
-  static parseDocumentData(text, documentType) {
+  static parseDocumentData(text: any, documentType: any) {
     const parsedData = {
       documentType,
       extractedFields: {}
@@ -136,9 +136,9 @@ class DocumentProcessingService {
   /**
    * Parse Emirates ID specific fields
    */
-  static parseEmiratesID(text) {
+  static parseEmiratesID(text: any) {
     const lines = text.split('\n');
-    const fields = {
+    const fields: Record<string, any> = {
       idNumber: null,
       firstName: null,
       lastName: null,
@@ -162,9 +162,9 @@ class DocumentProcessingService {
     }
 
     // Extract name (usually in uppercase)
-    const nameLines = lines.filter(line => /^[A-Z\s]+$/.test(line.trim()));
+    const nameLines = lines.filter((line: any) => /^[A-Z\s]+$/.test(line.trim()));
     if (nameLines.length > 0) {
-      const nameParts = nameLines[0].split(/\s+/).filter(p => p);
+      const nameParts = nameLines[0].split(/\s+/).filter((p: any) => p);
       if (nameParts.length > 0) {
         fields.firstName = nameParts[0];
         fields.lastName = nameParts.slice(1).join(' ') || '';
@@ -173,7 +173,7 @@ class DocumentProcessingService {
 
     // Extract nationality
     const nationalityKeywords = ['UAE', 'EMIRATE', 'UNITED ARAB EMIRATES'];
-    fields.nationality = nationalityKeywords.some(kw => text.includes(kw)) ? 'UAE' : null;
+    fields.nationality = nationalityKeywords.some((kw: any) => text.includes(kw)) ? 'UAE' : null;
 
     return fields;
   }
@@ -181,8 +181,8 @@ class DocumentProcessingService {
   /**
    * Parse Passport specific fields
    */
-  static parsePassport(text) {
-    const fields = {
+  static parsePassport(text: any) {
+    const fields: Record<string, any> = {
       passportNumber: null,
       firstName: null,
       lastName: null,
@@ -224,8 +224,8 @@ class DocumentProcessingService {
   /**
    * Parse Visa specific fields
    */
-  static parseVisa(text) {
-    const fields = {
+  static parseVisa(text: any) {
+    const fields: Record<string, any> = {
       visaNumber: null,
       visaType: null,
       issueDate: null,
@@ -245,7 +245,7 @@ class DocumentProcessingService {
 
     // Extract visa type (e.g., Employment, Visit, Transit)
     const visaTypes = ['Employment', 'Visit', 'Transit', 'Student', 'Investor'];
-    const visaType = visaTypes.find(type => text.includes(type));
+    const visaType = visaTypes.find((type: any) => text.includes(type));
     fields.visaType = visaType || null;
 
     // Extract residence number (optional)
@@ -258,8 +258,8 @@ class DocumentProcessingService {
   /**
    * Validate extracted data
    */
-  static validateExtractedData(parsedData, documentType) {
-    const validation = {
+  static validateExtractedData(parsedData: any, documentType: any) {
+    const validation: { isValid: boolean; errors: string[]; warnings: string[] } = {
       isValid: true,
       errors: [],
       warnings: []
@@ -303,10 +303,10 @@ class DocumentProcessingService {
   /**
    * Verify document authenticity and expiry
    */
-  static async verifyDocumentStatus(extractedData, documentType) {
+  static async verifyDocumentStatus(extractedData: any, documentType: any) {
     try {
       const fields = extractedData.extractedFields;
-      const verification = {
+      const verification: { isExpired: boolean; daysUntilExpiry: number | null; messages: string[] } = {
         isExpired: false,
         daysUntilExpiry: null,
         messages: []
@@ -315,7 +315,7 @@ class DocumentProcessingService {
       if (fields.expiryDate) {
         const expiryDate = new Date(fields.expiryDate);
         const today = new Date();
-        const daysUntilExpiry = Math.floor((expiryDate - today) / (1000 * 60 * 60 * 24));
+        const daysUntilExpiry = Math.floor((expiryDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
 
         verification.daysUntilExpiry = daysUntilExpiry;
         verification.isExpired = daysUntilExpiry < 0;

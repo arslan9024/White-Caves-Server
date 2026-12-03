@@ -8,7 +8,9 @@ export class BrokerBlacklistCircumventionGuard {
   /**
    * @param {Object} [options]
    */
-  constructor(options = {}) {
+  flaggedBrokers: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.flaggedBrokers = new Map(options.initialBlacklist || []);
   }
 
@@ -18,7 +20,7 @@ export class BrokerBlacklistCircumventionGuard {
    * @param {string} reason
    * @param {string} brokerName
    */
-  flagBroker(phone, reason, brokerName = 'Unknown') {
+  flagBroker(phone: any, reason: any, brokerName = 'Unknown') {
     const cleanPhone = phone.replace(/[^0-9]/g, '');
     this.flaggedBrokers.set(cleanPhone, {
       phone: cleanPhone,
@@ -33,7 +35,7 @@ export class BrokerBlacklistCircumventionGuard {
    * @param {string} phone
    * @returns {Object}
    */
-  auditInquiringBroker(phone) {
+  auditInquiringBroker(phone: any) {
     const cleanPhone = (phone || '').replace(/[^0-9]/g, '');
     const flagged = this.flaggedBrokers.get(cleanPhone);
 

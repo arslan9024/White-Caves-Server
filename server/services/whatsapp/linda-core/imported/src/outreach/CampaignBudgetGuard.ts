@@ -7,7 +7,11 @@
  */
 
 export class CampaignBudgetGuard {
-  constructor({ dailyCostLimitUsd = 15.0 } = {}) {
+  dailyCostLimitUsd: any;
+  currentSpendUsd: any;
+  lastResetDate: any;
+
+  constructor({ dailyCostLimitUsd = 15.0 }: Record<string, any> = {}) {
     this.dailyCostLimitUsd = dailyCostLimitUsd;
     this.currentSpendUsd = 0.0;
     this.lastResetDate = new Date().toISOString().split('T')[0];
@@ -21,7 +25,7 @@ export class CampaignBudgetGuard {
     }
   }
 
-  recordApiCost(costUsd, now = new Date()) {
+  recordApiCost(costUsd: any, now = new Date()) {
     this._checkDateReset(now);
     this.currentSpendUsd += costUsd;
   }

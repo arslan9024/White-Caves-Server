@@ -7,7 +7,7 @@
  */
 
 export class BuyerPersonaProfiler {
-  profileLead({ text = '', budgetAed = 0, isMortgage = false } = {}) {
+  profileLead({ text = '', budgetAed = 0, isMortgage = false }: Record<string, any> = {}) {
     const clean = text.toLowerCase();
 
     // 1. Speculative Flipper

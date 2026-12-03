@@ -12,10 +12,10 @@ export class BroadcastVariableInterpolator {
    * @param {Object} lead
    * @returns {string} Interpolated message copy
    */
-  interpolate(templateText = '', lead = {}) {
+  interpolate(templateText = '', lead: Record<string, any> = {}) {
     if (!templateText) return '';
 
-    return templateText.replace(/\{([a-zA-Z0-9_]+)(?:\|([^}]+))?\}/g, (match, key, fallback) => {
+    return templateText.replace(/\{([a-zA-Z0-9_]+)(?:\|([^}]+))?\}/g, (match: any, key: any, fallback: any) => {
       const val = lead[key];
       if (val !== undefined && val !== null && String(val).trim() !== '') {
         return String(val).trim();
@@ -31,7 +31,7 @@ export class BroadcastVariableInterpolator {
    */
   extractVariables(templateText = '') {
     const matches = templateText.match(/\{([a-zA-Z0-9_]+)(?:\|[^}]+)?\}/g) || [];
-    return Array.from(new Set(matches.map(m => m.replace(/\{|\|.*|\}/g, ''))));
+    return Array.from(new Set(matches.map((m: any) => m.replace(/\{|\|.*|\}/g, ''))));
   }
 }
 

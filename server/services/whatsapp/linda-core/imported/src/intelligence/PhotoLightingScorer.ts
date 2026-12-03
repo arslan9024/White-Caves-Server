@@ -14,9 +14,9 @@ export class PhotoLightingScorer {
    * @param {number} metrics.colorTempKelvin - e.g. 5500K (daylight), 3200K (golden hour)
    * @returns {{ aestheticScore: number, isHeroWorthy: boolean, tags: Array<string> }}
    */
-  scorePhotoLighting(metrics = {}) {
+  scorePhotoLighting(metrics: Record<string, any> = {}) {
     const { averageLuminance = 128, contrastRatio = 7, colorTempKelvin = 5000 } = metrics;
-    const tags = [];
+    const tags: any[] = [];
     let score = 50;
 
     // Check optimal exposure

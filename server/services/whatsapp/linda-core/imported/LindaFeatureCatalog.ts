@@ -191,14 +191,14 @@ class LindaFeatureCatalogService {
   ]);
 
   getFeaturesWithCounts() {
-    return LINDA_FEATURES_35.map(f => ({
+    return LINDA_FEATURES_35.map((f: any) => ({
       ...f,
       uses: this.counts.get(f.id) || 0,
     }));
   }
 
   getPlaybooksWithCounts() {
-    return LINDA_PLAYBOOKS_10.map(p => ({
+    return LINDA_PLAYBOOKS_10.map((p: any) => ({
       ...p,
       runs: this.playbookCounts.get(p.id) || 0,
     }));
@@ -214,9 +214,9 @@ class LindaFeatureCatalogService {
   recordFeatureUse(idOrCommand: number | string): LindaFeatureDef | null {
     const feature =
       typeof idOrCommand === 'number'
-        ? LINDA_FEATURES_35.find(f => f.id === idOrCommand)
+        ? LINDA_FEATURES_35.find((f: any) => f.id === idOrCommand)
         : LINDA_FEATURES_35.find(
-            f =>
+            (f: any) =>
               f.command === String(idOrCommand).toLowerCase() ||
               f.menuCode === String(idOrCommand) ||
               (f.aliases && f.aliases.includes(String(idOrCommand).toLowerCase()))
@@ -227,7 +227,7 @@ class LindaFeatureCatalogService {
   }
 
   recordPlaybookRun(id: number): LindaPlaybookDef | null {
-    const pb = LINDA_PLAYBOOKS_10.find(p => p.id === id);
+    const pb = LINDA_PLAYBOOKS_10.find((p: any) => p.id === id);
     if (!pb) return null;
     this.playbookCounts.set(pb.id, (this.playbookCounts.get(pb.id) || 0) + 1);
     return pb;

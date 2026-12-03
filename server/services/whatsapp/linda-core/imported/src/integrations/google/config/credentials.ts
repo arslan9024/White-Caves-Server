@@ -26,7 +26,14 @@ class GoogleCredentialsManager {
    * @param {string} options.type - Type of credentials (service_account, oauth2, etc.)
    * @param {boolean} options.encrypted - Whether to use encryption
    */
-  constructor(options = {}) {
+  credentialsPath: any;
+  type: any;
+  encrypted: any;
+  credentials: any;
+  accounts: any;
+  activeAccountEmail: any;
+
+  constructor(options: Record<string, any> = {}) {
     this.credentialsPath = options.credentialsPath || process.env.GOOGLE_CREDENTIALS_PATH;
     this.type = options.type || 'service_account';
     this.encrypted = options.encrypted || false;
@@ -86,7 +93,7 @@ class GoogleCredentialsManager {
    * Set credentials programmatically
    * @param {Object} credentials - Credentials object
    */
-  setCredentials(credentials) {
+  setCredentials(credentials: any) {
     if (!credentials) {
       throw new Error('Credentials cannot be null or undefined');
     }
@@ -106,7 +113,7 @@ class GoogleCredentialsManager {
    * @param {Object} credentials - Credentials to validate
    * @returns {boolean} True if valid
    */
-  validateCredentials(credentials) {
+  validateCredentials(credentials: any) {
     try {
       if (this.type === 'service_account') {
         const requiredFields = [
@@ -153,7 +160,7 @@ class GoogleCredentialsManager {
    * @param {string} field - Field name to retrieve
    * @returns {any} Field value
    */
-  getField(field) {
+  getField(field: any) {
     if (!this.credentials) {
       throw new Error('Credentials not loaded');
     }
@@ -165,7 +172,7 @@ class GoogleCredentialsManager {
    * @param {Object} credentials - Account credentials
    * @param {string} email - Account email (optional, extracted from credentials)
    */
-  addAccount(credentials, email = null) {
+  addAccount(credentials: any, email = null) {
     const accountEmail = email || credentials.client_email;
 
     if (!accountEmail) {
@@ -185,7 +192,7 @@ class GoogleCredentialsManager {
    * Switch active account
    * @param {string} email - Email of account to switch to
    */
-  switchAccount(email) {
+  switchAccount(email: any) {
     if (!this.accounts.has(email)) {
       throw new Error(`Account not found: ${email}`);
     }
@@ -200,7 +207,7 @@ class GoogleCredentialsManager {
    * @param {string} email - Account email
    * @returns {Object} Account credentials
    */
-  getAccount(email) {
+  getAccount(email: any) {
     if (!this.accounts.has(email)) {
       throw new Error(`Account not found: ${email}`);
     }
@@ -227,7 +234,7 @@ class GoogleCredentialsManager {
    * Remove account
    * @param {string} email - Email of account to remove
    */
-  removeAccount(email) {
+  removeAccount(email: any) {
     if (this.activeAccountEmail === email) {
       throw new Error('Cannot remove active account. Switch to another account first.');
     }
@@ -272,14 +279,14 @@ class GoogleCredentialsManager {
 // SINGLETON INSTANCE
 // ============================================================================
 
-let credentialsManagerInstance = null;
+let credentialsManagerInstance: any = null;
 
 /**
  * Get or create credentials manager instance
  * @param {Object} options - Configuration options
  * @returns {GoogleCredentialsManager} Credentials manager instance
  */
-function getCredentialsManager(options = {}) {
+function getCredentialsManager(options: Record<string, any> = {}) {
   if (!credentialsManagerInstance) {
     credentialsManagerInstance = new GoogleCredentialsManager(options);
   }
@@ -315,7 +322,7 @@ async function loadCredentialsFromEnv() {
  * @param {string} filePath - Path to credentials file
  * @returns {Promise<Object>} Credentials object
  */
-async function loadCredentialsFromFile(filePath) {
+async function loadCredentialsFromFile(filePath: any) {
   try {
     if (!fs.existsSync(filePath)) {
       throw new Error(`Credentials file not found: ${filePath}`);
@@ -338,7 +345,7 @@ async function loadCredentialsFromFile(filePath) {
  * @param {string} type - Credential type (service_account or oauth2)
  * @returns {boolean} True if valid
  */
-function validateCredentialsObject(credentials, type = 'service_account') {
+function validateCredentialsObject(credentials: any, type = 'service_account') {
   const manager = new GoogleCredentialsManager({ type });
   return manager.validateCredentials(credentials);
 }

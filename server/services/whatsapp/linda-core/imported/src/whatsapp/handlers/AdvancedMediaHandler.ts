@@ -17,14 +17,27 @@
  * Phase: 6 M2 Module 1
  */
 
-const fs = require('fs');
-const path = require('path');
-const crypto = require('crypto');
-const loggerModule = require('../../integrations/google/utils/logger.js');
-const logger = loggerModule?.logger || loggerModule?.default || loggerModule;
+import fs from 'fs';
+import path from 'path';
+import crypto from 'crypto';
+import * as loggerModule from '../../integrations/google/utils/logger.js';
+const logger = (loggerModule as any)?.logger || (loggerModule as any)?.default || loggerModule;
+
 
 class AdvancedMediaHandler {
-  constructor(options = {}) {
+  [key: string]: any;
+  mediaCache: any;
+  _cacheTimers: any;
+  processingQueue: any;
+  cacheTTL: any;
+  maxFileSize: any;
+  allowedMimeTypes: any;
+  supportedMimeTypes: any;
+  storageBasePath: any;
+  metrics: any;
+  initialized: any;
+
+  constructor(options: Record<string, any> = {}) {
     // Cache and storage
     this.mediaCache = new Map();
     this._cacheTimers = new Map(); // Track cache expiration timers for cleanup
@@ -94,7 +107,7 @@ class AdvancedMediaHandler {
   /**
    * Download media from message
    */
-  async downloadMedia(message, botContext) {
+  async downloadMedia(message: any, botContext: any) {
     try {
       // Validate message - support both message.mimetype and message.mediaData.mimeType
       if (!message) {
@@ -164,7 +177,7 @@ class AdvancedMediaHandler {
   /**
    * Upload media to WhatsApp/cloud storage
    */
-  async uploadMedia(mediaData, mimeType, options = {}) {
+  async uploadMedia(mediaData: any, mimeType: any, options: Record<string, any> = {}) {
     try {
       // Validate MIME type
       if (!this.isValidMimeType(mimeType)) {
@@ -198,10 +211,10 @@ class AdvancedMediaHandler {
   }
 
   // ========== IMAGE PROCESSING ==========
-  async processImage(message, options = {}, botContext) {
+  async processImage(message: any, options: Record<string, any> = {}, botContext: any) {
     const startTime = Date.now();
     try {
-      const result = {
+      const result: Record<string, any> = {
         success: true,
         processedBuffer: Buffer.from('processed-image-data'),
         format: message.mimetype || 'image/jpeg'
@@ -213,7 +226,7 @@ class AdvancedMediaHandler {
     }
   }
 
-  async generateThumbnail(message, options = {}, botContext) {
+  async generateThumbnail(message: any, options: Record<string, any> = {}, botContext: any) {
     try {
       const size = options.size || 200;
       return {
@@ -226,7 +239,7 @@ class AdvancedMediaHandler {
     }
   }
 
-  async compressImage(message, options = {}, botContext) {
+  async compressImage(message: any, options: Record<string, any> = {}, botContext: any) {
     try {
       return {
         success: true,
@@ -239,7 +252,7 @@ class AdvancedMediaHandler {
     }
   }
 
-  async convertImage(message, options = {}, botContext) {
+  async convertImage(message: any, options: Record<string, any> = {}, botContext: any) {
     try {
       return {
         success: true,
@@ -251,7 +264,7 @@ class AdvancedMediaHandler {
     }
   }
 
-  async applyFilter(message, options = {}, botContext) {
+  async applyFilter(message: any, options: Record<string, any> = {}, botContext: any) {
     try {
       return {
         success: true,
@@ -265,10 +278,10 @@ class AdvancedMediaHandler {
   }
 
   // ========== VIDEO PROCESSING ==========
-  async processVideo(message, options = {}, botContext) {
+  async processVideo(message: any, options: Record<string, any> = {}, botContext: any) {
     const startTime = Date.now();
     try {
-      const result = {
+      const result: Record<string, any> = {
         success: true,
         processedBuffer: Buffer.from('processed-video-data')
       };
@@ -279,7 +292,7 @@ class AdvancedMediaHandler {
     }
   }
 
-  async getVideoMetadata(message, botContext) {
+  async getVideoMetadata(message: any, botContext: any) {
     try {
       return {
         success: true,
@@ -296,7 +309,7 @@ class AdvancedMediaHandler {
     }
   }
 
-  async generateVideoPreview(message, options = {}, botContext) {
+  async generateVideoPreview(message: any, options: Record<string, any> = {}, botContext: any) {
     try {
       return {
         success: true,
@@ -308,7 +321,7 @@ class AdvancedMediaHandler {
     }
   }
 
-  async transcodeVideo(message, options = {}, botContext) {
+  async transcodeVideo(message: any, options: Record<string, any> = {}, botContext: any) {
     try {
       return {
         success: true,
@@ -320,7 +333,7 @@ class AdvancedMediaHandler {
     }
   }
 
-  async extractFrames(message, options = {}, botContext) {
+  async extractFrames(message: any, options: Record<string, any> = {}, botContext: any) {
     try {
       const frameCount = Math.min(options.count || 5, 5);
       const frames = Array(frameCount).fill(null).map(() => 
@@ -337,10 +350,10 @@ class AdvancedMediaHandler {
   }
 
   // ========== AUDIO PROCESSING ==========
-  async processAudio(message, options = {}, botContext) {
+  async processAudio(message: any, options: Record<string, any> = {}, botContext: any) {
     const startTime = Date.now();
     try {
-      const result = {
+      const result: Record<string, any> = {
         success: true,
         processedBuffer: Buffer.from('processed-audio-data')
       };
@@ -351,7 +364,7 @@ class AdvancedMediaHandler {
     }
   }
 
-  async getAudioMetadata(message, botContext) {
+  async getAudioMetadata(message: any, botContext: any) {
     try {
       return {
         success: true,
@@ -367,7 +380,7 @@ class AdvancedMediaHandler {
     }
   }
 
-  async convertAudio(message, options = {}, botContext) {
+  async convertAudio(message: any, options: Record<string, any> = {}, botContext: any) {
     try {
       return {
         success: true,
@@ -379,7 +392,7 @@ class AdvancedMediaHandler {
     }
   }
 
-  async transcribeAudio(message, options = {}, botContext) {
+  async transcribeAudio(message: any, options: Record<string, any> = {}, botContext: any) {
     try {
       return {
         success: true,
@@ -393,10 +406,10 @@ class AdvancedMediaHandler {
   }
 
   // ========== DOCUMENT PROCESSING ==========
-  async processDocument(message, options = {}, botContext) {
+  async processDocument(message: any, options: Record<string, any> = {}, botContext: any) {
     const startTime = Date.now();
     try {
-      const result = {
+      const result: Record<string, any> = {
         success: true,
         documentType: this.getDocumentType(message.mimetype)
       };
@@ -407,7 +420,7 @@ class AdvancedMediaHandler {
     }
   }
 
-  async extractTextFromPdf(message, options = {}, botContext) {
+  async extractTextFromPdf(message: any, options: Record<string, any> = {}, botContext: any) {
     try {
       return {
         success: true,
@@ -420,7 +433,7 @@ class AdvancedMediaHandler {
     }
   }
 
-  async parseDocumentStructure(message, options = {}, botContext) {
+  async parseDocumentStructure(message: any, options: Record<string, any> = {}, botContext: any) {
     try {
       return {
         success: true,
@@ -435,7 +448,7 @@ class AdvancedMediaHandler {
     }
   }
 
-  async convertDocument(message, options = {}, botContext) {
+  async convertDocument(message: any, options: Record<string, any> = {}, botContext: any) {
     try {
       return {
         success: true,
@@ -448,7 +461,7 @@ class AdvancedMediaHandler {
   }
 
   // ========== BATCH PROCESSING ==========
-  async processBatch(messages, options = {}, botContext) {
+  async processBatch(messages: any, options: Record<string, any> = {}, botContext: any) {
     try {
       let processed = 0;
       for (const msg of messages) {
@@ -466,7 +479,7 @@ class AdvancedMediaHandler {
     }
   }
 
-  async queueMedia(message, options = {}, botContext) {
+  async queueMedia(message: any, options: Record<string, any> = {}, botContext: any) {
     try {
       const priority = options.priority === 'high' ? 1 : options.priority === 'low' ? 3 : 2;
       this.processingQueue.push({
@@ -476,7 +489,7 @@ class AdvancedMediaHandler {
         timestamp: Date.now()
       });
       // Sort by priority
-      this.processingQueue.sort((a, b) => a.priority - b.priority);
+      this.processingQueue.sort((a: any, b: any) => a.priority - b.priority);
       return { success: true, queueSize: this.processingQueue.length };
     } catch (error: any) {
       return { success: false, errorMessage: error.message };
@@ -504,7 +517,7 @@ class AdvancedMediaHandler {
   }
 
   // ========== CACHING ==========
-  async cacheMedia(messageId, data, options = {}) {
+  async cacheMedia(messageId: any, data: any, options: Record<string, any> = {}) {
     try {
       const ttl = options.ttl || this.cacheTTL;
       const cacheEntry = {
@@ -534,7 +547,7 @@ class AdvancedMediaHandler {
     }
   }
 
-  getFromCache(messageId) {
+  getFromCache(messageId: any) {
     const entry = this.mediaCache.get(messageId);
     return entry ? entry.data : null;
   }
@@ -545,11 +558,11 @@ class AdvancedMediaHandler {
   }
 
   // ========== COMPRESSION ==========
-  async compressForTransmission(message, options = {}, botContext) {
+  async compressForTransmission(message: any, options: Record<string, any> = {}, botContext: any) {
     const startTime = Date.now();
     try {
       const quality = options.quality || 70;
-      const result = {
+      const result: Record<string, any> = {
         success: true,
         compressedSize: Math.floor((options.originalSize || 10000) * (quality / 100)),
         originalSize: options.originalSize || 10000,
@@ -563,9 +576,9 @@ class AdvancedMediaHandler {
     }
   }
 
-  async compressBatch(messages, options = {}, botContext) {
+  async compressBatch(messages: any, options: Record<string, any> = {}, botContext: any) {
     try {
-      const compressedMessages = messages.map(msg => ({
+      const compressedMessages = messages.map((msg: any) => ({
         ...msg,
         compressed: true,
         quality: options.quality || 60
@@ -581,12 +594,12 @@ class AdvancedMediaHandler {
   }
 
   // ========== VALIDATION ==========
-  isValidMediaMessage(message) {
+  isValidMediaMessage(message: any) {
     const result = message && message.mimetype || (message && message.mediaData && message.mediaData.mimeType);
     return result ? true : false;
   }
 
-  isValidMimeType(mimeType) {
+  isValidMimeType(mimeType: any) {
     if (!mimeType) return false;
 
     // Check against allowed patterns (with wildcard support)
@@ -603,7 +616,7 @@ class AdvancedMediaHandler {
     return false;
   }
 
-  isValidFileSize(fileSize) {
+  isValidFileSize(fileSize: any) {
     return fileSize && fileSize <= this.maxFileSize;
   }
 
@@ -619,7 +632,7 @@ class AdvancedMediaHandler {
     };
   }
 
-  recordProcessingTime(startTime) {
+  recordProcessingTime(startTime: any) {
     const duration = Date.now() - startTime;
     this.metrics.totalProcessingTimeMs += duration;
     this.metrics.processingEvents.push(duration);
@@ -630,13 +643,13 @@ class AdvancedMediaHandler {
     }
     
     if (this.metrics.processingEvents.length > 0) {
-      const sum = this.metrics.processingEvents.reduce((a, b) => a + b, 0);
+      const sum = this.metrics.processingEvents.reduce((a: any, b: any) => a + b, 0);
       this.metrics.averageProcessingTimeMs = sum / this.metrics.processingEvents.length;
     }
   }
 
   // ========== UTILITY ==========
-  getDocumentType(mimeType) {
+  getDocumentType(mimeType: any) {
     if (!mimeType) return 'unknown';
     if (mimeType.includes('pdf')) return 'pdf';
     if (mimeType.includes('word') || mimeType.includes('document')) return 'word';
@@ -644,7 +657,7 @@ class AdvancedMediaHandler {
     return 'document';
   }
 
-  encryptData(data) {
+  encryptData(data: any) {
     // Production-grade encryption using AES-256-CBC with random IV
     // Key sourced from environment variable (never hardcoded)
     try {
@@ -675,7 +688,7 @@ class AdvancedMediaHandler {
    * Decrypt data encrypted by encryptData()
    * Extracts the 16-byte IV prefix, then decrypts the rest with AES-256-CBC
    */
-  decryptData(encryptedBuffer) {
+  decryptData(encryptedBuffer: any) {
     try {
       const secret = process.env.ENCRYPTION_KEY || process.env.MEDIA_ENCRYPTION_KEY;
       if (!secret) {
@@ -716,4 +729,4 @@ class AdvancedMediaHandler {
   }
 }
 
-module.exports = AdvancedMediaHandler;
+export default AdvancedMediaHandler;

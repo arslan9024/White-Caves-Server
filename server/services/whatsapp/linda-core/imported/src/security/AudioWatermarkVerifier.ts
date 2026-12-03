@@ -8,7 +8,9 @@
 import crypto from 'node:crypto';
 
 export class AudioWatermarkVerifier {
-  constructor(secretKey) {
+  secret: any;
+
+  constructor(secretKey?: any) {
     this.secret = secretKey || process.env.AUDIO_WATERMARK_SECRET;
     if (!this.secret) {
       throw new Error('CRITICAL: AUDIO_WATERMARK_SECRET must be set');
@@ -21,7 +23,7 @@ export class AudioWatermarkVerifier {
    * @param {string} agentId
    * @returns {string} Hex signature
    */
-  signAudioBuffer(audioBuffer, agentId = 'linda_voice') {
+  signAudioBuffer(audioBuffer: any, agentId = 'linda_voice') {
     if (!Buffer.isBuffer(audioBuffer)) {
       throw new Error('audioBuffer must be a valid Buffer');
     }
@@ -37,7 +39,7 @@ export class AudioWatermarkVerifier {
    * @param {string} agentId
    * @returns {boolean}
    */
-  verifySignature(audioBuffer, signature, agentId = 'linda_voice') {
+  verifySignature(audioBuffer: any, signature: any, agentId = 'linda_voice') {
     if (!signature || !Buffer.isBuffer(audioBuffer)) return false;
     const expected = this.signAudioBuffer(audioBuffer, agentId);
     return signature === expected;
