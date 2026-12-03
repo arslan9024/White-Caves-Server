@@ -36,7 +36,7 @@ let shuttingDown = false;
 function startServer(): void {
   if (shuttingDown) return;
   console.log(`[AEGIS] Starting White-Caves-Server on :${SERVER_PORT}...`);
-  serverProc = spawn('npx.cmd', ['tsx', 'server/index.ts'], {
+  serverProc = spawn(process.execPath, ['--import', 'tsx', 'server/index.ts'], {
     cwd: SERVER_ROOT,
     stdio: 'inherit',
     env: { ...process.env, PORT: String(SERVER_PORT) },
