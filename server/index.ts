@@ -17,6 +17,7 @@ import { configureFinalHandlers } from './bootstrap/finalHandlers.js';
 import { startApplication } from './bootstrap/lifecycle.js';
 import type { ServerRuntime } from './bootstrap/runtime.js';
 import { devCliDashboard } from './cli/devCliDashboard.service.js';
+import { validateServerEnv } from './config/envValidator.fp.js';
 
 const app = express();
 const runtime: ServerRuntime = { dbInitPromise: null, httpServer: null, realtimeService: null };
@@ -32,7 +33,8 @@ mountSystemCompatibilityRoutes(app);
 configureFinalHandlers(app);
 startApplication(app, runtime);
 if (process.env.NODE_ENV !== 'test') {
-  devCliDashboard.start({ port: Number(process.env.PORT) || 5000 });
+  const validatedEnv = validateServerEnv(process.env);
+  devCliDashboard.start({ port: validatedEnv.API_PORT });
 }
 
 export default app;
