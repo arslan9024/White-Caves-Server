@@ -171,7 +171,7 @@ describe('server/config/env', () => {
       const env = await importEnvFresh();
       // Default CORS includes all local dev origins
       expect(env.CORS_ORIGINS).toContain('http://localhost:5000');
-      expect(env.CORS_ORIGINS).toContain('http://localhost:5001');
+      expect(env.CORS_ORIGINS).toContain('http://localhost:5173');
       expect(Array.isArray(env.CORS_ORIGINS)).toBe(true);
       warnSpy.mockRestore();
     });
