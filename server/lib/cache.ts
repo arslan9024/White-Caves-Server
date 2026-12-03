@@ -5,6 +5,10 @@
  */
 
 class CacheManager {
+  cache: Map<string, any>;
+  ttls: Map<string, number>;
+  cleanupInterval: ReturnType<typeof setInterval>;
+
   constructor() {
     this.cache = new Map();
     this.ttls = new Map();

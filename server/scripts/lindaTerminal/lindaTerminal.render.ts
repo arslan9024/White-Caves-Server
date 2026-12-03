@@ -290,7 +290,7 @@ export function renderDashboard(): void {
       const gs = getGateTelemetryStats();
       colBTitle = `PRE-CONVERSATION GATES (PASS: ${gs.passed} | BLOCK: ${gs.blocked})`;
       colBLines.push(`  ${ANSI.green}Passed:${ANSI.reset} ${gs.passed}   ${ANSI.red}Blocked:${ANSI.reset} ${gs.blocked}`);
-      Object.entries(gs.reasons || {}).slice(0, maxOutputLines - 2).forEach(([reason, count]) => {
+      Object.entries((gs as any).reasons || {}).slice(0, maxOutputLines - 2).forEach(([reason, count]) => {
         colBLines.push(`  ${ANSI.yellow}${reason}:${ANSI.reset} ${ANSI.white}${count}${ANSI.reset}`);
       });
     } else if (st.activePanelView === 'audit') {

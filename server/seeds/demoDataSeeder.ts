@@ -84,7 +84,7 @@ export async function seedDemoOffPlanDeal() {
     return existingDemo;
   }
 
-  const dealNumber = await SalesDeal.generateDealNumber('off_plan');
+  const dealNumber = await (SalesDeal as any).generateDealNumber('off_plan');
   
   const salesDeal = new SalesDeal({
     dealNumber,
@@ -148,7 +148,7 @@ export async function seedDemoSecondaryDeal() {
     return existingDemo;
   }
 
-  const dealNumber = await SalesDeal.generateDealNumber('secondary');
+  const dealNumber = await (SalesDeal as any).generateDealNumber('secondary');
   
   const salesDeal = new SalesDeal({
     dealNumber,
