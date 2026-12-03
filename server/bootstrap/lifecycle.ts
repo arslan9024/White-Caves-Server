@@ -17,8 +17,6 @@ import { startOldConversationAuditScheduler } from '../services/nina/oldConversa
 import { startLeasingQueueScheduler } from '../services/leasing/leasingQueueWorkerService.js';
 import { startLindaPairedSessionAutoReconnect } from '../services/whatsapp/lindaOutreachJobRunner.js';
 import { campaignRecoveryService } from '../services/whatsapp/campaignRecovery.service.js';
-import { devCliDashboard } from '../cli/devCliDashboard.service.js';
-import { terminalDashboard } from '../tui/terminalDashboard.service.js';
 import { shutdownAllWhatsAppEngines } from '../services/whatsapp/engine/whatsAppEngineRegistry.js';
 import { detachLindaWorkerBridge, isIsolatedWorkerMode } from '../services/whatsapp/worker/lindaWorkerBridge.js';
 import { RealtimeService } from '../websocket/realtimeService.js';
@@ -95,11 +93,6 @@ const startServer = async (app: Express, runtime: ServerRuntime) => {
   void campaignRecoveryService.recoverOnStartup(['1', '6']).catch((err: unknown) => {
     logger.warn(`[CampaignRecovery] Startup recovery failed: ${err instanceof Error ? err.message : String(err)}`);
   });
-  if (process.env.LINDA_TERMINAL_DASHBOARD === 'true') {
-    terminalDashboard.start({
-      onShutdown: () => process.emit('SIGTERM'),
-    });
-  }
 
   import('../services/orchestrator/AssistantOrchestrator.js')
     .then(({ assistantOrchestrator }: any) => {
@@ -113,17 +106,6 @@ const startServer = async (app: Express, runtime: ServerRuntime) => {
     .catch((err: unknown) => {
       logger.warn('AssistantOrchestrator init failed:', err instanceof Error ? err.message : err);
     });
-
-  // Launch Linda Interactive Terminal Dashboard when LINDA_TERMINAL_DASHBOARD=true or in interactive TTY development
-  if (process.env.LINDA_TERMINAL_DASHBOARD === 'true' || (process.env.NODE_ENV !== 'production' && process.stdout.isTTY)) {
-    import('../scripts/lindaInteractiveTerminal.js')
-      .then(({ attachLindaInteractiveTerminal }: any) => {
-        attachLindaInteractiveTerminal();
-      })
-      .catch((err: unknown) => {
-        logger.warn('Linda Terminal Dashboard startup skipped:', err instanceof Error ? err.message : err);
-      });
-  }
 
   // Non-blocking background check for any legacy password hashes
   void (async () => {

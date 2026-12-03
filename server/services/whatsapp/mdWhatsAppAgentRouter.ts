@@ -1,5 +1,14 @@
-import { getAgentOutputSnapshot, getServerStatusSnapshot } from '../../scripts/lindaInteractiveTerminal.js';
 import { lindaMultiSimPool } from './LindaMultiSimPoolService.js';
+
+function getAgentOutputSnapshot(agentName: string): string {
+  return `*AI ${agentName.toUpperCase()}*: Active on API server (see https://app.whitecaves.com/server-status for live telemetry).`;
+}
+
+function getServerStatusSnapshot(): string {
+  const memMb = Math.round(process.memoryUsage().rss / 1024 / 1024);
+  const uptimeSec = Math.round(process.uptime());
+  return `*WHITE CAVES API SERVER*\nStatus: ONLINE | Uptime: ${uptimeSec}s | RSS: ${memMb} MB\nTelemetry: https://app.whitecaves.com/server-status`;
+}
 
 export function buildMdKeypadMenu(): string {
   return [
