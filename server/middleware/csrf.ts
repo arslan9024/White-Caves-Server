@@ -21,7 +21,12 @@ export const issueCsrfToken = (res: Response): string => {
 };
 
 export const clearCsrfToken = (res: Response): void => {
-  res.clearCookie(CSRF_COOKIE_NAME, { path: '/' });
+  res.clearCookie(CSRF_COOKIE_NAME, {
+    path: '/',
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: process.env.NODE_ENV === 'production' ? ('none' as const) : ('lax' as const),
+    domain: process.env.NODE_ENV === 'production' ? '.whitecaves.com' : undefined,
+  });
 };
 
 export const requireDoubleSubmitCsrf = (req: Request, _res: Response, next: NextFunction): void => {

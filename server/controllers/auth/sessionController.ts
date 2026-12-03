@@ -43,7 +43,15 @@ export const logoutHandler =   asyncHandler(async (req: RouteRequest, res: Respo
           });
       }
     }
-    res.clearCookie('refresh_token', { path: '/api/auth' });
+const REFRESH_COOKIE_CLEAR_OPTIONS = {
+  path: '/api/auth',
+  httpOnly: true,
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: process.env.NODE_ENV === 'production' ? ('none' as const) : ('lax' as const),
+  domain: process.env.NODE_ENV === 'production' ? '.whitecaves.com' : undefined,
+};
+
+    res.clearCookie('refresh_token', REFRESH_COOKIE_CLEAR_OPTIONS);
     clearCsrfToken(res);
 
     res.status(200).json({ success: true, message: 'Logged out successfully' });
@@ -75,7 +83,15 @@ export const refreshHandler =   asyncHandler(async (req: RouteRequest, res: Resp
     });
 
     if (!user || !user.refreshTokenHash || user.status !== 'active') {
-      res.clearCookie('refresh_token', { path: '/api/auth' });
+  const REFRESH_COOKIE_CLEAR_OPTIONS = {
+  path: '/api/auth',
+  httpOnly: true,
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: process.env.NODE_ENV === 'production' ? ('none' as const) : ('lax' as const),
+  domain: process.env.NODE_ENV === 'production' ? '.whitecaves.com' : undefined,
+};
+
+    res.clearCookie('refresh_token', REFRESH_COOKIE_CLEAR_OPTIONS);
       throw new AppError('Invalid or expired refresh token', 401);
     }
 
@@ -83,7 +99,15 @@ export const refreshHandler =   asyncHandler(async (req: RouteRequest, res: Resp
     if (!isValid) {
       // Possible token theft — invalidate every active session for this user
       await prisma.user.update({ where: { id: userId }, data: { refreshTokenHash: null } });
-      res.clearCookie('refresh_token', { path: '/api/auth' });
+  const REFRESH_COOKIE_CLEAR_OPTIONS = {
+  path: '/api/auth',
+  httpOnly: true,
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: process.env.NODE_ENV === 'production' ? ('none' as const) : ('lax' as const),
+  domain: process.env.NODE_ENV === 'production' ? '.whitecaves.com' : undefined,
+};
+
+    res.clearCookie('refresh_token', REFRESH_COOKIE_CLEAR_OPTIONS);
       throw new AppError('Refresh token reuse detected — all sessions invalidated', 401);
     }
 
