@@ -1,4 +1,6 @@
 import './config/env.js';
+import { installConsoleLogDeduplicator } from './lib/consoleDeduplicator.js';
+installConsoleLogDeduplicator();
 if (process.env.LINDA_TERMINAL_DASHBOARD === 'true' && process.stdout.isTTY) {
   process.stdout.write('\x1Bc');
 }
