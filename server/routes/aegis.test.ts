@@ -52,6 +52,30 @@ describe('AEGIS Routes — /api/aegis', () => {
     expect(res.body.engine).toContain('AEGIS');
     expect(res.body.mesh112108.departments).toHaveLength(12);
   });
+
+  it('POST /api/aegis/tui/execute rejects unauthenticated/non-CONFIDENTIAL callers', async () => {
+    const res = await request(app)
+      .post('/api/aegis/tui/execute')
+      .send({ command: 'aegis health' });
+    expect(res.status).toBe(403);
+  });
+
+  it('POST /api/aegis/tui/execute rejects non-allowlisted commands for CONFIDENTIAL callers', async () => {
+    const confidentialApp = express();
+    confidentialApp.use(express.json());
+    confidentialApp.use((req, _res, next) => {
+      (req as express.Request & { user?: { role: string } }).user = { role: 'MD' };
+      next();
+    });
+    confidentialApp.use('/api/aegis', aegisRouter);
+
+    const res = await request(confidentialApp)
+      .post('/api/aegis/tui/execute')
+      .send({ command: 'rm -rf /' });
+    expect(res.status).toBe(400);
+    expect(res.body.success).toBe(false);
+    expect(Array.isArray(res.body.allowedCommands)).toBe(true);
+  });
 });
 
 describe('V1 Customers Routes — /api/v1/customers', () => {

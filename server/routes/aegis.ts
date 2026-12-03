@@ -8,12 +8,15 @@
  */
 
 import { Router, Request, Response } from 'express';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { prisma } from '../database.js';
 import { logger } from '../utils/logger.js';
 import { requireInternalToken } from '../middleware/internalAuth.js';
+import { requireClassification } from '../middleware/classificationGuard.js';
 import { diagnoseDh2Parts } from '../services/whatsapp/dh2Diagnostics.service.js';
 import { lindaMultiSimPool } from '../services/whatsapp/LindaMultiSimPoolService.js';
 import { getOldConversationAuditStats } from '../services/nina/oldConversationAuditService.js';
@@ -249,6 +252,50 @@ router.get('/readiness', async (_req: Request, res: Response) => {
     res.status(503).json({ ready: false, db: 'DISCONNECTED', timestamp: new Date().toISOString() });
   }
 });
+
+const execFileAsync = promisify(execFile);
+const AEGIS_ENGINE_PATH = path.join(AEGIS_ROOT, 'engines', 'orchestrator', 'aegis-engine.ts');
+
+const TUI_COMMAND_ALLOWLIST: Record<string, { bin: string; args: string[] }> = {
+  'aegis health': { bin: process.execPath, args: [AEGIS_ENGINE_PATH, 'health'] },
+  'aegis gates': { bin: process.execPath, args: [AEGIS_ENGINE_PATH, 'gates'] },
+  'aegis scan': { bin: process.execPath, args: [AEGIS_ENGINE_PATH, 'scan'] },
+  'pm2 restart all --update-env': {
+    bin: process.platform === 'win32' ? 'pm2.cmd' : 'pm2',
+    args: ['restart', 'all', '--update-env'],
+  },
+};
+
+router.post(
+  '/tui/execute',
+  requireClassification('CONFIDENTIAL'),
+  async (req: Request, res: Response) => {
+    const rawCommand = typeof req.body?.command === 'string' ? req.body.command.trim() : '';
+    const spec = TUI_COMMAND_ALLOWLIST[rawCommand];
+    if (!spec) {
+      res.status(400).json({
+        success: false,
+        message: 'Command not in AEGIS TUI allowlist.',
+        allowedCommands: Object.keys(TUI_COMMAND_ALLOWLIST),
+      });
+      return;
+    }
+
+    try {
+      const { stdout, stderr } = await execFileAsync(spec.bin, spec.args, {
+        cwd: process.cwd(),
+        timeout: 15_000,
+        windowsHide: true,
+      });
+      const output = [stdout, stderr].filter(Boolean).join('\n').trim() || 'OK';
+      res.status(200).json({ success: true, command: rawCommand, output });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'TUI command execution failed';
+      logger.warn(`[AEGIS TUI] Command failed (${rawCommand}): ${message}`);
+      res.status(500).json({ success: false, command: rawCommand, message });
+    }
+  }
+);
 
 router.post('/internal/ping', requireInternalToken, (_req: Request, res: Response) => {
   res.status(200).json({ ok: true, service: 'aegis-internal' });
