@@ -8,7 +8,7 @@
 #>
 param(
   [int]$Port = 5000,
-  [string]$TunnelName = 'white-caves-server'
+  [string]$TunnelName = '1c455631-5076-4685-aa69-64fed903b346'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -29,7 +29,7 @@ $env:PORT = "$Port"
 $env:NODE_ENV = if ($env:NODE_ENV) { $env:NODE_ENV } else { 'production' }
 
 $tunnelProc = Start-Process -FilePath $cloudflared.Source `
-  -ArgumentList @('tunnel', 'run', '--url', "http://localhost:$Port", $TunnelName) `
+  -ArgumentList @('tunnel', '--no-autoupdate', '--protocol', 'http2', 'run', '--url', "http://localhost:$Port", $TunnelName) `
   -WorkingDirectory $ServerRoot `
   -PassThru -NoNewWindow
 
@@ -53,7 +53,7 @@ try {
     if ($tunnelProc.HasExited) {
       Write-Warning "[Tunnel] cloudflared exited (code $($tunnelProc.ExitCode)). Restarting tunnel..."
       $tunnelProc = Start-Process -FilePath $cloudflared.Source `
-        -ArgumentList @('tunnel', 'run', '--url', "http://localhost:$Port", $TunnelName) `
+        -ArgumentList @('tunnel', '--no-autoupdate', '--protocol', 'http2', 'run', '--url', "http://localhost:$Port", $TunnelName) `
         -WorkingDirectory $ServerRoot `
         -PassThru -NoNewWindow
     }
