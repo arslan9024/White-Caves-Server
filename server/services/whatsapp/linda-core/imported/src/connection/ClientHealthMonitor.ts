@@ -67,7 +67,7 @@ class ClientHealthMonitor {
       this.startHealthChecks(clientId);
       
       return { success: true };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to register client: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -89,7 +89,7 @@ class ClientHealthMonitor {
       logger.info(`Unregistered client from health monitoring: ${clientId}`);
       
       return { success: true };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to unregister client: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -113,7 +113,7 @@ class ClientHealthMonitor {
       logger.debug(`Health checks started for ${clientId} (interval: ${this.HEALTH_CHECK_INTERVAL}ms)`);
       
       return { success: true };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to start health checks: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -133,7 +133,7 @@ class ClientHealthMonitor {
       }
       
       return { success: true };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to stop health checks: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -171,7 +171,7 @@ class ClientHealthMonitor {
         if (!url) {
           throw new Error('Page URL is empty');
         }
-      } catch (error) {
+      } catch (error: any) {
         logger.warn(`${clientId}: Page health check failed - ${error.message}`);
         await this.handleUnhealthyClient(clientId, 'page_error');
         return { healthy: false, reason: 'page_error' };
@@ -189,7 +189,7 @@ class ClientHealthMonitor {
       
       return { healthy: true };
       
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Health check failed for ${clientId}: ${error.message}`);
       await this.handleUnhealthyClient(clientId, 'check_failed');
       return { healthy: false, reason: 'check_failed' };
@@ -226,7 +226,7 @@ class ClientHealthMonitor {
           logger.warn(`Preflight ${clientId}: Browser process dead`);
           return { healthy: false, frameDetached: true };
         }
-      } catch (error) {
+      } catch (error: any) {
         logger.warn(`Preflight ${clientId}: Browser check failed - ${error.message}`);
         return { healthy: false, frameDetached: true };
       }
@@ -253,14 +253,14 @@ class ClientHealthMonitor {
           healthData.frameDetachmentCount++;
           return { healthy: false, frameDetached: true };
         }
-      } catch (error) {
+      } catch (error: any) {
         logger.warn(`Preflight ${clientId}: Page validity check failed`);
         return { healthy: false, frameDetached: true };
       }
 
       // All checks passed
       return { healthy: true, frameDetached: false };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Preflight check error for ${clientId}: ${error.message}`);
       return { healthy: false, frameDetached: false };
     }
@@ -294,7 +294,7 @@ class ClientHealthMonitor {
       // Record metric
       this.recordMetric(clientId, 'unhealthy', reason);
       
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Error handling unhealthy client: ${error.message}`);
     }
   }
@@ -364,7 +364,7 @@ class ClientHealthMonitor {
         return { success: false, error: strategyError.message };
       }
       
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Recovery attempt failed: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -381,7 +381,7 @@ class ClientHealthMonitor {
       await this.handleUnhealthyClient(clientId, 'detached_frame');
       
       return { success: true };
-    } catch (e) {
+    } catch (e: any) {
       logger.error(`Error recording frame detachment: ${e.message}`);
       return { success: false };
     }
@@ -401,7 +401,7 @@ class ClientHealthMonitor {
       }
       
       return { success: true };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Error recording message send: ${error.message}`);
       return { success: false };
     }
@@ -427,7 +427,7 @@ class ClientHealthMonitor {
       }
       
       this.healthMetrics.set(clientId, metrics);
-    } catch (error) {
+    } catch (error: any) {
       logger.debug(`Error recording metric: ${error.message}`);
     }
   }
@@ -465,7 +465,7 @@ class ClientHealthMonitor {
           uptime: this._calculateUptime(healthData.registeredAt)
         }
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to get client health: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -499,7 +499,7 @@ class ClientHealthMonitor {
       }
       
       return { success: true, summary };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to get all clients health: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -538,7 +538,7 @@ class ClientHealthMonitor {
       logger.info(`Stopped monitoring ${clientIds.length} clients`);
       
       return { success: true, stoppedCount: clientIds.length };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to stop all monitoring: ${error.message}`);
       return { success: false, error: error.message };
     }

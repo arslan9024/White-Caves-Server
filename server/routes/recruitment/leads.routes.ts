@@ -12,7 +12,7 @@ const router = express.Router();
  * GET /recruitment/leads?temperature=hot|warm|cold&jobId=?&limit=20
  * List qualified leads by temperature tier
  */
-router.get('/leads', async (req, res) => {
+router.get('/leads', async (req: any, res: any) => {
   try {
     const { temperature, jobId, limit = 20 } = req.query;
     const parsedLimit = Math.min(parseInt(limit) || 20, 100);
@@ -74,7 +74,7 @@ router.get('/leads', async (req, res) => {
       breakdown,
       leads: formattedLeads,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Lead listing error:', error);
     return res.status(500).json({
       error: 'Failed to list leads',
@@ -87,7 +87,7 @@ router.get('/leads', async (req, res) => {
  * PATCH /recruitment/leads/:candidateId/status
  * Update lead status and trigger recommended actions
  */
-router.patch('/leads/:candidateId/status', async (req, res) => {
+router.patch('/leads/:candidateId/status', async (req: any, res: any) => {
   try {
     const { candidateId } = req.params;
     const { newStatus, jobId, notes } = req.body;
@@ -111,7 +111,7 @@ router.patch('/leads/:candidateId/status', async (req, res) => {
         where: { candidateId, jobId: jobId || null },
         orderBy: { createdAt: 'desc' },
       });
-    } catch (e) {
+    } catch (e: any) {
       console.warn('Could not fetch lead data');
     }
 
@@ -154,7 +154,7 @@ router.patch('/leads/:candidateId/status', async (req, res) => {
         timestamp: new Date(),
       },
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Lead status update error:', error);
     return res.status(500).json({
       error: 'Failed to update lead status',
@@ -167,7 +167,7 @@ router.patch('/leads/:candidateId/status', async (req, res) => {
  * GET /recruitment/analytics/lead-funnel?jobId=?
  * Analytics on lead quality distribution and KPIs
  */
-router.get('/analytics/lead-funnel', async (req, res) => {
+router.get('/analytics/lead-funnel', async (req: any, res: any) => {
   try {
     const { jobId } = req.query;
 
@@ -302,7 +302,7 @@ router.get('/analytics/lead-funnel', async (req, res) => {
         generatedAt: new Date(),
       },
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Lead funnel analytics error:', error);
     return res.status(500).json({
       error: 'Failed to generate analytics',

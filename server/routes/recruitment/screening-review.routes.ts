@@ -10,7 +10,7 @@ import { requireManagerReviewAccess } from './recruitment.access.js';
 const router = express.Router();
 
 // Manager self-service shortlist view for a job
-router.get('/jobs/:job_id/manager-shortlist', requireManagerReviewAccess(), async (req, res) => {
+router.get('/jobs/:job_id/manager-shortlist', requireManagerReviewAccess(), async (req: any, res: any) => {
   try {
     const { job_id } = req.params;
     const { min_score = 70, limit = 20 } = req.query;
@@ -92,7 +92,7 @@ router.get('/jobs/:job_id/manager-shortlist', requireManagerReviewAccess(), asyn
       total: shortlist.length,
       shortlist,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error building manager shortlist:', error);
     res.status(500).json({
       error: 'Failed to build manager shortlist',
@@ -105,7 +105,7 @@ router.get('/jobs/:job_id/manager-shortlist', requireManagerReviewAccess(), asyn
 router.post(
   '/applications/:application_id/manager-review',
   requireManagerReviewAccess(),
-  async (req, res) => {
+  async (req: any, res: any) => {
     try {
       const { application_id } = req.params;
       const { decision, review_note } = req.body;
@@ -170,7 +170,7 @@ router.post(
         status: updatedApplication.status,
         candidate_status: decisionConfig.candidateStatus,
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error recording manager review:', error);
       res.status(500).json({
         error: 'Failed to record manager review',

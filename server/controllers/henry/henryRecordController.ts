@@ -71,7 +71,7 @@ export const getRecords = async (req: Request, res: Response) => {
     ]);
 
     res.json({ success: true, data: { records, total, page, pageSize } });
-  } catch (err) {
+  } catch (err: any) {
     res
       .status(500)
       .json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' });
@@ -139,7 +139,7 @@ export const createRecord = async (req: AuthRequest, res: Response) => {
     });
 
     res.status(201).json({ success: true, data: record });
-  } catch (err) {
+  } catch (err: any) {
     res
       .status(500)
       .json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' });
@@ -163,7 +163,7 @@ export const deleteRecord = async (req: AuthRequest, res: Response) => {
 
     await henryRecordModel.delete({ where: { id } });
     res.json({ success: true, message: 'Record deleted' });
-  } catch (err) {
+  } catch (err: any) {
     res
       .status(500)
       .json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' });
@@ -207,7 +207,7 @@ export const uploadRecordFile = async (req: AuthRequest, res: Response) => {
         mimeType: req.file.mimetype,
       },
     });
-  } catch (err) {
+  } catch (err: any) {
     res
       .status(500)
       .json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' });
@@ -244,7 +244,7 @@ export const signRecord = async (req: AuthRequest, res: Response) => {
     };
 
     res.json({ success: true, data: updated, xpReward });
-  } catch (err) {
+  } catch (err: any) {
     res
       .status(500)
       .json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' });
@@ -274,7 +274,7 @@ export const serveRecordFile = (req: Request, res: Response) => {
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `inline; filename="${path.basename(filePath)}"`);
     res.sendFile(filePath);
-  } catch (err) {
+  } catch (err: any) {
     res
       .status(500)
       .json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' });

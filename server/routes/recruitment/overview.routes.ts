@@ -13,7 +13,7 @@ import { toCsv } from './recruitment.metrics.js';
 const router = express.Router();
 
 // Recruitment overview for Zoe analytics
-router.get('/overview', requireRecruitmentAccess('read'), async (req, res) => {
+router.get('/overview', requireRecruitmentAccess('read'), async (req: any, res: any) => {
   try {
     const [jobs, applications, scores, recruitmentMetrics] = await Promise.all([
       ctx.prisma.job.findMany({
@@ -32,7 +32,7 @@ router.get('/overview', requireRecruitmentAccess('read'), async (req, res) => {
       success: true,
       overview,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error fetching recruitment overview:', error);
     res.status(500).json({
       error: 'Failed to fetch recruitment overview',
@@ -42,7 +42,7 @@ router.get('/overview', requireRecruitmentAccess('read'), async (req, res) => {
 });
 
 // Export recruitment KPI trend history for executive reporting
-router.get('/overview/export', requireRecruitmentAccess('read'), async (req, res) => {
+router.get('/overview/export', requireRecruitmentAccess('read'), async (req: any, res: any) => {
   try {
     const recruitmentMetrics = await ctx.prisma.recruitmentMetric.findMany({
       orderBy: { metric_date: 'asc' },
@@ -60,7 +60,7 @@ router.get('/overview/export', requireRecruitmentAccess('read'), async (req, res
       `attachment; filename=recruitment-kpi-trends-${dateStamp}.csv`
     );
     return res.status(200).send(csv);
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error exporting recruitment KPI trends:', error);
     return res.status(500).json({
       error: 'Failed to export recruitment KPI trends',

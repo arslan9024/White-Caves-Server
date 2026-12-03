@@ -9,7 +9,7 @@ const router = express.Router();
 /**
  * Get admin dashboard data
  */
-router.get('/admin/dashboard', auth, adminOnly, async (req, res) => {
+router.get('/admin/dashboard', auth, adminOnly, async (req: any, res: any) => {
   try {
     const { period = 'week' } = req.query;
 
@@ -193,7 +193,7 @@ router.get('/admin/dashboard', auth, adminOnly, async (req, res) => {
         collections,
       },
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error fetching dashboard data:', error);
     res.status(500).json({
       success: false,
@@ -206,7 +206,7 @@ router.get('/admin/dashboard', auth, adminOnly, async (req, res) => {
  * GET /api/admin/system-health
  * Get system health status
  */
-router.get('/admin/system-health', auth, adminOnly, async (req, res) => {
+router.get('/admin/system-health', auth, adminOnly, async (req: any, res: any) => {
   try {
     const uptime = process.uptime();
     const memUsage = process.memoryUsage();
@@ -223,7 +223,7 @@ router.get('/admin/system-health', auth, adminOnly, async (req, res) => {
         cpuUsage: 25,
       },
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error fetching system health:', error);
     res.status(500).json({
       success: false,

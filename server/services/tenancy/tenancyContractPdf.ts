@@ -94,7 +94,7 @@ export async function createTenancyPdfFromScratch(contract) {
       doc.text('Tenant Signature: ___________________     Date: ___________');
 
       doc.end();
-    } catch (error) {
+    } catch (error: any) {
       reject(error);
     }
   });
@@ -138,7 +138,7 @@ export async function fillEjariTemplate(templatePath, contract) {
     form.flatten();
     const pdfBytes = await pdfDoc.save();
     return Buffer.from(pdfBytes);
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error filling EJARI template:', error);
     return createTenancyPdfFromScratch(contract);
   }
@@ -155,7 +155,7 @@ export async function uploadTenancyPdfToFirebase(pdfBuffer, fileName) {
       expires: Date.now() + 365 * 24 * 60 * 60 * 1000,
     });
     return url;
-  } catch (error) {
+  } catch (error: any) {
     throw new Error(`Error uploading to Firebase: ${error.message}`);
   }
 }

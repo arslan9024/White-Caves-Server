@@ -115,7 +115,7 @@ export class SupervisorReassignmentManager {
         await client.sendMessage(`${phone}@c.us`, broadcastBody);
         deliveredCount++;
         logger.info(`📢 Team announcement delivered to sub-agent ${maskPhone(phone)}`);
-      } catch (err) {
+      } catch (err: any) {
         errors.push({ phone, error: err.message });
         logger.warn(`Failed to deliver announcement to ${maskPhone(phone)}: ${err.message}`);
       }

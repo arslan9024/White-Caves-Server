@@ -29,7 +29,7 @@ import { handleValidationErrors } from '../middleware/validation.js';
 router.get('/', getSecondarySalesInventory);
 router.patch(
   '/:id/stage',
-  (req, res, next) => {
+  (req: any, res: any, next: any) => {
     const stage = req.body?.newStage || req.body?.nextStage;
     if (!stage || typeof stage !== 'string' || !stage.trim()) {
       return res.status(400).json({ success: false, error: 'newStage or nextStage is required' });

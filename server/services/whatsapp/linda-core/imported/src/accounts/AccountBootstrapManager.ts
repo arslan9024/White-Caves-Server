@@ -54,7 +54,7 @@ class AccountBootstrapManager {
       }
 
       return true;
-    } catch (error) {
+    } catch (error: any) {
       console.error(`❌ Failed to load bots config: ${error.message}`);
       return false;
     }
@@ -182,7 +182,7 @@ class AccountBootstrapManager {
       this._printBootstrapSummary();
 
       return this.accountToClient;
-    } catch (error) {
+    } catch (error: any) {
       console.error(`❌ Bootstrap failed: ${error.message}`);
       return this.accountToClient;
     }
@@ -230,7 +230,7 @@ class AccountBootstrapManager {
             console.log(`    ⚠️  Session invalid: ${validation.reason}`);
             // Fall through to new linking
           }
-        } catch (error) {
+        } catch (error: any) {
           console.log(`    ⚠️  Recovery failed: ${error.message}`);
           // Fall through to new linking
         }
@@ -264,7 +264,7 @@ class AccountBootstrapManager {
       } else {
         throw new Error("Failed to create WhatsApp client");
       }
-    } catch (error) {
+    } catch (error: any) {
       // Record failed recovery attempt
       await sessionStateManager.markRecoveryFailed(botInfo.id, error);
 
@@ -324,7 +324,7 @@ class AccountBootstrapManager {
             }
           }
         }
-      } catch (error) {
+      } catch (error: any) {
         // Silent fail - keep-alive is non-critical
       }
     }, interval);
@@ -356,7 +356,7 @@ class AccountBootstrapManager {
       }
 
       return true;
-    } catch (error) {
+    } catch (error: any) {
       console.error(`⚠️  Dependency resolution error: ${error.message}`);
       return false;
     }

@@ -5,7 +5,7 @@ import SRSDocument from '../../models/SRSDocument.js';
 
 const router = express.Router();
 
-router.post('/generate-srs', async (req, res) => {
+router.post('/generate-srs', async (req: any, res: any) => {
   try {
     const {
       detailLevel = 'standard',
@@ -94,13 +94,13 @@ router.post('/generate-srs', async (req, res) => {
       },
       content: result.content
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('SRS generation error:', error);
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/srs', async (req, res) => {
+router.get('/srs', async (req: any, res: any) => {
   try {
     const { status, limit = 20 } = req.query;
     
@@ -115,12 +115,12 @@ router.get('/srs', async (req, res) => {
       count: documents.length,
       documents
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/srs/:documentId', async (req, res) => {
+router.get('/srs/:documentId', async (req: any, res: any) => {
   try {
     const { documentId } = req.params;
     
@@ -134,12 +134,12 @@ router.get('/srs/:documentId', async (req, res) => {
       success: true,
       document
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/srs-latest', async (req, res) => {
+router.get('/srs-latest', async (req: any, res: any) => {
   try {
     const document = await SRSDocument.getLatest();
     
@@ -155,12 +155,12 @@ router.get('/srs-latest', async (req, res) => {
       success: true,
       document
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.post('/audit', async (req, res) => {
+router.post('/audit', async (req: any, res: any) => {
   try {
     console.log('🔍 Starting system audit...');
     const startTime = Date.now();
@@ -185,13 +185,13 @@ router.post('/audit', async (req, res) => {
         todos: analysis.codeQuality.totalTodos
       }
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Audit error:', error);
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/scan-actions', async (req, res) => {
+router.get('/scan-actions', async (req: any, res: any) => {
   try {
     const analysis = await codeAnalysisService.performFullAnalysis();
     
@@ -225,7 +225,7 @@ router.get('/scan-actions', async (req, res) => {
       summary,
       catalog: actionCatalog
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });

@@ -40,7 +40,7 @@ export async function getAreaAnalyticsHelper(svc: any, area = null) {
         vacantCount,
         occupiedCount
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error getting area analytics:', error);
       throw new Error(`Failed to get area analytics: ${error.message}`);
     }
@@ -64,7 +64,7 @@ export async function getAllAreaAnalyticsHelper(svc: any) {
       );
 
       return areaAnalytics.sort((a, b) => b.propertyCount - a.propertyCount);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error getting all area analytics:', error);
       throw new Error(`Failed to get all area analytics: ${error.message}`);
     }
@@ -99,7 +99,7 @@ export async function getTrendDataHelper(svc: any, startDate = null, endDate = n
           period: 'current'
         }
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error getting trend data:', error);
       throw new Error(`Failed to get trend data: ${error.message}`);
     }
@@ -151,7 +151,7 @@ export async function getComparisonHelper(svc: any, period = 'month') {
         },
         period
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error getting comparison:', error);
       throw new Error(`Failed to get comparison: ${error.message}`);
     }
@@ -169,7 +169,7 @@ export async function exportDashboardDataHelper(svc: any) {
         data: stats,
         format: 'json'
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error exporting dashboard data:', error);
       throw new Error(`Failed to export dashboard data: ${error.message}`);
     }

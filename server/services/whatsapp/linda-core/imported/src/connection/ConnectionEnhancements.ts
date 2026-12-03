@@ -200,7 +200,7 @@ export class QRAutoRegenerator {
     this.regenerationCallbacks.forEach(cb => {
       try {
         cb();
-      } catch (e) {
+      } catch (e: any) {
         // Ignore callback errors
       }
     });
@@ -272,13 +272,13 @@ export class ActiveHealthChecker {
             } else {
               this.failureCount = 0; // Reset on success
             }
-          } catch (e) {
+          } catch (e: any) {
             this.handleCheckFailure();
           }
         } else {
           this.handleCheckFailure();
         }
-      } catch (error) {
+      } catch (error: any) {
         this.log(
           `[${this.phoneNumber}] Health check error: ${error.message}`,
           'debug'

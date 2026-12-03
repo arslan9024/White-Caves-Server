@@ -29,7 +29,7 @@ export async function generateLeaseInvoicePdf(
       mimeType: PDF_MIME,
       filename: `lease-invoice-${invoice.id}.pdf`,
     };
-  } catch (error) {
+  } catch (error: any) {
     logger.error('Lease invoice PDF generation failed', { invoiceId: invoice.id, error });
     throw error;
   }

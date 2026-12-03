@@ -100,7 +100,7 @@ export async function processScheduledSteps(): Promise<ProcessBatchResult> {
           },
         });
       }
-    } catch (error) {
+    } catch (error: any) {
       const msg = error instanceof Error ? error.message : String(error);
       result.errors.push(`Sequence ${sequence.id}: ${msg}`);
       logger.error(`Follow-up step error for sequence ${sequence.id}:`, error);
@@ -311,7 +311,7 @@ export async function executeStep(
     }
 
     return { stepId, channel: step.channel, status, message };
-  } catch (error) {
+  } catch (error: any) {
     const errMsg = error instanceof Error ? error.message : String(error);
 
     // Mark step as failed

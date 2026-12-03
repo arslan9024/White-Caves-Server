@@ -145,7 +145,7 @@ export async function captureQualifyAndMatchTenantLead(input: TenantLeadQualific
       });
       leadId = created?.id || null;
     }
-  } catch (err) {
+  } catch (err: any) {
     log.warn('Tenant Lead creation skipped:', err instanceof Error ? err.message : err);
   }
 
@@ -156,7 +156,7 @@ export async function captureQualifyAndMatchTenantLead(input: TenantLeadQualific
         where: { purpose: 'RENT', status: 'AVAILABLE' },
         take: 100,
       })) || [];
-  } catch (err) {
+  } catch (err: any) {
     log.warn('Vault query skipped during tenant match:', err instanceof Error ? err.message : err);
   }
 
@@ -206,7 +206,7 @@ export async function bookViewingWithMdCalendarAndReminder(input: {
       notes: input.notes,
       clientOverride: input.calendarClientOverride,
     });
-  } catch (err) {
+  } catch (err: any) {
     calendarResult = {
       scheduled: false,
       error: err instanceof Error ? err.message : 'Calendar unavailable — persisted in CRM queue',
@@ -227,7 +227,7 @@ export async function bookViewingWithMdCalendarAndReminder(input: {
       });
       viewingId = rec?.id || null;
     }
-  } catch (err) {
+  } catch (err: any) {
     log.warn('ViewingAppointment persistence skipped:', err instanceof Error ? err.message : err);
   }
 
@@ -257,7 +257,7 @@ export async function bookViewingWithMdCalendarAndReminder(input: {
       });
       reminderQueueId = rem?.id || null;
     }
-  } catch (err) {
+  } catch (err: any) {
     log.warn('T-2h viewing reminder persistence skipped:', err instanceof Error ? err.message : err);
   }
 

@@ -10,7 +10,7 @@ const EXECUTIVE_EMAILS = [
   process.env.EXECUTIVE_EMAIL || 'admin@whitecaves.com'
 ];
 
-const requireExecutive = async (req, res, next) => {
+const requireExecutive = async (req: any, res: any, next: any) => {
   try {
     const authHeader = req.headers.authorization;
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -34,7 +34,7 @@ const requireExecutive = async (req, res, next) => {
     req.user = decodedToken;
     req.userEmail = userEmail;
     next();
-  } catch (error) {
+  } catch (error: any) {
     console.error('Executive auth error:', error.message);
     return res.status(401).json({
       success: false,
@@ -45,7 +45,7 @@ const requireExecutive = async (req, res, next) => {
 
 router.use(requireExecutive);
 
-router.post('/query', async (req, res) => {
+router.post('/query', async (req: any, res: any) => {
   try {
     // Schema validation enforced for payload
     const { query, sessionId } = req.body;
@@ -68,7 +68,7 @@ router.post('/query', async (req, res) => {
       ...result
     });
 
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error processing Zoe query:', error);
     res.status(500).json({
       success: false,
@@ -78,7 +78,7 @@ router.post('/query', async (req, res) => {
   }
 });
 
-router.get('/briefing', async (req, res) => {
+router.get('/briefing', async (req: any, res: any) => {
   try {
     const result = await ZoeAIService.generateDailyBriefing();
 
@@ -89,7 +89,7 @@ router.get('/briefing', async (req, res) => {
       ...result
     });
 
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error generating briefing:', error);
     res.status(500).json({
       success: false,
@@ -98,7 +98,7 @@ router.get('/briefing', async (req, res) => {
   }
 });
 
-router.get('/history', async (req, res) => {
+router.get('/history', async (req: any, res: any) => {
   try {
     const { sessionId, limit = 20 } = req.query;
     const userId = req.headers['x-user-id'];
@@ -126,7 +126,7 @@ router.get('/history', async (req, res) => {
       }))
     });
 
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error fetching history:', error);
     res.status(500).json({
       success: false,
@@ -135,7 +135,7 @@ router.get('/history', async (req, res) => {
   }
 });
 
-router.get('/departments', async (req, res) => {
+router.get('/departments', async (req: any, res: any) => {
   const departments = [
     { id: 'EXEC', name: 'Executive Office', head: 'Arslan Malik', email: 'executive@whitecaves.ae', phone: 'Ext. 100' },
     { id: 'SALES', name: 'Sales & Leasing Division', head: 'Tariq Al-Farsi', email: 'sales@whitecaves.ae', phone: 'Ext. 201' },
@@ -150,7 +150,7 @@ router.get('/departments', async (req, res) => {
   });
 });
 
-router.get('/services', async (req, res) => {
+router.get('/services', async (req: any, res: any) => {
   const { category, department } = req.query;
 
   let services = [
@@ -178,7 +178,7 @@ router.get('/services', async (req, res) => {
   });
 });
 
-router.get('/quick-actions', async (req, res) => {
+router.get('/quick-actions', async (req: any, res: any) => {
   res.json({
     success: true,
     actions: [

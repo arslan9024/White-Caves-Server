@@ -83,7 +83,7 @@ export const methodsPart4 = {
       ];
 
       return lines.join('\n');
-    } catch (error) {
+    } catch (error: any) {
       return `❌ Error loading stats: ${error.message}`;
     }
   },

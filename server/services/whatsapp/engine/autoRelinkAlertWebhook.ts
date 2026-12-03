@@ -92,7 +92,7 @@ export async function triggerRelinkAlert(
       });
 
       clearTimeout(timer);
-    } catch (err) {
+    } catch (err: any) {
       // Log but never propagate — the alert itself is best-effort
       console.error(
         `[AutoRelinkAlert] Webhook ${wh.url} failed:`,

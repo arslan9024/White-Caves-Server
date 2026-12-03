@@ -50,7 +50,7 @@ class EventService {
     const promises = callbacks.map((callback) => {
       try {
         return Promise.resolve(callback(event));
-      } catch (err) {
+      } catch (err: any) {
         console.error(`[EventService] Error in callback for ${eventType}:`, err);
         return Promise.reject(err);
       }
@@ -58,7 +58,7 @@ class EventService {
 
     try {
       await Promise.all(promises);
-    } catch (err) {
+    } catch (err: any) {
       console.error(`[EventService] Error publishing event ${eventType}:`, err);
     }
 

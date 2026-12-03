@@ -125,7 +125,7 @@ export class DeviceFingerprintEmulator {
 
       logger.debug('🛡️ Device fingerprint & battery state emulation applied (Level 2)');
       return true;
-    } catch (err) {
+    } catch (err: any) {
       logger.warn(`Failed to apply device fingerprint: ${err.message}`);
       return false;
     }

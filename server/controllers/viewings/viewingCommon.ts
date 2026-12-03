@@ -76,7 +76,7 @@ export async function sendViewingNotification(
     }
 
     logger.info('Viewing notification sent', { viewingId: viewing.id, event });
-  } catch (error) {
+  } catch (error: any) {
     logger.warn('Viewing notification failed (non-blocking)', {
       viewingId: viewing.id,
       event,

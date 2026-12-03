@@ -57,7 +57,7 @@ export class WebSocketService {
         }
         (socket.data as any).userId = payload.id;
         next();
-      } catch (error) {
+      } catch (error: any) {
         logger.error('WebSocket auth error:', error);
         next(new Error('Authentication failed'));
       }

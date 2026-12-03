@@ -76,7 +76,7 @@ export async function evaluateAndAutoPublishListing(
       if (driveResult.found && 'photoUrls' in driveResult && Array.isArray(driveResult.photoUrls)) {
         photoUrls = driveResult.photoUrls;
       }
-    } catch (err) {
+    } catch (err: any) {
       log.warn('Drive photo check skipped:', err instanceof Error ? err.message : err);
     }
   }
@@ -236,7 +236,7 @@ export async function listVerifiedActivePortalProperties(dbOverride?: any): Prom
         take: 250,
       })) || []
     );
-  } catch (err) {
+  } catch (err: any) {
     log.warn('Verified active listing query skipped:', err instanceof Error ? err.message : err);
     return [];
   }

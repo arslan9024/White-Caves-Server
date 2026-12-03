@@ -39,7 +39,7 @@ export class AnalyticsService {
       this.updateUserAnalytics(userId, event);
 
       logger.debug(`Event tracked: ${eventType} by user ${userId}`);
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Error tracking event ${eventType} for user ${userId}:`, error);
     }
   }

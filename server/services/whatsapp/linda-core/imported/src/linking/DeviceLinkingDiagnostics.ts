@@ -138,7 +138,7 @@ class DeviceLinkingDiagnostics {
     for (const step of strategy.steps) {
       try {
         await this.executeRecoveryStep(step, phoneNumber, client);
-      } catch (e) {
+      } catch (e: any) {
         this.logBot(`[Recovery] Step ${step} failed: ${e.message}`, 'warn');
       }
     }
@@ -202,7 +202,7 @@ class DeviceLinkingDiagnostics {
       await dns.resolve('api.whatsapp.com');
       this.logBot('[Diagnostics] Network: ✅ Connected to WhatsApp APIs', 'success');
       return true;
-    } catch (e) {
+    } catch (e: any) {
       this.logBot('[Diagnostics] Network: ❌ Cannot reach WhatsApp APIs', 'error');
       return false;
     }
@@ -217,7 +217,7 @@ class DeviceLinkingDiagnostics {
       const version = await client.getWWebVersion?.();
       this.logBot(`[Diagnostics] WhatsApp Web Version: ${version}`, 'info');
       return version;
-    } catch (e) {
+    } catch (e: any) {
       this.logBot(`[Diagnostics] Cannot detect WhatsApp version`, 'warn');
       return null;
     }
@@ -247,7 +247,7 @@ class DeviceLinkingDiagnostics {
         fs.rmSync(cachePath, { recursive: true, force: true });
         this.logBot('[Recovery] Browser cache cleared', 'success');
       }
-    } catch (e) {
+    } catch (e: any) {
       this.logBot(`[Recovery] Cache clear failed: ${e.message}`, 'warn');
     }
     return true;
@@ -277,7 +277,7 @@ class DeviceLinkingDiagnostics {
         fs.rmSync(sessionPath, { recursive: true, force: true });
         this.logBot('[Recovery] Session cleared', 'success');
       }
-    } catch (e) {
+    } catch (e: any) {
       this.logBot(`[Recovery] Session clear failed: ${e.message}`, 'warn');
     }
     return true;

@@ -60,7 +60,7 @@ export class AccountWarmupScheduler {
     try {
       fs.mkdirSync(path.dirname(this.storagePath), { recursive: true });
       fs.writeFileSync(this.storagePath, JSON.stringify(data, null, 2), 'utf8');
-    } catch (err) {
+    } catch (err: any) {
       logger.warn(`Failed to save account warmup data: ${err.message}`);
     }
   }

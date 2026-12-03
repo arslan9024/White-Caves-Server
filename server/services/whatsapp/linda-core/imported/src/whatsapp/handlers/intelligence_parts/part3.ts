@@ -97,7 +97,7 @@ export const methodsPart3 = {
         alternatives: ['query', 'request'],
         text
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to detect intent', { error: error.message });
       return { intent: 'unknown', confidence: 0, error: error.message };
     }
@@ -116,7 +116,7 @@ export const methodsPart3 = {
         details: result.details?.[0],
         category: result.overall
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to analyze sentiment', { error: error.message });
       return { sentiment: 'neutral', score: 0, error: error.message };
     }
@@ -144,7 +144,7 @@ export const methodsPart3 = {
       logger.info('Learning from feedback', { conversationId, rating: feedback.rating });
 
       return { success: true, conversationId };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to learn from feedback', { error: error.message });
       throw error;
     }
@@ -198,7 +198,7 @@ export const methodsPart3 = {
         });
       }
       return { success: true };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to store message', { error: error.message });
       return { success: false };
     }
@@ -240,7 +240,7 @@ export const methodsPart3 = {
         }
       }
       return allMessages;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to get conversation history', { error: error.message });
       return [];
     }

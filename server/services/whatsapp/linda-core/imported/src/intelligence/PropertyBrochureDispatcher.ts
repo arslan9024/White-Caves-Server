@@ -135,7 +135,7 @@ export class PropertyBrochureDispatcher {
       }
 
       return { sent: false, reason: 'invalid_client' };
-    } catch (err) {
+    } catch (err: any) {
       logger.warn(`Failed to dispatch brochure to ${chatId}: ${err.message}`);
       return { sent: false, error: err.message };
     }

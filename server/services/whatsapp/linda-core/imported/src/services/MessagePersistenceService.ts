@@ -41,7 +41,7 @@ export class MessagePersistenceService {
       
       this.startBatchFlush();
       return true;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('❌ MessagePersistenceService init error:', error.message);
       return false;
     }
@@ -78,7 +78,7 @@ export class MessagePersistenceService {
         
         return { success: true, persisted: 'memory' };
       }
-    } catch (error) {
+    } catch (error: any) {
       logger.error('❌ Error saving message:', error.message);
       return { success: false, reason: error.message };
     }
@@ -100,7 +100,7 @@ export class MessagePersistenceService {
         
         await this.updateConversationMetadata(messages);
         return true;
-      } catch (error) {
+      } catch (error: any) {
         if (attempt < this.retryAttempts - 1) {
           logger.warn(`⚠️ Batch save attempt ${attempt + 1} failed, retrying...`);
           await this.sleep(this.retryDelayMs * (attempt + 1));
@@ -130,7 +130,7 @@ export class MessagePersistenceService {
         const cached = this.fallbackCache.get(phoneNumber) || [];
         return cached.slice(-limit).reverse();
       }
-    } catch (error) {
+    } catch (error: any) {
       logger.error('❌ Error fetching conversation history:', error.message);
       return [];
     }
@@ -156,7 +156,7 @@ export class MessagePersistenceService {
         .lean();
 
       return await query.exec();
-    } catch (error) {
+    } catch (error: any) {
       logger.error('❌ Query error:', error.message);
       return [];
     }
@@ -178,7 +178,7 @@ export class MessagePersistenceService {
       );
 
       return result.modifiedCount > 0;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('❌ Update message error:', error.message);
       return false;
     }
@@ -198,7 +198,7 @@ export class MessagePersistenceService {
       await action.save();
       
       return true;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('❌ Error saving action:', error.message);
       return false;
     }
@@ -214,7 +214,7 @@ export class MessagePersistenceService {
       return await MessageAction.find({
         messageId,
       }).sort({ timestamp: -1 }).lean();
-    } catch (error) {
+    } catch (error: any) {
       logger.error('❌ Error fetching actions:', error.message);
       return [];
     }
@@ -265,7 +265,7 @@ export class MessagePersistenceService {
           { upsert: true }
         );
       }
-    } catch (error) {
+    } catch (error: any) {
       logger.error('❌ Error updating conversation metadata:', error.message);
     }
   }
@@ -284,7 +284,7 @@ export class MessagePersistenceService {
         }
       }
       console.log('✅ Fallback cache pruned');
-    } catch (error) {
+    } catch (error: any) {
       logger.error('❌ Error pruning cache:', error.message);
     }
   }

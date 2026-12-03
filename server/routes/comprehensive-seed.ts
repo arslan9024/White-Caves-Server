@@ -33,7 +33,7 @@ const DEPARTMENT_CODE_MAP = {
   'operations': 'OPS'
 };
 
-router.post('/all', async (req, res) => {
+router.post('/all', async (req: any, res: any) => {
   const session = await mongoose.startSession();
   session.startTransaction();
   
@@ -296,7 +296,7 @@ router.post('/all', async (req, res) => {
       message: 'Comprehensive data seeded successfully',
       data: results
     });
-  } catch (error) {
+  } catch (error: any) {
     await session.abortTransaction();
     console.error('❌ Seed error:', error);
     res.status(500).json({ success: false, error: error.message });

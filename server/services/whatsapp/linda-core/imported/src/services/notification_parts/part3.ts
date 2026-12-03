@@ -77,7 +77,7 @@ export const methodsPart3 = {
       }
 
       return { success: true, generated };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -127,7 +127,7 @@ export const methodsPart3 = {
       }
 
       return { success: true, generated };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -171,7 +171,7 @@ export const methodsPart3 = {
       }
 
       return { success: true, generated };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -231,7 +231,7 @@ export const methodsPart3 = {
       }
 
       return { success: true, escalated };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -252,7 +252,7 @@ export const methodsPart3 = {
       });
 
       return { success: true, suppressed: result.modifiedCount, phone, triggerType, hours };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }

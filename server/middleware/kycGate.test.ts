@@ -32,7 +32,7 @@ describe('KYC Gate Middleware — Wave 41 (W41-005)', () => {
     const res = {} as Response;
     const next = vi.fn() as NextFunction;
 
-    await requireVerifiedKyc()(req, res, next);
+    await requireVerifiedKyc()(req: any, res: any, next: any);
 
     expect(next).toHaveBeenCalledWith();
     expect(next).not.toHaveBeenCalledWith(expect.any(Error));
@@ -45,7 +45,7 @@ describe('KYC Gate Middleware — Wave 41 (W41-005)', () => {
     const res = {} as Response;
     const next = vi.fn() as NextFunction;
 
-    await requireVerifiedKyc()(req, res, next);
+    await requireVerifiedKyc()(req: any, res: any, next: any);
 
     expect(next).toHaveBeenCalledWith(
       expect.objectContaining({

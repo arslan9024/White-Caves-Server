@@ -49,7 +49,7 @@ export async function handleMdWhatsAppCommand(
 
   try {
     await engine.sendMessage(fromPhone, reply);
-  } catch (err) {
+  } catch (err: any) {
     console.error(`[MD_BRIDGE] Failed to send reply to ${fromPhone}:`, err instanceof Error ? err.message : err);
   }
   return true;

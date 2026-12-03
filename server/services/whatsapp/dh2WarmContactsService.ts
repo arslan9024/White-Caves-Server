@@ -127,7 +127,7 @@ async function loadPrismaTenancyWarmContacts(
         });
       }
     }
-  } catch (err) {
+  } catch (err: any) {
     log.warn('Prisma TenancyContract lookup skipped:', err instanceof Error ? err.message : err);
   }
 
@@ -188,7 +188,7 @@ async function loadPrismaTenancyWarmContacts(
         });
       }
     }
-  } catch (err) {
+  } catch (err: any) {
     log.warn('Prisma Lease lookup skipped:', err instanceof Error ? err.message : err);
   }
 

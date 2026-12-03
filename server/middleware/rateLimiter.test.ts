@@ -57,7 +57,7 @@ describe('rateLimiter exports', () => {
 describe('authLimiter', () => {
   it('is a valid middleware function', () => {
     expect(typeof authLimiter).toBe('function');
-    // Express middleware has 3 params (req, res, next)
+    // Express middleware has 3 params (req: any, res: any, next: any)
     expect(authLimiter.length).toBeLessThanOrEqual(3);
   });
 

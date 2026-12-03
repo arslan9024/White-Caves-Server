@@ -30,7 +30,7 @@ export async function killBrowserProcesses(): Promise<void> {
       await execAsync('pkill -9 chrome').catch(() => {});
       await execAsync('pkill -9 chromium').catch(() => {});
     }
-  } catch (error) {
+  } catch (error: any) {
     // Non-fatal warning
   }
 }

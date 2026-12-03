@@ -100,7 +100,7 @@ export class EncryptionService {
         algorithm: ALGORITHM,
         keyId: `master-aes-256-gcm-v1`,
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Encryption failed:', error);
       throw error;
     }
@@ -122,7 +122,7 @@ export class EncryptionService {
       plaintext += decipher.final('utf8');
 
       return plaintext;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Decryption failed:', error);
       throw error;
     }
@@ -147,7 +147,7 @@ export class EncryptionService {
       );
 
       return encrypted.toString('hex');
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Public key encryption failed:', error);
       throw error;
     }
@@ -172,7 +172,7 @@ export class EncryptionService {
       );
 
       return decrypted.toString('utf8');
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Private key decryption failed:', error);
       throw error;
     }
@@ -208,7 +208,7 @@ export class EncryptionService {
       const signature = signer.sign(privateKeyPem);
 
       return signature.toString('hex');
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Data signing failed:', error);
       throw error;
     }
@@ -223,7 +223,7 @@ export class EncryptionService {
       verifier.update(data);
 
       return verifier.verify(publicKeyPem, Buffer.from(signature, 'hex'));
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Signature verification failed:', error);
       return false;
     }

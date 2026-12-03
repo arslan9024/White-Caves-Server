@@ -206,7 +206,7 @@ router.post('/trigger', requirePermission('manage_leads'), async (req: Request, 
       variables,
     });
     res.json({ success: result.success, data: result });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
       error: error instanceof Error ? error.message : 'Failed to send triggered email',

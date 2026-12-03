@@ -90,7 +90,7 @@ export class ManualLinkingHandler {
         this.logBot(`   ⚠️  ${this.accountClients.size} existing client(s) still running`, "warn");
         checks.browser = true; // Allow restart
       }
-    } catch (e) {
+    } catch (e: any) {
       this.logBot(`   ❌ Browser check failed: ${e.message}`, "error");
       checks.browser = false;
     }
@@ -106,7 +106,7 @@ export class ManualLinkingHandler {
         this.logBot("   ⚠️  No master account configured (will use first account)", "warn");
         checks.sessions = true;
       }
-    } catch (e) {
+    } catch (e: any) {
       this.logBot(`   ⚠️  Session check inconclusive: ${e.message}`, "warn");
       checks.sessions = true;
     }
@@ -122,7 +122,7 @@ export class ManualLinkingHandler {
         this.logBot("   ❌ No accounts configured!", "error");
         checks.config = false;
       }
-    } catch (e) {
+    } catch (e: any) {
       this.logBot(`   ❌ Config error: ${e.message}`, "error");
       checks.config = false;
     }
@@ -295,7 +295,7 @@ export class ManualLinkingHandler {
       this.isLinking = false;
       return true;
 
-    } catch (error) {
+    } catch (error: any) {
       this.logBot(`\n❌ Error during linking: ${error.message}`, "error");
       this.logBot("Stack:", "debug");
       this.logBot(error.stack, "debug");

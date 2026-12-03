@@ -9,7 +9,7 @@ const router = express.Router();
  * @desc    Generate a contract from an offer
  * @access  Private
  */
-router.post('/from-offer/:offerId', authenticateToken, async (req, res) => {
+router.post('/from-offer/:offerId', authenticateToken, async (req: any, res: any) => {
   try {
     const { offerId } = req.params;
     // Schema validation enforced for payload
@@ -31,7 +31,7 @@ router.post('/from-offer/:offerId', authenticateToken, async (req, res) => {
       data: contract,
       message: 'Contract generated successfully',
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error generating contract:', error);
     res.status(500).json({
       success: false,
@@ -45,7 +45,7 @@ router.post('/from-offer/:offerId', authenticateToken, async (req, res) => {
  * @desc    Get contract preview (HTML)
  * @access  Private
  */
-router.get('/:contractId/preview', authenticateToken, async (req, res) => {
+router.get('/:contractId/preview', authenticateToken, async (req: any, res: any) => {
   try {
     const { contractId } = req.params;
 
@@ -60,7 +60,7 @@ router.get('/:contractId/preview', authenticateToken, async (req, res) => {
 
     res.set('Content-Type', 'text/html');
     res.send(html);
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error generating preview:', error);
     res.status(500).json({
       success: false,
@@ -74,7 +74,7 @@ router.get('/:contractId/preview', authenticateToken, async (req, res) => {
  * @desc    Get contract details
  * @access  Private
  */
-router.get('/:contractId', authenticateToken, async (req, res) => {
+router.get('/:contractId', authenticateToken, async (req: any, res: any) => {
   try {
     const { contractId } = req.params;
 
@@ -91,7 +91,7 @@ router.get('/:contractId', authenticateToken, async (req, res) => {
       success: true,
       data: contract,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error fetching contract:', error);
     res.status(500).json({
       success: false,
@@ -105,7 +105,7 @@ router.get('/:contractId', authenticateToken, async (req, res) => {
  * @desc    List contracts with filters
  * @access  Private
  */
-router.get('/', authenticateToken, async (req, res) => {
+router.get('/', authenticateToken, async (req: any, res: any) => {
   try {
     const { propertyId, landlordId, tenantId, agentId, status } = req.query;
 
@@ -122,7 +122,7 @@ router.get('/', authenticateToken, async (req, res) => {
       data: contracts,
       count: contracts.length,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error listing contracts:', error);
     res.status(500).json({
       success: false,
@@ -136,7 +136,7 @@ router.get('/', authenticateToken, async (req, res) => {
  * @desc    Update contract details
  * @access  Private
  */
-router.patch('/:contractId', authenticateToken, async (req, res) => {
+router.patch('/:contractId', authenticateToken, async (req: any, res: any) => {
   try {
     const { contractId } = req.params;
     const updates = req.body;
@@ -155,7 +155,7 @@ router.patch('/:contractId', authenticateToken, async (req, res) => {
       data: contract,
       message: 'Contract updated successfully',
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error updating contract:', error);
     res.status(500).json({
       success: false,

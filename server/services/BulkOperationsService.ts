@@ -21,7 +21,7 @@ class BulkOperationsService {
         updated: result.modifiedCount,
         message: `Updated ${result.modifiedCount} properties to ${newStatus}`,
       };
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to update statuses: ${error.message}`);
     }
   }
@@ -75,7 +75,7 @@ class BulkOperationsService {
         updated: result.modifiedCount,
         message: `Updated prices for ${result.modifiedCount} properties`,
       };
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to update prices: ${error.message}`);
     }
   }
@@ -99,7 +99,7 @@ class BulkOperationsService {
         updated: result.modifiedCount,
         message: `Updated ${result.modifiedCount} properties to ${furnishing}`,
       };
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to update furnishing: ${error.message}`);
     }
   }
@@ -143,7 +143,7 @@ class BulkOperationsService {
         updated: updateCount,
         message: `Updated tags for ${updateCount} properties`,
       };
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to update tags: ${error.message}`);
     }
   }
@@ -170,7 +170,7 @@ class BulkOperationsService {
         sent: result.length,
         message: `Sent ${result.length} notifications`,
       };
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to send notifications: ${error.message}`);
     }
   }
@@ -194,7 +194,7 @@ class BulkOperationsService {
         deleted: result.modifiedCount,
         message: `Deleted ${result.modifiedCount} properties (soft delete)`,
       };
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to delete properties: ${error.message}`);
     }
   }
@@ -211,7 +211,7 @@ class BulkOperationsService {
         operations: [],
         message: 'Operation history retrieved',
       };
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to retrieve operation history: ${error.message}`);
     }
   }
@@ -226,7 +226,7 @@ class BulkOperationsService {
         success: true,
         message: 'Last operation undone',
       };
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to undo operation: ${error.message}`);
     }
   }

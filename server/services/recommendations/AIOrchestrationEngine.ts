@@ -48,7 +48,7 @@ export class AIOrchestrationEngine {
         recommendedNextStep: this._getNextStep(taskCategory, aggregatedResult)
       };
 
-    } catch (error) {
+    } catch (error: any) {
       
       return {
         success: false,
@@ -111,7 +111,7 @@ export class AIOrchestrationEngine {
             nextStep.input[step.passOutputAs] = successResults[step.assistant].output;
           }
         }
-      } catch (error) {
+      } catch (error: any) {
         successResults[step.assistant] = { error: error.message };
         // If this step has passOutputAs, downstream depends on it — halt the chain
         if (step.passOutputAs) {

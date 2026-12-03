@@ -21,7 +21,7 @@ export const question = (prompt) => {
       readlineInterface.question(prompt, (answer) => {
         resolve(answer.trim());
       });
-    } catch (error) {
+    } catch (error: any) {
       reject(error);
     }
   });

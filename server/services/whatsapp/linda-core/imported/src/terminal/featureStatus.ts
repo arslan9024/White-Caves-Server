@@ -23,7 +23,7 @@ export const checkGoogleAccountConnected = async () => {
     }
     
     return { connected: false };
-  } catch (error) {
+  } catch (error: any) {
     return { connected: false };
   }
 };
@@ -38,7 +38,7 @@ export const checkGoogleSheetConnected = () => {
       };
     }
     return { connected: false };
-  } catch (error) {
+  } catch (error: any) {
     return { connected: false };
   }
 };

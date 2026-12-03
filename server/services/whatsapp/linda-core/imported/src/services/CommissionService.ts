@@ -55,7 +55,7 @@ class CommissionService {
         commission: commission.toObject(),
         message: 'Commission created successfully'
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('CommissionService: createCommission error:', error.message);
       return {
         success: false,
@@ -72,7 +72,7 @@ class CommissionService {
   async getCommissionById(commissionId) {
     try {
       return await Commission.findOne({ commissionId });
-    } catch (error) {
+    } catch (error: any) {
       logger.error('CommissionService: getCommissionById error:', error.message);
       return null;
     }
@@ -103,7 +103,7 @@ class CommissionService {
         .sort({ earnedDate: -1 })
         .limit(options.limit || 100)
         .skip(options.skip || 0);
-    } catch (error) {
+    } catch (error: any) {
       logger.error('CommissionService: getCommissionsByAgent error:', error.message);
       return [];
     }
@@ -132,7 +132,7 @@ class CommissionService {
         commission: commission?.toObject(),
         message: commission ? 'Commission updated' : 'Commission not found'
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('CommissionService: updateCommission error:', error.message);
       return {
         success: false,
@@ -205,7 +205,7 @@ class CommissionService {
       ]);
       
       return result[0]?.total || 0;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('CommissionService: getEarnings error:', error.message);
       return 0;
     }
@@ -229,7 +229,7 @@ class CommissionService {
       ]);
       
       return result[0]?.total || 0;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('CommissionService: getPendingEarnings error:', error.message);
       return 0;
     }
@@ -307,7 +307,7 @@ class CommissionService {
       );
       
       return metrics;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('CommissionService: updateAgentMetrics error:', error.message);
       return null;
     }
@@ -321,7 +321,7 @@ class CommissionService {
   async getAgentMetrics(agentPhone) {
     try {
       return await AgentMetrics.findOne({ agentPhone });
-    } catch (error) {
+    } catch (error: any) {
       logger.error('CommissionService: getAgentMetrics error:', error.message);
       return null;
     }
@@ -353,7 +353,7 @@ class CommissionService {
         payment: payment.toObject(),
         message: 'Payment created'
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('CommissionService: createPayment error:', error.message);
       return {
         success: false,
@@ -380,7 +380,7 @@ class CommissionService {
         .sort({ requestDate: -1 })
         .limit(options.limit || 50)
         .skip(options.skip || 0);
-    } catch (error) {
+    } catch (error: any) {
       logger.error('CommissionService: getPaymentHistory error:', error.message);
       return [];
     }
@@ -416,7 +416,7 @@ class CommissionService {
         success: !!payment,
         payment: payment?.toObject()
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('CommissionService: completePayment error:', error.message);
       return {
         success: false,
@@ -453,7 +453,7 @@ class CommissionService {
         deal: deal.toObject(),
         message: 'Deal created'
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('CommissionService: createDeal error:', error.message);
       return {
         success: false,
@@ -496,7 +496,7 @@ class CommissionService {
         success: !!deal,
         deal: deal?.toObject()
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('CommissionService: updateDealStatus error:', error.message);
       return {
         success: false,
@@ -523,7 +523,7 @@ class CommissionService {
         .sort({ 'timeline.createdAt': -1 })
         .limit(options.limit || 50)
         .skip(options.skip || 0);
-    } catch (error) {
+    } catch (error: any) {
       logger.error('CommissionService: getDealsByAgent error:', error.message);
       return [];
     }
@@ -582,7 +582,7 @@ class CommissionService {
         commission: commission.commission,
         message: 'Deal closed and commission generated'
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('CommissionService: closeDealAndGenerateCommission error:', error.message);
       return {
         success: false,
@@ -631,7 +631,7 @@ class CommissionService {
         commissions,
         generatedAt: new Date()
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('CommissionService: generateCommissionReport error:', error.message);
       return {
         success: false,

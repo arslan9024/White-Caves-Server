@@ -116,7 +116,7 @@ export async function validateLines(number, client = null) {
     try {
       const id = await client.getNumberId(normalized.formatted.slice(1));
       lines.push(`  WhatsApp: ${id ? 'REGISTERED' : 'NOT ON WHATSAPP'}`);
-    } catch (error) {
+    } catch (error: any) {
       lines.push(`  WhatsApp check unavailable: ${error.message}`);
     }
   } else if (!client) {

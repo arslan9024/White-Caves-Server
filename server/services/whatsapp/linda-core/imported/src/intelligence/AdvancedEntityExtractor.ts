@@ -63,7 +63,7 @@ export class AdvancedEntityExtractor {
         properties: this.extractProperties(text),
         success: true,
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Entity extraction error:', error.message);
       return {
         phones: [],
@@ -101,7 +101,7 @@ export class AdvancedEntityExtractor {
               confidence: 0.95,
             });
           }
-        } catch (e) {
+        } catch (e: any) {
           // Invalid phone, skip
         }
       }
@@ -123,14 +123,14 @@ export class AdvancedEntityExtractor {
               confidence: 0.9,
             });
           }
-        } catch (e) {
+        } catch (e: any) {
           // Invalid phone, skip
         }
       }
       
       // Remove duplicates based on value
       return Array.from(new Map(results.map(r => [r.value, r])).values());
-    } catch (error) {
+    } catch (error: any) {
       console.warn('⚠️ Phone extraction error:', error.message);
       return [];
     }
@@ -155,13 +155,13 @@ export class AdvancedEntityExtractor {
             protocol: urlObj.protocol,
             confidence: 0.95,
           });
-        } catch (e) {
+        } catch (e: any) {
           // Invalid URL, skip
         }
       }
       
       return results;
-    } catch (error) {
+    } catch (error: any) {
       console.warn('⚠️ URL extraction error:', error.message);
       return [];
     }
@@ -189,7 +189,7 @@ export class AdvancedEntityExtractor {
       }
       
       return Array.from(new Map(results.map(r => [r.value, r])).values());
-    } catch (error) {
+    } catch (error: any) {
       console.warn('⚠️ Email extraction error:', error.message);
       return [];
     }
@@ -216,7 +216,7 @@ export class AdvancedEntityExtractor {
               confidence: 0.95,
             });
           }
-        } catch (e) {
+        } catch (e: any) {
           // Invalid date
         }
       }
@@ -240,7 +240,7 @@ export class AdvancedEntityExtractor {
               });
             }
           }
-        } catch (e) {
+        } catch (e: any) {
           // Invalid date
         }
       }
@@ -257,7 +257,7 @@ export class AdvancedEntityExtractor {
       }
       
       return results;
-    } catch (error) {
+    } catch (error: any) {
       console.warn('⚠️ Date extraction error:', error.message);
       return [];
     }
@@ -294,7 +294,7 @@ export class AdvancedEntityExtractor {
       }
       
       return results;
-    } catch (error) {
+    } catch (error: any) {
       console.warn('⚠️ Currency extraction error:', error.message);
       return [];
     }
@@ -329,7 +329,7 @@ export class AdvancedEntityExtractor {
       }
       
       return results;
-    } catch (error) {
+    } catch (error: any) {
       console.warn('⚠️ Property extraction error:', error.message);
       return [];
     }
@@ -349,7 +349,7 @@ export class AdvancedEntityExtractor {
       }
       
       return null;
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -368,7 +368,7 @@ export class AdvancedEntityExtractor {
       return scores.filter(s => s > 0).length > 0 
         ? scores.filter(s => s > 0).reduce((a, b) => a + b, 0) / scores.filter(s => s > 0).length
         : 0;
-    } catch (error) {
+    } catch (error: any) {
       return 0;
     }
   }

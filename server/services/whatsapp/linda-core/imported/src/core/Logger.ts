@@ -147,7 +147,7 @@ class Logger {
       const result = await fn();
       this._log(2, `${label} completed in ${Date.now() - start}ms`);
       return result;
-    } catch (err) {
+    } catch (err: any) {
       this._log(0, `${label} FAILED after ${Date.now() - start}ms — ${err.message}`);
       throw err;
     }

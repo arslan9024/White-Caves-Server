@@ -6,7 +6,7 @@ import Service from '../../models/Service.js';
 import Employee from '../../models/Employee.js';
 
 const router = express.Router();
-router.get('/employees', async (req, res) => {
+router.get('/employees', async (req: any, res: any) => {
   try {
     const { department, level, status, search, limit = 50, page = 1 } = req.query;
     let query = {};
@@ -42,13 +42,13 @@ router.get('/employees', async (req, res) => {
       page: parseInt(page),
       totalPages: Math.ceil(total / parseInt(limit))
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error fetching employees:', error);
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/employees/:id', async (req, res) => {
+router.get('/employees/:id', async (req: any, res: any) => {
   try {
     const employee = await Employee.findById(req.params.id)
       .populate('department')
@@ -62,22 +62,22 @@ router.get('/employees/:id', async (req, res) => {
       .select('name jobTitle level photo');
     
     res.json({ success: true, data: { ...employee.toObject(), directReports } });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.post('/employees', async (req, res) => {
+router.post('/employees', async (req: any, res: any) => {
   try {
     const employee = new Employee(req.body);
     await employee.save();
     res.status(201).json({ success: true, data: employee });
-  } catch (error) {
+  } catch (error: any) {
     res.status(400).json({ success: false, error: error.message });
   }
 });
 
-router.put('/employees/:id', async (req, res) => {
+router.put('/employees/:id', async (req: any, res: any) => {
   try {
     const employee = await Employee.findByIdAndUpdate(
       req.params.id,
@@ -90,12 +90,12 @@ router.put('/employees/:id', async (req, res) => {
     }
     
     res.json({ success: true, data: employee });
-  } catch (error) {
+  } catch (error: any) {
     res.status(400).json({ success: false, error: error.message });
   }
 });
 
-router.delete('/employees/:id', async (req, res) => {
+router.delete('/employees/:id', async (req: any, res: any) => {
   try {
     const employee = await Employee.findByIdAndUpdate(
       req.params.id,
@@ -108,12 +108,12 @@ router.delete('/employees/:id', async (req, res) => {
     }
     
     res.json({ success: true, data: employee });
-  } catch (error) {
+  } catch (error: any) {
     res.status(400).json({ success: false, error: error.message });
   }
 });
 
-router.get('/stats', async (req, res) => {
+router.get('/stats', async (req: any, res: any) => {
   try {
     const [
       departmentCount,
@@ -169,7 +169,7 @@ router.get('/stats', async (req, res) => {
         employeesByDept: employeesByDept
       }
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });

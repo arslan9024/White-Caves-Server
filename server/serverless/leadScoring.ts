@@ -4,7 +4,7 @@ import { leadScoreResponse, requestObject } from './engineResponses.config.js';
 import { notImplemented, respondFailure } from './responses.js';
 const scoringEngine = new LeadScoringEngine();
 export function mountLeadScoring(app: Express): void {
-  app.post('/api/leads/:leadId/score', async (req, res) => {
+  app.post('/api/leads/:leadId/score', async (req: any, res: any) => {
     try {
       const { leadId } = req.params;
       const lead = requestObject.parse(req.body);
@@ -20,7 +20,7 @@ export function mountLeadScoring(app: Express): void {
         recommendedAction: scoreResult.recommendedAction,
         breakdown: scoreResult.components,
       });
-    } catch (error) {
+    } catch (error: any) {
       respondFailure(res, error, 'leads.score', 400);
     }
   });

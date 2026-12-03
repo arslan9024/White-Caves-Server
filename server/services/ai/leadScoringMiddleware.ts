@@ -78,7 +78,7 @@ function emitTierChange(event: TierChangeEvent): void {
   for (const listener of tierChangeListeners) {
     try {
       listener(event);
-    } catch (err) {
+    } catch (err: any) {
       logger.warn('[LeadScoringMiddleware] Tier change listener error', { error: err });
     }
   }
@@ -125,7 +125,7 @@ async function triggerScoring(leadId: string, reason: string): Promise<void> {
         emitTierChange(event);
       }
     }
-  } catch (err) {
+  } catch (err: any) {
     // Never let scoring failures impact the original operation
     logger.warn(`[LeadScoringMiddleware] Scoring failed for ${leadId}: ${err instanceof Error ? err.message : String(err)}`);
   }

@@ -31,7 +31,7 @@ class CompliancePolicyService {
 
       await policy.save();
       return policy;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to create policy: ${error.message}`);
     }
   }
@@ -68,7 +68,7 @@ class CompliancePolicyService {
 
       await policy.save();
       return policy;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to update policy content: ${error.message}`);
     }
   }
@@ -103,7 +103,7 @@ class CompliancePolicyService {
       await this.createApprovalWorkflow(policyId, policy.policyType, submittedBy);
 
       return policy;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to submit policy for review: ${error.message}`);
     }
   }
@@ -165,7 +165,7 @@ class CompliancePolicyService {
 
       await workflow.save();
       return workflow;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to create approval workflow: ${error.message}`);
     }
   }
@@ -246,7 +246,7 @@ class CompliancePolicyService {
       await policy.save();
 
       return { policy, workflow };
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to approve stage: ${error.message}`);
     }
   }
@@ -306,7 +306,7 @@ class CompliancePolicyService {
       await policy.save();
 
       return { policy, workflow };
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to reject stage: ${error.message}`);
     }
   }

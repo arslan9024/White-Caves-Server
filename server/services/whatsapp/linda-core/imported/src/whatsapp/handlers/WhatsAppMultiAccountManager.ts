@@ -48,7 +48,7 @@ class WhatsAppMultiAccountManager extends EventEmitter {
         failoverEnabled: this.failoverEnabled
       });
       return { success: true, message: 'Multi-account manager ready' };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to initialize multi-account manager', { error: error.message });
       throw error;
     }
@@ -145,7 +145,7 @@ class WhatsAppMultiAccountManager extends EventEmitter {
         accountId,
         account
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to add account', { error: error.message });
       throw error;
     }
@@ -195,7 +195,7 @@ class WhatsAppMultiAccountManager extends EventEmitter {
       this.emit('account:removed', { accountId });
 
       return { success: true, accountId, promoted };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to remove account', { error: error.message });
       throw error;
     }
@@ -228,7 +228,7 @@ class WhatsAppMultiAccountManager extends EventEmitter {
         accountId,
         account: this.getAccountInfo(accountId)
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to switch account', { error: error.message });
       throw error;
     }
@@ -252,7 +252,7 @@ class WhatsAppMultiAccountManager extends EventEmitter {
 
       // Use load balancing to select account
       return this.selectAccountByLoadBalance();
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to get routing account', { error: error.message });
       // Fallback to master account
       return this.accounts.get(this.masterAccount);
@@ -386,7 +386,7 @@ class WhatsAppMultiAccountManager extends EventEmitter {
         accountId,
         linkingCode
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to link account', { error: error.message });
       throw error;
     }
@@ -414,7 +414,7 @@ class WhatsAppMultiAccountManager extends EventEmitter {
         accountId,
         linkedAt: account.deviceLinking.linkedAt
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to confirm device linking', { error: error.message });
       throw error;
     }

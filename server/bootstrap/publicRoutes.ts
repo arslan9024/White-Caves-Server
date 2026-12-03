@@ -16,7 +16,7 @@ import { isAuthenticationRequired } from '../config/authenticationPolicy.js';
 
 export function mountPublicRoutes(app: Express): void {
   // Performance timing middleware
-  app.use((req, res, next) => {
+  app.use((req: any, res: any, next: any) => {
     const start = process.hrtime();
     res.on('finish', () => {
       const diff = process.hrtime(start);
@@ -112,7 +112,7 @@ export function mountPublicRoutes(app: Express): void {
           cache: cacheHealth,
           timestamp: new Date(),
         });
-      } catch (err) {
+      } catch (err: any) {
         const latencyMs = Date.now() - start;
         res.status(503).json({
           status: 'unhealthy',

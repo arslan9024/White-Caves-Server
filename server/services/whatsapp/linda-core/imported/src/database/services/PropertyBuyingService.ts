@@ -65,7 +65,7 @@ class PropertyBuyingService {
         buying: record.toObject(),
         message: `Buying record created: ${linkId}`
       };
-    } catch (error) {
+    } catch (error: any) {
       return {
         success: false,
         error: error.message
@@ -100,7 +100,7 @@ class PropertyBuyingService {
           mortgageAmount: p.mortgageAmount
         }))
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -131,7 +131,7 @@ class PropertyBuyingService {
           status: s.status
         }))
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -162,7 +162,7 @@ class PropertyBuyingService {
           status: s.status
         }))
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -203,7 +203,7 @@ class PropertyBuyingService {
         remainingBalance: Math.max(0, record.purchasePrice - record.totalPaidAmount),
         message: `Payment recorded: ${paymentData.amount} AED`
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -237,7 +237,7 @@ class PropertyBuyingService {
           }))
         }
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -285,7 +285,7 @@ class PropertyBuyingService {
         ownership: ownership.toObject(),
         message: 'Transaction completed and ownership created'
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -329,7 +329,7 @@ class PropertyBuyingService {
         success: true,
         stats
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -378,7 +378,7 @@ class PropertyBuyingService {
         success: true,
         stats
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -401,7 +401,7 @@ class PropertyBuyingService {
         buying: buying ? buying.toObject() : null,
         error: buying ? null : 'Buying record not found'
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -425,7 +425,7 @@ class PropertyBuyingService {
         count: records.length,
         records: records.map(r => r.toObject())
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -478,7 +478,7 @@ class PropertyBuyingService {
           financing: financing[0] || { totalMortgage: 0, totalDownPayments: 0 }
         }
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }

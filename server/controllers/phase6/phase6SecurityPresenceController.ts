@@ -62,7 +62,7 @@ export const decryptMessage = (req: Request, res: Response): void => {
     const decrypted = encryptionService.decryptMessage(encrypted, key);
     analyticsService.trackEvent((req as any).userId, 'message_decrypted');
     res.json({ message: decrypted });
-  } catch (error) {
+  } catch (error: any) {
     logger.error('Decryption failed:', error);
     res.status(400).json({ error: 'Decryption failed' });
   }

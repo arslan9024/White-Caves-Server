@@ -85,7 +85,7 @@ export class DeviceLinker {
         // Display QR code
         this.displayQRCode(qr);
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error("❌ QR Event Error:", error.message);
     }
   }
@@ -112,7 +112,7 @@ export class DeviceLinker {
         console.warn("⚠️  Pairing code generation returned empty");
         this.fallbackToQR();
       }
-    } catch (error) {
+    } catch (error: any) {
       console.warn("⚠️  Pairing code not available:", error.message);
       console.log("↪️  Falling back to QR code authentication...\n");
       this.pairingCodeRequested = false;
@@ -134,7 +134,7 @@ export class DeviceLinker {
       // Generate QR code - small and compact
       qrcode.generate(qr, { small: true });
       console.log("\n");
-    } catch (error) {
+    } catch (error: any) {
       console.error("⚠️  QR Code generation issue");
     }
 

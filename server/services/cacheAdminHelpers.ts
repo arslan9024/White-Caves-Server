@@ -78,7 +78,7 @@ export async function disconnectHelper(cache: any): Promise<void> {
         await cache.client.quit();
         cache.connected = false;
         cache.log.info('Redis cache client disconnected gracefully');
-      } catch (err) {
+      } catch (err: any) {
         cache.log.warn('Redis disconnect error:', (err as Error).message);
       }
     }

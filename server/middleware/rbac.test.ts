@@ -133,13 +133,13 @@ describe('ROLE_PERMISSIONS', () => {
 describe('requireRole', () => {
   it('passes when user role is in the allowed list', () => {
     const { req, res, next } = createMocks({ role: 'owner' });
-    requireRole('owner', 'manager')(req, res, next);
+    requireRole('owner', 'manager')(req: any, res: any, next: any);
     expect(next).toHaveBeenCalledWith();
   });
 
   it('rejects when user role is NOT in the allowed list', () => {
     const { req, res, next } = createMocks({ role: 'buyer' });
-    requireRole('owner', 'manager')(req, res, next);
+    requireRole('owner', 'manager')(req: any, res: any, next: any);
     expect(next).toHaveBeenCalledWith(
       expect.objectContaining({
         statusCode: 403,
@@ -150,7 +150,7 @@ describe('requireRole', () => {
 
   it('rejects with 401 when no user is attached', () => {
     const { req, res, next } = createMocks(null);
-    requireRole('owner')(req, res, next);
+    requireRole('owner')(req: any, res: any, next: any);
     expect(next).toHaveBeenCalledWith(
       expect.objectContaining({
         statusCode: 401,
@@ -160,7 +160,7 @@ describe('requireRole', () => {
 
   it('works with a single role', () => {
     const { req, res, next } = createMocks({ role: 'admin' });
-    requireRole('admin')(req, res, next);
+    requireRole('admin')(req: any, res: any, next: any);
     expect(next).toHaveBeenCalledWith();
   });
 });
@@ -169,19 +169,19 @@ describe('requireRole', () => {
 describe('requirePermission', () => {
   it('passes when user role has the permission', () => {
     const { req, res, next } = createMocks({ role: 'agent' });
-    requirePermission('view_leads')(req, res, next);
+    requirePermission('view_leads')(req: any, res: any, next: any);
     expect(next).toHaveBeenCalledWith();
   });
 
   it('passes when user role has ANY of the listed permissions', () => {
     const { req, res, next } = createMocks({ role: 'finance' });
-    requirePermission('manage_leads', 'process_payments')(req, res, next);
+    requirePermission('manage_leads', 'process_payments')(req: any, res: any, next: any);
     expect(next).toHaveBeenCalledWith(); // finance has process_payments
   });
 
   it('rejects when user role has NONE of the permissions', () => {
     const { req, res, next } = createMocks({ role: 'buyer' });
-    requirePermission('manage_leads', 'delete_property')(req, res, next);
+    requirePermission('manage_leads', 'delete_property')(req: any, res: any, next: any);
     expect(next).toHaveBeenCalledWith(
       expect.objectContaining({
         statusCode: 403,
@@ -192,7 +192,7 @@ describe('requirePermission', () => {
 
   it('rejects with 401 when no user is attached', () => {
     const { req, res, next } = createMocks(null);
-    requirePermission('view_dashboard')(req, res, next);
+    requirePermission('view_dashboard')(req: any, res: any, next: any);
     expect(next).toHaveBeenCalledWith(
       expect.objectContaining({
         statusCode: 401,
@@ -215,7 +215,7 @@ describe('requireAllPermissions', () => {
 
   it('rejects when user role has only SOME of the required permissions', () => {
     const { req, res, next } = createMocks({ role: 'admin' });
-    requireAllPermissions('manage_users', 'configure_chatbot')(req, res, next);
+    requireAllPermissions('manage_users', 'configure_chatbot')(req: any, res: any, next: any);
     expect(next).toHaveBeenCalledWith(
       expect.objectContaining({
         statusCode: 403,
@@ -228,19 +228,19 @@ describe('requireAllPermissions', () => {
 describe('requireMinRole', () => {
   it('passes when user role meets the minimum level', () => {
     const { req, res, next } = createMocks({ role: 'owner' });
-    requireMinRole('agent')(req, res, next); // owner(100) >= agent(50)
+    requireMinRole('agent')(req: any, res: any, next: any); // owner(100) >= agent(50)
     expect(next).toHaveBeenCalledWith();
   });
 
   it('passes when user role exactly matches the minimum', () => {
     const { req, res, next } = createMocks({ role: 'agent' });
-    requireMinRole('agent')(req, res, next);
+    requireMinRole('agent')(req: any, res: any, next: any);
     expect(next).toHaveBeenCalledWith();
   });
 
   it('rejects when user role is below the minimum', () => {
     const { req, res, next } = createMocks({ role: 'buyer' });
-    requireMinRole('agent')(req, res, next); // buyer(10) < agent(50)
+    requireMinRole('agent')(req: any, res: any, next: any); // buyer(10) < agent(50)
     expect(next).toHaveBeenCalledWith(
       expect.objectContaining({
         statusCode: 403,
@@ -251,7 +251,7 @@ describe('requireMinRole', () => {
 
   it('rejects with 401 when no user', () => {
     const { req, res, next } = createMocks(null);
-    requireMinRole('viewer')(req, res, next);
+    requireMinRole('viewer')(req: any, res: any, next: any);
     expect(next).toHaveBeenCalledWith(
       expect.objectContaining({
         statusCode: 401,
@@ -265,7 +265,7 @@ describe('scopeToOwn', () => {
   it('attaches empty filter for supervisors (owner/manager/admin)', () => {
     for (const role of ['owner', 'manager', 'admin']) {
       const { req, res, next } = createMocks({ role });
-      scopeToOwn()(req, res, next);
+      scopeToOwn()(req: any, res: any, next: any);
       expect((req as any).ownershipFilter).toEqual({});
       expect(next).toHaveBeenCalledWith();
     }
@@ -273,25 +273,25 @@ describe('scopeToOwn', () => {
 
   it('attaches userId filter for agents', () => {
     const { req, res, next } = createMocks({ id: 'agent-456', role: 'agent' });
-    scopeToOwn()(req, res, next);
+    scopeToOwn()(req: any, res: any, next: any);
     expect((req as any).ownershipFilter).toEqual({ userId: 'agent-456' });
   });
 
   it('uses custom owner field name', () => {
     const { req, res, next } = createMocks({ id: 'agent-789', role: 'agent' });
-    scopeToOwn('assignedToId')(req, res, next);
+    scopeToOwn('assignedToId')(req: any, res: any, next: any);
     expect((req as any).ownershipFilter).toEqual({ assignedToId: 'agent-789' });
   });
 
   it('attaches userId filter for buyer', () => {
     const { req, res, next } = createMocks({ id: 'buyer-100', role: 'buyer' });
-    scopeToOwn()(req, res, next);
+    scopeToOwn()(req: any, res: any, next: any);
     expect((req as any).ownershipFilter).toEqual({ userId: 'buyer-100' });
   });
 
   it('rejects with 401 when no user', () => {
     const { req, res, next } = createMocks(null);
-    scopeToOwn()(req, res, next);
+    scopeToOwn()(req: any, res: any, next: any);
     expect(next).toHaveBeenCalledWith(
       expect.objectContaining({
         statusCode: 401,
@@ -304,13 +304,13 @@ describe('scopeToOwn', () => {
 describe('Real-world RBAC scenarios', () => {
   it('owner can access WhatsApp Business', () => {
     const { req, res, next } = createMocks({ role: 'owner' });
-    requirePermission('access_whatsapp_business')(req, res, next);
+    requirePermission('access_whatsapp_business')(req: any, res: any, next: any);
     expect(next).toHaveBeenCalledWith();
   });
 
   it('agent CANNOT access WhatsApp Business', () => {
     const { req, res, next } = createMocks({ role: 'agent' });
-    requirePermission('access_whatsapp_business')(req, res, next);
+    requirePermission('access_whatsapp_business')(req: any, res: any, next: any);
     expect(next).toHaveBeenCalledWith(expect.objectContaining({ statusCode: 403 }));
   });
 
@@ -342,7 +342,7 @@ describe('Real-world RBAC scenarios', () => {
 
     for (const perm of perms) {
       const { req, res, next } = createMocks({ role: 'manager' });
-      requirePermission(perm)(req, res, next);
+      requirePermission(perm)(req: any, res: any, next: any);
       expect(next).toHaveBeenCalledWith();
     }
   });
@@ -378,7 +378,7 @@ describe('Real-world RBAC scenarios', () => {
     ];
     for (const perm of viewPerms) {
       const { req, res, next } = createMocks({ role: 'viewer' });
-      requirePermission(perm)(req, res, next);
+      requirePermission(perm)(req: any, res: any, next: any);
       expect(next).toHaveBeenCalledWith();
     }
 
@@ -391,7 +391,7 @@ describe('Real-world RBAC scenarios', () => {
     ];
     for (const perm of writePerms) {
       const { req, res, next } = createMocks({ role: 'viewer' });
-      requirePermission(perm)(req, res, next);
+      requirePermission(perm)(req: any, res: any, next: any);
       expect(next).toHaveBeenCalledWith(expect.objectContaining({ statusCode: 403 }));
     }
   });
@@ -403,13 +403,13 @@ describe('Real-world RBAC scenarios', () => {
 
     for (const role of canDelete) {
       const { req, res, next } = createMocks({ role });
-      requirePermission('delete_property')(req, res, next);
+      requirePermission('delete_property')(req: any, res: any, next: any);
       expect(next).toHaveBeenCalledWith();
     }
 
     for (const role of cannotDelete) {
       const { req, res, next } = createMocks({ role });
-      requirePermission('delete_property')(req, res, next);
+      requirePermission('delete_property')(req: any, res: any, next: any);
       expect(next).toHaveBeenCalledWith(expect.objectContaining({ statusCode: 403 }));
     }
   });
@@ -443,19 +443,19 @@ describe('requireMinRank', () => {
 
   it('passes when user rank meets minimum (owner = rank 2)', () => {
     const { req, res, next } = createMocks({ role: 'owner' });
-    requireMinRank(2)(req, res, next);
+    requireMinRank(2)(req: any, res: any, next: any);
     expect(next).toHaveBeenCalledWith();
   });
 
   it('passes when user rank exceeds minimum (staff accessing rank 1 route)', () => {
     const { req, res, next } = createMocks({ role: 'admin' });
-    requireMinRank(1)(req, res, next);
+    requireMinRank(1)(req: any, res: any, next: any);
     expect(next).toHaveBeenCalledWith();
   });
 
   it('rejects when user rank is below minimum (user accessing staff route)', () => {
     const { req, res, next } = createMocks({ role: 'user' });
-    requireMinRank(2)(req, res, next);
+    requireMinRank(2)(req: any, res: any, next: any);
     expect(next).toHaveBeenCalledWith(
       expect.objectContaining({ statusCode: 403, message: expect.stringContaining('rank') })
     );
@@ -463,14 +463,14 @@ describe('requireMinRank', () => {
 
   it('rejects unauthenticated requests with 401', () => {
     const { req, res, next } = createMocks(null);
-    requireMinRank(1)(req, res, next);
+    requireMinRank(1)(req: any, res: any, next: any);
     expect(next).toHaveBeenCalledWith(expect.objectContaining({ statusCode: 401 }));
   });
 
   it('hr_staff and accounts_staff pass rank 2 gate', () => {
     for (const role of ['hr_staff', 'accounts_staff']) {
       const { req, res, next } = createMocks({ role });
-      requireMinRank(2)(req, res, next);
+      requireMinRank(2)(req: any, res: any, next: any);
       expect(next).toHaveBeenCalledWith();
     }
   });
@@ -480,7 +480,7 @@ describe('requireMinRank', () => {
 describe('New role permissions (v2.0)', () => {
   it('hr_staff can manage HR but cannot manage leads', () => {
     const { req, res, next } = createMocks({ role: 'hr_staff' });
-    requirePermission('manage_hr')(req, res, next);
+    requirePermission('manage_hr')(req: any, res: any, next: any);
     expect(next).toHaveBeenCalledWith();
 
     const { req: r2, res: r2res, next: n2 } = createMocks({ role: 'hr_staff' });
@@ -490,7 +490,7 @@ describe('New role permissions (v2.0)', () => {
 
   it('accounts_staff can approve commissions but cannot manage leads', () => {
     const { req, res, next } = createMocks({ role: 'accounts_staff' });
-    requirePermission('approve_commission')(req, res, next);
+    requirePermission('approve_commission')(req: any, res: any, next: any);
     expect(next).toHaveBeenCalledWith();
 
     const { req: r2, res: r2res, next: n2 } = createMocks({ role: 'accounts_staff' });
@@ -500,7 +500,7 @@ describe('New role permissions (v2.0)', () => {
 
   it('property_owner can manage maintenance but cannot manage HR', () => {
     const { req, res, next } = createMocks({ role: 'property_owner' });
-    requirePermission('manage_maintenance')(req, res, next);
+    requirePermission('manage_maintenance')(req: any, res: any, next: any);
     expect(next).toHaveBeenCalledWith();
 
     const { req: r2, res: r2res, next: n2 } = createMocks({ role: 'property_owner' });
@@ -511,7 +511,7 @@ describe('New role permissions (v2.0)', () => {
   it('tenant can submit maintenance and pay rent', () => {
     for (const perm of ['submit_maintenance', 'pay_rent_online', 'view_own_lease']) {
       const { req, res, next } = createMocks({ role: 'tenant' });
-      requirePermission(perm)(req, res, next);
+      requirePermission(perm)(req: any, res: any, next: any);
       expect(next).toHaveBeenCalledWith();
     }
   });
@@ -529,7 +529,7 @@ describe('New role permissions (v2.0)', () => {
     expect(roleHasPermission('guest', 'manage_properties')).toBe(false);
 
     const { req, res, next } = createMocks({ role: 'guest' });
-    requirePermission('view_leads')(req, res, next);
+    requirePermission('view_leads')(req: any, res: any, next: any);
     expect(next).toHaveBeenCalledWith(expect.objectContaining({ statusCode: 403 }));
 
     const { req: r2, res: r2res, next: n2 } = createMocks({ role: 'guest' });

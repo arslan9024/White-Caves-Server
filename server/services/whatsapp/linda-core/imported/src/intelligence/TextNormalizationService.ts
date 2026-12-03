@@ -18,7 +18,7 @@ export class TextNormalizationService {
     try {
       // Use NFC (Composed form): é = e + ´
       return text.normalize('NFC');
-    } catch (error) {
+    } catch (error: any) {
       console.warn('⚠️ Unicode normalization error:', error.message);
       return text;
     }
@@ -36,7 +36,7 @@ export class TextNormalizationService {
         .replace(/[\u200B\u200C\u200D\uFEFF]/g, '')  // Zero-width chars
         .replace(/[\u202A\u202B\u202C\u202D\u202E]/g, '')  // Directional marks
         .replace(/[\u061C]/g, '');  // Arabic letter mark
-    } catch (error) {
+    } catch (error: any) {
       console.warn('⚠️ Zero-width stripping error:', error.message);
       return text;
     }
@@ -54,7 +54,7 @@ export class TextNormalizationService {
       
       // Check for emoji variation selectors (VS-16, VS-15) and preserve them
       return codePoints.join('');
-    } catch (error) {
+    } catch (error: any) {
       console.warn('⚠️ Emoji validation error:', error.message);
       return text;
     }
@@ -70,7 +70,7 @@ export class TextNormalizationService {
       return text
         .replace(/\r\n/g, '\n')  // CRLF -> LF
         .replace(/\r/g, '\n');   // CR -> LF
-    } catch (error) {
+    } catch (error: any) {
       console.warn('⚠️ Line ending normalization error:', error.message);
       return text;
     }
@@ -86,7 +86,7 @@ export class TextNormalizationService {
       return text
         .replace(/^[\s\u00A0\u2000-\u200B\u202F\u205F\u3000]+/, '')  // Leading
         .replace(/[\s\u00A0\u2000-\u200B\u202F\u205F\u3000]+$/, '');  // Trailing
-    } catch (error) {
+    } catch (error: any) {
       console.warn('⚠️ Whitespace trim error:', error.message);
       return text;
     }
@@ -135,7 +135,7 @@ export class TextNormalizationService {
       
       // Default to English/Latin
       return 'en';
-    } catch (error) {
+    } catch (error: any) {
       console.warn('⚠️ Language detection error:', error.message);
       return 'unknown';
     }
@@ -150,7 +150,7 @@ export class TextNormalizationService {
     try {
       const rtlChars = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]/;
       return rtlChars.test(text);
-    } catch (error) {
+    } catch (error: any) {
       console.warn('⚠️ RTL detection error:', error.message);
       return false;
     }
@@ -178,7 +178,7 @@ export class TextNormalizationService {
       }
       
       return result;
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Sanitization error:', error.message);
       return '';
     }
@@ -194,7 +194,7 @@ export class TextNormalizationService {
       const emojiRegex = /(\u00a9|\u00ae|[\u2000-\u3300]|\ud83c[\ud000-\udfff]|\ud83d[\ud000-\udfff]|\ud83e[\ud000-\udfff])/g;
       const matches = text.match(emojiRegex);
       return matches ? [...new Set(matches)] : [];
-    } catch (error) {
+    } catch (error: any) {
       console.warn('⚠️ Emoji extraction error:', error.message);
       return [];
     }
@@ -246,7 +246,7 @@ export class TextNormalizationService {
         length: char.length,
         isEmoji: this.isEmoji(char),
       };
-    } catch (error) {
+    } catch (error: any) {
       return { char, error: error.message };
     }
   }

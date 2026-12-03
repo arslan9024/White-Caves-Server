@@ -9,7 +9,7 @@ const router = express.Router();
  * GET /api/signatures/:contractId/status
  * Get signature status for a contract
  */
-router.get('/:contractId/status', async (req, res) => {
+router.get('/:contractId/status', async (req: any, res: any) => {
   try {
     const { contractId } = req.params;
 
@@ -19,7 +19,7 @@ router.get('/:contractId/status', async (req, res) => {
       success: true,
       data: status
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error getting signature status:', error);
     res.status(500).json({
       success: false,
@@ -32,7 +32,7 @@ router.get('/:contractId/status', async (req, res) => {
  * GET /api/signatures/:contractId/stats
  * Get signature statistics
  */
-router.get('/:contractId/stats', async (req, res) => {
+router.get('/:contractId/stats', async (req: any, res: any) => {
   try {
     const { contractId } = req.params;
 
@@ -42,7 +42,7 @@ router.get('/:contractId/stats', async (req, res) => {
       success: true,
       data: stats
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error getting signature stats:', error);
     res.status(500).json({
       success: false,
@@ -55,7 +55,7 @@ router.get('/:contractId/stats', async (req, res) => {
  * GET /api/signatures/:contractId/audit
  * Get audit trail for a contract
  */
-router.get('/:contractId/audit', async (req, res) => {
+router.get('/:contractId/audit', async (req: any, res: any) => {
   try {
     const { contractId } = req.params;
 
@@ -65,7 +65,7 @@ router.get('/:contractId/audit', async (req, res) => {
       success: true,
       data: auditTrail
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error getting audit trail:', error);
     res.status(500).json({
       success: false,
@@ -78,7 +78,7 @@ router.get('/:contractId/audit', async (req, res) => {
  * POST /api/signatures/:signatureId/resend
  * Resend signing request
  */
-router.post('/:signatureId/resend', async (req, res) => {
+router.post('/:signatureId/resend', async (req: any, res: any) => {
   try {
     const { signatureId } = req.params;
 
@@ -94,7 +94,7 @@ router.post('/:signatureId/resend', async (req, res) => {
       success: true,
       data: request
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error resending signature request:', error);
     res.status(500).json({
       success: false,
@@ -107,7 +107,7 @@ router.post('/:signatureId/resend', async (req, res) => {
  * POST /api/signatures/:signatureId/cancel
  * Cancel signature request
  */
-router.post('/:signatureId/cancel', async (req, res) => {
+router.post('/:signatureId/cancel', async (req: any, res: any) => {
   try {
     const { signatureId } = req.params;
 
@@ -117,7 +117,7 @@ router.post('/:signatureId/cancel', async (req, res) => {
       success: true,
       data: signature
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error cancelling signature request:', error);
     res.status(500).json({
       success: false,
@@ -130,7 +130,7 @@ router.post('/:signatureId/cancel', async (req, res) => {
  * POST /api/signatures/batch/request
  * Create multiple signature requests at once
  */
-router.post('/batch/request', async (req, res) => {
+router.post('/batch/request', async (req: any, res: any) => {
   try {
     const { contractId, signers } = req.body;
 
@@ -163,7 +163,7 @@ router.post('/batch/request', async (req, res) => {
         requests
       }
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error creating batch signature requests:', error);
     res.status(500).json({
       success: false,
@@ -176,7 +176,7 @@ router.post('/batch/request', async (req, res) => {
  * GET /api/signatures/user/:userEmail/pending
  * Get pending signatures for a user
  */
-router.get('/user/:userEmail/pending', async (req, res) => {
+router.get('/user/:userEmail/pending', async (req: any, res: any) => {
   try {
     const { userEmail } = req.params;
 
@@ -186,7 +186,7 @@ router.get('/user/:userEmail/pending', async (req, res) => {
       success: true,
       data: signatures
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error getting pending signatures:', error);
     res.status(500).json({
       success: false,
@@ -199,7 +199,7 @@ router.get('/user/:userEmail/pending', async (req, res) => {
  * POST /api/signatures/bulk/status
  * Get signature status for multiple contracts
  */
-router.post('/bulk/status', async (req, res) => {
+router.post('/bulk/status', async (req: any, res: any) => {
   try {
     const { contractIds } = req.body;
 
@@ -218,7 +218,7 @@ router.post('/bulk/status', async (req, res) => {
       success: true,
       data: statusMap
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error getting bulk signature status:', error);
     res.status(500).json({
       success: false,

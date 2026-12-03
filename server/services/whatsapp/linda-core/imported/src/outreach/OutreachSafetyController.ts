@@ -44,7 +44,7 @@ export class OutreachSafetyController {
       fs.mkdirSync(path.dirname(this.stateFile), { recursive: true });
       fs.writeFileSync(this.stateFile, JSON.stringify(state, null, 2), 'utf8');
       logger.warn(`🛑 Cold outreach PAUSED: ${reason}`);
-    } catch (err) {
+    } catch (err: any) {
       logger.error(`Failed to save pause state: ${err.message}`);
     }
     return state;
@@ -59,7 +59,7 @@ export class OutreachSafetyController {
       fs.mkdirSync(path.dirname(this.stateFile), { recursive: true });
       fs.writeFileSync(this.stateFile, JSON.stringify(state, null, 2), 'utf8');
       logger.info('🟢 Cold outreach RESUMED');
-    } catch (err) {
+    } catch (err: any) {
       logger.error(`Failed to save resume state: ${err.message}`);
     }
     return state;

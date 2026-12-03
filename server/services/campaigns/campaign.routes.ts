@@ -40,7 +40,7 @@ router.get('/leads', async (req: Request, res: Response) => {
     });
 
     res.json({ count: leads.length, stream: streamParam ?? 'ALL', leads });
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({ error: (err as Error).message });
   }
 });
@@ -96,7 +96,7 @@ router.post('/leads/import', async (req: Request, res: Response) => {
       stream: targetStream,
       batchName: batchName ?? null,
     });
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({ error: (err as Error).message });
   }
 });
@@ -108,7 +108,7 @@ router.post('/sync-sheets', async (_req: Request, res: Response) => {
   try {
     const result = await syncService.syncToGoogleSheets();
     res.json(result);
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({ error: (err as Error).message });
   }
 });
@@ -125,7 +125,7 @@ router.get('/export-workbook', async (_req: Request, res: Response) => {
     );
     res.setHeader('Content-Disposition', 'attachment; filename="white-caves-campaigns.xlsx"');
     res.send(buffer);
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({ error: (err as Error).message });
   }
 });

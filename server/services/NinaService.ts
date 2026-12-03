@@ -279,7 +279,7 @@ export class NinaService {
 
       const timeoutPromise = new Promise<boolean>(resolve => setTimeout(() => resolve(false), 500));
       return await Promise.race([dbPromise, timeoutPromise]);
-    } catch (err) {
+    } catch (err: any) {
       console.warn('[Nina] Database lead creation notice:', err);
       return false;
     }
@@ -303,7 +303,7 @@ export class NinaService {
         try {
           await client.sendMessage(msg.from, result.replyMessage);
           console.log(`[Nina] Auto-replied to ${msg.from}`);
-        } catch (err) {
+        } catch (err: any) {
           console.error('[Nina] Failed to send auto-reply:', err);
         }
       }

@@ -114,7 +114,7 @@ export class AdvancedResponseGenerator {
         confidence: this.calculateConfidence(message, context),
         source: 'generated',
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Response generation error:', error.message);
       return {
         text: this.selectRandom(this.fallbackResponses),
@@ -141,7 +141,7 @@ export class AdvancedResponseGenerator {
       }
 
       return result;
-    } catch (error) {
+    } catch (error: any) {
       console.warn('⚠️ Entity injection error:', error.message);
       return template;
     }
@@ -196,7 +196,7 @@ export class AdvancedResponseGenerator {
 
       // Cap at 1.0
       return Math.min(score, 1.0);
-    } catch (error) {
+    } catch (error: any) {
       return 0.5;
     }
   }
@@ -220,7 +220,7 @@ export class AdvancedResponseGenerator {
 
       this.templates[intent] = templates;
       return true;
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Error adding templates:', error.message);
       return false;
     }
@@ -249,7 +249,7 @@ export class AdvancedResponseGenerator {
           naturalness: this.scoreNaturalness(response.text),
         },
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Error with quality scoring:', error.message);
       return null;
     }
@@ -273,7 +273,7 @@ export class AdvancedResponseGenerator {
       const matchCount = words.filter(w => response.toLowerCase().includes(w)).length;
       
       return Math.min((matchCount / Math.max(words.length, 1)) * 0.9 + 0.1, 1.0);
-    } catch (error) {
+    } catch (error: any) {
       return 0.5;
     }
   }
@@ -289,7 +289,7 @@ export class AdvancedResponseGenerator {
 
       const score = (hasEntities ? 0.3 : 0) + (isLongEnough ? 0.4 : 0) + (hasEnding ? 0.3 : 0);
       return score;
-    } catch (error) {
+    } catch (error: any) {
       return 0.5;
     }
   }
@@ -312,7 +312,7 @@ export class AdvancedResponseGenerator {
       } else {
         return 0.6;
       }
-    } catch (error) {
+    } catch (error: any) {
       return 0.5;
     }
   }
@@ -334,7 +334,7 @@ export class AdvancedResponseGenerator {
       if (/I|we/i.test(response)) score += 0.1;
 
       return Math.max(0, Math.min(score, 1.0));
-    } catch (error) {
+    } catch (error: any) {
       return 0.5;
     }
   }

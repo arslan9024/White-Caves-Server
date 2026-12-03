@@ -74,7 +74,7 @@ export const sendMessage = async (req: Request, res: Response) => {
         channel: 'LINDA_WHATSAPP',
       },
     });
-  } catch (err) {
+  } catch (err: any) {
     res
       .status(500)
       .json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' });
@@ -136,7 +136,7 @@ export const broadcastMessages = async (req: Request, res: Response) => {
         if (mode === 'shadow') emitLindaParitySnapshot(buildLindaParitySnapshot('route_broadcast', linda, mode));
       })
       .catch(err => log.error('[Linda] Broadcast error:', err));
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' });
   }
 };
@@ -216,7 +216,7 @@ export const webhookIngestion = async (req: Request, res: Response) => {
       success: true,
       data: { messages: processedMessages, count: processedMessages.length },
     });
-  } catch (err) {
+  } catch (err: any) {
     res
       .status(500)
       .json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' });
@@ -258,7 +258,7 @@ export const getConversations = async (req: Request, res: Response) => {
     const { messageBridge } = await getOrInitLindaRuntime();
     const conversations = await messageBridge.getConversations();
     res.json({ success: true, data: { conversations, count: conversations.length, source: 'in-process' } });
-  } catch (err) {
+  } catch (err: any) {
     res
       .status(500)
       .json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' });
@@ -297,7 +297,7 @@ export const getConversationHistory = async (req: Request, res: Response) => {
     const history = await messageBridge.getConversationHistory(phoneNumber, limit);
 
     res.json({ success: true, data: { phoneNumber, messages: history, count: history.length, source: 'in-process' } });
-  } catch (err) {
+  } catch (err: any) {
     res
       .status(500)
       .json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' });
@@ -330,7 +330,7 @@ export const getGorahaSavedStatus = async (req: Request, res: Response) => {
         details: goraha.error || null,
       },
     });
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' });
   }
 };

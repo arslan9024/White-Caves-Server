@@ -8,7 +8,7 @@ import User from '../models/User.js';
 
 const router = express.Router();
 
-router.get('/stats', async (req, res) => {
+router.get('/stats', async (req: any, res: any) => {
   try {
     const [employees, users, properties, leads, tenancyDeals, salesDeals] = await Promise.all([
       Employee.countDocuments(),
@@ -50,12 +50,12 @@ router.get('/stats', async (req, res) => {
         dealStats
       }
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.delete('/clear', async (req, res) => {
+router.delete('/clear', async (req: any, res: any) => {
   try {
     const [employees, users, properties, leads, tenancyDeals, salesDeals] = await Promise.all([
       Employee.deleteMany({}),
@@ -78,7 +78,7 @@ router.delete('/clear', async (req, res) => {
         salesDeals: salesDeals.deletedCount
       }
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });

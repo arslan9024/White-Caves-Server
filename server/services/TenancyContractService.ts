@@ -43,7 +43,7 @@ class TenancyContractService {
         referenceNumber: contract.referenceNumber,
         message: 'Draft contract created successfully',
       };
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Error creating draft: ${error.message}`);
     }
   }
@@ -64,7 +64,7 @@ class TenancyContractService {
 
       await contract.save();
       return { success: true, message: 'Contract updated successfully' };
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Error updating draft: ${error.message}`);
     }
   }
@@ -117,7 +117,7 @@ class TenancyContractService {
         contractId: contract._id,
         referenceNumber: contract.referenceNumber,
       };
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Error generating PDF: ${error.message}`);
     }
   }
@@ -168,7 +168,7 @@ class TenancyContractService {
         landlordSignUrl,
         tenantSignUrl,
       };
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Error requesting signatures: ${error.message}`);
     }
   }
@@ -217,7 +217,7 @@ class TenancyContractService {
         message: `${isLandlord ? 'Landlord' : 'Tenant'} signature recorded successfully`,
         fullySignedStatus: contract.isFullySigned(),
       };
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Error recording signature: ${error.message}`);
     }
   }
@@ -244,7 +244,7 @@ class TenancyContractService {
         leaseEnd: contract.tenancyTerms?.leaseEndDate,
         rentAmount: contract.tenancyTerms?.rentAmount,
       };
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Error retrieving contract: ${error.message}`);
     }
   }
@@ -264,7 +264,7 @@ class TenancyContractService {
         generatedAt: contract.pdfDocument?.generatedAt,
         auditTrail: contract.auditTrail,
       };
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Error getting contract status: ${error.message}`);
     }
   }
@@ -280,7 +280,7 @@ class TenancyContractService {
         contract.addAuditEntry(action, performedBy, details, ipAddress);
         await contract.save();
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error adding audit entry:', error);
     }
   }
@@ -294,7 +294,7 @@ class TenancyContractService {
         fileName: contract.pdfDocument?.fileName,
         referenceNumber: contract.referenceNumber,
       };
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Error downloading contract: ${error.message}`);
     }
   }
@@ -319,7 +319,7 @@ class TenancyContractService {
         total,
         page: Math.floor((filters.skip || 0) / (filters.limit || 50)) + 1,
       };
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Error listing contracts: ${error.message}`);
     }
   }

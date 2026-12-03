@@ -40,7 +40,7 @@ class MessageTemplateEngine {
       this.initialized = true;
       logger.info('Message Template Engine initialized successfully');
       return { success: true, message: 'Template engine ready' };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to initialize template engine', { error: error.message });
       throw error;
     }
@@ -123,7 +123,7 @@ class MessageTemplateEngine {
       logger.info('Template created', { templateId, name: template.name });
 
       return { success: true, templateId, template };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to create template', { error: error.message });
       throw error;
     }
@@ -152,7 +152,7 @@ class MessageTemplateEngine {
       logger.info('Template registered', { templateId, name: template.name });
 
       return { success: true, templateId, template };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to register template', { error: error.message });
       throw error;
     }
@@ -251,7 +251,7 @@ class MessageTemplateEngine {
         templateId,
         content
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to render template', { error: error.message });
       throw error;
     }
@@ -306,7 +306,7 @@ class MessageTemplateEngine {
         messages: results,
         duration
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to render batch templates', { error: error.message });
       throw error;
     }
@@ -361,7 +361,7 @@ class MessageTemplateEngine {
       logger.info('Template updated', { templateId });
 
       return { success: true, templateId, template };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to update template', { error: error.message });
       throw error;
     }
@@ -380,7 +380,7 @@ class MessageTemplateEngine {
       logger.info('Template deleted', { templateId });
 
       return { success: true, templateId };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to delete template', { error: error.message });
       throw error;
     }
@@ -459,7 +459,7 @@ class MessageTemplateEngine {
       }
 
       return { valid: true };
-    } catch (error) {
+    } catch (error: any) {
       return { valid: false, error: error.message };
     }
   }

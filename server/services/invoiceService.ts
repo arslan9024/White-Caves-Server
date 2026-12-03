@@ -134,7 +134,7 @@ export const generateTaxInvoice = async (
 
       stream.on('error', reject);
     });
-  } catch (error) {
+  } catch (error: any) {
     logger.error('Failed to generate tax invoice', error);
     throw error;
   }
@@ -234,7 +234,7 @@ export async function generateInvoice(
 
         stream.on('error', reject);
       });
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to generate invoice', error);
       return false;
     }

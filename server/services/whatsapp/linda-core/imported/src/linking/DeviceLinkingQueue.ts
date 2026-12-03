@@ -62,7 +62,7 @@ class DeviceLinkingQueue {
 
       this.logBot(`[Queue] ✅ Added to queue: ${phoneNumber} (Position: ${this.queue.indexOf(device) + 1}/${this.queue.length})`, 'success');
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logBot(`[Queue] Add error: ${error.message}`, 'error');
       return false;
     }
@@ -108,7 +108,7 @@ class DeviceLinkingQueue {
       this.displayQueueStatus();
 
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logBot(`[Queue] Start linking error: ${error.message}`, 'error');
       return false;
     }
@@ -145,7 +145,7 @@ class DeviceLinkingQueue {
 
       this.displayQueueStatus();
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logBot(`[Queue] Complete linking error: ${error.message}`, 'error');
       return false;
     }
@@ -170,7 +170,7 @@ class DeviceLinkingQueue {
       this.activeLinks.delete(phoneNumber);
       this.displayQueueStatus();
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logBot(`[Queue] Fail linking error: ${error.message}`, 'error');
       return false;
     }

@@ -63,7 +63,7 @@ export async function bootSimsStaggered(
         bootedAtMs: Date.now() - bootStart,
       });
       log.info(`SIM ${sim.label} booted successfully in ${Date.now() - bootStart}ms`);
-    } catch (err) {
+    } catch (err: any) {
       const errorMessage = err instanceof Error ? err.message : String(err);
       log.error(`SIM ${sim.label} boot FAILED: ${errorMessage}`);
       results.push({

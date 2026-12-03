@@ -74,7 +74,7 @@ export async function notifyFullySignedContract(contract) {
     if (contract.tenantInfo?.mobileNumber) {
       await NotificationService.sendWhatsApp(contract.tenantInfo.mobileNumber, message);
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error notifying parties:', error);
   }
 }

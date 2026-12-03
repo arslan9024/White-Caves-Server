@@ -181,7 +181,7 @@ function callGroqAPI(
             const content = parsed.choices?.[0]?.message?.content;
             if (!content) return reject(new Error('Empty response from Groq'));
             resolve(content);
-          } catch (e) {
+          } catch (e: any) {
             reject(e);
           }
         });
@@ -293,7 +293,7 @@ export async function generateDocumentDraft(
       generatedBy:  'ai_groq',
       modelUsed:    GROQ_MODEL,
     };
-  } catch (err) {
+  } catch (err: any) {
     console.error('[AIDrafter] Groq API error, falling back to template:', err instanceof Error ? err.message : err);
     const draft = templateFallback(input);
     return {

@@ -85,7 +85,7 @@ export async function handleAdminCommand(msg, { adminConfigModule, analyticsModu
       default:
         await msg.reply(`❓ Unknown admin action: ${action}\nTry: /admin help`);
     }
-  } catch (error) {
+  } catch (error: any) {
     await msg.reply(`❌ Admin command error: ${error.message}`);
   }
 }
@@ -124,7 +124,7 @@ export async function handleReportCommand(msg, reportGeneratorModule) {
 ✅ Success Rate: ${summary.metrics.successRate}
 ❌ Errors: ${summary.metrics.errorCount}
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
-  } catch (error) {
+  } catch (error: any) {
     await msg.reply(`❌ Report error: ${error.message}`);
   }
 }
@@ -143,7 +143,7 @@ export async function handleDashboardCommand(msg, analyticsModule) {
 🎯 Health: ${snapshot.systemHealth.status} (${snapshot.systemHealth.score}%)
 ❌ Errors: ${snapshot.systemHealth.errorCount}
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
-  } catch (error) {
+  } catch (error: any) {
     await msg.reply(`❌ Dashboard error: ${error.message}`);
   }
 }
@@ -199,7 +199,7 @@ export async function handleGorahaVerification(msg, client, gorahaRef, logBot) {
 
     await msg.reply(resultMessage);
     logBot('Verification results sent to user', 'success');
-  } catch (error) {
+  } catch (error: any) {
     logBot(`❌ Verification error: ${error.message}`, 'error');
     await msg.reply(`❌ Verification failed: ${error.message}`);
   }

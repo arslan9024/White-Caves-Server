@@ -138,7 +138,7 @@ class SentimentAnalyzer {
         },
         label: this._getSentimentLabel(sentiment),
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error(`❌ Sentiment analysis failed: ${error.message}`);
       return {
         sentiment: 0,
@@ -210,7 +210,7 @@ class SentimentAnalyzer {
         messagesAnalyzed: sentiments.length,
         recommendation: this._getRecommendation(mood, trendDirection),
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error(`❌ Sentiment trend analysis failed: ${error.message}`);
       return {
         trend: "unknown",
@@ -266,7 +266,7 @@ class SentimentAnalyzer {
       }
 
       return alert;
-    } catch (error) {
+    } catch (error: any) {
       console.error(`❌ Sentiment alert check failed: ${error.message}`);
       return null;
     }

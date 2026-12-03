@@ -79,7 +79,7 @@ class AdminConfigInterface {
 
       logger.info('✅ Admin Configuration Interface initialized');
       return true;
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`❌ Failed to initialize AdminConfigInterface: ${error.message}`);
       return false;
     }
@@ -98,7 +98,7 @@ class AdminConfigInterface {
       }
 
       return { authorized: true };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`❌ Error verifying admin access: ${error.message}`);
       return { authorized: false, error: error.message };
     }
@@ -137,7 +137,7 @@ class AdminConfigInterface {
 
       await this.persistConfig();
       return { success: true, handler: handlerConfig };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`❌ Error configuring handler: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -167,7 +167,7 @@ class AdminConfigInterface {
 
       await this.persistConfig();
       return { success: true, feature: featureConfig };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`❌ Error setting feature flag: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -190,7 +190,7 @@ class AdminConfigInterface {
 
       await this.persistConfig();
       return { success: true, admins: this.config.users.admins };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`❌ Error managing admin: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -220,7 +220,7 @@ class AdminConfigInterface {
 
       await this.persistConfig();
       return { success: true, [listType]: list };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`❌ Error managing user list: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -242,7 +242,7 @@ class AdminConfigInterface {
 
       await this.persistConfig();
       return { success: true, template: this.config.messaging.templates[templateName] };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`❌ Error updating template: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -264,7 +264,7 @@ class AdminConfigInterface {
 
       await this.persistConfig();
       return { success: true, rateLimit: this.config.security.rateLimit };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`❌ Error configuring rate limit: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -286,7 +286,7 @@ class AdminConfigInterface {
         security: this.config.security,
         monitoring: this.config.monitoring
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`❌ Error getting configuration: ${error.message}`);
       return null;
     }
@@ -322,7 +322,7 @@ class AdminConfigInterface {
       }
 
       return true;
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`❌ Error checking user authorization: ${error.message}`);
       return false;
     }
@@ -348,7 +348,7 @@ class AdminConfigInterface {
       }
 
       return logs.slice(-limit).reverse();
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`❌ Error getting audit log: ${error.message}`);
       return [];
     }
@@ -374,7 +374,7 @@ class AdminConfigInterface {
       fs.writeFileSync(this.auditLogPath, JSON.stringify(auditData, null, 2));
 
       return { success: true };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`❌ Failed to persist config: ${error.message}`);
       return { success: false };
     }
@@ -400,7 +400,7 @@ class AdminConfigInterface {
       }
 
       logger.info(`📋 Audit: ${action} - ${description}`);
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`❌ Error logging audit: ${error.message}`);
     }
   }

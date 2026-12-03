@@ -50,7 +50,7 @@ export function sanitizeSessionLocks(sessionDir: string): SanitizeResult[] {
         fs.unlinkSync(fullPath);
         result.deleted = true;
       }
-    } catch (err) {
+    } catch (err: any) {
       if ((err as NodeJS.ErrnoException).code === 'ENOENT') {
         // File does not exist — expected after a clean shutdown
       } else {

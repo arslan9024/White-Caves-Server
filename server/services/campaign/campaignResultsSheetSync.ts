@@ -56,7 +56,7 @@ function getSheetsClient(): sheets_v4.Sheets | null {
     });
     cachedSheetsClient = google.sheets({ version: 'v4', auth });
     return cachedSheetsClient;
-  } catch (err) {
+  } catch (err: any) {
     log.error('Failed initializing Google Sheets client', err);
     return null;
   }
@@ -101,7 +101,7 @@ export async function appendCampaignOutboundRow(payload: OutboundLogPayload): Pr
         values: [row],
       },
     });
-  } catch (err) {
+  } catch (err: any) {
     log.warn(`Google Sheet append failed for ${payload.recipientMobile}:`, err instanceof Error ? err.message : String(err));
   }
 }
@@ -144,7 +144,7 @@ export async function appendDailyCampaignSummaryRow(summary: DailySummaryPayload
       },
     });
     log.info(`Appended Daily Summary for ${dateGst} to Google Sheets`);
-  } catch (err) {
+  } catch (err: any) {
     log.error('Failed appending Daily Summary to Google Sheet', err);
   }
 }
@@ -192,7 +192,7 @@ export async function upsertDailyCampaignSummaryRow(summary: DailySummaryPayload
       });
     }
     return true;
-  } catch (err) {
+  } catch (err: any) {
     log.warn(`Google Sheet Daily_Summary upsert failed for ${dateGst}:`, err instanceof Error ? err.message : String(err));
     return false;
   }

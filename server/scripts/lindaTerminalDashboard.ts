@@ -141,7 +141,7 @@ async function main(): Promise<void> {
       try {
         const code = await engine.requestPairingCode(rest[0]);
         console.log(`\n[PAIRING CODE] ${code}\n`);
-      } catch (err) {
+      } catch (err: any) {
         console.error('[Pairing Error]', err instanceof Error ? err.message : err);
       }
     } else if (cmd === 's' && rest.length >= 2) {
@@ -149,7 +149,7 @@ async function main(): Promise<void> {
       try {
         const id = await engine.sendMessage(to, msgParts.join(' '));
         console.log(`[SENT] -> ${to} (id: ${id})`);
-      } catch (err) {
+      } catch (err: any) {
         console.error('[Send Error]', err instanceof Error ? err.message : err);
       }
     } else {

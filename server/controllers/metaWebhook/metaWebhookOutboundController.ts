@@ -66,7 +66,7 @@ export const sendMessageHandler = async (req: Request, res: Response) => {
         channel: 'META_API',
       },
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('[Meta Webhook] Error sending message:', error);
     res.status(500).json({
       success: false,
@@ -136,7 +136,7 @@ export const sendTemplateHandler = async (req: Request, res: Response) => {
         channel: 'META_API',
       },
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('[Meta Webhook] Error sending template:', error);
     res.status(500).json({
       success: false,
@@ -166,7 +166,7 @@ export const getStatusHandler = async (_req: Request, res: Response) => {
         timestamp: new Date(),
       },
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('[Meta Webhook] Error getting status:', error);
     res.status(500).json({
       success: false,
@@ -224,7 +224,7 @@ export const sendImageHandler = async (req: Request, res: Response) => {
         channel: 'META_API',
       },
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('[Meta Webhook] Error sending image:', error);
     res.status(500).json({
       success: false,

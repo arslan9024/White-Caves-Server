@@ -27,7 +27,7 @@ export const methodsPart1 = {
       this.initialized = true;
       logger.info('Conversation Intelligence Engine initialized successfully');
       return { success: true, message: 'Intelligence engine ready' };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to initialize intelligence engine', { error: error.message });
       throw error;
     }
@@ -72,7 +72,7 @@ export const methodsPart1 = {
           messageId: message.id
         }
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Error processing message', { error: error.message });
       return {
         success: false,
@@ -137,7 +137,7 @@ export const methodsPart1 = {
         conversationId,
         analysis
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to analyze conversation', { error: error.message });
       throw error;
     }

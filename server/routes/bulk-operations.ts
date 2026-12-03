@@ -7,7 +7,7 @@ const router = express.Router();
  * POST /api/bulk/status-update
  * Update status for multiple properties
  */
-router.post('/status-update', async (req, res) => {
+router.post('/status-update', async (req: any, res: any) => {
   try {
     const { propertyIds, newStatus } = req.body;
 
@@ -32,7 +32,7 @@ router.post('/status-update', async (req, res) => {
       success: true,
       data: result,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Bulk status update error:', error);
     res.status(500).json({
       success: false,
@@ -45,7 +45,7 @@ router.post('/status-update', async (req, res) => {
  * POST /api/bulk/price-update
  * Update prices for multiple properties
  */
-router.post('/price-update', async (req, res) => {
+router.post('/price-update', async (req: any, res: any) => {
   try {
     const { propertyIds, priceUpdate } = req.body;
 
@@ -70,7 +70,7 @@ router.post('/price-update', async (req, res) => {
       success: true,
       data: result,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Bulk price update error:', error);
     res.status(500).json({
       success: false,
@@ -83,7 +83,7 @@ router.post('/price-update', async (req, res) => {
  * POST /api/bulk/furnishing-update
  * Update furnishing type for multiple properties
  */
-router.post('/furnishing-update', async (req, res) => {
+router.post('/furnishing-update', async (req: any, res: any) => {
   try {
     const { propertyIds, furnishing } = req.body;
 
@@ -108,7 +108,7 @@ router.post('/furnishing-update', async (req, res) => {
       success: true,
       data: result,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Bulk furnishing update error:', error);
     res.status(500).json({
       success: false,
@@ -121,7 +121,7 @@ router.post('/furnishing-update', async (req, res) => {
  * POST /api/bulk/tags-update
  * Update tags for multiple properties
  */
-router.post('/tags-update', async (req, res) => {
+router.post('/tags-update', async (req: any, res: any) => {
   try {
     const { propertyIds, tags, operation } = req.body;
 
@@ -150,7 +150,7 @@ router.post('/tags-update', async (req, res) => {
       success: true,
       data: result,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Bulk tags update error:', error);
     res.status(500).json({
       success: false,
@@ -163,7 +163,7 @@ router.post('/tags-update', async (req, res) => {
  * POST /api/bulk/notify
  * Send notifications for multiple properties
  */
-router.post('/notify', async (req, res) => {
+router.post('/notify', async (req: any, res: any) => {
   try {
     const { propertyIds, message, type } = req.body;
 
@@ -192,7 +192,7 @@ router.post('/notify', async (req, res) => {
       success: true,
       data: result,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Bulk notification error:', error);
     res.status(500).json({
       success: false,
@@ -205,7 +205,7 @@ router.post('/notify', async (req, res) => {
  * POST /api/bulk/delete
  * Soft delete multiple properties
  */
-router.post('/delete', async (req, res) => {
+router.post('/delete', async (req: any, res: any) => {
   try {
     const { propertyIds } = req.body;
 
@@ -223,7 +223,7 @@ router.post('/delete', async (req, res) => {
       success: true,
       data: result,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Bulk delete error:', error);
     res.status(500).json({
       success: false,
@@ -236,7 +236,7 @@ router.post('/delete', async (req, res) => {
  * GET /api/bulk/history
  * Get operation history
  */
-router.get('/history', async (req, res) => {
+router.get('/history', async (req: any, res: any) => {
   try {
     const { limit } = req.query;
     const result = await BulkOperationsService.getOperationHistory(
@@ -247,7 +247,7 @@ router.get('/history', async (req, res) => {
       success: true,
       data: result,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('History retrieval error:', error);
     res.status(500).json({
       success: false,
@@ -260,7 +260,7 @@ router.get('/history', async (req, res) => {
  * POST /api/bulk/undo
  * Undo last operation
  */
-router.post('/undo', async (req, res) => {
+router.post('/undo', async (req: any, res: any) => {
   try {
     const result = await BulkOperationsService.undoLastOperation();
 
@@ -268,7 +268,7 @@ router.post('/undo', async (req, res) => {
       success: true,
       data: result,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Undo error:', error);
     res.status(500).json({
       success: false,

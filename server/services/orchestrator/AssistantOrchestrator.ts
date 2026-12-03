@@ -176,7 +176,7 @@ class AssistantOrchestrator extends EventEmitter {
             );
           });
         }
-      } catch (err) {
+      } catch (err: any) {
         console.error(
           `[Orchestrator] Sync handler error on "${event}":`,
           err instanceof Error ? err.message : err

@@ -58,7 +58,7 @@ export const getStatus = async (_req: Request, res: Response) => {
         })),
       },
     });
-  } catch (err) {
+  } catch (err: any) {
     res
       .status(500)
       .json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' });
@@ -107,7 +107,7 @@ export const getQr = async (_req: Request, res: Response) => {
     }
 
     res.json({ success: true, data: { qr, rawQr: qr, isConnected: false } });
-  } catch (err) {
+  } catch (err: any) {
     res
       .status(500)
       .json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' });
@@ -128,7 +128,7 @@ export const connectLinda = async (req: Request, res: Response) => {
       data: result,
       message: `Linda initialization started for ${result.account} — poll /api/linda/pool/${encodeURIComponent(result.account)}/qr for live QR`,
     });
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({
       success: false,
       error: err instanceof Error ? err.message : 'Initialization failed',
@@ -145,7 +145,7 @@ export const disconnectLinda = async (req: Request, res: Response) => {
       await legacy.disconnect();
     }
     res.json({ success: true, message: `Linda (${targetPhone}) disconnected` });
-  } catch (err) {
+  } catch (err: any) {
     res
       .status(500)
       .json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' });
@@ -170,7 +170,7 @@ export const getStats = async (_req: Request, res: Response) => {
       },
       timestamp: new Date(),
     });
-  } catch (err) {
+  } catch (err: any) {
     res
       .status(500)
       .json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' });
@@ -203,7 +203,7 @@ export const getSessions = async (_req: Request, res: Response) => {
       messagesReceived: acc.messagesReceived,
     }));
     res.json({ success: true, data: { sessions, total: sessions.length } });
-  } catch (err) {
+  } catch (err: any) {
     res
       .status(500)
       .json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' });
@@ -243,7 +243,7 @@ export const readyCheck = async (_req: Request, res: Response) => {
       success: true,
       message: `Linda is ready (${poolTelemetry.connectedCount}/${poolTelemetry.poolSize} SIM lines connected)`,
     });
-  } catch (err) {
+  } catch (err: any) {
     res
       .status(500)
       .json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' });

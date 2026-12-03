@@ -60,7 +60,7 @@ class AdvancedConversationFeatures {
       }
       logger.info('✅ Advanced Conversation Features initialized');
       return true;
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`❌ Failed to initialize AdvancedConversationFeatures: ${error.message}`);
       return false;
     }
@@ -112,7 +112,7 @@ class AdvancedConversationFeatures {
         context: this._getConversationContext(conversation),
         suggestedResponses: this._generateSuggestedResponses(conversation, intent)
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`❌ Error processing message: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -164,7 +164,7 @@ class AdvancedConversationFeatures {
       });
 
       return Array.isArray(response) ? response[0] : response;
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`❌ Error generating response: ${error.message}`);
       return 'I apologize, I encountered an error. Please try again.';
     }
@@ -203,7 +203,7 @@ class AdvancedConversationFeatures {
         })),
         suggestedAction: this._suggestNextAction(conversation)
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`❌ Error getting conversation summary: ${error.message}`);
       return null;
     }
@@ -227,7 +227,7 @@ class AdvancedConversationFeatures {
 
       logger.info(`✅ Conversation ended for user ${userId}`);
       return { success: true, conversationId: conversation.id };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`❌ Error ending conversation: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -247,7 +247,7 @@ class AdvancedConversationFeatures {
         intent: msg.intent,
         sentiment: msg.sentiment
       }));
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`❌ Error getting conversation history: ${error.message}`);
       return [];
     }
@@ -268,7 +268,7 @@ class AdvancedConversationFeatures {
       }
 
       fs.writeFileSync(this.conversationPath, JSON.stringify(data, null, 2));
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`❌ Failed to persist conversations: ${error.message}`);
     }
   }

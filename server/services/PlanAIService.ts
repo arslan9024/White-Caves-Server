@@ -59,7 +59,7 @@ class PlanAIService {
       }
 
       return false;
-    } catch (error) {
+    } catch (error: any) {
       logger.warn('Failed to check model availability', { error: error.message });
       return false;
     }
@@ -79,7 +79,7 @@ class PlanAIService {
       }
 
       throw new Error('No valid AI model configured');
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Content generation failed', { error: error.message });
       throw error;
     }
@@ -142,7 +142,7 @@ class PlanAIService {
         model: 'deepseek',
         usage: data.usage || {}
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('DeepSeek generation failed', { error: error.message });
       throw error;
     }
@@ -195,7 +195,7 @@ Response:`,
         model: 'ollama',
         eval_count: data.eval_count || 0
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Ollama generation failed', { error: error.message });
       throw error;
     }

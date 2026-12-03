@@ -92,7 +92,7 @@ export const methodsPart5 = {
     // Daily outreach checks itself every few minutes; it only acts when enabled with `outreach auto`.
     try {
       this.getOutreach(getCampaignWorkspace, onCheckMaster).daily.start();
-    } catch (error) {
+    } catch (error: any) {
       console.log(`⚠️  Daily outreach scheduler unavailable: ${error.message}`);
     }
 
@@ -118,7 +118,7 @@ export const methodsPart5 = {
         this.commandRunning = true;
         try {
           await onCampaignInput(input);
-        } catch (error) {
+        } catch (error: any) {
           console.error(`Campaign command failed: ${error.message}`);
         } finally {
           this.commandRunning = false;
@@ -160,7 +160,7 @@ export const methodsPart5 = {
           this.safePrompt();
           return;
         }
-      } catch (error) {
+      } catch (error: any) {
         console.error(`Numbered menu failed: ${error.message}`);
         return;
       }
@@ -520,7 +520,7 @@ export const methodsPart5 = {
                 console.log(`     Last Sync: ${device?.lastHeartbeat ? new Date(device.lastHeartbeat).toLocaleTimeString() : '--'}`);
                 console.log();
               });
-            } catch (error) {
+            } catch (error: any) {
               console.log(`  ❌ Error loading accounts: ${error.message}\n`);
             }
           } else {
@@ -572,7 +572,7 @@ export const methodsPart5 = {
                 console.log(`  IP Address: ${device.ipAddress || '--'}`);
                 console.log(`  Create: ${device.createdAt ? new Date(device.createdAt).toLocaleDateString() : '--'}`);
                 console.log();
-              } catch (error) {
+              } catch (error: any) {
                 console.log(`  ❌ Error generating health report: ${error.message}\n`);
               }
             } else {
@@ -644,7 +644,7 @@ export const methodsPart5 = {
                   console.log(`    Errors: ${healthMetrics.errorCount || 0}`);
                   console.log();
                 }
-              } catch (error) {
+              } catch (error: any) {
                 console.log(`  ❌ Error generating stats: ${error.message}\n`);
               }
             } else {
@@ -665,7 +665,7 @@ export const methodsPart5 = {
             try {
               if (!onRestoreAccount) throw new Error('Session restore handler is unavailable');
               await onRestoreAccount(phoneNumber);
-            } catch (error) {
+            } catch (error: any) {
               this.lastNotice = `Restore failed: ${error.message}`;
               console.log(`  ❌ Error during recovery: ${error.message}\n`);
             }
@@ -687,7 +687,7 @@ export const methodsPart5 = {
             try {
               if (!onRestoreAccount) throw new Error('Session restore handler is unavailable');
               await onRestoreAccount(masterPhone);
-            } catch (error) {
+            } catch (error: any) {
               this.lastNotice = `Restore master failed: ${error.message}`;
               console.log(`  ❌ Error during recovery: ${error.message}`);
               console.log(`  Next step (P1.2): relink master ${masterPhone}\n`);
@@ -704,7 +704,7 @@ export const methodsPart5 = {
           if (onRestoreAllSessions) {
             try {
               await onRestoreAllSessions();
-            } catch (error) {
+            } catch (error: any) {
               console.log(`  ❌ Error during restore: ${error.message}\n`);
             }
           } else {
@@ -725,7 +725,7 @@ export const methodsPart5 = {
             if (onGorahaStatusRequested) {
               try {
                 await onGorahaStatusRequested(true); // true = force refresh
-              } catch (error) {
+              } catch (error: any) {
                 console.log(`  ❌ Error during verification: ${error.message}\n`);
               }
             } else {
@@ -744,7 +744,7 @@ export const methodsPart5 = {
                 await onGorahaStatusRequested(false); // Get stats with total count
                 console.log(`\n💡 Use 'goraha filter <string>' to find specific contacts`);
                 console.log(`   Example: 'goraha filter D2 Security'\n`);
-              } catch (error) {
+              } catch (error: any) {
                 console.log(`  ❌ Error fetching contacts: ${error.message}\n`);
               }
             } else {
@@ -771,7 +771,7 @@ export const methodsPart5 = {
             if (onGorahaFilterRequested) {
               try {
                 await onGorahaFilterRequested(filterString);
-              } catch (error) {
+              } catch (error: any) {
                 console.log(`  ❌ Error during search: ${error.message}\n`);
               }
             } else {
@@ -788,7 +788,7 @@ export const methodsPart5 = {
             if (onGorahaStatusRequested) {
               try {
                 await onGorahaStatusRequested(false); // false = use cache if available
-              } catch (error) {
+              } catch (error: any) {
                 console.log(`  ❌ Error fetching status: ${error.message}\n`);
               }
             } else {
@@ -821,7 +821,7 @@ export const methodsPart5 = {
             if (onAnalyticsReportRequested) {
               try {
                 await onAnalyticsReportRequested('full');
-              } catch (error) {
+              } catch (error: any) {
                 console.log(`  ❌ Error generating report: ${error.message}\n`);
               }
             } else {
@@ -838,7 +838,7 @@ export const methodsPart5 = {
             if (onAnalyticsReportRequested) {
               try {
                 await onAnalyticsReportRequested('uptime');
-              } catch (error) {
+              } catch (error: any) {
                 console.log(`  ❌ Error fetching uptime metrics: ${error.message}\n`);
               }
             } else {
@@ -856,7 +856,7 @@ export const methodsPart5 = {
             if (onAnalyticsReportRequested) {
               try {
                 await onAnalyticsReportRequested('account', phoneNumber);
-              } catch (error) {
+              } catch (error: any) {
                 console.log(`  ❌ Error fetching account analytics: ${error.message}\n`);
               }
             } else {
@@ -873,7 +873,7 @@ export const methodsPart5 = {
             if (onAnalyticsReportRequested) {
               try {
                 await onAnalyticsReportRequested('realtime');
-              } catch (error) {
+              } catch (error: any) {
                 console.log(`  ❌ Error loading metrics: ${error.message}\n`);
               }
             } else {
@@ -1061,7 +1061,7 @@ export const methodsPart5 = {
             console.log(`\n❓ Unknown command: '${command}'. Type 'help' for available commands.\n`);
           }
       }
-      } catch (error) {
+      } catch (error: any) {
         this.lastNotice = error.message;
         console.error(`Command failed: ${error.message}`);
       } finally {
@@ -1093,7 +1093,7 @@ export const methodsPart5 = {
       this.commandRunning = true;
       try {
         await onCheckMaster();
-      } catch (error) {
+      } catch (error: any) {
         console.error(`Master readiness check failed: ${error.message}`);
       } finally {
         this.commandRunning = false;

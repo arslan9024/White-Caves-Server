@@ -87,7 +87,7 @@ class DataContextService {
       logger.info(`   Others: ${stats.byType.others}`);
 
       return { success: true, stats: this.stats };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to load context: ${error.message}`);
       throw error;
     }

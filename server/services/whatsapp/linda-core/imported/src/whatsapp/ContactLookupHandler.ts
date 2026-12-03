@@ -29,7 +29,7 @@ class ContactLookupHandler {
       await this.bridge.initialize();
       this.initialized = true;
       console.log('✅ ContactLookupHandler initialized');
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error initializing ContactLookupHandler:', error);
       throw error;
     }
@@ -129,7 +129,7 @@ class ContactLookupHandler {
           message: 'Contact not in Google - will be added during next sync',
         };
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error in lookupContact:', error);
       return {
         success: false,
@@ -150,7 +150,7 @@ class ContactLookupHandler {
       if (!validPhone) return false;
 
       return await ContactsSyncService.checkIfPhoneExists(validPhone);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error checking phone existence:', error);
       return false;
     }
@@ -189,7 +189,7 @@ class ContactLookupHandler {
       }
 
       return null;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error getting contact:', error);
       return null;
     }
@@ -253,7 +253,7 @@ class ContactLookupHandler {
         contact: googleContact,
         message: `Saved contact: ${googleContact.name}`,
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error saving contact:', error);
       return {
         success: false,
@@ -304,7 +304,7 @@ class ContactLookupHandler {
         contact: updated,
         message: 'Contact updated',
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error updating contact:', error);
       return { success: false, error: error.message };
     }
@@ -343,7 +343,7 @@ class ContactLookupHandler {
         success: true,
         message: `Deleted contact: ${validPhone}`,
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error deleting contact:', error);
       return { success: false, error: error.message };
     }
@@ -388,7 +388,7 @@ class ContactLookupHandler {
   async getStatistics() {
     try {
       return await ContactsSyncService.getStatistics();
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error getting statistics:', error);
       return null;
     }

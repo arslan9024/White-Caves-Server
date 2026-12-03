@@ -123,7 +123,7 @@ export const methodsPart4 = {
 
     try {
       await msg.reply(`✏️  Message editing not yet implemented in this version`);
-    } catch (error) {
+    } catch (error: any) {
       await msg.reply(`❌ Error: ${error.message}`);
     }
   },

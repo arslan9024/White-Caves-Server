@@ -61,7 +61,7 @@ export const rememberMeMiddleware = async (
 
     (req as Request & { user?: TokenPayload }).user = decoded;
     next();
-  } catch (error) {
+  } catch (error: any) {
     logger.debug('Remember Me validation failed', {
       error: error instanceof Error ? error.message : String(error),
     });
@@ -85,7 +85,7 @@ export const cleanupExpiredRememberMeTokens = async (): Promise<number> => {
     });
 
     return result.count;
-  } catch (error) {
+  } catch (error: any) {
     logger.error('Remember Me cleanup failed', {
       error: error instanceof Error ? error.message : String(error),
     });
@@ -103,7 +103,7 @@ export const revokeAllRememberMeTokens = async (userId: string): Promise<void> =
     });
 
     logger.info('All Remember Me tokens revoked', { userId });
-  } catch (error) {
+  } catch (error: any) {
     logger.error('Remember Me revocation failed', {
       userId,
       error: error instanceof Error ? error.message : String(error),
@@ -130,7 +130,7 @@ export const getActiveRememberMeSessions = async (userId: string) => {
     });
 
     return sessions;
-  } catch (error) {
+  } catch (error: any) {
     logger.error('Failed to get Remember Me sessions', {
       userId,
       error: error instanceof Error ? error.message : String(error),
@@ -150,7 +150,7 @@ export const revokeRememberMeSession = async (sessionId: string): Promise<boolea
 
     logger.info('Remember Me session revoked', { sessionId });
     return !!result;
-  } catch (error) {
+  } catch (error: any) {
     logger.error('Failed to revoke Remember Me session', {
       sessionId,
       error: error instanceof Error ? error.message : String(error),

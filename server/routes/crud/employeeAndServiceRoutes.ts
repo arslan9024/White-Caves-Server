@@ -6,7 +6,7 @@ import TenancyDeal from '../../models/TenancyDeal.js';
 import SalesDeal from '../../models/SalesDeal.js';
 import Service from '../../models/Service.js';
 const router = express.Router();
-router.get('/employees', async (req, res) => {
+router.get('/employees', async (req: any, res: any) => {
   try {
     const { page = 1, limit = 50, department, level, status, search } = req.query;
     
@@ -34,12 +34,12 @@ router.get('/employees', async (req, res) => {
       data: employees,
       pagination: { page: Number(page), limit: Number(limit), total, pages: Math.ceil(total / Number(limit)) }
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/employees/stats', async (req, res) => {
+router.get('/employees/stats', async (req: any, res: any) => {
   try {
     const [byDepartment, byLevel, total] = await Promise.all([
       Employee.aggregate([
@@ -54,42 +54,42 @@ router.get('/employees/stats', async (req, res) => {
     ]);
     
     res.json({ success: true, data: { byDepartment, byLevel, total } });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/employees/:id', async (req, res) => {
+router.get('/employees/:id', async (req: any, res: any) => {
   try {
     const employee = await Employee.findById(req.params.id).populate('department reportsTo');
     if (!employee) return res.status(404).json({ success: false, error: 'Employee not found' });
     res.json({ success: true, data: employee });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.post('/employees', async (req, res) => {
+router.post('/employees', async (req: any, res: any) => {
   try {
     const employee = new Employee(req.body);
     await employee.save();
     res.status(201).json({ success: true, data: employee });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.put('/employees/:id', async (req, res) => {
+router.put('/employees/:id', async (req: any, res: any) => {
   try {
     const employee = await Employee.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
     if (!employee) return res.status(404).json({ success: false, error: 'Employee not found' });
     res.json({ success: true, data: employee });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.delete('/employees/:id', async (req, res) => {
+router.delete('/employees/:id', async (req: any, res: any) => {
   try {
     const employee = await Employee.findByIdAndUpdate(
       req.params.id,
@@ -98,12 +98,12 @@ router.delete('/employees/:id', async (req, res) => {
     );
     if (!employee) return res.status(404).json({ success: false, error: 'Employee not found' });
     res.json({ success: true, message: 'Employee terminated' });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/services', async (req, res) => {
+router.get('/services', async (req: any, res: any) => {
   try {
     const { category, status } = req.query;
     const query = {};
@@ -112,22 +112,22 @@ router.get('/services', async (req, res) => {
     
     const services = await Service.find(query).populate('department aiAssistant').sort({ category: 1, name: 1 });
     res.json({ success: true, data: services });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/services/:id', async (req, res) => {
+router.get('/services/:id', async (req: any, res: any) => {
   try {
     const service = await Service.findById(req.params.id).populate('department aiAssistant');
     if (!service) return res.status(404).json({ success: false, error: 'Service not found' });
     res.json({ success: true, data: service });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/dashboard/overview', async (req, res) => {
+router.get('/dashboard/overview', async (req: any, res: any) => {
   try {
     const [
       totalProperties,
@@ -182,7 +182,7 @@ router.get('/dashboard/overview', async (req, res) => {
         recentProperties
       }
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });

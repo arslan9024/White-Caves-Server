@@ -84,7 +84,7 @@ export function validateRow(rowData, requiredFields = ['ownerName', 'area'], fie
       if (isNaN(date.getTime())) {
         throw new Error('Invalid date');
       }
-    } catch (error) {
+    } catch (error: any) {
       if (strategy === 'strict') {
         errors.push(`Invalid date format for dateOfBirth: "${rowData.dateOfBirth}"`);
       } else {

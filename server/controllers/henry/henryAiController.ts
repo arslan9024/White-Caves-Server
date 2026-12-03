@@ -89,7 +89,7 @@ Confidence: include a "confidence" field from 0.0 to 1.0 indicating overall extr
         processedAt: new Date(),
       },
     });
-  } catch (err) {
+  } catch (err: any) {
     res
       .status(500)
       .json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' });
@@ -166,7 +166,7 @@ export const extractAiFields = async (req: Request, res: Response) => {
     delete fields.confidence;
 
     res.json({ success: true, data: { fields, provider: 'groq', confidence } });
-  } catch (err) {
+  } catch (err: any) {
     res
       .status(500)
       .json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' });
@@ -178,7 +178,7 @@ export const draftAi = async (req: Request, res: Response) => {
     const { generateDocumentDraft } = await import('../../services/henry/aiDocumentDrafter.js');
     const result = await generateDocumentDraft(req.body);
     res.json({ success: true, data: result });
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' });
   }
 };
@@ -189,7 +189,7 @@ export const submitEjari = async (req: Request, res: Response) => {
     const result = await submitToEjari(req.body);
     const status = result.success ? 200 : 422;
     res.status(status).json({ success: result.success, data: result });
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' });
   }
 };
@@ -199,7 +199,7 @@ export const translateAi = async (req: Request, res: Response) => {
     const { generateMultiLangContract } = await import('../../services/henry/multiLangContract.js');
     const result = await generateMultiLangContract(req.body);
     res.json({ success: true, data: result });
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' });
   }
 };

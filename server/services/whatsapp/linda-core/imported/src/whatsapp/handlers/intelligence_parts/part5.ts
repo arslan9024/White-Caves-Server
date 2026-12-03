@@ -92,7 +92,7 @@ export const methodsPart5 = {
           confidence: 0.5
         };
       }
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to analyze context', { error: error.message });
       return {
         pronounResolution: [],
@@ -215,7 +215,7 @@ export const methodsPart5 = {
         confidence: 0.8,
         summary: { positive: positiveCount, negative: negativeCount, neutral: neutralCount }
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to get sentiment trend', { error: error.message });
       return {
         contactId,
@@ -243,7 +243,7 @@ export const methodsPart5 = {
         const prevText = (msg.body || msg.text || '').toLowerCase().trim();
         return prevText === messageText;
       });
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to check duplicate message', { error: error.message });
       return false;
     }
@@ -275,7 +275,7 @@ export const methodsPart5 = {
         customerId,
         timestamp: new Date().toISOString()
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to get conversation statistics', { error: error.message });
       return { totalMessages: 0, averageMessageLength: 0, messageFrequency: 0, totalCharacters: 0, customerId };
     }

@@ -92,7 +92,7 @@ export const generateDraftContract = async (propertyId: string, userId?: string)
         reject(err);
       });
     });
-  } catch (error) {
+  } catch (error: any) {
     logger.error('Failed to generate draft contract', error);
     return false;
   }

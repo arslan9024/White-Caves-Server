@@ -74,7 +74,7 @@ export class MessageValidationService {
         warnings,
         severity: errors.length > 0 ? 'error' : (warnings.length > 0 ? 'warning' : 'ok'),
       };
-    } catch (error) {
+    } catch (error: any) {
       return {
         isValid: false,
         errors: [error.message],
@@ -103,7 +103,7 @@ export class MessageValidationService {
       }
 
       return { isValid: true };
-    } catch (error) {
+    } catch (error: any) {
       return { isValid: false, error: error.message };
     }
   }
@@ -126,7 +126,7 @@ export class MessageValidationService {
       }
 
       return { isValid: true, cleaned };
-    } catch (error) {
+    } catch (error: any) {
       return { isValid: false, error: error.message };
     }
   }
@@ -151,7 +151,7 @@ export class MessageValidationService {
       }
 
       return { isValid: true };
-    } catch (error) {
+    } catch (error: any) {
       return { isValid: false, error: error.message };
     }
   }
@@ -170,7 +170,7 @@ export class MessageValidationService {
           ? message.fromNumber.trim()
           : message.fromNumber,
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Sanitization error:', error.message);
       return message;
     }
@@ -239,7 +239,7 @@ export class RateLimiter {
       senderBucket.tokens -= 1;
 
       return { allowed: true };
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Rate limit check error:', error.message);
       return { allowed: false, reason: 'error', error: error.message };
     }
@@ -266,7 +266,7 @@ export class RateLimiter {
         bucket.tokens = this.perSenderLimit;
         bucket.lastRefill = now;
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Refill sender error:', error.message);
     }
   }
@@ -283,7 +283,7 @@ export class RateLimiter {
         this.globalBucket.tokens = this.globalLimit;
         this.globalBucket.lastRefill = now;
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Refill global error:', error.message);
     }
   }
@@ -315,7 +315,7 @@ export class RateLimiter {
 
       console.log(`⏰ Message queued for retry in ${backoffMs / 1000}s (attempt ${attempt})`);
       return true;
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Queue for retry error:', error.message);
       return false;
     }
@@ -350,7 +350,7 @@ export class RateLimiter {
       }
 
       return processed;
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Process queue error:', error.message);
       return 0;
     }
@@ -378,7 +378,7 @@ export class RateLimiter {
       stats.lowestTokenSenders = senderTokens;
 
       return stats;
-    } catch (error) {
+    } catch (error: any) {
       return { error: error.message };
     }
   }
@@ -405,7 +405,7 @@ export class RateLimiter {
       if (options.globalLimit) this.globalLimit = options.globalLimit;
       console.log(`✅ Rate limits updated: ${this.perSenderLimit}/min per sender, ${this.globalLimit}/min global`);
       return true;
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Error setting limits:', error.message);
       return false;
     }

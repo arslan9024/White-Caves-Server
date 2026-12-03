@@ -64,7 +64,7 @@ export class VoiceTranscriptionService {
             intent,
           };
         }
-      } catch (err) {
+      } catch (err: any) {
         logger.warn(`Whisper API call failed, falling back to local extractor: ${err.message}`);
       }
     }
@@ -103,7 +103,7 @@ export class VoiceTranscriptionService {
       }
 
       return await this.transcribeAudio(media.data, { mimeType: media.mimetype });
-    } catch (err) {
+    } catch (err: any) {
       logger.error(`Error handling voice message: ${err.message}`);
       return { success: false, error: err.message };
     }

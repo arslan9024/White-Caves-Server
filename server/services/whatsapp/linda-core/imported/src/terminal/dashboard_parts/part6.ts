@@ -155,7 +155,7 @@ export const methodsPart6 = {
       if (device.lastError) score -= 10;
 
       return Math.max(0, Math.min(100, score));
-    } catch (error) {
+    } catch (error: any) {
       console.error(`  ❌ Error calculating health score: ${error.message}`);
       return 0;
     }
@@ -208,7 +208,7 @@ export const methodsPart6 = {
       console.log(`  • 'analytics report'           → Generate full report`);
       console.log(`  • 'analytics uptime'           → Show uptime metrics`);
       console.log(`  • 'analytics account <phone>'  → Account-specific metrics\n`);
-    } catch (error) {
+    } catch (error: any) {
       console.log(`\n❌ Error displaying metrics: ${error.message}\n`);
     }
   },
@@ -243,7 +243,7 @@ export const methodsPart6 = {
       console.log();
 
       console.log(`💡 SLA Target: 99.9% availability\n`);
-    } catch (error) {
+    } catch (error: any) {
       console.log(`\n❌ Error displaying uptime metrics: ${error.message}\n`);
     }
   },
@@ -293,7 +293,7 @@ export const methodsPart6 = {
       console.log(`  • 'analytics'            → Real-time metrics dashboard`);
       console.log(`  • 'analytics report'     → Full analytics report`);
       console.log(`  • 'health <phone>'       → Detailed health report\n`);
-    } catch (error) {
+    } catch (error: any) {
       console.log(`\n❌ Error displaying account analytics: ${error.message}\n`);
     }
   },

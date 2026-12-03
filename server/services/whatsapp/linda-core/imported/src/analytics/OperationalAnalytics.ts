@@ -87,7 +87,7 @@ export class OperationalAnalytics {
       this.sheets = google.sheets({ version: 'v4', auth: this.auth });
       console.log('✅ OperationalAnalytics initialized');
       return true;
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Analytics init failed:', error.message);
       return false;
     }
@@ -240,7 +240,7 @@ export class OperationalAnalytics {
       console.log('✅ Daily summary written to Analytics tab');
       return true;
 
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Failed to write daily summary:', error.message);
       return false;
     }
@@ -286,7 +286,7 @@ export class OperationalAnalytics {
 
       const logEntry = JSON.stringify(interaction) + '\n';
       fs.appendFileSync(this.logFile, logEntry);
-    } catch (error) {
+    } catch (error: any) {
       console.warn('⚠️  Could not write to analytics log:', error.message);
     }
   }

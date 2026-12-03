@@ -101,7 +101,7 @@ export function createAuthProxy(
       copyResponseHeaders(upstream.headers, res);
       const body = Buffer.from(await upstream.arrayBuffer());
       res.status(upstream.status).send(body);
-    } catch (error) {
+    } catch (error: any) {
       if (res.headersSent) {
         next(error);
         return;

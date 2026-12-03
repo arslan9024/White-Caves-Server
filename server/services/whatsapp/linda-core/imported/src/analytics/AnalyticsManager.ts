@@ -124,7 +124,7 @@ class AnalyticsManager {
         console.log('[Analytics] Initialized at', this.startTime.toISOString());
       }
       return true;
-    } catch (error) {
+    } catch (error: any) {
       console.error('[Analytics] Init error:', error.message);
       return false;
     }
@@ -157,7 +157,7 @@ class AnalyticsManager {
 
       // Check for anomalies
       this._checkAnomalies();
-    } catch (error) {
+    } catch (error: any) {
       console.error('[Analytics] Record error:', error.message);
     }
   }

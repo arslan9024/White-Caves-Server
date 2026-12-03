@@ -9,7 +9,7 @@ const router = express.Router();
 import employeesAndStatsRoutes from './organization/employeesAndStatsRoutes.js';
 router.use(employeesAndStatsRoutes);
 
-router.get('/departments', async (req, res) => {
+router.get('/departments', async (req: any, res: any) => {
   try {
     const { status, search, populate } = req.query;
     let query = {};
@@ -30,13 +30,13 @@ router.get('/departments', async (req, res) => {
     
     const results = await departments.exec();
     res.json({ success: true, data: results, count: results.length });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error fetching departments:', error);
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/departments/:id', async (req, res) => {
+router.get('/departments/:id', async (req: any, res: any) => {
   try {
     const department = await Department.findById(req.params.id)
       .populate('assistants')
@@ -48,23 +48,23 @@ router.get('/departments/:id', async (req, res) => {
     }
     
     res.json({ success: true, data: department });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.post('/departments', async (req, res) => {
+router.post('/departments', async (req: any, res: any) => {
   try {
     // Schema validation enforced for payload
     const department = new Department(req.body);
     await department.save();
     res.status(201).json({ success: true, data: department });
-  } catch (error) {
+  } catch (error: any) {
     res.status(400).json({ success: false, error: error.message });
   }
 });
 
-router.put('/departments/:id', async (req, res) => {
+router.put('/departments/:id', async (req: any, res: any) => {
   try {
     const department = await Department.findByIdAndUpdate(
       req.params.id,
@@ -77,12 +77,12 @@ router.put('/departments/:id', async (req, res) => {
     }
     
     res.json({ success: true, data: department });
-  } catch (error) {
+  } catch (error: any) {
     res.status(400).json({ success: false, error: error.message });
   }
 });
 
-router.get('/assistants', async (req, res) => {
+router.get('/assistants', async (req: any, res: any) => {
   try {
     const { department, status, search, accessLevel } = req.query;
     let query = { isActive: true };
@@ -100,13 +100,13 @@ router.get('/assistants', async (req, res) => {
       .sort({ order: 1, name: 1 });
     
     res.json({ success: true, data: assistants, count: assistants.length });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error fetching assistants:', error);
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/assistants/:id', async (req, res) => {
+router.get('/assistants/:id', async (req: any, res: any) => {
   try {
     const assistant = await AIAssistant.findById(req.params.id)
       .populate('department')
@@ -118,12 +118,12 @@ router.get('/assistants/:id', async (req, res) => {
     }
     
     res.json({ success: true, data: assistant });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/assistants/code/:code', async (req, res) => {
+router.get('/assistants/code/:code', async (req: any, res: any) => {
   try {
     const assistant = await AIAssistant.findOne({ code: req.params.code.toUpperCase() })
       .populate('department')
@@ -135,12 +135,12 @@ router.get('/assistants/code/:code', async (req, res) => {
     }
     
     res.json({ success: true, data: assistant });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.put('/assistants/:id/status', async (req, res) => {
+router.put('/assistants/:id/status', async (req: any, res: any) => {
   try {
     const { status } = req.body;
     const assistant = await AIAssistant.findByIdAndUpdate(
@@ -154,12 +154,12 @@ router.put('/assistants/:id/status', async (req, res) => {
     }
     
     res.json({ success: true, data: assistant });
-  } catch (error) {
+  } catch (error: any) {
     res.status(400).json({ success: false, error: error.message });
   }
 });
 
-router.get('/teams', async (req, res) => {
+router.get('/teams', async (req: any, res: any) => {
   try {
     const { department, status, search } = req.query;
     let query = {};
@@ -176,13 +176,13 @@ router.get('/teams', async (req, res) => {
       .sort({ name: 1 });
     
     res.json({ success: true, data: teams, count: teams.length });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error fetching teams:', error);
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/teams/:id', async (req, res) => {
+router.get('/teams/:id', async (req: any, res: any) => {
   try {
     const team = await Team.findById(req.params.id)
       .populate('department')
@@ -193,12 +193,12 @@ router.get('/teams/:id', async (req, res) => {
     }
     
     res.json({ success: true, data: team });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/services', async (req, res) => {
+router.get('/services', async (req: any, res: any) => {
   try {
     const { category, department, status, search, targetAudience, isPublic } = req.query;
     let query = {};
@@ -218,13 +218,13 @@ router.get('/services', async (req, res) => {
       .sort({ order: 1, category: 1, name: 1 });
     
     res.json({ success: true, data: services, count: services.length });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error fetching services:', error);
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/services/:id', async (req, res) => {
+router.get('/services/:id', async (req: any, res: any) => {
   try {
     const service = await Service.findById(req.params.id)
       .populate('department')
@@ -237,12 +237,12 @@ router.get('/services/:id', async (req, res) => {
     }
     
     res.json({ success: true, data: service });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/services/category/:category', async (req, res) => {
+router.get('/services/category/:category', async (req: any, res: any) => {
   try {
     const services = await Service.find({ 
       category: req.params.category,
@@ -253,12 +253,12 @@ router.get('/services/category/:category', async (req, res) => {
       .sort({ order: 1, name: 1 });
     
     res.json({ success: true, data: services, count: services.length });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/search', async (req, res) => {
+router.get('/search', async (req: any, res: any) => {
   try {
     const { q, type } = req.query;
     
@@ -299,7 +299,7 @@ router.get('/search', async (req, res) => {
     const totalCount = Object.values(results).reduce((sum, arr) => sum + (arr?.length || 0), 0);
     
     res.json({ success: true, data: results, count: totalCount, query: q });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error searching organization:', error);
     res.status(500).json({ success: false, error: error.message });
   }

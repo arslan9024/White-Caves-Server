@@ -127,7 +127,7 @@ export class KeypadActionExecutor {
         default:
           return `ℹ️ Action "${action}" executed.`;
       }
-    } catch (err) {
+    } catch (err: any) {
       logger.error(`Keypad action error (${action}): ${err.message}`);
       return `❌ *Action Error:*\n${err.message}`;
     }

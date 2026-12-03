@@ -28,7 +28,7 @@ export const getWarmDh2Contacts = async (req: Request, res: Response) => {
 
     const summary = await getDh2WarmContacts({ category, cluster, limit });
     res.json({ success: true, data: summary });
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({
       success: false,
       error: err instanceof Error ? err.message : 'Failed to load DH2 warm contacts',
@@ -82,7 +82,7 @@ export const launchWarmDh2Sequence = async (req: Request, res: Response) => {
 
     const result = await launchWarmSequenceCampaign(launchParams);
     res.json({ success: true, data: result });
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({
       success: false,
       error: err instanceof Error ? err.message : 'Warm sequence launch failed',
@@ -114,7 +114,7 @@ export const runLindaTestDispatch = async (req: Request, res: Response) => {
     });
 
     res.json({ success: true, data: report });
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({
       success: false,
       error: err instanceof Error ? err.message : 'End-to-end test dispatch failed',
@@ -137,7 +137,7 @@ export const removeDncSuppression = async (req: Request, res: Response) => {
     if (!phone.trim()) return res.status(400).json({ success: false, error: 'phone is required' });
     const result = await removePhoneOptOut(phone);
     res.json({ success: true, data: result });
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({
       success: false,
       error: err instanceof Error ? err.message : 'DNC unblock failed',
@@ -150,7 +150,7 @@ export const requestPairCodeByBody = async (req: Request, res: Response) => {
     const phone = String(req.body?.phone || req.body?.phoneNumber || '+971505760056').trim();
     const result = await lindaMultiSimPool.requestAccountPairingCode(phone);
     res.json({ success: true, data: result });
-  } catch (err) {
+  } catch (err: any) {
     res.status(400).json({
       success: false,
       error: err instanceof Error ? err.message : 'Pairing code request failed',

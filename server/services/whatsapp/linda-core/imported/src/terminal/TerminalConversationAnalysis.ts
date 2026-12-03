@@ -310,7 +310,7 @@ export class TerminalConversationAnalysis {
         inbox.ready = true;
         inbox.totals.at = Date.now();
         return inbox.totals;
-      } catch (error) {
+      } catch (error: any) {
         if (this.inboxes.get(phone) === inbox) this.inboxes.delete(phone);
         throw error;
       } finally {

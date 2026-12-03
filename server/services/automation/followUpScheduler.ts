@@ -31,7 +31,7 @@ async function runFollowUpBatch(): Promise<void> {
         `${result.sent} sent, ${result.failed} failed, ${result.skipped} skipped`,
       );
     }
-  } catch (error) {
+  } catch (error: any) {
     logger.error('[FollowUpScheduler] Batch error:', error);
   } finally {
     isRunning = false;

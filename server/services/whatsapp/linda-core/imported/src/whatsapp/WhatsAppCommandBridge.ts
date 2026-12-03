@@ -95,7 +95,7 @@ export class WhatsAppCommandBridge {
       this.isInitialized = true;
       this.logBot('✅ WhatsApp Command Bridge initialized successfully', 'success');
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logBot(`❌ Failed to initialize WhatsApp Command Bridge: ${error.message}`, 'error');
       return false;
     }
@@ -171,7 +171,7 @@ export class WhatsAppCommandBridge {
       }
       await handler(this, msg, args);
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.stats.errors++;
       await msg.reply(`❌ Command error: ${error.message}`);
       return true;

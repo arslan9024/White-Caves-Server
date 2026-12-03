@@ -177,7 +177,7 @@ export async function checkBRNExpirations(): Promise<ExpiryCheckResult> {
         daysUntilExpiry,
         channels,
       });
-    } catch (error) {
+    } catch (error: any) {
       result.errors++;
       logger.error('Failed to process BRN expiry alert', {
         agentId: agent.id,
@@ -275,7 +275,7 @@ export function startRERAExpiryScheduler(): NodeJS.Timeout {
     async () => {
       try {
         await runRERAExpirySchedulerTick();
-      } catch (error) {
+      } catch (error: any) {
         logger.error('RERA BRN expiry scheduler error', { error });
       }
     },

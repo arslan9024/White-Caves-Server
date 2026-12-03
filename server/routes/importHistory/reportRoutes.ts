@@ -9,7 +9,7 @@ const router = express.Router();
 /**
  * Download import report as PDF or JSON
  */
-router.get('/inventory/import/session/:sessionId/report', auth, async (req, res) => {
+router.get('/inventory/import/session/:sessionId/report', auth, async (req: any, res: any) => {
   try {
     const formatRaw = req.query.format ?? 'json';
     const format = String(formatRaw).toLowerCase();
@@ -205,7 +205,7 @@ router.get('/inventory/import/session/:sessionId/report', auth, async (req, res)
       `attachment; filename="import-report-${reportSessionId}.pdf"`
     );
     return res.end(buffer);
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error generating report:', error);
     res.status(500).json({
       success: false,

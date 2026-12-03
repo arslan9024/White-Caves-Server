@@ -87,7 +87,7 @@ export class NinaEngine {
           },
         },
       });
-    } catch (err) {
+    } catch (err: any) {
       logger.warn('[NinaEngine] Failed programmatic 30-day TTL conversation pruning:', err);
     }
 
@@ -137,7 +137,7 @@ export class NinaEngine {
         success = true;
         logger.info(`[NinaEngine] Response generated via ${provider.name}`);
         break; // Break on first successful provider
-      } catch (err) {
+      } catch (err: any) {
         logger.warn(`[NinaEngine] Provider ${provider.name} failed, falling back...`);
       }
     }

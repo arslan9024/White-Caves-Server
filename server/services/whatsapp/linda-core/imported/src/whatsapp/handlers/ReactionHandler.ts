@@ -43,7 +43,7 @@ export class ReactionHandler {
       }
 
       return tracked;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error in reaction handler:`, error.message);
     }
   }
@@ -56,7 +56,7 @@ export class ReactionHandler {
     try {
       const reactions = await this.reactionTracker.getMessageReactions(messageId);
       return reactions;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error getting reactions:`, error.message);
       return [];
     }
@@ -71,7 +71,7 @@ export class ReactionHandler {
       const reactions = await this.reactionTracker.getMessageReactions(messageId);
       const sentiment = this.reactionTracker.calculateSentiment(reactions);
       return sentiment;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error calculating sentiment:`, error.message);
       return null;
     }

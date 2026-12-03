@@ -66,7 +66,7 @@ export async function dispatchStageCareAndRenewalNotifications(input: {
           },
         });
       }
-    } catch (err) {
+    } catch (err: any) {
       log.warn('Stage care notification persistence skipped:', err instanceof Error ? err.message : err);
     }
   }
@@ -105,7 +105,7 @@ export async function dispatchStageCareAndRenewalNotifications(input: {
           });
           id = rec?.id;
         }
-      } catch (err) {
+      } catch (err: any) {
         log.warn('T-7d cheque alert persistence skipped:', err instanceof Error ? err.message : err);
       }
       chequeT7dAlertsScheduled += 1;
@@ -146,7 +146,7 @@ export async function dispatchStageCareAndRenewalNotifications(input: {
             });
             id = rec?.id;
           }
-        } catch (err) {
+        } catch (err: any) {
           log.warn('90-day RERA notice persistence skipped:', err instanceof Error ? err.message : err);
         }
         rera90DayNoticeScheduled = true;

@@ -112,7 +112,7 @@ export class DeadLeadReviverCampaign {
 
       logger.info(`✨ Sent organic revival message to ${maskPhone(lead.phone)}`);
       return { sent: true, message: messageText };
-    } catch (err) {
+    } catch (err: any) {
       logger.warn(`Failed to revive lead ${maskPhone(lead.phone)}: ${err.message}`);
       return { sent: false, reason: 'send_failed', error: err.message };
     }

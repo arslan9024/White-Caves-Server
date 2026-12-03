@@ -9,7 +9,7 @@ const router = express.Router();
  * POST /api/signatures/request
  * Create a new signature request
  */
-router.post('/request', async (req, res) => {
+router.post('/request', async (req: any, res: any) => {
   try {
     // Schema validation enforced for payload
     const { contractId, signerEmail, signerRole, signerName, signerPhone } =
@@ -42,7 +42,7 @@ router.post('/request', async (req, res) => {
       success: true,
       data: request
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error creating signature request:', error);
     res.status(500).json({
       success: false,
@@ -55,7 +55,7 @@ router.post('/request', async (req, res) => {
  * POST /api/signatures/webhook/callback
  * Handle external e-sign provider status callbacks
  */
-router.post('/webhook/callback', async (req, res) => {
+router.post('/webhook/callback', async (req: any, res: any) => {
   try {
     const { signatureId, status, signedAt, rejectionReason, providerEventId } = req.body || {};
 
@@ -102,7 +102,7 @@ router.post('/webhook/callback', async (req, res) => {
         signedAt: signature.signedAt,
       }
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error processing signature webhook callback:', error);
     return res.status(500).json({
       success: false,
@@ -115,7 +115,7 @@ router.post('/webhook/callback', async (req, res) => {
  * GET /api/signatures/:contractId/:token
  * Verify signature token and get signing page data
  */
-router.get('/:contractId/:token', async (req, res) => {
+router.get('/:contractId/:token', async (req: any, res: any) => {
   try {
     const { contractId, token } = req.params;
 
@@ -146,7 +146,7 @@ router.get('/:contractId/:token', async (req, res) => {
         contract
       }
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error verifying signature token:', error);
     res.status(400).json({
       success: false,
@@ -159,7 +159,7 @@ router.get('/:contractId/:token', async (req, res) => {
  * POST /api/signatures/:signatureId/sign
  * Submit signed signature
  */
-router.post('/:signatureId/sign', async (req, res) => {
+router.post('/:signatureId/sign', async (req: any, res: any) => {
   try {
     const { signatureId } = req.params;
     const { imageData, mimeType, method, deviceInfo, coordinates } = req.body;
@@ -197,7 +197,7 @@ router.post('/:signatureId/sign', async (req, res) => {
         signedAt: signature.signedAt
       }
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error saving signature:', error);
     res.status(400).json({
       success: false,

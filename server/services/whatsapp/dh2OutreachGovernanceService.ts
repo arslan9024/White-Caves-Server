@@ -53,7 +53,7 @@ export async function suppressPhoneOptOut(input: {
         create: { phone, consent: false, optedOutAt: now },
       });
     }
-  } catch (err) {
+  } catch (err: any) {
     log.warn('DNC Prisma persistence skipped:', err instanceof Error ? err.message : err);
   }
 
@@ -76,7 +76,7 @@ export async function isPhoneSuppressed(phone: string, dbOverride?: any): Promis
       memoryDncCache.set(clean, { phone: clean, reason: 'prisma_dnc', optedOutAt: new Date().toISOString() });
       return true;
     }
-  } catch (err) {
+  } catch (err: any) {
     log.warn('DNC Prisma lookup skipped:', err instanceof Error ? err.message : err);
   }
   return false;
@@ -95,7 +95,7 @@ export async function listSuppressedPhones(dbOverride?: any): Promise<Array<{ ph
     for (const r of rows || []) {
       results.set(r.phone, r.optedOutAt ? new Date(r.optedOutAt).toISOString() : null);
     }
-  } catch (err) {
+  } catch (err: any) {
     log.warn('DNC list query skipped:', err instanceof Error ? err.message : err);
   }
   return Array.from(results.entries()).map(([phone, optedOutAt]) => ({ phone, optedOutAt }));
@@ -121,7 +121,7 @@ export async function removePhoneOptOut(
         create: { phone: clean, consent: true, optedOutAt: null },
       });
     }
-  } catch (err) {
+  } catch (err: any) {
     log.warn('DNC unblock Prisma persistence skipped:', err instanceof Error ? err.message : err);
   }
   return { phone: clean, unblocked: true };
@@ -224,7 +224,7 @@ export async function scheduleHunter3TouchCadence(input: {
         });
         id = rec?.id;
       }
-    } catch (err) {
+    } catch (err: any) {
       log.warn('Cadence FollowUpQueue persistence skipped:', err instanceof Error ? err.message : err);
     }
     scheduled.push({ id, touchNumber: t.touchNumber, actionType: t.actionType, scheduledAt: t.scheduledAt.toISOString() });
@@ -243,7 +243,7 @@ export async function cancelPendingLandlordCadence(landlordPhone: string, reason
       });
       return { cancelled: res?.count ?? 0, reason };
     }
-  } catch (err) {
+  } catch (err: any) {
     log.warn('Cadence cancellation skipped:', err instanceof Error ? err.message : err);
   }
   return { cancelled: 0, reason };
@@ -271,7 +271,7 @@ export async function getDueHunterCadenceTouches(now = new Date(), dbOverride?: 
       eligible.push(row);
     }
     return eligible;
-  } catch (err) {
+  } catch (err: any) {
     log.warn('Due cadence query skipped:', err instanceof Error ? err.message : err);
     return [];
   }

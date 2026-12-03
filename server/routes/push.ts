@@ -9,7 +9,7 @@ const router = express.Router();
  * @desc Save FCM push token for user
  * @access Private (Agent+)
  */
-router.post('/subscribe', authMiddleware, async (req, res) => {
+router.post('/subscribe', authMiddleware, async (req: any, res: any) => {
   try {
     // Schema validation enforced for payload
     const { token } = req.body;
@@ -38,7 +38,7 @@ router.post('/subscribe', authMiddleware, async (req, res) => {
     }
 
     res.status(201).json({ success: true, message: 'Subscribed successfully' });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Push subscribe error:', error);
     res.status(500).json({ success: false, message: 'Server Error' });
   }
@@ -49,7 +49,7 @@ router.post('/subscribe', authMiddleware, async (req, res) => {
  * @desc Remove FCM push token for user (opt-out)
  * @access Private (Agent+)
  */
-router.delete('/token', authMiddleware, async (req, res) => {
+router.delete('/token', authMiddleware, async (req: any, res: any) => {
   try {
     const { token } = req.body;
     const userId = (req as any).user?.id;
@@ -63,7 +63,7 @@ router.delete('/token', authMiddleware, async (req, res) => {
     });
 
     res.json({ success: true, message: 'Unsubscribed successfully' });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Push unsubscribe error:', error);
     res.status(500).json({ success: false, message: 'Server Error' });
   }
@@ -74,7 +74,7 @@ router.delete('/token', authMiddleware, async (req, res) => {
  * @desc Get current push subscription status for the authenticated user
  * @access Private (Agent+)
  */
-router.get('/status', authMiddleware, async (req, res) => {
+router.get('/status', authMiddleware, async (req: any, res: any) => {
   try {
     const userId = (req as any).user?.id;
 
@@ -93,7 +93,7 @@ router.get('/status', authMiddleware, async (req, res) => {
       deviceCount: tokens.length,
       devices: tokens,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Push status error:', error);
     res.status(500).json({ success: false, message: 'Server Error' });
   }
@@ -104,7 +104,7 @@ router.get('/status', authMiddleware, async (req, res) => {
  * @desc Send push notification to a specific user (internal/system use)
  * @access Private (internal service calls — requires admin or system auth)
  */
-router.post('/send', authMiddleware, async (req, res) => {
+router.post('/send', authMiddleware, async (req: any, res: any) => {
   try {
     const { userId, title, body, url, type, entityId, phone, lat, lng } = req.body;
 
@@ -127,7 +127,7 @@ router.post('/send', authMiddleware, async (req, res) => {
     });
 
     res.json({ success: true, message: 'Notification sent' });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Push send error:', error);
     res.status(500).json({ success: false, message: 'Server Error' });
   }

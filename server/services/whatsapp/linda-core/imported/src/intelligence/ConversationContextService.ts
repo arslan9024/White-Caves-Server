@@ -108,7 +108,7 @@ export class ConversationContextService {
 
       context.lastUpdated = new Date();
       return context;
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Error updating context:', error.message);
       return null;
     }
@@ -131,7 +131,7 @@ export class ConversationContextService {
         userProfile: context.userProfile,
         lastUpdated: context.lastUpdated,
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Error getting summary:', error.message);
       return null;
     }
@@ -165,7 +165,7 @@ export class ConversationContextService {
       } else {
         return 'stable';
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Error analyzing trend:', error.message);
       return 'unknown';
     }
@@ -187,7 +187,7 @@ export class ConversationContextService {
       }
 
       return context.currentTopic;
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Error getting topic:', error.message);
       return null;
     }
@@ -200,7 +200,7 @@ export class ConversationContextService {
     try {
       const context = this.getContext(phoneNumber);
       return context.messages.slice(-limit);
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Error getting messages:', error.message);
       return [];
     }
@@ -224,7 +224,7 @@ export class ConversationContextService {
       }
 
       return Array.from(interests);
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Error getting interests:', error.message);
       return [];
     }
@@ -244,7 +244,7 @@ export class ConversationContextService {
 
       // Follow up if > 24 hours and no resolution
       return hoursSinceLastMsg > 24 && context.currentTopic;
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Error checking follow-up:', error.message);
       return false;
     }
@@ -262,7 +262,7 @@ export class ConversationContextService {
       };
       context.lastUpdated = new Date();
       return true;
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Error updating preferences:', error.message);
       return false;
     }
@@ -276,7 +276,7 @@ export class ConversationContextService {
       this.contexts.delete(phoneNumber);
       console.log(`✅ Context cleared for ${phoneNumber}`);
       return true;
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Error clearing context:', error.message);
       return false;
     }
@@ -305,7 +305,7 @@ export class ConversationContextService {
       }
 
       return toDelete.length;
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Cleanup error:', error.message);
       return 0;
     }
@@ -332,7 +332,7 @@ export class ConversationContextService {
           : 0,
         maxContextDepth: this.maxContextDepth,
       };
-    } catch (error) {
+    } catch (error: any) {
       return { error: error.message };
     }
   }

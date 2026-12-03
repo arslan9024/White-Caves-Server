@@ -58,7 +58,7 @@ class CampaignService {
         success: true,
         campaign
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to create campaign: ${error.message}`);
       return {
         success: false,
@@ -79,7 +79,7 @@ class CampaignService {
       }
       
       return { success: true, campaign };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to get campaign: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -100,7 +100,7 @@ class CampaignService {
         .limit(filters.limit || 100);
       
       return { success: true, campaigns, count: campaigns.length };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to list campaigns: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -123,7 +123,7 @@ class CampaignService {
       
       logger.info(`Campaign updated: ${campaignId}`);
       return { success: true, campaign };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to update campaign: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -142,7 +142,7 @@ class CampaignService {
       
       logger.info(`Campaign deleted: ${campaignId}`);
       return { success: true };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to delete campaign: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -181,7 +181,7 @@ class CampaignService {
       }
       
       return { success: true, dailyLimit };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to get/create daily limit: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -209,7 +209,7 @@ class CampaignService {
         remaining: Math.max(0, remaining),
         dailyLimit: messagesPerDay
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to check send permission: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -262,7 +262,7 @@ class CampaignService {
       );
       
       return { success: true, messageId, messageLog };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to record sent message: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -290,7 +290,7 @@ class CampaignService {
     try {
       await log.save();
       return { success: true, duplicate: false, log };
-    } catch (error) {
+    } catch (error: any) {
       if (error.code === 11000) {
         const duplicate = await CampaignMessageLog.findOne({ idempotencyKey });
         if (duplicate) return { success: true, duplicate: true, log: duplicate };
@@ -386,7 +386,7 @@ class CampaignService {
       );
       
       return { success: true };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to record failed message: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -415,7 +415,7 @@ class CampaignService {
         success: true,
         failedMessages: dailyLimit.failedQueue || []
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to get retry messages: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -456,7 +456,7 @@ class CampaignService {
           nextExecutionAt: campaign.stats.nextExecutionAt
         }
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to get campaign stats: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -506,7 +506,7 @@ class CampaignService {
           resetAt: dailyLimit.resetAt
         }
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to get daily stats: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -536,7 +536,7 @@ class CampaignService {
       logger.info(`Daily counters reset for ${result.modifiedCount} records`);
       
       return { success: true, resetCount: result.modifiedCount };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to reset daily counters: ${error.message}`);
       return { success: false, error: error.message };
     }

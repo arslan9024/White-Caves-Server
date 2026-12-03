@@ -69,7 +69,7 @@ class PropertyService {
         property: property.toObject(),
         message: `Property created: ${propertyId}`
       };
-    } catch (error) {
+    } catch (error: any) {
       return {
         success: false,
         error: error.message
@@ -120,7 +120,7 @@ class PropertyService {
           ownershipPercentage: o.ownershipPercentage
         }))
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -149,7 +149,7 @@ class PropertyService {
         property: property.toObject(),
         message: `${statusType} updated to ${statusValue}`
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -173,7 +173,7 @@ class PropertyService {
         property: property.toObject(),
         message: 'Valuation updated'
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -201,7 +201,7 @@ class PropertyService {
         property: property.toObject(),
         message: 'Image added'
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -225,7 +225,7 @@ class PropertyService {
         count: properties.length,
         properties: properties.map(p => p.toObject())
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -249,7 +249,7 @@ class PropertyService {
         count: properties.length,
         properties: properties.map(p => p.toObject())
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -273,7 +273,7 @@ class PropertyService {
         count: properties.length,
         properties: properties.map(p => p.toObject())
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -297,7 +297,7 @@ class PropertyService {
         count: properties.length,
         properties: properties.map(p => p.toObject())
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -321,7 +321,7 @@ class PropertyService {
         count: properties.length,
         properties: properties.map(p => p.toObject())
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -345,7 +345,7 @@ class PropertyService {
         count: properties.length,
         properties: properties.map(p => p.toObject())
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -369,7 +369,7 @@ class PropertyService {
         count: properties.length,
         properties: properties.map(p => p.toObject())
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -394,7 +394,7 @@ class PropertyService {
           byType: stats.byType
         }
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -446,7 +446,7 @@ class PropertyService {
           byType: byType
         }
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -464,7 +464,7 @@ class PropertyService {
         property: property ? property.toObject() : null,
         error: property ? null : 'Property not found'
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -498,7 +498,7 @@ class PropertyService {
         success: true,
         message: `Property deleted: ${propertyId}`
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }

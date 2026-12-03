@@ -24,7 +24,7 @@ import {
 export const getPoolTelemetry = async (_req: Request, res: Response) => {
   try {
     res.json({ success: true, data: lindaMultiSimPool.getPoolTelemetry() });
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({ success: false, error: err instanceof Error ? err.message : 'Telemetry error' });
   }
 };
@@ -33,7 +33,7 @@ export const listPoolAccounts = async (_req: Request, res: Response) => {
   try {
     const accounts = lindaMultiSimPool.listPoolAccounts();
     res.json({ success: true, data: { accounts, total: accounts.length } });
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({ success: false, error: err instanceof Error ? err.message : 'Failed to list pool' });
   }
 };
@@ -44,7 +44,7 @@ export const switchPoolAccount = async (req: Request, res: Response) => {
     if (!accountId) return res.status(400).json({ success: false, error: 'accountId or phone is required' });
     const active = lindaMultiSimPool.switchActiveAccount(accountId);
     res.json({ success: true, data: { activeAccount: active } });
-  } catch (err) {
+  } catch (err: any) {
     res.status(404).json({ success: false, error: err instanceof Error ? err.message : 'Switch failed' });
   }
 };
@@ -54,7 +54,7 @@ export const connectPoolAccount = async (req: Request, res: Response) => {
     const phone = String(req.params.phone || '');
     const result = await lindaMultiSimPool.connectAccount(phone);
     res.json({ success: true, data: result });
-  } catch (err) {
+  } catch (err: any) {
     res.status(400).json({ success: false, error: err instanceof Error ? err.message : 'Connect failed' });
   }
 };
@@ -63,7 +63,7 @@ export const connectAllPoolAccounts = async (_req: Request, res: Response) => {
   try {
     const results = await lindaMultiSimPool.connectAllAccounts();
     res.json({ success: true, data: { accounts: results, total: results.length } });
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({ success: false, error: err instanceof Error ? err.message : 'Connect-all failed' });
   }
 };
@@ -73,7 +73,7 @@ export const disconnectPoolAccount = async (req: Request, res: Response) => {
     const phone = String(req.params.phone || '');
     const result = await lindaMultiSimPool.disconnectAccount(phone);
     res.json({ success: true, data: result });
-  } catch (err) {
+  } catch (err: any) {
     res.status(400).json({ success: false, error: err instanceof Error ? err.message : 'Disconnect failed' });
   }
 };
@@ -83,7 +83,7 @@ export const getPoolAccountQr = async (req: Request, res: Response) => {
     const phone = String(req.params.phone || '');
     const result = await lindaMultiSimPool.getAccountQr(phone);
     res.json({ success: true, data: result });
-  } catch (err) {
+  } catch (err: any) {
     res.status(400).json({ success: false, error: err instanceof Error ? err.message : 'QR fetch failed' });
   }
 };
@@ -93,7 +93,7 @@ export const requestPoolAccountPairCode = async (req: Request, res: Response) =>
     const phone = String(req.params.phone || '');
     const result = await lindaMultiSimPool.requestAccountPairingCode(phone);
     res.json({ success: true, data: result });
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({ success: false, error: err instanceof Error ? err.message : 'Pairing code failed' });
   }
 };
@@ -136,7 +136,7 @@ export const dispatchPoolCampaignNow = async (req: Request, res: Response) => {
       respectBusinessHours: body.respectBusinessHours !== false,
     });
     res.json({ success: true, data: result });
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({ success: false, error: err instanceof Error ? err.message : 'Dispatch failed' });
   }
 };
@@ -147,7 +147,7 @@ export const previewAkoyaLandlords = async (req: Request, res: Response) => {
     const limit = req.query.limit ? Number(req.query.limit) : 100;
     const result = await ingestAkoyaOxygenLandlords({ cluster, limit });
     res.json({ success: true, data: result });
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({
       success: false,
       error: err instanceof Error ? err.message : 'Akoya sheet ingestion failed',
@@ -233,7 +233,7 @@ export const launchDH2LandlordCampaign = async (req: Request, res: Response) => 
         ...result,
       },
     });
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({ success: false, error: err instanceof Error ? err.message : 'DH2 launch failed' });
   }
 };
@@ -257,7 +257,7 @@ export const ingestLandlordReply = async (req: Request, res: Response) => {
       bedrooms: bedrooms ? Number(bedrooms) : undefined,
     });
     res.json({ success: true, data: result });
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({ success: false, error: err instanceof Error ? err.message : 'Landlord reply sync failed' });
   }
 };
@@ -276,7 +276,7 @@ export const routeInboundTenantViewing = async (req: Request, res: Response) => 
       preferredDate: preferredDate ? String(preferredDate) : undefined,
     });
     res.json({ success: true, data: result });
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({ success: false, error: err instanceof Error ? err.message : 'Viewing routing failed' });
   }
 };
@@ -285,7 +285,7 @@ export const getDncSuppressionList = async (_req: Request, res: Response) => {
   try {
     const list = await listSuppressedPhones();
     res.json({ success: true, data: { total: list.length, phones: list } });
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({ success: false, error: err instanceof Error ? err.message : 'DNC fetch failed' });
   }
 };
@@ -296,7 +296,7 @@ export const addDncSuppression = async (req: Request, res: Response) => {
     if (!phone) return res.status(400).json({ success: false, error: 'phone is required' });
     const record = await suppressPhoneOptOut({ phone: String(phone), reason: reason ? String(reason) : 'manual_dnc' });
     res.status(201).json({ success: true, data: record });
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({ success: false, error: err instanceof Error ? err.message : 'DNC suppress failed' });
   }
 };
@@ -306,7 +306,7 @@ export const getMdFollowUpQueue = async (req: Request, res: Response) => {
     const status = typeof req.query.status === 'string' ? req.query.status : 'pending';
     const items = await listMdPrimaryMasterQueue(status);
     res.json({ success: true, data: { total: items.length, primaryMasterPhone: '+971505760056', items } });
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({ success: false, error: err instanceof Error ? err.message : 'MD queue fetch failed' });
   }
 };
@@ -318,7 +318,7 @@ export const patchMdFollowUpQueueItem = async (req: Request, res: Response) => {
     if (!id || !status) return res.status(400).json({ success: false, error: 'id and status are required' });
     const updated = await updateMdFollowUpQueueItem(id, { status, mdNotes });
     res.json({ success: true, data: updated });
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({ success: false, error: err instanceof Error ? err.message : 'MD queue update failed' });
   }
 };
@@ -327,7 +327,7 @@ export const getDueCadenceTouchesHandler = async (_req: Request, res: Response) 
   try {
     const touches = await getDueHunterCadenceTouches();
     res.json({ success: true, data: { total: touches.length, touches } });
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({ success: false, error: err instanceof Error ? err.message : 'Due cadence fetch failed' });
   }
 };

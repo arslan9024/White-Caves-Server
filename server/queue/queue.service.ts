@@ -132,7 +132,7 @@ export class MessageQueueService extends EventEmitter {
       nextTask.status = 'completed';
       this.emit('task-completed', { taskId: nextTaskId, task: nextTask });
       logger.info(`Task completed: ${nextTaskId}`);
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Task failed: ${nextTaskId}`, error);
 
       if (nextTask.attempts < nextTask.maxAttempts) {

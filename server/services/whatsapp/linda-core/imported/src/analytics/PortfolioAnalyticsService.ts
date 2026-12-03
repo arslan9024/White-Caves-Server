@@ -92,7 +92,7 @@ class PortfolioAnalyticsService {
           generationDuration: duration
         }
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('PortfolioAnalyticsService: getDashboard error:', error.message);
       return { success: false, error: error.message };
     }
@@ -323,7 +323,7 @@ class PortfolioAnalyticsService {
       };
 
       return { success: true, properties: analytics, summary };
-    } catch (error) {
+    } catch (error: any) {
       console.error('PortfolioAnalyticsService: getPropertyAnalytics error:', error.message);
       return { success: false, error: error.message };
     }
@@ -399,7 +399,7 @@ class PortfolioAnalyticsService {
       };
 
       return { success: true, summary, totalRecords: tenancies.length };
-    } catch (error) {
+    } catch (error: any) {
       console.error('PortfolioAnalyticsService: getTenantAnalytics error:', error.message);
       return { success: false, error: error.message };
     }
@@ -516,7 +516,7 @@ class PortfolioAnalyticsService {
       result.revenue.total = result.revenue.rental + result.revenue.sales + result.revenue.commissions;
 
       return { success: true, financial: result };
-    } catch (error) {
+    } catch (error: any) {
       console.error('PortfolioAnalyticsService: getFinancialAnalytics error:', error.message);
       return { success: false, error: error.message };
     }
@@ -571,7 +571,7 @@ class PortfolioAnalyticsService {
           topAgent: enriched[0] || null
         }
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('PortfolioAnalyticsService: getAgentAnalytics error:', error.message);
       return { success: false, error: error.message };
     }
@@ -647,7 +647,7 @@ class PortfolioAnalyticsService {
       }
 
       return { success: true, trends, snapshotCount: snaps.length, period: { days, startDate: since, endDate: new Date() } };
-    } catch (error) {
+    } catch (error: any) {
       console.error('PortfolioAnalyticsService: getTrends error:', error.message);
       return { success: false, error: error.message };
     }
@@ -695,7 +695,7 @@ class PortfolioAnalyticsService {
       await snapshot.save();
 
       return { success: true, message: 'Daily snapshot generated', snapshot: snapshot.toObject(), duration };
-    } catch (error) {
+    } catch (error: any) {
       console.error('PortfolioAnalyticsService: generateDailySnapshot error:', error.message);
       return { success: false, error: error.message };
     }
@@ -749,7 +749,7 @@ class PortfolioAnalyticsService {
       await report.save();
 
       return { success: true, reportId, name: report.name, type: report.type, status: 'ready', period: report.period, data };
-    } catch (error) {
+    } catch (error: any) {
       console.error('PortfolioAnalyticsService: generateReport error:', error.message);
       return { success: false, error: error.message };
     }
@@ -816,7 +816,7 @@ class PortfolioAnalyticsService {
     try {
       const report = await CustomReport.findOne({ reportId }).lean();
       return report ? { success: true, report } : { success: false, error: 'Report not found' };
-    } catch (error) {
+    } catch (error: any) {
       console.error('PortfolioAnalyticsService: getReportById error:', error.message);
       return { success: false, error: error.message };
     }
@@ -841,7 +841,7 @@ class PortfolioAnalyticsService {
         .lean();
 
       return { success: true, reports, count: reports.length };
-    } catch (error) {
+    } catch (error: any) {
       console.error('PortfolioAnalyticsService: listReports error:', error.message);
       return { success: false, error: error.message };
     }
@@ -858,7 +858,7 @@ class PortfolioAnalyticsService {
       return result.deletedCount > 0
         ? { success: true, message: `Report ${reportId} deleted` }
         : { success: false, error: 'Report not found' };
-    } catch (error) {
+    } catch (error: any) {
       console.error('PortfolioAnalyticsService: deleteReport error:', error.message);
       return { success: false, error: error.message };
     }
@@ -928,7 +928,7 @@ class PortfolioAnalyticsService {
       s += `\n⏱️ Generated in ${d.generationDuration}ms`;
 
       return s;
-    } catch (error) {
+    } catch (error: any) {
       return `❌ Error: ${error.message}`;
     }
   }

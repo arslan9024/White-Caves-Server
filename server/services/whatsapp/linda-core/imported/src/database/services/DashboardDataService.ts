@@ -60,7 +60,7 @@ class DashboardDataService {
           'Avg Properties/Owner': owners > 0 ? (properties / owners).toFixed(2) : '0'
         }
       };
-    } catch (error) {
+    } catch (error: any) {
       return { error: `Dashboard overview failed: ${error.message}` };
     }
   }
@@ -115,7 +115,7 @@ class DashboardDataService {
           'Active %': totalOwners > 0 ? ((activeOwners / totalOwners) * 100).toFixed(1) : '0'
         }
       };
-    } catch (error) {
+    } catch (error: any) {
       return { error: `Owner statistics failed: ${error.message}` };
     }
   }
@@ -159,7 +159,7 @@ class DashboardDataService {
           return acc;
         }, {})
       };
-    } catch (error) {
+    } catch (error: any) {
       return { error: `Contact statistics failed: ${error.message}` };
     }
   }
@@ -230,7 +230,7 @@ class DashboardDataService {
           'Vacancy Rate': totalProperties > 0 ? `${(((totalProperties - rentedProperties) / totalProperties) * 100).toFixed(1)}%` : '0%'
         }
       };
-    } catch (error) {
+    } catch (error: any) {
       return { error: `Property statistics failed: ${error.message}` };
     }
   }
@@ -263,7 +263,7 @@ class DashboardDataService {
           status: log.verificationStatus || 'recorded'
         }))
       };
-    } catch (error) {
+    } catch (error: any) {
       return { error: `Recent activity failed: ${error.message}` };
     }
   }
@@ -321,7 +321,7 @@ class DashboardDataService {
           'Complete address information'
         ] : ['Maintain current data quality standards']
       };
-    } catch (error) {
+    } catch (error: any) {
       return { error: `Quality score calculation failed: ${error.message}` };
     }
   }
@@ -368,7 +368,7 @@ class DashboardDataService {
           'Managers': contacts.filter(c => c.contactType === 'manager').length
         }
       };
-    } catch (error) {
+    } catch (error: any) {
       return { error: `Portfolio fetch failed: ${error.message}` };
     }
   }
@@ -396,7 +396,7 @@ class DashboardDataService {
       };
 
       return stats;
-    } catch (error) {
+    } catch (error: any) {
       return { error: `Comparison report failed: ${error.message}` };
     }
   }
@@ -452,7 +452,7 @@ class DashboardDataService {
       });
 
       return report;
-    } catch (error) {
+    } catch (error: any) {
       return `Error generating report: ${error.message}`;
     }
   }

@@ -50,7 +50,7 @@ class GorahaContactVerificationService {
       this.initialized = true;
       console.log('✅ GorahaContactVerificationService initialized');
       return true;
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Error initializing GorahaContactVerificationService:', error);
       this.initialized = false;
       return false;
@@ -89,7 +89,7 @@ class GorahaContactVerificationService {
       console.log(`✅ Found ${gorahaContacts.length} Goraha-related contacts`);
       
       return gorahaContacts;
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Error fetching Goraha contacts:', error.message);
       return [];
     }
@@ -135,7 +135,7 @@ class GorahaContactVerificationService {
         formatted: validated,
         isValid: validated && validated.includes('@c.us')
       };
-    } catch (error) {
+    } catch (error: any) {
       return {
         original: rawNumber,
         error: error.message,
@@ -173,7 +173,7 @@ class GorahaContactVerificationService {
           chatFound: false
         };
       }
-    } catch (error) {
+    } catch (error: any) {
       // No chat found = no WhatsApp account
       if (error.message && error.message.includes('not found')) {
         return {
@@ -321,7 +321,7 @@ class GorahaContactVerificationService {
 
       return report;
 
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Verification error:', error.message);
       this.stats.verificationErrors++;
       return this._generateReport();
@@ -402,7 +402,7 @@ class GorahaContactVerificationService {
       console.log(`📊 Statistics: ${report.summary.withoutWhatsApp} numbers need attention`);
       
       return true;
-    } catch (error) {
+    } catch (error: any) {
       console.error('⚠️  Error saving results:', error.message);
       return false;
     }

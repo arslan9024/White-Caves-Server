@@ -145,7 +145,7 @@ export async function processSequenceQueue() {
         where: { id: item.id },
         data: { status: 'processed', processedAt: new Date() },
       });
-    } catch (err) {
+    } catch (err: any) {
       logger.error(`[Sequences] Failed to process item ${item.id}`, err);
       await prisma.followUpQueue.update({
         where: { id: item.id },

@@ -120,7 +120,7 @@ router.get('/service-account/status', asyncHandler(async (_req: AuthRequest, res
         sampleFolders: listed.folders.slice(0, 10).map(f => ({ id: f.id, name: f.name })),
       },
     });
-  } catch (err) {
+  } catch (err: any) {
     const msg = err instanceof Error ? err.message : 'Service account Drive check failed';
     res.json({ success: true, data: { ...status, accessible: false, folderCount: 0, note: msg } });
   }

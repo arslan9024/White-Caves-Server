@@ -79,7 +79,7 @@ router.get(
         xml += `  </property>\n`;
 
         totalSynced++;
-      } catch (err) {
+      } catch (err: any) {
         totalFailed++;
         errors.push({
           id: property.id,
@@ -162,7 +162,7 @@ router.get(
           images: images.map(img => getOptimizedImageUrl(img)),
         });
         totalSynced++;
-      } catch (err) {
+      } catch (err: any) {
         totalFailed++;
         errors.push({
           id: property.id,

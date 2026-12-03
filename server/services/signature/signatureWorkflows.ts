@@ -59,7 +59,7 @@ export const signatureWorkflows = {
         signingLink: `/contracts/sign/${contractId}/${token}`,
         expiresAt,
       };
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to create signature request: ${error.message}`);
     }
   },
@@ -116,7 +116,7 @@ export const signatureWorkflows = {
         signerRole: signature.signedBy.role,
         expiresAt: signature.expiresAt,
       };
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Token verification failed: ${error.message}`);
     }
   },
@@ -184,7 +184,7 @@ export const signatureWorkflows = {
       await this.checkContractSignatureCompletion(signature.contractId);
 
       return signature;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to save signature: ${error.message}`);
     }
   },
@@ -225,7 +225,7 @@ export const signatureWorkflows = {
       }
 
       return false;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error checking signature completion:', error);
       return false;
     }
@@ -251,7 +251,7 @@ export const signatureWorkflows = {
 
       await auditLog.save();
       return auditLog;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error creating audit log:', error);
       // Don't throw to prevent blocking the main operation
     }
@@ -267,7 +267,7 @@ export const signatureWorkflows = {
       const auditLogs = await SignatureAudit.find({ contractId }).sort({ timestamp: -1 }).lean();
 
       return auditLogs;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to get audit trail: ${error.message}`);
     }
   },
@@ -315,7 +315,7 @@ export const signatureWorkflows = {
       });
 
       return true;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Failed to send signing notification:', error);
       return false;
     }

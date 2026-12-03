@@ -30,7 +30,7 @@ export function calculateSkillsScore(candidate, job) {
       const additionalBonus = Math.min(additionalSkillsCount * 2, 15); // Max 15% bonus
 
       return Math.min(Math.round(skillMatchPercentage + additionalBonus), 100);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error calculating skills score:', error);
       return 0;
     }
@@ -78,7 +78,7 @@ export function calculateExperienceScore(candidate, job) {
       }
 
       return experienceScore;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error calculating experience score:', error);
       return 0;
     }
@@ -148,7 +148,7 @@ export function calculateEducationScore(candidate, job) {
       });
 
       return highestScore;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error calculating education score:', error);
       return 40; // Default for error cases
     }
@@ -209,7 +209,7 @@ export function calculateCulturalFitScore(candidate, job) {
       culturalScore -= redFlagMatches * 10;
 
       return Math.max(Math.min(culturalScore, 100), 0);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error calculating cultural fit score:', error);
       return 50; // Neutral default
     }
@@ -269,7 +269,7 @@ export function calculateLocationMatchScore(candidate, job) {
 
       // Different locations with no match
       return 30;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error calculating location match score:', error);
       return 50; // Neutral default
     }

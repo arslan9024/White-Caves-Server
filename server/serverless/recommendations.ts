@@ -5,7 +5,7 @@ import { readStringQuery } from './query.js';
 import { notImplemented, respondFailure } from './responses.js';
 import { requestObject } from './engineResponses.config.js';
 export function mountRecommendations(app: Express): void {
-  app.post('/api/customers/:customerId/recommendations', async (req, res) => {
+  app.post('/api/customers/:customerId/recommendations', async (req: any, res: any) => {
     const query = readStringQuery(req.query);
     try {
       const { customerId } = req.params;
@@ -24,7 +24,7 @@ export function mountRecommendations(app: Express): void {
         estimatedRevenue: recommendations.estimatedAdditionalRevenue,
         message: `${recommendations.recommendations.length} service recommendations for ${customerData.tier} tier customer`,
       });
-    } catch (error) {
+    } catch (error: any) {
       respondFailure(res, error, 'recommendations.list', 400);
     }
   });

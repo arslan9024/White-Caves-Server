@@ -59,7 +59,7 @@ class GroupManagementService {
       }
 
       return group;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error creating group:`, error.message);
       throw error;
     }
@@ -84,7 +84,7 @@ class GroupManagementService {
       await group.addParticipants(phoneNumbers);
       this.logger.log(`👥 Added ${phoneNumbers.length} participants to group`);
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error adding participants:`, error.message);
       throw error;
     }
@@ -109,7 +109,7 @@ class GroupManagementService {
       await group.removeParticipants(phoneNumbers);
       this.logger.log(`👤 Removed ${phoneNumbers.length} participants from group`);
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error removing participants:`, error.message);
       throw error;
     }
@@ -134,7 +134,7 @@ class GroupManagementService {
       await group.promoteParticipants(phoneNumbers);
       this.logger.log(`⭐ Promoted ${phoneNumbers.length} participants to admin`);
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error promoting to admin:`, error.message);
       throw error;
     }
@@ -159,7 +159,7 @@ class GroupManagementService {
       await group.demoteParticipants(phoneNumbers);
       this.logger.log(`📍 Demoted ${phoneNumbers.length} participants from admin`);
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error demoting from admin:`, error.message);
       throw error;
     }
@@ -184,7 +184,7 @@ class GroupManagementService {
       await group.setSubject(newName);
       this.logger.log(`📛 Group name changed to: "${newName}"`);
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error setting group name:`, error.message);
       throw error;
     }
@@ -205,7 +205,7 @@ class GroupManagementService {
       await group.setDescription(description);
       this.logger.log(`📝 Group description updated`);
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error setting group description:`, error.message);
       throw error;
     }
@@ -230,7 +230,7 @@ class GroupManagementService {
       await group.setPicture(media);
       this.logger.log(`🖼️  Group picture updated`);
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error setting group picture:`, error.message);
       throw error;
     }
@@ -250,7 +250,7 @@ class GroupManagementService {
       const inviteCode = await group.getInviteCode();
       this.logger.log(`🔗 Invite code retrieved`);
       return inviteCode;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error getting invite code:`, error.message);
       throw error;
     }
@@ -270,7 +270,7 @@ class GroupManagementService {
       await group.revokeInvite();
       this.logger.log(`🚫 Group invite link revoked`);
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error revoking invite:`, error.message);
       throw error;
     }
@@ -290,7 +290,7 @@ class GroupManagementService {
       const requests = await group.getGroupMembershipRequests();
       this.logger.log(`📋 Retrieved ${requests?.length || 0} membership requests`);
       return requests || [];
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error getting membership requests:`, error.message);
       return [];
     }
@@ -315,7 +315,7 @@ class GroupManagementService {
       await group.approveGroupMembershipRequests(requestIds);
       this.logger.log(`✅ Approved ${requestIds.length} membership requests`);
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error approving requests:`, error.message);
       throw error;
     }
@@ -340,7 +340,7 @@ class GroupManagementService {
       await group.rejectGroupMembershipRequests(requestIds);
       this.logger.log(`❌ Rejected ${requestIds.length} membership requests`);
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error rejecting requests:`, error.message);
       throw error;
     }
@@ -360,7 +360,7 @@ class GroupManagementService {
       const members = group.participants || [];
       this.logger.log(`👥 Retrieved ${members.length} group members`);
       return members;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error getting group members:`, error.message);
       return [];
     }
@@ -386,7 +386,7 @@ class GroupManagementService {
         description: group.description || 'N/A',
         timestamp: group.groupMetadata?.creation || null,
       };
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error getting group info:`, error.message);
       return null;
     }
@@ -406,7 +406,7 @@ class GroupManagementService {
       await group.leave();
       this.logger.log(`👋 Left group successfully`);
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error leaving group:`, error.message);
       throw error;
     }

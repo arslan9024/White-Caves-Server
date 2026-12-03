@@ -187,7 +187,7 @@ export async function fetchLiveRates(): Promise<ExchangeRates> {
 
     console.log('[Currency] Live rates fetched successfully');
     return cachedRates;
-  } catch (err) {
+  } catch (err: any) {
     console.warn('[Currency] Live rate fetch failed, using static rates:', err);
     return getStaticRates();
   }

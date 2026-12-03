@@ -42,7 +42,7 @@ class ChatOrganizationService {
       }
 
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error pinning chat:`, error.message);
       throw error;
     }
@@ -67,7 +67,7 @@ class ChatOrganizationService {
       }
 
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error unpinning chat:`, error.message);
       throw error;
     }
@@ -92,7 +92,7 @@ class ChatOrganizationService {
       }
 
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error archiving chat:`, error.message);
       throw error;
     }
@@ -117,7 +117,7 @@ class ChatOrganizationService {
       }
 
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error unarchiving chat:`, error.message);
       throw error;
     }
@@ -147,7 +147,7 @@ class ChatOrganizationService {
       }
 
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error muting chat:`, error.message);
       throw error;
     }
@@ -172,7 +172,7 @@ class ChatOrganizationService {
       }
 
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error unmuting chat:`, error.message);
       throw error;
     }
@@ -193,7 +193,7 @@ class ChatOrganizationService {
       this.logger.log(`📨 Chat marked as unread`);
 
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error marking chat as unread:`, error.message);
       throw error;
     }
@@ -214,7 +214,7 @@ class ChatOrganizationService {
       this.logger.log(`🗑️  Chat deleted`);
 
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error deleting chat:`, error.message);
       throw error;
     }
@@ -235,7 +235,7 @@ class ChatOrganizationService {
       this.logger.log(`🧹 Chat messages cleared`);
 
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error clearing chat:`, error.message);
       throw error;
     }
@@ -256,7 +256,7 @@ class ChatOrganizationService {
       this.logger.log(`✓ Chat marked as seen`);
 
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error marking chat as seen:`, error.message);
       throw error;
     }
@@ -286,7 +286,7 @@ class ChatOrganizationService {
       }
 
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error adding label:`, error.message);
       throw error;
     }
@@ -314,7 +314,7 @@ class ChatOrganizationService {
       }
 
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error removing label:`, error.message);
       throw error;
     }
@@ -336,7 +336,7 @@ class ChatOrganizationService {
 
       this.logger.log(`Found ${chats.length} chats with label "${label}"`);
       return chats;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error getting chats by label:`, error.message);
       return [];
     }
@@ -360,7 +360,7 @@ class ChatOrganizationService {
       const settings = await this._getChatSetting(chat.id.toString());
       this.logger.log(`📋 Retrieved settings for chat`);
       return settings;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error getting chat settings:`, error.message);
       return null;
     }
@@ -381,7 +381,7 @@ class ChatOrganizationService {
 
       this.logger.log(`📌 Retrieved ${pinnedChats.length} pinned chats`);
       return pinnedChats;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error getting pinned chats:`, error.message);
       return [];
     }
@@ -402,7 +402,7 @@ class ChatOrganizationService {
       const collection = this.db.collection(this.chatSettingsCollection);
       const setting = await collection.findOne({ chatId: chatId.toString() });
       return setting;
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -429,7 +429,7 @@ class ChatOrganizationService {
         },
         { upsert: true }
       );
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`Error saving chat setting:`, error.message);
     }
   }

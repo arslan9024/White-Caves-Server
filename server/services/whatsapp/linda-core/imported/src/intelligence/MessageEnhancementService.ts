@@ -34,7 +34,7 @@ class MessageEnhancementService {
       await message.edit(newContent);
       this.logger.log(`✏️  Message edited successfully`);
       return message;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error editing message:`, error.message);
       throw error;
     }
@@ -55,7 +55,7 @@ class MessageEnhancementService {
       await message.delete(deleteForEveryone);
       this.logger.log(`🗑️  Message deleted successfully (For ${deleteForEveryone ? 'everyone' : 'me'})`);
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error deleting message:`, error.message);
       throw error;
     }
@@ -82,7 +82,7 @@ class MessageEnhancementService {
       await message.react(emoji);
       this.logger.log(`😊 Reaction added: ${emoji}`);
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error adding reaction:`, error.message);
       throw error;
     }
@@ -114,7 +114,7 @@ class MessageEnhancementService {
 
       this.logger.log(`📊 No reactions found on message`);
       return [];
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error getting reactions:`, error.message);
       throw error;
     }
@@ -139,7 +139,7 @@ class MessageEnhancementService {
       await message.forward(targetChat);
       this.logger.log(`➡️  Message forwarded successfully`);
       return message;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error forwarding message:`, error.message);
       throw error;
     }
@@ -173,7 +173,7 @@ class MessageEnhancementService {
         timestamp: quotedMsg.timestamp,
       });
       return quotedMsg;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error getting quoted message:`, error.message);
       throw error;
     }
@@ -194,7 +194,7 @@ class MessageEnhancementService {
       await message.pin(duration);
       this.logger.log(`📌 Message pinned (Duration: ${duration || 'permanent'})`);
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error pinning message:`, error.message);
       throw error;
     }
@@ -214,7 +214,7 @@ class MessageEnhancementService {
       await message.unpin();
       this.logger.log(`📍 Message unpinned`);
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error unpinning message:`, error.message);
       throw error;
     }
@@ -234,7 +234,7 @@ class MessageEnhancementService {
       await message.star();
       this.logger.log(`⭐ Message starred`);
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error starring message:`, error.message);
       throw error;
     }
@@ -254,7 +254,7 @@ class MessageEnhancementService {
       await message.unstar();
       this.logger.log(`✨ Message unstarred`);
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error unstarring message:`, error.message);
       throw error;
     }
@@ -274,7 +274,7 @@ class MessageEnhancementService {
       const mentions = message.mentionedIds || [];
       this.logger.log(`👥 Found ${mentions.length} mentions`);
       return mentions;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error getting mentions:`, error.message);
       return [];
     }
@@ -310,7 +310,7 @@ class MessageEnhancementService {
         mentionedIds: message.mentionedIds || [],
         type: message.type,
       };
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error getting message info:`, error.message);
       return null;
     }

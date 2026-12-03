@@ -19,7 +19,7 @@ class TemplateEngine {
       });
 
       return content;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to populate template: ${error.message}`);
     }
   }
@@ -46,7 +46,7 @@ class TemplateEngine {
         missingVars,
         requiredVars
       };
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to validate variables: ${error.message}`);
     }
   }
@@ -113,7 +113,7 @@ class TemplateEngine {
         }
         return clause.appliesTo === propertyType || clause.appliesTo === 'all';
       });
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to format clauses: ${error.message}`);
     }
   }
@@ -169,7 +169,7 @@ ${
       `.trim();
 
       return summary;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to generate summary: ${error.message}`);
     }
   }
@@ -184,7 +184,7 @@ ${
         'name description category variables'
       );
       return templates;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to get templates: ${error.message}`);
     }
   }
@@ -201,7 +201,7 @@ ${
         active: true
       });
       return templates;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to get templates by category: ${error.message}`);
     }
   }
@@ -242,7 +242,7 @@ ${
         variables: validation.requiredVars,
         valid: true
       };
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to create with validation: ${error.message}`);
     }
   }
@@ -271,7 +271,7 @@ ${
       }
 
       return mergedContent;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to merge templates: ${error.message}`);
     }
   }

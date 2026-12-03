@@ -66,7 +66,7 @@ export const createAssistantPlan = async (req: AuthRequest, res: Response): Prom
   try {
     await access(filePath);
     throw new AppError(`Plan for '${id}' already exists. Use PUT to update.`, 409);
-  } catch (err) {
+  } catch (err: any) {
     if (err instanceof AppError) throw err;
     // File does not exist — continue
   }

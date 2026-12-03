@@ -16,7 +16,7 @@ export async function getAuditTrailHelper(workflowId) {
         documentTitle: workflow.documentTitle,
         auditTrail: workflow.auditTrail.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp)),
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Error retrieving audit trail: ${error.message}`);
       throw error;
     }
@@ -51,7 +51,7 @@ export async function getPendingApprovalsForUserHelper(userId, userEmail) {
       });
 
       return pendingForUser;
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Error retrieving pending approvals: ${error.message}`);
       throw error;
     }
@@ -91,7 +91,7 @@ export async function notifyApproversHelper(workflowId, stageNumber) {
       }
 
       logger.info(`Approval notifications sent for stage ${stageNumber} of workflow ${workflowId}`);
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Error notifying approvers: ${error.message}`);
       // Don't throw - notification failure shouldn't block workflow
     }
@@ -135,7 +135,7 @@ export async function generateApprovalCertificateHelper(workflowId) {
       logger.info(`Approval certificate generated for workflow ${workflowId}`);
 
       return certificate;
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Error generating approval certificate: ${error.message}`);
       throw error;
     }
@@ -167,7 +167,7 @@ export async function exportWorkflowAsPDFHelper(workflowId) {
 
       // Return PDF buffer (integration with actual PDF library)
       return pdfContent;
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Error exporting workflow as PDF: ${error.message}`);
       throw error;
     }

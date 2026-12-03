@@ -84,7 +84,7 @@ router.post('/dispatch', async (req: Request, res: Response) => {
       telemetry: agent.getTelemetry(),
       allTelemetry: buildTelemetrySnapshot(),
     });
-  } catch (err) {
+  } catch (err: any) {
     const message = err instanceof Error ? err.message : 'Unknown dispatch error';
     res.status(500).json({
       ok: false,

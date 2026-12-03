@@ -28,7 +28,7 @@ class AIContextIntegration {
       this.isInitialized = true;
       logger.info('✅ AI Context Integration initialized successfully');
       return { success: true };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to initialize: ${error.message}`);
       throw error;
     }
@@ -54,7 +54,7 @@ class AIContextIntegration {
         _context: context,
         _enrichedAt: new Date().toISOString()
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Message enrichment failed: ${error.message}`);
       return messageData; // Return original message if enrichment fails
     }
@@ -234,7 +234,7 @@ class AIContextIntegration {
       return matches
         .filter(m => m.code !== excludeCode)
         .sort((a, b) => (b.relevance || 0) - (a.relevance || 0));
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to find similar contacts: ${error.message}`);
       return [];
     }

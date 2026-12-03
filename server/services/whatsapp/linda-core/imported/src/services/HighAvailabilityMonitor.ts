@@ -131,7 +131,7 @@ class HighAvailabilityMonitor extends EventEmitter {
 
       // Check thresholds
       this._checkThresholds(report);
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error('Error generating health report', error);
     }
   }
@@ -176,7 +176,7 @@ class HighAvailabilityMonitor extends EventEmitter {
           uptime: report.systemUptime,
         });
       }
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error('Error checking thresholds', error);
     }
   }
@@ -273,7 +273,7 @@ class HighAvailabilityMonitor extends EventEmitter {
         activeAlerts: this._getActiveAlerts(),
         recentAlerts: this.alerts.slice(-20),
       };
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error('Error generating health report', error);
       return {
         timestamp: new Date(),
@@ -339,7 +339,7 @@ class HighAvailabilityMonitor extends EventEmitter {
       const uptimePercentage = Math.max(0, 100 - (estimatedDowntime / 1440 * 100));
       
       return Math.round(uptimePercentage * 100) / 100;
-    } catch (error) {
+    } catch (error: any) {
       return 100;
     }
   }

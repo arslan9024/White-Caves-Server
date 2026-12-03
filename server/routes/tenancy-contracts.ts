@@ -8,7 +8,7 @@ const router = express.Router();
  * POST /api/tenancy-contracts/create
  * Create a new tenancy contract draft
  */
-router.post('/create', auth, async (req, res) => {
+router.post('/create', auth, async (req: any, res: any) => {
   try {
     const { formData } = req.body;
     const agentId = req.user.id;
@@ -27,7 +27,7 @@ router.post('/create', auth, async (req, res) => {
       success: true,
       data: result
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error creating tenancy contract:', error);
     res.status(500).json({
       success: false,
@@ -40,7 +40,7 @@ router.post('/create', auth, async (req, res) => {
  * PUT /api/tenancy-contracts/:contractId
  * Update a draft tenancy contract
  */
-router.put('/:contractId', auth, async (req, res) => {
+router.put('/:contractId', auth, async (req: any, res: any) => {
   try {
     const { contractId } = req.params;
     const { formData } = req.body;
@@ -51,7 +51,7 @@ router.put('/:contractId', auth, async (req, res) => {
       success: true,
       data: result
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error updating tenancy contract:', error);
     res.status(500).json({
       success: false,
@@ -64,7 +64,7 @@ router.put('/:contractId', auth, async (req, res) => {
  * POST /api/tenancy-contracts/:contractId/generate-pdf
  * Generate PDF from contract data
  */
-router.post('/:contractId/generate-pdf', auth, async (req, res) => {
+router.post('/:contractId/generate-pdf', auth, async (req: any, res: any) => {
   try {
     const { contractId } = req.params;
     const agentId = req.user.id;
@@ -75,7 +75,7 @@ router.post('/:contractId/generate-pdf', auth, async (req, res) => {
       success: true,
       data: result
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error generating PDF:', error);
     res.status(400).json({
       success: false,
@@ -88,7 +88,7 @@ router.post('/:contractId/generate-pdf', auth, async (req, res) => {
  * POST /api/tenancy-contracts/:contractId/request-signatures
  * Request signatures from landlord and tenant
  */
-router.post('/:contractId/request-signatures', auth, async (req, res) => {
+router.post('/:contractId/request-signatures', auth, async (req: any, res: any) => {
   try {
     const { contractId } = req.params;
     const agentId = req.user.id;
@@ -99,7 +99,7 @@ router.post('/:contractId/request-signatures', auth, async (req, res) => {
       success: true,
       data: result
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error requesting signatures:', error);
     res.status(400).json({
       success: false,
@@ -112,7 +112,7 @@ router.post('/:contractId/request-signatures', auth, async (req, res) => {
  * GET /api/tenancy-contracts/sign/:token
  * Get contract for signing (public endpoint)
  */
-router.get('/sign/:token', async (req, res) => {
+router.get('/sign/:token', async (req: any, res: any) => {
   try {
     const { token } = req.params;
 
@@ -122,7 +122,7 @@ router.get('/sign/:token', async (req, res) => {
       success: true,
       data: contractData
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error retrieving contract for signing:', error);
     res.status(400).json({
       success: false,
@@ -135,7 +135,7 @@ router.get('/sign/:token', async (req, res) => {
  * POST /api/tenancy-contracts/sign/:token
  * Submit signature for contract (public endpoint)
  */
-router.post('/sign/:token', async (req, res) => {
+router.post('/sign/:token', async (req: any, res: any) => {
   try {
     const { token } = req.params;
     const { signatureData } = req.body;
@@ -160,7 +160,7 @@ router.post('/sign/:token', async (req, res) => {
       success: true,
       data: result
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error recording signature:', error);
     res.status(400).json({
       success: false,
@@ -173,7 +173,7 @@ router.post('/sign/:token', async (req, res) => {
  * GET /api/tenancy-contracts/:contractId/status
  * Get contract status and signature information
  */
-router.get('/:contractId/status', auth, async (req, res) => {
+router.get('/:contractId/status', auth, async (req: any, res: any) => {
   try {
     const { contractId } = req.params;
 
@@ -183,7 +183,7 @@ router.get('/:contractId/status', auth, async (req, res) => {
       success: true,
       data: statusData
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error getting contract status:', error);
     res.status(400).json({
       success: false,
@@ -196,7 +196,7 @@ router.get('/:contractId/status', auth, async (req, res) => {
  * GET /api/tenancy-contracts/:contractId/download
  * Download contract PDF
  */
-router.get('/:contractId/download', auth, async (req, res) => {
+router.get('/:contractId/download', auth, async (req: any, res: any) => {
   try {
     const { contractId } = req.params;
 
@@ -206,7 +206,7 @@ router.get('/:contractId/download', auth, async (req, res) => {
       success: true,
       data: downloadData
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error downloading contract:', error);
     res.status(400).json({
       success: false,
@@ -219,7 +219,7 @@ router.get('/:contractId/download', auth, async (req, res) => {
  * GET /api/tenancy-contracts/list
  * List contracts for agent
  */
-router.get('/', auth, async (req, res) => {
+router.get('/', auth, async (req: any, res: any) => {
   try {
     const agentId = req.user.id;
     const { status, propertyId, limit, skip } = req.query;
@@ -237,7 +237,7 @@ router.get('/', auth, async (req, res) => {
       success: true,
       data: result
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error listing contracts:', error);
     res.status(500).json({
       success: false,
@@ -251,7 +251,7 @@ router.get('/', auth, async (req, res) => {
  * Daily cron scan identifying contracts expiring within 90 days, 60 days, and 30 days.
  * Auto-generates Form 7 renewal proposals.
  */
-router.post('/cron/ejari-expiry', async (req, res) => {
+router.post('/cron/ejari-expiry', async (req: any, res: any) => {
   try {
     // In production, this should be protected by an internal secret or API gateway
     const authHeader = req.headers.authorization;
@@ -311,7 +311,7 @@ router.post('/cron/ejari-expiry', async (req, res) => {
       notificationsSent: notificationsSent.length,
       details: notificationsSent
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error running ejari expiry cron:', error);
     res.status(500).json({ success: false, error: error.message });
   }

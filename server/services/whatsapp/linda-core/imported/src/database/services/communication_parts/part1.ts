@@ -41,7 +41,7 @@ export const methodsPart1 = {
     try {
       await log.save();
       return { log, duplicate: false };
-    } catch (error) {
+    } catch (error: any) {
       if (error.code === 11000 && log.idempotencyKey) {
         const existing = await CommunicationLog.findOne({ idempotencyKey: log.idempotencyKey });
         if (existing) return { log: existing, duplicate: true };
@@ -94,7 +94,7 @@ export const methodsPart1 = {
         template: template.toObject(),
         message: `Template "${template.name}" created successfully`
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -107,7 +107,7 @@ export const methodsPart1 = {
         template: template ? template.toObject() : null,
         error: template ? null : `Template ${templateId} not found`
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -120,7 +120,7 @@ export const methodsPart1 = {
         template: template ? template.toObject() : null,
         error: template ? null : `Template "${name}" not found`
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -167,7 +167,7 @@ export const methodsPart1 = {
           pages: Math.ceil(total / limit)
         }
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -204,7 +204,7 @@ export const methodsPart1 = {
         template: template.toObject(),
         message: `Template "${template.name}" updated (v${template.version})`
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -223,7 +223,7 @@ export const methodsPart1 = {
         success: true,
         message: `Template "${template.name}" archived`
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -235,7 +235,7 @@ export const methodsPart1 = {
         success: result.deletedCount > 0,
         message: result.deletedCount > 0 ? 'Template permanently deleted' : 'Template not found'
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -261,7 +261,7 @@ export const methodsPart1 = {
         template: template.toObject(),
         message: `Template "${template.name}" approved and activated`
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -280,7 +280,7 @@ export const methodsPart1 = {
         success: true,
         message: `Template "${template.name}" activated`
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }

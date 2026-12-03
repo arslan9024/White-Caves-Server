@@ -11,7 +11,7 @@ const router = express.Router();
 // ============= APPLICATIONS ENDPOINTS =============
 
 // Create an application
-router.post('/applications', requireRecruitmentAccess('write'), async (req, res) => {
+router.post('/applications', requireRecruitmentAccess('write'), async (req: any, res: any) => {
   try {
     const { candidate_id, job_id, notes } = req.body;
 
@@ -53,7 +53,7 @@ router.post('/applications', requireRecruitmentAccess('write'), async (req, res)
       message: 'Application created successfully',
       application,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error creating application:', error);
     res.status(500).json({
       error: 'Failed to create application',
@@ -63,7 +63,7 @@ router.post('/applications', requireRecruitmentAccess('write'), async (req, res)
 });
 
 // Get all applications
-router.get('/applications', requireRecruitmentAccess('read'), async (req, res) => {
+router.get('/applications', requireRecruitmentAccess('read'), async (req: any, res: any) => {
   try {
     const { status, job_id, candidate_id, page = 1, limit = 20 } = req.query;
     const skip = (parseInt(page) - 1) * parseInt(limit);
@@ -97,7 +97,7 @@ router.get('/applications', requireRecruitmentAccess('read'), async (req, res) =
         pages: Math.ceil(total / parseInt(limit)),
       },
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error fetching applications:', error);
     res.status(500).json({
       error: 'Failed to fetch applications',
@@ -107,7 +107,7 @@ router.get('/applications', requireRecruitmentAccess('read'), async (req, res) =
 });
 
 // Get a single application
-router.get('/applications/:id', requireRecruitmentAccess('read'), async (req, res) => {
+router.get('/applications/:id', requireRecruitmentAccess('read'), async (req: any, res: any) => {
   try {
     const { id } = req.params;
 
@@ -127,7 +127,7 @@ router.get('/applications/:id', requireRecruitmentAccess('read'), async (req, re
       success: true,
       application,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error fetching application:', error);
     res.status(500).json({
       error: 'Failed to fetch application',
@@ -137,7 +137,7 @@ router.get('/applications/:id', requireRecruitmentAccess('read'), async (req, re
 });
 
 // Update application status
-router.put('/applications/:id/status', requireRecruitmentAccess('write'), async (req, res) => {
+router.put('/applications/:id/status', requireRecruitmentAccess('write'), async (req: any, res: any) => {
   try {
     const { id } = req.params;
     const { status } = req.body;
@@ -159,7 +159,7 @@ router.put('/applications/:id/status', requireRecruitmentAccess('write'), async 
       message: 'Application status updated successfully',
       application,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error updating application status:', error);
     res.status(500).json({
       error: 'Failed to update application status',
@@ -169,7 +169,7 @@ router.put('/applications/:id/status', requireRecruitmentAccess('write'), async 
 });
 
 // Update application
-router.put('/applications/:id', requireRecruitmentAccess('write'), async (req, res) => {
+router.put('/applications/:id', requireRecruitmentAccess('write'), async (req: any, res: any) => {
   try {
     const { id } = req.params;
     const { status, notes } = req.body;
@@ -187,7 +187,7 @@ router.put('/applications/:id', requireRecruitmentAccess('write'), async (req, r
       message: 'Application updated successfully',
       application,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error updating application:', error);
     res.status(500).json({
       error: 'Failed to update application',
@@ -197,7 +197,7 @@ router.put('/applications/:id', requireRecruitmentAccess('write'), async (req, r
 });
 
 // Delete application
-router.delete('/applications/:id', requireRecruitmentAccess('write'), async (req, res) => {
+router.delete('/applications/:id', requireRecruitmentAccess('write'), async (req: any, res: any) => {
   try {
     const { id } = req.params;
 
@@ -209,7 +209,7 @@ router.delete('/applications/:id', requireRecruitmentAccess('write'), async (req
       success: true,
       message: 'Application deleted successfully',
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error deleting application:', error);
     res.status(500).json({
       error: 'Failed to delete application',

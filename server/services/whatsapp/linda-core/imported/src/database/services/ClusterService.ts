@@ -67,7 +67,7 @@ class ClusterService {
         cluster: cluster.toObject(),
         message: `Cluster created: ${clusterId}`
       };
-    } catch (error) {
+    } catch (error: any) {
       return {
         success: false,
         error: error.message
@@ -135,7 +135,7 @@ class ClusterService {
           byTier: stats.byTier
         }
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -207,7 +207,7 @@ class ClusterService {
         success: true,
         summary
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -241,7 +241,7 @@ class ClusterService {
         cluster: cluster.toObject(),
         message: 'Cluster information updated'
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -259,7 +259,7 @@ class ClusterService {
         cluster: cluster ? cluster.toObject() : null,
         error: cluster ? null : 'Cluster not found'
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -278,7 +278,7 @@ class ClusterService {
         count: clusters.length,
         clusters: clusters.map(c => c.toObject())
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -296,7 +296,7 @@ class ClusterService {
         count: clusters.length,
         clusters: clusters.map(c => c.toObject())
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -320,7 +320,7 @@ class ClusterService {
         count: clusters.length,
         clusters: clusters.map(c => c.toObject())
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -339,7 +339,7 @@ class ClusterService {
         count: clusters.length,
         clusters: clusters.map(c => c.toObject())
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -389,7 +389,7 @@ class ClusterService {
           valuation: valueData[0] || { totalValue: 0, totalUnits: 0 }
         }
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }

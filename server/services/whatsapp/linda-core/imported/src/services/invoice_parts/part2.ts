@@ -53,7 +53,7 @@ export const methodsPart2 = {
       };
 
       return { success: true, payments, summary };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -84,7 +84,7 @@ export const methodsPart2 = {
       }
 
       return { success: true, payment, invoice };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -120,7 +120,7 @@ export const methodsPart2 = {
       await payment.save();
 
       return receipt;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Receipt generation error:', error.message);
       return null;
     }
@@ -167,7 +167,7 @@ export const methodsPart2 = {
       const receipt = await PaymentReceipt.findOne({ receiptId });
       if (!receipt) return { success: false, error: 'Receipt not found' };
       return { success: true, receipt };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -177,7 +177,7 @@ export const methodsPart2 = {
       const receipt = await PaymentReceipt.findOne({ paymentId });
       if (!receipt) return { success: false, error: 'Receipt not found for this payment' };
       return { success: true, receipt };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -224,14 +224,14 @@ export const methodsPart2 = {
           await payment.save();
 
           results.matched++;
-        } catch (err) {
+        } catch (err: any) {
           results.failed++;
           results.errors.push(`Error reconciling ${payment.paymentId}: ${err.message}`);
         }
       }
 
       return { success: true, ...results, total: unreconciled.length };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -274,7 +274,7 @@ export const methodsPart2 = {
       await payment.save();
 
       return { success: true, reconciliation: log, payment, invoice };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -291,7 +291,7 @@ export const methodsPart2 = {
         .limit(opts.limit || 50);
 
       return { success: true, logs, count: logs.length };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }

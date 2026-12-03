@@ -219,7 +219,7 @@ router.put(
         });
         return res.json({ success: true, data: updated });
       }
-    } catch (err) {
+    } catch (err: any) {
       if (err instanceof AppError) throw err;
     }
 
@@ -254,7 +254,7 @@ router.delete(
         });
         return res.json({ success: true, message: `AI Assistant '${id}' successfully deleted` });
       }
-    } catch (err) {
+    } catch (err: any) {
       if (err instanceof AppError) throw err;
     }
 

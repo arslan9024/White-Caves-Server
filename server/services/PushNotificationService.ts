@@ -80,7 +80,7 @@ export class PushNotificationService {
           throw err;
         }
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('[Push] Error sending notification:', error);
     }
   }
@@ -138,7 +138,7 @@ export class PushNotificationService {
           throw err;
         }
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error(`[Push] Error sending CRM notification '${data.type}':`, error);
     }
   }

@@ -6,7 +6,7 @@ import AMLRiskAssessment from '../../models/AMLRiskAssessment.js';
 import Commission from '../../models/Commission.js';
 
 const router = express.Router();
-router.post('/aml/assess', async (req, res) => {
+router.post('/aml/assess', async (req: any, res: any) => {
   try {
     const { entityType, entityId, entityName, transactionType, transactionValue, checks } = req.body;
     
@@ -47,12 +47,12 @@ router.post('/aml/assess', async (req, res) => {
         goAMLRequired: assessment.goAMLReporting.reportRequired
       }
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(400).json({ success: false, error: error.message });
   }
 });
 
-router.post('/aml/quick-score', async (req, res) => {
+router.post('/aml/quick-score', async (req: any, res: any) => {
   try {
     const { amount, isCash, isPEP, nationality, priceDeviation, monthsSincePurchase } = req.body;
     
@@ -109,24 +109,24 @@ router.post('/aml/quick-score', async (req, res) => {
                        finalScore >= 25 ? 'Standard verification' : 'Auto-approve eligible'
       }
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(400).json({ success: false, error: error.message });
   }
 });
 
-router.get('/aml/:assessmentId', async (req, res) => {
+router.get('/aml/:assessmentId', async (req: any, res: any) => {
   try {
     const assessment = await AMLRiskAssessment.findOne({ assessmentId: req.params.assessmentId });
     if (!assessment) return res.status(404).json({ success: false, error: 'Assessment not found' });
     res.json({ success: true, data: assessment });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
 // ==================== COMMISSION CALCULATOR ====================
 
-router.post('/commission/calculate', async (req, res) => {
+router.post('/commission/calculate', async (req: any, res: any) => {
   try {
     const { 
       transactionValue, 
@@ -185,29 +185,29 @@ router.post('/commission/calculate', async (req, res) => {
         }
       }
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(400).json({ success: false, error: error.message });
   }
 });
 
-router.post('/commission/create', async (req, res) => {
+router.post('/commission/create', async (req: any, res: any) => {
   try {
     const commissionId = `COM-${Date.now()}-${Math.random().toString(36).substr(2, 6).toUpperCase()}`;
     const commission = new Commission({ ...req.body, commissionId });
     commission.calculateCommission();
     await commission.save();
     res.status(201).json({ success: true, data: commission });
-  } catch (error) {
+  } catch (error: any) {
     res.status(400).json({ success: false, error: error.message });
   }
 });
 
-router.get('/commission/:id', async (req, res) => {
+router.get('/commission/:id', async (req: any, res: any) => {
   try {
     const commission = await Commission.findOne({ commissionId: req.params.id });
     if (!commission) return res.status(404).json({ success: false, error: 'Commission not found' });
     res.json({ success: true, data: commission });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });

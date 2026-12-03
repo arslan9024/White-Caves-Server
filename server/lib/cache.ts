@@ -138,7 +138,7 @@ const cacheManager = new CacheManager();
  * @param {string} keyPrefix - Prefix for cache keys (e.g., 'property_search')
  */
 export const cacheMiddleware = (ttlSeconds = 300, keyPrefix = 'cache') => {
-  return (req, res, next) => {
+  return (req: any, res: any, next: any) => {
     // Only cache GET requests
     if (req.method !== 'GET') {
       return next();
@@ -288,7 +288,7 @@ export const prewarmCache = async (propertyModel, ownerModel) => {
 
     console.log(`✅ Cache prewarmed: ${topProperties.length} properties, ${topOwners.length} owners`);
     return true;
-  } catch (error) {
+  } catch (error: any) {
     console.error('❌ Cache prewarming failed:', error.message);
     return false;
   }

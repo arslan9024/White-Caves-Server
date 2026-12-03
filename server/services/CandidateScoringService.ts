@@ -119,7 +119,7 @@ export class CandidateScoringService {
       }
 
       return { ...normalizeCandidateScore(scoreRecord), message_sent: messageSent };
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error scoring candidate:', error);
       throw error;
     }
@@ -165,7 +165,7 @@ export class CandidateScoringService {
       });
 
       return message;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error sending WhatsApp template message:', error);
       throw error;
     }
@@ -206,7 +206,7 @@ export class CandidateScoringService {
       console.log(`✅ Screening result sent to ${formattedPhone} (Message ID: ${message?._id})`);
 
       return message;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error sending WhatsApp scoring result:', error);
       throw error;
     }
@@ -276,7 +276,7 @@ export class CandidateScoringService {
       scores.sort((a, b) => b.overall_score - a.overall_score);
 
       return scores;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error batch scoring candidates:', error);
       throw error;
     }
@@ -302,7 +302,7 @@ export class CandidateScoringService {
       });
 
       return topCandidates;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching top candidates:', error);
       throw error;
     }
@@ -329,7 +329,7 @@ export class CandidateScoringService {
       });
 
       return weights;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error updating job scoring weights:', error);
       throw error;
     }

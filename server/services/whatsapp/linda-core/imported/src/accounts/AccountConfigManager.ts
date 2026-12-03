@@ -52,7 +52,7 @@ export class AccountConfigManager {
       this.masterAccountId = masterBot?.id || null;
 
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logBot(`Failed to load config: ${error.message}`, 'error');
       this.config = { whatsappBots: {} };
       return false;
@@ -68,7 +68,7 @@ export class AccountConfigManager {
       writeFileSync(BOTS_CONFIG_FILE, formattedJson, 'utf-8');
       this.logBot('Account configuration saved', 'success');
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logBot(`Failed to save config: ${error.message}`, 'error');
       return false;
     }
@@ -145,7 +145,7 @@ export class AccountConfigManager {
         account: newAccount,
         requiresLinking: true
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -189,7 +189,7 @@ export class AccountConfigManager {
         success: true,
         message: `Account removed: ${account.displayName}`
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -231,7 +231,7 @@ export class AccountConfigManager {
 
       await this.saveConfig();
       return { success: true, message: `Status updated to: ${status}` };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -256,7 +256,7 @@ export class AccountConfigManager {
 
       await this.saveConfig();
       return { success: true, message: `Account enabled: ${this.getAccount(accountId).displayName}` };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -281,7 +281,7 @@ export class AccountConfigManager {
 
       await this.saveConfig();
       return { success: true, message: `Account disabled: ${this.getAccount(accountId).displayName}` };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -339,7 +339,7 @@ export class AccountConfigManager {
       await this.saveConfig();
       const account = this.getAccount(accountId);
       return { success: true, message: `Master account set to: ${account.displayName}` };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }

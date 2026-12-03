@@ -80,7 +80,7 @@ export async function validateSheetAccess(sheetId, options = {}) {
       result.hasReadAccess = true;
       console.log('✅ Read access confirmed');
       console.log(`   Sheet Name: ${sheetMetadata.data.properties.title}`);
-    } catch (error) {
+    } catch (error: any) {
       result.errors.push(`Cannot read sheet: ${error.message}`);
       console.error('❌ Read access failed:', error.message);
       return result;
@@ -122,7 +122,7 @@ export async function validateSheetAccess(sheetId, options = {}) {
         result.hasWriteAccess = true;
         console.log('✅ Write access confirmed');
         console.log('   Test value written to Data Viewer!A1');
-      } catch (error) {
+      } catch (error: any) {
         result.errors.push(`Cannot write to sheet: ${error.message}`);
         console.error('❌ Write access failed:', error.message);
         if (requireWrite) {
@@ -141,7 +141,7 @@ export async function validateSheetAccess(sheetId, options = {}) {
       console.log('✅ Drive API access confirmed');
       console.log(`   File: ${fileMetadata.data.name}`);
       console.log(`   Owner: ${fileMetadata.data.owners?.[0]?.emailAddress || 'Unknown'}`);
-    } catch (error) {
+    } catch (error: any) {
       result.warnings.push(`Drive API access limited: ${error.message}`);
       console.warn('⚠️  Drive API warning:', error.message);
     }
@@ -157,7 +157,7 @@ export async function validateSheetAccess(sheetId, options = {}) {
         const recordCount = (masterData.data.values?.length || 0) - 1; // Subtract header
         console.log(`✅ Master Data loaded: ${recordCount} records found`);
         result.recordCount = recordCount;
-      } catch (error) {
+      } catch (error: any) {
         result.warnings.push(`Could not read Master Data: ${error.message}`);
       }
     }
@@ -173,7 +173,7 @@ export async function validateSheetAccess(sheetId, options = {}) {
     }
     console.log('='.repeat(60) + '\n');
 
-  } catch (error) {
+  } catch (error: any) {
     result.errors.push(`Unexpected error: ${error.message}`);
     console.error('❌ Validation error:', error.message);
   }
@@ -208,7 +208,7 @@ export async function quickValidateSheet(sheetId) {
 
     return true;
 
-  } catch (error) {
+  } catch (error: any) {
     console.error('Sheet validation exception:', error.message);
     return false;
   }

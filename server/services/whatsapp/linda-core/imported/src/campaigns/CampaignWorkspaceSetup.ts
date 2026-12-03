@@ -170,7 +170,7 @@ export function createTerminalCampaigns({
                 'WhatsApp did not acknowledge the message. Review delivery manually.',
               );
             }
-          } catch (error) {
+          } catch (error: any) {
             error.deliveryUnknown = true;
             campaignRateLimiter.recordOutcome(campaign.accountPhone, false);
             await campaignService.failReservedCampaignMessage(
@@ -192,7 +192,7 @@ export function createTerminalCampaigns({
           }
           campaignRateLimiter.recordOutcome(campaign.accountPhone, true);
         }
-      } catch (error) {
+      } catch (error: any) {
         if (attemptedDelivery) {
           error.deliveryUnknown = true;
         }

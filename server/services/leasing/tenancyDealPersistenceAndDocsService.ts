@@ -302,7 +302,7 @@ export async function advancePersistedTenancyDealStage(input: {
           });
           driveArchivedFiles.push({ name: u.name, fileId: uploaded.file.id || undefined, destination: folders.cyclePath });
         }
-      } catch (err) {
+      } catch (err: any) {
         log.warn('Drive archival skipped:', err instanceof Error ? err.message : err);
       }
     }

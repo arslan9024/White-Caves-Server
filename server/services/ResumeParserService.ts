@@ -13,7 +13,7 @@ async function getPdfParser() {
   if (!pdfParse) {
     try {
       pdfParse = await import('pdf-parse');
-    } catch (e) {
+    } catch (e: any) {
       // Fallback: create a wrapper
       pdfParse = { default: null };
     }
@@ -52,7 +52,7 @@ export class ResumeParserService {
         default:
           throw new Error(`Unsupported file format: ${fileExt}`);
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error extracting resume text:', error);
       throw error;
     }
@@ -69,7 +69,7 @@ export class ResumeParserService {
         text,
         method: 'txt_extraction'
       };
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to extract TXT: ${error.message}`);
     }
   }
@@ -111,7 +111,7 @@ export class ResumeParserService {
           warning: 'PDF extraction used fallback method - accuracy may be reduced'
         };
       }
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to extract PDF: ${error.message}`);
     }
   }
@@ -130,7 +130,7 @@ export class ResumeParserService {
         method: 'docx_extraction',
         warnings: result.messages.length
       };
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to extract DOCX: ${error.message}`);
     }
   }
@@ -150,7 +150,7 @@ export class ResumeParserService {
         text: text,
         method: 'doc_extraction'
       };
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to extract DOC: ${error.message}`);
     }
   }
@@ -171,7 +171,7 @@ export class ResumeParserService {
       };
 
       return extracted;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error parsing resume text:', error);
       throw error;
     }
@@ -306,7 +306,7 @@ export class ResumeParserService {
           extraction_error: error
         }
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error updating extraction status:', error);
       throw error;
     }
@@ -323,7 +323,7 @@ export class ResumeParserService {
           resume_text: resumeText
         }
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error storing extracted text:', error);
       throw error;
     }

@@ -10,7 +10,7 @@ const router = express.Router();
  * GET /api/inventory/import/history
  * Retrieve import history with filtering and sorting
  */
-router.get('/inventory/import/history', auth, async (req, res) => {
+router.get('/inventory/import/history', auth, async (req: any, res: any) => {
   try {
     const { status, sortBy = 'date', limit = 50, offset = 0 } = req.query;
     const userId = getAuthenticatedUserId(req);
@@ -84,7 +84,7 @@ router.get('/inventory/import/history', auth, async (req, res) => {
         hasMore: parsedOffset + parsedLimit < total,
       },
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error fetching import history:', error);
     res.status(500).json({
       success: false,
@@ -97,7 +97,7 @@ router.get('/inventory/import/history', auth, async (req, res) => {
  * GET /api/inventory/import/session/:sessionId
  * Get detailed session information
  */
-router.get('/inventory/import/session/:sessionId', auth, async (req, res) => {
+router.get('/inventory/import/session/:sessionId', auth, async (req: any, res: any) => {
   try {
     const userId = getAuthenticatedUserId(req);
 
@@ -123,7 +123,7 @@ router.get('/inventory/import/session/:sessionId', auth, async (req, res) => {
       success: true,
       data: { session },
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error fetching session:', error);
     res.status(500).json({
       success: false,
@@ -136,7 +136,7 @@ router.get('/inventory/import/session/:sessionId', auth, async (req, res) => {
  * GET /api/inventory/import/session/:sessionId/errors
  * Get errors from a specific import session
  */
-router.get('/inventory/import/session/:sessionId/errors', auth, async (req, res) => {
+router.get('/inventory/import/session/:sessionId/errors', auth, async (req: any, res: any) => {
   try {
     const userId = getAuthenticatedUserId(req);
 
@@ -171,7 +171,7 @@ router.get('/inventory/import/session/:sessionId/errors', auth, async (req, res)
               : 0),
       },
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error fetching errors:', error);
     res.status(500).json({
       success: false,

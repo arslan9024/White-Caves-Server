@@ -55,7 +55,7 @@ export default class QRScanSpeedAnalyzer {
         this.collection = collection;
         this.log('[QRScanSpeedAnalyzer] Database initialized', 'info');
       }
-    } catch (err) {
+    } catch (err: any) {
       this.log(`[QRScanSpeedAnalyzer] DB init error: ${err.message}`, 'warn');
     }
   }
@@ -93,7 +93,7 @@ export default class QRScanSpeedAnalyzer {
         `[${phoneNumber}] QR scan recorded: ${Math.round(scanTimeMs / 1000)}s`,
         'debug'
       );
-    } catch (err) {
+    } catch (err: any) {
       this.log(
         `[${phoneNumber}] Error recording QR scan: ${err.message}`,
         'warn'
@@ -120,7 +120,7 @@ export default class QRScanSpeedAnalyzer {
         .toArray();
 
       return scans;
-    } catch (err) {
+    } catch (err: any) {
       this.log(
         `[${phoneNumber}] Error fetching QR scans: ${err.message}`,
         'warn'
@@ -240,7 +240,7 @@ export default class QRScanSpeedAnalyzer {
 
       this.cache.set(phoneNumber, metrics);
       return metrics;
-    } catch (err) {
+    } catch (err: any) {
       this.log(`[${phoneNumber}] Error getting metrics: ${err.message}`, 'warn');
       return {
         phoneNumber,
@@ -328,7 +328,7 @@ export default class QRScanSpeedAnalyzer {
       }
 
       return results;
-    } catch (err) {
+    } catch (err: any) {
       this.log(`Error getting bulk metrics: ${err.message}`, 'warn');
       return [];
     }
@@ -355,7 +355,7 @@ export default class QRScanSpeedAnalyzer {
       );
 
       return result.deletedCount;
-    } catch (err) {
+    } catch (err: any) {
       this.log(`Error cleaning up old data: ${err.message}`, 'warn');
       return 0;
     }

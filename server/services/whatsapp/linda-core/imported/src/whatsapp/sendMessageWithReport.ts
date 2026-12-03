@@ -9,7 +9,7 @@ let result={}, SendReport;
     try {
         SendReport = await WhatsAppBotClient.sendMessage(validatedContact, message);
 
-    } catch (error) {
+    } catch (error: any) {
         console.log(error);
     }
     // console.log("The sender is---",WhatsAppBotClient)

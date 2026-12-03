@@ -7,7 +7,7 @@ import path from 'path';
 const router = express.Router();
 const upload = multer({ dest: 'uploads/' });
 
-router.get('/', async (req, res) => {
+router.get('/', async (req: any, res: any) => {
   try {
     const {
       page = 1,
@@ -66,13 +66,13 @@ router.get('/', async (req, res) => {
         pages: Math.ceil(total / Number(limit))
       }
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error fetching transactions:', error);
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/stats', async (req, res) => {
+router.get('/stats', async (req: any, res: any) => {
   try {
     const [totalCount, totalValue, areaStats, propTypeStats] = await Promise.all([
       Transaction.countDocuments(),
@@ -99,36 +99,36 @@ router.get('/stats', async (req, res) => {
         propertyTypes: propTypeStats
       }
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error fetching stats:', error);
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/:id', async (req, res) => {
+router.get('/:id', async (req: any, res: any) => {
   try {
     const transaction = await Transaction.findById(req.params.id);
     if (!transaction) {
       return res.status(404).json({ success: false, error: 'Transaction not found' });
     }
     res.json({ success: true, data: transaction });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.post('/', async (req, res) => {
+router.post('/', async (req: any, res: any) => {
   try {
     // Schema validation enforced for payload
     const transaction = new Transaction(req.body);
     await transaction.save();
     res.status(201).json({ success: true, data: transaction });
-  } catch (error) {
+  } catch (error: any) {
     res.status(400).json({ success: false, error: error.message });
   }
 });
 
-router.put('/:id', async (req, res) => {
+router.put('/:id', async (req: any, res: any) => {
   try {
     const transaction = await Transaction.findByIdAndUpdate(
       req.params.id,
@@ -139,24 +139,24 @@ router.put('/:id', async (req, res) => {
       return res.status(404).json({ success: false, error: 'Transaction not found' });
     }
     res.json({ success: true, data: transaction });
-  } catch (error) {
+  } catch (error: any) {
     res.status(400).json({ success: false, error: error.message });
   }
 });
 
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', async (req: any, res: any) => {
   try {
     const transaction = await Transaction.findByIdAndDelete(req.params.id);
     if (!transaction) {
       return res.status(404).json({ success: false, error: 'Transaction not found' });
     }
     res.json({ success: true, message: 'Transaction deleted' });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.post('/import', upload.single('file'), async (req, res) => {
+router.post('/import', upload.single('file'), async (req: any, res: any) => {
   try {
     if (!req.file) {
       return res.status(400).json({ success: false, error: 'No file uploaded' });
@@ -210,7 +210,7 @@ router.post('/import', upload.single('file'), async (req, res) => {
       try {
         await Transaction.insertMany(batch, { ordered: false });
         imported += batch.length;
-      } catch (err) {
+      } catch (err: any) {
         if (err.writeErrors) {
           imported += batch.length - err.writeErrors.length;
           errors += err.writeErrors.length;
@@ -227,7 +227,7 @@ router.post('/import', upload.single('file'), async (req, res) => {
       errors,
       total: transactions.length
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Import error:', error);
     res.status(500).json({ success: false, error: error.message });
   }

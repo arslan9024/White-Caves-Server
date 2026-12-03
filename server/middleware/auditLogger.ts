@@ -40,7 +40,7 @@ export async function logAuditTrail(
         } as unknown as Prisma.InputJsonObject,
       },
     });
-  } catch (err) {
+  } catch (err: any) {
     logger.warn('[AuditLogger] Failed to write audit activity log', {
       error: err instanceof Error ? err.message : 'Unknown error',
     });
@@ -98,7 +98,7 @@ export async function logLoginEvent(
     });
 
     logger.info('[AuditLogger] Recorded login event', { userId, email, ipAddress });
-  } catch (err) {
+  } catch (err: any) {
     logger.warn('[AuditLogger] Failed to record login activity log', {
       error: err instanceof Error ? err.message : 'Unknown error',
     });

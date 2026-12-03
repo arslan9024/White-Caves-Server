@@ -15,14 +15,14 @@ export async function initializePlanServices() {
     if (!planService) planService = await getPlanService();
     if (!planAIService) planAIService = getPlanAIService(process.env.ZOE_AI_MODEL || 'deepseek');
     logger.info('Plan services initialized successfully');
-  } catch (error) {
+  } catch (error: any) {
     logger.error('Failed to initialize plan services', { error: error.message });
   }
 }
 
 export function startTimer() { return Date.now(); }
 export function durationMs(startedAt) { return Date.now() - startedAt; }
-export function validatePlanIdParam(req, res, next) {
+export function validatePlanIdParam(req: any, res: any, next: any) {
   const { id } = req.params;
   if (!SAFE_PLAN_ID_REGEX.test(id)) {
     return res.status(400).json({ error: 'Invalid plan id format' });
@@ -31,14 +31,14 @@ export function validatePlanIdParam(req, res, next) {
 }
 export function isValidFilename(filename) { return SAFE_PLAN_FILENAME_REGEX.test(filename); }
 
-router.use(async (req, res, next) => {
+router.use(async (req: any, res: any, next: any) => {
   if (!planService || !planAIService) {
     await initializePlanServices();
   }
   next();
 });
 
-router.post('/generate', async (req, res) => {
+router.post('/generate', async (req: any, res: any) => {
   const startedAt = startTimer();
   try {
     if (!planService || !planAIService) {
@@ -62,7 +62,7 @@ router.post('/generate', async (req, res) => {
       filename: generatedFilename,
       aiModel: generatedContent.model,
     });
-  } catch (error) {
+  } catch (error: any) {
     logger.error('Plan generation failed', {
       error: error.message,
       durationMs: durationMs(startedAt),
@@ -72,7 +72,7 @@ router.post('/generate', async (req, res) => {
 });
 
 // POST /api/plans/merge - Merge plans
-router.post('/merge', async (req, res) => {
+router.post('/merge', async (req: any, res: any) => {
   const startedAt = startTimer();
   try {
     if (!planService) {
@@ -93,14 +93,14 @@ router.post('/merge', async (req, res) => {
     const result = await planService.mergePlans(planIds, outputFilename, metadata);
     logger.info(`Plans merged: ${planIds.join(', ')}`, { durationMs: durationMs(startedAt) });
     res.status(201).json(result);
-  } catch (error) {
+  } catch (error: any) {
     logger.error('Plan merge failed', { error: error.message, durationMs: durationMs(startedAt) });
     res.status(500).json({ error: error.message });
   }
 });
 
 // GET /api/plans/:id - Read specific plan
-router.get('/:id', validatePlanIdParam, async (req, res) => {
+router.get('/:id', validatePlanIdParam, async (req: any, res: any) => {
   const startedAt = startTimer();
   try {
     if (!planService) {
@@ -110,14 +110,14 @@ router.get('/:id', validatePlanIdParam, async (req, res) => {
     const plan = await planService.readPlan(req.params.id);
     logger.info(`Plan read: ${req.params.id}`, { durationMs: durationMs(startedAt) });
     res.json(plan);
-  } catch (error) {
+  } catch (error: any) {
     logger.error('Plan read failed', { error: error.message, durationMs: durationMs(startedAt) });
     res.status(404).json({ error: error.message });
   }
 });
 
 // PUT /api/plans/:id - Update plan
-router.put('/:id', validatePlanIdParam, async (req, res) => {
+router.put('/:id', validatePlanIdParam, async (req: any, res: any) => {
   const startedAt = startTimer();
   try {
     if (!planService) {
@@ -128,14 +128,14 @@ router.put('/:id', validatePlanIdParam, async (req, res) => {
     const result = await planService.updatePlan(req.params.id, { content, metadata });
     logger.info(`Plan updated: ${req.params.id}`, { durationMs: durationMs(startedAt) });
     res.json(result);
-  } catch (error) {
+  } catch (error: any) {
     logger.error('Plan update failed', { error: error.message, durationMs: durationMs(startedAt) });
     res.status(500).json({ error: error.message });
   }
 });
 
 // DELETE /api/plans/:id - Delete plan
-router.delete('/:id', validatePlanIdParam, async (req, res) => {
+router.delete('/:id', validatePlanIdParam, async (req: any, res: any) => {
   const startedAt = startTimer();
   try {
     if (!planService) {
@@ -145,7 +145,7 @@ router.delete('/:id', validatePlanIdParam, async (req, res) => {
     const result = await planService.deletePlan(req.params.id);
     logger.info(`Plan deleted: ${req.params.id}`, { durationMs: durationMs(startedAt) });
     res.json(result);
-  } catch (error) {
+  } catch (error: any) {
     logger.error('Plan deletion failed', {
       error: error.message,
       durationMs: durationMs(startedAt),
@@ -161,7 +161,7 @@ router.delete('/:id', validatePlanIdParam, async (req, res) => {
 });
 
 // POST /api/plans/:id/improve - Improve plan with AI
-router.post('/:id/improve', validatePlanIdParam, async (req, res) => {
+router.post('/:id/improve', validatePlanIdParam, async (req: any, res: any) => {
   const startedAt = startTimer();
   try {
     if (!planService || !planAIService) {
@@ -182,7 +182,7 @@ router.post('/:id/improve', validatePlanIdParam, async (req, res) => {
       improvedContent: improved.content,
       aiModel: improved.model,
     });
-  } catch (error) {
+  } catch (error: any) {
     logger.error('Plan improvement failed', {
       error: error.message,
       durationMs: durationMs(startedAt),
@@ -192,7 +192,7 @@ router.post('/:id/improve', validatePlanIdParam, async (req, res) => {
 });
 
 // POST /api/plans/:id/summarize - Summarize plan with AI
-router.post('/:id/summarize', validatePlanIdParam, async (req, res) => {
+router.post('/:id/summarize', validatePlanIdParam, async (req: any, res: any) => {
   const startedAt = startTimer();
   try {
     if (!planService || !planAIService) {
@@ -208,7 +208,7 @@ router.post('/:id/summarize', validatePlanIdParam, async (req, res) => {
       summary: summary.content,
       aiModel: summary.model,
     });
-  } catch (error) {
+  } catch (error: any) {
     logger.error('Plan summarization failed', {
       error: error.message,
       durationMs: durationMs(startedAt),

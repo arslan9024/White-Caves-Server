@@ -71,7 +71,7 @@ export async function pruneMediaCache(
         result.deleted += 1;
         result.bytesReclaimed += stat.size;
       }
-    } catch (err) {
+    } catch (err: any) {
       result.errors.push(
         `${filePath}: ${err instanceof Error ? err.message : String(err)}`,
       );

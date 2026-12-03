@@ -138,7 +138,7 @@ export async function handleCommand(trimmed: string): Promise<void> {
       try {
         const result = await lindaMultiSimPool.requestAccountPairingCode(phone);
         pushUniqueOutput('PAIR', `🔑 [${accId}] +${phone} PAIRING CODE: ${result.pairingCode}`);
-      } catch (err) {
+      } catch (err: any) {
         pushUniqueOutput('ERR', `Pairing failed for +${phone}: ${err instanceof Error ? err.message : String(err)}`);
       }
       return;
@@ -159,7 +159,7 @@ export async function handleCommand(trimmed: string): Promise<void> {
         } else {
           pushUniqueOutput('WARN', `[${accId}] +${phone} engine not ready yet (${qrRes?.status}).`);
         }
-      } catch (err) {
+      } catch (err: any) {
         pushUniqueOutput('ERR', `QR fetch failed for +${phone}: ${err instanceof Error ? err.message : String(err)}`);
       }
       return;
@@ -191,7 +191,7 @@ export async function handleCommand(trimmed: string): Promise<void> {
       const { handleCampaignCommand } = await import('../../services/whatsapp/mdCampaignCommands.js');
       const out = await handleCampaignCommand(trimmed);
       for (const line of (out || '').split('\n').filter(Boolean)) pushUniqueOutput('INFO', `[Linda Campaign] ${line}`);
-    } catch (err) {
+    } catch (err: any) {
       pushUniqueOutput('ERR', `Campaign failed: ${err instanceof Error ? err.message : String(err)}`);
     }
     return;
@@ -240,14 +240,14 @@ export async function handleCommand(trimmed: string): Promise<void> {
   } else if (cmd === 'p') {
     const targetPhone = (rest[0] || primary.phoneNumber).replace(/\D/g, '');
     try { const res = await lindaMultiSimPool.requestAccountPairingCode(targetPhone); pushUniqueOutput('PAIR', `+${targetPhone} pairing code: ${res.pairingCode}`); }
-    catch (err) { pushUniqueOutput('ERR', `Pairing failed: ${err instanceof Error ? err.message : String(err)}`); }
+    catch (err: any) { pushUniqueOutput('ERR', `Pairing failed: ${err instanceof Error ? err.message : String(err)}`); }
   } else if (cmd === 's' && rest.length >= 2) {
     const [to, ...msgParts] = rest;
     const best = lindaMultiSimPool.getBestConnectedEngine(primary.phoneNumber);
     if (!best) pushUniqueOutput('WARN', 'No connected WhatsApp engine. Press [1] to pair first.');
     else {
       try { const msgId = await best.engine.sendMessage(to, msgParts.join(' ')); pushUniqueOutput('SENT', `-> ${to} (id: ${msgId})`); }
-      catch (err) { pushUniqueOutput('ERR', `Send failed: ${err instanceof Error ? err.message : String(err)}`); }
+      catch (err: any) { pushUniqueOutput('ERR', `Send failed: ${err instanceof Error ? err.message : String(err)}`); }
     }
   } else if (cmd === 'help') {
     pushUniqueOutput('INFO', 'Choices: [1] Pair | [2] Status | [3] Health | [4] Clear | s <phone> <msg> | sim | qr');

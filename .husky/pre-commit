@@ -1,0 +1,1 @@
+node scripts/aegis-typecheck-gate.ts --pre-commit

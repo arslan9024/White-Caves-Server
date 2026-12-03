@@ -53,7 +53,7 @@ export class GroupEventHandler {
       }
 
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error handling group join:`, error.message);
     }
   }
@@ -83,7 +83,7 @@ export class GroupEventHandler {
       }
 
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error handling group leave:`, error.message);
     }
   }
@@ -119,7 +119,7 @@ export class GroupEventHandler {
       }
 
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error handling group update:`, error.message);
     }
   }
@@ -151,7 +151,7 @@ export class GroupEventHandler {
       }
 
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error handling admin change:`, error.message);
     }
   }
@@ -177,7 +177,7 @@ export class GroupEventHandler {
       }
 
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error handling membership request:`, error.message);
     }
   }
@@ -202,7 +202,7 @@ export class GroupEventHandler {
 
       this.logger.log(`📋 Retrieved ${events.length} events for group`);
       return events;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error getting group events:`, error.message);
       return [];
     }
@@ -235,7 +235,7 @@ export class GroupEventHandler {
 
       this.logger.log(`📊 Group summary retrieved`);
       return summary;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error getting group summary:`, error.message);
       return null;
     }
@@ -258,7 +258,7 @@ export class GroupEventHandler {
         ...eventData,
         createdAt: new Date(),
       });
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`Error logging group event:`, error.message);
     }
   }

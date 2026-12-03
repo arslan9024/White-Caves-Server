@@ -53,7 +53,7 @@ class WhatsAppBotService {
       try {
         this.client = new MetaAPIClient({ accessToken, businessAccountId, phoneNumberId });
         log.info('WhatsApp Meta API client ready');
-      } catch (err) {
+      } catch (err: any) {
         log.error('Failed to init MetaAPIClient:', err);
       }
     } else {
@@ -94,7 +94,7 @@ class WhatsAppBotService {
     try {
       this.assertValidPhoneNumber(phoneNumber);
       this.assertValidMessageBody(message);
-    } catch (error) {
+    } catch (error: any) {
       this.stats.validationFailures += 1;
       this.recordSendFailure(error);
       throw error;
@@ -123,7 +123,7 @@ class WhatsAppBotService {
       this.stats.successfulSends += 1;
       log.info(`Message sent to ${phoneNumber}, id=${messageId}`);
       return messageId;
-    } catch (err) {
+    } catch (err: any) {
       this.recordSendFailure(err);
       log.error(`sendMessage failed for ${phoneNumber}:`, err);
       throw err;
@@ -188,7 +188,7 @@ class WhatsAppBotService {
     try {
       this.assertValidPhoneNumber(phoneNumber);
       this.assertValidTemplateName(templateName);
-    } catch (error) {
+    } catch (error: any) {
       this.stats.validationFailures += 1;
       this.recordSendFailure(error);
       throw error;
@@ -218,7 +218,7 @@ class WhatsAppBotService {
       this.stats.successfulSends += 1;
       log.info(`Template "${templateName}" sent to ${phoneNumber}, id=${messageId}`);
       return messageId;
-    } catch (err) {
+    } catch (err: any) {
       this.recordSendFailure(err);
       log.error(`sendTemplateMessage failed for ${phoneNumber}:`, err);
       throw err;
@@ -263,7 +263,7 @@ class WhatsAppBotService {
     for (let attempt = 1; attempt <= this.maxSendRetries; attempt += 1) {
       try {
         return await operation();
-      } catch (error) {
+      } catch (error: any) {
         lastError = error;
         const retryable = this.isRetryableError(error);
 

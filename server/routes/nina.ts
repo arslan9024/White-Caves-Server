@@ -4,7 +4,7 @@ import NinaServices from '../services/nina/index.js';
 const router = express.Router();
 const { ProjectService, PhoneNumberService, CampaignService, MessageTemplates, RateLimiter, BroadcastManager } = NinaServices;
 
-router.get('/projects', (req, res) => {
+router.get('/projects', (req: any, res: any) => {
   try {
     const { category } = req.query;
     let projects;
@@ -20,33 +20,33 @@ router.get('/projects', (req, res) => {
       projects,
       stats: ProjectService.getProjectStats()
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/projects/:id', (req, res) => {
+router.get('/projects/:id', (req: any, res: any) => {
   try {
     const project = ProjectService.getProjectById(parseInt(req.params.id));
     if (!project) {
       return res.status(404).json({ success: false, error: 'Project not found' });
     }
     res.json({ success: true, project });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/projects/:id/summary', async (req, res) => {
+router.get('/projects/:id/summary', async (req: any, res: any) => {
   try {
     const summary = await CampaignService.getProjectSummary(parseInt(req.params.id));
     res.json({ success: true, summary });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.post('/phone/validate', (req, res) => {
+router.post('/phone/validate', (req: any, res: any) => {
   try {
     const { numbers } = req.body;
     const results = numbers.map(n => PhoneNumberService.validateAndFormat(n));
@@ -63,12 +63,12 @@ router.post('/phone/validate', (req, res) => {
         invalid: results.length - validCount
       }
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/phone/networks', (req, res) => {
+router.get('/phone/networks', (req: any, res: any) => {
   res.json({
     success: true,
     uaeNetworks: PhoneNumberService.getUAENetworks(),
@@ -76,7 +76,7 @@ router.get('/phone/networks', (req, res) => {
   });
 });
 
-router.get('/campaigns', (req, res) => {
+router.get('/campaigns', (req: any, res: any) => {
   try {
     const active = CampaignService.getActiveCampaigns();
     const history = CampaignService.getCampaignHistory();
@@ -88,12 +88,12 @@ router.get('/campaigns', (req, res) => {
       history,
       stats
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.post('/campaigns', async (req, res) => {
+router.post('/campaigns', async (req: any, res: any) => {
   try {
     const { projectId, name, message, settings } = req.body;
     const campaign = await CampaignService.createCampaign({
@@ -103,51 +103,51 @@ router.post('/campaigns', async (req, res) => {
       settings
     });
     res.json({ success: true, campaign });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/campaigns/:id', (req, res) => {
+router.get('/campaigns/:id', (req: any, res: any) => {
   try {
     const campaign = CampaignService.getCampaign(req.params.id);
     if (!campaign) {
       return res.status(404).json({ success: false, error: 'Campaign not found' });
     }
     res.json({ success: true, campaign });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.post('/campaigns/:id/pause', (req, res) => {
+router.post('/campaigns/:id/pause', (req: any, res: any) => {
   try {
     const success = CampaignService.pauseCampaign(req.params.id);
     res.json({ success, message: success ? 'Campaign paused' : 'Could not pause campaign' });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.post('/campaigns/:id/resume', (req, res) => {
+router.post('/campaigns/:id/resume', (req: any, res: any) => {
   try {
     const success = CampaignService.resumeCampaign(req.params.id);
     res.json({ success, message: success ? 'Campaign resumed' : 'Could not resume campaign' });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.post('/campaigns/:id/cancel', (req, res) => {
+router.post('/campaigns/:id/cancel', (req: any, res: any) => {
   try {
     const success = CampaignService.cancelCampaign(req.params.id);
     res.json({ success, message: success ? 'Campaign cancelled' : 'Could not cancel campaign' });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/blocklist', (req, res) => {
+router.get('/blocklist', (req: any, res: any) => {
   try {
     const blocklist = CampaignService.getBlocklist();
     res.json({
@@ -155,12 +155,12 @@ router.get('/blocklist', (req, res) => {
       blocklist,
       count: blocklist.length
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.post('/blocklist/add', async (req, res) => {
+router.post('/blocklist/add', async (req: any, res: any) => {
   try {
     const { numbers } = req.body;
     const added = await CampaignService.addToBlocklist(numbers);
@@ -169,12 +169,12 @@ router.post('/blocklist/add', async (req, res) => {
       added,
       message: `Added ${added} numbers to blocklist`
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.post('/blocklist/remove', async (req, res) => {
+router.post('/blocklist/remove', async (req: any, res: any) => {
   try {
     const { numbers } = req.body;
     const removed = await CampaignService.removeFromBlocklist(numbers);
@@ -183,12 +183,12 @@ router.post('/blocklist/remove', async (req, res) => {
       removed,
       message: `Removed ${removed} numbers from blocklist`
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.post('/blocklist/refresh', async (req, res) => {
+router.post('/blocklist/refresh', async (req: any, res: any) => {
   try {
     const count = await CampaignService.refreshBlocklist();
     res.json({
@@ -196,12 +196,12 @@ router.post('/blocklist/refresh', async (req, res) => {
       count,
       message: `Blocklist refreshed with ${count} numbers`
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/templates', (req, res) => {
+router.get('/templates', (req: any, res: any) => {
   try {
     const templates = MessageTemplates.getAllTemplates();
     const categories = MessageTemplates.getTemplateCategories();
@@ -210,12 +210,12 @@ router.get('/templates', (req, res) => {
       templates,
       categories
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/templates/:category', (req, res) => {
+router.get('/templates/:category', (req: any, res: any) => {
   try {
     const templates = MessageTemplates.getTemplatesInCategory(req.params.category);
     res.json({
@@ -223,12 +223,12 @@ router.get('/templates/:category', (req, res) => {
       category: req.params.category,
       templates
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/templates/greeting/current', (req, res) => {
+router.get('/templates/greeting/current', (req: any, res: any) => {
   try {
     const language = req.query.lang || 'en';
     const bilingual = req.query.bilingual === 'true';
@@ -242,12 +242,12 @@ router.get('/templates/greeting/current', (req, res) => {
       greeting,
       language: bilingual ? 'bilingual' : language
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.post('/templates/fill', (req, res) => {
+router.post('/templates/fill', (req: any, res: any) => {
   try {
     const { category, key, variables } = req.body;
     const template = MessageTemplates.getTemplate(category, key);
@@ -263,21 +263,21 @@ router.post('/templates/fill', (req, res) => {
       filled,
       variables
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/schedule', (req, res) => {
+router.get('/schedule', (req: any, res: any) => {
   try {
     const info = RateLimiter.getScheduleInfo();
     res.json({ success: true, schedule: info });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/stats', (req, res) => {
+router.get('/stats', (req: any, res: any) => {
   try {
     const stats = {
       campaigns: BroadcastManager.getStats(),
@@ -286,19 +286,19 @@ router.get('/stats', (req, res) => {
       schedule: RateLimiter.getScheduleInfo()
     };
     res.json({ success: true, stats });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.post('/initialize', async (req, res) => {
+router.post('/initialize', async (req: any, res: any) => {
   try {
     const success = await CampaignService.initialize();
     res.json({
       success,
       message: success ? 'Nina services initialized' : 'Failed to initialize'
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });

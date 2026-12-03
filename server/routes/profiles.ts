@@ -5,7 +5,7 @@ import User from '../models/User.js';
 const router = express.Router();
 
 // Get user profile
-router.get('/:userId', async (req, res) => {
+router.get('/:userId', async (req: any, res: any) => {
   try {
     const { userId } = req.params;
     let profile = await UserProfile.findOne({ userId });
@@ -17,14 +17,14 @@ router.get('/:userId', async (req, res) => {
     }
 
     res.json(profile);
-  } catch (err) {
+  } catch (err: any) {
     console.error(err);
     res.status(500).json({ error: 'Failed to fetch profile' });
   }
 });
 
 // Update user profile
-router.patch('/:userId', async (req, res) => {
+router.patch('/:userId', async (req: any, res: any) => {
   try {
     const { userId } = req.params;
     // Schema validation enforced for payload
@@ -48,14 +48,14 @@ router.patch('/:userId', async (req, res) => {
       message: 'Profile updated successfully',
       profile
     });
-  } catch (err) {
+  } catch (err: any) {
     console.error(err);
     res.status(500).json({ error: 'Failed to update profile' });
   }
 });
 
 // Upload document to profile
-router.post('/:userId/documents/:docType', async (req, res) => {
+router.post('/:userId/documents/:docType', async (req: any, res: any) => {
   try {
     const { userId, docType } = req.params;
     const { document, expiryDate, number, country } = req.body;
@@ -109,14 +109,14 @@ router.post('/:userId/documents/:docType', async (req, res) => {
       message: `${docType} document uploaded`,
       profile
     });
-  } catch (err) {
+  } catch (err: any) {
     console.error(err);
     res.status(500).json({ error: 'Failed to upload document' });
   }
 });
 
 // Update KYC status
-router.patch('/:userId/kyc', async (req, res) => {
+router.patch('/:userId/kyc', async (req: any, res: any) => {
   try {
     const { userId } = req.params;
     const { status, rejectionReason } = req.body;
@@ -141,14 +141,14 @@ router.patch('/:userId/kyc', async (req, res) => {
       message: 'KYC status updated',
       kyc: profile.kyc
     });
-  } catch (err) {
+  } catch (err: any) {
     console.error(err);
     res.status(500).json({ error: 'Failed to update KYC' });
   }
 });
 
 // Add to favorites
-router.post('/:userId/favorites/:type/:itemId', async (req, res) => {
+router.post('/:userId/favorites/:type/:itemId', async (req: any, res: any) => {
   try {
     const { userId, type, itemId } = req.params;
 
@@ -178,14 +178,14 @@ router.post('/:userId/favorites/:type/:itemId', async (req, res) => {
       message: 'Added to favorites',
       favorites: profile.favorites
     });
-  } catch (err) {
+  } catch (err: any) {
     console.error(err);
     res.status(500).json({ error: 'Failed to add to favorites' });
   }
 });
 
 // Remove from favorites
-router.delete('/:userId/favorites/:type/:itemId', async (req, res) => {
+router.delete('/:userId/favorites/:type/:itemId', async (req: any, res: any) => {
   try {
     const { userId, type, itemId } = req.params;
 
@@ -215,14 +215,14 @@ router.delete('/:userId/favorites/:type/:itemId', async (req, res) => {
       message: 'Removed from favorites',
       favorites: profile.favorites
     });
-  } catch (err) {
+  } catch (err: any) {
     console.error(err);
     res.status(500).json({ error: 'Failed to remove from favorites' });
   }
 });
 
 // Get profile preferences
-router.get('/:userId/preferences', async (req, res) => {
+router.get('/:userId/preferences', async (req: any, res: any) => {
   try {
     const { userId } = req.params;
 
@@ -237,14 +237,14 @@ router.get('/:userId/preferences', async (req, res) => {
       notifications: profile.notifications,
       privacy: profile.privacy
     });
-  } catch (err) {
+  } catch (err: any) {
     console.error(err);
     res.status(500).json({ error: 'Failed to fetch preferences' });
   }
 });
 
 // Update preferences
-router.patch('/:userId/preferences', async (req, res) => {
+router.patch('/:userId/preferences', async (req: any, res: any) => {
   try {
     const { userId } = req.params;
     const { preferences, notifications, privacy } = req.body;
@@ -267,7 +267,7 @@ router.patch('/:userId/preferences', async (req, res) => {
       notifications: profile.notifications,
       privacy: profile.privacy
     });
-  } catch (err) {
+  } catch (err: any) {
     console.error(err);
     res.status(500).json({ error: 'Failed to update preferences' });
   }

@@ -22,7 +22,7 @@ export function mountHealthProperties(app: Express): void {
     try {
       await getPrismaClient().$runCommandRaw({ ping: 1 });
       dbConnected = true;
-    } catch (error) {
+    } catch (error: any) {
       log.warn('Database health probe failed', {
         errorType: error instanceof Error ? error.name : 'UnknownError',
       });
@@ -47,7 +47,7 @@ export function mountHealthProperties(app: Express): void {
     authMiddleware,
     requirePermission('view_properties'),
     scopeToOwn('userId'),
-    async (req, res) => {
+    async (req: any, res: any) => {
       const query = readStringQuery(req.query);
       try {
         const {
@@ -105,7 +105,7 @@ export function mountHealthProperties(app: Express): void {
             totalPages: Math.ceil(total / limit),
           },
         });
-      } catch (error) {
+      } catch (error: any) {
         respondFailure(res, error, 'properties.list');
       }
     }
@@ -115,7 +115,7 @@ export function mountHealthProperties(app: Express): void {
     authMiddleware,
     requirePermission('view_properties'),
     scopeToOwn('userId'),
-    async (req, res) => {
+    async (req: any, res: any) => {
       try {
         const propertyId = req.params.id;
         if (typeof propertyId !== 'string' || propertyId.length === 0) {
@@ -127,7 +127,7 @@ export function mountHealthProperties(app: Express): void {
         });
         if (!property) return res.status(404).json({ success: false, error: 'Property not found' });
         res.json({ success: true, property });
-      } catch (error) {
+      } catch (error: any) {
         respondFailure(res, error, 'properties.detail');
       }
     }

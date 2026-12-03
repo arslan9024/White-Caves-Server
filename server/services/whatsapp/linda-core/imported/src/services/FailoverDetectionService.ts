@@ -133,7 +133,7 @@ class FailoverDetectionService extends EventEmitter {
       }
 
       this.logger.info(`Initialized status tracking for ${allMasters.length} masters`);
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error('Failed to initialize master statuses', error);
       throw error;
     }
@@ -149,7 +149,7 @@ class FailoverDetectionService extends EventEmitter {
       for (const master of allMasters) {
         await this._checkMasterHealth(master.phoneNumber);
       }
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error('Error during health checks', error);
     }
   }
@@ -198,7 +198,7 @@ class FailoverDetectionService extends EventEmitter {
       status.responseTime = responseTime;
 
       return status;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`Health check failed for ${masterPhone}`, error);
       return null;
     }
@@ -351,7 +351,7 @@ class FailoverDetectionService extends EventEmitter {
       setTimeout(() => {
         this._checkMasterHealth(masterPhone);
       }, this.recoveryTimeout);
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`Failed to initiate recovery for ${masterPhone}`, error);
     }
   }
@@ -370,7 +370,7 @@ class FailoverDetectionService extends EventEmitter {
         masterPhone,
         timestamp: new Date(),
       });
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`Error handling recovery for ${masterPhone}`, error);
     }
   }

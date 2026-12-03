@@ -67,7 +67,7 @@ class UptimeTracker {
         console.log('[UptimeTracker] Initialized at', this.startTime.toISOString());
       }
       return true;
-    } catch (error) {
+    } catch (error: any) {
       console.error('[UptimeTracker] Init error:', error.message);
       return false;
     }

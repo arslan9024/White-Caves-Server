@@ -3,7 +3,7 @@ import ImportSession from '../../models/ImportSession.js';
 import PropertyInventory from '../../models/PropertyInventory.js';
 import OwnerPropertyMapping from '../../models/OwnerPropertyMapping.js';
 
-const adminOnly = (req, res, next) => {
+const adminOnly = (req: any, res: any, next: any) => {
   if (!req.user || (req.user.role !== 'admin' && req.user.role !== 'superadmin')) {
     return res.status(403).json({
       success: false,

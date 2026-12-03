@@ -11,7 +11,7 @@ router.use(amlAndCommissionRoutes);
 
 // ==================== USER TYPES ====================
 
-router.get('/user-types', async (req, res) => {
+router.get('/user-types', async (req: any, res: any) => {
   try {
     const { tier, category } = req.query;
     const filter = { isActive: true };
@@ -20,34 +20,34 @@ router.get('/user-types', async (req, res) => {
     
     const userTypes = await UserType.find(filter).sort('typeCode');
     res.json({ success: true, count: userTypes.length, data: userTypes });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/user-types/:code', async (req, res) => {
+router.get('/user-types/:code', async (req: any, res: any) => {
   try {
     const userType = await UserType.findOne({ typeCode: req.params.code });
     if (!userType) return res.status(404).json({ success: false, error: 'User type not found' });
     res.json({ success: true, data: userType });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.post('/user-types', async (req, res) => {
+router.post('/user-types', async (req: any, res: any) => {
   try {
     // Schema validation enforced for payload
     const userType = await UserType.create(req.body);
     res.status(201).json({ success: true, data: userType });
-  } catch (error) {
+  } catch (error: any) {
     res.status(400).json({ success: false, error: error.message });
   }
 });
 
 // ==================== SERVICE CATALOG ====================
 
-router.get('/services', async (req, res) => {
+router.get('/services', async (req: any, res: any) => {
   try {
     const { category, tier, amlRequired } = req.query;
     const filter = { isActive: true };
@@ -57,45 +57,45 @@ router.get('/services', async (req, res) => {
     
     const services = await ServiceCatalog.find(filter).sort('displayOrder serviceId');
     res.json({ success: true, count: services.length, data: services });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/services/:id', async (req, res) => {
+router.get('/services/:id', async (req: any, res: any) => {
   try {
     const service = await ServiceCatalog.findOne({ serviceId: req.params.id });
     if (!service) return res.status(404).json({ success: false, error: 'Service not found' });
     res.json({ success: true, data: service });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/services/category/:category', async (req, res) => {
+router.get('/services/category/:category', async (req: any, res: any) => {
   try {
     const services = await ServiceCatalog.find({ 
       category: req.params.category,
       isActive: true 
     }).sort('displayOrder');
     res.json({ success: true, count: services.length, data: services });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.post('/services', async (req, res) => {
+router.post('/services', async (req: any, res: any) => {
   try {
     const service = await ServiceCatalog.create(req.body);
     res.status(201).json({ success: true, data: service });
-  } catch (error) {
+  } catch (error: any) {
     res.status(400).json({ success: false, error: error.message });
   }
 });
 
 // ==================== DUBAI COMMUNITIES ====================
 
-router.get('/communities', async (req, res) => {
+router.get('/communities', async (req: any, res: any) => {
   try {
     const { tier, freehold, minYield, lifestyle } = req.query;
     const filter = { isActive: true };
@@ -106,34 +106,34 @@ router.get('/communities', async (req, res) => {
     
     const communities = await DubaiCommunity.find(filter).sort('tier communityName');
     res.json({ success: true, count: communities.length, data: communities });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/communities/:id', async (req, res) => {
+router.get('/communities/:id', async (req: any, res: any) => {
   try {
     const community = await DubaiCommunity.findOne({ communityId: req.params.id });
     if (!community) return res.status(404).json({ success: false, error: 'Community not found' });
     res.json({ success: true, data: community });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/communities/tier/:tier', async (req, res) => {
+router.get('/communities/tier/:tier', async (req: any, res: any) => {
   try {
     const communities = await DubaiCommunity.find({ 
       tier: req.params.tier,
       isActive: true 
     }).sort('communityName');
     res.json({ success: true, count: communities.length, data: communities });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/communities/recommendations/:userType', async (req, res) => {
+router.get('/communities/recommendations/:userType', async (req: any, res: any) => {
   try {
     const scoreField = {
       investor: 'aiRecommendationScore.forInvestors',
@@ -147,23 +147,23 @@ router.get('/communities/recommendations/:userType', async (req, res) => {
       .sort({ [scoreField]: -1 })
       .limit(10);
     res.json({ success: true, count: communities.length, data: communities });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.post('/communities', async (req, res) => {
+router.post('/communities', async (req: any, res: any) => {
   try {
     const community = await DubaiCommunity.create(req.body);
     res.status(201).json({ success: true, data: community });
-  } catch (error) {
+  } catch (error: any) {
     res.status(400).json({ success: false, error: error.message });
   }
 });
 
 // ==================== AML RISK ASSESSMENT ====================
 
-router.post('/lead-score', async (req, res) => {
+router.post('/lead-score', async (req: any, res: any) => {
   try {
     const {
       budgetAED,
@@ -267,7 +267,7 @@ router.post('/lead-score', async (req, res) => {
                                finalScore >= 40 ? 'Oscar (Marketing)' : 'Automated nurture'
       }
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(400).json({ success: false, error: error.message });
   }
 });

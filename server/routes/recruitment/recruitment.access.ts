@@ -9,7 +9,7 @@ import {
 } from './recruitment.context.js';
 
 export function requireRecruitmentAccess(level = 'read') {
-  return (req, res, next) => {
+  return (req: any, res: any, next: any) => {
     // Keep backward compatibility in environments where auth is not wired yet.
     if (process.env.RECRUITMENT_AUTH_MODE !== 'enforced') {
       return next();
@@ -43,7 +43,7 @@ export function requireRecruitmentAccess(level = 'read') {
 }
 
 export function requireManagerReviewAccess() {
-  return (req, res, next) => {
+  return (req: any, res: any, next: any) => {
     if (process.env.RECRUITMENT_AUTH_MODE !== 'enforced') {
       return next();
     }

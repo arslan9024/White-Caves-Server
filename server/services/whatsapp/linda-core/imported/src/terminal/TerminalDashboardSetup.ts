@@ -104,7 +104,7 @@ export function setupTerminalInputListener(opts) {
               logBot(`MASTER ${phone} ONLINE (live check). Ready to continue. All options: features | menu | help.`, 'success');
               return true;
             }
-          } catch (error) {
+          } catch (error: any) {
             logBot(`Master connection check failed: ${error.message}`, 'warn');
           }
         }
@@ -124,7 +124,7 @@ export function setupTerminalInputListener(opts) {
         logBot(`Restoring master ${phone} from its saved session...`, 'info');
         try {
           await restoreAccount(phone);
-        } catch (error) {
+        } catch (error: any) {
           logBot(`Master restore failed: ${error.message}. Retry master ready, or choose relink master ${phone} to authenticate.`, 'error');
           throw error;
         }
@@ -250,7 +250,7 @@ export function setupTerminalInputListener(opts) {
           logBot(`Master account configured. Complete linking on your phone using the selected method.`, 'info');
           logBot('', 'info');
 
-        } catch (error) {
+        } catch (error: any) {
           logBot(`❌ Failed to add master account: ${error.message}`, 'error');
           if (deviceLinkedManager) {
             deviceLinkedManager.recordLinkFailure(phoneNumber, error);
@@ -341,7 +341,7 @@ export function setupTerminalInputListener(opts) {
             throw new Error('Client initialization failed; see linking error above');
           }
 
-        } catch (error) {
+        } catch (error: any) {
           logBot(`Failed to relink master account: ${error.message}`, 'error');
           if (deviceLinkedManager) {
             deviceLinkedManager.recordLinkFailure(masterPhone, error);
@@ -417,7 +417,7 @@ export function setupTerminalInputListener(opts) {
             throw new Error('Client initialization failed; see linking error above');
           }
 
-        } catch (error) {
+        } catch (error: any) {
           logBot(`Failed to relink servant account: ${error.message}`, 'error');
           if (deviceLinkedManager) {
             deviceLinkedManager.recordLinkFailure(servantPhone, error);
@@ -441,7 +441,7 @@ export function setupTerminalInputListener(opts) {
         }
         try {
           await entry[1].requestPairingCode();
-        } catch (error) {
+        } catch (error: any) {
           logBot(`Could not request pairing code: ${error.message}`, 'error');
           return;
         }
@@ -472,7 +472,7 @@ export function setupTerminalInputListener(opts) {
 
           // Display the results
           terminalHealthDashboard.displayGorahaStatus(contactStats, accountValidation);
-        } catch (error) {
+        } catch (error: any) {
           logBot(`Error fetching GorahaBot status: ${error.message}`, 'error');
           console.log(`\n❌ Error fetching GorahaBot status: ${error.message}\n`);
         }
@@ -492,7 +492,7 @@ export function setupTerminalInputListener(opts) {
 
           // Display the results
           terminalHealthDashboard.displayGorahaFilterResults(filteredResult);
-        } catch (error) {
+        } catch (error: any) {
           logBot(`Error filtering GorahaBot contacts: ${error.message}`, 'error');
           console.log(`\n❌ Error filtering GorahaBot contacts: ${error.message}\n`);
         }
@@ -511,7 +511,7 @@ export function setupTerminalInputListener(opts) {
           try {
             await restoreAccount(phone);
             restored++;
-          } catch (error) {
+          } catch (error: any) {
             failed++;
             logBot(`Restore ${phone}: ${error.message}`, 'error');
           }
@@ -686,7 +686,7 @@ export function setupTerminalInputListener(opts) {
             default:
               console.log(`\n⚠️  Unknown report type: ${reportType}\n`);
           }
-        } catch (error) {
+        } catch (error: any) {
           logBot(`Error generating analytics report: ${error.message}`, 'error');
           console.log(`\n❌ Error generating analytics report: ${error.message}\n`);
         }
@@ -722,7 +722,7 @@ export function setupTerminalInputListener(opts) {
             });
           }
           console.log();
-        } catch (error) {
+        } catch (error: any) {
           console.log(`\n❌ Error: ${error.message}\n`);
         }
       },
@@ -746,7 +746,7 @@ export function setupTerminalInputListener(opts) {
           console.log(`\n✅ Successfully added row`);
           console.log(`Sheet: ${sheetName}`);
           console.log(`Cells Updated: ${result.updatedCells}\n`);
-        } catch (error) {
+        } catch (error: any) {
           console.log(`\n❌ Error: ${error.message}\n`);
         }
       },
@@ -770,7 +770,7 @@ export function setupTerminalInputListener(opts) {
           console.log(`\n✅ Successfully updated`);
           console.log(`Cell: ${cellReference}`);
           console.log(`New Value: ${value}\n`);
-        } catch (error) {
+        } catch (error: any) {
           console.log(`\n❌ Error: ${error.message}\n`);
         }
       },
@@ -792,7 +792,7 @@ export function setupTerminalInputListener(opts) {
           }
 
           console.log(`\n✅ Successfully deleted row ${rowIndex} from ${sheetName}\n`);
-        } catch (error) {
+        } catch (error: any) {
           console.log(`\n❌ Error: ${error.message}\n`);
         }
       },
@@ -824,7 +824,7 @@ export function setupTerminalInputListener(opts) {
             });
           }
           console.log();
-        } catch (error) {
+        } catch (error: any) {
           console.log(`\n❌ Error: ${error.message}\n`);
         }
       },
@@ -854,7 +854,7 @@ export function setupTerminalInputListener(opts) {
             console.log(`     ID: ${sheet.id}`);
             console.log(`     Size: ${sheet.rowCount} rows × ${sheet.columnCount} columns\n`);
           });
-        } catch (error) {
+        } catch (error: any) {
           console.log(`\n❌ Error: ${error.message}\n`);
         }
       },
@@ -865,7 +865,7 @@ export function setupTerminalInputListener(opts) {
     services.register('terminalCallbacks', callbacks);
 
     terminalHealthDashboard.startInteractiveMonitoring(callbacks);
-  } catch (error) {
+  } catch (error: any) {
     logBot(`Terminal input setup warning: ${error.message}`, 'warn');
   }
 }

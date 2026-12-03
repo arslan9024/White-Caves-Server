@@ -81,7 +81,7 @@ export async function indexDrive(ownerUserId: string) {
       if (connected.count !== 1) throw new AppError('Drive connection changed; retry indexing', 409);
       await tx.henryDriveSource.updateMany({ where: { ownerUserId }, data: { stale: true } });
     });
-  } catch (error) {
+  } catch (error: any) {
     if (error && typeof error === 'object' && 'code' in error && error.code === 'P2034')
       throw new AppError('Drive connection changed; retry indexing', 409);
     throw error;
@@ -89,7 +89,7 @@ export async function indexDrive(ownerUserId: string) {
   session.row.encryptedPayload = claimedPayload;
   try {
     return await scanDrive(ownerUserId, session);
-  } catch (error) {
+  } catch (error: any) {
     log.warn('Drive scan failed; releasing its connection lease', { ownerUserId });
     try {
       await prisma.henryDriveConnection.updateMany({ where: {

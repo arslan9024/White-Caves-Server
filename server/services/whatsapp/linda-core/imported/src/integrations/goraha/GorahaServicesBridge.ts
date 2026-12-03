@@ -74,7 +74,7 @@ class GorahaServicesBridge {
       if (gcb && !gcb.initialized) {
         try {
           await gcb.initialize();
-        } catch (err) {
+        } catch (err: any) {
           this.logger.warn(`GoogleContactsBridge initialization warning: ${err.message}`);
           // Continue anyway - we'll use direct API access
           this.googleContactsBridge = null;
@@ -83,7 +83,7 @@ class GorahaServicesBridge {
 
       this.logger.info('GorahaServicesBridge initialized successfully');
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`Failed to initialize GorahaServicesBridge: ${error.message}`);
       return false;
     }
@@ -185,7 +185,7 @@ class GorahaServicesBridge {
         cached: false,
         error: `Unable to fetch contacts: Google Contacts API unavailable.`,
       };
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`Error fetching contact stats: ${error.message}`);
 
       // Return cached data if available, with error message
@@ -261,7 +261,7 @@ class GorahaServicesBridge {
         lastFetched: new Date(),
         fetchedAt: new Date().toISOString(),
       };
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`Direct API approach failed: ${error.message}`);
       return null;
     }
@@ -320,7 +320,7 @@ class GorahaServicesBridge {
         try {
           validationResult = await this.googleServiceAccountManager.validateCredentialsWithAPITest('goraha');
           apiAccessValid = validationResult.apiAccessValid;
-        } catch (error) {
+        } catch (error: any) {
           // Fall back to listing contacts as API test
           this.logger.debug('API test method not available, using contact listing as API test');
           try {
@@ -354,7 +354,7 @@ class GorahaServicesBridge {
         },
         lastChecked: new Date().toISOString(),
       };
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`Error validating account: ${error.message}`);
 
       return {
@@ -401,7 +401,7 @@ class GorahaServicesBridge {
     try {
       const stats = await this.getContactStats(forceRefresh);
       return stats.total || 0;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`Error getting total contact count: ${error.message}`);
       return 0;
     }
@@ -481,7 +481,7 @@ class GorahaServicesBridge {
       this.cache.set(cacheKey, result, 1800);
 
       return result;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`Error fetching filtered contacts: ${error.message}`);
 
       return {
@@ -514,7 +514,7 @@ class GorahaServicesBridge {
       // For now, return empty (this is fallback that requires full Google API implementation)
       this.logger.warn('Direct API search not fully implemented, returning empty results');
       return [];
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`Direct API search error: ${error.message}`);
       return [];
     }

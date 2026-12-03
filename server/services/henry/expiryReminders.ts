@@ -74,7 +74,7 @@ export async function runHenryExpiryReminders(
     });
     if (failed) throw new Error(`Henry expiry reminder deliveries failed: ${failed}`);
     return { scanned, sent, failed };
-  } catch (error) {
+  } catch (error: any) {
     logger.warn('Henry expiry reminder tick failed; no sensitive document details logged');
     throw error;
   }

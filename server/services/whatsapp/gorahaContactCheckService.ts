@@ -53,7 +53,7 @@ export async function checkPhoneSavedInGoraha(phoneNumber: string): Promise<Gora
   let credentials: Record<string, unknown> | null = null;
   try {
     credentials = decodeGorahaCredentials();
-  } catch (error) {
+  } catch (error: any) {
     return {
       isConfigured: true,
       isCredentialValid: false,
@@ -136,7 +136,7 @@ export async function checkPhoneSavedInGoraha(phoneNumber: string): Promise<Gora
       apiAccessValid: true,
       isSaved: false,
     };
-  } catch (error) {
+  } catch (error: any) {
     return {
       isConfigured: true,
       isCredentialValid: true,

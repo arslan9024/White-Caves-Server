@@ -121,7 +121,7 @@ class BroadcastManager {
         const delay = this.calculateDelay(campaign.settings);
         await this.sleep(delay);
 
-      } catch (error) {
+      } catch (error: any) {
         campaign.stats.failed++;
         this.addLog(campaignId, 'error', `Failed to send to ${number.formatted}: ${error.message}`);
       }

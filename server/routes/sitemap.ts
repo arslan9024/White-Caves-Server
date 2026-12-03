@@ -71,7 +71,7 @@ router.get('/sitemap.xml', async (_req: Request, res: Response) => {
 </urlset>`;
 
     res.type('application/xml').status(200).send(xml);
-  } catch (error) {
+  } catch (error: any) {
     logger.warn('Failed to generate dynamic sitemap, serving static entries only', {
       error: error instanceof Error ? error.message : String(error),
     });

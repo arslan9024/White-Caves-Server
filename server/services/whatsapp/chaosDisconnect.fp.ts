@@ -5,7 +5,7 @@ export async function dispatchWithDisconnectRecovery<T>(
   try {
     const result = await sendFn();
     return { ok: true, recovered: false, result };
-  } catch (err) {
+  } catch (err: any) {
     const msg = err instanceof Error ? err.message : String(err);
     if (!/disconnect|socket|closed/i.test(msg)) {
       return { ok: false, recovered: false, error: msg };

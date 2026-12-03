@@ -38,7 +38,7 @@ export class CspHeaderEnforcer {
    * Express middleware applying hardened security headers
    */
   middleware() {
-    return (req, res, next) => {
+    return (req: any, res: any, next: any) => {
       const headers = this.getSecurityHeaders();
       for (const [key, value] of Object.entries(headers)) {
         res.setHeader(key, value);

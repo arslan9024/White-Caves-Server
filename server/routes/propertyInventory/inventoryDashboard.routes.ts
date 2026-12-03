@@ -35,7 +35,7 @@ async function queryEnrichedProperties(mongoQuery, filters, pagination, sort) {
   return FilterService.buildResponse(enrichedProperties, filters, pagination, total);
 }
 
-router.get('/dashboard/areas-summary', async (req, res) => {
+router.get('/dashboard/areas-summary', async (req: any, res: any) => {
   try {
     const areaSummary = await InventoryProperty.aggregate([
       { $match: { isActive: true } },
@@ -58,13 +58,13 @@ router.get('/dashboard/areas-summary', async (req, res) => {
     ]);
 
     res.json({ success: true, data: areaSummary, count: areaSummary.length });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error fetching area summary:', error);
     res.status(500).json({ error: 'Failed to fetch area summary' });
   }
 });
 
-router.get('/dashboard/properties-by-area/:area', async (req, res) => {
+router.get('/dashboard/properties-by-area/:area', async (req: any, res: any) => {
   try {
     const { area } = req.params;
     const page = parseInt(req.query.page) || 1;
@@ -93,13 +93,13 @@ router.get('/dashboard/properties-by-area/:area', async (req, res) => {
       FilterService.getSort(sortBy, sortOrder)
     );
     res.json(response);
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error fetching properties by area:', error);
     res.status(500).json({ error: 'Failed to fetch properties' });
   }
 });
 
-router.get('/dashboard/search', async (req, res) => {
+router.get('/dashboard/search', async (req: any, res: any) => {
   try {
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 10;
@@ -129,13 +129,13 @@ router.get('/dashboard/search', async (req, res) => {
       FilterService.getSort(sortBy, sortOrder)
     );
     res.json(response);
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error searching properties:', error);
     res.status(500).json({ error: 'Failed to search properties' });
   }
 });
 
-router.get('/dashboard/stats', async (req, res) => {
+router.get('/dashboard/stats', async (req: any, res: any) => {
   try {
     const statusBreakdown = await InventoryProperty.aggregate([
       { $match: { isActive: true } },
@@ -179,7 +179,7 @@ router.get('/dashboard/stats', async (req, res) => {
         agentAssignmentCount: withAgentsCount,
       },
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error fetching dashboard stats:', error);
     res.status(500).json({ error: 'Failed to fetch dashboard stats' });
   }

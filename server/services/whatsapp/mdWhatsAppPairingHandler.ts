@@ -29,7 +29,7 @@ export async function handleMdPairingRequest(rawTarget: string): Promise<string>
   try {
     const res = await lindaMultiSimPool.requestAccountPairingCode(targetDigits);
     return `*PAIRING CODE (+${targetDigits})* [Role: ${role.toUpperCase()}]\nCode: *${res.pairingCode}*\nEnter in WhatsApp → Linked Devices → Link with phone number.\n\n_Reply 0 for keypad_`;
-  } catch (err) {
+  } catch (err: any) {
     return `Pairing failed for +${targetDigits}: ${err instanceof Error ? err.message : String(err)}`;
   }
 }
@@ -61,7 +61,7 @@ export async function handleMdAddAccountRequest(body: string): Promise<string | 
   try {
     const res = await lindaMultiSimPool.requestAccountPairingCode(digits);
     return `✓ Added ${acc.id} (+${digits}) [${role.toUpperCase()}].\n*PAIRING CODE*: *${res.pairingCode}*\nEnter in WhatsApp → Linked Devices → Link with phone number.`;
-  } catch (err) {
+  } catch (err: any) {
     return `✓ Added ${acc.id} (+${digits}) [${role.toUpperCase()}]. Pairing code pending: ${err instanceof Error ? err.message : String(err)}`;
   }
 }

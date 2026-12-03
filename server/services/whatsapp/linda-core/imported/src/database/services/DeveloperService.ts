@@ -54,7 +54,7 @@ class DeveloperService {
         developer: developer.toObject(),
         message: `Developer created: ${developerId}`
       };
-    } catch (error) {
+    } catch (error: any) {
       return {
         success: false,
         error: error.message
@@ -89,7 +89,7 @@ class DeveloperService {
           launchDate: c.launchDate
         }))
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -139,7 +139,7 @@ class DeveloperService {
         success: true,
         stats
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -173,7 +173,7 @@ class DeveloperService {
         developer: developer.toObject(),
         message: 'Developer information updated'
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -190,7 +190,7 @@ class DeveloperService {
         developer: developer ? developer.toObject() : null,
         error: developer ? null : 'Developer not found'
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -207,7 +207,7 @@ class DeveloperService {
         count: developers.length,
         developers: developers.map(d => d.toObject())
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -230,7 +230,7 @@ class DeveloperService {
         count: developers.length,
         developers: developers.map(d => d.toObject())
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -247,7 +247,7 @@ class DeveloperService {
         count: developers.length,
         developers: developers.map(d => d.toObject())
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -274,7 +274,7 @@ class DeveloperService {
           }, {})
         }
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }

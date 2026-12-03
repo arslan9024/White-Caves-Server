@@ -131,7 +131,7 @@ class Logger {
     if (this.logFile) {
       try {
         fs.appendFileSync(this.logFile, formattedMessage + '\n', 'utf8');
-      } catch (error) {
+      } catch (error: any) {
         console.error(`Failed to write to log file: ${error.message}`);
       }
     }

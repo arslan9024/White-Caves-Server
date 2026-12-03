@@ -32,7 +32,7 @@ export const signatureHelpers = {
         signingLink: `/contracts/sign/${signature.contractId}/${newToken}`,
         expiresAt: newExpiresAt,
       };
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to resend signing request: ${error.message}`);
     }
   },
@@ -60,7 +60,7 @@ export const signatureHelpers = {
       });
 
       return signature;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to cancel signature request: ${error.message}`);
     }
   },
@@ -90,7 +90,7 @@ export const signatureHelpers = {
       };
 
       return stats;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to get signature stats: ${error.message}`);
     }
   },
@@ -147,7 +147,7 @@ export const signatureHelpers = {
       });
 
       return requests;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to create batch signature requests: ${error.message}`);
     }
   },

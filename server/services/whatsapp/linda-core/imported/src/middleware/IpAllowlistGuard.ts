@@ -48,7 +48,7 @@ export class IpAllowlistGuard {
    * Express middleware factory for route protection
    */
   middleware() {
-    return (req, res, next) => {
+    return (req: any, res: any, next: any) => {
       const ip = req.ip || req.headers['x-forwarded-for'] || req.socket.remoteAddress || '';
       if (!this.isAllowed(ip)) {
         return res.status(403).json({

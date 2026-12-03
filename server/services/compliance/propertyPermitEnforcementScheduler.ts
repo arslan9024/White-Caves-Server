@@ -102,7 +102,7 @@ export async function enforcePropertyPermitCompliance(
 
       summary.autoUnpublished += 1;
       summary.affectedPropertyIds.push(property.id);
-    } catch (error) {
+    } catch (error: any) {
       summary.errors += 1;
       logger.error('Property permit enforcement failed for listing', {
         propertyId: property.id,
@@ -139,7 +139,7 @@ export function startPropertyPermitEnforcementScheduler(): NodeJS.Timeout {
     async () => {
       try {
         await runPropertyPermitEnforcementTick();
-      } catch (error) {
+      } catch (error: any) {
         logger.error('Property permit enforcement scheduler error', { error });
       }
     },

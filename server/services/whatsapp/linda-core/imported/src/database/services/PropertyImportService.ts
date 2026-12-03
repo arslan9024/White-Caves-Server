@@ -279,7 +279,7 @@ export const PropertyImportService = {
         });
         results.messages.push(`Row ${rowIndex}: Created owner ${created.ownerId}`);
 
-      } catch (error) {
+      } catch (error: any) {
         results.errors.push(`Row ${rowIndex}: ${error.message}`);
       }
     }
@@ -354,7 +354,7 @@ export const PropertyImportService = {
         });
         results.messages.push(`Row ${rowIndex}: Created contact ${created.contactId}`);
 
-      } catch (error) {
+      } catch (error: any) {
         results.errors.push(`Row ${rowIndex}: ${error.message}`);
       }
     }
@@ -427,7 +427,7 @@ export const PropertyImportService = {
             name: created.fullName
           });
         }
-      } catch (error) {
+      } catch (error: any) {
         results.errors.push(`Row ${rowIndex}: ${error.message}`);
       }
     }
@@ -474,7 +474,7 @@ export const PropertyImportService = {
       }
 
       return verification;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error verifying imported data:', error);
       throw error;
     }

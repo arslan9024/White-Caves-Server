@@ -133,7 +133,7 @@ class AuthenticationService {
       logger.logAuthEvent('jwt_authenticated', creds.client_email);
 
       return accessToken.access_token;
-    } catch (error) {
+    } catch (error: any) {
       this.metrics.authFailures++;
       logger.error('JWT authentication failed', { error: error.message });
       throw error;
@@ -166,7 +166,7 @@ class AuthenticationService {
       });
 
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('JWT exchange failed', { error: error.message });
       throw errorHandler.handleAuthError(error);
     }
@@ -221,7 +221,7 @@ class AuthenticationService {
       logger.logAuthEvent('oauth2_authenticated', 'user');
 
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       this.metrics.authFailures++;
       logger.error('OAuth2 authentication failed', { error: error.message });
       throw errorHandler.handleAuthError(error);
@@ -264,7 +264,7 @@ class AuthenticationService {
       logger.logAuthEvent('token_refreshed', this.activeAccount);
 
       return this.accessToken;
-    } catch (error) {
+    } catch (error: any) {
       this.metrics.tokenRefreshFailures++;
       logger.error('Token refresh failed', { error: error.message });
       throw errorHandler.handleAuthError(error);
@@ -331,7 +331,7 @@ class AuthenticationService {
         try {
           jwt.verify(tokenToValidate, this.credentials.public_key || this.credentials.private_key);
           return true;
-        } catch (error) {
+        } catch (error: any) {
           return false;
         }
       }
@@ -339,7 +339,7 @@ class AuthenticationService {
       // For other tokens, we'd need to validate with Google
       // This is a simplified check
       return tokenToValidate.length > 0;
-    } catch (error) {
+    } catch (error: any) {
       logger.warn('Token validation check failed', { error: error.message });
       return false;
     }
@@ -372,7 +372,7 @@ class AuthenticationService {
       logger.logAuthEvent('token_revoked', this.activeAccount);
 
       return true;
-    } catch (error) {
+    } catch (error: any) {
       logger.warn('Token revocation failed', { error: error.message });
       return false;
     }

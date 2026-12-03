@@ -52,7 +52,7 @@ class WriteBackService {
       console.log(`   Next write position: Row ${this.nextRowIndex + 1}`);
       
       return true;
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ WriteBackService init error:', error.message);
       return false;
     }
@@ -71,7 +71,7 @@ class WriteBackService {
       const values = response.data.values || [];
       // First row is header, find last non-empty row
       this.nextRowIndex = values.length;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error updating row index:', error.message);
       this.nextRowIndex = 2; // Default to row 2 if error
     }
@@ -151,7 +151,7 @@ class WriteBackService {
         row: response.data.updates.updatedRows,
         metadata
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Error appending lead:', error.message);
       return {
         success: false,
@@ -216,7 +216,7 @@ class WriteBackService {
         metadata,
         updatedRange: response.data.updates.updatedRange
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Error appending batch:', error.message);
       return {
         success: false,

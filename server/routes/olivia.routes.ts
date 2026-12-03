@@ -18,7 +18,7 @@ const getDubaiDateKey = () => {
   return dubaiTime.toISOString().split('T')[0];
 };
 
-router.get('/', async (req, res) => {
+router.get('/', async (req: any, res: any) => {
   try {
     const todayKey = getDubaiDateKey();
 
@@ -61,7 +61,7 @@ router.get('/', async (req, res) => {
       ...responseData
     });
 
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error fetching featured properties:', error);
 
     if (cache.data) {
@@ -81,7 +81,7 @@ router.get('/', async (req, res) => {
   }
 });
 
-router.post('/refresh', async (req, res) => {
+router.post('/refresh', async (req: any, res: any) => {
   try {
     const result = await OliviaService.manualRefresh();
 
@@ -92,7 +92,7 @@ router.post('/refresh', async (req, res) => {
     };
 
     res.json(result);
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error refreshing featured properties:', error);
     res.status(500).json({
       success: false,
@@ -101,7 +101,7 @@ router.post('/refresh', async (req, res) => {
   }
 });
 
-router.get('/history', async (req, res) => {
+router.get('/history', async (req: any, res: any) => {
   try {
     const { days = 7 } = req.query;
     const startDate = new Date();
@@ -120,7 +120,7 @@ router.get('/history', async (req, res) => {
         generatedAt: h.generatedAt
       }))
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
       message: error.message
@@ -128,7 +128,7 @@ router.get('/history', async (req, res) => {
   }
 });
 
-router.post('/clear-cache', async (req, res) => {
+router.post('/clear-cache', async (req: any, res: any) => {
   cache = {
     data: null,
     timestamp: null,

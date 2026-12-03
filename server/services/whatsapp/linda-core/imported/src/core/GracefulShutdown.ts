@@ -142,7 +142,7 @@ export function createGracefulShutdown(deps) {
       clearAccounts();
 
       logBot('✅ Graceful shutdown complete', 'success');
-    } catch (error) {
+    } catch (error: any) {
       logBot(`Error during shutdown: ${error.message}`, 'error');
     }
 

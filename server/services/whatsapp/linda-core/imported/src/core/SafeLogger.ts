@@ -26,7 +26,7 @@ class SafeLogger {
         global.logger[level.toLowerCase()](message);
         return;
       }
-    } catch (e) {
+    } catch (e: any) {
       // Ignore - will fallback to console
     }
 

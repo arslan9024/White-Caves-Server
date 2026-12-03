@@ -90,7 +90,7 @@ class FailoverOrchestrator extends EventEmitter {
 
       // Execute failover
       await this.executeFailover(failedMasterPhone, backupMaster.phoneNumber);
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`Error handling master failure`, error);
       this.emit('failover-error', {
         failedMaster: failedMasterPhone,
@@ -189,7 +189,7 @@ class FailoverOrchestrator extends EventEmitter {
         this.activeFailovers.delete(failedMasterPhone);
       }, 60000); // Keep in active map for 1 minute
 
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`Failover failed: ${failoverId}`, error);
 
       // Attempt rollback if enabled
@@ -263,7 +263,7 @@ class FailoverOrchestrator extends EventEmitter {
       });
 
       return healthyMasters[0];
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`Error selecting backup master`, error);
       return null;
     }
@@ -291,7 +291,7 @@ class FailoverOrchestrator extends EventEmitter {
         // Backup master is ready
         clearTimeout(timeout);
         resolve();
-      } catch (error) {
+      } catch (error: any) {
         clearTimeout(timeout);
         reject(error);
       }
@@ -340,7 +340,7 @@ class FailoverOrchestrator extends EventEmitter {
 
         clearTimeout(timeout);
         resolve(stateToTransfer);
-      } catch (error) {
+      } catch (error: any) {
         clearTimeout(timeout);
         reject(error);
       }
@@ -362,7 +362,7 @@ class FailoverOrchestrator extends EventEmitter {
       }
 
       this.logger.info(`Backup master activated: ${backupMasterPhone}`);
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`Failed to activate backup master`, error);
       throw error;
     }
@@ -385,7 +385,7 @@ class FailoverOrchestrator extends EventEmitter {
         oldMaster: failedMasterPhone,
         newMaster: newActiveMasterPhone,
       });
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`Failed to update routing`, error);
       throw error;
     }
@@ -411,7 +411,7 @@ class FailoverOrchestrator extends EventEmitter {
         backupMaster: backupMasterPhone,
         timestamp: new Date(),
       });
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`Rollback failed`, error);
       throw error;
     }
@@ -502,7 +502,7 @@ class FailoverOrchestrator extends EventEmitter {
       });
 
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`Error resetting master`, error);
       return false;
     }

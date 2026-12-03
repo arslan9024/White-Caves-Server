@@ -11,7 +11,7 @@ export class MessageSendingUtility {
         const result = await service.save();
         console.log('✅ Message sent');
         return { success: true, attempts: attempt, messageId: result._id || result.id };
-      } catch (error) {
+      } catch (error: any) {
         console.error(`❌ Attempt ${attempt} failed: ${error.message}`);
         if (attempt < retries) {
           const waitTime = delayMs * attempt;

@@ -100,7 +100,7 @@ export async function createLead(req: RouteRequest, res: Response): Promise<void
         text: template.text,
         tags: [{ name: 'type', value: 'lead_assigned' }],
       }).catch(err => log.error('[email] leadAssigned send failed:', err));
-    } catch (err) {
+    } catch (err: any) {
       log.error('[email] leadAssigned import failed:', err);
     }
   }
@@ -223,7 +223,7 @@ export async function updateLead(req: RouteRequest, res: Response): Promise<void
       score: lead.score ?? undefined,
       updatedBy: req.user?.id,
     });
-  } catch (err) {
+  } catch (err: any) {
     log.error('Socket emit lead:updated failed:', err);
   }
 

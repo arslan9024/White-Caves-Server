@@ -108,7 +108,7 @@ export class ZombieBrowserReaper {
 
       logger.info(`🧹 Reaped ${reapedCount} orphaned browser process(es) cleanly`);
       return { found: orphanedPids.length, reaped: reapedCount, pids: orphanedPids };
-    } catch (err) {
+    } catch (err: any) {
       logger.warn(`Zombie browser scan encountered non-fatal error: ${err.message}`);
       return { found: 0, reaped: 0, pids: [], error: err.message };
     }

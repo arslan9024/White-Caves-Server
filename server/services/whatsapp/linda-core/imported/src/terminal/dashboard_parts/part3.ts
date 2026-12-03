@@ -218,7 +218,7 @@ export const methodsPart3 = {
       console.log(`  goraha filter <string>   → Search for specific contacts`);
       console.log();
 
-    } catch (error) {
+    } catch (error: any) {
       console.log(`\n❌ Error displaying GorahaBot status: ${error.message}\n`);
     }
   },
@@ -279,7 +279,7 @@ export const methodsPart3 = {
       console.log(`  goraha verify            → Force full verification`);
       console.log();
 
-    } catch (error) {
+    } catch (error: any) {
       console.log(`\n❌ Error displaying filtered results: ${error.message}\n`);
     }
   }

@@ -51,7 +51,7 @@ export async function safeDbQuery<T>(queryFn: () => Promise<T>, fallbackData: T)
       console.warn(`[SlowQuery >${SLOW_QUERY_THRESHOLD_MS}ms] safeDbQuery took ${durationMs}ms`);
     }
     return result;
-  } catch (error) {
+  } catch (error: any) {
     console.warn('⚠️ Database query failed or offline. Returning synthetic fallback dataset.', error);
     return fallbackData;
   }

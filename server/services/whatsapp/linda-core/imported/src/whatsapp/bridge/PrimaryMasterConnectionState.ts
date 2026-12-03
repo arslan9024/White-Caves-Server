@@ -34,7 +34,7 @@ export const connectionStateMethods = {
     if (client?.getState) {
       try {
         return await client.getState() === 'CONNECTED';
-      } catch (error) {
+      } catch (error: any) {
         this.logBot(`Could not read primary master connection: ${error.message}`, 'warn');
         return false;
       }

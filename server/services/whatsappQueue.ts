@@ -43,7 +43,7 @@ class WhatsAppQueue {
       const result = await sendHandler(readyJob.payload);
       readyJob.status = 'completed';
       return { success: true, jobId: readyJob.id, result };
-    } catch (err) {
+    } catch (err: any) {
       if (readyJob.attempts >= this.maxRetries) {
         readyJob.status = 'failed';
         readyJob.error = err.message;

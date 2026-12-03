@@ -68,7 +68,7 @@ class ZoeAIService {
         entities,
         metadata: { responseTime, confidence, sourcesUsed, matchedItems },
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('[Zoe] Error saving conversation:', error);
     }
 
@@ -158,7 +158,7 @@ class ZoeAIService {
 All systems operational. ${leads.new > 5 ? '⚡ High lead volume today - prioritize follow-ups.' : 'Normal activity levels.'}`;
 
       return { response, sourcesUsed: ['properties', 'leads', 'contracts'], matchedItems: 3 };
-    } catch (error) {
+    } catch (error: any) {
       console.error('[Zoe] Briefing error:', error);
       return {
         response:
@@ -205,7 +205,7 @@ All data is real-time from our MongoDB database.`;
   static async getConversationHistory(sessionId, limit = 10) {
     try {
       return await ZoeConversation.getSessionHistory(sessionId, limit);
-    } catch (error) {
+    } catch (error: any) {
       console.error('[Zoe] Error getting history:', error);
       return [];
     }

@@ -173,7 +173,7 @@ export class WhatsAppEngine extends EventEmitter implements WhatsAppEngineCore {
             this.client = client;
           }
         );
-      } catch (error) {
+      } catch (error: any) {
         this.clientAuthenticated = false;
         this.setStatus(WhatsAppEngineStatus.ERROR);
         console.error(`[WhatsAppEngine] Initialization failed for ${this.config.clientId}:`, error);
@@ -317,7 +317,7 @@ export class WhatsAppEngine extends EventEmitter implements WhatsAppEngineCore {
           this.client = null;
         }
         await this.initialize();
-      } catch (err) {
+      } catch (err: any) {
         console.error(`[WhatsAppEngine:${this.config.clientId}] Reconnection failed:`, err);
         await this.attemptReconnect();
       }

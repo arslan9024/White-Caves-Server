@@ -85,7 +85,7 @@ class AdvancedMediaHandler {
       this.initialized = true;
       logger.info('Advanced Media Handler initialized successfully');
       return { success: true, message: 'Media handler ready' };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to initialize media handler', { error: error.message });
       throw error;
     }
@@ -124,7 +124,7 @@ class AdvancedMediaHandler {
         } else {
           mediaData = Buffer.from('mock-media-data');
         }
-      } catch (error) {
+      } catch (error: any) {
         return {
           success: false,
           errorMessage: `Download failed: ${error.message}`
@@ -152,7 +152,7 @@ class AdvancedMediaHandler {
         size: mediaData?.length || 0,
         mimeType: mimetype
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to download media', { error: error.message });
       return {
         success: false,
@@ -191,7 +191,7 @@ class AdvancedMediaHandler {
         encrypted: encrypted,
         size: uploadData.length
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to upload media', { error: error.message });
       return { success: false, errorMessage: error.message };
     }
@@ -208,7 +208,7 @@ class AdvancedMediaHandler {
       };
       this.recordProcessingTime(startTime);
       return result;
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, errorMessage: error.message };
     }
   }
@@ -221,7 +221,7 @@ class AdvancedMediaHandler {
         thumbnail: Buffer.from('thumbnail-data'),
         thumbnailSize: size
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, errorMessage: error.message };
     }
   }
@@ -234,7 +234,7 @@ class AdvancedMediaHandler {
         quality: options.quality || 80,
         originalSize: message.filesize || 10000
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, errorMessage: error.message };
     }
   }
@@ -246,7 +246,7 @@ class AdvancedMediaHandler {
         format: options.format || 'png',
         convertedBuffer: Buffer.from('converted-image-data')
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, errorMessage: error.message };
     }
   }
@@ -259,7 +259,7 @@ class AdvancedMediaHandler {
         filter: options.filter || 'none',
         filteredBuffer: Buffer.from('filtered-image-data')
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, errorMessage: error.message };
     }
   }
@@ -274,7 +274,7 @@ class AdvancedMediaHandler {
       };
       this.recordProcessingTime(startTime);
       return result;
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, errorMessage: error.message };
     }
   }
@@ -291,7 +291,7 @@ class AdvancedMediaHandler {
           format: 'mp4'
         }
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, errorMessage: error.message };
     }
   }
@@ -303,7 +303,7 @@ class AdvancedMediaHandler {
         preview: Buffer.from('preview-data'),
         timestamp: options.timestamp || 0
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, errorMessage: error.message };
     }
   }
@@ -315,7 +315,7 @@ class AdvancedMediaHandler {
         format: options.format || 'webm',
         transcodedBuffer: Buffer.from('transcoded-video-data')
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, errorMessage: error.message };
     }
   }
@@ -331,7 +331,7 @@ class AdvancedMediaHandler {
         frames: frames,
         frameCount: frames.length
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, errorMessage: error.message };
     }
   }
@@ -346,7 +346,7 @@ class AdvancedMediaHandler {
       };
       this.recordProcessingTime(startTime);
       return result;
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, errorMessage: error.message };
     }
   }
@@ -362,7 +362,7 @@ class AdvancedMediaHandler {
           format: 'mp3'
         }
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, errorMessage: error.message };
     }
   }
@@ -374,7 +374,7 @@ class AdvancedMediaHandler {
         format: options.format || 'wav',
         convertedBuffer: Buffer.from('converted-audio-data')
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, errorMessage: error.message };
     }
   }
@@ -387,7 +387,7 @@ class AdvancedMediaHandler {
         language: options.language || 'en',
         confidence: 0.92
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, errorMessage: error.message };
     }
   }
@@ -402,7 +402,7 @@ class AdvancedMediaHandler {
       };
       this.recordProcessingTime(startTime);
       return result;
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, errorMessage: error.message };
     }
   }
@@ -415,7 +415,7 @@ class AdvancedMediaHandler {
         pages: 1,
         pageCount: 10
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, errorMessage: error.message };
     }
   }
@@ -430,7 +430,7 @@ class AdvancedMediaHandler {
         ],
         sections: ['Introduction', 'Content', 'Conclusion']
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, errorMessage: error.message };
     }
   }
@@ -442,7 +442,7 @@ class AdvancedMediaHandler {
         format: options.format || 'docx',
         convertedBuffer: Buffer.from('converted-document-data')
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, errorMessage: error.message };
     }
   }
@@ -461,7 +461,7 @@ class AdvancedMediaHandler {
         processed: processed,
         total: messages.length
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, errorMessage: error.message };
     }
   }
@@ -478,7 +478,7 @@ class AdvancedMediaHandler {
       // Sort by priority
       this.processingQueue.sort((a, b) => a.priority - b.priority);
       return { success: true, queueSize: this.processingQueue.length };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, errorMessage: error.message };
     }
   }
@@ -494,7 +494,7 @@ class AdvancedMediaHandler {
         messageId: item.messageId,
         message: item.message
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, errorMessage: error.message };
     }
   }
@@ -529,7 +529,7 @@ class AdvancedMediaHandler {
         this._cacheTimers.set(messageId, timer);
       }
       return { success: true };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, errorMessage: error.message };
     }
   }
@@ -558,7 +558,7 @@ class AdvancedMediaHandler {
       };
       this.recordProcessingTime(startTime);
       return result;
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, errorMessage: error.message };
     }
   }
@@ -575,7 +575,7 @@ class AdvancedMediaHandler {
         compressedMessages: compressedMessages,
         count: compressedMessages.length
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, errorMessage: error.message };
     }
   }
@@ -665,7 +665,7 @@ class AdvancedMediaHandler {
       
       // Prepend IV to ciphertext (IV is not secret, needed for decryption)
       return Buffer.concat([iv, encrypted]);
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Encryption failed: ${error.message}. Returning unencrypted data.`);
       return Buffer.from(typeof data === 'string' ? data : JSON.stringify(data));
     }
@@ -689,7 +689,7 @@ class AdvancedMediaHandler {
       
       const decipher = crypto.createDecipheriv('aes-256-cbc', key, iv);
       return Buffer.concat([decipher.update(ciphertext), decipher.final()]);
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Decryption failed: ${error.message}`);
       return encryptedBuffer; // Return as-is on failure
     }

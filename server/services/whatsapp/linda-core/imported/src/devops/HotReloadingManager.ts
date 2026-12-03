@@ -52,7 +52,7 @@ export class HotReloadingManager {
     for (const fn of listeners) {
       try {
         fn(newConfig);
-      } catch (err) {
+      } catch (err: any) {
         // Suppress callback error from breaking reload pipeline
       }
     }

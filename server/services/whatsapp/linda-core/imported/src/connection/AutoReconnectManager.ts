@@ -54,7 +54,7 @@ class AutoReconnectManager {
     try {
       console.log('[AutoReconnect] Initializing auto-reconnect system...');
       return true;
-    } catch (error) {
+    } catch (error: any) {
       console.error('[AutoReconnect] Init error:', error.message);
       return false;
     }
@@ -203,7 +203,7 @@ class AutoReconnectManager {
       try {
         await this.autoAccountRelinkingManager.startAutoRelinking();
         return true;
-      } catch (error) {
+      } catch (error: any) {
         console.error(`[AutoReconnect] Reconnect error for ${phone}:`, error.message);
         return false;
       }

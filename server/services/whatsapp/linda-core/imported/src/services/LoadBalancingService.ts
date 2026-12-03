@@ -137,7 +137,7 @@ class LoadBalancingService {
       }
 
       return selectedMaster;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`Error selecting master for message`, error);
       // Fallback to first available master
       const allMasters = this.accountConfigManager.getAllMasters();
@@ -370,7 +370,7 @@ class LoadBalancingService {
           quality: distribution.balanceQuality,
         });
       }
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`Error during rebalancing check`, error);
     }
   }
@@ -390,7 +390,7 @@ class LoadBalancingService {
           priority,
         });
       }
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`Error updating routing priority`, error);
     }
   }

@@ -67,7 +67,7 @@ export const methodsPart2 = {
     console.log(`\nRequesting a new WhatsApp pairing code for ${phone}...`);
     try {
       await requestCode?.(phone);
-    } catch (error) {
+    } catch (error: any) {
       console.log(`Could not refresh the pairing code: ${error.message}`);
     } finally {
       this.refreshingPairingCode = false;
@@ -162,7 +162,7 @@ export const methodsPart2 = {
       console.log(`  💡 Usage: 'relink master <phone>'`);
       console.log(`     (e.g., 'relink master ${masterAccounts[0].phoneNumber}')\n`);
 
-    } catch (error) {
+    } catch (error: any) {
       console.log(`\n❌ Error showing master selection: ${error.message}\n`);
     }
   },

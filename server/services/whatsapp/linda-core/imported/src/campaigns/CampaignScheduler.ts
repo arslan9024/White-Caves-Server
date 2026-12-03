@@ -52,7 +52,7 @@ class CampaignScheduler {
       logger.info('Campaign Scheduler initialized');
       
       return { success: true };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to initialize Campaign Scheduler: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -110,7 +110,7 @@ class CampaignScheduler {
       logger.info(`Campaign "${name}" scheduled successfully`);
       
       return { success: true };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to schedule campaign: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -137,7 +137,7 @@ class CampaignScheduler {
       logger.info(`Campaign ${campaignId} unscheduled`);
       
       return { success: true };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to unschedule campaign: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -190,7 +190,7 @@ class CampaignScheduler {
         this.executingCampaigns.delete(campaignId);
       }
       
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to execute scheduled campaign: ${error.message}`);
     }
   }
@@ -213,7 +213,7 @@ class CampaignScheduler {
       }
       
       return nextRun;
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -236,7 +236,7 @@ class CampaignScheduler {
           } else {
             logger.error(`Daily reset failed: ${result.error}`);
           }
-        } catch (error) {
+        } catch (error: any) {
           logger.error(`Daily reset error: ${error.message}`);
         }
       }, {
@@ -250,7 +250,7 @@ class CampaignScheduler {
         description: 'Daily limit reset'
       });
       
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to schedule daily reset: ${error.message}`);
     }
   }
@@ -289,7 +289,7 @@ class CampaignScheduler {
       );
       
       return { success: true, results };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to execute campaign: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -340,7 +340,7 @@ class CampaignScheduler {
         taskInfo.task.stop();
         taskInfo.task.destroy();
         stoppedCount++;
-      } catch (error) {
+      } catch (error: any) {
         logger.error(`Error stopping ${campaignId}: ${error.message}`);
       }
     }

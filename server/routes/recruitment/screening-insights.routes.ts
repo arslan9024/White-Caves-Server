@@ -11,7 +11,7 @@ import { ResumeParserService } from '../../services/ResumeParserService.js';
 const router = express.Router();
 
 // Get candidate screening details
-router.get('/candidates/:candidate_id/screening-scores', async (req, res) => {
+router.get('/candidates/:candidate_id/screening-scores', async (req: any, res: any) => {
   try {
     const { candidate_id } = req.params;
 
@@ -47,7 +47,7 @@ router.get('/candidates/:candidate_id/screening-scores', async (req, res) => {
         scored_at: score.created_at,
       })),
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error fetching screening scores:', error);
     res.status(500).json({
       error: 'Failed to fetch screening scores',
@@ -57,7 +57,7 @@ router.get('/candidates/:candidate_id/screening-scores', async (req, res) => {
 });
 
 // Extract and parse resume text
-router.post('/candidates/:candidate_id/extract-resume', async (req, res) => {
+router.post('/candidates/:candidate_id/extract-resume', async (req: any, res: any) => {
   try {
     const { candidate_id } = req.params;
 
@@ -124,7 +124,7 @@ router.post('/candidates/:candidate_id/extract-resume', async (req, res) => {
         contact: parsedData.contact,
       },
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error extracting resume:', error);
     res.status(500).json({
       error: 'Failed to extract resume',
@@ -137,7 +137,7 @@ router.post('/candidates/:candidate_id/extract-resume', async (req, res) => {
 router.get(
   '/jobs/:job_id/screening-metrics',
   requireRecruitmentAccess('read'),
-  async (req, res) => {
+  async (req: any, res: any) => {
     try {
       const { job_id } = req.params;
       const includeLegacyAliases = req.query.include_legacy_aliases === 'true';
@@ -160,7 +160,7 @@ router.get(
         job_id,
         metrics: computeScreeningMetrics(scores, { includeLegacyAliases }),
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching screening metrics:', error);
       res.status(500).json({
         error: 'Failed to fetch screening metrics',

@@ -38,7 +38,7 @@ vi.mock('../middleware/errorHandler', () => ({
     }
   },
   asyncHandler: (fn: any) => (req: any, res: any, next: any) =>
-    Promise.resolve(fn(req, res, next)).catch(next),
+    Promise.resolve(fn(req: any, res: any, next: any)).catch(next),
 }));
 vi.mock('../middleware/auth', () => ({ default: null }));
 vi.mock('../utils/sanitize', () => ({

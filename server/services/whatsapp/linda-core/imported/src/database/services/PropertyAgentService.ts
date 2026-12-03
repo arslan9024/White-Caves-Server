@@ -65,7 +65,7 @@ class PropertyAgentService {
         listing: listing.toObject(),
         message: `Listing created: ${linkId}`
       };
-    } catch (error) {
+    } catch (error: any) {
       return {
         success: false,
         error: error.message
@@ -101,7 +101,7 @@ class PropertyAgentService {
           commissionPercentage: l.commissionPercentage
         }))
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -136,7 +136,7 @@ class PropertyAgentService {
           commissionPercentage: a.commissionPercentage
         }))
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -179,7 +179,7 @@ class PropertyAgentService {
         commissionAmount: commissionsAmount,
         message: `Sale recorded: Commission due is ${commissionsAmount.toFixed(2)} AED`
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -221,7 +221,7 @@ class PropertyAgentService {
         commissionAmount: commissionsAmount,
         message: `Rental transaction recorded: Commission due is ${commissionsAmount.toFixed(2)} AED`
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -282,7 +282,7 @@ class PropertyAgentService {
         success: true,
         stats
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -308,7 +308,7 @@ class PropertyAgentService {
         listing: listing.toObject(),
         message: 'Listing closed'
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -334,7 +334,7 @@ class PropertyAgentService {
         listing: listing.toObject(),
         message: `Commission updated from ${oldCommission}% to ${newCommissionPercentage}%`
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -356,7 +356,7 @@ class PropertyAgentService {
         listing: listing ? listing.toObject() : null,
         error: listing ? null : 'Listing not found'
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -379,7 +379,7 @@ class PropertyAgentService {
         count: listings.length,
         listings: listings.map(l => l.toObject())
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -440,7 +440,7 @@ class PropertyAgentService {
           }
         }
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }

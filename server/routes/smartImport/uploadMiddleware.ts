@@ -151,7 +151,7 @@ const upload = multer({
   limits: { fileSize: 50 * 1024 * 1024 }, // 50MB max
 });
 
-const uploadSingleImportFile = (req, res, next) => {
+const uploadSingleImportFile = (req: any, res: any, next: any) => {
   upload.single('file')(req, res, error => {
     if (!error) {
       return next();

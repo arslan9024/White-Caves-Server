@@ -79,7 +79,7 @@ export class SupervisorAlertDispatcher {
       }
 
       return { sent: false, provider: 'fallback', reason: 'delivery_unconfirmed' };
-    } catch (err) {
+    } catch (err: any) {
       logger.warn(`Failed to dispatch alert to supervisor: ${err.message}`);
       return { sent: false, provider: 'error', error: err.message };
     }

@@ -109,7 +109,7 @@ export function setupClientFlow(client, phoneNumber, botId, opts, deps) {
           status, authMethod: mode, ...extra,
         });
         if (!saved) logBot(`Could not save session state for ${phoneNumber}`, 'error');
-      } catch (error) {
+      } catch (error: any) {
         logBot(`Could not save session state for ${phoneNumber}: ${error.message}`, 'error');
       }
     });
@@ -123,7 +123,7 @@ export function setupClientFlow(client, phoneNumber, botId, opts, deps) {
   const track = (label, record) => {
     try {
       record();
-    } catch (error) {
+    } catch (error: any) {
       logBot(`${label} tracking skipped (${phoneNumber}): ${error.message}`, 'warn');
     }
   };
@@ -195,7 +195,7 @@ export function setupClientFlow(client, phoneNumber, botId, opts, deps) {
       configureMethod('code');
       connManager.clearQRTimer();
       await client.requestPairingCode(client.options.pairWithPhoneNumber.phoneNumber, true, 180000);
-    } catch (error) {
+    } catch (error: any) {
       Object.assign(client.options.pairWithPhoneNumber ??= {}, previousOptions);
       mode = previousMode;
       throw error;
@@ -271,7 +271,7 @@ export function setupClientFlow(client, phoneNumber, botId, opts, deps) {
         masterAccount: phoneNumber,
         timeout: 120000,
       });
-    } catch (error) {
+    } catch (error: any) {
       logBot(`Device linking failed (${phoneNumber}): ${error.message}`, 'error');
     }
   });
@@ -382,7 +382,7 @@ export function setupClientFlow(client, phoneNumber, botId, opts, deps) {
           await handlerInstance.initialize();
         }
         logBot('✅ Contact lookup handler ready', 'success');
-      } catch (error) {
+      } catch (error: any) {
         logBot(`⚠️  Contact handler error: ${error.message}`, 'warn');
       }
     }

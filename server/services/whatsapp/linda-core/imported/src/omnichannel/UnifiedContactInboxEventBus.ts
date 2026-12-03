@@ -46,7 +46,7 @@ export class UnifiedContactInboxEventBus {
 
     const callbacks = this.listeners.get(eventData.eventType) || [];
     for (const cb of callbacks) {
-      try { cb(normalized); } catch (e) { /* ignore listener error */ }
+      try { cb(normalized); } catch (e: any) { /* ignore listener error */ }
     }
 
     return normalized;

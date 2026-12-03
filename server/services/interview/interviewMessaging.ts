@@ -62,7 +62,7 @@ export class InterviewMessagingHelper {
         messageId: messageRecord._id,
         phone,
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Error sending interview invitation:', error.message);
       return {
         success: false,
@@ -111,7 +111,7 @@ Reply with your preferred number (1-5) to confirm.
         messageId: messageRecord._id,
         slots,
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Error sending slot options:', error.message);
       return {
         success: false,
@@ -157,7 +157,7 @@ Or proceed with scheduling by replying with your preferred time slot number.
         success: true,
         messageId: messageRecord._id,
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Error sending support message:', error.message);
       return {
         success: false,
@@ -202,7 +202,7 @@ Which would you like to do?
         success: true,
         messageId: messageRecord._id,
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Error sending guide message:', error.message);
       return {
         success: false,
@@ -281,7 +281,7 @@ Reply CONFIRM to let us know you're ready!
         messageId: messageRecord._id,
         phone,
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Error sending reminder:', error.message);
       return {
         success: false,

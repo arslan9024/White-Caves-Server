@@ -64,7 +64,7 @@ class ContactFilterService {
       logger.info(`Filtered to ${contacts.length} contacts matching pattern: "${filters.namePattern}"`);
       
       return this._formatContacts(contacts);
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to filter campaign targets: ${error.message}`);
       return [];
     }
@@ -101,14 +101,14 @@ class ContactFilterService {
               name: name || contact.phoneNumber
             });
           }
-        } catch (error) {
+        } catch (error: any) {
           // Log error but continue with next contact
           logger.debug(`Error checking contact ${contact.phoneNumber}: ${error.message}`);
         }
       }
       
       return filteredContacts;
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to filter by name pattern: ${error.message}`);
       return contacts; // Return unfiltered on error
     }
@@ -156,7 +156,7 @@ class ContactFilterService {
       logger.info(`Found ${targets.length} uncontacted targets for ${campaignId} (${contactedNumbers.length} already contacted)`);
       
       return targets;
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to get uncontacted contacts: ${error.message}`);
       return [];
     }
@@ -192,7 +192,7 @@ class ContactFilterService {
       }
       
       return null;
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to search contact: ${error.message}`);
       return null;
     }
@@ -209,7 +209,7 @@ class ContactFilterService {
       });
       
       return targets.length;
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to count contacts: ${error.message}`);
       return 0;
     }
@@ -240,7 +240,7 @@ class ContactFilterService {
         name: c.metadata?.name || c.phoneNumber,
         googleId: c.googleContactId
       }));
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to filter by multiple patterns: ${error.message}`);
       return [];
     }
@@ -278,7 +278,7 @@ class ContactFilterService {
           lowEngagement: targets.filter(t => (t.interactionCount || 0) < 2).length
         }
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to get contact statistics: ${error.message}`);
       return {};
     }

@@ -65,7 +65,7 @@ module.exports = {
         registrationId,
         ...submissionResult,
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Error submitting to goAML portal: ${error.message}`);
 
       // Update registration with failure status
@@ -173,7 +173,7 @@ module.exports = {
         ...strSubmissionResult,
         registrationId,
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Error filing STR: ${error.message}`);
       throw error;
     }
@@ -213,7 +213,7 @@ module.exports = {
       logger.info(`GoAML account status checked for: ${registration.companyName}`);
 
       return accountStatus;
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Error checking GoAML account status: ${error.message}`);
       throw error;
     }
@@ -239,7 +239,7 @@ module.exports = {
         registrationStatusDescription: this.getStatusDescription(registration.registrationStatus),
         goAMLStatusDescription: this.getGoAMLStatusDescription(registration.goAMLAccountStatus),
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Error retrieving registration details: ${error.message}`);
       throw error;
     }
@@ -271,7 +271,7 @@ module.exports = {
         ...reg,
         strCount: reg.str_filings ? reg.str_filings.length : 0,
       }));
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Error retrieving registrations: ${error.message}`);
       throw error;
     }
@@ -297,7 +297,7 @@ module.exports = {
         totalSTRsFiled: registration.str_filings ? registration.str_filings.length : 0,
         filings: registration.str_filings || [],
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Error retrieving STR filing history: ${error.message}`);
       throw error;
     }

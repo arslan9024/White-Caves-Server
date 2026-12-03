@@ -147,7 +147,7 @@ Reply REMINDER to get a reminder 24 hours before.
         scheduledAt: slot.start,
         message: 'Interview successfully scheduled',
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Error booking slot:', error.message);
       return {
         success: false,
@@ -207,7 +207,7 @@ Reply with your preferred number (1-3) or let us know if you need more flexibili
         messageId: messageRecord._id,
         slots: newSlots,
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Error offering reschedule:', error.message);
       return {
         success: false,
@@ -278,7 +278,7 @@ Good luck with your other opportunities! 👋
         status: 'declined',
         reason,
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Error declining interview:', error.message);
       return {
         success: false,

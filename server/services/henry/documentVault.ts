@@ -311,7 +311,7 @@ export async function validateDocumentLinks(ownerUserId: string, input: Record<s
 export async function vaultOperation<T>(action: string, work: () => Promise<T>): Promise<T> {
   try {
     return await work();
-  } catch (error) {
+  } catch (error: any) {
     if (error instanceof AppError) throw error;
     log.error('Document operation failed', { action });
     if (typeof error === 'object' && error && 'code' in error && error.code === 'P2002')

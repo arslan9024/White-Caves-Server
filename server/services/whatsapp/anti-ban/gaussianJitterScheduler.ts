@@ -57,7 +57,7 @@ export function scheduleWithJitter<T>(
       try {
         const result = await fn();
         resolve(result);
-      } catch (err) {
+      } catch (err: any) {
         reject(err);
       }
     }, delay);

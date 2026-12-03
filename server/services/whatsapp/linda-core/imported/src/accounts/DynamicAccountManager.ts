@@ -46,7 +46,7 @@ export class DynamicAccountManager {
       const data = readFileSync(BOTS_CONFIG_FILE, 'utf-8');
       this.config = JSON.parse(data);
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logBot(`Failed to load config: ${error.message}`, 'error');
       this.config = { whatsappBots: {} };
       return false;
@@ -62,7 +62,7 @@ export class DynamicAccountManager {
       writeFileSync(BOTS_CONFIG_FILE, formattedJson, 'utf-8');
       this.logBot('Account configuration saved to disk', 'success');
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logBot(`Failed to save config: ${error.message}`, 'error');
       return false;
     }
@@ -202,7 +202,7 @@ export class DynamicAccountManager {
         account: newAccount,
         message: `Account ${displayName} added. Device linking will start automatically.`
       };
-    } catch (error) {
+    } catch (error: any) {
       this.logBot(`Error adding account: ${error.message}`, 'error');
       return {
         success: false,
@@ -267,7 +267,7 @@ export class DynamicAccountManager {
         account: foundAccount,
         message: `Account removed: ${foundAccount.displayName}`
       };
-    } catch (error) {
+    } catch (error: any) {
       this.logBot(`Error removing account: ${error.message}`, 'error');
       return {
         success: false,
@@ -333,7 +333,7 @@ export class DynamicAccountManager {
 
       this.logBot(`Account status updated: ${account.displayName} → ${status}`, 'info');
       return { success: true, account };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }

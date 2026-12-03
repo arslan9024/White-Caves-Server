@@ -7,7 +7,7 @@
  * Usage:
  *   import { validate, rules } from '../utils/validate.js';
  *
- *   router.post('/', asyncHandler(async (req, res) => {
+ *   router.post('/', asyncHandler(async (req: any, res: any) => {
  *     validate(req.body, {
  *       name:   rules.requiredString('Lead name'),
  *       email:  rules.optionalEmail('Email'),

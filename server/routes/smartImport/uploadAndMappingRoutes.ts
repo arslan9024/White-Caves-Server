@@ -29,7 +29,7 @@ import {
   buildSessionOwnershipQuery,
 } from './uploadMiddleware.js';
 const router = express.Router();
-router.post('/upload', uploadSingleImportFile, async (req, res) => {
+router.post('/upload', uploadSingleImportFile, async (req: any, res: any) => {
   try {
     const userId = getAuthenticatedUserId(req);
     if (!userId) {
@@ -81,7 +81,7 @@ router.post('/upload', uploadSingleImportFile, async (req, res) => {
         dropdownOptions,
       },
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(getImportErrorStatus(error.message)).json({
       success: false,
       error: error.message,
@@ -93,7 +93,7 @@ router.post('/upload', uploadSingleImportFile, async (req, res) => {
  * POST /api/inventory/import/:sessionId/preview
  * Get updated preview with dropdown options
  */
-router.post('/:sessionId/preview', async (req, res) => {
+router.post('/:sessionId/preview', async (req: any, res: any) => {
   try {
     const userId = getAuthenticatedUserId(req);
     if (!userId) {
@@ -139,7 +139,7 @@ router.post('/:sessionId/preview', async (req, res) => {
         totalRows: parseResult.totalRows,
       },
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(getImportErrorStatus(error.message)).json({
       success: false,
       error: error.message,
@@ -151,7 +151,7 @@ router.post('/:sessionId/preview', async (req, res) => {
  * POST /api/inventory/import/:sessionId/mapping
  * Save custom column mapping
  */
-router.post('/:sessionId/mapping', async (req, res) => {
+router.post('/:sessionId/mapping', async (req: any, res: any) => {
   try {
     const userId = getAuthenticatedUserId(req);
     if (!userId) {
@@ -198,7 +198,7 @@ router.post('/:sessionId/mapping', async (req, res) => {
       success: true,
       data: { session },
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(getImportErrorStatus(error.message)).json({
       success: false,
       error: error.message,

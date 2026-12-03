@@ -105,7 +105,7 @@ class ReactionMemoryStore {
         totalReactions: msgReactions.reactions.length,
         timestamp
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('[ReactionMemoryStore] Error tracking reaction:', error.message);
       return { success: false, error: error.message };
     }
@@ -123,7 +123,7 @@ class ReactionMemoryStore {
         return [];
       }
       return msgReactions.reactions;
-    } catch (error) {
+    } catch (error: any) {
       console.error('[ReactionMemoryStore] Error getting reactions:', error.message);
       return [];
     }
@@ -165,7 +165,7 @@ class ReactionMemoryStore {
         neutralCount,
         totalReactions: total
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('[ReactionMemoryStore] Error calculating sentiment:', error.message);
       return {
         sentiment: 'unknown',
@@ -221,7 +221,7 @@ class ReactionMemoryStore {
         eventCount: groupHistory.events.length,
         timestamp: new Date()
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('[ReactionMemoryStore] Error tracking group event:', error.message);
       return { success: false, error: error.message };
     }
@@ -239,7 +239,7 @@ class ReactionMemoryStore {
         return [];
       }
       return groupHistory.events;
-    } catch (error) {
+    } catch (error: any) {
       console.error('[ReactionMemoryStore] Error getting group events:', error.message);
       return [];
     }
@@ -295,7 +295,7 @@ class ReactionMemoryStore {
       }
 
       console.log(`[ReactionMemoryStore] Pruned ${remove} oldest reactions (limit: ${this.MAX_REACTIONS})`);
-    } catch (error) {
+    } catch (error: any) {
       console.error('[ReactionMemoryStore] Error pruning reactions:', error.message);
     }
   }
@@ -317,7 +317,7 @@ class ReactionMemoryStore {
       }
 
       console.log(`[ReactionMemoryStore] Pruned ${remove} oldest group events (limit: ${this.MAX_GROUP_EVENTS})`);
-    } catch (error) {
+    } catch (error: any) {
       console.error('[ReactionMemoryStore] Error pruning group events:', error.message);
     }
   }
@@ -366,7 +366,7 @@ class ReactionMemoryStore {
       if (removed > 0) {
         console.log(`[ReactionMemoryStore] Cleanup: Removed ${removed} stale entries`);
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('[ReactionMemoryStore] Error cleaning up stale data:', error.message);
     }
   }

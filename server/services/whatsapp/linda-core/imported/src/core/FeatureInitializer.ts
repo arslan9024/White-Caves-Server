@@ -48,7 +48,7 @@ async function safeInit(label, factory, logBot) {
     const instance = await factory();
     logBot(`  ✅ ${label}`, 'success');
     return instance;
-  } catch (error) {
+  } catch (error: any) {
     logBot(`  ⚠️  ${label} initialization failed: ${error?.message || error}`, 'warn');
     return null;
   }

@@ -68,7 +68,7 @@ class GoogleSheetsManager {
       
       this.logger.success(`Initialized with account: ${accountName}`);
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`Failed to initialize: ${error.message}`);
       return false;
     }
@@ -98,7 +98,7 @@ class GoogleSheetsManager {
         rowCount: data.length,
         columnCount: data.length > 0 ? data[0].length : 0,
       };
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`Read failed: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -114,7 +114,7 @@ class GoogleSheetsManager {
         return { success: false, error: 'Cell not found' };
       }
       return { success: true, value: response.data[0][0] };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -146,7 +146,7 @@ class GoogleSheetsManager {
         found: results.length,
         results,
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -171,7 +171,7 @@ class GoogleSheetsManager {
 
       this.logger.success(`Row appended`);
       return { success: true, updatedCells: response.data.updates.updatedCells };
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`Append failed: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -195,7 +195,7 @@ class GoogleSheetsManager {
 
       this.logger.success(`${rows.length} rows appended`);
       return { success: true, updatedCells: response.data.updates.updatedCells };
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`Batch append failed: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -226,7 +226,7 @@ class GoogleSheetsManager {
       const sheetId = response.data.replies[0].addSheet.properties.sheetId;
       this.logger.success(`Sheet created with ID: ${sheetId}`);
       return { success: true, sheetId };
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`Create sheet failed: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -252,7 +252,7 @@ class GoogleSheetsManager {
 
       this.logger.success(`Cell updated`);
       return { success: true, updatedCells: response.data.updatedCells };
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`Update cell failed: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -276,7 +276,7 @@ class GoogleSheetsManager {
 
       this.logger.success(`Range updated: ${response.data.updatedCells} cells`);
       return { success: true, updatedCells: response.data.updatedCells };
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`Update range failed: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -296,7 +296,7 @@ class GoogleSheetsManager {
 
       this.logger.success(`Range cleared`);
       return { success: true };
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`Clear failed: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -345,7 +345,7 @@ class GoogleSheetsManager {
 
       this.logger.success(`Row ${rowIndex} deleted`);
       return { success: true };
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`Delete row failed: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -386,7 +386,7 @@ class GoogleSheetsManager {
 
       this.logger.success(`Sheet deleted`);
       return { success: true };
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`Delete sheet failed: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -416,7 +416,7 @@ class GoogleSheetsManager {
         sheetCount: sheets.length,
         sheets,
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -429,7 +429,7 @@ class GoogleSheetsManager {
       const metadata = await this.getMetadata(spreadsheetId);
       if (!metadata.success) return metadata;
       return { success: true, sheets: metadata.sheets.map(s => s.name) };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }

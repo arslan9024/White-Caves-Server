@@ -57,7 +57,7 @@ export class Phase17Orchestrator {
 
       console.log('✅ Phase 17 Orchestrator initialized successfully\n');
       return true;
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Phase 17 Orchestrator initialization error:', error.message);
       return false;
     }
@@ -169,7 +169,7 @@ export class Phase17Orchestrator {
       }
 
       return processedMsg;
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Message processing error:', error.message);
       console.error(error.stack);
       return null;
@@ -209,7 +209,7 @@ export class Phase17Orchestrator {
 
       console.log(`✅ Action handled: ${actionData.actionType} on message ${actionData.messageId}`);
       return action;
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Action handling error:', error.message);
       return null;
     }
@@ -279,7 +279,7 @@ export class Phase17Orchestrator {
           console.log(`🔄 Rate limiter: Processed ${processed} queued messages`);
         }
       }, 10000);
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Maintenance setup error:', error.message);
     }
   }
@@ -321,7 +321,7 @@ export class Phase17Orchestrator {
         },
         stats: this.getStats(),
       };
-    } catch (error) {
+    } catch (error: any) {
       return {
         status: 'unhealthy',
         error: error.message,

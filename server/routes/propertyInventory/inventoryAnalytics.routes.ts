@@ -4,11 +4,11 @@ import AnalyticsService from '../../services/AnalyticsService.js';
 const router = express.Router();
 
 function registerAnalyticsEndpoint(path, errorLabel, fetcher) {
-  router.get(path, async (req, res) => {
+  router.get(path, async (req: any, res: any) => {
     try {
       const data = await fetcher(req);
       res.json({ success: true, data, timestamp: new Date().toISOString() });
-    } catch (error) {
+    } catch (error: any) {
       console.error(`Error ${errorLabel}:`, error);
       res.status(500).json({ success: false, error: `Failed to ${errorLabel}` });
     }

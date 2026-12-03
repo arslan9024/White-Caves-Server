@@ -66,7 +66,7 @@ export class ActionAggregator {
 
       console.log(`✅ Action registered: ${action.actionType} on message ${action.messageId}`);
       return true;
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Error registering action:', error.message);
       return false;
     }
@@ -102,7 +102,7 @@ export class ActionAggregator {
       if (actions.length === 0) return [];
 
       return actions.sort((a, b) => a.timestamp - b.timestamp);
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Error getting timeline:', error.message);
       return [];
     }
@@ -147,7 +147,7 @@ export class ActionAggregator {
       }
 
       return summary;
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Error getting summary:', error.message);
       return null;
     }
@@ -190,7 +190,7 @@ export class ActionAggregator {
       }
 
       return stats;
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Error getting stats:', error.message);
       return {};
     }
@@ -298,7 +298,7 @@ export class ActionAggregator {
 
       // Cap at 100
       return Math.min(score, 100);
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Error calculating engagement:', error.message);
       return 0;
     }
@@ -340,7 +340,7 @@ export class ActionAggregator {
         console.log(`✅ Cleaned ${toDelete.length} expired actions`);
       }
       return toDelete.length;
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Cleanup error:', error.message);
       return 0;
     }

@@ -230,7 +230,7 @@ class ProtocolErrorRecoveryManager {
       this.errorMetrics.recoveredErrors++;
 
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`Browser restart failed: ${error.message}`);
       this.errorMetrics.failedRecoveries++;
       return false;
@@ -261,7 +261,7 @@ class ProtocolErrorRecoveryManager {
       this.errorMetrics.recoveredErrors++;
 
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`Client restart failed: ${error.message}`);
       this.errorMetrics.failedRecoveries++;
       return false;
@@ -302,7 +302,7 @@ class ProtocolErrorRecoveryManager {
       this.logger.error(`Failed to reconnect ${clientId} after ${maxAttempts} attempts`);
       this.errorMetrics.failedRecoveries++;
       return false;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`Reconnect failed: ${error.message}`);
       this.errorMetrics.failedRecoveries++;
       return false;
@@ -347,7 +347,7 @@ class ProtocolErrorRecoveryManager {
       this.logger.error(`All retry attempts failed for ${clientId}`);
       this.errorMetrics.failedRecoveries++;
       return false;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`Retry with backoff failed: ${error.message}`);
       this.errorMetrics.failedRecoveries++;
       return false;

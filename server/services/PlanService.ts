@@ -107,7 +107,7 @@ class PlanService {
       await this.indexPlans();
 
       logger.info(`PlanService initialized with ${this.plansIndex.size} plans`);
-    } catch (error) {
+    } catch (error: any) {
       logger.error('PlanService initialization failed', { error: error.message });
       throw error;
     }
@@ -141,11 +141,11 @@ class PlanService {
             preview: content.substring(0, 200),
             wordCount: content.split(/\s+/).filter(Boolean).length,
           });
-        } catch (error) {
+        } catch (error: any) {
           logger.warn(`Failed to index plan: ${file}`, { error: error.message });
         }
       }
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Plan indexing failed', { error: error.message });
       throw error;
     }
@@ -194,7 +194,7 @@ class PlanService {
         filename: safeFilename,
         message: 'Plan created successfully',
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to create plan', { error: error.message });
       throw error;
     }
@@ -235,7 +235,7 @@ class PlanService {
         raw: fileContent,
         filepath,
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to read plan', { error: error.message });
       throw error;
     }
@@ -277,7 +277,7 @@ class PlanService {
         id: plan.id,
         message: 'Plan updated successfully',
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to update plan', { error: error.message });
       throw error;
     }
@@ -308,7 +308,7 @@ class PlanService {
         id: plan.id,
         message: 'Plan deleted successfully',
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to delete plan', { error: error.message });
       throw error;
     }

@@ -270,7 +270,7 @@ export class InboundDeviceLinkingService {
       });
 
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.activeRequests.clear(senderPhone);
       this.logBot(`❌ Inbound linking failed for ${senderPhone}: ${error.message}`, 'error');
       await this.sendWhatsAppMessage(senderPhone, formatLinkingErrorMessage(error.message), primaryClient, msg);
@@ -327,7 +327,7 @@ export class InboundDeviceLinkingService {
         await primaryClient.sendMessage(chatId, text);
         return;
       }
-    } catch (err) {
+    } catch (err: any) {
       this.logBot(`Failed to deliver WhatsApp message: ${err.message}`, 'warn');
       if (originalMsg && typeof originalMsg.reply === 'function') {
         try {

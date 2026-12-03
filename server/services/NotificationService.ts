@@ -46,7 +46,7 @@ class NotificationService {
         logger.warn('Durable in-app notification saved; realtime refresh unavailable');
       }
       return true;
-    } catch (error) {
+    } catch (error: any) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') return false;
       logger.warn('Durable in-app notification delivery failed');
       throw error;
@@ -116,7 +116,7 @@ class NotificationService {
       } else {
         logger.info(`FCM push notification skipped for user ${input.userId} due to preferences`);
       }
-    } catch (error) {
+    } catch (error: any) {
       logger.warn('Notification push failed', {
         userId: input.userId,
         title: input.title,

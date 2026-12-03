@@ -28,7 +28,7 @@ export class NotificationService {
       }
 
       return true;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to subscribe device:', error);
       return false;
     }
@@ -50,7 +50,7 @@ export class NotificationService {
       }
 
       return true;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to unsubscribe device:', error);
       return false;
     }
@@ -119,7 +119,7 @@ export class NotificationService {
         const subscription = JSON.parse(subscriptionId);
         await this.sendToDevice(userId, subscription, payload, type);
         successCount++;
-      } catch (error) {
+      } catch (error: any) {
         logger.error(`Failed to send notification to device for user ${userId}:`, error);
       }
     }

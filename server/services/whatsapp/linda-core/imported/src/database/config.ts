@@ -76,7 +76,7 @@ async function connectToMongoDB() {
     console.log(`🔗 Host: ${mongoose.connection.host}`);
     
     return mongoose.connection;
-  } catch (error) {
+  } catch (error: any) {
     console.error('❌ MongoDB Connection Error:', error.message);
     
     if (error.name === 'MongoServerError') {
@@ -100,7 +100,7 @@ async function disconnectFromMongoDB() {
   try {
     await mongoose.disconnect();
     console.log('✅ MongoDB Disconnected');
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error disconnecting from MongoDB:', error.message);
   }
 }

@@ -85,7 +85,7 @@ class CacheManager extends EventEmitter {
       }
 
       return true;
-    } catch (error) {
+    } catch (error: any) {
       console.error(`Cache set error: ${error.message}`);
       return false;
     }
@@ -120,7 +120,7 @@ class CacheManager extends EventEmitter {
       this.stats.hits++;
       entry.lastAccessed = Date.now();
       return entry.value;
-    } catch (error) {
+    } catch (error: any) {
       console.error(`Cache get error: ${error.message}`);
       return null;
     }
@@ -148,7 +148,7 @@ class CacheManager extends EventEmitter {
       }
 
       return existed;
-    } catch (error) {
+    } catch (error: any) {
       console.error(`Cache delete error: ${error.message}`);
       return false;
     }
@@ -242,7 +242,7 @@ class CacheManager extends EventEmitter {
       const newValue = await Promise.resolve(valueGetter());
       this.set(key, newValue, ttl);
       return newValue;
-    } catch (error) {
+    } catch (error: any) {
       console.error(`getOrSet error: ${error.message}`);
       return null;
     }

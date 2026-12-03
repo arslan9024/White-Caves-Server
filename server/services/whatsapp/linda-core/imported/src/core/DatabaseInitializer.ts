@@ -36,7 +36,7 @@ export async function initializeDatabase(logBot) {
             await contextIntegration.initialize(AKOYA_SHEET_ID, { cacheExpiry: 3600 });
             logBot('Database context loaded into memory', 'success');
             services.register('databaseContext', contextIntegration);
-          } catch (error) {
+          } catch (error: any) {
             logBot(`Context initialization failed: ${error.message}`, 'warn');
           }
 
@@ -44,7 +44,7 @@ export async function initializeDatabase(logBot) {
             const operationalAnalytics = new OperationalAnalytics(AKOYA_SHEET_ID);
             services.register('operationalAnalytics', operationalAnalytics);
             logBot('Operational Analytics service initialized', 'success');
-          } catch (error) {
+          } catch (error: any) {
             logBot(`Analytics initialization failed: ${error.message}`, 'warn');
           }
         } else {
@@ -54,11 +54,11 @@ export async function initializeDatabase(logBot) {
           console.log('  → To enable Google Sheets: run setup-serviceman11.js\n');
           logBot('Using legacy sheets mode (google sheets credentials not configured)', 'info');
         }
-      } catch (error) {
+      } catch (error: any) {
         logBot(`Database initialization error: ${error.message}`, 'warn');
       }
     }
-  } catch (error) {
+  } catch (error: any) {
     logBot(`Database error: ${error.message}`, 'warn');
   }
 }

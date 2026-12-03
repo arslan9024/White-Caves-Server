@@ -40,7 +40,7 @@ class GroupChatManager {
       this.initialized = true;
       logger.info('Group Chat Manager initialized successfully');
       return { success: true, message: 'Group manager ready' };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to initialize group chat manager', { error: error.message });
       throw error;
     }
@@ -85,7 +85,7 @@ class GroupChatManager {
         groupId,
         groupData
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to create group', { error: error.message });
       throw error;
     }
@@ -145,7 +145,7 @@ class GroupChatManager {
         memberNumber,
         message: 'Member added successfully'
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to add member', { error: error.message });
       throw error;
     }
@@ -181,7 +181,7 @@ class GroupChatManager {
         memberNumber,
         message: 'Member removed successfully'
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to remove member', { error: error.message });
       throw error;
     }
@@ -233,7 +233,7 @@ class GroupChatManager {
         memberNumber,
         newLevel
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to promote member', { error: error.message });
       throw error;
     }
@@ -278,7 +278,7 @@ class GroupChatManager {
         groupId,
         settings: group.settings
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to update group settings', { error: error.message });
       throw error;
     }
@@ -361,7 +361,7 @@ class GroupChatManager {
       logger.info('Message sent to group', { groupId, memberCount: group.members.length });
 
       return result;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to send group message', { error: error.message });
       throw error;
     }
@@ -417,7 +417,7 @@ class GroupChatManager {
       logger.info('Group tracked', { groupId: groupChat.id, groupName: group.name });
 
       return { success: true, groupId: groupChat.id };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to track group', { error: error.message });
       throw error;
     }
@@ -442,7 +442,7 @@ class GroupChatManager {
       logger.info('Activity recorded', { groupId, contactId, action });
 
       return { success: true, groupId, activity: group.activity.length };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to record activity', { error: error.message });
       throw error;
     }
@@ -470,7 +470,7 @@ class GroupChatManager {
       logger.info('Rule added', { ruleId, pattern: rule.pattern.toString() });
 
       return { success: true, ruleId, rule };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to add rule', { error: error.message });
       throw error;
     }
@@ -521,7 +521,7 @@ class GroupChatManager {
         messageBody: message.body,
         groupId
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to check message', { error: error.message });
       return { violated: false, violations: [], error: error.message };
     }
@@ -546,7 +546,7 @@ class GroupChatManager {
         activities,
         lastActivity: activities.length > 0 ? activities[activities.length - 1].timestamp : null
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to get user participation', { error: error.message });
       return null;
     }
@@ -563,7 +563,7 @@ class GroupChatManager {
       }
 
       return group.activity || [];
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to get activity log', { error: error.message });
       return [];
     }
@@ -587,7 +587,7 @@ class GroupChatManager {
         lastActivity: activity.length > 0 ? activity[activity.length - 1].timestamp : null,
         members: group.members ? group.members.length : 0
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to get activity summary', { error: error.message });
       return { totalMessages: 0, totalActivity: 0, lastActivity: null };
     }

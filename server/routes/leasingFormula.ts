@@ -234,12 +234,12 @@ router.post('/drive/tenancy-stage-folders', asyncHandler(async (req: AuthRequest
   res.status(201).json({ success: true, data: folders });
 }));
 
-router.get('/calendar/status', asyncHandler(async (req, res) => {
+router.get('/calendar/status', asyncHandler(async (req: any, res: any) => {
   const calId = typeof req.query.calendarId === 'string' ? req.query.calendarId : undefined;
   res.json({ success: true, data: await verifyMdCalendarAccess(calId) });
 }));
 
-router.post('/calendar/appointment', asyncHandler(async (req, res) => {
+router.post('/calendar/appointment', asyncHandler(async (req: any, res: any) => {
   const body = req.body || {};
   if (!body.kind || !body.contactName || !body.contactPhone || !body.project || !body.unitNumber || !body.startIso) {
     throw new AppError('kind, contactName, contactPhone, project, unitNumber, and startIso are required', 400);
@@ -248,7 +248,7 @@ router.post('/calendar/appointment', asyncHandler(async (req, res) => {
   res.status(201).json({ success: true, data: event });
 }));
 
-router.post('/calendar/renewal-milestones', asyncHandler(async (req, res) => {
+router.post('/calendar/renewal-milestones', asyncHandler(async (req: any, res: any) => {
   const body = req.body || {};
   if (!body.project || !body.unitNumber || !body.landlordName || !body.tenantName || !body.contractEndDateIso) {
     throw new AppError('project, unitNumber, landlordName, tenantName, and contractEndDateIso are required', 400);

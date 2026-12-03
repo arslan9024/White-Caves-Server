@@ -63,7 +63,7 @@ export const methodsPart4 = {
           to: new Date().toISOString()
         }
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -108,7 +108,7 @@ export const methodsPart4 = {
           }))
         }
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -150,7 +150,7 @@ export const methodsPart4 = {
         stats: { retried, queued, stillFailed, total: failedMessages.length },
         results
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -237,7 +237,7 @@ export const methodsPart4 = {
         stats: { processed: candidates.length, sent, failed, skipped, deferred },
         message: `Queue processed: ${sent} sent, ${failed} failed, ${skipped} skipped, ${deferred} deferred out of ${candidates.length}`
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },

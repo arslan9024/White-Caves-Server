@@ -210,7 +210,7 @@ export default class ConnectionManager {
         this.initializationPending = false;
       });
       return await Promise.race([outcome, launch.then(() => outcome)]);
-    } catch (error) {
+    } catch (error: any) {
       this.acceptEvents = false;
       this.connectionFailureReason = error?.message || String(error);
       if (!this.isDestroyed) this.handleInitializeError(this.connectionFailureReason);
@@ -311,7 +311,7 @@ export default class ConnectionManager {
           await this._ctx.sessionRecovery.recover(this.phoneNumber, {
             source: 'automatic', connectionManager: this,
           });
-        } catch (err) {
+        } catch (err: any) {
           if (this.isDestroyed) {
             this.log(`[${this.phoneNumber}] Reconnect ended during shutdown: ${err.message}`, 'warn');
             return;
@@ -384,7 +384,7 @@ export default class ConnectionManager {
       if (state !== 'CONNECTED') throw new Error(`WhatsApp state is ${state || 'unknown'}`);
       this.healthCheckFailures = 0;
       this.recordActivity();
-    } catch (error) {
+    } catch (error: any) {
       if (client !== this.client || this.isDestroyed || this.state !== 'CONNECTED') return;
       this.healthCheckFailures++;
       this.log(`[${this.phoneNumber}] Live connection check failed (${this.healthCheckFailures}/3): ${error.message}`, 'warn');
@@ -473,7 +473,7 @@ export default class ConnectionManager {
           `[${this.phoneNumber}] 💡 New QR will be generated on next scan attempt`,
           'info'
         );
-      } catch (e) {
+      } catch (e: any) {
         this.log(`[${this.phoneNumber}] QR regeneration error: ${e.message}`, 'warn');
       }
     }, 120000);
@@ -545,7 +545,7 @@ export default class ConnectionManager {
         this.stopKeepAlive();
         this.setState('DISCONNECTED');
         this.scheduleReconnect();
-      } catch (err) {
+      } catch (err: any) {
         this.log(`[${this.phoneNumber}] Recovery error: ${err.message}`, 'error');
         this.setState('DISCONNECTED');
         this.scheduleReconnect();
@@ -621,11 +621,11 @@ export default class ConnectionManager {
         this.client.removeAllListeners();
         this.log(`[${this.phoneNumber}] 🧹 All listeners removed before destroy`, 'info');
       }
-    } catch (e) { /* best effort */ }
+    } catch (e: any) { /* best effort */ }
 
     try {
       await this.client.destroy();
-    } catch (error) {
+    } catch (error: any) {
       this.log(`[${this.phoneNumber}] Could not close the account browser gracefully: ${error.message}`, 'warn');
       this._killBrowserProcesses();
     }

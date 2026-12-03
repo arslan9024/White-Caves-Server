@@ -27,7 +27,7 @@ class SignatureService {
         .digest('hex');
 
       return calculatedHash === signatureData.hash;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Signature validation error:', error);
       return false;
     }
@@ -57,7 +57,7 @@ class SignatureService {
         contractId,
         signer,
       };
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to generate signature token: ${error.message}`);
     }
   }
@@ -110,7 +110,7 @@ class SignatureService {
       await signature.save();
 
       return signature;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to record signature: ${error.message}`);
     }
   }
@@ -147,7 +147,7 @@ class SignatureService {
           expiresAt: s.expiresAt,
         })),
       };
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to get signature status: ${error.message}`);
     }
   }
@@ -198,7 +198,7 @@ class SignatureService {
         return false;
       }
       return true;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Signing request validation error:', error);
       return false;
     }
@@ -219,7 +219,7 @@ class SignatureService {
         .sort({ expiresAt: 1 });
 
       return signatures;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to get pending signatures: ${error.message}`);
     }
   }
@@ -261,7 +261,7 @@ class SignatureService {
       });
 
       return true;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to send reminder: ${error.message}`);
     }
   }
@@ -302,7 +302,7 @@ class SignatureService {
       });
 
       return result;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to get bulk signature status: ${error.message}`);
     }
   }

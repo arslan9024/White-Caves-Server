@@ -78,7 +78,7 @@ export const calculateLeadScore = async (leadId: string) => {
     logger.info(`Lead ${leadId} scored: ${score} (${tier})`);
     return updatedLead;
 
-  } catch (error) {
+  } catch (error: any) {
     logger.error('Failed to calculate lead score', error);
     return null;
   }

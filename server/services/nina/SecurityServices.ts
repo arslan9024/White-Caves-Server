@@ -34,7 +34,7 @@ class EncryptedSessionStorage extends EventEmitter {
         tag: authTag.toString('hex'),
         timestamp: new Date().toISOString()
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('Encryption error:', error.message);
       return null;
     }
@@ -54,7 +54,7 @@ class EncryptedSessionStorage extends EventEmitter {
       decrypted += decipher.final('utf8');
       
       return JSON.parse(decrypted);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Decryption error:', error.message);
       return null;
     }

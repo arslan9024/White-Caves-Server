@@ -20,7 +20,7 @@ export const addTask = (req: Request, res: Response): void => {
     analyticsService.trackEvent((req as any).userId, 'queue_task_added', { type });
 
     res.json({ taskId, status: 'queued' });
-  } catch (error) {
+  } catch (error: any) {
     logger.error('Failed to add queue task:', error);
     res.status(500).json({ error: 'Failed to add task' });
   }

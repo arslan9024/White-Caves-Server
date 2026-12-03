@@ -89,7 +89,7 @@ const contextData = {
 // ============================================
 
 // Health check
-router.get('/health', (req, res) => {
+router.get('/health', (req: any, res: any) => {
   res.json({
     status: 'ok',
     timestamp: new Date().toISOString(),
@@ -101,7 +101,7 @@ router.get('/health', (req, res) => {
  * ENDPOINT 1: GET /departments
  * Get all departments with their services
  */
-router.get('/departments', (req, res) => {
+router.get('/departments', (req: any, res: any) => {
   try {
     res.json({
       success: true,
@@ -109,7 +109,7 @@ router.get('/departments', (req, res) => {
       count: departments.length,
       timestamp: new Date().toISOString(),
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
       error: error.message,
@@ -121,7 +121,7 @@ router.get('/departments', (req, res) => {
  * ENDPOINT 2: GET /departments/:id
  * Get specific department details
  */
-router.get('/departments/:id', (req, res) => {
+router.get('/departments/:id', (req: any, res: any) => {
   try {
     const { id } = req.params;
     const department = departments.find((d) => d.id === id);
@@ -138,7 +138,7 @@ router.get('/departments/:id', (req, res) => {
       data: department,
       timestamp: new Date().toISOString(),
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
       error: error.message,
@@ -151,7 +151,7 @@ router.get('/departments/:id', (req, res) => {
  * Get all assistants with optional filtering
  * Query params: department, feature, hasPermission
  */
-router.get('/assistants', (req, res) => {
+router.get('/assistants', (req: any, res: any) => {
   try {
     const { department, feature, hasPermission } = req.query;
 
@@ -177,7 +177,7 @@ router.get('/assistants', (req, res) => {
       filters: { department, feature, hasPermission },
       timestamp: new Date().toISOString(),
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
       error: error.message,
@@ -189,7 +189,7 @@ router.get('/assistants', (req, res) => {
  * ENDPOINT 4: GET /assistants/:id
  * Get specific assistant details
  */
-router.get('/assistants/:id', (req, res) => {
+router.get('/assistants/:id', (req: any, res: any) => {
   try {
     const { id } = req.params;
     const assistant = assistants.find((a) => a.id === id);
@@ -206,7 +206,7 @@ router.get('/assistants/:id', (req, res) => {
       data: assistant,
       timestamp: new Date().toISOString(),
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
       error: error.message,
@@ -218,7 +218,7 @@ router.get('/assistants/:id', (req, res) => {
  * ENDPOINT 5: GET /assistants/:id/contexts/:context
  * Get contextual data for assistant (e.g., inventory for Mary)
  */
-router.get('/assistants/:id/contexts/:context', (req, res) => {
+router.get('/assistants/:id/contexts/:context', (req: any, res: any) => {
   try {
     const { id, context } = req.params;
 
@@ -258,7 +258,7 @@ router.get('/assistants/:id/contexts/:context', (req, res) => {
       context: context,
       timestamp: new Date().toISOString(),
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
       error: error.message,
@@ -270,7 +270,7 @@ router.get('/assistants/:id/contexts/:context', (req, res) => {
  * ENDPOINT 6: POST /assistants/:id/notifications
  * Send notification to assistant
  */
-router.post('/assistants/:id/notifications', (req, res) => {
+router.post('/assistants/:id/notifications', (req: any, res: any) => {
   try {
     const { id } = req.params;
     // Schema validation enforced for payload
@@ -315,7 +315,7 @@ router.post('/assistants/:id/notifications', (req, res) => {
       data: notification,
       timestamp: new Date().toISOString(),
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
       error: error.message,

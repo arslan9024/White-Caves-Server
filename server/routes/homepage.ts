@@ -210,7 +210,7 @@ router.get(
 
       res.setHeader('X-Cache', 'MISS');
       return res.status(200).json(payload);
-    } catch (err) {
+    } catch (err: any) {
       logger.error('Homepage data fetch error:', err);
       // Return static fallback so the homepage never shows a hard error
       if (res.headersSent) return;

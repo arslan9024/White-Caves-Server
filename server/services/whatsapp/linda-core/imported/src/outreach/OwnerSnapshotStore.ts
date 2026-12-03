@@ -66,7 +66,7 @@ export class OwnerSnapshotStore {
   days() {
     try {
       return fs.readdirSync(this.directory).map(name => FILE.exec(name)?.[1]).filter(Boolean).sort();
-    } catch (error) {
+    } catch (error: any) {
       if (error.code === 'ENOENT') return [];
       throw error;
     }

@@ -36,7 +36,7 @@ export class SupervisorFollowUpTracker {
     try {
       fs.mkdirSync(path.dirname(this.filePath), { recursive: true });
       fs.writeFileSync(this.filePath, JSON.stringify(items, null, 2), 'utf8');
-    } catch (err) {
+    } catch (err: any) {
       logger.warn(`Failed to save pending followups: ${err.message}`);
     }
   }

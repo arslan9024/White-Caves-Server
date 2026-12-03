@@ -47,7 +47,7 @@ class CommissionCalculationEngine {
         rule: rule.toObject(),
         message: `Commission rule "${ruleData.name}" created successfully`
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('CalculationEngine: createRule error:', error.message);
       return { success: false, error: error.message };
     }
@@ -70,7 +70,7 @@ class CommissionCalculationEngine {
       return await CommissionRule.find(query)
         .sort({ priority: -1, createdAt: -1 })
         .limit(filters.limit || 100);
-    } catch (error) {
+    } catch (error: any) {
       console.error('CalculationEngine: getRules error:', error.message);
       return [];
     }
@@ -84,7 +84,7 @@ class CommissionCalculationEngine {
   async getRuleById(ruleId) {
     try {
       return await CommissionRule.findOne({ ruleId });
-    } catch (error) {
+    } catch (error: any) {
       console.error('CalculationEngine: getRuleById error:', error.message);
       return null;
     }
@@ -109,7 +109,7 @@ class CommissionCalculationEngine {
         rule: rule?.toObject(),
         message: rule ? 'Rule updated successfully' : 'Rule not found'
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('CalculationEngine: updateRule error:', error.message);
       return { success: false, error: error.message };
     }
@@ -136,7 +136,7 @@ class CommissionCalculationEngine {
         success: !!result,
         message: result ? 'Rule deleted' : 'Rule not found'
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('CalculationEngine: deleteRule error:', error.message);
       return { success: false, error: error.message };
     }
@@ -176,7 +176,7 @@ class CommissionCalculationEngine {
       const matchingRules = allRules.filter(rule => rule.appliesTo(transaction));
 
       return matchingRules;
-    } catch (error) {
+    } catch (error: any) {
       console.error('CalculationEngine: findApplicableRules error:', error.message);
       return [];
     }
@@ -319,7 +319,7 @@ class CommissionCalculationEngine {
           ? `Commission of AED ${result.totalCommission.toLocaleString()} requires approval`
           : `Commission of AED ${result.totalCommission.toLocaleString()} calculated successfully`
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('CalculationEngine: calculate error:', error.message);
       return { success: false, error: error.message };
     }
@@ -503,7 +503,7 @@ class CommissionCalculationEngine {
         },
         results
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('CalculationEngine: batchCalculate error:', error.message);
       return { success: false, error: error.message };
     }
@@ -568,7 +568,7 @@ class CommissionCalculationEngine {
         commissionId: record.commissionId,
         message: `Calculation approved${createCommission ? ' and commission record created' : ''}`
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('CalculationEngine: approveCalculation error:', error.message);
       return { success: false, error: error.message };
     }
@@ -606,7 +606,7 @@ class CommissionCalculationEngine {
         reason,
         message: 'Calculation rejected'
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('CalculationEngine: rejectCalculation error:', error.message);
       return { success: false, error: error.message };
     }
@@ -622,7 +622,7 @@ class CommissionCalculationEngine {
       return await CalculationRecord.find({ status: 'pending_approval' })
         .sort({ createdAt: -1 })
         .limit(options.limit || 50);
-    } catch (error) {
+    } catch (error: any) {
       console.error('CalculationEngine: getPendingApprovals error:', error.message);
       return [];
     }
@@ -655,7 +655,7 @@ class CommissionCalculationEngine {
       return await CalculationRecord.find(query)
         .sort({ createdAt: -1 })
         .limit(options.limit || 100);
-    } catch (error) {
+    } catch (error: any) {
       console.error('CalculationEngine: getCalculationHistory error:', error.message);
       return [];
     }
@@ -669,7 +669,7 @@ class CommissionCalculationEngine {
   async getCalculationById(calculationId) {
     try {
       return await CalculationRecord.findOne({ calculationId });
-    } catch (error) {
+    } catch (error: any) {
       console.error('CalculationEngine: getCalculationById error:', error.message);
       return null;
     }
@@ -745,7 +745,7 @@ class CommissionCalculationEngine {
         records,
         generatedAt: new Date()
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('CalculationEngine: generateEarningsReport error:', error.message);
       return { success: false, error: error.message };
     }
@@ -788,7 +788,7 @@ class CommissionCalculationEngine {
         }, {}),
         generatedAt: new Date()
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('CalculationEngine: getRuleStats error:', error.message);
       return { success: false, error: error.message };
     }

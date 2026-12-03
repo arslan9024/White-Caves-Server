@@ -112,7 +112,7 @@ class EnhancedQRCodeDisplayV2 {
         // Use ANSI colors if supported
         this.renderColoredQR(qr);
       }
-    } catch (error) {
+    } catch (error: any) {
       console.log(`⚠️  QR rendering error: ${error.message}`);
       console.log(`Attempting alternative rendering method...\n`);
       
@@ -134,7 +134,7 @@ class EnhancedQRCodeDisplayV2 {
       qrcode.generate(qrData, { small: true }, (code) => {
         console.log(code);
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error(`Box mode error: ${error.message}`);
     }
   }

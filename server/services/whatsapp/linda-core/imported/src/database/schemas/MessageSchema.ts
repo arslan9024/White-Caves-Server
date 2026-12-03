@@ -321,7 +321,7 @@ async function createMessageIndexes() {
     
     console.log('✅ Message indexes created successfully');
     return true;
-  } catch (error) {
+  } catch (error: any) {
     console.error('❌ Error creating message indexes:', error.message);
     return false;
   }

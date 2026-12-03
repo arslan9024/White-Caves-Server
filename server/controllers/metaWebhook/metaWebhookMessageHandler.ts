@@ -85,7 +85,7 @@ export async function handleIncomingMessage(
           customerPhone,
           'You have opted out of WhatsApp messages. Reply START to opt back in.'
         );
-      } catch (err) {
+      } catch (err: any) {
         log.error('[Meta Webhook] Failed to send opt-out confirmation message:', err);
       }
       return;
@@ -96,7 +96,7 @@ export async function handleIncomingMessage(
           customerPhone,
           'You have opted back in to WhatsApp messages.'
         );
-      } catch (err) {
+      } catch (err: any) {
         log.error('[Meta Webhook] Failed to send opt-in confirmation message:', err);
       }
       return;
@@ -292,7 +292,7 @@ export async function handleIncomingMessage(
       where: { id: conversation.id },
       data: { updatedAt: new Date() },
     });
-  } catch (error) {
+  } catch (error: any) {
     log.error('[Meta Webhook] Error handling message:', error);
   }
 }
@@ -338,7 +338,7 @@ export async function handleStatusUpdate(status: { id?: string; status?: string 
       recipientId: st.recipient_id,
       errors: st.errors,
     });
-  } catch (error) {
+  } catch (error: any) {
     log.error('[Meta Webhook] Error handling status:', error);
   }
 }

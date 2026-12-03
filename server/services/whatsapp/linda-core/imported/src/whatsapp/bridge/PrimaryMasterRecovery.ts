@@ -64,7 +64,7 @@ export const recoveryMethods = {
         this.logBot('✅ Primary master session restored successfully', 'success');
         return true;
       }
-    } catch (error) {
+    } catch (error: any) {
       this.logBot(`Primary master restore failed: ${error.message}`, 'warn');
     }
 
@@ -118,7 +118,7 @@ export const recoveryMethods = {
       } else {
         this.logBot(`[ADMIN NOTIFY] ${message}`, 'warn');
       }
-    } catch (error) {
+    } catch (error: any) {
       this.logBot(`❌ Admin notification failed: ${error.message}`, 'error');
     }
   },

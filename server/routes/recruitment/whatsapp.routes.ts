@@ -11,7 +11,7 @@ const router = express.Router();
 // ============= WHATSAPP INTEGRATION ENDPOINTS =============
 
 // Send screening results to all candidates for a job via WhatsApp
-router.post('/jobs/:jobId/send-whatsapp-results', async (req, res) => {
+router.post('/jobs/:jobId/send-whatsapp-results', async (req: any, res: any) => {
   try {
     const { jobId } = req.params;
     const { filter_status } = req.body; // Optional: filter by screening status
@@ -55,7 +55,7 @@ router.post('/jobs/:jobId/send-whatsapp-results', async (req, res) => {
           phone: scoreRecord.candidate.whatsapp_phone || scoreRecord.candidate.phone_number,
           status: 'sent',
         });
-      } catch (error) {
+      } catch (error: any) {
         results.failed++;
         results.messages.push({
           candidate_id: scoreRecord.candidate_id,
@@ -72,7 +72,7 @@ router.post('/jobs/:jobId/send-whatsapp-results', async (req, res) => {
       job_title: job.title,
       results,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error sending WhatsApp results:', error);
     res.status(500).json({
       error: 'Failed to send WhatsApp messages',
@@ -82,7 +82,7 @@ router.post('/jobs/:jobId/send-whatsapp-results', async (req, res) => {
 });
 
 // Batch score candidates and send WhatsApp messages
-router.post('/jobs/:jobId/batch-score-and-notify', async (req, res) => {
+router.post('/jobs/:jobId/batch-score-and-notify', async (req: any, res: any) => {
   try {
     const { jobId } = req.params;
     const { candidate_ids } = req.body;
@@ -133,7 +133,7 @@ router.post('/jobs/:jobId/batch-score-and-notify', async (req, res) => {
           status: scoreRecord.screening_status,
           message_sent: candidate?.whatsapp_phone ? true : false,
         });
-      } catch (error) {
+      } catch (error: any) {
         results.failed++;
         results.candidates.push({
           candidate_id: candidateId,
@@ -148,7 +148,7 @@ router.post('/jobs/:jobId/batch-score-and-notify', async (req, res) => {
       job_title: job.title,
       results,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error in batch score and notify:', error);
     res.status(500).json({
       error: 'Failed to process batch scoring',
@@ -158,7 +158,7 @@ router.post('/jobs/:jobId/batch-score-and-notify', async (req, res) => {
 });
 
 // Get WhatsApp message templates
-router.get('/whatsapp/templates', async (req, res) => {
+router.get('/whatsapp/templates', async (req: any, res: any) => {
   try {
     const templates = ctx.templateService.getAll();
     res.json({
@@ -171,13 +171,13 @@ router.get('/whatsapp/templates', async (req, res) => {
         enabled: t.enabled,
       })),
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ error: 'Failed to fetch templates' });
   }
 });
 
 // Get preview of a message template
-router.get('/whatsapp/templates/:templateId/preview', async (req, res) => {
+router.get('/whatsapp/templates/:templateId/preview', async (req: any, res: any) => {
   try {
     const preview = ctx.templateService.getPreview(req.params.templateId);
     res.json({
@@ -185,7 +185,7 @@ router.get('/whatsapp/templates/:templateId/preview', async (req, res) => {
       template_id: req.params.templateId,
       preview,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(404).json({
       error: 'Template not found',
       details: error.message,
@@ -197,7 +197,7 @@ router.get('/whatsapp/templates/:templateId/preview', async (req, res) => {
 router.get(
   '/whatsapp/templates/production-validation',
   requireRecruitmentAccess('read'),
-  async (req, res) => {
+  async (req: any, res: any) => {
     try {
       const { template_id } = req.query;
       const maxBodyLength = req.query.max_body_length
@@ -218,7 +218,7 @@ router.get(
         success: true,
         ...result,
       });
-    } catch (error) {
+    } catch (error: any) {
       const statusCode = error.message?.includes('Template not found') ? 404 : 500;
       return res.status(statusCode).json({
         error: 'Failed to validate templates for production',

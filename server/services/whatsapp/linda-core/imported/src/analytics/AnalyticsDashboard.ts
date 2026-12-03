@@ -80,7 +80,7 @@ class AnalyticsDashboard {
         logger.info('ℹ️ Analytics Dashboard starting fresh');
       }
       return true;
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`❌ Failed to initialize Analytics Dashboard: ${error.message}`);
       return false;
     }
@@ -119,7 +119,7 @@ class AnalyticsDashboard {
       }
 
       return { success: true };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`❌ Error tracking message: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -163,7 +163,7 @@ class AnalyticsDashboard {
       this._updateSuccessRate();
 
       return { success: true };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`❌ Error tracking handler: ${error.message}`);
       return { success: false };
     }
@@ -193,7 +193,7 @@ class AnalyticsDashboard {
       }
 
       return { success: true };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`❌ Error tracking conversation: ${error.message}`);
       return { success: false };
     }
@@ -228,7 +228,7 @@ class AnalyticsDashboard {
       this.metrics.system.errors += 1;
 
       return { success: true };
-    } catch (err) {
+    } catch (err: any) {
       logger.error(`❌ Error logging error: ${err.message}`);
       return { success: false };
     }
@@ -248,7 +248,7 @@ class AnalyticsDashboard {
         recentErrors: this.errorLog.slice(-10),
         systemHealth: this._calculateSystemHealth()
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`❌ Error getting dashboard snapshot: ${error.message}`);
       return null;
     }
@@ -277,7 +277,7 @@ class AnalyticsDashboard {
           score: Math.min((messageCount / 100) * 100, 100)
         }
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`❌ Error getting user engagement: ${error.message}`);
       return null;
     }
@@ -328,7 +328,7 @@ class AnalyticsDashboard {
       };
 
       return report;
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`❌ Error generating report: ${error.message}`);
       return null;
     }
@@ -347,7 +347,7 @@ class AnalyticsDashboard {
 
       fs.writeFileSync(this.analyticsPath, JSON.stringify(data, null, 2));
       return { success: true };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`❌ Failed to persist analytics: ${error.message}`);
       return { success: false };
     }

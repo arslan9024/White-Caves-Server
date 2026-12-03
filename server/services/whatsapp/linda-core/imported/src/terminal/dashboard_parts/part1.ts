@@ -208,7 +208,7 @@ export const methodsPart1 = {
         console.log(`✅ Conversation report for ${report.phone}`);
         for (const line of lines) console.log(`   ${line}`);
         return report;
-      } catch (error) {
+      } catch (error: any) {
         console.log(`⚠️  Conversation report for ${phone} failed: ${error.message}`);
         throw error;
       } finally {

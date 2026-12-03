@@ -130,7 +130,7 @@ router.post(
       const data = (await ollamaRes.json()) as { message?: { content?: string } };
       const reply = data?.message?.content ?? fallbackReply(validMessages);
       res.json({ reply, source: 'ollama' });
-    } catch (error) {
+    } catch (error: any) {
       log.warn('Falling back to local reply due to provider error', {
         ip,
         error: error instanceof Error ? error.message : String(error),
@@ -189,7 +189,7 @@ router.get(
 
       res.write(`data: ${JSON.stringify({ type: 'done' })}\n\n`);
       res.end();
-    } catch (error) {
+    } catch (error: any) {
       log.error('[NinaEngine] Streaming error:', error);
       res.write(`data: ${JSON.stringify({ type: 'error', message: 'Internal Server Error' })}\n\n`);
       res.end();

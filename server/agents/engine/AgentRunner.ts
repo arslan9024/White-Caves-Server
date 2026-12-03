@@ -65,7 +65,7 @@ export class SanctumAgentRunner {
         (this.ioServer as { to: (room: string) => { emit: (ev: string, d: unknown) => void } })
           .to('sanctum-command-room')
           .emit(event, data);
-      } catch (err) {
+      } catch (err: any) {
         log.warn('[SanctumAgentRunner] Socket broadcast skipped:', err);
       }
     }

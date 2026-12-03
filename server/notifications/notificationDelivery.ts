@@ -60,7 +60,7 @@ export async function sendToDeviceHelper(svc: any,
 
       log.status = 'sent';
       logger.info(`Notification sent to user ${userId}`);
-    } catch (error) {
+    } catch (error: any) {
       log.status = 'failed';
       log.error = (error as Error).message;
       logger.error(`Failed to send notification to user ${userId}:`, error);

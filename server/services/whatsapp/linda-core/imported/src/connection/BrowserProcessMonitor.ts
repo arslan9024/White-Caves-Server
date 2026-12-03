@@ -107,7 +107,7 @@ class BrowserProcessMonitor {
               recoveredCount++;
               this.totalRecoveries++;
             }
-          } catch (err) {
+          } catch (err: any) {
             this.log(`[BrowserMonitor] Recovery failed for ${phoneNumber}: ${err.message}`, 'error');
           }
         }
@@ -117,7 +117,7 @@ class BrowserProcessMonitor {
       if (connectedCount > 0 && recoveredCount > 0) {
         this.log(`[BrowserMonitor] Check #${this.totalChecks}: ${connectedCount} connected, ${recoveredCount} recoveries`, 'info');
       }
-    } catch (err) {
+    } catch (err: any) {
       this.log(`[BrowserMonitor] Check error: ${err.message}`, 'warn');
     }
   }
@@ -147,12 +147,12 @@ class BrowserProcessMonitor {
       try {
         const state = client.getState && client.getState();
         if (state === 'CONNECTED') return true;
-      } catch (e) {
+      } catch (e: any) {
         // getState threw - process likely dead
       }
 
       return false;
-    } catch (err) {
+    } catch (err: any) {
       // If any check throws, assume process is gone
       return false;
     }
@@ -174,7 +174,7 @@ class BrowserProcessMonitor {
         execSync(`kill -0 ${pid}`, { stdio: 'pipe' });
         return true;
       }
-    } catch (err) {
+    } catch (err: any) {
       return false;
     }
   }

@@ -135,7 +135,7 @@ class ChatAnalyzer {
         keywords,
         confidence: this.calculateConfidence(messageText, intent),
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error analyzing message:', error);
       return {
         intent: 'help',

@@ -18,7 +18,7 @@ export const getCampaigns = async (req: Request, res: Response) => {
     });
 
     res.json({ success: true, data: campaigns });
-  } catch (err) {
+  } catch (err: any) {
     res
       .status(500)
       .json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' });
@@ -55,7 +55,7 @@ export const createCampaign = async (req: AuthRequest, res: Response) => {
     });
 
     res.status(201).json({ success: true, data: campaign });
-  } catch (err) {
+  } catch (err: any) {
     res
       .status(500)
       .json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' });
@@ -67,7 +67,7 @@ export const dispatchCampaign = async (req: Request, res: Response) => {
     const { id } = req.params as Record<string, string>;
     const updated = await dispatchLindaCampaign(id);
     res.json({ success: true, data: updated });
-  } catch (err) {
+  } catch (err: any) {
     const message = err instanceof Error ? err.message : 'Unknown error';
     if (message === 'Campaign not found') {
       return res.status(404).json({ success: false, error: message });
@@ -90,7 +90,7 @@ export const dispatchDueCampaignsHandler = async (_req: Request, res: Response) 
       success: true,
       data: summary,
     });
-  } catch (err) {
+  } catch (err: any) {
     res
       .status(500)
       .json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' });
@@ -138,7 +138,7 @@ export const inventoryBroadcast = async (req: Request, res: Response) => {
     });
 
     res.json({ success: true, data: { queued: true, count: targetPhones.length } });
-  } catch (err) {
+  } catch (err: any) {
     res
       .status(500)
       .json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' });

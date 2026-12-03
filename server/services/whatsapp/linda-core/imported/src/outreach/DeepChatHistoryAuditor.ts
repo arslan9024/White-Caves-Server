@@ -113,7 +113,7 @@ export async function auditClientChat(client, digits) {
       if (storeResult && storeResult.found) {
         return storeResult;
       }
-    } catch (err) {
+    } catch (err: any) {
       logger.debug(`Puppeteer evaluate deep chat check skipped: ${err.message}`);
     }
   }
@@ -186,7 +186,7 @@ export async function auditCrossAccountHistory(targetPhone, options = {}) {
           details: found,
         };
       }
-    } catch (err) {
+    } catch (err: any) {
       logger.warn(`Error auditing history on account ${maskPhone(accountPhone)}: ${err.message}`);
     }
   }

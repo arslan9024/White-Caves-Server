@@ -41,7 +41,7 @@ class DeviceRecoveryManager {
 
       const status = JSON.parse(fs.readFileSync(statusFile, "utf-8"));
       return status.deviceLinked === true;
-    } catch (error) {
+    } catch (error: any) {
       return false;
     }
   }
@@ -57,7 +57,7 @@ class DeviceRecoveryManager {
       if (fs.existsSync(statusFile)) {
         return JSON.parse(fs.readFileSync(statusFile, "utf-8"));
       }
-    } catch (error) {
+    } catch (error: any) {
       // Silent fail
     }
     return null;
@@ -93,7 +93,7 @@ class DeviceRecoveryManager {
 
       fs.writeFileSync(statusFile, JSON.stringify(newStatus, null, 2));
       return newStatus;
-    } catch (error) {
+    } catch (error: any) {
       console.error(`⚠️  Failed to update device status: ${error.message}`);
       return null;
     }
@@ -132,7 +132,7 @@ class DeviceRecoveryManager {
       }
 
       return devicesToRecover;
-    } catch (error) {
+    } catch (error: any) {
       console.error(`⚠️  Failed to get devices for recovery: ${error.message}`);
       return [];
     }
@@ -200,7 +200,7 @@ class DeviceRecoveryManager {
         sessionPath,
         recoveryAttempts: attempts + 1,
       };
-    } catch (error) {
+    } catch (error: any) {
       // Record failed attempt
       const attempts = (this.recoveryAttempts.get(accountId) || 0) + 1;
       this.recoveryAttempts.set(accountId, attempts);
@@ -253,7 +253,7 @@ class DeviceRecoveryManager {
             await sessionStateManager.saveAccountState(accountId, status);
           }
         }
-      } catch (error) {
+      } catch (error: any) {
         console.warn(`⚠️  Device keep-alive error for ${phoneNumber}: ${error.message}`);
       }
     }, interval);
@@ -318,7 +318,7 @@ class DeviceRecoveryManager {
       }
 
       return status;
-    } catch (error) {
+    } catch (error: any) {
       console.error(`⚠️  Failed to get recovery status: ${error.message}`);
       return null;
     }

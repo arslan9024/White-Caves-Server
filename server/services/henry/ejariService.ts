@@ -155,7 +155,7 @@ function dldPost(path: string, body: Record<string, unknown>): Promise<Record<st
         res.on('data', (chunk: Buffer) => { data += chunk.toString(); });
         res.on('end', () => {
           try { resolve(JSON.parse(data) as Record<string, unknown>); }
-          catch (e) { reject(e); }
+          catch (e: any) { reject(e); }
         });
       }
     );
@@ -245,7 +245,7 @@ export async function submitToEjari(payload: EjariPayload): Promise<EjariSubmiss
         : `Submission received (ID: ${submissionId}). Certificate pending DLD processing.`,
       submittedAt:    new Date().toISOString(),
     };
-  } catch (err) {
+  } catch (err: any) {
     console.error('[EjariService] DLD API error:', err instanceof Error ? err.message : err);
     return {
       success:     false,

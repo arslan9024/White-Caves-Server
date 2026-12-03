@@ -57,7 +57,7 @@ class PropertyOwnershipService {
         ownership: ownership.toObject(),
         message: `Ownership created: ${linkId}`
       };
-    } catch (error) {
+    } catch (error: any) {
       return {
         success: false,
         error: error.message
@@ -83,7 +83,7 @@ class PropertyOwnershipService {
           acquisitionDate: o.acquisitionDate
         }))
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -107,7 +107,7 @@ class PropertyOwnershipService {
           currentValue: p.currentEstimatedValue
         }))
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -129,7 +129,7 @@ class PropertyOwnershipService {
           ownershipPercentage: o.ownershipPercentage
         }))
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -155,7 +155,7 @@ class PropertyOwnershipService {
           }))
         }
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -177,7 +177,7 @@ class PropertyOwnershipService {
         ownership: ownership.toObject(),
         message: `Ownership marked as disposed: sold for ${disposalPrice}`
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -201,7 +201,7 @@ class PropertyOwnershipService {
         appreciationPercentage: ownership.appreciationPercentage,
         message: 'Valuation updated'
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -220,7 +220,7 @@ class PropertyOwnershipService {
         ownership: ownership ? ownership.toObject() : null,
         error: ownership ? null : 'Ownership record not found'
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -240,7 +240,7 @@ class PropertyOwnershipService {
         count: ownerships.length,
         ownerships: ownerships.map(o => o.toObject())
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -261,7 +261,7 @@ class PropertyOwnershipService {
         count: properties.length,
         properties: properties.map(p => p.toObject())
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -296,7 +296,7 @@ class PropertyOwnershipService {
           valuation: valuation[0] || { totalAcquisitionValue: 0, totalCurrentValue: 0 }
         }
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }

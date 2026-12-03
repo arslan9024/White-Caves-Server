@@ -76,7 +76,7 @@ router.post(
              <br/>
              <p>Best regards,<br/>White Caves HR Team</p>`,
       });
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to send career ack email', err);
     }
 

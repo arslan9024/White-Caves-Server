@@ -46,7 +46,7 @@ export async function processDueQueueBatch(limit = 20, dbOverride?: any) {
         orderBy: { scheduledAt: 'asc' },
         take: limit,
       })) || [];
-  } catch (err) {
+  } catch (err: any) {
     log.warn('Failed querying FollowUpQueue:', err);
     return {
       processed: 0,

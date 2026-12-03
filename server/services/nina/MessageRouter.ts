@@ -56,7 +56,7 @@ class MessageRouter {
         try {
           await msg.reply(config.response);
           return { handled: true, type: 'auto_reply', trigger };
-        } catch (error) {
+        } catch (error: any) {
           console.error('Auto-reply failed:', error.message);
         }
       }
@@ -71,7 +71,7 @@ class MessageRouter {
         try {
           const result = await route.handler(msg, context);
           return { handled: true, type: 'route', pattern: route.pattern.toString(), result };
-        } catch (error) {
+        } catch (error: any) {
           console.error(`Route handler error (${route.description}):`, error.message);
           return { handled: false, reason: 'handler_error', error: error.message };
         }
@@ -82,7 +82,7 @@ class MessageRouter {
       try {
         const result = await this.defaultHandler(msg, context);
         return { handled: true, type: 'default', result };
-      } catch (error) {
+      } catch (error: any) {
         console.error('Default handler error:', error.message);
         return { handled: false, reason: 'default_handler_error', error: error.message };
       }

@@ -127,7 +127,7 @@ export abstract class BaseAIAgent {
       try {
         const result = await fn();
         return { result, attempts: attempt };
-      } catch (err) {
+      } catch (err: any) {
         lastError = err;
         if (attempt <= maxRetries) {
           const delayMs = baseDelayMs * Math.pow(2, attempt - 1);
@@ -195,7 +195,7 @@ export abstract class BaseAIAgent {
         executedAt: new Date().toISOString(),
         agentId: this.identity.id,
       };
-    } catch (err) {
+    } catch (err: any) {
       const latencyMs = Date.now() - start;
       this.recordExecution(latencyMs, false);
       return {

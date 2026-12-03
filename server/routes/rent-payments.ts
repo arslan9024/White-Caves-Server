@@ -4,7 +4,7 @@ import RentPayment from '../models/RentPayment.js';
 const router = express.Router();
 
 // GET /api/rent-payments - List rent payments
-router.get('/', async (req, res) => {
+router.get('/', async (req: any, res: any) => {
   try {
     const { contractId, tenantId, landlordId, status, page = 1, limit = 20 } = req.query;
     const filter = {};
@@ -24,66 +24,66 @@ router.get('/', async (req, res) => {
       payments,
       pagination: { total, page: parseInt(page), limit: parseInt(limit), pages: Math.ceil(total / parseInt(limit)) },
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
 });
 
 // GET /api/rent-payments/overdue - Get overdue payments
-router.get('/overdue', async (req, res) => {
+router.get('/overdue', async (req: any, res: any) => {
   try {
     const payments = await RentPayment.getOverduePayments();
     res.json({ success: true, payments, count: payments.length });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
 });
 
 // GET /api/rent-payments/upcoming - Get upcoming payments
-router.get('/upcoming', async (req, res) => {
+router.get('/upcoming', async (req: any, res: any) => {
   try {
     const days = parseInt(req.query.days) || 30;
     const payments = await RentPayment.getUpcomingPayments(days);
     res.json({ success: true, payments, count: payments.length });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
 });
 
 // GET /api/rent-payments/contract/:contractId/summary - Contract payment summary
-router.get('/contract/:contractId/summary', async (req, res) => {
+router.get('/contract/:contractId/summary', async (req: any, res: any) => {
   try {
     const summary = await RentPayment.getContractSummary(req.params.contractId);
     res.json({ success: true, ...summary });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
 });
 
 // GET /api/rent-payments/:id - Get single payment
-router.get('/:id', async (req, res) => {
+router.get('/:id', async (req: any, res: any) => {
   try {
     const payment = await RentPayment.findById(req.params.id);
     if (!payment) return res.status(404).json({ error: 'Payment not found' });
     res.json({ success: true, payment });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
 });
 
 // POST /api/rent-payments - Create payment record
-router.post('/', async (req, res) => {
+router.post('/', async (req: any, res: any) => {
   try {
     // Schema validation enforced for payload
     const payment = await RentPayment.create(req.body);
     res.status(201).json({ success: true, payment });
-  } catch (error) {
+  } catch (error: any) {
     res.status(400).json({ error: error.message });
   }
 });
 
 // PUT /api/rent-payments/:id - Update payment
-router.put('/:id', async (req, res) => {
+router.put('/:id', async (req: any, res: any) => {
   try {
     const payment = await RentPayment.findByIdAndUpdate(
       req.params.id,
@@ -92,13 +92,13 @@ router.put('/:id', async (req, res) => {
     );
     if (!payment) return res.status(404).json({ error: 'Payment not found' });
     res.json({ success: true, payment });
-  } catch (error) {
+  } catch (error: any) {
     res.status(400).json({ error: error.message });
   }
 });
 
 // POST /api/rent-payments/:id/mark-paid - Mark as paid
-router.post('/:id/mark-paid', async (req, res) => {
+router.post('/:id/mark-paid', async (req: any, res: any) => {
   try {
     const { amountPaid, transactionReference, paymentMethod, notes } = req.body;
     const payment = await RentPayment.findByIdAndUpdate(
@@ -117,18 +117,18 @@ router.post('/:id/mark-paid', async (req, res) => {
     );
     if (!payment) return res.status(404).json({ error: 'Payment not found' });
     res.json({ success: true, payment });
-  } catch (error) {
+  } catch (error: any) {
     res.status(400).json({ error: error.message });
   }
 });
 
 // DELETE /api/rent-payments/:id - Delete payment record
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', async (req: any, res: any) => {
   try {
     const payment = await RentPayment.findByIdAndDelete(req.params.id);
     if (!payment) return res.status(404).json({ error: 'Payment not found' });
     res.json({ success: true, message: 'Payment record deleted' });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
 });

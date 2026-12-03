@@ -152,7 +152,7 @@ router.post(
         data: { currentRsvps: { increment: 1 } },
       });
       res.status(201).json({ success: true, data: rsvp });
-    } catch (err) {
+    } catch (err: any) {
       // Unique constraint violation -> already RSVPd
       res.status(409).json({ success: false, error: 'Already RSVPd' });
     }

@@ -87,7 +87,7 @@ export class ChromeMemoryRecycler {
         heapAfterMb,
         freedMb,
       };
-    } catch (err) {
+    } catch (err: any) {
       logger.warn(`Recycling error for ${maskPhone(accountLabel)}: ${err.message}`);
       return { recycled: false, error: err.message };
     }

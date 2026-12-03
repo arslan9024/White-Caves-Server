@@ -122,7 +122,7 @@ class AnalyticsCommands {
       msg += `⏱️ Generated in ${d.generationDuration}ms`;
 
       return msg;
-    } catch (error) {
+    } catch (error: any) {
       return `❌ Dashboard error: ${error.message}`;
     }
   }
@@ -134,7 +134,7 @@ class AnalyticsCommands {
   static async handleQuickStats() {
     try {
       return await analyticsService.getQuickStats();
-    } catch (error) {
+    } catch (error: any) {
       return `❌ Stats error: ${error.message}`;
     }
   }
@@ -182,7 +182,7 @@ class AnalyticsCommands {
       msg += `\n💡 Use: !property-stats cluster=CL001|limit=20`;
 
       return msg;
-    } catch (error) {
+    } catch (error: any) {
       return `❌ Property stats error: ${error.message}`;
     }
   }
@@ -227,7 +227,7 @@ class AnalyticsCommands {
       msg += `\n📋 Total Records: ${r.totalRecords}`;
 
       return msg;
-    } catch (error) {
+    } catch (error: any) {
       return `❌ Tenant stats error: ${error.message}`;
     }
   }
@@ -280,7 +280,7 @@ class AnalyticsCommands {
       msg += `  Total Paid: AED ${f.payments.totalPaid.toLocaleString()}`;
 
       return msg;
-    } catch (error) {
+    } catch (error: any) {
       return `❌ Financial error: ${error.message}`;
     }
   }
@@ -318,7 +318,7 @@ class AnalyticsCommands {
       }
 
       return msg;
-    } catch (error) {
+    } catch (error: any) {
       return `❌ Leaderboard error: ${error.message}`;
     }
   }
@@ -363,7 +363,7 @@ class AnalyticsCommands {
       }
 
       return msg;
-    } catch (error) {
+    } catch (error: any) {
       return `❌ Agent stats error: ${error.message}`;
     }
   }
@@ -407,7 +407,7 @@ class AnalyticsCommands {
       }
 
       return msg;
-    } catch (error) {
+    } catch (error: any) {
       return `❌ Trends error: ${error.message}`;
     }
   }
@@ -438,7 +438,7 @@ class AnalyticsCommands {
       }
 
       return msg;
-    } catch (error) {
+    } catch (error: any) {
       return `❌ Snapshot error: ${error.message}`;
     }
   }
@@ -494,7 +494,7 @@ class AnalyticsCommands {
       msg += `  GET /api/analytics/reports/${r.reportId}`;
 
       return msg;
-    } catch (error) {
+    } catch (error: any) {
       return `❌ Report error: ${error.message}`;
     }
   }

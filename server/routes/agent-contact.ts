@@ -12,7 +12,7 @@ const router = express.Router();
  * Create agent contact request
  * POST /api/agent-contact
  */
-router.post('/', async (req, res) => {
+router.post('/', async (req: any, res: any) => {
   try {
     const { agentId, propertyId, contactMethod, message, preferredDate, preferredTime, userId } =
       req.body;
@@ -79,7 +79,7 @@ router.post('/', async (req, res) => {
       message: 'Contact request sent successfully',
       contactRequest,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error creating agent contact request:', error);
     res.status(500).json({ error: error.message });
   }
@@ -89,7 +89,7 @@ router.post('/', async (req, res) => {
  * Get agent contact requests
  * GET /api/agent-contact?agentId=xxx&status=pending
  */
-router.get('/', async (req, res) => {
+router.get('/', async (req: any, res: any) => {
   try {
     const { agentId, status, propertyId, limit = 20, skip = 0 } = req.query;
 
@@ -114,7 +114,7 @@ router.get('/', async (req, res) => {
       skip: parseInt(skip),
       limit: parseInt(limit),
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
 });
@@ -123,7 +123,7 @@ router.get('/', async (req, res) => {
  * Get single contact request
  * GET /api/agent-contact/:id
  */
-router.get('/:id', async (req, res) => {
+router.get('/:id', async (req: any, res: any) => {
   try {
     const request = await AgentContact.findById(req.params.id)
       .populate('agentId')
@@ -136,7 +136,7 @@ router.get('/:id', async (req, res) => {
     }
 
     res.json(request);
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
 });
@@ -145,7 +145,7 @@ router.get('/:id', async (req, res) => {
  * Update contact request status
  * PUT /api/agent-contact/:id
  */
-router.put('/:id', async (req, res) => {
+router.put('/:id', async (req: any, res: any) => {
   try {
     const { status, response, agentNotes, viewingConfirmedDate, viewingConfirmedTime } = req.body;
 
@@ -181,7 +181,7 @@ router.put('/:id', async (req, res) => {
     });
 
     res.json(request);
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
 });
@@ -190,7 +190,7 @@ router.put('/:id', async (req, res) => {
  * Send response/message to contact request
  * POST /api/agent-contact/:id/respond
  */
-router.post('/:id/respond', async (req, res) => {
+router.post('/:id/respond', async (req: any, res: any) => {
   try {
     const { message, response, scheduleDate, scheduleTime } = req.body;
 
@@ -229,7 +229,7 @@ router.post('/:id/respond', async (req, res) => {
     }
 
     res.json({ success: true, request });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
 });
@@ -238,7 +238,7 @@ router.post('/:id/respond', async (req, res) => {
  * Cancel contact request
  * DELETE /api/agent-contact/:id
  */
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', async (req: any, res: any) => {
   try {
     const request = await AgentContact.findByIdAndDelete(req.params.id);
 
@@ -253,7 +253,7 @@ router.delete('/:id', async (req, res) => {
     }
 
     res.json({ success: true, message: 'Contact request cancelled' });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
 });

@@ -32,7 +32,7 @@ export const verifyWebhookHandler = (req: Request, res: Response) => {
         error: 'Verification failed',
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     log.error('Verification error:', error);
     res.status(500).json({
       success: false,
@@ -102,7 +102,7 @@ export const inboundWebhookHandler = async (req: Request, res: Response) => {
         }
       }
     }
-  } catch (error) {
+  } catch (error: any) {
     log.error('Error processing event:', error);
     res.json({ success: false, error: error instanceof Error ? error.message : 'Unknown error' });
   }

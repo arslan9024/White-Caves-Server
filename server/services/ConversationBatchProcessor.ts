@@ -79,7 +79,7 @@ export class ConversationBatchProcessor {
           } else {
             results.skipped++;
           }
-        } catch (error) {
+        } catch (error: any) {
           results.failed++;
           results.errors.push({
             candidateId: candidate._id || candidate.id,
@@ -186,7 +186,7 @@ export class ConversationBatchProcessor {
         saveResult
       };
 
-    } catch (error) {
+    } catch (error: any) {
       console.error(`Error processing candidate ${candidateId}:`, error);
       throw error;
     }
@@ -228,7 +228,7 @@ export class ConversationBatchProcessor {
         return await repository.findPreviousLeadScore(candidateId, jobId);
       }
       return null;
-    } catch (error) {
+    } catch (error: any) {
       console.warn('Could not retrieve previous lead score:', error.message);
       return null;
     }
@@ -253,7 +253,7 @@ export class ConversationBatchProcessor {
       }
 
       return { success: false, error: 'No save method available' };
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error saving lead score:', error);
       return { success: false, error: error.message };
     }
@@ -284,7 +284,7 @@ export class ConversationBatchProcessor {
       }
 
       return { updated: false, reason: 'No update method available' };
-    } catch (error) {
+    } catch (error: any) {
       console.warn('Could not update candidate with score:', error.message);
       return { updated: false, error: error.message };
     }

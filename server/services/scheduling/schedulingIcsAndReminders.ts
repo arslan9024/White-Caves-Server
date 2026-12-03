@@ -222,7 +222,7 @@ export async function processViewingReminders(): Promise<{
       });
 
       sent++;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to process viewing reminder', { viewingId: viewing.id, error });
       errors++;
     }
@@ -245,7 +245,7 @@ export function startViewingReminderScheduler(): NodeJS.Timeout {
   const interval = setInterval(async () => {
     try {
       await processViewingReminders();
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Viewing reminder scheduler error', { error });
     }
   }, 15 * 60 * 1000); // 15 minutes

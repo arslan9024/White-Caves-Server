@@ -113,7 +113,7 @@ export class OwnerSheetSource {
         requestBody: { values },
       });
       return { ok: true, column, updated: statusByRow.size };
-    } catch (error) {
+    } catch (error: any) {
       const status = error?.code || error?.response?.status;
       const reason = status === 403
         ? `no edit access: share the sheet with ${this.clientEmail || 'the service account'} as Editor`

@@ -59,7 +59,7 @@ class EnhancedWhatsAppDeviceLinkingSystem {
       this.logBot(`[Linking] Network: ✅ OK | IP: ${localIP}`, 'debug');
       
       return { networkOk, localIP };
-    } catch (error) {
+    } catch (error: any) {
       this.logBot(`[Linking] Diagnostics error: ${error.message}`, 'warn');
       return { networkOk: false, localIP: 'unknown' };
     }
@@ -82,7 +82,7 @@ class EnhancedWhatsAppDeviceLinkingSystem {
         }
       }
       return 'localhost';
-    } catch (e) {
+    } catch (e: any) {
       return 'unknown';
     }
   }
@@ -117,7 +117,7 @@ class EnhancedWhatsAppDeviceLinkingSystem {
 
       this.logBot(`[Linking] QR displayed (attempt ${attempts + 1}/${this.maxQRAttempts}) | IP: ${diagnostics.localIP}`, 'success');
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logBot(`[Linking] QR display error: ${error.message}`, 'error');
       return false;
     }
@@ -242,12 +242,12 @@ ${border2}
         const info = await client.getWWebVersion?.();
         this.logBot(`[Linking] ✅ Device verified (WhatsApp Web ${info})`, 'success');
         return { verified: true, version: info };
-      } catch (e) {
+      } catch (e: any) {
         // Check client state directly
         const state = client.pupPage?.client?.() || 'unknown';
         return { verified: false, state, reason: 'VERSION_CHECK_FAILED' };
       }
-    } catch (error) {
+    } catch (error: any) {
       this.logBot(`[Linking] Verification error: ${error.message}`, 'error');
       return { verified: false, error, reason: 'VERIFICATION_ERROR' };
     }
@@ -271,7 +271,7 @@ ${border2}
 
       this.logBot(`[Linking] ✅ Device state saved to session`, 'success');
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logBot(`[Linking] Save state error: ${error.message}`, 'error');
       return false;
     }
@@ -343,14 +343,14 @@ ${border2}
           this.logBot(`[Linking] [Recovery ${step.level}] ${step.name}...`, 'info');
           await step.action();
           this.logBot(`[Linking] [Recovery ${step.level}] ✅ Complete`, 'success');
-        } catch (e) {
+        } catch (e: any) {
           this.logBot(`[Linking] [Recovery ${step.level}] ⚠️  Failed: ${e.message}`, 'warn');
         }
       }
 
       this.logBot(`[Linking] 🏥 Recovery complete - ready to retry`, 'success');
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logBot(`[Linking] Recovery failed: ${error.message}`, 'error');
       return false;
     }
@@ -420,7 +420,7 @@ ${border2}
           verified: verification.verified
         };
 
-      } catch (error) {
+      } catch (error: any) {
         lastError = error;
         this.logBot(`❌ Attempt ${attempt} failed: ${error.message}`, 'error');
 
@@ -463,7 +463,7 @@ ${border2}
       if (fs.existsSync(cachePath)) {
         fs.rmSync(cachePath, { recursive: true, force: true });
       }
-    } catch (e) {
+    } catch (e: any) {
       // Ignore
     }
   }
@@ -476,13 +476,13 @@ ${border2}
       try {
         spawn('taskkill', ['/F', '/IM', 'chrome.exe'], { stdio: 'ignore' });
         spawn('taskkill', ['/F', '/IM', 'chromium.exe'], { stdio: 'ignore' });
-      } catch (e) {
+      } catch (e: any) {
         // Ignore
       }
     } else {
       try {
         spawn('pkill', ['-f', 'chrome'], { stdio: 'ignore' });
-      } catch (e) {
+      } catch (e: any) {
         // Ignore
       }
     }
@@ -497,7 +497,7 @@ ${border2}
       if (fs.existsSync(sessionPath)) {
         fs.rmSync(sessionPath, { recursive: true, force: true });
       }
-    } catch (e) {
+    } catch (e: any) {
       // Ignore
     }
   }

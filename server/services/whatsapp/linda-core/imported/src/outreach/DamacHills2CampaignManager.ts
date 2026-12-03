@@ -119,7 +119,7 @@ export class DamacHills2CampaignManager {
       const statusMap = new Map([[lead.rowIndex, statusText]]);
       await sheetSource.writeStatus(options.mainValues, statusMap, options.spreadsheetId);
       logger.info(`📝 Synced row ${lead.rowIndex} status to Google Sheets: "${statusText}"`);
-    } catch (err) {
+    } catch (err: any) {
       logger.warn(`Failed to sync status to Google Sheets: ${err.message}`);
     }
   }
@@ -154,7 +154,7 @@ export class DamacHills2CampaignManager {
       }
       all[today] = todayQuota;
       fs.writeFileSync(this.quotaFile, JSON.stringify(all, null, 2), 'utf8');
-    } catch (err) {
+    } catch (err: any) {
       logger.warn(`Failed to save quota file: ${err.message}`);
     }
   }
@@ -175,7 +175,7 @@ export class DamacHills2CampaignManager {
     try {
       fs.mkdirSync(path.dirname(this.registryFile), { recursive: true });
       fs.writeFileSync(this.registryFile, JSON.stringify(registry, null, 2), 'utf8');
-    } catch (err) {
+    } catch (err: any) {
       logger.warn(`Failed to save dispatched owners registry: ${err.message}`);
     }
   }
@@ -437,7 +437,7 @@ export class DamacHills2CampaignManager {
         quotaLimit: limit,
         lead,
       };
-    } catch (err) {
+    } catch (err: any) {
       logger.error(`❌ Failed to send greeting to ${maskPhone(clientDigits)}: ${err.message}`);
       return {
         success: false,
@@ -566,7 +566,7 @@ export class DamacHills2CampaignManager {
         confidence: intent.confidence,
         source: 'whatsapp_damac_hills_2_owner_reply',
       });
-    } catch (err) {
+    } catch (err: any) {
       crmSync = { success: false, error: err.message };
     }
 
@@ -596,7 +596,7 @@ export class DamacHills2CampaignManager {
         const masterJid = `${phoneKey(primaryMasterPhone)}@c.us`;
         await masterClient.sendMessage(masterJid, vipAlertText, { allowClosedCirclePrompt: true });
         vipAlertDispatched = true;
-      } catch (err) {
+      } catch (err: any) {
         logger.warn(`Failed to send VIP alert to Primary Master: ${err.message}`);
       }
     }

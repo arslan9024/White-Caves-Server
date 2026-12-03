@@ -109,7 +109,7 @@ export const connectDatabase = async (): Promise<void> => {
       log.info('Prisma connected to database');
       log.info('Database health check passed');
       return;
-    } catch (error) {
+    } catch (error: any) {
       attempt++;
       const errorCode = getPrismaErrorCode(error);
 
@@ -145,7 +145,7 @@ const cleanupDb = async (signal: string) => {
   try {
     await prisma.$disconnect();
     log.info(`Cleaned up Prisma database connection on ${signal}.`);
-  } catch (err) {
+  } catch (err: any) {
     log.error(`Failed to disconnect Prisma on ${signal}`, err);
   }
 };

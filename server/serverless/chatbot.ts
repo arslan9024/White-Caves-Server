@@ -1,6 +1,6 @@
 import type { Express } from 'express';
 export function mountChatbot(app: Express): void {
-  app.post('/api/chatbot/test', async (req, res) => {
+  app.post('/api/chatbot/test', async (req: any, res: any) => {
     const { message } = req.body;
     if (typeof message !== 'string' || !message.trim()) {
       return res.status(400).json({ success: false, error: 'message must be a non-empty string' });

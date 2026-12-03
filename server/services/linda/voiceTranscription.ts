@@ -140,7 +140,7 @@ async function callWhisper(input: TranscriptionInput, model: string): Promise<Wh
         res.on('data', (chunk: Buffer) => { data += chunk.toString(); });
         res.on('end', () => {
           try { resolve(JSON.parse(data) as WhisperResponseBody); }
-          catch (e) { reject(e); }
+          catch (e: any) { reject(e); }
         });
       }
     );
@@ -222,7 +222,7 @@ export async function transcribeVoiceMessage(
       modelUsed:        DEFAULT_MODEL,
       processedAt:      now,
     };
-  } catch (err) {
+  } catch (err: any) {
     console.error('[VoiceTranscription] Error:', err instanceof Error ? err.message : err);
     return {
       success:          false,

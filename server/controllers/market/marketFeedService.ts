@@ -80,7 +80,7 @@ export const getAreaBenchmarks = async (): Promise<AreaBenchmarkRow[]> => {
 
     marketBenchmarksLiveCache = { fetchedAt: now, rows };
     return rows;
-  } catch (error) {
+  } catch (error: any) {
     logger.warn('Market benchmark live feed unavailable — falling back to static benchmarks', {
       error: error instanceof Error ? error.message : String(error),
     });
@@ -212,7 +212,7 @@ export const getCompetitorPricingData = async (
 
     competitorPricingCache = { fetchedAt: now, rows };
     return rows;
-  } catch (error) {
+  } catch (error: any) {
     logger.warn('Competitor pricing feed unavailable — falling back to derived benchmark data', {
       error: error instanceof Error ? error.message : String(error),
     });
@@ -326,7 +326,7 @@ export const getReraRentalIndexData = async (): Promise<{
       source: 'rera-live',
       note: 'Live RERA feed. Always verify with official RERA portal before issuing Form 7.',
     };
-  } catch (error) {
+  } catch (error: any) {
     logger.warn('RERA live feed unavailable — falling back to static index', {
       error: error instanceof Error ? error.message : String(error),
     });

@@ -116,7 +116,7 @@ export async function sendEmail(options: EmailOptions): Promise<EmailResult> {
       success: true,
       messageId: data?.id || undefined,
     };
-  } catch (err) {
+  } catch (err: any) {
     logger.error('[Email] Send exception:', err);
     return {
       success: false,

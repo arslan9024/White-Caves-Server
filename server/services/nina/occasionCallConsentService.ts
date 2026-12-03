@@ -164,7 +164,7 @@ export async function forwardWhatsappRejectionToCallSection(input: ForwardToCall
         });
       }
     }
-  } catch (err) {
+  } catch (err: any) {
     log.warn('Lead call-queue sync skipped:', err instanceof Error ? err.message : String(err));
   }
 
@@ -192,7 +192,7 @@ export async function forwardWhatsappRejectionToCallSection(input: ForwardToCall
         },
       });
     }
-  } catch (err) {
+  } catch (err: any) {
     log.warn('TMS occasion call task creation skipped:', err instanceof Error ? err.message : String(err));
   }
 

@@ -184,7 +184,7 @@ export async function recordWhatsAppConversationTurn(input: {
         });
       }
     }
-  } catch (err) {
+  } catch (err: any) {
     log.warn('AIConversation turn persistence skipped:', err instanceof Error ? err.message : err);
   }
 
@@ -242,7 +242,7 @@ export async function enqueueMdPrimaryMasterFollowUp(input: MdFollowUpQueueItemI
       });
       if (created?.id) queueId = created.id;
     }
-  } catch (err) {
+  } catch (err: any) {
     log.warn('MD Follow-Up Queue persistence skipped:', err instanceof Error ? err.message : err);
   }
 
@@ -267,7 +267,7 @@ export async function listMdPrimaryMasterQueue(status = 'pending', dbOverride?: 
       processedAt: r.processedAt,
       ...(r.payload || {}),
     }));
-  } catch (err) {
+  } catch (err: any) {
     log.warn('MD Follow-Up Queue list skipped:', err instanceof Error ? err.message : err);
     return [];
   }

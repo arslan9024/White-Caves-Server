@@ -127,7 +127,7 @@ export const methodsPart4 = {
         lastInteraction: messages.length > 0 ? messages[messages.length - 1].timestamp : null,
         createdAt: conversation.createdAt
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to get user profile', { error: error.message });
       return { userId, conversationCount: 0, messageCount: 0, name: null, company: null, preferences: [], lastInteraction: null };
     }
@@ -185,7 +185,7 @@ export const methodsPart4 = {
       }
 
       return 'general';
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to get conversation topic', { error: error.message });
       return 'general';
     }

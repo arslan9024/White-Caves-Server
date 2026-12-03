@@ -68,7 +68,7 @@ export async function renderInvoicePdf(lines: string[]): Promise<Buffer> {
       doc.moveDown(0.5);
     }
     doc.end();
-  } catch (error) {
+  } catch (error: any) {
     doc.destroy(error instanceof Error ? error : new Error('Invoice PDF rendering failed'));
   }
   return completed;

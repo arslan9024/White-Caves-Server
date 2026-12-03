@@ -87,7 +87,7 @@ function readJsonBody(req: IncomingMessage): Promise<Record<string, unknown>> {
       try {
         const raw = Buffer.concat(chunks).toString('utf8').trim();
         resolve(raw ? (JSON.parse(raw) as Record<string, unknown>) : {});
-      } catch (err) {
+      } catch (err: any) {
         reject(err);
       }
     });
@@ -147,7 +147,7 @@ async function handleRpc(body: Record<string, unknown>): Promise<unknown> {
   }
 }
 
-const server = http.createServer(async (req, res) => {
+const server = http.createServer(async (req: any, res: any) => {
   const url = req.url || '/';
 
   if (req.method === 'GET' && url === '/health') {
@@ -177,7 +177,7 @@ const server = http.createServer(async (req, res) => {
       const body = await readJsonBody(req);
       const data = await handleRpc(body);
       return sendJson(res, 200, { ok: true, data });
-    } catch (err) {
+    } catch (err: any) {
       return sendJson(res, 500, {
         ok: false,
         error: err instanceof Error ? err.message : String(err),

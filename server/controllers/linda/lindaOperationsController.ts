@@ -49,7 +49,7 @@ export const getLindaMetrics = async (_req: Request, res: Response) => {
         timestamp: new Date().toISOString(),
       },
     });
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({
       success: false,
       error: err instanceof Error ? err.message : 'Failed to fetch Linda metrics',
@@ -77,7 +77,7 @@ export const runLindaScript = async (req: Request, res: Response) => {
       success: result.success,
       data: result,
     });
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({
       success: false,
       error: err instanceof Error ? err.message : 'Failed to execute Linda script',
@@ -99,7 +99,7 @@ export const getLindaFeaturesAndPlaybooks = async (_req: Request, res: Response)
         counts: lindaFeatureCatalog.getCountsSnapshot(),
       },
     });
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({
       success: false,
       error: err instanceof Error ? err.message : 'Failed to load feature catalog',
@@ -119,7 +119,7 @@ export const getLindaOutreachPlan = async (req: Request, res: Response) => {
       success: true,
       data: plan,
     });
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({
       success: false,
       error: err instanceof Error ? err.message : 'Failed to generate outreach plan',
@@ -145,7 +145,7 @@ export const getLindaMasterPosture = async (_req: Request, res: Response) => {
         digest,
       },
     });
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({
       success: false,
       error: err instanceof Error ? err.message : 'Failed to load master posture',
@@ -184,7 +184,7 @@ export const pingLindaSession = async (req: Request, res: Response) => {
           : `Session ${account.phoneNumber} is currently ${live?.engineStatus || 'DISCONNECTED'}. Scan QR or click Connect.`,
       },
     });
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({
       success: false,
       error: err instanceof Error ? err.message : 'Failed to ping session',
@@ -287,7 +287,7 @@ export const toggleLindaCampaignStatus = async (req: Request, res: Response) => 
         },
       });
     }
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({
       success: false,
       error: err instanceof Error ? err.message : 'Failed to update campaign status',

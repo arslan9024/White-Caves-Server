@@ -39,7 +39,7 @@ class CodeAnalysisService {
           }
         }
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error(`Error walking directory ${dir}:`, error.message);
     }
     
@@ -75,7 +75,7 @@ class CodeAnalysisService {
       };
       
       return analysis;
-    } catch (error) {
+    } catch (error: any) {
       console.error(`Error analyzing file ${filePath}:`, error.message);
       return null;
     }

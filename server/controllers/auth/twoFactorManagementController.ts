@@ -70,7 +70,7 @@ export const enable2faHandler =   asyncHandler(async (req: AuthRequest, res: Res
       if (payload.userId !== userId)
         throw new AppError('Token does not match the current user', 403);
       totpSecret = payload.totpSecret;
-    } catch (err) {
+    } catch (err: any) {
       if (err instanceof AppError) throw err;
       throw new AppError('Setup token is invalid or has expired — please restart 2FA setup', 400);
     }

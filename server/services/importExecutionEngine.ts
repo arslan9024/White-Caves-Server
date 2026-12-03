@@ -69,7 +69,7 @@ export async function executeImport(sessionId, rows, options = {}) {
       stats.errors.push({ error: 'Import session not found', sessionId });
       return stats;
     }
-  } catch (error) {
+  } catch (error: any) {
     stats.errors.push({ error: error.message, sessionId });
     return stats;
   }
@@ -263,7 +263,7 @@ export async function executeImport(sessionId, rows, options = {}) {
         }
 
         stats.processedRows++;
-      } catch (error) {
+      } catch (error: any) {
         stats.errors.push({
           rowIndex,
           error: error.message,

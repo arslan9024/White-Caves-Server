@@ -38,8 +38,8 @@ vi.mock('../utils/logger.js', () => ({
 vi.mock('../utils/asyncHandler.js', () => ({
   asyncHandler: (fn: Function) => async (req: unknown, res: unknown, next: unknown) => {
     try {
-      await fn(req, res, next);
-    } catch (err) {
+      await fn(req: any, res: any, next: any);
+    } catch (err: any) {
       (next as Function)(err);
     }
   },

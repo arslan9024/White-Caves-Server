@@ -43,7 +43,7 @@ export function requireKycForRiskyTransaction() {
       }
 
       return next();
-    } catch (err) {
+    } catch (err: any) {
       return next(err);
     }
   };
@@ -70,7 +70,7 @@ export function requireVerifiedKyc(clientIdExtractor?: (req: Request) => string 
       }
 
       next();
-    } catch (error) {
+    } catch (error: any) {
       next(error);
     }
   };

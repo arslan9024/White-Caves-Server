@@ -72,7 +72,7 @@ class CampaignManager {
         default:
           return { processed: false };
       }
-    } catch (error) {
+    } catch (error: any) {
       this.logBot(`Campaign command error: ${error.message}`, 'error');
       return {
         processed: true,
@@ -120,7 +120,7 @@ Example: !create-campaign "D2 Security" "name:D2"`
 
 To start: !start-campaign ${campaign.id}`
       };
-    } catch (error) {
+    } catch (error: any) {
       return {
         processed: true,
         reply: `❌ Failed to create campaign: ${error.message}`
@@ -170,7 +170,7 @@ Example: !start-campaign 507f1f77bcf86cd9`
 
 Use !campaign-stats ${campaignId} to monitor`
       };
-    } catch (error) {
+    } catch (error: any) {
       return {
         processed: true,
         reply: `❌ Failed to start campaign: ${error.message}`
@@ -218,7 +218,7 @@ Use !campaign-stats ${campaignId} to monitor`
 
 To resume: !start-campaign ${campaignId}`
       };
-    } catch (error) {
+    } catch (error: any) {
       return {
         processed: true,
         reply: `❌ Failed to stop campaign: ${error.message}`
@@ -262,7 +262,7 @@ To create: !create-campaign "Name" "filter"`
         processed: true,
         reply
       };
-    } catch (error) {
+    } catch (error: any) {
       return {
         processed: true,
         reply: `❌ Failed to list campaigns: ${error.message}`
@@ -311,7 +311,7 @@ To create: !create-campaign "Name" "filter"`
 📨 Rate: ${stats.messagesPerMinute || 0} msg/min
 ⏰ Avg Interval: ${stats.avgDelaySeconds || 45}s`
       };
-    } catch (error) {
+    } catch (error: any) {
       return {
         processed: true,
         reply: `❌ Failed to get stats: ${error.message}`
@@ -363,7 +363,7 @@ To create: !create-campaign "Name" "filter"`
 ${schedule ? `✅ Next run: ${schedule.nextRun || 'Today 9:00 AM'}` : '⏸️ Not scheduled (paused)'}
 `
       };
-    } catch (error) {
+    } catch (error: any) {
       return {
         processed: true,
         reply: `❌ Failed to get schedule: ${error.message}`

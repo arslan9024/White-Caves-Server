@@ -83,7 +83,7 @@ export const verify2faHandler =   asyncHandler(async (req: RouteRequest, res: Re
         ) {
           throw new AppError('Invalid 2FA challenge token', 401);
         }
-      } catch (err) {
+      } catch (err: any) {
         if (err instanceof AppError) throw err;
         throw new AppError('Invalid or expired 2FA challenge token', 401);
       }

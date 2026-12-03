@@ -75,7 +75,7 @@ export class MorningBriefingScheduler {
           console.log(
             `[MorningBriefing] ${briefing.date}:\n${briefing.summaryLines.join('\n')}`,
           );
-        } catch (err) {
+        } catch (err: any) {
           console.error('[MorningBriefing] Failed to generate briefing:', err);
         }
       },

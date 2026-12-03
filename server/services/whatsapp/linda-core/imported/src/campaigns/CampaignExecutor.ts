@@ -177,7 +177,7 @@ class CampaignExecutor {
             if (contactDetails?.name) {
               contactName = contactDetails.name;
             }
-          } catch (error) {
+          } catch (error: any) {
             logger.warn(`Failed to get contact details: ${error.message}`);
           }
           
@@ -264,7 +264,7 @@ class CampaignExecutor {
           const delay = await campaignMessageDelayer.getMessageDelay();
           await campaignMessageDelayer.wait(delay);
           
-        } catch (error) {
+        } catch (error: any) {
           campaignRateLimiter.recordOutcome(accountPhone, false);
           logger.error(`Error sending to contact ${maskPhone(contact.phone)}: ${error.message}`);
           this.results.failureCount++;
@@ -280,7 +280,7 @@ class CampaignExecutor {
       
       return this.results;
       
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`[${this.executionId}] Campaign execution failed: ${error.message}`);
       this.results.completedAt = new Date();
       this.results.error = error.message;

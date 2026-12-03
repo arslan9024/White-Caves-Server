@@ -167,7 +167,7 @@ export const methodsPart2 = {
       logger.info('Added message to history', { conversationId });
 
       return { success: true, conversationId };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to add to history', { error: error.message });
       throw error;
     }
@@ -212,7 +212,7 @@ export const methodsPart2 = {
       }
 
       return { urgencyLevel };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to detect urgency', { error: error.message });
       return { urgencyLevel: 0.3 };
     }
@@ -266,7 +266,7 @@ export const methodsPart2 = {
         entities: uniqueEntities,  // ← Wrap in object with entities property
         count: uniqueEntities.length
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to extract entities', { error: error.message });
       return { entities: [], count: 0 };  // ← Return object with empty entities array
     }

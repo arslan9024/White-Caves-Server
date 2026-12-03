@@ -39,7 +39,7 @@ function resolveKYCService() {
   return mod.default || mod || KYCService;
 }
 
-router.post('/documents/verify', verifyToken, upload.single('document'), async (req, res) => {
+router.post('/documents/verify', verifyToken, upload.single('document'), async (req: any, res: any) => {
   const { documentType, userId, customerId, approved, confidence, ocrData, rejectionReason } = req.body;
   const documentPath = req.file?.path;
 
@@ -116,13 +116,13 @@ router.post('/documents/verify', verifyToken, upload.single('document'), async (
         status: kycUpdate.documents[kycUpdate.documents.length - 1].status,
       },
     });
-  } catch (error) {
+  } catch (error: any) {
     logger.error(`Document verification error: ${error.message}`, error);
     res.status(500).json({ success: false, message: error.message || 'Failed to verify document' });
   }
 });
 
-router.get('/documents/:documentId/status', verifyToken, async (req, res) => {
+router.get('/documents/:documentId/status', verifyToken, async (req: any, res: any) => {
   try {
     const { documentId } = req.params;
     const KYCProfile = loadKYCProfile();
@@ -144,7 +144,7 @@ router.get('/documents/:documentId/status', verifyToken, async (req, res) => {
         rejectionReason: document.rejectionReason,
       },
     });
-  } catch (error) {
+  } catch (error: any) {
     logger.error(`Error fetching document status: ${error.message}`);
     res.status(500).json({ success: false, message: error.message });
   }
@@ -154,7 +154,7 @@ router.post(
   '/documents/:documentId/approve',
   verifyToken,
   requireRole(['admin', 'compliance_officer']),
-  async (req, res) => {
+  async (req: any, res: any) => {
     try {
       const KYCProfile = loadKYCProfile();
       const profile = await KYCProfile.findOneAndUpdate(
@@ -171,7 +171,7 @@ router.post(
       );
       if (!profile) return res.status(404).json({ success: false, message: 'Document not found' });
       res.json({ success: true, message: 'Document approved successfully', data: profile });
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Error approving document: ${error.message}`);
       res.status(500).json({ success: false, message: error.message });
     }
@@ -182,7 +182,7 @@ router.post(
   '/documents/:documentId/reject',
   verifyToken,
   requireRole(['admin', 'compliance_officer']),
-  async (req, res) => {
+  async (req: any, res: any) => {
     try {
       const KYCProfile = loadKYCProfile();
       const profile = await KYCProfile.findOneAndUpdate(
@@ -199,14 +199,14 @@ router.post(
       );
       if (!profile) return res.status(404).json({ success: false, message: 'Document not found' });
       res.json({ success: true, message: 'Document rejected', data: profile });
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Error rejecting document: ${error.message}`);
       res.status(500).json({ success: false, message: error.message });
     }
   }
 );
 
-router.post('/documents/process', verifyToken, requireRole(['admin', 'compliance_officer']), async (req, res) => {
+router.post('/documents/process', verifyToken, requireRole(['admin', 'compliance_officer']), async (req: any, res: any) => {
   try {
     const { customerId, documentType, filePath } = req.body;
     if (!customerId || !documentType || !filePath) {
@@ -218,13 +218,13 @@ router.post('/documents/process', verifyToken, requireRole(['admin', 'compliance
     const result = await resolveKYCService().processDocumentWithOCR(customerId, documentType, filePath);
     logger.info(`Document processed successfully for ${customerId}: ${documentType}`);
     res.json({ success: true, message: 'Document processed successfully', data: result });
-  } catch (error) {
+  } catch (error: any) {
     logger.error(`Error processing document: ${error.message}`);
     res.status(500).json({ success: false, message: error.message });
   }
 });
 
-router.post('/documents/validate', verifyToken, requireRole(['admin', 'compliance_officer']), async (req, res) => {
+router.post('/documents/validate', verifyToken, requireRole(['admin', 'compliance_officer']), async (req: any, res: any) => {
   try {
     const { documentType, extractedData } = req.body;
     if (!documentType || !extractedData) {
@@ -235,7 +235,7 @@ router.post('/documents/validate', verifyToken, requireRole(['admin', 'complianc
     }
     const validation = resolveKYCService().validateExtractedData(documentType, extractedData);
     res.json({ success: true, message: 'Validation completed', data: validation });
-  } catch (error) {
+  } catch (error: any) {
     logger.error(`Error validating document data: ${error.message}`);
     res.status(500).json({ success: false, message: error.message });
   }
@@ -245,7 +245,7 @@ router.get(
   '/documents/customer/:customerId',
   verifyToken,
   requireRole(['admin', 'compliance_officer', 'sales']),
-  async (req, res) => {
+  async (req: any, res: any) => {
     try {
       const { customerId } = req.params;
       const profile = await loadKYCProfile().findOne({ customerId }).select('documents personalInfo');
@@ -254,7 +254,7 @@ router.get(
         success: true,
         data: { customerId, documents: profile.documents, personalInfo: profile.personalInfo },
       });
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Error fetching customer documents: ${error.message}`);
       res.status(500).json({ success: false, message: error.message });
     }

@@ -78,7 +78,7 @@ export default class OutreachDailyRunner {
     let saved = {};
     try {
       saved = JSON.parse(fs.readFileSync(this.file, 'utf8')) || {};
-    } catch (error) {
+    } catch (error: any) {
       if (error.code !== 'ENOENT') this.print(`⚠️  ${this.file} is unreadable (${error.message}); using defaults.`);
     }
     const { enabled, mode, projects } = this.defaults;
@@ -227,7 +227,7 @@ export default class OutreachDailyRunner {
         await client.sendMessage(`${phoneKey(item.sendTo)}@c.us`, text);
         sent.push(item);
         this.print(`✅ Outreach sent to ${who} (${item.project}).`);
-      } catch (error) {
+      } catch (error: any) {
         notSent.push({ item, reason: error.message });
         this.print(`❌ Outreach to ${who} failed: ${error.message}`);
       }
@@ -241,7 +241,7 @@ export default class OutreachDailyRunner {
     if (statuses.size) {
       try {
         await this.command.writeStatuses(statuses);
-      } catch (error) {
+      } catch (error: any) {
         this.print(`⚠️  Sheet not updated: ${error.message}`);
       }
     }
@@ -269,7 +269,7 @@ export default class OutreachDailyRunner {
         if (ready === false) throw new Error('master is not ready');
       }
       return await this.run(state.mode, state.projects);
-    } catch (error) {
+    } catch (error: any) {
       const left = this.maxAttemptsPerDay - this.attempts.count;
       const message = `Daily outreach not run: ${error.message}.${left > 0 ? ` Retrying in ${Math.round(this.retryMs / MINUTE)} min.` : ' No more attempts today.'}`;
       this.print(message);

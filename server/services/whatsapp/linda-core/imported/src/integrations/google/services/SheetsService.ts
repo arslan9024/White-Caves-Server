@@ -78,7 +78,7 @@ class SheetsService {
       // Test connection with health check
       logger.info('SheetsService initialized successfully');
       return true;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('SheetsService initialization failed', { error: error.message });
       throw errorHandler.handle(error, { service: 'SheetsService', method: 'initialize' });
     }
@@ -139,7 +139,7 @@ class SheetsService {
       });
       
       return data;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to get sheet values', { 
         spreadsheetId, 
         range, 
@@ -176,7 +176,7 @@ class SheetsService {
       // Handle empty cells
       logger.debug('Cell is empty', { spreadsheetId, cellRange });
       return null;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to get cell', { spreadsheetId, cellRange, error: error.message });
       throw errorHandler.handle(error, { 
         service: 'SheetsService', 
@@ -214,7 +214,7 @@ class SheetsService {
       });
       
       return columnValues;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to get column', { spreadsheetId, column, error: error.message });
       throw errorHandler.handle(error, { 
         service: 'SheetsService', 
@@ -251,7 +251,7 @@ class SheetsService {
       });
       
       return values;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to get row', { spreadsheetId, rowNumber, error: error.message });
       throw errorHandler.handle(error, { 
         service: 'SheetsService', 
@@ -297,7 +297,7 @@ class SheetsService {
       });
       
       return filteredRows;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to get filtered values', { spreadsheetId, range, error: error.message });
       throw errorHandler.handle(error, { 
         service: 'SheetsService', 
@@ -366,7 +366,7 @@ class SheetsService {
       });
       
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to append row', { spreadsheetId, error: error.message });
       throw errorHandler.handle(error, { 
         service: 'SheetsService', 
@@ -429,7 +429,7 @@ class SheetsService {
       });
       
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to append rows', { spreadsheetId, error: error.message });
       throw errorHandler.handle(error, { 
         service: 'SheetsService', 
@@ -480,7 +480,7 @@ class SheetsService {
       });
       
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to update cell', { spreadsheetId, cellRange, error: error.message });
       throw errorHandler.handle(error, { 
         service: 'SheetsService', 
@@ -537,7 +537,7 @@ class SheetsService {
       });
       
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to update range', { spreadsheetId, range, error: error.message });
       throw errorHandler.handle(error, { 
         service: 'SheetsService', 
@@ -580,7 +580,7 @@ class SheetsService {
       });
       
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to clear range', { spreadsheetId, range, error: error.message });
       throw errorHandler.handle(error, { 
         service: 'SheetsService', 
@@ -633,7 +633,7 @@ class SheetsService {
       });
       
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to batch update', { spreadsheetId, error: error.message });
       throw errorHandler.handle(error, { 
         service: 'SheetsService', 

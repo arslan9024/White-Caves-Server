@@ -201,7 +201,7 @@ export const webauthnAuthenticateVerifyHandler =   asyncHandler(async (req: Rout
             counter: storedCred.counter + 1,
           },
         });
-      } catch (err) {
+      } catch (err: any) {
         logger.warn('Failed to update webauthn credential counter', err);
       }
     } else {

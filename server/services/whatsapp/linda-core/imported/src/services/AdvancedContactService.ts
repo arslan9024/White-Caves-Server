@@ -44,7 +44,7 @@ class AdvancedContactService {
       }
 
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error blocking contact:`, error.message);
       throw error;
     }
@@ -69,7 +69,7 @@ class AdvancedContactService {
       }
 
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error unblocking contact:`, error.message);
       throw error;
     }
@@ -89,7 +89,7 @@ class AdvancedContactService {
       const blocked = contact.isBlocked || false;
       this.logger.log(`🔍 Contact is ${blocked ? 'blocked' : 'not blocked'}`);
       return blocked;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error checking block status:`, error.message);
       return false;
     }
@@ -109,7 +109,7 @@ class AdvancedContactService {
       const aboutText = await contact.getAbout();
       this.logger.log(`📝 Contact status: ${aboutText || 'N/A'}`);
       return aboutText || null;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error getting contact status:`, error.message);
       return null;
     }
@@ -129,7 +129,7 @@ class AdvancedContactService {
       const picUrl = await contact.getProfilePicUrl();
       this.logger.log(`🖼️  Profile picture URL retrieved`);
       return picUrl || null;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error getting profile picture:`, error.message);
       return null;
     }
@@ -149,7 +149,7 @@ class AdvancedContactService {
       const commonGroups = await contact.getCommonGroups();
       this.logger.log(`👥 Found ${commonGroups?.length || 0} common groups`);
       return commonGroups || [];
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error getting common groups:`, error.message);
       return [];
     }
@@ -169,7 +169,7 @@ class AdvancedContactService {
       const chat = await contact.getChat();
       this.logger.log(`💬 Chat with contact retrieved`);
       return chat || null;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error getting chat with contact:`, error.message);
       return null;
     }
@@ -193,7 +193,7 @@ class AdvancedContactService {
       const isRegistered = await this.botManager.client.isRegisteredUser(phoneNumber);
       this.logger.log(`📱 Phone ${phoneNumber} is ${isRegistered ? 'registered' : 'not registered'} on WhatsApp`);
       return isRegistered || false;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error checking WhatsApp registration:`, error.message);
       return false;
     }
@@ -221,7 +221,7 @@ class AdvancedContactService {
 
       this.logger.log(`📱 Contact has ${deviceCount} linked devices`);
       return deviceCount;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error getting device count:`, error.message);
       return 0;
     }
@@ -243,7 +243,7 @@ class AdvancedContactService {
         `${isBusiness ? '💼' : '👤'} Contact is ${isBusiness ? 'business' : 'personal'} account`
       );
       return isBusiness;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error checking business status:`, error.message);
       return false;
     }
@@ -265,7 +265,7 @@ class AdvancedContactService {
         `${isEnterprise ? '🏢' : '👤'} Contact is ${isEnterprise ? 'enterprise' : 'regular'} account`
       );
       return isEnterprise;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error checking enterprise status:`, error.message);
       return false;
     }
@@ -284,7 +284,7 @@ class AdvancedContactService {
       const blockedContacts = await this.botManager.client.getBlockedContacts();
       this.logger.log(`🚫 Retrieved ${blockedContacts?.length || 0} blocked contacts`);
       return blockedContacts || [];
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error getting blocked contacts:`, error.message);
       return [];
     }
@@ -319,7 +319,7 @@ class AdvancedContactService {
         linkedDevices: deviceCount,
         isMe: contact.isMe || false,
       };
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error getting contact info:`, error.message);
       return null;
     }
@@ -348,7 +348,7 @@ class AdvancedContactService {
         canSend: isRegistered,
         checkedAt: new Date(),
       };
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error verifying contact:`, error.message);
       return {
         phoneNumber,
@@ -374,7 +374,7 @@ class AdvancedContactService {
 
       this.logger.log(`🚫 Retrieved ${blockedList.length} blocked contacts from database`);
       return blockedList;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error getting blocked contacts list:`, error.message);
       return [];
     }
@@ -409,7 +409,7 @@ class AdvancedContactService {
         },
         { upsert: true }
       );
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`Error logging blocked contact:`, error.message);
     }
   }

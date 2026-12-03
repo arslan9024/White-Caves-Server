@@ -160,7 +160,7 @@ async function openAITranslate(text: string): Promise<string> {
             const content = parsed.choices?.[0]?.message?.content;
             if (!content) return reject(new Error('Empty response from OpenAI'));
             resolve(content);
-          } catch (e) {
+          } catch (e: any) {
             reject(e);
           }
         });
@@ -231,7 +231,7 @@ export async function generateMultiLangContract(
     try {
       arabicContent = await openAITranslate(input.content);
       translatedBy  = 'ai_openai';
-    } catch (err) {
+    } catch (err: any) {
       console.warn('[MultiLangContract] OpenAI error, falling back to clause bank:', err instanceof Error ? err.message : err);
       arabicContent = clauseBankTranslate(input.content);
       translatedBy  = 'clause_bank';

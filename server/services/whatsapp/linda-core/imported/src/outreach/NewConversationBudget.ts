@@ -86,7 +86,7 @@ export class NewConversationBudget {
     try {
       const data = JSON.parse(fs.readFileSync(this.file, 'utf8'));
       this.entries = Array.isArray(data?.entries) ? data.entries.filter(entry => entry?.account && entry?.phone) : [];
-    } catch (error) {
+    } catch (error: any) {
       if (error.code !== 'ENOENT') throw new Error(`New-conversation ledger is unreadable (${this.file}): ${error.message}`);
       this.entries = [];
     }

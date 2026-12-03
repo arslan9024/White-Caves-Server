@@ -216,7 +216,7 @@ export async function executeLindaOutreachHelper(pool: any, input: {
           nextSendEtaSeconds: Math.round(delayMs / 1000),
           timestamp: new Date().toISOString(),
         });
-      } catch (err) {
+      } catch (err: any) {
         const errMsg = err instanceof Error ? err.message : 'Send failed';
         const isRateOrForbidden = /\b(429|403|rate.?limit|forbidden)\b/i.test(errMsg);
         consecutiveRateLimitErrors = isRateOrForbidden ? consecutiveRateLimitErrors + 1 : 0;

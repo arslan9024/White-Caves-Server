@@ -45,7 +45,7 @@ export function savePoolAccountsConfig(accounts: PoolAccountConfig[]): void {
       version: '3.1.0',
     };
     fs.writeFileSync(configPath, JSON.stringify(payload, null, 2), 'utf8');
-  } catch (err) {
+  } catch (err: any) {
     log.error('Failed saving whatsapp-accounts.json', err);
   }
 }
@@ -73,7 +73,7 @@ export function loadPoolAccountsConfig(): PoolAccountConfig[] {
         });
       }
     }
-  } catch (err) {
+  } catch (err: any) {
     log.warn('Failed reading whatsapp-accounts.json, using canonical 10-SIM defaults', err);
   }
   return DEFAULT_10_SIM_ACCOUNTS;

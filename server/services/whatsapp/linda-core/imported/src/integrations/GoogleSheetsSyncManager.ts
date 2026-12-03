@@ -106,7 +106,7 @@ export class GoogleSheetsSyncManager {
 
       logger.info(`📊 Synced ${batch.length} lead updates to Google Sheets CRM`);
       return { syncedCount: batch.length, success: true };
-    } catch (err) {
+    } catch (err: any) {
       logger.warn(`Failed to sync batch to Google Sheets: ${err.message}`);
       // Re-queue items that failed to ensure zero data loss
       this.syncQueue.unshift(...batch);

@@ -31,7 +31,7 @@ export async function createPropertyIndexes() {
     await Property.collection.createIndex({ status: 1 });
 
     console.log('[Database] ✓ Property field indexes created');
-  } catch (err) {
+  } catch (err: any) {
     console.error('[Database] Error creating property indexes:', err);
   }
 }
@@ -60,7 +60,7 @@ export async function createLeadIndexes() {
     await Lead.collection.createIndex({ createdAt: -1 });
 
     console.log('[Database] ✓ Lead field indexes created');
-  } catch (err) {
+  } catch (err: any) {
     console.error('[Database] Error creating lead indexes:', err);
   }
 }
@@ -87,7 +87,7 @@ export async function createAgentIndexes() {
     await Agent.collection.createIndex({ email: 1 });
 
     console.log('[Database] ✓ Agent field indexes created');
-  } catch (err) {
+  } catch (err: any) {
     console.error('[Database] Error creating agent indexes:', err);
   }
 }

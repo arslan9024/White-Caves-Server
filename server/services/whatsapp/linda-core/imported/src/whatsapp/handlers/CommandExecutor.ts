@@ -48,7 +48,7 @@ class CommandExecutor {
       this.initialized = true;
       this.logger.info('Command Executor initialized successfully');
       return { success: true, message: 'Command executor ready' };
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error('Failed to initialize command executor', { error: error.message });
       throw error;
     }
@@ -294,7 +294,7 @@ class CommandExecutor {
       });
 
       return result;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error('Command execution failed', { error: error.message });
       return {
         success: false,
@@ -854,7 +854,7 @@ class CommandExecutor {
         suggestions,
         primary: suggestions[0] || null
       };
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error('Failed to suggest command', { error: error.message });
       return { intent, suggestions: [], error: error.message };
     }

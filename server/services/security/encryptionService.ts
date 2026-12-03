@@ -33,7 +33,7 @@ export const encrypt = (plaintext) => {
     const authTag = cipher.getAuthTag();
     
     return `${iv.toString('hex')}:${authTag.toString('hex')}:${encrypted}`;
-  } catch (error) {
+  } catch (error: any) {
     console.error('[EncryptionService] Encryption error:', error.message);
     throw new Error('Encryption failed');
   }
@@ -60,7 +60,7 @@ export const decrypt = (ciphertext) => {
     decrypted += decipher.final('utf8');
     
     return decrypted;
-  } catch (error) {
+  } catch (error: any) {
     console.error('[EncryptionService] Decryption error:', error.message);
     throw new Error('Decryption failed');
   }
@@ -89,7 +89,7 @@ export const decryptObject = (obj, fieldsToDecrypt) => {
     if (decrypted[field] && typeof decrypted[field] === 'string' && decrypted[field].includes(':')) {
       try {
         decrypted[field] = decrypt(decrypted[field]);
-      } catch (e) {
+      } catch (e: any) {
         console.warn(`[EncryptionService] Could not decrypt field: ${field}`);
       }
     }

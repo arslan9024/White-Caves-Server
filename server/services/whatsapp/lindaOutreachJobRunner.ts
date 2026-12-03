@@ -98,7 +98,7 @@ export function startBackgroundOutreachJob<T extends { sent?: number; sentCount?
         dailyTarget: total,
         timestamp: record.completedAt,
       });
-    } catch (err) {
+    } catch (err: any) {
       record.status = 'failed';
       record.errorCount += 1;
       record.error = err instanceof Error ? err.message : String(err);
@@ -259,7 +259,7 @@ export function startLindaPairedSessionAutoReconnect(): void {
           if (!isIsolatedWorkerMode()) cleanStaleChromiumLocks(acc.phoneNumber);
           log.info(`Auto-reconnecting saved Linda WhatsApp session ${acc.phoneNumber} (${acc.displayName})...`);
           await lindaMultiSimPool.connectAccount(acc.phoneNumber);
-        } catch (err) {
+        } catch (err: any) {
           log.warn(`Auto-reconnect failed for ${acc.phoneNumber}:`, err instanceof Error ? err.message : err);
         }
       }

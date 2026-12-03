@@ -67,7 +67,7 @@ export async function getExchangeRates(forceRefresh = false): Promise<RateCache>
 
         return rateCache;
       }
-    } catch (error) {
+    } catch (error: any) {
       logger.warn(
         '[ExchangeRateService] Failed to fetch live exchange rates, falling back to static rates',
         {

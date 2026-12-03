@@ -56,7 +56,7 @@ class ReactionTracker {
       const result = this.memoryStore.trackReaction(reaction);
       this.logger.log(`📊 Reaction tracked in memory: ${reaction.reaction} from ${reaction.from}`);
       return result;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error tracking reaction:`, error.message);
       return null;
     }
@@ -85,7 +85,7 @@ class ReactionTracker {
       const reactions = this.memoryStore.getReactionsForMessage(messageId);
       this.logger.log(`📊 Found ${reactions.length} reactions in memory for message ${messageId}`);
       return reactions;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error getting message reactions:`, error.message);
       return [];
     }
@@ -180,7 +180,7 @@ class ReactionTracker {
         topEmoji: Object.entries(emojiCount).sort((a, b) => b[1] - a[1])[0],
         recentReactions: reactions.slice(0, 10),
       };
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error getting chat reaction stats:`, error.message);
       return null;
     }
@@ -211,7 +211,7 @@ class ReactionTracker {
 
       this.logger.log(`📊 Found ${mostReacted.length} most reacted messages`);
       return mostReacted;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error getting most reacted messages:`, error.message);
       return [];
     }
@@ -248,7 +248,7 @@ class ReactionTracker {
       }
 
       return null;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error getting favorite emoji:`, error.message);
       return null;
     }
@@ -296,7 +296,7 @@ class ReactionTracker {
         topEmoji: Object.entries(emojiBreakdown).sort((a, b) => b[1] - a[1])[0],
         reportGeneratedAt: new Date(),
       };
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`❌ Error generating report:`, error.message);
       return null;
     }

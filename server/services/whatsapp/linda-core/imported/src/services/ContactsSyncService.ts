@@ -19,7 +19,7 @@ class ContactsSyncService {
   async initialize() {
     try {
       console.log('✅ ContactsSyncService initialized');
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error initializing ContactsSyncService:', error);
       throw error;
     }
@@ -35,7 +35,7 @@ class ContactsSyncService {
       const cleanPhone = this._normalizePhone(phoneNumber);
       const contact = await ContactReference.findOne({ phoneNumber: cleanPhone });
       return !!contact;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error checking phone existence:', error);
       return false;
     }
@@ -59,7 +59,7 @@ class ContactsSyncService {
       }
       
       return contact;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error getting contact reference:', error);
       return null;
     }
@@ -100,7 +100,7 @@ class ContactsSyncService {
       await contact.save();
       console.log(`✅ Created contact reference: ${cleanPhone}`);
       return contact;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error creating contact reference:', error);
       throw error;
     }
@@ -133,7 +133,7 @@ class ContactsSyncService {
         console.log(`✅ Updated sync status for: ${cleanPhone}`);
       }
       return contact;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error updating sync status:', error);
       throw error;
     }
@@ -154,7 +154,7 @@ class ContactsSyncService {
         .limit(limit);
 
       return contacts;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error getting unsynced contacts:', error);
       return [];
     }
@@ -180,7 +180,7 @@ class ContactsSyncService {
         .limit(50);
 
       return contacts;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error getting contacts needing refresh:', error);
       return [];
     }
@@ -209,7 +209,7 @@ class ContactsSyncService {
       );
 
       return contact;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error updating cached details:', error);
       throw error;
     }
@@ -231,7 +231,7 @@ class ContactsSyncService {
         .limit(100);
 
       return contacts;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error getting recent interactions:', error);
       return [];
     }
@@ -251,7 +251,7 @@ class ContactsSyncService {
         console.log(`✅ Deleted contact reference: ${cleanPhone}`);
       }
       return deleted;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error deleting contact:', error);
       throw error;
     }
@@ -273,7 +273,7 @@ class ContactsSyncService {
         unsyncedContacts: unsynced,
         syncPercentage: total > 0 ? Math.round((synced / total) * 100) : 0,
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error getting statistics:', error);
       return null;
     }
@@ -307,7 +307,7 @@ class ContactsSyncService {
 
       console.log(`✅ Cleanup complete: removed ${removed} duplicate entries`);
       return { duplicatesRemoved: removed };
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error during cleanup:', error);
       return { error: error.message };
     }

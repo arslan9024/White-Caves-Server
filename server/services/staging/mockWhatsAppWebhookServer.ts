@@ -10,7 +10,7 @@ const PORT = parseInt(process.env.MOCK_WHATSAPP_PORT || '8085', 10);
 const TARGET_API_URL = process.env.TARGET_API_URL || 'http://localhost:5001/api/whatsapp/webhook';
 const VERIFY_TOKEN = process.env.WHATSAPP_VERIFY_TOKEN || 'white_caves_staging_token';
 
-const server = http.createServer((req, res) => {
+const server = http.createServer((req: any, res: any) => {
   const url = new URL(req.url || '/', `http://localhost:${PORT}`);
 
   // Meta Webhook Verification challenge

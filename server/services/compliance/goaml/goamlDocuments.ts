@@ -36,7 +36,7 @@ module.exports = {
       logger.info(`${documents.length} documents uploaded to registration ${registrationId}`);
 
       return registration;
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Error uploading documents: ${error.message}`);
       throw error;
     }

@@ -17,7 +17,7 @@ const ALLOWED_TENANCY_STATUSES = [
   'archived',
 ];
 
-router.post('/:propertyId/inventory', async (req, res) => {
+router.post('/:propertyId/inventory', async (req: any, res: any) => {
   try {
     const { propertyId } = req.params;
     let inventory = await PropertyInventory.findOne({ propertyId });
@@ -32,13 +32,13 @@ router.post('/:propertyId/inventory', async (req, res) => {
     }
 
     res.json({ success: true, data: inventory });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error managing inventory:', error);
     res.status(500).json({ error: 'Failed to manage inventory' });
   }
 });
 
-router.patch('/:propertyId/status', async (req, res) => {
+router.patch('/:propertyId/status', async (req: any, res: any) => {
   try {
     const { propertyId } = req.params;
     const { status, visibleTo, notes } = req.body;
@@ -70,13 +70,13 @@ router.patch('/:propertyId/status', async (req, res) => {
 
     await inventory.save();
     res.json({ success: true, message: 'Property status updated', data: inventory });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error updating property status:', error);
     res.status(500).json({ error: 'Failed to update status' });
   }
 });
 
-router.post('/:propertyId/grant-access', async (req, res) => {
+router.post('/:propertyId/grant-access', async (req: any, res: any) => {
   try {
     const { propertyId } = req.params;
     const { agentId, accessLevel, grantedBy } = req.body;
@@ -102,13 +102,13 @@ router.post('/:propertyId/grant-access', async (req, res) => {
 
     await inventory.save();
     res.json({ success: true, message: 'Property access granted', data: inventory });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error granting access:', error);
     res.status(500).json({ error: 'Failed to grant access' });
   }
 });
 
-router.get('/mary/visible-properties', async (req, res) => {
+router.get('/mary/visible-properties', async (req: any, res: any) => {
   try {
     const properties = await PropertyInventory.find({ 'visibleTo.mary': true })
       .populate('propertyId')
@@ -118,13 +118,13 @@ router.get('/mary/visible-properties', async (req, res) => {
       .sort({ createdAt: -1 });
 
     res.json({ success: true, data: properties, count: properties.length });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error fetching properties:', error);
     res.status(500).json({ error: 'Failed to fetch properties' });
   }
 });
 
-router.get('/agent/:agentId/properties', async (req, res) => {
+router.get('/agent/:agentId/properties', async (req: any, res: any) => {
   try {
     const { agentId } = req.params;
     const properties = await PropertyInventory.find({ 'assignedAgents.agentId': agentId })
@@ -134,13 +134,13 @@ router.get('/agent/:agentId/properties', async (req, res) => {
       .sort({ createdAt: -1 });
 
     res.json({ success: true, data: properties, count: properties.length });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error fetching agent properties:', error);
     res.status(500).json({ error: 'Failed to fetch properties' });
   }
 });
 
-router.get('/:propertyId', async (req, res) => {
+router.get('/:propertyId', async (req: any, res: any) => {
   try {
     const { propertyId } = req.params;
     const inventory = await PropertyInventory.findOne({ propertyId })
@@ -155,7 +155,7 @@ router.get('/:propertyId', async (req, res) => {
     }
 
     res.json({ success: true, data: inventory });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error fetching inventory:', error);
     res.status(500).json({ error: 'Failed to fetch inventory' });
   }

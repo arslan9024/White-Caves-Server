@@ -43,7 +43,7 @@ class AnalyticsService {
         areaAnalytics,
         generatedAt: new Date().toISOString()
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error getting overall stats:', error);
       throw new Error(`Failed to get overall stats: ${error.message}`);
     }
@@ -92,7 +92,7 @@ class AnalyticsService {
         totalPortfolioValue,
         occupancyRate
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error getting key metrics:', error);
       throw new Error(`Failed to get key metrics: ${error.message}`);
     }
@@ -122,7 +122,7 @@ class AnalyticsService {
       };
 
       return distribution;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error getting property distribution:', error);
       throw new Error(`Failed to get property distribution: ${error.message}`);
     }
@@ -198,7 +198,7 @@ class AnalyticsService {
         maxPrice,
         medianPrice
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error getting pricing analytics:', error);
       throw new Error(`Failed to get pricing analytics: ${error.message}`);
     }
@@ -246,7 +246,7 @@ class AnalyticsService {
         availableForLeaseCount,
         statusBreakdown
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error getting occupancy metrics:', error);
       throw new Error(`Failed to get occupancy metrics: ${error.message}`);
     }

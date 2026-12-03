@@ -16,7 +16,7 @@ const router = express.Router();
  * POST /recruitment/conversations/:candidateId/analyze
  * Analyze single conversation history and return metrics
  */
-router.post('/conversations/:candidateId/analyze', async (req, res) => {
+router.post('/conversations/:candidateId/analyze', async (req: any, res: any) => {
   try {
     const { candidateId } = req.params;
     const { messages } = req.body;
@@ -49,7 +49,7 @@ router.post('/conversations/:candidateId/analyze', async (req, res) => {
         analyzedAt: new Date(),
       },
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Conversation analysis error:', error);
     return res.status(500).json({
       error: 'Failed to analyze conversation',
@@ -62,7 +62,7 @@ router.post('/conversations/:candidateId/analyze', async (req, res) => {
  * POST /recruitment/leads/:candidateId/calculate-score
  * Calculate comprehensive lead score combining resume + conversation
  */
-router.post('/leads/:candidateId/calculate-score', async (req, res) => {
+router.post('/leads/:candidateId/calculate-score', async (req: any, res: any) => {
   try {
     const { candidateId } = req.params;
     const { resumeScore, conversationMessages, jobId } = req.body;
@@ -80,7 +80,7 @@ router.post('/leads/:candidateId/calculate-score', async (req, res) => {
         where: { candidateId, jobId: jobId || null },
         orderBy: { createdAt: 'desc' },
       });
-    } catch (e) {
+    } catch (e: any) {
       // LeadScore table may not exist yet
       console.warn('LeadScore table not found, continuing without velocity');
     }
@@ -118,7 +118,7 @@ router.post('/leads/:candidateId/calculate-score', async (req, res) => {
       leadScore,
       savedToDatabase: !!jobId,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Lead score calculation error:', error);
     return res.status(500).json({
       error: 'Failed to calculate lead score',

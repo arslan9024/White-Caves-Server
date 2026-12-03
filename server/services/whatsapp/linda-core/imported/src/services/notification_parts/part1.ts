@@ -39,7 +39,7 @@ export const methodsPart1 = {
       const rule = new Rule(data);
       await rule.save();
       return { success: true, rule, ruleId: rule.ruleId };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -58,7 +58,7 @@ export const methodsPart1 = {
 
       if (!rule) return { success: false, error: 'Rule not found' };
       return { success: true, rule };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -82,7 +82,7 @@ export const methodsPart1 = {
       ]);
 
       return { success: true, rules, total, page, limit, pages: Math.ceil(total / limit) };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -102,7 +102,7 @@ export const methodsPart1 = {
       Object.assign(rule, updates);
       await rule.save();
       return { success: true, rule };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -118,7 +118,7 @@ export const methodsPart1 = {
 
       if (!result) return { success: false, error: 'Rule not found' };
       return { success: true, deleted: result.ruleId };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -131,7 +131,7 @@ export const methodsPart1 = {
       res.rule.active = !res.rule.active;
       await res.rule.save();
       return { success: true, rule: res.rule, active: res.rule.active };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -165,7 +165,7 @@ export const methodsPart1 = {
       });
 
       return { success: true, notification, notificationId: notification.notificationId };
-    } catch (error) {
+    } catch (error: any) {
       if (error.code === 11000) {
         return { success: true, deduplicated: true, message: 'Duplicate notification prevented' };
       }
@@ -184,7 +184,7 @@ export const methodsPart1 = {
 
       if (!notification) return { success: false, error: 'Notification not found' };
       return { success: true, notification };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -212,7 +212,7 @@ export const methodsPart1 = {
       ]);
 
       return { success: true, notifications, total, page, limit, pages: Math.ceil(total / limit) };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -233,7 +233,7 @@ export const methodsPart1 = {
       await this._log(res.notification._id, res.notification.ruleId, 'cancelled', { reason });
 
       return { success: true, notification: res.notification };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -249,7 +249,7 @@ export const methodsPart1 = {
       });
 
       return { success: true, notification: res.notification };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -265,7 +265,7 @@ export const methodsPart1 = {
       });
 
       return { success: true, notification: res.notification, snoozedUntil: res.notification.snoozedUntil };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }

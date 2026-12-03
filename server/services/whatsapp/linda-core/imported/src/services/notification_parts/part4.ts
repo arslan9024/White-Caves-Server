@@ -72,7 +72,7 @@ export const methodsPart4 = {
           pending: byStatus.pending || 0
         }
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -117,7 +117,7 @@ export const methodsPart4 = {
           daily
         }
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -139,7 +139,7 @@ export const methodsPart4 = {
       };
 
       return { success: true, notifications, stats, phone };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -165,7 +165,7 @@ export const methodsPart4 = {
       }));
 
       return { success: true, performance, totalRules: rules.length };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -190,7 +190,7 @@ export const methodsPart4 = {
         + `\n━━━━━━━━━━━━━━━━━━━\n`
         + `📡 By Channel:\n`
         + Object.entries(s.byChannel || {}).map(([k, v]) => `  • ${k}: ${v}`).join('\n');
-    } catch (error) {
+    } catch (error: any) {
       return `❌ Error: ${error.message}`;
     }
   },
@@ -267,7 +267,7 @@ export const methodsPart4 = {
       }
 
       return { success: true, created, skipped, total: defaults.length };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }

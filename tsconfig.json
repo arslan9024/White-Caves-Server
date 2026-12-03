@@ -14,7 +14,9 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "declaration": false,
-    "sourceMap": false
+    "sourceMap": false,
+    "incremental": true,
+    "tsBuildInfoFile": "./node_modules/.cache/tsconfig.tsbuildinfo"
   },
   "include": ["server/**/*.ts", "server/**/*.d.ts", "api/**/*.ts"],
   "exclude": ["server/**/*.test.ts", "server/**/*.spec.ts"]

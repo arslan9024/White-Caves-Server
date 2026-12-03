@@ -393,7 +393,7 @@ async function createIndexes() {
     await ContactReference.collection.createIndex({ syncedToGoogle: 1, createdAt: -1 });
     
     console.log('✅ Database indexes created');
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error creating indexes:', error.message);
   }
 }

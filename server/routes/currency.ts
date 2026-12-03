@@ -29,7 +29,7 @@ router.get('/rates', (_req: Request, res: Response) => {
       success: true,
       data: rates,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: 'Failed to fetch exchange rates' });
   }
 });
@@ -45,7 +45,7 @@ router.get('/supported', (_req: Request, res: Response) => {
       success: true,
       data: currencies,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: 'Failed to fetch currencies' });
   }
 });
@@ -96,7 +96,7 @@ router.get('/convert', (req: Request, res: Response) => {
         rateUpdatedAt: rates.updatedAt,
       },
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: 'Conversion failed' });
   }
 });
@@ -143,7 +143,7 @@ router.get('/to-aed', (req: Request, res: Response) => {
         display,
       },
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: 'Conversion failed' });
   }
 });

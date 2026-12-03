@@ -8,7 +8,7 @@ import { seedAllDemoData } from '../seeds/demoDataSeeder.js';
 
 const router = express.Router();
 
-router.get('/tenancy', requirePermission('view_deals'), async (req, res) => {
+router.get('/tenancy', requirePermission('view_deals'), async (req: any, res: any) => {
   try {
     const { status, brokerId, isDemo, page = 1, limit = 20 } = req.query;
     const query = {};
@@ -29,36 +29,36 @@ router.get('/tenancy', requirePermission('view_deals'), async (req, res) => {
       data: deals,
       pagination: { page: parseInt(page), limit: parseInt(limit), total, pages: Math.ceil(total / parseInt(limit)) }
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/tenancy/:dealNumber', requirePermission('view_deals'), async (req, res) => {
+router.get('/tenancy/:dealNumber', requirePermission('view_deals'), async (req: any, res: any) => {
   try {
     const deal = await TenancyDeal.findOne({ dealNumber: req.params.dealNumber });
     if (!deal) {
       return res.status(404).json({ success: false, error: 'Deal not found' });
     }
     res.json({ success: true, data: deal });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.post('/tenancy', requirePermission('manage_deals'), async (req, res) => {
+router.post('/tenancy', requirePermission('manage_deals'), async (req: any, res: any) => {
   try {
     const dealNumber = await TenancyDeal.generateDealNumber();
     // Schema validation enforced for payload
     const deal = new TenancyDeal({ ...req.body, dealNumber });
     await deal.save();
     res.status(201).json({ success: true, data: deal });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.put('/tenancy/:dealNumber/status', async (req, res) => {
+router.put('/tenancy/:dealNumber/status', async (req: any, res: any) => {
   try {
     const { status, notes, actor } = req.body;
     const deal = await TenancyDeal.findOne({ dealNumber: req.params.dealNumber });
@@ -77,12 +77,12 @@ router.put('/tenancy/:dealNumber/status', async (req, res) => {
     
     await deal.save();
     res.json({ success: true, data: deal });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/sales', requirePermission('view_deals'), async (req, res) => {
+router.get('/sales', requirePermission('view_deals'), async (req: any, res: any) => {
   try {
     const { status, dealType, brokerId, isDemo, page = 1, limit = 20 } = req.query;
     const query = {};
@@ -104,36 +104,36 @@ router.get('/sales', requirePermission('view_deals'), async (req, res) => {
       data: deals,
       pagination: { page: parseInt(page), limit: parseInt(limit), total, pages: Math.ceil(total / parseInt(limit)) }
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/sales/:dealNumber', requirePermission('view_deals'), async (req, res) => {
+router.get('/sales/:dealNumber', requirePermission('view_deals'), async (req: any, res: any) => {
   try {
     const deal = await SalesDeal.findOne({ dealNumber: req.params.dealNumber });
     if (!deal) {
       return res.status(404).json({ success: false, error: 'Deal not found' });
     }
     res.json({ success: true, data: deal });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.post('/sales', async (req, res) => {
+router.post('/sales', async (req: any, res: any) => {
   try {
     const dealType = req.body.dealType || 'secondary';
     const dealNumber = await SalesDeal.generateDealNumber(dealType);
     const deal = new SalesDeal({ ...req.body, dealNumber });
     await deal.save();
     res.status(201).json({ success: true, data: deal });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.put('/sales/:dealNumber/status', async (req, res) => {
+router.put('/sales/:dealNumber/status', async (req: any, res: any) => {
   try {
     const { status, notes, actor } = req.body;
     const deal = await SalesDeal.findOne({ dealNumber: req.params.dealNumber });
@@ -152,12 +152,12 @@ router.put('/sales/:dealNumber/status', async (req, res) => {
     
     await deal.save();
     res.json({ success: true, data: deal });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/demo', async (req, res) => {
+router.get('/demo', async (req: any, res: any) => {
   try {
     const { category, type } = req.query;
     const query = { isActive: true };
@@ -166,21 +166,21 @@ router.get('/demo', async (req, res) => {
     
     const demoData = await DemoData.find(query);
     res.json({ success: true, data: demoData });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.post('/demo/seed', async (req, res) => {
+router.post('/demo/seed', async (req: any, res: any) => {
   try {
     const results = await seedAllDemoData();
     res.json({ success: true, message: 'Demo data seeded successfully', data: results });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/stats', async (req, res) => {
+router.get('/stats', async (req: any, res: any) => {
   try {
     const [tenancyStats, salesStats] = await Promise.all([
       TenancyDeal.aggregate([
@@ -198,7 +198,7 @@ router.get('/stats', async (req, res) => {
         sales: salesStats
       }
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });

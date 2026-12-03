@@ -65,7 +65,7 @@ export async function listPlansHelper(svc, filter = {}) {
         aiImproved: p.metadata.aiImproved || false,
         preview: p.preview,
       }));
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to list plans', { error: error.message });
       throw error;
     }
@@ -134,7 +134,7 @@ export async function searchPlansHelper(svc, query) {
       logger.info(`Search "${query}" returned ${results.length} results`);
 
       return results;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Plan search failed', { error: error.message });
       throw error;
     }
@@ -162,7 +162,7 @@ export async function mergePlansHelper(svc, planIds, outputFilename, metadata = 
             id: planId,
             title: plan.metadata.title,
           });
-        } catch (error) {
+        } catch (error: any) {
           logger.warn(`Failed to merge plan ${planId}`, { error: error.message });
         }
       }
@@ -173,7 +173,7 @@ export async function mergePlansHelper(svc, planIds, outputFilename, metadata = 
         ...sourceMetadata,
         tags: ['merged', ...(metadata.tags || [])],
       });
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Plan merge failed', { error: error.message });
       throw error;
     }
@@ -224,7 +224,7 @@ export async function getPlanStatsHelper(svc, ) {
       logger.info('Plan statistics calculated');
 
       return stats;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to calculate plan stats', { error: error.message });
       throw error;
     }

@@ -73,7 +73,7 @@ export class LindaConversationLearner {
           lastUpdated: new Date().toISOString()
         }, null, 2));
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error(`Failed to initialize conversation logs: ${error.message}`);
     }
   }
@@ -95,7 +95,7 @@ export class LindaConversationLearner {
 
       await this.appendToFile(this.conversationFile, logEntry);
       await this.updateStatistics({ conversations: 1, user: data.phoneNumber });
-    } catch (error) {
+    } catch (error: any) {
       console.error(`Failed to log conversation: ${error.message}`);
     }
   }
@@ -116,7 +116,7 @@ export class LindaConversationLearner {
 
       await this.appendToFile(this.commandFile, logEntry);
       await this.updateStatistics({ commands: 1, user: data.phoneNumber });
-    } catch (error) {
+    } catch (error: any) {
       console.error(`Failed to log command: ${error.message}`);
     }
   }
@@ -137,7 +137,7 @@ export class LindaConversationLearner {
 
       await this.appendToFile(this.feedbackFile, logEntry);
       await this.updateStatistics({ feedback: 1, user: data.phoneNumber });
-    } catch (error) {
+    } catch (error: any) {
       console.error(`Failed to log feedback: ${error.message}`);
     }
   }
@@ -158,7 +158,7 @@ export class LindaConversationLearner {
 
       await this.appendToFile(this.learningFile, logEntry);
       await this.updateStatistics({ learning: 1, user: data.phoneNumber });
-    } catch (error) {
+    } catch (error: any) {
       console.error(`Failed to log learning: ${error.message}`);
     }
   }
@@ -172,7 +172,7 @@ export class LindaConversationLearner {
         const line = JSON.stringify(data) + '\n';
         fs.appendFileSync(filePath, line);
         resolve();
-      } catch (error) {
+      } catch (error: any) {
         reject(error);
       }
     });
@@ -227,7 +227,7 @@ export class LindaConversationLearner {
 
       // Write back
       fs.writeFileSync(this.statsFile, JSON.stringify(stats, null, 2));
-    } catch (error) {
+    } catch (error: any) {
       console.error(`Failed to update statistics: ${error.message}`);
     }
   }
@@ -258,7 +258,7 @@ export class LindaConversationLearner {
         feedbackCount: stats.totalFeedback || 0,
         lastUpdated: stats.lastUpdated
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error(`Failed to get statistics: ${error.message}`);
       return {};
     }
@@ -309,7 +309,7 @@ export class LindaConversationLearner {
         .map(line => JSON.parse(line))
         .filter(entry => entry.phoneNumber === phoneNumber)
         .slice(-limit);
-    } catch (error) {
+    } catch (error: any) {
       console.error(`Failed to get user conversations: ${error.message}`);
       return [];
     }
@@ -338,7 +338,7 @@ export class LindaConversationLearner {
         .sort((a, b) => b[1] - a[1])
         .slice(0, limit)
         .map(([question, count]) => ({ question, count }));
-    } catch (error) {
+    } catch (error: any) {
       console.error(`Failed to get common questions: ${error.message}`);
       return [];
     }
@@ -373,7 +373,7 @@ export class LindaConversationLearner {
       const ratio = total > 0 ? Math.round((positive / total) * 100) : 0;
 
       return { positive, negative, ratio, total };
-    } catch (error) {
+    } catch (error: any) {
       console.error(`Failed to get feedback summary: ${error.message}`);
       return {};
     }
@@ -395,7 +395,7 @@ export class LindaConversationLearner {
       return lines
         .slice(-limit)
         .map(line => JSON.parse(line));
-    } catch (error) {
+    } catch (error: any) {
       console.error(`Failed to read file: ${error.message}`);
       return [];
     }
@@ -429,7 +429,7 @@ export class LindaConversationLearner {
       }
 
       return exportData;
-    } catch (error) {
+    } catch (error: any) {
       console.error(`Failed to export logs: ${error.message}`);
       return null;
     }
@@ -468,7 +468,7 @@ export class LindaConversationLearner {
       }
 
       return { success: true, message: `Cleaned logs older than ${ageInDays} days` };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }

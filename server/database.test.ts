@@ -84,7 +84,7 @@ describe('server/database', () => {
       mockConnect.mockRejectedValueOnce(original);
       try {
         await connectDatabase();
-      } catch (err) {
+      } catch (err: any) {
         expect(err).toBe(original);
       }
     });

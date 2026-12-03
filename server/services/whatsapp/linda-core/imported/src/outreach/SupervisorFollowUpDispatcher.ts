@@ -99,7 +99,7 @@ export async function dispatchSupervisorReminder({
       const res = await supervisorClient.sendMessage(targetJid, messageText, { allowClosedCirclePrompt: true });
       logger.info(`✅ Supervisor reminder delivered to ${maskPhone(agentDigits)}`);
       return { ok: true, messageId: res?.id?.id || 'delivered' };
-    } catch (err) {
+    } catch (err: any) {
       logger.error(`❌ Failed to deliver supervisor reminder to ${maskPhone(agentDigits)}: ${err.message}`);
       return { ok: false, error: err.message };
     }

@@ -305,7 +305,7 @@ router.post(
         assignedAgent: assignedAgentId,
         timestamp: new Date().toISOString(),
       });
-    } catch (err) {
+    } catch (err: any) {
       logger.warn('Socket emit lead:created non-fatal warning', { err });
     }
 

@@ -126,7 +126,7 @@ export default class OutreachCommand {
           title: workbook.title,
         });
         this.print(this.snapshot.summary);
-      } catch (error) {
+      } catch (error: any) {
         this.print(`⚠️  Owners snapshot not saved: ${error.message}`);
       }
     }

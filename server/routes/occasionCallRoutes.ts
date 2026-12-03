@@ -16,7 +16,7 @@ router.get('/occasion-queue', async (_req: Request, res: Response) => {
   try {
     const data = await listOccasionCallQueue();
     res.json({ success: true, data });
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({
       success: false,
       error: err instanceof Error ? err.message : 'Failed to load occasion call queue',
@@ -43,7 +43,7 @@ router.post('/occasion-queue/forward', async (req: Request, res: Response) => {
       nextOccasionTarget: nextOccasionTarget ? String(nextOccasionTarget) : undefined,
     });
     res.json({ success: true, data: result });
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({
       success: false,
       error: err instanceof Error ? err.message : 'Failed to forward lead to call section',
@@ -78,7 +78,7 @@ router.patch('/occasion-queue/:phone/consent', async (req: Request, res: Respons
     });
 
     res.json({ success: true, data: updated });
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({
       success: false,
       error: err instanceof Error ? err.message : 'Failed to save second consent for call',

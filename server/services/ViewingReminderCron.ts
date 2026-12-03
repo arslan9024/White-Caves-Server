@@ -96,7 +96,7 @@ async function processViewingReminders(): Promise<void> {
         // Continue processing other viewings — don't let one failure stop the batch
       }
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('[ViewingReminderCron] Error processing reminders:', error);
   }
 }

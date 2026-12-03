@@ -46,7 +46,7 @@ export class MessageDeduplicator {
       }
       
       return false;
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Deduplicator error:', error.message);
       return false;
     }
@@ -76,7 +76,7 @@ export class MessageDeduplicator {
       }
       
       return true;
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Deduplicator register error:', error.message);
       return false;
     }
@@ -116,7 +116,7 @@ export class MessageDeduplicator {
       }
 
       return toDelete.size;
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Deduplicator cleanup error:', error.message);
       return 0;
     }

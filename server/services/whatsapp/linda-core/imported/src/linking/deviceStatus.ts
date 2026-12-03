@@ -38,7 +38,7 @@ export const getDeviceStatus = (number) => {
     if (existing) {
       return JSON.parse(fs.readFileSync(existing, "utf8"));
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error("Error reading device status:", error.message);
   }
   
@@ -58,7 +58,7 @@ export const updateDeviceStatus = (number, updates) => {
     fs.mkdirSync(STATUS_DIR, { recursive: true });
     fs.writeFileSync(statusFile, JSON.stringify(newStatus, null, 2));
     return newStatus;
-  } catch (error) {
+  } catch (error: any) {
     console.error("Error updating device status:", error.message);
   }
 };

@@ -3,7 +3,7 @@ import InventoryProperty from '../../models/InventoryProperty.js';
 import { evaluateTrakheesiPublishability } from '../../shared/codecs/trakheesiGuard.fp.js';
 import { maskPublicPropertyDto } from '../../shared/codecs/privacyMasker.fp.js';
 const router = express.Router();
-router.get('/properties', async (req, res) => {
+router.get('/properties', async (req: any, res: any) => {
   try {
     const { 
       page = 1, 
@@ -70,23 +70,23 @@ router.get('/properties', async (req, res) => {
         pages: Math.ceil(total / Number(limit))
       }
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/properties/featured', async (req, res) => {
+router.get('/properties/featured', async (req: any, res: any) => {
   try {
     const properties = await InventoryProperty.find({ featured: true, isActive: true })
       .sort({ askingPrice: -1 })
       .limit(12);
     res.json({ success: true, data: properties });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/properties/stats', async (req, res) => {
+router.get('/properties/stats', async (req: any, res: any) => {
   try {
     const [byStatus, byArea, byType, total] = await Promise.all([
       InventoryProperty.aggregate([
@@ -107,12 +107,12 @@ router.get('/properties/stats', async (req, res) => {
     ]);
     
     res.json({ success: true, data: { byStatus, byArea, byType, total } });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/properties/:id', async (req, res) => {
+router.get('/properties/:id', async (req: any, res: any) => {
   try {
     const property = await InventoryProperty.findById(req.params.id).populate('owners primaryOwner');
     if (!property) {
@@ -125,12 +125,12 @@ router.get('/properties/:id', async (req, res) => {
     }
     await InventoryProperty.findByIdAndUpdate(req.params.id, { $inc: { views: 1 } });
     res.json({ success: true, data: maskPublicPropertyDto(rawProperty) });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.post('/properties', async (req, res) => {
+router.post('/properties', async (req: any, res: any) => {
   try {
     // Schema validation enforced for payload
     const property = new InventoryProperty({
@@ -140,12 +140,12 @@ router.post('/properties', async (req, res) => {
     });
     await property.save();
     res.status(201).json({ success: true, data: property });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.put('/properties/:id', async (req, res) => {
+router.put('/properties/:id', async (req: any, res: any) => {
   try {
     const property = await InventoryProperty.findByIdAndUpdate(
       req.params.id,
@@ -156,12 +156,12 @@ router.put('/properties/:id', async (req, res) => {
       return res.status(404).json({ success: false, error: 'Property not found' });
     }
     res.json({ success: true, data: property });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.delete('/properties/:id', async (req, res) => {
+router.delete('/properties/:id', async (req: any, res: any) => {
   try {
     const property = await InventoryProperty.findByIdAndUpdate(
       req.params.id,
@@ -172,7 +172,7 @@ router.delete('/properties/:id', async (req, res) => {
       return res.status(404).json({ success: false, error: 'Property not found' });
     }
     res.json({ success: true, message: 'Property deleted' });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });

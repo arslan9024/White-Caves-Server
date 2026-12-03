@@ -173,7 +173,7 @@ export class SocketServer {
         pingTimeout: 60_000,
         pingInterval: 25_000,
       });
-    } catch (error) {
+    } catch (error: any) {
       this.io = createNoopIo();
       log.warn('socket.io package not available; running with no-op realtime server');
     }

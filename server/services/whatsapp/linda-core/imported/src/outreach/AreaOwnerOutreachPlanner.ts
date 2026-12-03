@@ -118,7 +118,7 @@ export async function planOutreach({
           sendTo = phoneKey(wid);
           break;
         }
-      } catch (error) {
+      } catch (error: any) {
         verifyError = error.message;
         break;
       }

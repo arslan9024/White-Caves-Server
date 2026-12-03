@@ -19,7 +19,7 @@ import { isIsolatedWorkerMode, callWorkerRpc } from '../worker/lindaWorkerBridge
       engine.emit('message', wrapped);
       getSocketServer()?.emitLindaMessage(wrapped);
       console.log(`[WhatsAppEngine:${engine.config.clientId}] ← from ${wrapped.from}: ${wrapped.body.substring(0, 60)}`);
-    } catch (error) {
+    } catch (error: any) {
       console.error(`[WhatsAppEngine:${engine.config.clientId}] Error handling incoming message:`, error);
     }
   }
@@ -118,7 +118,7 @@ export async function broadcastMessageCore(engine: any,
         results.push({ phone, messageId: id });
         const delay = 2000 + Math.floor(Math.random() * 6000);
         await new Promise(r => setTimeout(r, delay));
-      } catch (err) {
+      } catch (err: any) {
         results.push({ phone, error: err instanceof Error ? err.message : String(err) });
       }
     }

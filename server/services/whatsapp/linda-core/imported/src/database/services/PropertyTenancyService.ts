@@ -105,7 +105,7 @@ class PropertyTenancyService {
         tenancy: tenancy.toObject(),
         message: `Tenancy created: ${tenancyId}`
       };
-    } catch (error) {
+    } catch (error: any) {
       return {
         success: false,
         error: error.message
@@ -128,7 +128,7 @@ class PropertyTenancyService {
         tenancy: tenancy ? tenancy.toObject() : null,
         error: tenancy ? null : 'Tenancy not found'
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -144,7 +144,7 @@ class PropertyTenancyService {
         tenancy: tenancy ? tenancy.toObject() : null,
         error: tenancy ? null : 'No active tenancy found'
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -160,7 +160,7 @@ class PropertyTenancyService {
         count: tenancies.length,
         tenancies: tenancies.map(t => t.toObject())
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -176,7 +176,7 @@ class PropertyTenancyService {
         count: tenancies.length,
         tenancies: tenancies.map(t => t.toObject())
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -200,7 +200,7 @@ class PropertyTenancyService {
         paymentStatus: tenancy.getPaymentStatus(),
         message: `Cheque ${chequeNumber} marked as paid`
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -224,7 +224,7 @@ class PropertyTenancyService {
         paymentStatus: tenancy.getPaymentStatus(),
         message: `Cheque ${chequeNumber} marked as unpaid`
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -240,7 +240,7 @@ class PropertyTenancyService {
         paymentStatus: result,
         error: result ? null : 'Tenancy not found'
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -265,7 +265,7 @@ class PropertyTenancyService {
         count: overdueList.length,
         overdueList
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -303,7 +303,7 @@ class PropertyTenancyService {
         daysAhead,
         upcomingList
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -331,7 +331,7 @@ class PropertyTenancyService {
         tenancy: tenancy.toObject(),
         message: 'Tenancy ended'
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -359,7 +359,7 @@ class PropertyTenancyService {
         tenancy: tenancy.toObject(),
         message: 'Tenancy terminated'
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -380,7 +380,7 @@ class PropertyTenancyService {
         count: tenancies.length,
         tenancies: tenancies.map(t => t.toObject())
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -396,7 +396,7 @@ class PropertyTenancyService {
         count: tenancies.length,
         expiredContracts: tenancies.map(t => t.toObject())
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -413,7 +413,7 @@ class PropertyTenancyService {
         daysAhead,
         expiringContracts: tenancies.map(t => t.toObject())
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -429,7 +429,7 @@ class PropertyTenancyService {
         count: tenancies.length,
         history: tenancies.map(t => t.toObject())
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -481,7 +481,7 @@ class PropertyTenancyService {
           overdueCount
         }
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }

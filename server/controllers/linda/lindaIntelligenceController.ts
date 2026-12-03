@@ -41,7 +41,7 @@ export const nlpRoute = async (req: Request, res: Response) => {
     });
 
     res.json({ success: true, data: { intent, entities, recommendedAction } });
-  } catch (err) {
+  } catch (err: any) {
     res
       .status(500)
       .json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' });
@@ -100,7 +100,7 @@ export const henryTrigger = async (req: Request, res: Response) => {
     }
 
     res.json({ success: true, data: { triggered: true } });
-  } catch (err) {
+  } catch (err: any) {
     res
       .status(500)
       .json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' });
@@ -136,7 +136,7 @@ export const transcribeAudio = async (req: Request, res: Response) => {
       contextPrompt,
     });
     res.json({ success: true, data: result });
-  } catch (err) {
+  } catch (err: any) {
     res
       .status(500)
       .json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' });
@@ -153,7 +153,7 @@ export const getSentimentAlerts = async (req: Request, res: Response) => {
     const alerts = getAlerts(onlyUnacked, limit);
     const summary = getAlertSummary();
     res.json({ success: true, data: { alerts, summary, count: alerts.length } });
-  } catch (err) {
+  } catch (err: any) {
     res
       .status(500)
       .json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' });
@@ -170,7 +170,7 @@ export const acknowledgeSentimentAlert = async (req: AuthRequest, res: Response)
     const ok = acknowledgeAlert(alertId, agentId);
     if (!ok) return res.status(404).json({ success: false, error: `Alert ${alertId} not found` });
     res.json({ success: true, data: { acknowledged: true, alertId } });
-  } catch (err) {
+  } catch (err: any) {
     res
       .status(500)
       .json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' });
@@ -250,7 +250,7 @@ export const backgroundAnalysisOptIn = async (req: Request, res: Response) => {
         analyzedAt: new Date().toISOString(),
       },
     });
-  } catch (err) {
+  } catch (err: any) {
     res
       .status(500)
       .json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' });

@@ -45,7 +45,7 @@ export async function SelectingBotForCampaign(Iteration) {
         RegisteredAgentWAClient = global.Lion0;
     }
     return RegisteredAgentWAClient;
-  } catch (error) {
+  } catch (error: any) {
     console.log(error);
   }
 }

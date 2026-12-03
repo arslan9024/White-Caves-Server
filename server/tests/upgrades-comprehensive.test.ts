@@ -14,7 +14,7 @@ function test(name, fn) {
     fn();
     passedTests++;
     console.log('✅ ' + name);
-  } catch (error) {
+  } catch (error: any) {
     console.log('❌ ' + name + '\n   Error: ' + error.message);
   }
 }

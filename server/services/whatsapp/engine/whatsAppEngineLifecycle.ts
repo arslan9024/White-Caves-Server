@@ -65,7 +65,7 @@ export async function disconnectHelper(engine: any): Promise<void> {
           new Promise<void>(resolve => setTimeout(resolve, 8_000)),
         ]);
       }
-    } catch (err) {
+    } catch (err: any) {
       console.warn(`[WhatsAppEngine:${engine.config.clientId}] Error during destroy:`, err);
     }
     engine.setStatus(WhatsAppEngineStatus.DISCONNECTED);
@@ -99,7 +99,7 @@ export function setStatusHelper(engine: any, newStatus: WhatsAppEngineStatus): v
           isConnected: isConn,
           timestamp: Date.now(),
         });
-      } catch (err) {
+      } catch (err: any) {
         console.warn(`[WhatsAppEngine:${engine.config.clientId}] Socket broadcast omitted:`, err);
       }
     }

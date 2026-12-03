@@ -64,7 +64,7 @@ export const authenticationMethods = {
 
     try {
       await callbacks.onRestoreAccount(masterPhone);
-    } catch (error) {
+    } catch (error: any) {
       this.logBot(`Reconnect failed: ${error.message}`, 'warn');
       if (/already in progress/i.test(error.message)) {
         this.logBot('Primary master connection is already in progress; waiting for it to complete.', 'info');

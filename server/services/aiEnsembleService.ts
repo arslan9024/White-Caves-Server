@@ -127,7 +127,7 @@ class AIEnsembleService {
         content: data.choices[0].message.content,
         usage: data.usage || {},
       };
-    } catch (error) {
+    } catch (error: any) {
       provider.failureCount++;
       provider.lastError = error.message;
 

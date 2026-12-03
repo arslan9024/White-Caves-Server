@@ -70,7 +70,7 @@ export function setupMessageListeners(client, phoneNumber = 'Unknown', connManag
       await reactionHandlerInstance.handleReaction(reaction);
       const msgId = reaction.msg?.id?.id || reaction.msgId?._serialized || reaction.id?._serialized || 'unknown';
       logBot(`✅ Reaction tracked: ${reaction.reaction} on message ${msgId}`, 'success');
-    } catch (error) {
+    } catch (error: any) {
       logBot(`❌ Error handling reaction: ${error.message}`, 'error');
     }
   });
@@ -79,7 +79,7 @@ export function setupMessageListeners(client, phoneNumber = 'Unknown', connManag
     try {
       await groupHandlerInstance.handleGroupUpdate(notification);
       logBot(`✅ Group update tracked: ${notification.chatId}`, 'success');
-    } catch (error) {
+    } catch (error: any) {
       logBot(`❌ Error handling group update: ${error.message}`, 'error');
     }
   });
@@ -88,7 +88,7 @@ export function setupMessageListeners(client, phoneNumber = 'Unknown', connManag
     try {
       await groupHandlerInstance.handleGroupJoin(notification);
       logBot(`✅ Group join tracked: ${notification.contact.length} member(s) joined`, 'success');
-    } catch (error) {
+    } catch (error: any) {
       logBot(`❌ Error handling group join: ${error.message}`, 'error');
     }
   });
@@ -97,7 +97,7 @@ export function setupMessageListeners(client, phoneNumber = 'Unknown', connManag
     try {
       await groupHandlerInstance.handleGroupLeave(notification);
       logBot(`✅ Group leave tracked: ${notification.contact.length} member(s) left`, 'success');
-    } catch (error) {
+    } catch (error: any) {
       logBot(`❌ Error handling group leave: ${error.message}`, 'error');
     }
   });
@@ -270,7 +270,7 @@ export function setupMessageListeners(client, phoneNumber = 'Unknown', connManag
               logBot(`✅ Contact found: ${maskPhone(contact.phoneNumber)}`, 'success');
             }
           }
-        } catch (error) {
+        } catch (error: any) {
           logBot(`⚠️ Contact lookup error: ${error.message}`, 'warn');
         }
 
@@ -279,7 +279,7 @@ export function setupMessageListeners(client, phoneNumber = 'Unknown', connManag
           await handleGorahaVerification(msg, client, gorahaRef, logBot);
         }
       }
-    } catch (error) {
+    } catch (error: any) {
       logBot(`Error processing message: ${error.message}`, 'error');
 
       if (analyticsManager) {

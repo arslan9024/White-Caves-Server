@@ -52,7 +52,7 @@ async function getOrInitLindaForCampaigns() {
   if (LINDA_ENABLED && linda.getStatus() === LindaStatus.DISCONNECTED) {
     try {
       await linda.initialize();
-    } catch (err) {
+    } catch (err: any) {
       logger.warn(
         `[LindaCampaignService] Auto-init failed: ${err instanceof Error ? err.message : String(err)}`
       );
@@ -170,7 +170,7 @@ export async function dispatchDueLindaCampaigns(limit = 20) {
     try {
       await dispatchLindaCampaign(c.id);
       results.push({ id: c.id, success: true });
-    } catch (err) {
+    } catch (err: any) {
       results.push({
         id: c.id,
         success: false,
@@ -206,7 +206,7 @@ export async function runLindaCampaignSchedulerTick(): Promise<'ran' | 'skipped'
       );
     }
     return 'ran';
-  } catch (err) {
+  } catch (err: any) {
     logger.error('[LindaCampaignScheduler] Batch error:', err);
     return 'ran';
   } finally {

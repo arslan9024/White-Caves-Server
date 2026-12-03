@@ -62,7 +62,7 @@ class CampaignMessageDelayer {
 
       this.messageCount++;
       return delay;
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to calculate delay: ${error.message}`);
       return this.BASE_DELAY_MIN; // Default safe delay
     }
@@ -108,7 +108,7 @@ class CampaignMessageDelayer {
       logger.debug(`Retry delay for ${contactPhone} (attempt ${attemptNumber}): ${delay}ms`);
 
       return delay;
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to get retry delay: ${error.message}`);
       return this.RETRY_DELAYS[0]; // Default to first retry delay
     }

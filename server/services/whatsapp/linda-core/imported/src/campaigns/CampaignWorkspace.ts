@@ -508,7 +508,7 @@ export default class CampaignWorkspace {
     this.campaigns = this.campaigns.filter(item => item.id !== id);
     try {
       this.persist();
-    } catch (error) {
+    } catch (error: any) {
       this.campaigns = previous;
       throw error;
     }
@@ -626,7 +626,7 @@ export default class CampaignWorkspace {
         if (contact.status === 'sent') {
           contact.sentAt = new Date().toISOString();
         }
-      } catch (error) {
+      } catch (error: any) {
         contact.status = 'failed';
         contact.reason = error.message;
         contact.deliveryUnknown = Boolean(error.deliveryUnknown);

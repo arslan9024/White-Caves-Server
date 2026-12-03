@@ -41,7 +41,7 @@ export class GracefulShutdownOrchestrator {
           new Promise((_, reject) => setTimeout(() => reject(new Error('Task timeout')), this.timeoutMs))
         ]);
         completed.push(task.name);
-      } catch (err) {
+      } catch (err: any) {
         failed.push({ name: task.name, error: err.message });
       }
     }

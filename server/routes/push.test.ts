@@ -19,7 +19,7 @@ const { mockPrisma, mockAuthMiddleware } = vi.hoisted(() => {
         findMany: fn().mockResolvedValue([]),
       },
     },
-    mockAuthMiddleware: vi.fn((req, res, next) => {
+    mockAuthMiddleware: vi.fn((req: any, res: any, next: any) => {
       req.user = { id: 'user-123', email: 'agent@whitecaves.ae', role: 'agent' };
       next();
     }),

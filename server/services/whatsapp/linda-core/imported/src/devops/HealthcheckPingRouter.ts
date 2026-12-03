@@ -37,7 +37,7 @@ export class HealthcheckPingRouter {
    * Express middleware router handler
    */
   handleRequest(state = {}) {
-    return (req, res) => {
+    return (req: any, res: any) => {
       const report = this.getHealthReport(state);
       const code = report.status === 'healthy' ? 200 : 503;
       res.status(code).json(report);

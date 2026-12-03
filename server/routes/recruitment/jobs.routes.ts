@@ -11,7 +11,7 @@ const router = express.Router();
 // ============= JOBS ENDPOINTS =============
 
 // Create a new job posting
-router.post('/jobs', requireRecruitmentAccess('write'), async (req, res) => {
+router.post('/jobs', requireRecruitmentAccess('write'), async (req: any, res: any) => {
   try {
     const {
       title,
@@ -48,7 +48,7 @@ router.post('/jobs', requireRecruitmentAccess('write'), async (req, res) => {
       message: 'Job created successfully',
       job,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error creating job:', error);
     res.status(500).json({
       error: 'Failed to create job',
@@ -58,7 +58,7 @@ router.post('/jobs', requireRecruitmentAccess('write'), async (req, res) => {
 });
 
 // Get all jobs
-router.get('/jobs', requireRecruitmentAccess('read'), async (req, res) => {
+router.get('/jobs', requireRecruitmentAccess('read'), async (req: any, res: any) => {
   try {
     const { status = 'open', page = 1, limit = 20 } = req.query;
     const skip = (parseInt(page) - 1) * parseInt(limit);
@@ -89,7 +89,7 @@ router.get('/jobs', requireRecruitmentAccess('read'), async (req, res) => {
         pages: Math.ceil(total / parseInt(limit)),
       },
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error fetching jobs:', error);
     res.status(500).json({
       error: 'Failed to fetch jobs',
@@ -99,7 +99,7 @@ router.get('/jobs', requireRecruitmentAccess('read'), async (req, res) => {
 });
 
 // Get a single job by ID
-router.get('/jobs/:id', requireRecruitmentAccess('read'), async (req, res) => {
+router.get('/jobs/:id', requireRecruitmentAccess('read'), async (req: any, res: any) => {
   try {
     const { id } = req.params;
 
@@ -121,7 +121,7 @@ router.get('/jobs/:id', requireRecruitmentAccess('read'), async (req, res) => {
       success: true,
       job,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error fetching job:', error);
     res.status(500).json({
       error: 'Failed to fetch job',
@@ -131,7 +131,7 @@ router.get('/jobs/:id', requireRecruitmentAccess('read'), async (req, res) => {
 });
 
 // Update a job
-router.put('/jobs/:id', requireRecruitmentAccess('write'), async (req, res) => {
+router.put('/jobs/:id', requireRecruitmentAccess('write'), async (req: any, res: any) => {
   try {
     const { id } = req.params;
     const {
@@ -166,7 +166,7 @@ router.put('/jobs/:id', requireRecruitmentAccess('write'), async (req, res) => {
       message: 'Job updated successfully',
       job,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error updating job:', error);
     res.status(500).json({
       error: 'Failed to update job',
@@ -176,7 +176,7 @@ router.put('/jobs/:id', requireRecruitmentAccess('write'), async (req, res) => {
 });
 
 // Delete a job
-router.delete('/jobs/:id', requireRecruitmentAccess('write'), async (req, res) => {
+router.delete('/jobs/:id', requireRecruitmentAccess('write'), async (req: any, res: any) => {
   try {
     const { id } = req.params;
 
@@ -188,7 +188,7 @@ router.delete('/jobs/:id', requireRecruitmentAccess('write'), async (req, res) =
       success: true,
       message: 'Job deleted successfully',
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error deleting job:', error);
     res.status(500).json({
       error: 'Failed to delete job',

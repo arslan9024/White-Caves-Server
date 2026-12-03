@@ -11,7 +11,7 @@ const router = express.Router();
 // ============= CANDIDATES ENDPOINTS =============
 
 // Create a new candidate
-router.post('/candidates', requireRecruitmentAccess('write'), async (req, res) => {
+router.post('/candidates', requireRecruitmentAccess('write'), async (req: any, res: any) => {
   try {
     const { email, phone, first_name, last_name, location, linkedin_url, source } = req.body;
 
@@ -51,7 +51,7 @@ router.post('/candidates', requireRecruitmentAccess('write'), async (req, res) =
       message: 'Candidate created successfully',
       candidate,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error creating candidate:', error);
     res.status(500).json({
       error: 'Failed to create candidate',
@@ -61,7 +61,7 @@ router.post('/candidates', requireRecruitmentAccess('write'), async (req, res) =
 });
 
 // Get all candidates with pagination and filters
-router.get('/candidates', requireRecruitmentAccess('read'), async (req, res) => {
+router.get('/candidates', requireRecruitmentAccess('read'), async (req: any, res: any) => {
   try {
     const { page = 1, limit = 20, status, source } = req.query;
     const skip = (parseInt(page) - 1) * parseInt(limit);
@@ -95,7 +95,7 @@ router.get('/candidates', requireRecruitmentAccess('read'), async (req, res) => 
         pages: Math.ceil(total / parseInt(limit)),
       },
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error fetching candidates:', error);
     res.status(500).json({
       error: 'Failed to fetch candidates',
@@ -105,7 +105,7 @@ router.get('/candidates', requireRecruitmentAccess('read'), async (req, res) => 
 });
 
 // Get a single candidate by ID
-router.get('/candidates/:id', requireRecruitmentAccess('read'), async (req, res) => {
+router.get('/candidates/:id', requireRecruitmentAccess('read'), async (req: any, res: any) => {
   try {
     const { id } = req.params;
 
@@ -129,7 +129,7 @@ router.get('/candidates/:id', requireRecruitmentAccess('read'), async (req, res)
       success: true,
       candidate,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error fetching candidate:', error);
     res.status(500).json({
       error: 'Failed to fetch candidate',
@@ -139,7 +139,7 @@ router.get('/candidates/:id', requireRecruitmentAccess('read'), async (req, res)
 });
 
 // Update a candidate
-router.put('/candidates/:id', requireRecruitmentAccess('write'), async (req, res) => {
+router.put('/candidates/:id', requireRecruitmentAccess('write'), async (req: any, res: any) => {
   try {
     const { id } = req.params;
     const { email, phone, first_name, last_name, location, linkedin_url, status, notes } = req.body;
@@ -163,7 +163,7 @@ router.put('/candidates/:id', requireRecruitmentAccess('write'), async (req, res
       message: 'Candidate updated successfully',
       candidate,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error updating candidate:', error);
     res.status(500).json({
       error: 'Failed to update candidate',
@@ -173,7 +173,7 @@ router.put('/candidates/:id', requireRecruitmentAccess('write'), async (req, res
 });
 
 // Delete a candidate
-router.delete('/candidates/:id', requireRecruitmentAccess('write'), async (req, res) => {
+router.delete('/candidates/:id', requireRecruitmentAccess('write'), async (req: any, res: any) => {
   try {
     const { id } = req.params;
 
@@ -185,7 +185,7 @@ router.delete('/candidates/:id', requireRecruitmentAccess('write'), async (req, 
       success: true,
       message: 'Candidate deleted successfully',
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error deleting candidate:', error);
     res.status(500).json({
       error: 'Failed to delete candidate',

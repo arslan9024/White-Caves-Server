@@ -77,7 +77,7 @@ function getHourlyActivity(imports) {
 
 // ─── Minimal middleware clone for adminOnly test ──────────────────────────────
 
-function adminOnly(req, res, next) {
+function adminOnly(req: any, res: any, next: any) {
   if (!req.user || (req.user.role !== 'admin' && req.user.role !== 'superadmin')) {
     res._status = 403;
     res._body = { success: false, error: 'Admin access required' };
@@ -97,7 +97,7 @@ function test(name, fn) {
     fn();
     passed++;
     console.log(`  ✅ ${name}`);
-  } catch (err) {
+  } catch (err: any) {
     console.error(`  ❌ ${name}`);
     console.error(`     ${err.message}`);
   }

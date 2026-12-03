@@ -53,7 +53,7 @@ export const methodsPart3 = {
       };
 
       return { success: true, overdue, summary };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -74,7 +74,7 @@ export const methodsPart3 = {
         count: upcoming.length,
         totalDue: upcoming.reduce((s, i) => s + i.balanceDue, 0)
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -134,7 +134,7 @@ export const methodsPart3 = {
       }
 
       return { success: true, generated: generated.length, invoices: generated };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -155,7 +155,7 @@ export const methodsPart3 = {
       });
       await invoice.save();
       return { success: true, invoice, invoiceNumber };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -233,7 +233,7 @@ export const methodsPart3 = {
           monthly
         }
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -269,7 +269,7 @@ export const methodsPart3 = {
           byTenant:        Object.values(byTenant).sort((a, b) => b.totalDue - a.totalDue)
         }
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -294,7 +294,7 @@ export const methodsPart3 = {
         invoices,
         payments
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }

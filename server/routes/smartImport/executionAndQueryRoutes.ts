@@ -30,7 +30,7 @@ import {
 import ImportSession from '../../models/ImportSession.js';
 
 const router = express.Router();
-router.post('/:sessionId/validate', async (req, res) => {
+router.post('/:sessionId/validate', async (req: any, res: any) => {
   try {
     const userId = getAuthenticatedUserId(req);
     if (!userId) {
@@ -91,7 +91,7 @@ router.post('/:sessionId/validate', async (req, res) => {
         isReady: validation.isValid && orphaned.length === 0,
       },
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(getImportErrorStatus(error.message)).json({
       success: false,
       error: error.message,
@@ -103,7 +103,7 @@ router.post('/:sessionId/validate', async (req, res) => {
  * POST /api/inventory/import/:sessionId/execute
  * Execute import with batch processing
  */
-router.post('/:sessionId/execute', async (req, res) => {
+router.post('/:sessionId/execute', async (req: any, res: any) => {
   try {
     const userId = getAuthenticatedUserId(req);
     if (!userId) {
@@ -222,7 +222,7 @@ router.post('/:sessionId/execute', async (req, res) => {
         ...importResult,
       },
     });
-  } catch (error) {
+  } catch (error: any) {
     // Update session on error
     try {
       const userId = getAuthenticatedUserId(req);
@@ -247,7 +247,7 @@ router.post('/:sessionId/execute', async (req, res) => {
  * GET /api/inventory/import/:sessionId
  * Get import session details and progress
  */
-router.get('/:sessionId', async (req, res) => {
+router.get('/:sessionId', async (req: any, res: any) => {
   try {
     const userId = getAuthenticatedUserId(req);
     if (!userId) {
@@ -268,7 +268,7 @@ router.get('/:sessionId', async (req, res) => {
         session,
       },
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
       error: error.message,
@@ -280,7 +280,7 @@ router.get('/:sessionId', async (req, res) => {
  * GET /api/inventory/import/:sessionId/errors
  * Get detailed error and duplicate reports
  */
-router.get('/:sessionId/errors', async (req, res) => {
+router.get('/:sessionId/errors', async (req: any, res: any) => {
   try {
     const userId = getAuthenticatedUserId(req);
     if (!userId) {
@@ -304,7 +304,7 @@ router.get('/:sessionId/errors', async (req, res) => {
         totalDuplicates: (session.duplicates || []).length,
       },
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
       error: error.message,

@@ -52,7 +52,7 @@ export class SchedulerService {
           if (typeof job.task.destroy === 'function') {
             job.task.destroy();
           }
-        } catch (err) {
+        } catch (err: any) {
           logger.warn(`[SchedulerService] error stopping task ${id}`, {
             error: err instanceof Error ? err.message : String(err),
           });
@@ -218,7 +218,7 @@ export class SchedulerService {
         runStartedAt: runStartedAt.toISOString(),
         summary,
       });
-    } catch (error) {
+    } catch (error: any) {
       job.lastRunAt = runStartedAt.toISOString();
       job.lastStatus = 'failed';
       const message = error instanceof Error ? error.message : 'Unknown scheduler error';

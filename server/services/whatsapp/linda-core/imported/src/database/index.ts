@@ -93,7 +93,7 @@ export async function initializeDatabase(mongoose, mongoUri) {
 
     console.log('✓ Database initialization complete');
     return true;
-  } catch (error) {
+  } catch (error: any) {
     console.error('Database initialization failed:', error);
     throw error;
   }
@@ -136,7 +136,7 @@ async function createReferenceStatuses(FurnishingStatus, OccupancyStatus, Availa
       ]);
       console.log('✓ Created AvailabilityStatus records');
     }
-  } catch (error) {
+  } catch (error: any) {
     // Ignore duplicate key errors (statuses already exist)
     if (error.code !== 11000) {
       throw error;

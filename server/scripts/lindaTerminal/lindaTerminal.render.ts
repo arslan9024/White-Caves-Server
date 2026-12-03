@@ -310,7 +310,7 @@ export function renderDashboard(): void {
             colBLines.push(`  ${ANSI.dim}${l.timestamp.slice(11, 19)}${ANSI.reset} ${statusBadge} ${ANSI.white}${padAnsi(truncate(l.to, 14), 14)}${ANSI.reset} ${ANSI.dim}${padAnsi(truncate(l.assignedSim.replace(/\D/g, '').slice(-6), 8), 8)}${ANSI.reset} ${l.error ? `${ANSI.red}${truncate(l.error, 25)}${ANSI.reset}` : `${ANSI.slate}${truncate(l.message, 25)}${ANSI.reset}`}`);
           });
         }
-      } catch (err) {
+      } catch (err: any) {
         colBLines.push(`  ${ANSI.red}Failed to load delivery logs: ${err instanceof Error ? err.message : String(err)}${ANSI.reset}`);
       }
     } else if (st.activePanelView === 'nina_drafts') {

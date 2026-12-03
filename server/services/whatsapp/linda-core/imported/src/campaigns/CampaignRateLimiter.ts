@@ -75,7 +75,7 @@ class CampaignRateLimiter {
         accountRemaining: accountCheck.remaining,
         nextResetAt: campaignCheck.nextResetAt
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Rate limit check failed: ${error.message}`);
       return {
         allowed: false,
@@ -139,7 +139,7 @@ class CampaignRateLimiter {
         remaining,
         nextResetAt: dailyLimit.resetAt
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Campaign limit check failed: ${error.message}`);
       return {
         allowed: false,
@@ -183,7 +183,7 @@ class CampaignRateLimiter {
         limit: this.WHATSAPP_DAILY_LIMIT,
         remaining
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Account limit check failed: ${error.message}`);
       return {
         allowed: false,
@@ -206,7 +206,7 @@ class CampaignRateLimiter {
       );
       
       return result;
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to record send: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -226,7 +226,7 @@ class CampaignRateLimiter {
         limit,
         resetAt: result.nextResetAt
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to get remaining quota: ${error.message}`);
       return {
         success: false,
@@ -267,7 +267,7 @@ class CampaignRateLimiter {
           failed: l.failedCount
         }))
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to get account stats: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -288,7 +288,7 @@ class CampaignRateLimiter {
       }
       
       return result;
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to reset daily limits: ${error.message}`);
       return { success: false, error: error.message };
     }
@@ -308,7 +308,7 @@ class CampaignRateLimiter {
         hourCycle: 'h23'
       }).format(new Date()));
       return { inWorkingHours: isInsideWorkingHours(config), hour };
-    } catch (error) {
+    } catch (error: any) {
       logger.warn(`Failed to check working hours: ${error.message}`);
       return { inWorkingHours: false, hour: -1 }; // Fail closed: never send when the window is unknown
     }
@@ -336,7 +336,7 @@ class CampaignRateLimiter {
         secondsUntilAvailable: Math.max(0, Math.floor((nextSend - now) / 1000)),
         isSoon: (nextSend - now) < 300000 // Less than 5 minutes
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to calculate next send time: ${error.message}`);
       return { nextAvailableAt: null, secondsUntilAvailable: -1 };
     }

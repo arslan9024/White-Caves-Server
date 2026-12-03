@@ -42,7 +42,7 @@ export const methodsPart1 = {
       const invoice = new Invoice({ ...data, invoiceNumber });
       await invoice.save();
       return { success: true, invoice, invoiceNumber };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -58,7 +58,7 @@ export const methodsPart1 = {
       }
       if (!invoice) return { success: false, error: 'Invoice not found' };
       return { success: true, invoice };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -89,7 +89,7 @@ export const methodsPart1 = {
       };
 
       return { success: true, invoices, summary };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -104,7 +104,7 @@ export const methodsPart1 = {
       Object.assign(invoice, updates);
       await invoice.save();
       return { success: true, invoice };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -120,7 +120,7 @@ export const methodsPart1 = {
       invoice.internalNotes = (invoice.internalNotes || '') + `\nCancelled: ${reason || 'No reason'}`;
       await invoice.save();
       return { success: true, invoice };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -131,7 +131,7 @@ export const methodsPart1 = {
       if (!invoice) return { success: false, error: 'Invoice not found' };
       await invoice.markAsSent(channels);
       return { success: true, invoice };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -182,7 +182,7 @@ export const methodsPart1 = {
       }
 
       return { success: true, generated: generated.length, invoices: generated };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -238,7 +238,7 @@ export const methodsPart1 = {
       }
 
       return { success: true, payment, paymentId, redirectUrl: gatewayResult.redirectUrl };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -265,7 +265,7 @@ export const methodsPart1 = {
       const receipt = await this._generateReceipt(payment, invoice);
 
       return { success: true, payment, invoice, receipt };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -276,7 +276,7 @@ export const methodsPart1 = {
       if (!payment) return { success: false, error: 'Payment not found' };
       await payment.fail(reason);
       return { success: true, payment };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -286,7 +286,7 @@ export const methodsPart1 = {
       const payment = await InvoicePayment.findOne({ paymentId });
       if (!payment) return { success: false, error: 'Payment not found' };
       return { success: true, payment };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }

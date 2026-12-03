@@ -39,7 +39,7 @@ class DocumentProcessingService {
         validation: validationResult,
         timestamp: new Date()
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Document processing error for ${documentType}:`, error);
       throw new Error(`Failed to process document: ${error.message}`);
     }
@@ -67,7 +67,7 @@ class DocumentProcessingService {
       }
 
       return imageBuffer;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Image validation error:', error);
       throw new Error(`Image validation failed: ${error.message}`);
     }
@@ -86,7 +86,7 @@ class DocumentProcessingService {
         .toBuffer();
 
       return enhanced;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Image enhancement error:', error);
       throw new Error(`Image enhancement failed: ${error.message}`);
     }
@@ -107,7 +107,7 @@ class DocumentProcessingService {
       await worker.terminate();
 
       return { text, confidence };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('OCR extraction error:', error);
       throw new Error(`OCR extraction failed: ${error.message}`);
     }
@@ -328,7 +328,7 @@ class DocumentProcessingService {
       }
 
       return verification;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Document status verification error:', error);
       throw new Error(`Document status verification failed: ${error.message}`);
     }

@@ -238,7 +238,7 @@ export async function processLandlordAvailabilityReply(input: {
       });
       vaultPropertyId = created?.id || null;
     }
-  } catch (err) {
+  } catch (err: any) {
     log.warn('Mary Inventory Vault persistence skipped:', err instanceof Error ? err.message : err);
   }
 

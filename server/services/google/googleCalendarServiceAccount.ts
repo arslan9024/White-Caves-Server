@@ -65,7 +65,7 @@ export async function verifyMdCalendarAccess(
       timeZone: res.data.timeZone || 'Asia/Dubai',
       serviceAccountEmail: email,
     };
-  } catch (err) {
+  } catch (err: any) {
     return {
       accessible: false,
       calendarId,

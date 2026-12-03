@@ -4,7 +4,7 @@ import DealJourney from '../models/DealJourney.js';
 const router = express.Router();
 
 // Get deal journey by offer ID
-router.get('/by-offer/:offerId', async (req, res) => {
+router.get('/by-offer/:offerId', async (req: any, res: any) => {
   try {
     const { offerId } = req.params;
 
@@ -23,14 +23,14 @@ router.get('/by-offer/:offerId', async (req, res) => {
       success: true,
       data: dealJourney,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error fetching deal journey:', error);
     res.status(500).json({ error: 'Failed to fetch deal journey' });
   }
 });
 
 // Get all deal journeys for an agent
-router.get('/agent/:agentId', async (req, res) => {
+router.get('/agent/:agentId', async (req: any, res: any) => {
   try {
     const { agentId } = req.params;
     const { status } = req.query;
@@ -49,14 +49,14 @@ router.get('/agent/:agentId', async (req, res) => {
       data: deals,
       count: deals.length,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error fetching deals:', error);
     res.status(500).json({ error: 'Failed to fetch deals' });
   }
 });
 
 // Get deal journey by ID
-router.get('/:id', async (req, res) => {
+router.get('/:id', async (req: any, res: any) => {
   try {
     const dealJourney = await DealJourney.findById(req.params.id)
       .populate('propertyId')
@@ -73,14 +73,14 @@ router.get('/:id', async (req, res) => {
       success: true,
       data: dealJourney,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error fetching deal journey:', error);
     res.status(500).json({ error: 'Failed to fetch deal journey' });
   }
 });
 
 // Update stage status
-router.patch('/:id/stage/:stageId', async (req, res) => {
+router.patch('/:id/stage/:stageId', async (req: any, res: any) => {
   try {
     const { id, stageId } = req.params;
     // Schema validation enforced for payload
@@ -133,14 +133,14 @@ router.patch('/:id/stage/:stageId', async (req, res) => {
       message: 'Stage updated',
       data: dealJourney,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error updating stage:', error);
     res.status(500).json({ error: 'Failed to update stage' });
   }
 });
 
 // Add activity to stage
-router.post('/:id/stage/:stageId/activity', async (req, res) => {
+router.post('/:id/stage/:stageId/activity', async (req: any, res: any) => {
   try {
     const { id, stageId } = req.params;
     const { activityType, description, performedBy } = req.body;
@@ -171,14 +171,14 @@ router.post('/:id/stage/:stageId/activity', async (req, res) => {
       message: 'Activity added',
       data: dealJourney,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error adding activity:', error);
     res.status(500).json({ error: 'Failed to add activity' });
   }
 });
 
 // Send notification to party
-router.post('/:id/notify', async (req, res) => {
+router.post('/:id/notify', async (req: any, res: any) => {
   try {
     const { id } = req.params;
     const { recipientId, type, title, message } = req.body;
@@ -206,14 +206,14 @@ router.post('/:id/notify', async (req, res) => {
       message: 'Notification sent',
       data: dealJourney,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error sending notification:', error);
     res.status(500).json({ error: 'Failed to send notification' });
   }
 });
 
 // Mark notification as read
-router.patch('/:id/notification/:notificationId/read', async (req, res) => {
+router.patch('/:id/notification/:notificationId/read', async (req: any, res: any) => {
   try {
     const { id, notificationId } = req.params;
 
@@ -239,14 +239,14 @@ router.patch('/:id/notification/:notificationId/read', async (req, res) => {
       message: 'Notification marked as read',
       data: notification,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error marking notification:', error);
     res.status(500).json({ error: 'Failed to mark notification' });
   }
 });
 
 // Get notifications for a user
-router.get('/:userId/notifications', async (req, res) => {
+router.get('/:userId/notifications', async (req: any, res: any) => {
   try {
     const { userId } = req.params;
 
@@ -276,7 +276,7 @@ router.get('/:userId/notifications', async (req, res) => {
       data: notifications,
       count: notifications.length,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error fetching notifications:', error);
     res.status(500).json({ error: 'Failed to fetch notifications' });
   }

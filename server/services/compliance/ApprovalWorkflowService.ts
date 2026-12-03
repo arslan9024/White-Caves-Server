@@ -75,7 +75,7 @@ class ApprovalWorkflowService {
       await this.notifyApprovers(workflow._id, 1);
 
       return workflow;
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Error creating approval workflow: ${error.message}`);
       throw error;
     }
@@ -186,7 +186,7 @@ class ApprovalWorkflowService {
       logger.info(`Document approved in workflow ${workflowId} by ${approverName}`);
 
       return workflow;
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Error approving document: ${error.message}`);
       throw error;
     }
@@ -243,7 +243,7 @@ class ApprovalWorkflowService {
       logger.info(`Document rejected in workflow ${workflowId} by ${approverName}`);
 
       return workflow;
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Error rejecting document: ${error.message}`);
       throw error;
     }
@@ -277,7 +277,7 @@ class ApprovalWorkflowService {
         completedStages,
         totalStages,
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Error retrieving workflow status: ${error.message}`);
       throw error;
     }
@@ -301,7 +301,7 @@ class ApprovalWorkflowService {
         .lean();
 
       return workflows;
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Error retrieving document workflows: ${error.message}`);
       throw error;
     }

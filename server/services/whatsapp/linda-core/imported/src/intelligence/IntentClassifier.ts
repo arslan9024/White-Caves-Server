@@ -222,7 +222,7 @@ class IntentClassifier {
         keywords: this._extractMatchedKeywords(message.toLowerCase(), finalIntent),
         score: topScore,
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error(`❌ Intent classification failed: ${error.message}`);
       return {
         intent: "OTHER",
@@ -369,7 +369,7 @@ class IntentClassifier {
         transitions: transitions.length,
         focusLevel,
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error(`Error analyzing intent history: ${error.message}`);
       return { dominantIntent: "OTHER", distribution: {}, transitions: 0 };
     }

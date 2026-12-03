@@ -293,13 +293,13 @@ console.log('======================\n');
 
 try {
   MessageTemplateService.getTemplate('invalid_template');
-} catch (error) {
+} catch (error: any) {
   console.log(`✓ Correctly caught missing template: ${error.message}`);
 }
 
 try {
   MessageTemplateService.deleteTemplate('screening_result');
-} catch (error) {
+} catch (error: any) {
   console.log(`✓ Correctly prevented deletion of default template: ${error.message}`);
 }
 
@@ -309,7 +309,7 @@ try {
     // Missing required variables
   });
   console.log(`⚠ Rendered with missing variables (empty placeholders replaced)`);
-} catch (error) {
+} catch (error: any) {
   console.log(`Error: ${error.message}`);
 }
 

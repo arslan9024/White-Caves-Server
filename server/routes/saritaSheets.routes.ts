@@ -35,7 +35,7 @@ router.get('/meta', requireAuth, async (req: Request, res: Response) => {
     const spreadsheetId = typeof req.query.spreadsheetId === 'string' ? req.query.spreadsheetId : undefined;
     const meta = await aiSaritaSheetsService.getSpreadsheetMetadata(spreadsheetId);
     res.json({ success: true, data: meta });
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({ success: false, error: err instanceof Error ? err.message : 'Metadata fetch failed' });
   }
 });
@@ -47,7 +47,7 @@ router.get('/range', requireAuth, async (req: Request, res: Response) => {
     const range = typeof req.query.range === 'string' ? req.query.range : 'Sheet1!A1:Z50';
     const data = await aiSaritaSheetsService.getRange(spreadsheetId, range);
     res.json({ success: true, data });
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({ success: false, error: err instanceof Error ? err.message : 'Range read failed' });
   }
 });
@@ -61,7 +61,7 @@ router.put('/update', requireAuth, async (req: Request, res: Response) => {
     }
     const result = await aiSaritaSheetsService.updateRange(spreadsheetId, range, values);
     res.json({ success: true, data: result });
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({ success: false, error: err instanceof Error ? err.message : 'Cell update failed' });
   }
 });
@@ -75,7 +75,7 @@ router.post('/append', requireAuth, async (req: Request, res: Response) => {
     }
     const result = await aiSaritaSheetsService.appendRows(spreadsheetId, range, rows);
     res.json({ success: true, data: result });
-  } catch (err) {
+  } catch (err: any) {
     res.status(500).json({ success: false, error: err instanceof Error ? err.message : 'Row append failed' });
   }
 });

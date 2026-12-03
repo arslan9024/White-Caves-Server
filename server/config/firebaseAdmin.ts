@@ -57,7 +57,7 @@ const getFirebaseAdminApp = (): App | null => {
     // Fallback to ADC (GOOGLE_APPLICATION_CREDENTIALS / managed runtime identity)
     firebaseAdminApp = initializeApp();
     return firebaseAdminApp;
-  } catch (error) {
+  } catch (error: any) {
     logger.error('Failed to initialize firebase-admin', {
       error: error instanceof Error ? error.message : String(error),
     });

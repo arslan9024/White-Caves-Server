@@ -210,7 +210,7 @@ export async function launchWarmSequenceCampaign(input: {
           followUpsScheduled++;
         }
       }
-    } catch (err) {
+    } catch (err: any) {
       const entry: CampaignDeliveryLogEntry = {
         ...baseLog,
         status: 'error',
@@ -230,7 +230,7 @@ export async function launchWarmSequenceCampaign(input: {
       dailyTarget: recipients.length,
       timestamp: new Date().toISOString(),
     });
-  } catch (err) {
+  } catch (err: any) {
     log.warn('Socket telemetry broadcast skipped:', err instanceof Error ? err.message : err);
   }
 

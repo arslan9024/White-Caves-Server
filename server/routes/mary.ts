@@ -53,7 +53,7 @@ router.post('/ai-valuate', requireMinRole('agent'), async (req: Request, res: Re
 
     const result = valuateProperty(input as Parameters<typeof valuateProperty>[0], annualRentAED);
     res.json({ success: true, data: result });
-  } catch (err) {
+  } catch (err: any) {
     res
       .status(500)
       .json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' });
@@ -89,7 +89,7 @@ router.post('/roi-optimize', requireMinRole('agent'), async (req: Request, res: 
 
     const result = optimizePortfolioROI(input);
     res.json({ success: true, data: result });
-  } catch (err) {
+  } catch (err: any) {
     res
       .status(500)
       .json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' });
@@ -182,7 +182,7 @@ router.post('/inventory-organize', requireMinRole('agent'), async (req: Request,
         generatedAt: new Date().toISOString(),
       },
     });
-  } catch (err) {
+  } catch (err: any) {
     res
       .status(500)
       .json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' });

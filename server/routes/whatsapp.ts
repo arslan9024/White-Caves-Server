@@ -1,4 +1,4 @@
-﻿import { Router, Request, Response } from 'express';
+import { Router, Request, Response } from 'express';
 import { getWhatsAppEngine, WhatsAppEngineStatus } from '../services/whatsapp/WhatsAppEngine.js';
 import { NinaService } from '../services/NinaService.js';
 import qrcode from 'qrcode';
@@ -68,7 +68,7 @@ router.get('/:agentId/qr', async (req: Request, res: Response) => {
         rawQr: qrString,
       },
     });
-  } catch (err) {
+  } catch (err: any) {
     return res.status(500).json({
       success: false,
       error: 'Failed to render QR code image',
@@ -166,7 +166,7 @@ router.post('/:agentId/pair-code', async (req: Request, res: Response) => {
           'Open WhatsApp on your phone -> Linked Devices -> Link with phone number -> Enter this code',
       },
     });
-  } catch (err) {
+  } catch (err: any) {
     return res.status(500).json({
       success: false,
       error: err instanceof Error ? err.message : 'Failed to generate pairing code',
@@ -213,7 +213,7 @@ router.post('/:agentId/send', async (req: Request, res: Response) => {
         timestamp: new Date().toISOString(),
       },
     });
-  } catch (err) {
+  } catch (err: any) {
     return res.status(500).json({
       success: false,
       error: err instanceof Error ? err.message : 'Failed to send WhatsApp message',
@@ -233,7 +233,7 @@ router.post('/:agentId/logout', async (req: Request, res: Response) => {
       success: true,
       message: 'WhatsApp session disconnected successfully.',
     });
-  } catch (err) {
+  } catch (err: any) {
     return res.status(500).json({
       success: false,
       error: err instanceof Error ? err.message : 'Failed to disconnect WhatsApp',
@@ -271,7 +271,7 @@ router.post('/:agentId/process', async (req: Request, res: Response) => {
       success: true,
       data: result,
     });
-  } catch (err) {
+  } catch (err: any) {
     return res.status(500).json({
       success: false,
       error: err instanceof Error ? err.message : 'Nina processing failed',

@@ -16,7 +16,7 @@ if (!fs.existsSync(logsDir)) {
  * POST /api/errors/log
  * Log client-side errors to server for monitoring
  */
-router.post('/log', async (req, res) => {
+router.post('/log', async (req: any, res: any) => {
   try {
     const {
       errorId,
@@ -72,7 +72,7 @@ router.post('/log', async (req, res) => {
       message: 'Error logged successfully',
       errorId
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error logging endpoint error:', error);
     res.status(500).json({
       success: false,
@@ -85,7 +85,7 @@ router.post('/log', async (req, res) => {
  * GET /api/errors/list
  * Retrieve error logs (admin only)
  */
-router.get('/list', async (req, res) => {
+router.get('/list', async (req: any, res: any) => {
   try {
     // This endpoint should be protected by authentication middleware
     const { days = 7 } = req.query;
@@ -107,7 +107,7 @@ router.get('/list', async (req, res) => {
         lines.forEach(line => {
           try {
             errors.push(JSON.parse(line));
-          } catch (e) {
+          } catch (e: any) {
             // Skip malformed lines
           }
         });
@@ -121,7 +121,7 @@ router.get('/list', async (req, res) => {
         new Date(b.timestamp) - new Date(a.timestamp)
       )
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error retrieving error logs:', error);
     res.status(500).json({
       success: false,
@@ -134,7 +134,7 @@ router.get('/list', async (req, res) => {
  * GET /api/errors/stats
  * Get error statistics
  */
-router.get('/stats', async (req, res) => {
+router.get('/stats', async (req: any, res: any) => {
   try {
     const { days = 7 } = req.query;
     const errors = [];
@@ -154,7 +154,7 @@ router.get('/stats', async (req, res) => {
         lines.forEach(line => {
           try {
             errors.push(JSON.parse(line));
-          } catch (e) {
+          } catch (e: any) {
             // Skip malformed lines
           }
         });
@@ -206,7 +206,7 @@ router.get('/stats', async (req, res) => {
       success: true,
       stats
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error getting error stats:', error);
     res.status(500).json({
       success: false,

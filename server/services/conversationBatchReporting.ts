@@ -9,7 +9,7 @@
 export async function runWithRetryHelper(cls, jobId, candidates, repository, attemptNumber = 1) {
     try {
       return await cls.processBatch(jobId, candidates, repository);
-    } catch (error) {
+    } catch (error: any) {
       if (attemptNumber < cls.CONFIG.retryAttempts) {
         console.warn(`⚠️ Batch process failed, retrying (${attemptNumber}/${cls.CONFIG.retryAttempts})...`);
         await new Promise(resolve => 

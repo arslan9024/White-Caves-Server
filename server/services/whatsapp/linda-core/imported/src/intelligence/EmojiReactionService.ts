@@ -60,7 +60,7 @@ export class EmojiReactionService {
       this.reactionHistory.get(messageId).push(reaction);
       console.log(`✅ Reaction recorded: ${emoji} on message ${messageId}`);
       return true;
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Error recording reaction:', error.message);
       return false;
     }
@@ -112,7 +112,7 @@ export class EmojiReactionService {
       }
 
       return summary;
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Error getting summary:', error.message);
       return null;
     }
@@ -139,7 +139,7 @@ export class EmojiReactionService {
       } else {
         return 'neutral';
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Error getting sentiment:', error.message);
       return null;
     }
@@ -169,7 +169,7 @@ export class EmojiReactionService {
       } else {
         return null;
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Error getting response:', error.message);
       return null;
     }
@@ -201,7 +201,7 @@ export class EmojiReactionService {
       }
       
       return results;
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Error getting actor reactions:', error.message);
       return [];
     }
@@ -229,7 +229,7 @@ export class EmojiReactionService {
         console.log(`✅ Cleaned ${removed} expired reaction entries`);
       }
       return removed;
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Cleanup error:', error.message);
       return 0;
     }
@@ -256,7 +256,7 @@ export class EmojiReactionService {
           : 0,
         supportedEmojis: Object.keys(this.emojiMappings).length,
       };
-    } catch (error) {
+    } catch (error: any) {
       return { error: error.message };
     }
   }

@@ -31,7 +31,7 @@ class GoogleSheetsService {
       this.initialized = true;
       console.log('GoogleSheetsService: Connected successfully');
       return true;
-    } catch (error) {
+    } catch (error: any) {
       console.error('GoogleSheetsService: Authorization failed', error.message);
       return false;
     }
@@ -52,7 +52,7 @@ class GoogleSheetsService {
         data: response.data.values || [],
         rowCount: response.data.values?.length || 0
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('GoogleSheetsService: Failed to get sheet data', error.message);
       return { success: false, error: error.message, data: [] };
     }
@@ -69,7 +69,7 @@ class GoogleSheetsService {
         success: true,
         data: response.data.values?.[0] || []
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('GoogleSheetsService: Failed to get row', error.message);
       return { success: false, error: error.message, data: [] };
     }
@@ -89,7 +89,7 @@ class GoogleSheetsService {
         success: true,
         updatedRange: response.data.updates?.updatedRange
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('GoogleSheetsService: Failed to append row', error.message);
       return { success: false, error: error.message };
     }
@@ -110,7 +110,7 @@ class GoogleSheetsService {
         success: true,
         updatedCells: response.data.updatedCells
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('GoogleSheetsService: Failed to update row', error.message);
       return { success: false, error: error.message };
     }
@@ -134,7 +134,7 @@ class GoogleSheetsService {
         matches,
         matchCount: matches.length
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('GoogleSheetsService: Search failed', error.message);
       return { success: false, error: error.message, matches: [] };
     }
@@ -155,7 +155,7 @@ class GoogleSheetsService {
         data: columnData,
         count: columnData.length
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('GoogleSheetsService: Failed to get column data', error.message);
       return { success: false, error: error.message, data: [] };
     }

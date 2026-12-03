@@ -57,7 +57,7 @@ class MessageBatchProcessor extends EventEmitter {
         maxMessagesPerBatch: this.maxMessagesPerBatch
       });
       return { success: true, message: 'Batch processor ready' };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to initialize batch processor', { error: error.message });
       throw error;
     }
@@ -94,7 +94,7 @@ class MessageBatchProcessor extends EventEmitter {
       this.emit('batch:created', { batchId, batch });
 
       return { success: true, batchId, batch };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to create batch', { error: error.message });
       throw error;
     }
@@ -143,7 +143,7 @@ class MessageBatchProcessor extends EventEmitter {
       this.emit('batch:messagesAdded', { batchId, messageCount: messages.length });
 
       return { success: true, batchId, messageCount: messages.length };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to add messages to batch', { error: error.message });
       throw error;
     }
@@ -220,7 +220,7 @@ class MessageBatchProcessor extends EventEmitter {
           message: 'First parameter must be batchId string or messages array'
         };
       }
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to process batch', { error: error.message });
       throw error;
     }
@@ -277,7 +277,7 @@ class MessageBatchProcessor extends EventEmitter {
               this.metrics.failedMessages++;
             }
 
-          } catch (error) {
+          } catch (error: any) {
             message.status = 'failed';
             message.error = error.message;
             batch.progress.failed++;
@@ -305,7 +305,7 @@ class MessageBatchProcessor extends EventEmitter {
         duration,
         batch
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to process batch', { error: error.message });
       throw error;
     }
@@ -347,7 +347,7 @@ class MessageBatchProcessor extends EventEmitter {
         duration: processResult.duration,
         errors: []
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to process batch messages', { error: error.message });
       return {
         success: false,
@@ -365,7 +365,7 @@ class MessageBatchProcessor extends EventEmitter {
     try {
       const result = await messageHandler(message);
       return { status: 'sent', result };
-    } catch (error) {
+    } catch (error: any) {
       message.attempts++;
       this.metrics.retries++;
 
@@ -483,7 +483,7 @@ class MessageBatchProcessor extends EventEmitter {
       this.emit('batch:cancelled', { batchId });
 
       return { success: true, batchId };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to cancel batch', { error: error.message });
       throw error;
     }

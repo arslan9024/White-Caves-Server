@@ -58,7 +58,7 @@ export default class HealthScorer {
         await this.collection.createIndex({ phoneNumber: 1, timestamp: -1 });
         this.log('[HealthScorer] Database initialized', 'info');
       }
-    } catch (err) {
+    } catch (err: any) {
       this.log(`[HealthScorer] DB init error: ${err.message}`, 'warn');
     }
   }
@@ -159,7 +159,7 @@ export default class HealthScorer {
       this.scoreCache.set(phoneNumber, report.overallScore);
 
       return report;
-    } catch (err) {
+    } catch (err: any) {
       this.log(`[${phoneNumber}] Error calculating health: ${err.message}`, 'error');
       
       return {
@@ -259,7 +259,7 @@ export default class HealthScorer {
         alerts,
         recommendedAction: needsRecovery ? "triggerRecovery" : "monitor"
       };
-    } catch (error) {
+    } catch (error: any) {
       this.log(`Error getting proactive health status: ${error.message}`, "error");
       return {
         phoneNumber,
@@ -364,7 +364,7 @@ export default class HealthScorer {
         slope: Math.round(slope * 100) / 100,
         confidence: Math.min(99, Math.round(90 + recentScores.length * 5)) // Increases with more data
       };
-    } catch (error) {
+    } catch (error: any) {
       this.log(`Error predicting health trend: ${error.message}`, "error");
       return {
         hasPrediction: false,
@@ -547,7 +547,7 @@ export default class HealthScorer {
           createdAt: new Date()
         });
       }
-    } catch (err) {
+    } catch (err: any) {
       this.log(`Error recording health score: ${err.message}`, 'warn');
     }
   }
@@ -578,7 +578,7 @@ export default class HealthScorer {
         .sort({ timestamp: -1 })
         .limit(limit)
         .toArray();
-    } catch (err) {
+    } catch (err: any) {
       this.log(`Error getting health history: ${err.message}`, 'warn');
       return [];
     }

@@ -74,7 +74,7 @@ export async function reapZombieChromium(
     try {
       process.kill(pid, 'SIGKILL');
       results.push({ pid, cmdLine, killed: true });
-    } catch (err) {
+    } catch (err: any) {
       results.push({
         pid,
         cmdLine,

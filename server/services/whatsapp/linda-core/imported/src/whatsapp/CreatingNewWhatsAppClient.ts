@@ -176,7 +176,7 @@ export async function CreatingNewWhatsAppClient(ClientID, retryCount = 0) {
     });
 
     return RegisteredAgentWAClient;
-  } catch (error) {
+  } catch (error: any) {
     const errorMsg = error.message || String(error);
     
     // Check if this is a browser lock or connection error

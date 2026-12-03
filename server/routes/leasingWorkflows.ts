@@ -66,7 +66,7 @@ router.get('/feeds/portals.csv', asyncHandler(async (_req, res) => {
 
 // ─── WAVE 2: TENANT LEAD QUALIFICATION, MATCHING & VIEWINGS ────────────────
 
-router.post('/tenants/qualify-match', asyncHandler(async (req, res) => {
+router.post('/tenants/qualify-match', asyncHandler(async (req: any, res: any) => {
   const b = req.body || {};
   if (!b.name || !b.phone || !b.budgetAed || !b.bedrooms) {
     throw new AppError('name, phone, budgetAed, and bedrooms are required', 400);
@@ -86,7 +86,7 @@ router.post('/tenants/qualify-match', asyncHandler(async (req, res) => {
   res.status(201).json({ success: true, data: result });
 }));
 
-router.post('/viewings/book', asyncHandler(async (req, res) => {
+router.post('/viewings/book', asyncHandler(async (req: any, res: any) => {
   const b = req.body || {};
   if (!b.tenantName || !b.tenantPhone || !b.cluster || !b.unitNumber || !b.scheduledAtIso) {
     throw new AppError('tenantName, tenantPhone, cluster, unitNumber, and scheduledAtIso are required', 400);
@@ -106,7 +106,7 @@ router.post('/viewings/book', asyncHandler(async (req, res) => {
 
 // ─── WAVE 3: DB-PERSISTED 12-STAGE TENANCY DEALS & OFFICIAL PDF RECEIPTS ───
 
-router.post('/tenancy-deals', asyncHandler(async (req, res) => {
+router.post('/tenancy-deals', asyncHandler(async (req: any, res: any) => {
   const b = req.body || {};
   if (!b.propertyId || !b.project || !b.unitNumber || !b.landlordName || !b.landlordPhone || !b.annualRentAed) {
     throw new AppError('propertyId, project, unitNumber, landlordName, landlordPhone, and annualRentAed are required', 400);
@@ -150,7 +150,7 @@ router.post('/tenancy-deals/:dealId/advance', asyncHandler(async (req: AuthReque
   res.json({ success: true, data: result });
 }));
 
-router.get('/tenancy-deals/:dealId/receipt-pdf', asyncHandler(async (req, res) => {
+router.get('/tenancy-deals/:dealId/receipt-pdf', asyncHandler(async (req: any, res: any) => {
   const contract = await db.tenancyContract?.findUnique?.({ where: { id: String(req.params.dealId) } });
   if (!contract?.chequesSchedule?.lifecycleState) {
     throw new AppError('Persisted tenancy deal not found', 404);

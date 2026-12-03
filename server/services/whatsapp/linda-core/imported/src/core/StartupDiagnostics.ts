@@ -99,7 +99,7 @@ export function printStartupDiagnostics(opts) {
     console.log('│  🎯 Status: ALL SYSTEMS OPERATIONAL                         │');
     console.log('│  📡 Chat: !help | Terminal: dashboard | Admin: /admin       │');
     console.log('└──────────────────────────────────────────────────────────────┘\n');
-  } catch (error) {
+  } catch (error: any) {
     opts.logBot(`Diagnostics report error: ${error.message}`, 'warn');
   }
 }

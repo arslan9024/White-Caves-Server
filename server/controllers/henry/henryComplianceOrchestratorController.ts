@@ -44,7 +44,7 @@ export const checkCompliance = (req: Request, res: Response) => {
       documentData as Record<string, unknown>
     );
     res.json({ success: true, data: report });
-  } catch (err) {
+  } catch (err: any) {
     res
       .status(500)
       .json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' });
@@ -55,7 +55,7 @@ export const getComplianceSummaryHandler = (_req: Request, res: Response) => {
   try {
     const summary = getComplianceSummary();
     res.json({ success: true, data: summary });
-  } catch (err) {
+  } catch (err: any) {
     res
       .status(500)
       .json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' });
@@ -162,7 +162,7 @@ export const triggerOrchestrator = async (req: Request, res: Response) => {
       success: true,
       data: { processed: true, complianceResult: complianceResult ?? null },
     });
-  } catch (err) {
+  } catch (err: any) {
     res
       .status(500)
       .json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' });
@@ -173,7 +173,7 @@ export const getEventLog = (_req: Request, res: Response) => {
   try {
     const events = [...henryEventLog].reverse().slice(0, MAX_HENRY_EVENT_LOG);
     res.json({ success: true, data: { events, count: events.length } });
-  } catch (err) {
+  } catch (err: any) {
     res
       .status(500)
       .json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' });

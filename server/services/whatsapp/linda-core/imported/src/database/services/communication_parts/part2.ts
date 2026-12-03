@@ -124,7 +124,7 @@ export const methodsPart2 = {
         renderedContent,
         message: sendFn ? 'Message sent successfully' : 'Message queued for sending'
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -197,7 +197,7 @@ export const methodsPart2 = {
         log: log.toObject(),
         message: sendFn ? 'Direct message sent' : 'Direct message queued'
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }

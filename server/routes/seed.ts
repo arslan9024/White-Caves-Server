@@ -11,7 +11,7 @@ import { SERVICES_SEED as SERVICES_FULL_SEED } from '../data/servicesSeed.js';
 
 const router = express.Router();
 
-router.post('/organization', async (req, res) => {
+router.post('/organization', async (req: any, res: any) => {
   const session = await mongoose.startSession();
   session.startTransaction();
   
@@ -143,7 +143,7 @@ router.post('/organization', async (req, res) => {
         services: services.length
       }
     });
-  } catch (error) {
+  } catch (error: any) {
     await session.abortTransaction();
     console.error('Seed error:', error);
     res.status(500).json({ success: false, error: error.message });
@@ -152,7 +152,7 @@ router.post('/organization', async (req, res) => {
   }
 });
 
-router.get('/status', async (req, res) => {
+router.get('/status', async (req: any, res: any) => {
   try {
     const [deptCount, assistantCount, teamCount, serviceCount, employeeCount] = await Promise.all([
       Department.countDocuments(),
@@ -173,12 +173,12 @@ router.get('/status', async (req, res) => {
         hasData: deptCount > 0 && assistantCount > 0
       }
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.post('/full', async (req, res) => {
+router.post('/full', async (req: any, res: any) => {
   const session = await mongoose.startSession();
   session.startTransaction();
   
@@ -328,7 +328,7 @@ router.post('/full', async (req, res) => {
         services: services.length
       }
     });
-  } catch (error) {
+  } catch (error: any) {
     await session.abortTransaction();
     console.error('Full seed error:', error);
     res.status(500).json({ success: false, error: error.message });

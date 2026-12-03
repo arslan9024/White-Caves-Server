@@ -10,7 +10,7 @@ const isDbConnected = () => mongoose?.connection?.readyState === 1;
 async function safeQuery<T>(label: string, fn: () => PromiseLike<T>, fallback: T): Promise<T> {
   try {
     return await fn();
-  } catch (err) {
+  } catch (err: any) {
     logger.error(`[DashboardService] ${label} query failed`, { error: (err as Error).message });
     return fallback;
   }

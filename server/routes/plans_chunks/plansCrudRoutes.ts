@@ -15,14 +15,14 @@ export async function initializePlanServices() {
     if (!planService) planService = await getPlanService();
     if (!planAIService) planAIService = getPlanAIService(process.env.ZOE_AI_MODEL || 'deepseek');
     logger.info('Plan services initialized successfully');
-  } catch (error) {
+  } catch (error: any) {
     logger.error('Failed to initialize plan services', { error: error.message });
   }
 }
 
 export function startTimer() { return Date.now(); }
 export function durationMs(startedAt) { return Date.now() - startedAt; }
-export function validatePlanIdParam(req, res, next) {
+export function validatePlanIdParam(req: any, res: any, next: any) {
   const { id } = req.params;
   if (!SAFE_PLAN_ID_REGEX.test(id)) {
     return res.status(400).json({ error: 'Invalid plan id format' });
@@ -31,14 +31,14 @@ export function validatePlanIdParam(req, res, next) {
 }
 export function isValidFilename(filename) { return SAFE_PLAN_FILENAME_REGEX.test(filename); }
 
-router.use(async (req, res, next) => {
+router.use(async (req: any, res: any, next: any) => {
   if (!planService || !planAIService) {
     await initializePlanServices();
   }
   next();
 });
 
-router.post('/create', async (req, res) => {
+router.post('/create', async (req: any, res: any) => {
   const startedAt = startTimer();
   try {
     if (!planService) {
@@ -59,7 +59,7 @@ router.post('/create', async (req, res) => {
       durationMs: durationMs(startedAt),
     });
     res.status(201).json(result);
-  } catch (error) {
+  } catch (error: any) {
     logger.error('Plan creation failed', {
       error: error.message,
       durationMs: durationMs(startedAt),
@@ -69,7 +69,7 @@ router.post('/create', async (req, res) => {
 });
 
 // GET /api/plans/list - List all plans
-router.get('/list', async (req, res) => {
+router.get('/list', async (req: any, res: any) => {
   const startedAt = startTimer();
   try {
     if (!planService) {
@@ -85,7 +85,7 @@ router.get('/list', async (req, res) => {
     const plans = await planService.listPlans(filter);
     logger.info('Plans listed', { count: plans.length, durationMs: durationMs(startedAt) });
     res.json({ plans, count: plans.length });
-  } catch (error) {
+  } catch (error: any) {
     logger.error('Plans retrieval failed', {
       error: error.message,
       durationMs: durationMs(startedAt),
@@ -95,7 +95,7 @@ router.get('/list', async (req, res) => {
 });
 
 // GET /api/plans/search/:query - Search plans
-router.get('/search/:query', async (req, res) => {
+router.get('/search/:query', async (req: any, res: any) => {
   const startedAt = startTimer();
   try {
     if (!planService) {
@@ -108,14 +108,14 @@ router.get('/search/:query', async (req, res) => {
       durationMs: durationMs(startedAt),
     });
     res.json({ results, count: results.length });
-  } catch (error) {
+  } catch (error: any) {
     logger.error('Plan search failed', { error: error.message, durationMs: durationMs(startedAt) });
     res.status(500).json({ error: error.message });
   }
 });
 
 // GET /api/plans/stats - Get plan statistics
-router.get('/stats', async (req, res) => {
+router.get('/stats', async (req: any, res: any) => {
   const startedAt = startTimer();
   try {
     if (!planService) {
@@ -125,7 +125,7 @@ router.get('/stats', async (req, res) => {
     const stats = await planService.getPlanStats();
     logger.info('Plan statistics retrieved', { durationMs: durationMs(startedAt) });
     res.json(stats);
-  } catch (error) {
+  } catch (error: any) {
     logger.error('Plan stats retrieval failed', {
       error: error.message,
       durationMs: durationMs(startedAt),
@@ -135,7 +135,7 @@ router.get('/stats', async (req, res) => {
 });
 
 // GET /api/plans/ai-status - Check AI model availability
-router.get('/ai-status', async (req, res) => {
+router.get('/ai-status', async (req: any, res: any) => {
   const startedAt = startTimer();
   try {
     if (!planAIService) {
@@ -161,7 +161,7 @@ router.get('/ai-status', async (req, res) => {
         Boolean
       ),
     });
-  } catch (error) {
+  } catch (error: any) {
     logger.error('Failed to check AI status', {
       error: error.message,
       durationMs: durationMs(startedAt),
@@ -171,7 +171,7 @@ router.get('/ai-status', async (req, res) => {
 });
 
 // POST /api/plans/set-ai-model - Switch AI model
-router.post('/set-ai-model', async (req, res) => {
+router.post('/set-ai-model', async (req: any, res: any) => {
   const startedAt = startTimer();
   try {
     const { model } = req.body;
@@ -209,7 +209,7 @@ router.post('/set-ai-model', async (req, res) => {
 
     logger.info(`AI model switched to: ${model}`, { durationMs: durationMs(startedAt) });
     res.json({ success: true, model, message: `Switched to ${model}` });
-  } catch (error) {
+  } catch (error: any) {
     logger.error('Failed to set AI model', {
       error: error.message,
       durationMs: durationMs(startedAt),

@@ -46,7 +46,7 @@ export class InterviewSchedulingService extends InterviewSlotsHelper {
         sessionId: session.id,
         message: 'Interview invitation sent via WhatsApp',
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Error creating interview session:', error.message);
       return {
         success: false,
@@ -104,7 +104,7 @@ export class InterviewSchedulingService extends InterviewSlotsHelper {
       }
 
       return result;
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Error processing interview response:', error.message);
       return {
         success: false,
@@ -166,7 +166,7 @@ export class InterviewSchedulingService extends InterviewSlotsHelper {
         completed: interviews.filter(i => i.status === 'completed').length,
         no_show: interviews.filter(i => i.status === 'no_show').length,
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Error getting stats:', error.message);
       return null;
     }

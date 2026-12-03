@@ -26,6 +26,7 @@
     "aegis:health": "node ../Aegis-Sterling/engines/orchestrator/aegis-engine.ts health",
     "aegis:compliance": "node ../Aegis-Sterling/engines/orchestrator/compliance-export.js",
     "check:limits": "node ../Aegis-Sterling/engines/orchestrator/check-12-way-and-file-limits.ts --target .",
+    "aegis:typegate": "node scripts/aegis-typecheck-gate.ts",
     "aegis:preflight": "npm run typecheck && npm run check:limits",
     "aegis:limits:all": "node ../Aegis-Sterling/engines/orchestrator/check-12-way-and-file-limits.ts"
   },

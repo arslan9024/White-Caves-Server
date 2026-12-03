@@ -279,7 +279,7 @@ export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1
       await syncSummary({ dateGst: todayGst, totalOutbound: updatedTodaySent + todayFailed.length, deliveredSent: updatedTodaySent, failedBlocked: todayFailed.length, activeSimsUsed: simsUsed });
       log.info(`[DH2 Part 1] ✓ SENT via ${engine.phone} -> ${draft.recipientPhone} (${draft.cluster}) | Today: ${updatedTodaySent}/${fleetDailyCap}`);
       return { action: 'sent', recipientPhone: draft.recipientPhone, senderSim: engine.phone, todaySentCount: updatedTodaySent, todayFailedCount: todayFailed.length };
-    } catch (err) {
+    } catch (err: any) {
       const errMsg = (err instanceof Error ? err.message : String(err)).split('\n')[0].slice(0, 120);
       ledger.entries.push({ phoneDigits: cleanTo, recipientPhone: draft.recipientPhone, senderSim: engine.phone, ownerName: draft.ownerName, cluster: draft.cluster, stage: draft.lifecycleStage, status: 'failed', dateGst: todayGst, timestampIso: now.toISOString(), error: errMsg });
       saveSentLedger(ledger, sentLogPath);
@@ -307,7 +307,7 @@ export async function triggerDh2Part1TickNow(): Promise<Part1TickResult | null> 
   tickInFlight = true;
   try {
     return await runDh2Part1Tick();
-  } catch (err) {
+  } catch (err: any) {
     log.warn('[DH2 Part 1] Tick error:', err instanceof Error ? err.message : String(err));
     return null;
   } finally {

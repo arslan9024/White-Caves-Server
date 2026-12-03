@@ -39,7 +39,7 @@ vi.mock('../middleware/errorHandler', () => ({
     }
   },
   asyncHandler: (fn: unknown) => (req: express.Request, res: express.Response, next: express.NextFunction) =>
-    Promise.resolve((fn as (req: express.Request, res: express.Response, next: express.NextFunction) => unknown)(req, res, next)).catch(next),
+    Promise.resolve((fn as (req: express.Request, res: express.Response, next: express.NextFunction) => unknown)(req: any, res: any, next: any)).catch(next),
 }));
 vi.mock('../middleware/rbac', () => ({
   requirePermission: () => (_req: express.Request, _res: express.Response, next: express.NextFunction) => next(),

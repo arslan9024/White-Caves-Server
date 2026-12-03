@@ -14,7 +14,7 @@ const router = express.Router();
 router.post(
   '/applications/:application_id/send-offer',
   requireRecruitmentAccess('write'),
-  async (req, res) => {
+  async (req: any, res: any) => {
     try {
       const { application_id } = req.params;
       const { salary, start_date, department, company_name = 'White Caves Real Estate' } = req.body;
@@ -80,7 +80,7 @@ router.post(
         whatsapp_message_id: message?._id,
         offer: variables,
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error sending offer:', error);
       res.status(500).json({
         error: 'Failed to send offer',
@@ -94,7 +94,7 @@ router.post(
 router.post(
   '/applications/:application_id/approve-offer',
   requireRecruitmentAccess('write'),
-  async (req, res) => {
+  async (req: any, res: any) => {
     try {
       const { application_id } = req.params;
       const { approved_by = 'HR', approval_note } = req.body;
@@ -141,7 +141,7 @@ router.post(
         application_id,
         status: updated.status,
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error approving offer:', error);
       res.status(500).json({
         error: 'Failed to approve offer',
@@ -155,7 +155,7 @@ router.post(
 router.post(
   '/applications/:application_id/respond-offer',
   requireRecruitmentAccess('write'),
-  async (req, res) => {
+  async (req: any, res: any) => {
     try {
       const { application_id } = req.params;
       const { decision, response_note, confirmed_start_date } = req.body;
@@ -224,7 +224,7 @@ router.post(
         status: nextStatus,
         candidate_status: candidateStatus,
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error recording offer response:', error);
       res.status(500).json({
         error: 'Failed to record offer response',
@@ -238,7 +238,7 @@ router.post(
 router.post(
   '/applications/:application_id/start-onboarding',
   requireRecruitmentAccess('write'),
-  async (req, res) => {
+  async (req: any, res: any) => {
     try {
       const { application_id } = req.params;
       const { start_date } = req.body;
@@ -309,7 +309,7 @@ router.post(
         whatsapp_message_id: message?._id,
         onboarding,
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error starting onboarding:', error);
       res.status(500).json({
         error: 'Failed to start onboarding',

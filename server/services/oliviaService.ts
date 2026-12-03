@@ -130,7 +130,7 @@ class OliviaService {
         duration
       };
 
-    } catch (error) {
+    } catch (error: any) {
       console.error('[Olivia] Error selecting featured properties:', error);
       return { success: false, message: error.message, properties: [] };
     }
@@ -156,7 +156,7 @@ class OliviaService {
       }
 
       return featured;
-    } catch (error) {
+    } catch (error: any) {
       console.error('[Olivia] Error getting today\'s featured:', error);
       return null;
     }
@@ -169,7 +169,7 @@ class OliviaService {
       }).populate('primaryOwner').lean();
 
       return properties;
-    } catch (error) {
+    } catch (error: any) {
       console.error('[Olivia] Error getting property details:', error);
       return [];
     }

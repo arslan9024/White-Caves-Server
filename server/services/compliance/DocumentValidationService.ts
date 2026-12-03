@@ -39,7 +39,7 @@ class DocumentValidationService {
       this.generateRecommendations(documentData, validation);
 
       return validation;
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Document validation error: ${error.message}`);
       throw new Error(`Validation failed: ${error.message}`);
     }
@@ -125,7 +125,7 @@ class DocumentValidationService {
             validation.riskScore += 15;
           }
         }
-      } catch (error) {
+      } catch (error: any) {
         validation.warnings.push('Could not parse expiry date');
       }
     }
@@ -146,7 +146,7 @@ class DocumentValidationService {
           validation.warnings.push('Individual is over 80 years old');
           validation.riskScore += 5;
         }
-      } catch (error) {
+      } catch (error: any) {
         validation.warnings.push('Could not parse date of birth');
       }
     }
@@ -185,7 +185,7 @@ class DocumentValidationService {
           validation.riskScore += 50;
         }
       }
-    } catch (error) {
+    } catch (error: any) {
       logger.warn(`Duplicate check failed: ${error.message}`);
       // Don't fail validation if duplicate check fails
     }
@@ -290,7 +290,7 @@ class DocumentValidationService {
 
       logger.info(`Document authenticity check completed for ${documentType}`);
       return authenticity;
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Document authenticity check failed: ${error.message}`);
       throw new Error(`Authenticity check failed: ${error.message}`);
     }

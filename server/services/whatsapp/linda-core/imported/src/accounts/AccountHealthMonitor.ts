@@ -222,7 +222,7 @@ class AccountHealthMonitor {
         timestamp: checkStartTime,
         message: isHealthy ? "Account responsive" : (isWarning ? "Account initializing" : "Account unresponsive")
       };
-    } catch (error) {
+    } catch (error: any) {
       console.log(`  ${phoneNumber.slice(-6).padEnd(6)} ❌ Error${' '.repeat(11)}(${error.message.substring(0, 30)}...)`);
       
       accountData.metrics.totalChecks++;
@@ -290,13 +290,13 @@ class AccountHealthMonitor {
             }
             return true;
           }
-        } catch (error) {
+        } catch (error: any) {
           console.log(`  ⚠️  Re-initialization failed: ${error.message}`);
         }
       }
 
       return false;
-    } catch (error) {
+    } catch (error: any) {
       console.log(`  ❌ Recovery attempt failed: ${error.message}`);
       this.metrics.totalFailures++;
       return false;
@@ -497,7 +497,7 @@ class AccountHealthMonitor {
       } else {
         console.log(`\n🔗 GOOGLE ACCOUNTS - No registry found`);
       }
-    } catch (error) {
+    } catch (error: any) {
       // Silently fail - Google accounts info is optional
       console.log(`\n🔗 GOOGLE ACCOUNTS - Info unavailable`);
     }
@@ -526,7 +526,7 @@ class AccountHealthMonitor {
         if (accountData.client && typeof accountData.client.destroy === 'function') {
           await accountData.client.destroy();
         }
-      } catch (e) {
+      } catch (e: any) {
         // Ignore destroy errors
       }
 
@@ -555,7 +555,7 @@ class AccountHealthMonitor {
       console.log(`${'═'.repeat(60)}\n`);
 
       return true;
-    } catch (error) {
+    } catch (error: any) {
       console.error(`❌ Re-linking prompt failed: ${error.message}`);
       return false;
     }
@@ -626,7 +626,7 @@ class AccountHealthMonitor {
           });
         }
       }
-    } catch (e) {
+    } catch (e: any) {
       // Google accounts info is optional
     }
 

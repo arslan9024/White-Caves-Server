@@ -42,7 +42,7 @@ export const methodsPart6 = {
       if (positiveCount > 0 && positiveCount >= negativeCount) return 'positive';
       if (negativeCount > 0 && negativeCount > positiveCount) return 'negative';
       return 'neutral';
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to calculate sentiment trend', { error: error.message });
       return 'neutral';
     }
@@ -72,7 +72,7 @@ export const methodsPart6 = {
       }
 
       return detectedTopics.length > 0 ? detectedTopics : ['general'];
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to analyze topics', { error: error.message });
       return ['general'];
     }
@@ -181,7 +181,7 @@ export const methodsPart6 = {
           confidence: similarity > 0.7 ? 'high' : similarity > 0.4 ? 'medium' : 'low'
         };
       }
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to calculate message similarity', { error: error.message });
       return typeof second === 'string' ? 0 : { score: 0, commonWords: [], confidence: 'low' };
     }
@@ -267,7 +267,7 @@ export const methodsPart6 = {
       if (patterns.exclamations > 0) discoveredPatterns.push('exclamations');
       
       return discoveredPatterns.length > 0 ? discoveredPatterns : [patterns];
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Failed to recognize patterns', { error: error.message });
       return [];
     }

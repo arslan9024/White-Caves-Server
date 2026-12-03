@@ -54,7 +54,7 @@ class NotificationCommands {
         default:
           return `❌ Unknown notification command: ${command}`;
       }
-    } catch (error) {
+    } catch (error: any) {
       return `❌ Error: ${error.message}`;
     }
   }

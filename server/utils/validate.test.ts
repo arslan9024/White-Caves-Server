@@ -43,7 +43,7 @@ describe('validate()', () => {
 
     try {
       validate({ name: '' }, { name: rules.requiredString('Name') });
-    } catch (e) {
+    } catch (e: any) {
       expect((e as AppError).statusCode).toBe(422);
       expect((e as AppError).message).toContain('Validation failed');
     }
@@ -58,7 +58,7 @@ describe('validate()', () => {
           amount: rules.positiveNumber('Amount'),
         }
       );
-    } catch (e) {
+    } catch (e: any) {
       const msg = (e as AppError).message;
       expect(msg).toContain('Name is required');
       expect(msg).toContain('Amount must be a positive number');
@@ -90,7 +90,7 @@ describe('validate()', () => {
           ],
         }
       );
-    } catch (e) {
+    } catch (e: any) {
       // Should report "required" but not the max-length error
       const msg = (e as AppError).message;
       expect(msg).toContain('Name is required');
@@ -462,7 +462,7 @@ describe('validateIdParam()', () => {
     expect(() => validateIdParam('')).toThrow(AppError);
     try {
       validateIdParam('');
-    } catch (e) {
+    } catch (e: any) {
       expect((e as AppError).statusCode).toBe(400);
       expect((e as AppError).message).toContain('Invalid ID format');
     }
@@ -479,7 +479,7 @@ describe('validateIdParam()', () => {
   it('uses custom label in error message', () => {
     try {
       validateIdParam('bad', 'Property ID');
-    } catch (e) {
+    } catch (e: any) {
       expect((e as AppError).message).toContain('Property ID');
     }
   });
@@ -487,7 +487,7 @@ describe('validateIdParam()', () => {
   it('uses default "ID" label', () => {
     try {
       validateIdParam('bad');
-    } catch (e) {
+    } catch (e: any) {
       expect((e as AppError).message).toContain('Invalid ID format');
     }
   });

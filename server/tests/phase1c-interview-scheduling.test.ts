@@ -33,7 +33,7 @@ function test(name, fn) {
     fn();
     passedTests++;
     console.log(`✅ ${name}`);
-  } catch (error) {
+  } catch (error: any) {
     failedTests++;
     console.log(`❌ ${name}`);
     console.log(`   Error: ${error.message}`);

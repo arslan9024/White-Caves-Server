@@ -35,7 +35,7 @@ export async function killBrowserProcesses() {
     }
     
     console.log('✅ Browser processes killed');
-  } catch (error) {
+  } catch (error: any) {
     console.warn('⚠️  Could not kill all browser processes:', error.message);
   }
 }
@@ -52,7 +52,7 @@ export async function cleanupSessions() {
       fs.rmSync(sessionsDir, { recursive: true, force: true });
       console.log('✅ Sessions directory cleaned');
     }
-  } catch (error) {
+  } catch (error: any) {
     console.warn('⚠️  Could not clean sessions:', error.message);
   }
 }
@@ -72,7 +72,7 @@ export async function cleanupBrowserCache() {
       fs.rmSync(chromiumPath, { recursive: true, force: true });
       console.log('✅ Browser cache cleaned');
     }
-  } catch (error) {
+  } catch (error: any) {
     console.warn('⚠️  Could not clean browser cache:', error.message);
   }
 }
@@ -101,7 +101,7 @@ export function setupShutdownHandlers(client) {
         await client.destroy();
         console.log('✅ WhatsApp client destroyed');
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error destroying client:', error.message);
     }
     

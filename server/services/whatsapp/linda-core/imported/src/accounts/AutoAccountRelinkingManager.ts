@@ -1,4 +1,4 @@
-﻿/**
+/**
  * AutoAccountRelinkingManager.js
  * Auto-relink & activate all accounts when server restarts
  */
@@ -35,7 +35,7 @@ class AutoAccountRelinkingManager {
         fs.mkdirSync(this.sessionsDir, { recursive: true });
       }
       return true;
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error('Init error: ' + error.message);
       return false;
     }
@@ -50,7 +50,7 @@ class AutoAccountRelinkingManager {
         .filter(f => f.isDirectory())
         .map(f => f.name)
         .filter(name => /^\+\d{8,15}$/.test(name));
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error('Error reading sessions: ' + error.message);
       return [];
     }
@@ -90,7 +90,7 @@ class AutoAccountRelinkingManager {
       }
 
       this.reportResults(startTime);
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error('Fatal error: ' + error.message);
     } finally {
       this.isRelinking = false;
@@ -133,7 +133,7 @@ class AutoAccountRelinkingManager {
         }
 
         throw new Error('Session restore failed');
-      } catch (error) {
+      } catch (error: any) {
         tracking.lastError = error.message;
         tracking.retries = attempt;
 
@@ -165,7 +165,7 @@ class AutoAccountRelinkingManager {
           connectionType: 'auto-relinked'
         });
       }
-    } catch (error) {
+    } catch (error: any) {
       this.logger.warn('Dashboard update failed: ' + error.message);
     }
   }

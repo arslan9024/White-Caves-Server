@@ -50,7 +50,7 @@ export async function signPolicyHelper(policyId, stageIndex, signerName, signerI
       await policy.save();
 
       return { policy, workflow };
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to sign policy: ${error.message}`);
     }
   }
@@ -87,7 +87,7 @@ export async function publishPolicyHelper(policyId, publishedBy, ipAddress) {
 
       await policy.save();
       return policy;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to publish policy: ${error.message}`);
     }
   }
@@ -111,7 +111,7 @@ export async function generatePDFHelper(policyId) {
         signatures: policy.signatures,
         createdAt: policy.createdAt
       };
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to generate PDF: ${error.message}`);
     }
   }
@@ -129,7 +129,7 @@ export async function getVersionHistoryHelper(policyId) {
         policyType: policy.policyType,
         versions: policy.versionHistory
       };
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to get version history: ${error.message}`);
     }
   }
@@ -157,7 +157,7 @@ export async function archivePolicyHelper(policyId, reason, archivedBy, ipAddres
 
       await policy.save();
       return policy;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to archive policy: ${error.message}`);
     }
   }
@@ -181,7 +181,7 @@ export async function getComplianceStatusHelper() {
       };
 
       return status;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to get compliance status: ${error.message}`);
   }
 }

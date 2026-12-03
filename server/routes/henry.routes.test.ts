@@ -121,7 +121,7 @@ vi.mock('../middleware/errorHandler.js', () => ({
   },
   asyncHandler: (fn: unknown) => (req: Request, res: Response, next: NextFunction) =>
     Promise.resolve(
-      (fn as (req: Request, res: Response, next: NextFunction) => unknown)(req, res, next)
+      (fn as (req: Request, res: Response, next: NextFunction) => unknown)(req: any, res: any, next: any)
     ).catch(next),
 }));
 

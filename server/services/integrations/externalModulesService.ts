@@ -66,7 +66,7 @@ async function requestJson(baseUrl: string, endpoint: string, options: GatewayRe
     }
 
     return payload;
-  } catch (error) {
+  } catch (error: any) {
     if (error instanceof AppError) throw error;
     if (error instanceof Error && error.name === 'AbortError') {
       throw new AppError(`Upstream timeout on ${endpoint} after ${timeoutMs}ms`, 504);
@@ -99,7 +99,7 @@ async function probeHealth(baseUrl: string, endpoints: string[]): Promise<Health
     try {
       const payload = await requestJson(baseUrl, endpoint);
       return { ok: true, status: 200, endpoint, payload };
-    } catch (error) {
+    } catch (error: any) {
       if (endpoint === endpoints[endpoints.length - 1]) {
         throw error;
       }

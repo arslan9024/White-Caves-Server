@@ -148,7 +148,7 @@ export const methodsPart3 = {
         results,
         message: `Bulk send complete: ${sent} sent, ${failed} failed, ${queued} queued`
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -183,7 +183,7 @@ export const methodsPart3 = {
       }
 
       return result;
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -203,7 +203,7 @@ export const methodsPart3 = {
         messages: messages.map(m => m.toObject()),
         count: messages.length
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -232,7 +232,7 @@ export const methodsPart3 = {
           pages: Math.ceil(total / limit)
         }
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -241,7 +241,7 @@ export const methodsPart3 = {
     try {
       const stats = await CommunicationLog.getDeliveryStats(filter);
       return { success: true, stats };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -265,7 +265,7 @@ export const methodsPart3 = {
           errorMessage: l.errorMessage
         }))
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }

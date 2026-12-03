@@ -120,7 +120,7 @@ export async function sendHumanizedMessage(client, chatId, text, options = {}) {
     const result = await client.sendMessage(chatId, text, sendOpts);
     logger.info(`Humanized message sent to ${chatId} (${text.slice(0, 40)}...)`);
     return result;
-  } catch (err) {
+  } catch (err: any) {
     logger.warn(`Humanized simulation fell back to direct send: ${err.message}`);
     return await client.sendMessage(chatId, text, sendOpts);
   }

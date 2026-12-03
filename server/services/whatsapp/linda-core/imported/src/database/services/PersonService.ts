@@ -58,7 +58,7 @@ class PersonService {
         person: person.toObject(),
         message: `Person created: ${person.fullName}`
       };
-    } catch (error) {
+    } catch (error: any) {
       return {
         success: false,
         error: error.message
@@ -77,7 +77,7 @@ class PersonService {
         person: person ? person.toObject() : null,
         error: person ? null : 'Person not found'
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -93,7 +93,7 @@ class PersonService {
         person: person ? person.toObject() : null,
         error: person ? null : 'Person not found'
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -109,7 +109,7 @@ class PersonService {
         person: person ? person.toObject() : null,
         error: person ? null : 'Person not found'
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -125,7 +125,7 @@ class PersonService {
         person: person ? person.toObject() : null,
         error: person ? null : 'Person not found'
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -141,7 +141,7 @@ class PersonService {
         count: people.length,
         people: people.map(p => p.toObject())
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -157,7 +157,7 @@ class PersonService {
         count: people.length,
         people: people.map(p => p.toObject())
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -184,7 +184,7 @@ class PersonService {
         person: person.toObject(),
         message: 'Person updated successfully'
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -203,7 +203,7 @@ class PersonService {
         success: true,
         personWithRoles: result
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -219,7 +219,7 @@ class PersonService {
         duplicateGroups: duplicates,
         count: duplicates.length
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -240,7 +240,7 @@ class PersonService {
         person: person.toObject(),
         message: 'Person marked as inactive'
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }
@@ -271,7 +271,7 @@ class PersonService {
           bySource: Object.fromEntries(bySource.map(s => [s._id, s.count]))
         }
       };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }

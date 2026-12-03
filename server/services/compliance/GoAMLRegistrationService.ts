@@ -82,7 +82,7 @@ class GoAMLRegistrationService {
       logger.info(`GoAML registration initialized for company: ${companyName} (Trade License: ${tradeLicense})`);
 
       return registration;
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Error initializing GoAML registration: ${error.message}`);
       throw error;
     }
@@ -158,7 +158,7 @@ class GoAMLRegistrationService {
         validationWarnings,
         registrationId,
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Error validating registration data: ${error.message}`);
       throw error;
     }

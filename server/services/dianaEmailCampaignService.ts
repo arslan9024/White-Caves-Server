@@ -176,7 +176,7 @@ export async function dispatchDianaCampaign(
         html,
       });
       results.push({ email: recipient.email, status: 'SENT', messageId: info.messageId });
-    } catch (err) {
+    } catch (err: any) {
       results.push({
         email: recipient.email,
         status: 'FAILED',

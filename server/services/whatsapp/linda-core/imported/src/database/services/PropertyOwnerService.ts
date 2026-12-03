@@ -91,7 +91,7 @@ export const PropertyOwnerService = {
       });
 
       return saved;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Error creating owner:', error);
       throw error;
     }
@@ -113,7 +113,7 @@ export const PropertyOwnerService = {
         try {
           const owner = await this.createOwner(ownersData[i], performedBy);
           owners.push(owner);
-        } catch (error) {
+        } catch (error: any) {
           errors.push({
             index: i,
             data: ownersData[i],
@@ -128,7 +128,7 @@ export const PropertyOwnerService = {
         totalProcessed: ownersData.length,
         successRate: Math.round((owners.length / ownersData.length) * 100)
       };
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Error creating owners batch:', error);
       throw error;
     }
@@ -162,7 +162,7 @@ export const PropertyOwnerService = {
       });
 
       return saved;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Error creating contact:', error);
       throw error;
     }
@@ -215,7 +215,7 @@ export const PropertyOwnerService = {
       });
 
       return saved;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Error linking owner to property:', error);
       throw error;
     }
@@ -231,7 +231,7 @@ export const PropertyOwnerService = {
   async getOwnerById(ownerId) {
     try {
       return await PropertyOwner.findOne({ ownerId });
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Error getting owner:', error);
       throw error;
     }
@@ -243,7 +243,7 @@ export const PropertyOwnerService = {
   async getOwnerByPhone(phone) {
     try {
       return await PropertyOwner.findByPhone(phone);
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Error getting owner by phone:', error);
       throw error;
     }
@@ -255,7 +255,7 @@ export const PropertyOwnerService = {
   async getOwnerByEmail(email) {
     try {
       return await PropertyOwner.findByEmail(email);
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Error getting owner by email:', error);
       throw error;
     }
@@ -270,7 +270,7 @@ export const PropertyOwnerService = {
         .skip(skip)
         .limit(limit)
         .sort({ createdAt: -1 });
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Error getting active owners:', error);
       throw error;
     }
@@ -288,7 +288,7 @@ export const PropertyOwnerService = {
         .sort({ score: { $meta: 'textScore' } })
         .skip(skip)
         .limit(limit);
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Error searching owners:', error);
       throw error;
     }
@@ -300,7 +300,7 @@ export const PropertyOwnerService = {
   async getContactById(contactId) {
     try {
       return await PropertyContact.findOne({ contactId });
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Error getting contact:', error);
       throw error;
     }
@@ -312,7 +312,7 @@ export const PropertyOwnerService = {
   async getContactByPhone(phone) {
     try {
       return await PropertyContact.findByPhone(phone);
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Error getting contact by phone:', error);
       throw error;
     }
@@ -327,7 +327,7 @@ export const PropertyOwnerService = {
         .skip(skip)
         .limit(limit)
         .sort({ createdAt: -1 });
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Error getting contacts by type:', error);
       throw error;
     }
@@ -342,7 +342,7 @@ export const PropertyOwnerService = {
         .skip(skip)
         .limit(limit)
         .sort({ acquisitionDate: -1 });
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Error getting owner properties:', error);
       throw error;
     }
@@ -354,7 +354,7 @@ export const PropertyOwnerService = {
   async getPropertyOwners(propertyId) {
     try {
       return await PropertyOwnerProperties.findByProperty(propertyId);
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Error getting property owners:', error);
       throw error;
     }
@@ -399,7 +399,7 @@ export const PropertyOwnerService = {
       });
 
       return updated;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Error updating owner:', error);
       throw error;
     }
@@ -439,7 +439,7 @@ export const PropertyOwnerService = {
       });
 
       return updated;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Error updating contact:', error);
       throw error;
     }
@@ -479,7 +479,7 @@ export const PropertyOwnerService = {
       });
 
       return updated;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Error updating property link:', error);
       throw error;
     }
@@ -510,7 +510,7 @@ export const PropertyOwnerService = {
       });
 
       return updated;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Error archiving owner:', error);
       throw error;
     }
@@ -536,7 +536,7 @@ export const PropertyOwnerService = {
       });
 
       return updated;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Error archiving contact:', error);
       throw error;
     }
@@ -576,7 +576,7 @@ export const PropertyOwnerService = {
       });
 
       return updated;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Error unlinking property:', error);
       throw error;
     }
@@ -608,7 +608,7 @@ export const PropertyOwnerService = {
       });
 
       return updated;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Error verifying owner:', error);
       throw error;
     }
@@ -636,7 +636,7 @@ export const PropertyOwnerService = {
       });
 
       return updated;
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Error verifying contact:', error);
       throw error;
     }
@@ -652,7 +652,7 @@ export const PropertyOwnerService = {
   async getOwnerStatistics() {
     try {
       return await PropertyOwner.getStatistics();
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Error getting owner statistics:', error);
       throw error;
     }
@@ -664,7 +664,7 @@ export const PropertyOwnerService = {
   async getContactStatistics() {
     try {
       return await PropertyContact.getStatistics();
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Error getting contact statistics:', error);
       throw error;
     }
@@ -676,7 +676,7 @@ export const PropertyOwnerService = {
   async getOwnerPortfolioStats(ownerId) {
     try {
       return await PropertyOwnerProperties.getPortfolioStats(ownerId);
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Error getting portfolio stats:', error);
       throw error;
     }
@@ -692,7 +692,7 @@ export const PropertyOwnerService = {
   async getAuditTrail(recordId) {
     try {
       return await PropertyOwnerAuditLog.getRecordHistory(recordId);
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Error getting audit trail:', error);
       throw error;
     }
@@ -704,7 +704,7 @@ export const PropertyOwnerService = {
   async getRecentChanges(days = 7) {
     try {
       return await PropertyOwnerAuditLog.getRecentChanges(days);
-    } catch (error) {
+    } catch (error: any) {
       logger.error('Error getting recent changes:', error);
       throw error;
     }

@@ -17,7 +17,7 @@ const router = express.Router();
 router.post(
   '/candidates/:candidate_id/upload-resume',
   upload.single('resume'),
-  async (req, res) => {
+  async (req: any, res: any) => {
     try {
       const { candidate_id } = req.params;
 
@@ -52,7 +52,7 @@ router.post(
         resume: resumeUpload,
         note: 'Resume text extraction is queued for processing. Check status with extraction_status field.',
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error uploading resume:', error);
       // Clean up uploaded file on error
       if (req.file) {
@@ -74,7 +74,7 @@ router.post(
 router.post(
   '/jobs/:job_id/score-candidate',
   requireRecruitmentAccess('write'),
-  async (req, res) => {
+  async (req: any, res: any) => {
     try {
       const { job_id } = req.params;
       const { candidate_id, weights } = req.body;
@@ -101,7 +101,7 @@ router.post(
         message: 'Candidate scored successfully',
         score,
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error scoring candidate:', error);
       res.status(500).json({
         error: 'Failed to score candidate',
@@ -112,7 +112,7 @@ router.post(
 );
 
 // Batch score all candidates for a job
-router.post('/jobs/:job_id/batch-score', async (req, res) => {
+router.post('/jobs/:job_id/batch-score', async (req: any, res: any) => {
   try {
     const { job_id } = req.params;
     const { weights } = req.body;
@@ -138,7 +138,7 @@ router.post('/jobs/:job_id/batch-score', async (req, res) => {
         },
       })),
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error batch scoring candidates:', error);
     res.status(500).json({
       error: 'Failed to batch score candidates',
@@ -148,7 +148,7 @@ router.post('/jobs/:job_id/batch-score', async (req, res) => {
 });
 
 // Get top candidates for a job
-router.get('/jobs/:job_id/top-candidates', requireRecruitmentAccess('read'), async (req, res) => {
+router.get('/jobs/:job_id/top-candidates', requireRecruitmentAccess('read'), async (req: any, res: any) => {
   try {
     const { job_id } = req.params;
     const { threshold = 75, limit = 10 } = req.query;
@@ -188,7 +188,7 @@ router.get('/jobs/:job_id/top-candidates', requireRecruitmentAccess('read'), asy
         },
       })),
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error fetching top candidates:', error);
     res.status(500).json({
       error: 'Failed to fetch top candidates',

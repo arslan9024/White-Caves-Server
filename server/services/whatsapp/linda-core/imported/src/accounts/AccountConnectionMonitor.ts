@@ -1,4 +1,4 @@
-﻿/**
+/**
  * AccountConnectionMonitor.js
  * Monitor real-time account connection status and health
  */
@@ -96,7 +96,7 @@ class AccountConnectionMonitor {
         if (client.info?.wid) {
           isOnline = true;
         }
-      } catch (err) {
+      } catch (err: any) {
         // Client check failed
       }
 
@@ -126,7 +126,7 @@ class AccountConnectionMonitor {
         });
       }
 
-    } catch (error) {
+    } catch (error: any) {
       this.logger.warn('Health check failed for ' + phone + ': ' + error.message);
       const status = this.accountStatusMap.get(phone);
       if (status) {
@@ -150,7 +150,7 @@ class AccountConnectionMonitor {
           emoji: isOnline ? '' : ''
         });
       }
-    } catch (error) {
+    } catch (error: any) {
       // Silent fail - don't spam logs
     }
   }

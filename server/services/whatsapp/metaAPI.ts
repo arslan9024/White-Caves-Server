@@ -59,7 +59,7 @@ export class MetaAPIClient {
       console.log(`[Meta API] Message sent: ${messageId} to ${toPhoneNumber}`);
 
       return messageId;
-    } catch (error) {
+    } catch (error: any) {
       console.error('[Meta API] Error sending message:', error);
       throw this.handleError(error);
     }
@@ -109,7 +109,7 @@ export class MetaAPIClient {
       );
 
       return response.data.messages[0]?.id;
-    } catch (error) {
+    } catch (error: any) {
       console.error('[Meta API] Error sending template:', error);
       throw this.handleError(error);
     }
@@ -142,7 +142,7 @@ export class MetaAPIClient {
       );
 
       return response.data.messages[0]?.id;
-    } catch (error) {
+    } catch (error: any) {
       console.error('[Meta API] Error sending image:', error);
       throw this.handleError(error);
     }
@@ -179,7 +179,7 @@ export class MetaAPIClient {
       );
 
       return response.data.messages[0]?.id;
-    } catch (error) {
+    } catch (error: any) {
       console.error('[Meta API] Error sending document:', error);
       throw this.handleError(error);
     }
@@ -199,7 +199,7 @@ export class MetaAPIClient {
         recipient_id: response.data.recipient_id,
         error: response.data.error,
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('[Meta API] Error getting message status:', error);
       throw this.handleError(error);
     }
@@ -233,7 +233,7 @@ export class MetaAPIClient {
         id: response.data.id,
         url: `${this.BASE_URL}/${this.config.apiVersion}/${response.data.id}`,
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('[Meta API] Error uploading media:', error);
       throw this.handleError(error);
     }
@@ -249,7 +249,7 @@ export class MetaAPIClient {
       });
 
       return Buffer.from(response.data);
-    } catch (error) {
+    } catch (error: any) {
       console.error('[Meta API] Error downloading media:', error);
       throw this.handleError(error);
     }
@@ -285,7 +285,7 @@ export class MetaAPIClient {
 
       const response = await this.client.get(`/${this.config.businessAccountId}`);
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       console.error('[Meta API] Error getting account info:', error);
       throw this.handleError(error);
     }
@@ -298,7 +298,7 @@ export class MetaAPIClient {
     try {
       const response = await this.client.get(`/${this.config.phoneNumberId}`);
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       console.error('[Meta API] Error getting phone number info:', error);
       throw this.handleError(error);
     }

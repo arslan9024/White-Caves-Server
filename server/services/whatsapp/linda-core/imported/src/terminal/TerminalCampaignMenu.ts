@@ -478,7 +478,7 @@ export default class TerminalCampaignMenu {
       } else {
         await this.handleCampaignAction(text);
       }
-    } catch (error) {
+    } catch (error: any) {
       this.output(`Campaign error: ${error.message}`);
       if (this.pending) {
         this.prompt();

@@ -160,7 +160,7 @@ export function startPermitAlertScheduler(daysAhead = 30): NodeJS.Timeout {
     async () => {
       try {
         await runPermitAlertSchedulerTick(daysAhead);
-      } catch (error) {
+      } catch (error: any) {
         logger.error('Permit alert scheduler error', { error });
       }
     },

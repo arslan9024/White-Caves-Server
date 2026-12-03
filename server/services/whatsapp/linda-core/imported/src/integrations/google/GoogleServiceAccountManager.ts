@@ -181,7 +181,7 @@ class GoogleServiceAccountManager {
           this.logger.info(`✅ Loaded credentials from environment: ${normalizedName}`);
           return credentials;
         }
-      } catch (error) {
+      } catch (error: any) {
         this.logger.warn(`Failed to decode/parse ${envVarName}: ${error.message}`);
         this.logger.warn(`Falling back to legacy credential file path for ${normalizedName} (if available)`);
       }
@@ -201,7 +201,7 @@ class GoogleServiceAccountManager {
           this.logger.warn(`⚠️  Consider moving credentials to ${envVarName} in .env for security`);
           return credentials;
         }
-      } catch (error) {
+      } catch (error: any) {
         this.logger.error(`Failed to read ${credentialsPath}: ${error.message}`);
       }
     }
@@ -326,7 +326,7 @@ class GoogleServiceAccountManager {
           },
         };
       }
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(`Error during comprehensive credential validation: ${error.message}`);
       
       return {
@@ -462,7 +462,7 @@ class GoogleServiceAccountManager {
       const content = fs.readFileSync(jsonPath, 'utf-8');
       const base64 = Buffer.from(content).toString('base64');
       return base64;
-    } catch (error) {
+    } catch (error: any) {
       console.error(`Failed to encode ${jsonPath}: ${error.message}`);
       return null;
     }

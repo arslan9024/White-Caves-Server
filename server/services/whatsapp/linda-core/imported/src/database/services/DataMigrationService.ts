@@ -96,7 +96,7 @@ class DataMigrationService {
       }
 
       return this._finalizeReport(report, startTime);
-    } catch (error) {
+    } catch (error: any) {
       report.errors.push(`Migration failed: ${error.message}`);
       return this._finalizeReport(report, startTime);
     }
@@ -152,7 +152,7 @@ class DataMigrationService {
       }
 
       return this._finalizeReport(report, startTime);
-    } catch (error) {
+    } catch (error: any) {
       report.errors.push(`Contact migration failed: ${error.message}`);
       return this._finalizeReport(report, startTime);
     }
@@ -195,7 +195,7 @@ class DataMigrationService {
         : 'migrateOwnersFromSheets';
       
       return await this[sheetMigrateMethod](transformedData, options);
-    } catch (error) {
+    } catch (error: any) {
       report.errors.push(`JSON migration failed: ${error.message}`);
       return this._finalizeReport(report, startTime);
     }
@@ -257,13 +257,13 @@ class DataMigrationService {
             report.created++;
           }
           report.synced++;
-        } catch (err) {
+        } catch (err: any) {
           report.errors.push(`Record sync failed: ${err.message}`);
         }
       }
 
       return this._finalizeReport(report, startTime);
-    } catch (error) {
+    } catch (error: any) {
       report.errors.push(`Sync operation failed: ${error.message}`);
       return this._finalizeReport(report, startTime);
     }
@@ -350,7 +350,7 @@ class DataMigrationService {
           result.createdOwnerId.push(contact._id);
         }
 
-      } catch (error) {
+      } catch (error: any) {
         result.errors.push(`Batch processing error: ${error.message}`);
       }
     }
@@ -388,7 +388,7 @@ class DataMigrationService {
       // This would be implemented based on actual relationship rules
       // For now, basic structure
       return result;
-    } catch (error) {
+    } catch (error: any) {
       result.errors.push(`Relationship linking failed: ${error.message}`);
       return result;
     }
@@ -516,7 +516,7 @@ class DataMigrationService {
       };
 
       return stats;
-    } catch (error) {
+    } catch (error: any) {
       return {
         error: `Failed to get migration status: ${error.message}`
       };

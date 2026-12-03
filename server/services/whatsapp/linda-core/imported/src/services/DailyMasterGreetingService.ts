@@ -117,7 +117,7 @@ export class DailyMasterGreetingService {
         await primaryClient.sendMessage(jid, message);
         this.logBot(`✅ Daily greeting sent to ${master.displayName || master.phoneNumber} (${phoneDigits})`, 'success');
         results.push({ phoneNumber: master.phoneNumber, success: true });
-      } catch (err) {
+      } catch (err: any) {
         this.logBot(`❌ Failed to send greeting to ${master.phoneNumber}: ${err.message}`, 'error');
         results.push({ phoneNumber: master.phoneNumber, success: false, error: err.message });
       }
@@ -152,7 +152,7 @@ export class DailyMasterGreetingService {
       async () => {
         try {
           await this.sendGreetingsNow({ source: 'cron' });
-        } catch (error) {
+        } catch (error: any) {
           this.logBot(`Error executing daily master greetings: ${error.message}`, 'error');
         }
       },

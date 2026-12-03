@@ -67,7 +67,7 @@ class ReportGenerator {
       }
       logger.info('✅ Report Generator initialized');
       return true;
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`❌ Failed to initialize ReportGenerator: ${error.message}`);
       return false;
     }
@@ -120,7 +120,7 @@ class ReportGenerator {
       };
 
       return report;
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`❌ Error generating daily report: ${error.message}`);
       return null;
     }
@@ -184,7 +184,7 @@ class ReportGenerator {
 
       return report;
       return report;
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`❌ Error generating weekly report: ${error.message}`);
       return null;
     }
@@ -260,7 +260,7 @@ class ReportGenerator {
 
       await this._persistReport(report);
       return report;
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`❌ Error generating monthly report: ${error.message}`);
       return null;
     }
@@ -272,7 +272,7 @@ class ReportGenerator {
   exportJSON(report) {
     try {
       return JSON.stringify(report, null, 2);
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`❌ Error exporting to JSON: ${error.message}`);
       return null;
     }
@@ -304,7 +304,7 @@ class ReportGenerator {
       }
 
       return csv;
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`❌ Error exporting to CSV: ${error.message}`);
       return null;
     }
@@ -320,7 +320,7 @@ class ReportGenerator {
         return JSON.parse(fs.readFileSync(reportPath, 'utf8'));
       }
       return null;
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`❌ Error getting report: ${error.message}`);
       return null;
     }
@@ -346,7 +346,7 @@ class ReportGenerator {
       }
 
       return reports.slice(0, limit);
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`❌ Error listing reports: ${error.message}`);
       return [];
     }
@@ -374,7 +374,7 @@ class ReportGenerator {
 
       logger.info(`✅ Archived ${archived} old reports`);
       return { success: true, archived };
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`❌ Error archiving reports: ${error.message}`);
       return { success: false };
     }
@@ -389,7 +389,7 @@ class ReportGenerator {
       fs.writeFileSync(filePath, JSON.stringify(report, null, 2));
       this.generatedReports.push(report.id);
       return true;
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`❌ Error persisting report: ${error.message}`);
       return false;
     }

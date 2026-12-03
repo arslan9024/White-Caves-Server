@@ -76,7 +76,7 @@ export const methodsPart2 = {
         });
         return { success: false, error: sendError.message };
       }
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -106,7 +106,7 @@ export const methodsPart2 = {
       }
 
       return { success: true, results };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -138,7 +138,7 @@ export const methodsPart2 = {
       }
 
       return { success: true, results };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -157,7 +157,7 @@ export const methodsPart2 = {
         sum + (r.success ? (r.generated || 0) : 0), 0);
 
       return { success: true, results, totalGenerated };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -214,7 +214,7 @@ export const methodsPart2 = {
       }
 
       return { success: true, generated };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   },
@@ -267,7 +267,7 @@ export const methodsPart2 = {
       }
 
       return { success: true, generated };
-    } catch (error) {
+    } catch (error: any) {
       return { success: false, error: error.message };
     }
   }

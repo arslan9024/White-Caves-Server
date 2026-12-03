@@ -179,7 +179,7 @@ export function startAutoRouting(): () => void {
       );
       try {
         await autoRouteHotLead(event.leadId);
-      } catch (err) {
+      } catch (err: any) {
         logger.error(
           `[LeadAutoRouter] Failed to auto-route: ${err instanceof Error ? err.message : String(err)}`
         );

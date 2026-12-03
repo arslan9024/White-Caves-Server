@@ -10,7 +10,7 @@ const router = express.Router();
 // ============= INTERVIEW SCHEDULING ENDPOINTS =============
 
 // Create interview session with available slots
-router.post('/candidates/:candidateId/interview/schedule', async (req, res) => {
+router.post('/candidates/:candidateId/interview/schedule', async (req: any, res: any) => {
   try {
     const { candidateId } = req.params;
     const { jobId, interviewerIds, slotOptions } = req.body;
@@ -32,7 +32,7 @@ router.post('/candidates/:candidateId/interview/schedule', async (req, res) => {
     );
 
     res.json(result);
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       error: 'Failed to create interview session',
       details: error.message,
@@ -41,7 +41,7 @@ router.post('/candidates/:candidateId/interview/schedule', async (req, res) => {
 });
 
 // Process candidate response to interview invitation
-router.post('/interview/process-response', async (req, res) => {
+router.post('/interview/process-response', async (req: any, res: any) => {
   try {
     const { waId, phoneNumber, messageContent, sessionId } = req.body;
 
@@ -62,7 +62,7 @@ router.post('/interview/process-response', async (req, res) => {
     );
 
     res.json(result);
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       error: 'Failed to process interview response',
       details: error.message,
@@ -71,7 +71,7 @@ router.post('/interview/process-response', async (req, res) => {
 });
 
 // Send interview reminder
-router.post('/interview/:interviewId/send-reminder', async (req, res) => {
+router.post('/interview/:interviewId/send-reminder', async (req: any, res: any) => {
   try {
     const { interviewId } = req.params;
 
@@ -81,7 +81,7 @@ router.post('/interview/:interviewId/send-reminder', async (req, res) => {
     const result = await InterviewSchedulingService.sendInterviewReminder(interviewId);
 
     res.json(result);
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       error: 'Failed to send reminder',
       details: error.message,
@@ -90,7 +90,7 @@ router.post('/interview/:interviewId/send-reminder', async (req, res) => {
 });
 
 // Get interview statistics for a job
-router.get('/jobs/:jobId/interview-stats', async (req, res) => {
+router.get('/jobs/:jobId/interview-stats', async (req: any, res: any) => {
   try {
     const { jobId } = req.params;
 
@@ -110,7 +110,7 @@ router.get('/jobs/:jobId/interview-stats', async (req, res) => {
       jobId,
       stats,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       error: 'Failed to get interview statistics',
       details: error.message,
@@ -119,7 +119,7 @@ router.get('/jobs/:jobId/interview-stats', async (req, res) => {
 });
 
 // Get interview session details
-router.get('/interview/sessions/:sessionId', async (req, res) => {
+router.get('/interview/sessions/:sessionId', async (req: any, res: any) => {
   try {
     const { sessionId } = req.params;
 
@@ -155,7 +155,7 @@ router.get('/interview/sessions/:sessionId', async (req, res) => {
       success: true,
       session,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       error: 'Failed to get interview session',
       details: error.message,
@@ -164,7 +164,7 @@ router.get('/interview/sessions/:sessionId', async (req, res) => {
 });
 
 // Get all interviews for a candidate
-router.get('/candidates/:candidateId/interviews', async (req, res) => {
+router.get('/candidates/:candidateId/interviews', async (req: any, res: any) => {
   try {
     const { candidateId } = req.params;
 
@@ -194,7 +194,7 @@ router.get('/candidates/:candidateId/interviews', async (req, res) => {
       total: interviews.length,
       interviews,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       error: 'Failed to get candidate interviews',
       details: error.message,
@@ -203,7 +203,7 @@ router.get('/candidates/:candidateId/interviews', async (req, res) => {
 });
 
 // Update interview status (completed, no-show, etc)
-router.patch('/interview/:interviewId/status', async (req, res) => {
+router.patch('/interview/:interviewId/status', async (req: any, res: any) => {
   try {
     const { interviewId } = req.params;
     const { status, feedback, notes } = req.body;
@@ -238,7 +238,7 @@ router.patch('/interview/:interviewId/status', async (req, res) => {
       success: true,
       interview: updated,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       error: 'Failed to update interview status',
       details: error.message,

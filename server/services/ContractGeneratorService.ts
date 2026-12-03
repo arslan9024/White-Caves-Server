@@ -133,7 +133,7 @@ class ContractGeneratorService {
       });
 
       return contract;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error generating contract:', error);
       throw error;
     }
@@ -154,7 +154,7 @@ class ContractGeneratorService {
 
       const html = this._generateContractHTML(contract);
       return html;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error generating preview:', error);
       throw error;
     }
@@ -183,7 +183,7 @@ class ContractGeneratorService {
       }
 
       return contract;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error updating contract:', error);
       throw error;
     }
@@ -208,7 +208,7 @@ class ContractGeneratorService {
       }
 
       return contract;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching contract:', error);
       throw error;
     }
@@ -237,7 +237,7 @@ class ContractGeneratorService {
         .sort({ createdAt: -1 });
 
       return contracts;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error listing contracts:', error);
       throw error;
     }

@@ -68,7 +68,7 @@ class InvoiceCommands {
         default:
           return `❌ Unknown command: ${command}\nUse one of: ${Object.keys(this.getCommands()).join(', ')}`;
       }
-    } catch (error) {
+    } catch (error: any) {
       return `❌ Error: ${error.message}`;
     }
   }

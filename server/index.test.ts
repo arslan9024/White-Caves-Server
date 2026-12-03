@@ -110,7 +110,7 @@ function createApp() {
   });
 
   // Webhook endpoint
-  app.post('/api/whatsapp/webhook', (req, res) => {
+  app.post('/api/whatsapp/webhook', (req: any, res: any) => {
     const webhookToken = (req.headers['x-webhook-token'] || '') as string;
     if (!webhookToken) {
       return res.status(403).json({ success: false, error: 'Webhook token required' });
@@ -122,12 +122,12 @@ function createApp() {
   });
 
   // Sample protected endpoint (for Content-Type testing)
-  app.post('/api/test', (req, res) => {
+  app.post('/api/test', (req: any, res: any) => {
     res.status(200).json({ success: true, body: req.body });
   });
 
   // Contracts API test replica
-  app.get('/api/contracts', (req, res) => {
+  app.get('/api/contracts', (req: any, res: any) => {
     const page = Math.max(1, Number.parseInt(String(req.query.page ?? '1'), 10) || 1);
     const pageSize = Math.min(
       100,
@@ -149,7 +149,7 @@ function createApp() {
     });
   });
 
-  app.post('/api/contracts', (req, res) => {
+  app.post('/api/contracts', (req: any, res: any) => {
     const lessorName = String(req.body?.lessorName ?? '').trim();
     const tenantName = String(req.body?.tenantName ?? '').trim();
     const propertyType = String(req.body?.propertyType ?? 'Apartment').trim() || 'Apartment';
@@ -180,7 +180,7 @@ function createApp() {
     res.status(201).json({ success: true, contract });
   });
 
-  app.patch('/api/contracts/:id', (req, res) => {
+  app.patch('/api/contracts/:id', (req: any, res: any) => {
     const current = stubContracts.find(item => item.id === req.params.id);
     if (!current) return res.status(404).json({ success: false, error: 'Contract not found' });
 
@@ -216,7 +216,7 @@ function createApp() {
     res.status(200).json({ success: true, contract: current });
   });
 
-  app.delete('/api/contracts/:id', (req, res) => {
+  app.delete('/api/contracts/:id', (req: any, res: any) => {
     const index = stubContracts.findIndex(item => item.id === req.params.id);
     if (index < 0) return res.status(404).json({ success: false, error: 'Contract not found' });
     const [deleted] = stubContracts.splice(index, 1);
@@ -224,7 +224,7 @@ function createApp() {
   });
 
   // Appointments API test replica
-  app.post('/api/appointments', (req, res) => {
+  app.post('/api/appointments', (req: any, res: any) => {
     const propertyId = String(req.body?.propertyId ?? '').trim();
     const scheduledAt = String(req.body?.scheduledAt ?? '').trim();
 
@@ -253,7 +253,7 @@ function createApp() {
     res.status(201).json({ success: true, data: appointment });
   });
 
-  app.get('/api/appointments', (req, res) => {
+  app.get('/api/appointments', (req: any, res: any) => {
     const status = typeof req.query.status === 'string' ? req.query.status : undefined;
     const rows = status
       ? stubAppointments.filter(item => item.status === status)
@@ -266,7 +266,7 @@ function createApp() {
     });
   });
 
-  app.patch('/api/appointments/:id', (req, res) => {
+  app.patch('/api/appointments/:id', (req: any, res: any) => {
     const current = stubAppointments.find(item => item.id === req.params.id);
     if (!current) return res.status(404).json({ success: false, error: 'Appointment not found' });
 
@@ -315,7 +315,7 @@ function createApp() {
     res.status(200).json({ success: true, data: current });
   });
 
-  app.delete('/api/appointments/:id', (req, res) => {
+  app.delete('/api/appointments/:id', (req: any, res: any) => {
     const index = stubAppointments.findIndex(item => item.id === req.params.id);
     if (index < 0) return res.status(404).json({ success: false, error: 'Appointment not found' });
     const [deleted] = stubAppointments.splice(index, 1);
@@ -323,7 +323,7 @@ function createApp() {
   });
 
   // Tenancy Agreements API test replica
-  app.get('/api/tenancy-agreements', (req, res) => {
+  app.get('/api/tenancy-agreements', (req: any, res: any) => {
     const status = typeof req.query.status === 'string' ? req.query.status : undefined;
     const rows = status
       ? stubTenancyAgreements.filter(item => item.status === status)
@@ -336,7 +336,7 @@ function createApp() {
     });
   });
 
-  app.post('/api/tenancy-agreements', (req, res) => {
+  app.post('/api/tenancy-agreements', (req: any, res: any) => {
     const propertyId = String(req.body?.propertyId ?? '').trim();
     const landlordName = String(req.body?.landlordName ?? '').trim();
     const tenantName = String(req.body?.tenantName ?? '').trim();
@@ -377,7 +377,7 @@ function createApp() {
     res.status(201).json({ success: true, data: agreement });
   });
 
-  app.patch('/api/tenancy-agreements/:id', (req, res) => {
+  app.patch('/api/tenancy-agreements/:id', (req: any, res: any) => {
     const current = stubTenancyAgreements.find(item => item.id === req.params.id);
     if (!current) {
       return res.status(404).json({ success: false, error: 'Tenancy agreement not found' });
@@ -418,7 +418,7 @@ function createApp() {
     res.status(200).json({ success: true, data: current });
   });
 
-  app.delete('/api/tenancy-agreements/:id', (req, res) => {
+  app.delete('/api/tenancy-agreements/:id', (req: any, res: any) => {
     const index = stubTenancyAgreements.findIndex(item => item.id === req.params.id);
     if (index < 0) {
       return res.status(404).json({ success: false, error: 'Tenancy agreement not found' });
@@ -428,7 +428,7 @@ function createApp() {
   });
 
   // Valuation API test replica
-  app.post('/api/valuation/estimate', (req, res) => {
+  app.post('/api/valuation/estimate', (req: any, res: any) => {
     const area = Number(req.body?.area ?? 0);
     if (!Number.isFinite(area) || area <= 0) {
       return res.status(400).json({ success: false, error: 'area must be greater than 0' });

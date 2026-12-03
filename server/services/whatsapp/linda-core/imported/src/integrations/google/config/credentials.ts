@@ -65,7 +65,7 @@ class GoogleCredentialsManager {
       }
 
       return this.credentials;
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Failed to load credentials: ${error.message}`);
       throw error;
     }
@@ -142,7 +142,7 @@ class GoogleCredentialsManager {
       }
 
       return false;
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Credential validation failed: ${error.message}`);
       return false;
     }
@@ -304,7 +304,7 @@ async function loadCredentialsFromEnv() {
 
     const manager = getCredentialsManager({ credentialsPath });
     return await manager.loadCredentials();
-  } catch (error) {
+  } catch (error: any) {
     logger.error(`Failed to load credentials from environment: ${error.message}`);
     throw error;
   }
@@ -326,7 +326,7 @@ async function loadCredentialsFromFile(filePath) {
 
     logger.info(`Credentials loaded from: ${filePath}`);
     return credentials;
-  } catch (error) {
+  } catch (error: any) {
     logger.error(`Failed to load credentials from file: ${error.message}`);
     throw error;
   }

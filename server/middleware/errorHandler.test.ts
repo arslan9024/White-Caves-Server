@@ -132,9 +132,9 @@ describe('asyncHandler', () => {
     const res = mockRes();
     const next = vi.fn();
 
-    await handler(req, res, next);
+    await handler(req: any, res: any, next: any);
 
-    expect(fn).toHaveBeenCalledWith(req, res, next);
+    expect(fn).toHaveBeenCalledWith(req: any, res: any, next: any);
   });
 
   it('catches rejected promises and calls next with the error', async () => {
@@ -145,7 +145,7 @@ describe('asyncHandler', () => {
     const res = mockRes();
     const next = vi.fn();
 
-    await handler(req, res, next);
+    await handler(req: any, res: any, next: any);
 
     expect(next).toHaveBeenCalledWith(testError);
   });
@@ -160,7 +160,7 @@ describe('asyncHandler', () => {
     const res = mockRes();
     const next = vi.fn();
 
-    await handler(req, res, next);
+    await handler(req: any, res: any, next: any);
 
     expect(next).toHaveBeenCalledWith(testError);
   });
@@ -172,7 +172,7 @@ describe('asyncHandler', () => {
     const res = mockRes();
     const next = vi.fn();
 
-    await handler(req, res, next);
+    await handler(req: any, res: any, next: any);
 
     expect(fn).toHaveBeenCalled();
     expect(next).not.toHaveBeenCalled();

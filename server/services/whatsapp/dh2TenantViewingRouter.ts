@@ -58,7 +58,7 @@ export async function routeInboundTenantViewingInquiry(input: {
       });
       leadId = created.id;
     }
-  } catch (err) {
+  } catch (err: any) {
     log.warn('Lead persistence skipped during inbound viewing routing:', err instanceof Error ? err.message : err);
   }
 
@@ -76,7 +76,7 @@ export async function routeInboundTenantViewingInquiry(input: {
       { budgetAed: inferredBudget, bedrooms, preferredCluster: matchedCluster === 'DAMAC Hills 2' ? undefined : matchedCluster },
       availableProps
     );
-  } catch (err) {
+  } catch (err: any) {
     log.warn('Mary Vault tenant match lookup skipped:', err instanceof Error ? err.message : err);
   }
 

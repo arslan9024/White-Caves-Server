@@ -12,7 +12,7 @@ export function mountInventory(app: Express): void {
     requirePermission('view_properties'),
     requireMinRole('manager')
   );
-  app.get('/api/inventory/query', async (req, res) => {
+  app.get('/api/inventory/query', async (req: any, res: any) => {
     const query = readStringQuery(req.query);
     try {
       await connectDB();
@@ -50,11 +50,11 @@ export function mountInventory(app: Express): void {
       const result = await InventoryProperty.queryProperties(filters);
 
       res.json(result);
-    } catch (error) {
+    } catch (error: any) {
       respondFailure(res, error, 'inventory.query');
     }
   });
-  app.get('/api/inventory/by-pnumber/:pNumber', async (req, res) => {
+  app.get('/api/inventory/by-pnumber/:pNumber', async (req: any, res: any) => {
     try {
       await connectDB();
 
@@ -65,11 +65,11 @@ export function mountInventory(app: Express): void {
       }
 
       res.json({ success: true, data: property });
-    } catch (error) {
+    } catch (error: any) {
       respondFailure(res, error, 'inventory.lookup');
     }
   });
-  app.put('/api/inventory/:id/status', requirePermission('edit_property'), async (req, res) => {
+  app.put('/api/inventory/:id/status', requirePermission('edit_property'), async (req: any, res: any) => {
     const query = readStringQuery(req.query);
     const { id } = req.params;
     if (typeof id !== 'string') throw new TypeError('Property identifier must be a string');
@@ -91,11 +91,11 @@ export function mountInventory(app: Express): void {
         data: result,
         message: 'Property status updated',
       });
-    } catch (error) {
+    } catch (error: any) {
       respondFailure(res, error, 'inventory.status');
     }
   });
-  app.get('/api/inventory/statistics', async (req, res) => {
+  app.get('/api/inventory/statistics', async (req: any, res: any) => {
     try {
       await connectDB();
 
@@ -109,11 +109,11 @@ export function mountInventory(app: Express): void {
           areaStatistics: areaStats,
         },
       });
-    } catch (error) {
+    } catch (error: any) {
       respondFailure(res, error, 'inventory.statistics');
     }
   });
-  app.get('/api/inventory/:id', async (req, res) => {
+  app.get('/api/inventory/:id', async (req: any, res: any) => {
     try {
       await connectDB();
       const property = await InventoryProperty.findById(req.params.id)
@@ -123,7 +123,7 @@ export function mountInventory(app: Express): void {
         return res.status(404).json({ success: false, error: 'Property not found' });
       }
       res.json({ success: true, data: property });
-    } catch (error) {
+    } catch (error: any) {
       respondFailure(res, error, 'inventory.detail');
     }
   });

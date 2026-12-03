@@ -25,7 +25,7 @@ export async function checkSanctionsAndWatchlistsHelper(cls, documentData) {
 
       logger.info('Sanctions and watchlist screening completed');
       return screening;
-    } catch (error) {
+    } catch (error: any) {
       logger.error(`Sanctions check failed: ${error.message}`);
       throw new Error(`Sanctions check failed: ${error.message}`);
     }

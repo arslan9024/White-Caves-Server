@@ -60,7 +60,7 @@ export async function checkSimQuota(
         log.warn(`SIM ${simId} exceeded hourly quota: ${currentCount}/${limit}`);
       }
       return { allowed, simId, currentCount, limit, remainingInWindow: Math.max(0, limit - currentCount) };
-    } catch (err) {
+    } catch (err: any) {
       log.warn(`Redis SIM quota check failed for ${simId}, falling back to memory`, err);
     }
   }

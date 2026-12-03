@@ -76,7 +76,7 @@ export class RealtimeService {
         (socket.data as Record<string, unknown>).userRole = decoded.role || 'user';
         (socket.data as Record<string, unknown>).departmentId = decoded.departmentId || 'default';
         next();
-      } catch (error) {
+      } catch (error: any) {
         next(new Error('Invalid token'));
       }
     });

@@ -230,7 +230,7 @@ export const methodsPart1 = {
       this.usageStats.successCount++;
       return { isCommand: true, processed: true, result };
 
-    } catch (error) {
+    } catch (error: any) {
       this.logBot(`❌ Command handler error: ${error.message}`, 'error');
       this.usageStats.errorCount++;
 

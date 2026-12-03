@@ -174,7 +174,7 @@ export async function syncOldConversationAuditLive(): Promise<OldConversationAud
         else stats.coldLeads += 1;
       }
     }
-  } catch (err) {
+  } catch (err: any) {
     log.warn('[OldConvAudit] Live Prisma transcript sync skipped:', err instanceof Error ? err.message : String(err));
   }
 
@@ -192,7 +192,7 @@ export async function syncOldConversationAuditLive(): Promise<OldConversationAud
         stats.unansweredReplies,
         'DH2_PART_1',
       ]);
-    } catch (err) {
+    } catch (err: any) {
       log.warn('[OldConvAudit] Google Sheets DH2 Part 1 ledger sync skipped:', err instanceof Error ? err.message : String(err));
     }
   }

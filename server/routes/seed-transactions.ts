@@ -8,7 +8,7 @@ const router = express.Router();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-router.post('/transactions', async (req, res) => {
+router.post('/transactions', async (req: any, res: any) => {
   try {
     const existingCount = await Transaction.countDocuments();
     if (existingCount > 0) {
@@ -93,7 +93,7 @@ router.post('/transactions', async (req, res) => {
       try {
         await Transaction.insertMany(batch, { ordered: false });
         imported += batch.length;
-      } catch (err) {
+      } catch (err: any) {
         if (err.writeErrors) {
           imported += batch.length - err.writeErrors.length;
           errors += err.writeErrors.length;
@@ -110,7 +110,7 @@ router.post('/transactions', async (req, res) => {
       errors,
       total: transactions.length
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Seed error:', error);
     res.status(500).json({ success: false, error: error.message });
   }

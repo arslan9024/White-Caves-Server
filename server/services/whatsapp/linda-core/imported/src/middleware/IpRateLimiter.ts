@@ -50,7 +50,7 @@ export class IpRateLimiter {
    * @param {number} [customLimit]
    */
   middleware(customLimit) {
-    return (req, res, next) => {
+    return (req: any, res: any, next: any) => {
       const ip = req.ip || req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown';
       const result = this.check(ip, customLimit);
 

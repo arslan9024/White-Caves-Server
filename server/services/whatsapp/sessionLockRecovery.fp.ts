@@ -113,7 +113,7 @@ export function scanSessionLocks(
   let entries: string[] = [];
   try {
     entries = adapter.readdirSync(sessionsDir);
-  } catch (err) {
+  } catch (err: any) {
     errors.push({ filePath: sessionsDir, message: toErrorMessage(err) });
     return {
       sessionsDir,
@@ -132,7 +132,7 @@ export function scanSessionLocks(
     let isDir = false;
     try {
       isDir = adapter.isDirectorySync(entryPath);
-    } catch (err) {
+    } catch (err: any) {
       errors.push({ filePath: entryPath, message: toErrorMessage(err) });
       continue;
     }
@@ -141,7 +141,7 @@ export function scanSessionLocks(
       let subEntries: string[] = [];
       try {
         subEntries = adapter.readdirSync(entryPath);
-      } catch (err) {
+      } catch (err: any) {
         errors.push({ filePath: entryPath, message: toErrorMessage(err) });
         continue;
       }
@@ -161,7 +161,7 @@ export function scanSessionLocks(
             ageMs,
             stale,
           });
-        } catch (err) {
+        } catch (err: any) {
           errors.push({ filePath: lockPath, message: toErrorMessage(err) });
         }
       }
@@ -178,7 +178,7 @@ export function scanSessionLocks(
           ageMs,
           stale,
         });
-      } catch (err) {
+      } catch (err: any) {
         errors.push({ filePath: entryPath, message: toErrorMessage(err) });
       }
     }
@@ -216,7 +216,7 @@ export function cleanStaleSessionLocks(
     try {
       adapter.unlinkSync(lock.filePath);
       removedPaths.push(lock.filePath);
-    } catch (err) {
+    } catch (err: any) {
       errors.push({ filePath: lock.filePath, message: toErrorMessage(err) });
     }
   }

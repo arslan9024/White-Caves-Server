@@ -47,7 +47,7 @@ export class RbacPermissionsGuard {
    * @param {string} requiredPermission
    */
   requirePermission(requiredPermission) {
-    return (req, res, next) => {
+    return (req: any, res: any, next: any) => {
       const userRole = req.user?.role || 'AGENT';
       if (!this.hasPermission(userRole, requiredPermission)) {
         return res.status(403).json({

@@ -5,7 +5,7 @@ import ComponentAnalysis from '../../models/ComponentAnalysis.js';
 
 const router = express.Router();
 
-router.get('/providers', (req, res) => {
+router.get('/providers', (req: any, res: any) => {
   try {
     const providers = aiEnsembleService.getProviderStatus();
     const available = aiEnsembleService.getAvailableProviders();
@@ -16,12 +16,12 @@ router.get('/providers', (req, res) => {
       availableCount: available.length,
       available
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/analyze', async (req, res) => {
+router.get('/analyze', async (req: any, res: any) => {
   try {
     const { refresh } = req.query;
     const forceRefresh = refresh === 'true';
@@ -33,22 +33,22 @@ router.get('/analyze', async (req, res) => {
       success: true,
       analysis
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Analysis error:', error);
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/analyze/summary', async (req, res) => {
+router.get('/analyze/summary', async (req: any, res: any) => {
   try {
     const summary = await codeAnalysisService.getSummary();
     res.json({ success: true, summary });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.post('/scan-components', async (req, res) => {
+router.post('/scan-components', async (req: any, res: any) => {
   try {
     const analysis = await codeAnalysisService.performFullAnalysis(true);
     const analysisRunId = `run_${Date.now()}`;
@@ -108,13 +108,13 @@ router.post('/scan-components', async (req, res) => {
       componentsAnalyzed: componentDocs.length,
       summary: await ComponentAnalysis.getCompletionSummary(analysisRunId)
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Component scan error:', error);
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-router.get('/components/completion', async (req, res) => {
+router.get('/components/completion', async (req: any, res: any) => {
   try {
     const latestComponent = await ComponentAnalysis.findOne()
       .sort({ createdAt: -1 })
@@ -151,7 +151,7 @@ router.get('/components/completion', async (req, res) => {
         hasMockData: c.completion.hasMockData
       }))
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
   }
 });

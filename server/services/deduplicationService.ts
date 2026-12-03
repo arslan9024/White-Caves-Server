@@ -52,7 +52,7 @@ export async function detectDuplicates(newProperties, options = {}) {
           
           break; // Found duplicate, move to next property
         }
-      } catch (error) {
+      } catch (error: any) {
         console.error('Error detecting duplicates:', error.message);
       }
     }
@@ -222,7 +222,7 @@ export async function resolveConflicts(conflicts) {
           });
           break;
       }
-    } catch (error) {
+    } catch (error: any) {
       result.errors.push({
         conflictId: conflict.existingId,
         error: error.message
