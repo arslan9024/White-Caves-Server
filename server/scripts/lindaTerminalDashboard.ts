@@ -5,7 +5,7 @@ import readline from 'node:readline';
 import { io } from 'socket.io-client';
 import { WhatsAppEngine } from '../services/whatsapp/engine/whatsAppEngineCore.js';
 
-const AEGIS_SERVER_URL = (process.env.AEGIS_SERVER_URL || 'http://localhost:5001').replace(/\/+$/, '');
+const AEGIS_SERVER_URL = (process.env.AEGIS_SERVER_URL || 'http://localhost:5000').replace(/\/+$/, '');
 
 const LINDA_SESSIONS_PATH =
   process.env.LINDA_SESSIONS_PATH || path.resolve(process.cwd(), '.linda-sessions');

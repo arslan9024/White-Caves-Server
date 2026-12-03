@@ -32,7 +32,7 @@ mountSystemCompatibilityRoutes(app);
 configureFinalHandlers(app);
 startApplication(app, runtime);
 if (process.env.NODE_ENV !== 'test') {
-  devCliDashboard.start({ port: Number(process.env.PORT) || 5001 });
+  devCliDashboard.start({ port: Number(process.env.PORT) || 5000 });
 }
 
 export default app;
