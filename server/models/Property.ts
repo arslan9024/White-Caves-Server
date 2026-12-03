@@ -1,3 +1,8 @@
+/**
+ * @deprecated PRISMA MIGRATION — This Mongoose model is scheduled for removal.
+ * Replacement: prisma/schema.prisma + server/database.ts (prisma.property)
+ * Do NOT add new fields here. Use Prisma schema instead.
+ */
 import mongoose from 'mongoose';
 
 const propertySchema = new mongoose.Schema(
