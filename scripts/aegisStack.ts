@@ -1,33 +1,14 @@
 import { spawn, type ChildProcess } from 'node:child_process';
-import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-
-interface PortsManifest {
-  services?: {
-    server?: { port?: number };
-    frontend?: { port?: number };
-    web?: { port?: number };
-  };
-}
+import { PORTS, SERVICE_ORIGINS } from '../../secrets/ports.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SERVER_ROOT = path.resolve(__dirname, '..');
-const MANIFEST_PATH = path.resolve(SERVER_ROOT, '..', 'ports.manifest.json');
 const TUNNEL_ID = '1c455631-5076-4685-aa69-64fed903b346';
 
-function resolveServerPort(): number {
-  try {
-    const raw = fs.readFileSync(MANIFEST_PATH, 'utf8');
-    const parsed = JSON.parse(raw) as PortsManifest;
-    return parsed.services?.server?.port ?? 5000;
-  } catch {
-    return 5000;
-  }
-}
-
-const SERVER_PORT = resolveServerPort();
-const HEALTH_URL = `http://127.0.0.1:${SERVER_PORT}/api/aegis/health`;
+const SERVER_PORT = PORTS.SERVER;
+const HEALTH_URL = `${SERVICE_ORIGINS.SERVER_LOCAL}/api/aegis/health`;
 
 let serverProc: ChildProcess | null = null;
 let tunnelProc: ChildProcess | null = null;
