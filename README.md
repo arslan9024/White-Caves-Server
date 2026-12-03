@@ -76,3 +76,20 @@ npm run aegis:compliance   # AEG-001..AEG-046 compliance export
 - **Health endpoint**: `GET /api/aegis/health` — reports DB, cloudflared tunnel, watchdog liveness
 - **Infra archives**: Inactive k8s / helm / prometheus manifests archived to `docs/archive-infra/`
 - **Secret scanning**: `AEG-044` blocks any committed `.env` or MongoDB URI
+
+### Resilient Stack Supervision (`:5000` + Cloudflare Tunnel)
+
+- **PM2 (`scripts/ecosystem.aegis.cjs`)**:
+  ```powershell
+  pm2 start scripts/ecosystem.aegis.cjs
+  pm2 save
+  pm2-startup install   # via pm2-windows-startup for boot persistence
+  ```
+- **PowerShell Watchdog (`scripts/start-aegis-stack.ps1`)**:
+  ```powershell
+  pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/start-aegis-stack.ps1
+  ```
+- **Windows Task Scheduler**:
+  ```powershell
+  schtasks /Create /TN "AEGIS-WhiteCaves-Stack" /TR "pwsh.exe -NoProfile -ExecutionPolicy Bypass -File C:\Users\Dell\Documents\antigravity\White-Caves\White-Caves-Server\scripts\start-aegis-stack.ps1" /SC ONLOGON /RL HIGHEST /F
+  ```

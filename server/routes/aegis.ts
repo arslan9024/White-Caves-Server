@@ -214,8 +214,13 @@ router.get('/health', async (req: Request, res: Response) => {
     dh2State = { error: 'unavailable' };
   }
 
+  res.setHeader('Cache-Control', 'no-store');
   res.status(200).json({
     status: 'PASS',
+    port: Number(process.env.PORT || 5000),
+    uptimeSec: snapshot.uptimeSeconds,
+    dbConnected: snapshot.database.status === 'CONNECTED',
+    tunnelStatus: snapshot.tunnel?.viaCloudflared ? 'connected' : 'local',
     policyVersion: getLivePolicyVersion(),
     zeroBacklogGate: 'VERIFIED',
     accelerationGain: '300%',

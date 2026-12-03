@@ -1,0 +1,40 @@
+/**
+ * AEGIS V6.0 Unified Process Supervisor (PM2)
+ * Launches White-Caves-Server (:5000) and Cloudflare Tunnel (1c455631-5076-4685-aa69-64fed903b346)
+ * with exponential backoff restarts and single-instance port safety.
+ */
+module.exports = {
+  apps: [
+    {
+      name: 'white-caves-server',
+      script: 'npx',
+      args: 'tsx server/index.ts',
+      cwd: '..',
+      instances: 1,
+      exec_mode: 'fork',
+      autorestart: true,
+      watch: false,
+      max_restarts: 20,
+      min_uptime: '10s',
+      restart_delay: 3000,
+      exp_backoff_restart_delay: 2000,
+      env: {
+        NODE_ENV: 'production',
+        PORT: '5000',
+      },
+    },
+    {
+      name: 'white-caves-tunnel',
+      script: 'cloudflared',
+      args: 'tunnel run 1c455631-5076-4685-aa69-64fed903b346',
+      instances: 1,
+      exec_mode: 'fork',
+      autorestart: true,
+      watch: false,
+      max_restarts: 20,
+      min_uptime: '10s',
+      restart_delay: 3000,
+      exp_backoff_restart_delay: 2000,
+    },
+  ],
+};
