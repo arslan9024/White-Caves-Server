@@ -148,27 +148,3 @@ export async function getLaptopHealthSnapshot(req?: Request): Promise<LaptopHeal
     },
   };
 }
-
-export function renderRootStatusHtml(s: LaptopHealthSnapshot): string {
-  const badge = (ok: boolean, label: string) =>
-    `<span style="padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:${
-      ok ? '#064e3b;color:#6ee7b7' : '#7f1d1d;color:#fca5a5'
-    }">${label}</span>`;
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>White Caves Server</title></head>
-<body style="margin:0;background:#0F172A;color:#F8FAFC;font-family:system-ui,-apple-system,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px">
-<main style="max-width:560px;width:100%;background:#1E293B;border:1px solid #334155;border-radius:16px;padding:24px">
-<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
-<h1 style="margin:0;font-size:18px;letter-spacing:.02em">WHITE CAVES SERVER</h1>
-${badge(s.status === 'OK', s.status)}
-</div>
-<dl style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0;font-size:13px">
-<div><dt style="color:#94A3B8">Database</dt><dd style="margin:4px 0 0">${badge(s.database.status === 'CONNECTED', `${s.database.status} (${s.database.latencyMs}ms)`)}</dd></div>
-<div><dt style="color:#94A3B8">Cloudflare Tunnel</dt><dd style="margin:4px 0 0">${badge(s.tunnel.viaCloudflared, s.tunnel.status)}</dd></div>
-<div><dt style="color:#94A3B8">Linda WhatsApp</dt><dd style="margin:4px 0 0">${badge(s.linda.status === 'CONNECTED', `${s.linda.status} (${s.linda.connectedSims}/${s.linda.totalSims})`)}</dd></div>
-<div><dt style="color:#94A3B8">DH2 Inventory & Queue</dt><dd style="margin:4px 0 0">${s.dh2.activeAvailableUnits} units · ${s.dh2.campaignQueueCount} queued · ${s.dh2.masterCampaignPaused ? 'PAUSED' : 'ACTIVE'}</dd></div>
-<div><dt style="color:#94A3B8">Uptime</dt><dd style="margin:4px 0 0">${s.uptimeSeconds}s</dd></div>
-<div><dt style="color:#94A3B8">Memory (RSS / Heap)</dt><dd style="margin:4px 0 0">${s.memory.rssMb} MB / ${s.memory.heapUsedMb} MB</dd></div>
-</dl>
-<p style="margin:16px 0 0;font-size:11px;color:#64748B">AEG-043-P privacy-masked · ${s.timestamp}</p>
-</main></body></html>`;
-}
