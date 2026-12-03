@@ -153,6 +153,15 @@ export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1
 
   const drafts = loadPart1Drafts(deps.draftsPath);
   const getEngine = deps.getConnectedEngine || defaultGetConnectedEngine;
+  const hasConnectedSim = drafts.some((d) => Boolean(getEngine(d.senderAccountPhone)));
+  if (!hasConnectedSim) {
+    return {
+      action: 'skipped_no_sim',
+      reason: 'No connected WhatsApp SIM available; skipping pre-conversation gates',
+      todaySentCount: todaySent.length,
+      todayFailedCount: todayFailed.length,
+    };
+  }
   const checkSuppressed = deps.checkSuppressed || ((digits: string) => isPhoneSuppressed(digits));
   const suppressOptOut =
     deps.suppressOptOut ||

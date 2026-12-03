@@ -39,12 +39,17 @@ export function installConsoleLogDeduplicator(windowMs = DEFAULT_WINDOW_MS): voi
     repeatCount = 0;
   };
 
+  const normalizeDedupKey = (method: ConsoleMethod, text: string): string =>
+    `${method}:${text
+      .replace(/\[\d{4}-\d{2}-\d{2}T[\d:.]+Z\]/g, '[TS]')
+      .replace(/phone=\*{3}\d+/g, 'phone=***XXXX')}`;
+
   const wrap =
     (method: ConsoleMethod) =>
     (...args: unknown[]): void => {
       const now = Date.now();
       const formatted = format(...args);
-      const key = `${method}:${formatted}`;
+      const key = normalizeDedupKey(method, formatted);
 
       if (key === lastKey && now - lastTimestamp <= windowMs) {
         repeatCount += 1;

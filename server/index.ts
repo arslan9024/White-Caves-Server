@@ -16,6 +16,7 @@ import { mountSystemCompatibilityRoutes } from './routes/systemCompatibility.js'
 import { configureFinalHandlers } from './bootstrap/finalHandlers.js';
 import { startApplication } from './bootstrap/lifecycle.js';
 import type { ServerRuntime } from './bootstrap/runtime.js';
+import { devCliDashboard } from './cli/devCliDashboard.service.js';
 
 const app = express();
 const runtime: ServerRuntime = { dbInitPromise: null, httpServer: null, realtimeService: null };
@@ -30,5 +31,8 @@ mountValuationCompatibilityRoutes(app);
 mountSystemCompatibilityRoutes(app);
 configureFinalHandlers(app);
 startApplication(app, runtime);
+if (process.env.NODE_ENV !== 'test') {
+  devCliDashboard.start({ port: Number(process.env.PORT) || 5001 });
+}
 
 export default app;
