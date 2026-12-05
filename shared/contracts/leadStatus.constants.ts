@@ -1,0 +1,35 @@
+/**
+ * @file leadStatus.constants.ts
+ * @description Single-source-of-truth Lead Status enums & pipeline stages (AEG-047).
+ */
+
+export const LEAD_STATUS = {
+  NEW: 'NEW',
+  CONTACTED: 'CONTACTED',
+  QUALIFIED: 'QUALIFIED',
+  VIEWING_SCHEDULED: 'VIEWING_SCHEDULED',
+  NEGOTIATION: 'NEGOTIATION',
+  PROPOSAL_SENT: 'PROPOSAL_SENT',
+  CLOSED_WON: 'CLOSED_WON',
+  CLOSED_LOST: 'CLOSED_LOST',
+  NURTURING: 'NURTURING',
+  UNRESPONSIVE: 'UNRESPONSIVE',
+} as const;
+
+export type LeadStatus = (typeof LEAD_STATUS)[keyof typeof LEAD_STATUS];
+
+export const ACTIVE_LEAD_STATUSES: readonly LeadStatus[] = [
+  LEAD_STATUS.NEW,
+  LEAD_STATUS.CONTACTED,
+  LEAD_STATUS.QUALIFIED,
+  LEAD_STATUS.VIEWING_SCHEDULED,
+  LEAD_STATUS.NEGOTIATION,
+  LEAD_STATUS.PROPOSAL_SENT,
+  LEAD_STATUS.NURTURING,
+] as const;
+
+export const TERMINAL_LEAD_STATUSES: readonly LeadStatus[] = [
+  LEAD_STATUS.CLOSED_WON,
+  LEAD_STATUS.CLOSED_LOST,
+  LEAD_STATUS.UNRESPONSIVE,
+] as const;
