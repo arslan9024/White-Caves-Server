@@ -1,9 +1,11 @@
 import { createServer } from 'http';
 import logger from '../utils/logger.js';
+import { resolveServicePort } from '../../shared/contracts/networkConfig.fp.js';
 
-export const PREFERRED_PORT =
-  process.env.API_PORT ||
-  (process.env.NODE_ENV === 'development' ? 5001 : process.env.PORT || 5001);
+export const PREFERRED_PORT = resolveServicePort(
+  'server',
+  process.env.PORT || process.env.API_PORT
+);
 
 export const parsePort = (value: string | number): number => {
   const parsed = Number(value);

@@ -1,10 +1,8 @@
 import type { Request } from 'express';
-import { buildLocalCorsOrigins } from '../../shared/contracts/ports.config';
+import { getAllowedLocalOrigins } from '../../shared/contracts/networkConfig.fp.js';
 
 const COMMON_DEV_CORS_ORIGINS = [
-  'http://localhost:3000',
-  'http://127.0.0.1:3000',
-  ...buildLocalCorsOrigins(),
+  ...getAllowedLocalOrigins(),
 ];
 
 function normalizeOrigin(origin: string | null | undefined): string | null {
