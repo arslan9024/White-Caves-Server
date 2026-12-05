@@ -6,7 +6,7 @@
 
 export const CANONICAL_PORTS = {
   server: 5000,
-  frontend: 5173,
+  frontend: 3000,
   web: 3001,
   studio: 5555,
 } as const;
