@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "ports:check": "npx tsx ../secrets/ports.ts --check",
-    "dev": "powershell -NoProfile -Command \"npx cross-env LINDA_TERMINAL_DASHBOARD=true nodemon 2>&1 | Tee-Object -FilePath server-dev.log\"",
+    "dev": "cross-env LINDA_TERMINAL_DASHBOARD=true nodemon",
     "dev:tunnel": "powershell -NoProfile -Command \"$t = Start-Process -FilePath 'cloudflared' -ArgumentList 'tunnel','run','white-caves-server' -NoNewWindow -PassThru; try { npm run dev } finally { if ($t -and !$t.HasExited) { Stop-Process -Id $t.Id -Force } }\"",
     "dev:tsx": "tsx watch server/index.ts",
     "dev:dashboard": "cross-env LINDA_TERMINAL_DASHBOARD=true tsx watch server/index.ts",
