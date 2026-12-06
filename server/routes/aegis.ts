@@ -281,7 +281,8 @@ router.post(
   requireClassification('CONFIDENTIAL'),
   async (req: Request, res: Response) => {
     const rawCommand = typeof req.body?.command === 'string' ? req.body.command.trim() : '';
-    if (KEYPAD_COMMANDS.has(rawCommand.toLowerCase())) {
+    const lower = rawCommand.toLowerCase();
+    if (KEYPAD_COMMANDS.has(lower) || lower.startsWith('pair ')) {
       const { devCliDashboard } = await import('../cli/devCliDashboard.service.js');
       const lines = devCliDashboard.executeCommand(rawCommand);
       res.status(200).json({ success: true, command: rawCommand, output: lines.join('\n') || 'OK' });

@@ -150,6 +150,37 @@ export class DevCliDashboardService {
       output = [`Back to ${this.menuPage} menu.`];
     } else if (/^[1-9]$/.test(cmd)) {
       output = this.handleKeypadDigit(cmd);
+    } else if (cmd === 'pair') {
+      const target = args[0]?.trim();
+      if (!target) {
+        output = ['Usage: pair <phone|index> (e.g. "pair 971505760056" or "pair 1")'];
+      } else {
+        void import('../services/whatsapp/LindaMultiSimPoolService.js')
+          .then(async ({ lindaMultiSimPool }) => {
+            const telemetry = lindaMultiSimPool.getPoolTelemetry();
+            const idx = /^\d+$/.test(target) && target.length <= 2 ? Number(target) - 1 : -1;
+            const resolvedTarget =
+              idx >= 0 && idx < telemetry.accounts.length
+                ? telemetry.accounts[idx].phoneNumber
+                : target;
+            const res = await lindaMultiSimPool.requestPairingCode(resolvedTarget);
+            this.pushLog({
+              channel: 'WHATSAPP',
+              level: 'INFO',
+              message: res.pairingCode
+                ? `Pairing Code for ${res.phoneNumber} (${res.simTier}): ${res.pairingCode} — ${res.instructions}`
+                : `${res.phoneNumber}: ${res.instructions}`,
+            });
+          })
+          .catch((err: unknown) => {
+            this.pushLog({
+              channel: 'WHATSAPP',
+              level: 'ERROR',
+              message: err instanceof Error ? err.message : `Pairing code request failed for ${target}`,
+            });
+          });
+        output = [`Requesting pairing code for "${target}"... Check Server Logs for the 8-digit code.`];
+      }
     } else if (cmd === 'help' || cmd === '?') {
       output = [
         'Keypad: 1-7 | 0=Back | 00=Home | Commands: status, pause, resume, filter <all|err|p1|p6>, retry, clear, dump',
@@ -237,7 +268,17 @@ export class DevCliDashboardService {
       if (digit === '1') {
         this.navigateToMenu('WHATSAPP');
         const snap = campaignTelemetryCollector.getSnapshot();
-        return [`WhatsApp & Fleet menu | Primary: ${snap.whatsappConnected ? 'CONNECTED' : 'DISCONNECTED'}`];
+        return [
+          `┌─ KEYPAD [1: WHATSAPP & FLEET] — WhatsApp & Fleet menu ─────────────────────────┐`,
+          `│ Primary: ${snap.whatsappConnected ? 'CONNECTED' : 'DISCONNECTED'}                                                    │`,
+          `│ [1] Fleet & Sessions (Accounts, Active Sessions, Online/Disconnected)          │`,
+          `│ [2] Reconnect Primary (+971505760056)                                          │`,
+          `│ [3] Connect All Fleet (connectAllAccounts)                                     │`,
+          `│ [4] Pair Primary w/ Pairing Code (+971505760056)                               │`,
+          `│ [5] Pair Specific Account (type: pair <phone|index>)                           │`,
+          `│ NAV: [0] Back  [00] Home                                                       │`,
+          `└────────────────────────────────────────────────────────────────────────────────┘`,
+        ];
       }
       if (digit === '2') {
         this.navigateToMenu('CAMPAIGNS');
@@ -328,8 +369,48 @@ export class DevCliDashboardService {
 
     if (this.menuPage === 'WHATSAPP') {
       if (digit === '1') {
+        const snap = campaignTelemetryCollector.getSnapshot();
         void import('../services/whatsapp/LindaMultiSimPoolService.js')
-          .then(({ lindaMultiSimPool }) => lindaMultiSimPool.connectAccount('971505760056'))
+          .then(({ lindaMultiSimPool }) => {
+            const telemetry = lindaMultiSimPool.getPoolTelemetry();
+            const disconnectedCount = Math.max(0, telemetry.poolSize - telemetry.connectedCount);
+            this.pushLog({
+              channel: 'WHATSAPP',
+              level: 'INFO',
+              message: `Fleet Summary: ${telemetry.poolSize} accounts | ${telemetry.connectedCount} online | ${disconnectedCount} disconnected | Active: ${telemetry.activeAccount ?? 'none'}`,
+            });
+            telemetry.accounts.forEach((acc: { id: string; phoneNumber: string; simTier: string; isConnected: boolean; status: string }, idx: number) => {
+              this.pushLog({
+                channel: 'WHATSAPP',
+                level: acc.isConnected ? 'INFO' : 'WARN',
+                message: `  [${idx + 1}] ${acc.phoneNumber} (${acc.simTier}) — ${acc.isConnected ? 'ONLINE' : 'DISCONNECTED'} [${acc.status}]`,
+              });
+            });
+          })
+          .catch((err: unknown) => {
+            this.pushLog({
+              channel: 'WHATSAPP',
+              level: 'ERROR',
+              message: err instanceof Error ? err.message : 'Failed to fetch WhatsApp fleet telemetry',
+            });
+          });
+        return [
+          `WhatsApp Fleet & Sessions | Primary: ${snap.whatsappConnected ? 'CONNECTED' : 'DISCONNECTED'}`,
+          'Fetching 10-SIM fleet accounts, active sessions, and online/disconnected counts -> check Server Logs.',
+          'Tip: Type "pair <phone|index>" (e.g. "pair 2" or "pair 971505760056") to reconnect any disconnected line with a pairing code.',
+        ];
+      }
+      if (digit === '2') {
+        void import('../services/whatsapp/LindaMultiSimPoolService.js')
+          .then(async ({ lindaMultiSimPool }) => {
+            lindaMultiSimPool.switchActiveAccount('971505760056');
+            const res = await lindaMultiSimPool.connectAccount('971505760056');
+            this.pushLog({
+              channel: 'WHATSAPP',
+              level: res.isConnected ? 'INFO' : 'WARN',
+              message: `Primary Master (+971505760056) active | status=${res.status} | connected=${res.isConnected} | qrAvailable=${res.qrAvailable}`,
+            });
+          })
           .catch((err: unknown) => {
             this.pushLog({
               channel: 'WHATSAPP',
@@ -337,11 +418,20 @@ export class DevCliDashboardService {
               message: err instanceof Error ? err.message : 'Primary reconnect failed',
             });
           });
-        return ['Triggered Primary Master (+971505760056) reconnect...'];
+        return ['Triggered Primary Master (+971505760056) session restore & set active...'];
       }
-      if (digit === '2') {
+      if (digit === '3') {
         void import('../services/whatsapp/LindaMultiSimPoolService.js')
-          .then(({ lindaMultiSimPool }) => lindaMultiSimPool.connectAllAccounts())
+          .then(async ({ lindaMultiSimPool }) => {
+            const results = await lindaMultiSimPool.connectAllAccounts();
+            const connected = Array.isArray(results) ? results.filter((r: { isConnected?: boolean }) => r.isConnected).length : 0;
+            const total = Array.isArray(results) ? results.length : 0;
+            this.pushLog({
+              channel: 'WHATSAPP',
+              level: connected === total ? 'INFO' : 'WARN',
+              message: `Fleet session restore complete: ${connected}/${total} accounts connected.`,
+            });
+          })
           .catch((err: unknown) => {
             this.pushLog({
               channel: 'WHATSAPP',
@@ -349,13 +439,19 @@ export class DevCliDashboardService {
               message: err instanceof Error ? err.message : 'Fleet connect failed',
             });
           });
-        return ['Triggered connectAllAccounts() for saved WhatsApp fleet...'];
+        return ['Triggered connectAllAccounts() to restore all saved WhatsApp fleet sessions...'];
       }
-      if (digit === '3') {
-        const snap = campaignTelemetryCollector.getSnapshot();
-        return [`WhatsApp Status: ${snap.whatsappConnected ? 'CONNECTED' : 'DISCONNECTED'}`];
+      if (digit === '4') {
+        return this.executeCommand('pair 971505760056');
       }
-      return [`Invalid WHATSAPP option "${digit}". Use 1-3, 0 (Back), or 00 (Home).`];
+      if (digit === '5') {
+        return [
+          'Pair Specific WhatsApp Account:',
+          '  Type "pair <phone|index>" and press Enter (e.g. "pair 1", "pair 2", or "pair 971505760056").',
+          '  Use [1] Fleet & Sessions first to view account indices and online/disconnected status.',
+        ];
+      }
+      return [`Invalid WHATSAPP option "${digit}". Use 1-5, 0 (Back), or 00 (Home).`];
     }
 
     if (this.menuPage === 'CAMPAIGNS') {

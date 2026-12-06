@@ -147,7 +147,7 @@ export function renderDevCliScreen(state: DevCliRenderState): string {
   const menuPage = state.menuPage ?? 'HOME';
   const menuLine1 =
     menuPage === 'WHATSAPP'
-      ? ' KEYPAD [1: WHATSAPP]: [1] Reconnect Primary  [2] Connect All Fleet  [3] Fleet Status'
+      ? ' KEYPAD [1: WHATSAPP]: [1] Fleet & Sessions  [2] Reconnect Primary  [3] Connect All Fleet  [4] Pair Primary (Code)  [5] Pair Account'
       : menuPage === 'CAMPAIGNS'
         ? ' KEYPAD [2: CAMPAIGNS]: [1] Summary [2] Pause All [3] Resume All [4] Pause P1 [5] Resume P1 [6] Pause P6 [7] Resume P6 [8] Retry'
         : menuPage === 'SERVER'
