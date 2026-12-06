@@ -2628,6 +2628,7 @@ model Organization {
 
   divisions   OrganizationDivision[]
   departments Department[]
+  floors      Floor[]
 }
 
 model OrganizationDivision {
@@ -2640,9 +2641,6 @@ model OrganizationDivision {
   isActive       Boolean      @default(true)
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
-
-  subDepartments SubDepartment[]
-  directors      Director[]
 
   @@index([organizationId])
 }
@@ -2658,6 +2656,7 @@ model SubDepartment {
   updatedAt    DateTime   @updatedAt
 
   managers Manager[]
+  offices  Office[]
 
   @@index([departmentId])
 }
@@ -2741,103 +2740,100 @@ model Department {
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   code           String       @unique // "DEPT-01" .. "DEPT-12"
   name           String
+  nameAr         String?
+  description    String?
   slot           Int          @unique // 1 .. 12
+  isLocked       Boolean      @default(true)
   isActive       Boolean      @default(true)
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
 
   subDepartments SubDepartment[]
   directors      Director[]
+  orgMembers     OrgMember[]
+  floor          Floor?
 
   @@index([organizationId])
 }
 
-model SubDepartment {
-  id           String     @id @default(auto()) @map("_id") @db.ObjectId
-  departmentId String     @db.ObjectId
-  department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
-  code         String     @unique
-  name         String
-  isActive     Boolean    @default(true)
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
+model Floor {
+  id             String       @id @default(auto()) @map("_id") @db.ObjectId
+  organizationId String       @db.ObjectId
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  floorNumber    Int          @unique // 1..12 = 12 Locked Departments, 13 = Managing Director Penthouse
+  name           String
+  nameAr         String?
+  description    String?
+  isExecutive    Boolean      @default(false)
+  departmentId   String?      @unique @db.ObjectId
+  department     Department?  @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
 
-  managers Manager[]
+  offices Office[]
 
-  @@index([departmentId])
+  @@index([organizationId])
 }
 
-model Director {
-  id           String     @id @default(auto()) @map("_id") @db.ObjectId
-  departmentId String     @db.ObjectId
-  department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
-  divisionCode String     @default("AICC_SANCTUM") // "WHITE_CAVES_HQ" | "AICC_SANCTUM"
-  code         String     @unique // e.g. "DIR-01"
-  name         String
-  roleTitle    String
-  isAi         Boolean    @default(false)
-  isActive     Boolean    @default(true)
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
-
-  managers Manager[]
-
-  @@index([departmentId])
+enum OfficeKind {
+  EXECUTIVE_SUITE // Level 0: Managing Director (Floor 13)
+  DEPARTMENT      // Level 1: Department Director (Floors 1-12)
+  DIVISION_SUITE  // Level 2: Manager (9 per Department)
+  UNIT_POD        // Level 3: Assistant Manager
+  OPERATIONS_CELL // Level 4: Supervisor Cell
 }
 
-model Manager {
+model Office {
   id              String         @id @default(auto()) @map("_id") @db.ObjectId
-  directorId      String         @db.ObjectId
-  director        Director       @relation(fields: [directorId], references: [id], onDelete: Cascade)
+  floorId         String         @db.ObjectId
+  floor           Floor          @relation(fields: [floorId], references: [id], onDelete: Cascade)
   subDepartmentId String?        @db.ObjectId
   subDepartment   SubDepartment? @relation(fields: [subDepartmentId], references: [id], onDelete: SetNull)
-  divisionCode    String         @default("AICC_SANCTUM") // "WHITE_CAVES_HQ" | "AICC_SANCTUM"
-  code            String         @unique // e.g. "MGR-01-1"
+  orgMemberId     String?        @db.ObjectId
+  orgMember       OrgMember?     @relation(fields: [orgMemberId], references: [id], onDelete: SetNull)
+  officeKind      OfficeKind     @default(DIVISION_SUITE)
+  code            String         @unique // e.g. "EXEC-13", "DIV-01-1", "UNIT-01-1-01", "CELL-01-1-01-1"
   name            String
-  roleTitle       String
-  isAi            Boolean        @default(false)
+  description     String?
   isActive        Boolean        @default(true)
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
 
-  assistantManagers AssistantManager[]
-
-  @@index([directorId])
+  @@index([floorId])
   @@index([subDepartmentId])
+  @@index([orgMemberId])
 }
 
-model AssistantManager {
-  id           String   @id @default(auto()) @map("_id") @db.ObjectId
-  managerId    String   @db.ObjectId
-  manager      Manager  @relation(fields: [managerId], references: [id], onDelete: Cascade)
-  divisionCode String   @default("AICC_SANCTUM") // "WHITE_CAVES_HQ" | "AICC_SANCTUM"
-  code         String   @unique // e.g. "AMGR-01-1-01"
-  name         String
-  roleTitle    String
-  isAi         Boolean  @default(false)
-  isActive     Boolean  @default(true)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+enum OrgLevel {
+  MANAGING_DIRECTOR   // Level 0
+  DEPARTMENT_DIRECTOR // Level 1
+  MANAGER             // Level 2
+  ASSISTANT_MANAGER   // Level 3
+  SUPERVISOR          // Level 4
+}
 
-  supervisors Supervisor[]
+model OrgMember {
+  id           String      @id @default(auto()) @map("_id") @db.ObjectId
+  code         String      @unique // e.g. "MD-01", "DIR-01", "MGR-01-1"
+  name         String
+  description  String?
+  role         OrgLevel
+  level        Int         // 0..4 (0=MD, 1=Director, 2=Manager, 3=AssistantManager, 4=Supervisor)
+  departmentId String?     @db.ObjectId
+  department   Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  managerId    String?     @db.ObjectId
+  manager      OrgMember?  @relation("OrgReportingLine", fields: [managerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  subordinates OrgMember[] @relation("OrgReportingLine")
+  isAi         Boolean     @default(false)
+  isActive     Boolean     @default(true)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  offices      Office[]
 
   @@index([managerId])
-}
-
-model Supervisor {
-  id                 String           @id @default(auto()) @map("_id") @db.ObjectId
-  assistantManagerId String           @db.ObjectId
-  assistantManager   AssistantManager @relation(fields: [assistantManagerId], references: [id], onDelete: Cascade)
-  divisionCode       String           @default("AICC_SANCTUM") // "WHITE_CAVES_HQ" | "AICC_SANCTUM"
-  code               String           @unique // e.g. "SUP-01-1-01-1"
-  name               String
-  roleTitle          String
-  isAi               Boolean          @default(false)
-  isActive           Boolean          @default(true)
-  createdAt          DateTime         @default(now())
-  updatedAt          DateTime         @updatedAt
-
-  @@index([assistantManagerId])
+  @@index([departmentId])
+  @@index([level])
 }
 
 // ─── MULTI-ROLE ISOLATED PROFILES (PHASE 1) ─────────────────────────────

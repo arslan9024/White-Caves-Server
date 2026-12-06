@@ -45,6 +45,9 @@ async function main() {
   console.log('  ✅ All collections cleaned\n');
 
   // ─── MODULAR SEED STEPS ─────────────────────────────────────────────────
+  const { seedOrgHierarchy } = await import('./seed_chunks/seedOrgHierarchy.js');
+  await seedOrgHierarchy(prisma);
+
   const { seedUsers } = await import('./seed_chunks/seedUsers.js');
   const { seedProperties } = await import('./seed_chunks/seedProperties.js');
   const { seedLeads } = await import('./seed_chunks/seedLeads.js');

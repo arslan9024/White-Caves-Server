@@ -138,7 +138,13 @@ export class DevCliDashboardService {
     if (cmd === '00' || cmd === 'home') {
       this.menuHistory = [];
       this.menuPage = 'HOME';
-      output = ['Returned to HOME keypad menu.'];
+      output = [
+        '┌─ WHITE CAVES REAL ESTATE LLC — HOME MENU ──────────────────────────────────────┐',
+        '│ [1] WhatsApp  [2] Campaigns  [3] Server  [4] Reconnect WA  [5] Pause All       │',
+        '│ [6] Resume All  [7] Retry  [8] ErrLogs  [9] White Caves                        │',
+        '│ NAV: [0] Back  [00] Home                                                       │',
+        '└────────────────────────────────────────────────────────────────────────────────┘',
+      ];
     } else if (cmd === '0' || cmd === 'back') {
       this.menuPage = this.menuHistory.pop() ?? 'HOME';
       output = [`Back to ${this.menuPage} menu.`];
@@ -262,9 +268,62 @@ export class DevCliDashboardService {
       if (digit === '8') return this.executeCommand('filter err');
       if (digit === '9') {
         this.navigateToMenu('WHITE_CAVES');
-        return ['White Caves Ecosystem menu | [1] Health  [2] Ports  [3] Statutory'];
+        void import('../prisma/client.js')
+          .then(({ prisma }) => prisma.organizationDivision.findMany({ include: { organization: true }, orderBy: { code: 'asc' } }))
+          .then((divs) => {
+            if (divs.length > 0) {
+              divs.forEach((d, idx) => {
+                this.pushLog({
+                  channel: 'SERVER',
+                  level: 'INFO',
+                  message: `[9.${idx + 1}] ${d.name} (${d.code}) -> Parent: ${d.organization?.companyName ?? 'White Caves Real Estate LLC'} | Kind: ${d.kind}`,
+                });
+              });
+            }
+          })
+          .catch(() => { /* fallback already shown */ });
+        return [
+          'White Caves Root -> 2 Child Divisions:',
+          '  [1] White Caves HQ (WHITE_CAVES_HQ) — 13-Floor Tower (Floors 1-12 Departments + Floor 13 MD Suite)',
+          '  [2] AICC-Sanctum (AICC_SANCTUM) — Autonomous AI Command & Control Mesh (Levels 0-5)',
+        ];
       }
       return [`Invalid HOME option "${digit}". Use 1-9, 0 (Back), or 00 (Home).`];
+    }
+
+    if (this.menuPage === 'WHITE_CAVES') {
+      if (digit === '1') {
+        this.navigateToMenu('WHITE_CAVES_HQ');
+        return [
+          '┌─ WHITE CAVES HQ (13-FLOOR TOWER) — 12 LOCKED DEPARTMENTS ──────────────────────┐',
+          '│ [1] DEPT-01 Customer Experience, Concierge & Hospitality (Fl 1)                │',
+          '│ [2] DEPT-02 Marketing, Branding & Digital Acquisition (Fl 2)                   │',
+          '│ [3] DEPT-03 Human Resources, Performance & Recruiting (Fl 3)                   │',
+          '│ [4] DEPT-04 Technology, Systems & Digital Infrastructure (Fl 4)                │',
+          '│ [5] DEPT-05 Sales, Services & Operations (Fl 5)                                │',
+          '│ [6] DEPT-06 Inventory, Portfolio & Asset Management (Fl 6)                     │',
+          '│ [7] DEPT-07 Partnerships, Alliances & Capital Growth (Fl 7)                    │',
+          '│ [8] DEPT-08 Media, Public Relations & Communications (Fl 8)                    │',
+          '│ [9] DEPT-09 Research, Analytics & Market Intelligence (Fl 9)                   │',
+          '│ [10] DEPT-10 Accounting, Finance & Tax (Fl 10)                                 │',
+          '│ [11] DEPT-11 Legal, Compliance & Audit (Fl 11)                                 │',
+          '│ [12] DEPT-12 Executive, Governance & Strategy (Fl 12)                          │',
+          '│ [13] Floor 13 — Arslan Malik (MD-01 Executive Suite)                           │',
+          '│ NAV: [0] Back  [00] Home                                                       │',
+          '└────────────────────────────────────────────────────────────────────────────────┘',
+        ];
+      }
+      if (digit === '2') {
+        this.navigateToMenu('AICC_SANCTUM');
+        return [
+          '┌─ AICC-SANCTUM (AUTONOMOUS AI MESH) ────────────────────────────────────────────┐',
+          '│ Level 0: AI Zoe (COO) | Level 1: 12 Directors | Level 2: 108 Managers          │',
+          '│ Level 3: 1,296 Assistant Managers | Level 4: 11,664 Supervisors                │',
+          '│ NAV: [0] Back  [00] Home                                                       │',
+          '└────────────────────────────────────────────────────────────────────────────────┘',
+        ];
+      }
+      return [`Invalid WHITE_CAVES option "${digit}". Use 1 (White Caves HQ), 2 (AICC-Sanctum), 0 (Back), or 00 (Home).`];
     }
 
     if (this.menuPage === 'WHATSAPP') {
@@ -371,49 +430,52 @@ export class DevCliDashboardService {
     if (typeof process.stdin.resume === 'function') {
       process.stdin.resume();
     }
-    if (process.stdin.isTTY) {
-      readline.emitKeypressEvents(process.stdin);
-      if (typeof process.stdin.setRawMode === 'function') {
-        try {
-          process.stdin.setRawMode(true);
-        } catch {
-          // Fallback to line-buffered stdin if raw mode is unavailable under process manager
-        }
+    if (process.stdin.isTTY && typeof process.stdin.setRawMode === 'function') {
+      let rawModeOk = false;
+      try {
+        process.stdin.setRawMode(true);
+        rawModeOk = true;
+      } catch {
+        rawModeOk = false;
       }
-      process.stdin.on('keypress', (str: string, key: readline.Key) => {
-        if (key?.ctrl && key.name === 'c') {
-          this.stop();
-          process.exit(0);
-        }
-        if (key?.name === 'return' || key?.name === 'enter') {
-          const cmd = this.inputBuffer;
-          this.inputBuffer = '';
-          this.executeCommand(cmd);
-          return;
-        }
-        if (key?.name === 'backspace') {
-          this.inputBuffer = this.inputBuffer.slice(0, -1);
-          this.scheduleRender();
-          return;
-        }
-        if (key?.name === 'up' && this.commandHistory.length > 0) {
-          this.historyIndex = Math.max(0, this.historyIndex - 1);
-          this.inputBuffer = this.commandHistory[this.historyIndex] ?? '';
-          this.scheduleRender();
-          return;
-        }
-        if (key?.name === 'down' && this.commandHistory.length > 0) {
-          this.historyIndex = Math.min(this.commandHistory.length, this.historyIndex + 1);
-          this.inputBuffer = this.commandHistory[this.historyIndex] ?? '';
-          this.scheduleRender();
-          return;
-        }
-        if (str && !key?.ctrl && !key?.meta && str >= ' ') {
-          this.inputBuffer += str;
-          this.scheduleRender();
-        }
-      });
-      return;
+      if (rawModeOk) {
+        readline.emitKeypressEvents(process.stdin);
+        process.stdin.on('keypress', (str: string, key: readline.Key) => {
+          if (key?.ctrl && key.name === 'c') {
+            this.stop();
+            process.exit(0);
+          }
+          if (key?.name === 'return' || key?.name === 'enter') {
+            const cmd = this.inputBuffer;
+            this.inputBuffer = '';
+            this.executeCommand(cmd);
+            return;
+          }
+          if (key?.name === 'backspace') {
+            this.inputBuffer = this.inputBuffer.slice(0, -1);
+            this.scheduleRender();
+            return;
+          }
+          if (key?.name === 'up' && this.commandHistory.length > 0) {
+            this.historyIndex = Math.max(0, this.historyIndex - 1);
+            this.inputBuffer = this.commandHistory[this.historyIndex] ?? '';
+            this.scheduleRender();
+            return;
+          }
+          if (key?.name === 'down' && this.commandHistory.length > 0) {
+            this.historyIndex = Math.min(this.commandHistory.length, this.historyIndex + 1);
+            this.inputBuffer = this.commandHistory[this.historyIndex] ?? '';
+            this.scheduleRender();
+            return;
+          }
+          const ch = str || key?.sequence || '';
+          if (ch && !key?.ctrl && !key?.meta && ch >= ' ') {
+            this.inputBuffer += ch;
+            this.scheduleRender();
+          }
+        });
+        return;
+      }
     }
 
     const rl = readline.createInterface({ input: process.stdin, terminal: false });

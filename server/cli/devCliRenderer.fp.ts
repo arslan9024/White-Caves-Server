@@ -153,7 +153,7 @@ export function renderDevCliScreen(state: DevCliRenderState): string {
         : menuPage === 'SERVER'
           ? ' KEYPAD [3: SERVER]: [1] Health [2] Filter:ALL [3] Filter:ERR [4] Filter:P1 [5] Filter:P6 [6] Clear [7] Dump'
           : menuPage === 'WHITE_CAVES'
-            ? ' KEYPAD [9: WHITE CAVES]: [1] Ecosystem Health  [2] Canonical Ports  [3] Statutory & AED Status'
+            ? ' KEYPAD [9: WHITE CAVES]: [1] White Caves HQ (13-Floor Tower)  [2] AICC-Sanctum (AI Mesh)  [3] Health  [4] Ports'
             : ' KEYPAD [HOME]: [1] WhatsApp [2] Campaigns [3] Server | [4] Reconnect WA [5] Pause All [6] Resume All [7] Retry [8] ErrLogs [9] White Caves';
   const menuLine2 = ' NAV: [0] Back  [00] Home  |  Type digit(s) or command + Enter (help, status, pause, resume, retry, clear, dump)';
   out.push(`│${padVisible(`${ANSI.cyan}${menuLine1}${ANSI.reset}`, innerWidth)}│`);

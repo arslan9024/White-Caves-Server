@@ -271,11 +271,23 @@ const TUI_COMMAND_ALLOWLIST: Record<string, { bin: string; args: string[] }> = {
   },
 };
 
+const KEYPAD_COMMANDS = new Set([
+  '0', '00', '1', '2', '3', '4', '5', '6', '7', '8', '9',
+  'status', 'help', 'pause', 'resume', 'retry', 'clear', 'dump',
+]);
+
 router.post(
   '/tui/execute',
   requireClassification('CONFIDENTIAL'),
   async (req: Request, res: Response) => {
     const rawCommand = typeof req.body?.command === 'string' ? req.body.command.trim() : '';
+    if (KEYPAD_COMMANDS.has(rawCommand.toLowerCase())) {
+      const { devCliDashboard } = await import('../cli/devCliDashboard.service.js');
+      const lines = devCliDashboard.executeCommand(rawCommand);
+      res.status(200).json({ success: true, command: rawCommand, output: lines.join('\n') || 'OK' });
+      return;
+    }
+
     const spec = TUI_COMMAND_ALLOWLIST[rawCommand];
     if (!spec) {
       res.status(400).json({
