@@ -43,7 +43,7 @@ export async function handleInboundWhatsAppMessage(this: any, account: PoolAccou
 
         // STRICT ZERO-UNAPPROVED-SEND GATE: Only auto-reply to partner agents when MD explicitly enables it
         if (brokerIntel.responseReply && process.env.LINDA_COBROKE_AUTOREPLY_ENABLED === 'true') {
-          const engine = this.getEngineForAccount(account);
+          const engine = (this ?? lindaMultiSimPool).getEngineForAccount(account);
           try {
             await engine.sendMessage(fromPhone, brokerIntel.responseReply);
           } catch (replyErr: any) {
@@ -60,7 +60,7 @@ export async function handleInboundWhatsAppMessage(this: any, account: PoolAccou
     // 2. MD Keypad & Operational Bridge (for explicit MD control commands like "0", "status", "pair", etc.)
     if (isPrimaryMasterAccount(account)) {
       const { handleMdWhatsAppCommand } = await import('./mdWhatsAppKeypadBridge.js');
-      const engine = this.getEngineForAccount(account);
+      const engine = (this ?? lindaMultiSimPool).getEngineForAccount(account);
       if (await handleMdWhatsAppCommand(engine, fromPhone, body, senderPhone)) {
         return { handledByMdBridge: true };
       }
@@ -74,7 +74,7 @@ export async function handleInboundWhatsAppMessage(this: any, account: PoolAccou
       // Handle IDENTITY_QUERY: reply strictly with locked identity text without leaking extra details
       if (classified.category === 'IDENTITY_QUERY' && classified.autoReplyText) {
         log.info(`[DH2 Identity Query] Landlord ${fromPhone} asked who this is. Sending locked identity reply.`);
-        const engine = this.getEngineForAccount(account);
+        const engine = (this ?? lindaMultiSimPool).getEngineForAccount(account);
         await engine.sendMessage(fromPhone, classified.autoReplyText).catch((err: any) => {
           log.warn(`Failed to dispatch identity reply to ${fromPhone}:`, err?.message);
         });
