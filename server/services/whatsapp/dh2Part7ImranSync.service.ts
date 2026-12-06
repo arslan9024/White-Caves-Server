@@ -3,6 +3,7 @@ import { NinaPartnerIntelService } from '../cobroke/NinaPartnerIntelService.js';
 import { lindaMultiSimPool } from './LindaMultiSimPoolService.js';
 import { executeLindaOutreachHelper } from './lindaCampaignExecutor.js';
 import { campaignTelemetryCollector } from './campaignTelemetryCollector.service.js';
+import { formatOutreachWithLearnedStyle } from '../cobroke/ninaStyleLearner.service.js';
 
 export const DH2_PART7_MASTER_PHONE = '+971589969886';
 export const DH2_PART7_IMRAN_PHONE = '+971554206562';
@@ -76,17 +77,21 @@ export async function runDh2Part7ImranSync(options: {
   const recipients = analysis.extractedLeads
     .filter(l => Boolean(l.phoneE164))
     .slice(0, limit)
-    .map(l => ({
-      phone: l.phoneE164!,
-      email: l.email,
-      ownerName: l.ownerName || 'Property Owner',
-      cluster: l.cluster || 'DAMAC Hills 2',
-      customMessage:
-        `Assalamu Alaikum / Hello ${l.ownerName || 'Owner'},\n` +
-        `Greetings from White Caves Real Estate (DAMAC Hills 2 Specialist Desk).\n` +
-        `We are checking in regarding your property in ${l.cluster || 'DAMAC Hills 2'} — ` +
-        `is it currently available for rent or sale? Please let us know so we can match it with our active clients.`,
-    }));
+    .map(l => {
+      const leadType = l.type || 'LANDLORD';
+      const clusterName = l.cluster || 'DAMAC Hills 2';
+      const greetingName = l.ownerName || (leadType === 'TENANT' || leadType === 'BUYER' ? 'Client' : 'Property Owner');
+      const customMessage = formatOutreachWithLearnedStyle(leadType, greetingName, clusterName);
+
+      return {
+        phone: l.phoneE164!,
+        email: l.email,
+        ownerName: greetingName,
+        cluster: clusterName,
+        leadType,
+        customMessage,
+      };
+    });
 
   if (!dryRun) {
     process.env.LINDA_OUTREACH_PAUSED = 'false';

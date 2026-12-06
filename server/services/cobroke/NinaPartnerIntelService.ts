@@ -66,7 +66,23 @@ export class NinaPartnerIntelService {
             ? await this.prisma.lead.findFirst({ where: { OR: dedupFilters } })
             : null;
 
+        const leadTypeTag = item.type.toLowerCase();
+        const leadTypeMarker = `lead_type:${leadTypeTag}`;
+
         if (existingLead) {
+          const existingTags: string[] = Array.isArray((existingLead as any).tags)
+            ? (existingLead as any).tags
+            : [];
+          const mergedTags = Array.from(new Set([...existingTags, leadTypeTag, leadTypeMarker]));
+          if (typeof this.prisma.lead.update === 'function') {
+            await this.prisma.lead.update({
+              where: { id: existingLead.id },
+              data: {
+                tags: mergedTags,
+                dealType: item.dealType.toLowerCase(),
+              },
+            });
+          }
           leadIds.push(existingLead.id);
           continue;
         }
@@ -78,9 +94,9 @@ export class NinaPartnerIntelService {
             email: item.email,
             dealType: item.dealType.toLowerCase(),
             source: `CO_HUNTER_${analysis.partnerName.replace(/\s+/g, '_').toUpperCase()}`,
-            notes: `Extracted via Nina Intel from ${analysis.partnerName} (+${analysis.partnerPhoneE164}): ${item.rawSnippet}`,
+            notes: `Extracted via Nina Intel (${leadTypeTag}) from ${analysis.partnerName} (+${analysis.partnerPhoneE164}): ${item.rawSnippet}`,
             status: 'new',
-            tags: ['agent_d2', 'co_hunting', item.cluster || 'damac_hills_2', 'warm_lead'],
+            tags: ['agent_d2', 'co_hunting', leadTypeTag, leadTypeMarker, item.cluster || 'damac_hills_2', 'cold_lead'],
           },
         });
         leadIds.push(lead.id);

@@ -57,6 +57,21 @@ export async function handleInboundWhatsAppMessage(this: any, account: PoolAccou
       log.warn('Broker intel interception error:', err?.message);
     }
 
+    // 1.5 DH2 Part 7 Auto-Trigger: Sync & dispatch when Agent Imran (+971554206562) sends a message
+    if (String(fromPhone || '').includes('554206562') || String(senderPhone || '').includes('554206562')) {
+      import('./dh2Part7ImranSync.service.js')
+        .then(({ runDh2Part7ImranSync }) =>
+          runDh2Part7ImranSync({
+            messages: [{ sender: fromPhone || 'Agent Imran', text: body, timestamp: new Date().toISOString() }],
+            dryRun: false,
+            overrideQuietHours: false,
+          })
+        )
+        .catch((err: any) => {
+          log.warn('[DH2 Part 7] Auto-sync error:', err?.message);
+        });
+    }
+
     // 2. MD Keypad & Operational Bridge (for explicit MD control commands like "0", "status", "pair", etc.)
     if (isPrimaryMasterAccount(account)) {
       const { handleMdWhatsAppCommand } = await import('./mdWhatsAppKeypadBridge.js');
@@ -70,6 +85,35 @@ export async function handleInboundWhatsAppMessage(this: any, account: PoolAccou
     try {
       const { classifyInboundLandlordReply } = await import('./dh2InboundReplyClassifier.js');
       const classified = classifyInboundLandlordReply(body);
+
+      // Lead temperature progression: Cold -> Warm (any reply) -> Hot (details/request for selling, buying, or leasing)
+      if (!String(fromPhone || '').includes('554206562')) {
+        const digits = String(fromPhone || '').replace(/\D/g, '').slice(-9);
+        if (digits.length >= 7) {
+          const isHotIntent =
+            classified.category === 'HOT_LEAD' ||
+            classified.category === 'INTERESTED' ||
+            /\b(sell|selling|buy|buying|lease|leasing|rent|renting|available|viewing|price|aed|bedroom|br|villa|townhouse|unit)\b/i.test(body);
+          const nextTempTag = isHotIntent ? 'hot_lead' : 'warm_lead';
+          const nextStatus = isHotIntent ? 'qualified' : 'contacted';
+
+          (await import('../../database.js')).prisma.lead
+            .findFirst({ where: { phone: { contains: digits } } })
+            .then(async (lead: any) => {
+              if (!lead) return;
+              const existingTags: string[] = Array.isArray(lead.tags) ? lead.tags : [];
+              const filteredTags = existingTags.filter((t) => t !== 'cold_lead' && t !== 'warm_lead' && t !== 'hot_lead');
+              await (await import('../../database.js')).prisma.lead.update({
+                where: { id: lead.id },
+                data: {
+                  status: nextStatus,
+                  tags: Array.from(new Set([...filteredTags, nextTempTag])),
+                },
+              });
+            })
+            .catch(() => {});
+        }
+      }
 
       // Handle IDENTITY_QUERY: reply strictly with locked identity text without leaking extra details
       if (classified.category === 'IDENTITY_QUERY' && classified.autoReplyText) {
