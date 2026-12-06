@@ -27,6 +27,8 @@ import {
 import { lindaMultiSimPool } from '../services/whatsapp/LindaMultiSimPoolService.js';
 import { executeLindaOutreachHelper } from '../services/whatsapp/lindaCampaignExecutor.js';
 import { isWithinDubaiQuietHours } from '../services/whatsapp/campaignGuardrails.fp.js';
+import { campaignTelemetryCollector } from '../services/whatsapp/campaignTelemetryCollector.service.js';
+import { runDh2Part7ImranSync } from '../services/whatsapp/dh2Part7ImranSync.service.js';
 
 const router = Router();
 
@@ -90,12 +92,12 @@ router.get(
   '/dh2/diagnose',
   requirePermission('manage_marketing'),
   asyncHandler(async (req: Request, res: Response) => {
-    const rawParts = String(req.query.parts || '1,6')
+    const rawParts = String(req.query.parts || '1,6,7')
       .split(',')
       .map((p: any) => resolveDh2Part(p))
       .filter((v: any, i: any, a: any) => a.indexOf(v) === i) as Dh2PartNumber[];
 
-    const data = await diagnoseDh2Parts(rawParts.length ? rawParts : ['1', '6']);
+    const data = await diagnoseDh2Parts(rawParts.length ? rawParts : ['1', '6', '7']);
     res.status(200).json({ success: true, data });
   })
 );
@@ -124,17 +126,43 @@ router.post(
   })
 );
 
+// ─── POST /api/campaigns/dh2/:part/pause — Pause DH2 Part ────────────────
+router.post(
+  '/dh2/:part/pause',
+  requirePermission('manage_marketing'),
+  asyncHandler(async (req: Request, res: Response) => {
+    const part = resolveDh2Part(String(req.params.part || '1'));
+    const telemetryKey = part === '7' ? 'part7' : part === '6' ? 'part6' : 'part1';
+    campaignTelemetryCollector.updatePart(telemetryKey, { status: 'PAUSED' });
+
+    res.status(200).json({
+      success: true,
+      data: {
+        part,
+        campaignId: getCampaignIdForPart(part),
+        status: 'PAUSED',
+      },
+    });
+  })
+);
+
 // ─── POST /api/campaigns/dh2/:part/resume — Resume DH2 Part ──────────────
 router.post(
   '/dh2/:part/resume',
   requirePermission('manage_marketing'),
   asyncHandler(async (req: Request, res: Response) => {
     const part = resolveDh2Part(String(req.params.part || '1'));
+    const telemetryKey = part === '7' ? 'part7' : part === '6' ? 'part6' : 'part1';
     const { dryRun = false, overrideQuietHours = false, limit = 50 } = (req.body || {}) as {
       dryRun?: boolean;
       overrideQuietHours?: boolean;
       limit?: number;
     };
+
+    if (!dryRun) {
+      process.env.LINDA_OUTREACH_PAUSED = 'false';
+    }
+    campaignTelemetryCollector.updatePart(telemetryKey, { status: 'RUNNING' });
 
     const recipients = getDh2PartRecipients(part, 'resume', limit);
     const result = await executeLindaOutreachHelper(lindaMultiSimPool, {
@@ -145,6 +173,42 @@ router.post(
     });
 
     res.status(200).json({ success: true, data: { part, dryRun: Boolean(dryRun), ...result } });
+  })
+);
+
+// ─── POST /api/campaigns/dh2/:part/pause — Pause DH2 Part ────────────────
+router.post(
+  '/dh2/:part/pause',
+  requirePermission('manage_marketing'),
+  asyncHandler(async (req: Request, res: Response) => {
+    const part = resolveDh2Part(String(req.params.part || '1'));
+    const telemetryKey = part === '7' ? 'part7' : part === '6' ? 'part6' : 'part1';
+    campaignTelemetryCollector.updatePart(telemetryKey, { status: 'PAUSED' });
+
+    res.status(200).json({
+      success: true,
+      data: {
+        part,
+        campaignId: getCampaignIdForPart(part),
+        status: 'PAUSED',
+      },
+    });
+  })
+);
+
+// ─── POST /api/campaigns/dh2/part7/analyze-and-dispatch — Imran & Master ─
+router.post(
+  '/dh2/part7/analyze-and-dispatch',
+  requirePermission('manage_marketing'),
+  asyncHandler(async (req: Request, res: Response) => {
+    const { messages, dryRun = false, overrideQuietHours = false, limit = 50 } = (req.body || {}) as {
+      messages?: Array<{ sender?: string; text: string; timestamp?: string }>;
+      dryRun?: boolean;
+      overrideQuietHours?: boolean;
+      limit?: number;
+    };
+    const data = await runDh2Part7ImranSync({ messages, dryRun, overrideQuietHours, limit });
+    res.status(200).json({ success: true, data });
   })
 );
 

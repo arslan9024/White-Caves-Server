@@ -24,6 +24,7 @@ export interface CampaignTelemetrySnapshot {
   parts: {
     part1: CampaignPartTelemetry;
     part6: CampaignPartTelemetry;
+    part7: CampaignPartTelemetry;
     [key: string]: CampaignPartTelemetry;
   };
 }
@@ -51,6 +52,7 @@ export class CampaignTelemetryCollector extends EventEmitter {
   private parts: Record<string, CampaignPartTelemetry> = {
     part1: createDefaultPart('part-1-discovery-greeting', 'camp-damac-hills-2'),
     part6: createDefaultPart('part-6-followup-nurture', 'camp-damac-hills-2-part6'),
+    part7: createDefaultPart('part-7-imran-master-sync', 'camp-damac-hills-2-part7'),
   };
 
   setWhatsappConnected(connected: boolean): void {
@@ -62,6 +64,7 @@ export class CampaignTelemetryCollector extends EventEmitter {
 
   resolvePartKey(campaignIdOrPart?: string): string {
     const raw = String(campaignIdOrPart || '').toLowerCase();
+    if (raw.includes('part-7') || raw.includes('part7') || raw === '7') return 'part7';
     if (raw.includes('part-6') || raw.includes('part6') || raw === '6') return 'part6';
     if (raw.includes('part-1') || raw.includes('part1') || raw === '1' || raw === 'camp-damac-hills-2') {
       return 'part1';

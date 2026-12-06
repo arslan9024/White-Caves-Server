@@ -2,8 +2,9 @@ import { loadSentLedger, getTodayGstDate } from '../nina/dh2Part1SentLedger.js';
 import { isWithinDubaiQuietHours } from './campaignGuardrails.fp.js';
 import { lindaMultiSimPool } from './LindaMultiSimPoolService.js';
 import { getOutboxSummary } from './campaignOutbox.service.js';
+import { campaignTelemetryCollector } from './campaignTelemetryCollector.service.js';
 
-export type Dh2PartNumber = '1' | '6';
+export type Dh2PartNumber = '1' | '6' | '7';
 
 export interface Dh2PartDiagnostic {
   part: Dh2PartNumber;
@@ -21,6 +22,9 @@ export interface Dh2PartDiagnostic {
 
 export function resolveDh2Part(partParam: string): Dh2PartNumber {
   const normalized = String(partParam || '').trim().toLowerCase();
+  if (normalized === '7' || normalized === 'part7' || normalized === 'part-7') {
+    return '7';
+  }
   if (normalized === '6' || normalized === 'part6' || normalized === 'part-6') {
     return '6';
   }
@@ -28,10 +32,12 @@ export function resolveDh2Part(partParam: string): Dh2PartNumber {
 }
 
 export function getCampaignIdForPart(part: Dh2PartNumber): string {
+  if (part === '7') return 'camp-damac-hills-2-part7';
   return part === '6' ? 'camp-damac-hills-2-part6' : 'camp-damac-hills-2';
 }
 
 export function getPartIdForPart(part: Dh2PartNumber): string {
+  if (part === '7') return 'part-7-imran-master-sync';
   return part === '6' ? 'part-6-followup-nurture' : 'part-1-discovery-greeting';
 }
 
@@ -58,7 +64,9 @@ export async function diagnoseDh2Parts(parts: Dh2PartNumber[]): Promise<{
     const ledgerEntries =
       part === '1'
         ? ledger.entries
-        : ledger.entries.filter((e: any) => String(e.partId || '').includes('part-6'));
+        : ledger.entries.filter((e: any) =>
+            String(e.partId || '').includes(part === '7' ? 'part-7' : 'part-6')
+          );
 
     const sentEntries = ledgerEntries.filter((e: any) => e.status === 'sent');
     const failedEntries = ledgerEntries.filter((e: any) => e.status !== 'sent');
@@ -70,8 +78,10 @@ export async function diagnoseDh2Parts(parts: Dh2PartNumber[]): Promise<{
     const queued = outbox.queued;
     const skippedInvalidJid = outbox.skippedInvalidJid;
 
+    const telemetryKey = part === '7' ? 'part7' : part === '6' ? 'part6' : 'part1';
+    const telemetryPart = campaignTelemetryCollector.getSnapshot().parts[telemetryKey];
     let status: Dh2PartDiagnostic['status'] = 'idle';
-    if (globalOutreachPaused) {
+    if (globalOutreachPaused || telemetryPart?.status === 'PAUSED') {
       status = 'paused';
     } else if (connectedSims.length === 0 || (failed > 0 && sent === 0)) {
       status = 'stalled';
