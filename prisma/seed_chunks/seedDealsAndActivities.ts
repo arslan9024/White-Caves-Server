@@ -1,7 +1,7 @@
 /* eslint-disable no-console, @typescript-eslint/no-explicit-any */
 import { PrismaClient } from '@prisma/client';
 
-export async function seedDealsAndActivities(prisma: PrismaClient, agents: any[], properties: any[], leads: any[]) {
+export async function seedDealsAndActivities(prisma: PrismaClient, agents: any[], properties: any[], leads: any[], managingDirector: any) {
   console.log('💰 Creating commissions...');
   const commissions = await Promise.all([
     prisma.commission.create({
@@ -165,7 +165,7 @@ export async function seedDealsAndActivities(prisma: PrismaClient, agents: any[]
         type: 'lead',
         action: 'created',
         description: 'New VIP lead: Sheikh Mohammed Al-Maktoum — Budget AED 50M',
-        userId: owner.id,
+        userId: managingDirector.id,
         leadId: leads[0].id,
       },
     }),
@@ -190,7 +190,7 @@ export async function seedDealsAndActivities(prisma: PrismaClient, agents: any[]
         type: 'commission',
         action: 'paid',
         description: 'Commission AED 450,000 paid to Mary Thompson (Arabian Ranches sale)',
-        userId: owner.id,
+        userId: managingDirector.id,
       },
     }),
     prisma.activity.create({
@@ -233,7 +233,7 @@ export async function seedDealsAndActivities(prisma: PrismaClient, agents: any[]
         type: 'system',
         action: 'login',
         description: 'Ahmad Al-Rashid logged in',
-        userId: owner.id,
+        userId: managingDirector.id,
       },
     }),
     prisma.activity.create({
@@ -252,7 +252,7 @@ export async function seedDealsAndActivities(prisma: PrismaClient, agents: any[]
         type: 'client',
         action: 'payment_due',
         description: 'Rent payment due: David Park — AED 9,000 for May 2026',
-        userId: owner.id,
+        userId: managingDirector.id,
         metadata: {
           property: '1BR Apartment - Dubai Marina',
           dueDate: '2026-05-01',
@@ -267,7 +267,7 @@ export async function seedDealsAndActivities(prisma: PrismaClient, agents: any[]
         type: 'client',
         action: 'payment_received',
         description: 'Rent payment received: David Park — AED 9,000 for April 2026',
-        userId: owner.id,
+        userId: managingDirector.id,
         metadata: {
           property: '1BR Apartment - Dubai Marina',
           paidDate: '2026-04-02',
@@ -282,7 +282,7 @@ export async function seedDealsAndActivities(prisma: PrismaClient, agents: any[]
         type: 'client',
         action: 'payment_overdue',
         description: 'Rent payment overdue: Anna Kozlova — AED 5,500 for March 2026',
-        userId: owner.id,
+        userId: managingDirector.id,
         metadata: {
           property: 'Studio Apartment - JVC',
           dueDate: '2026-03-01',

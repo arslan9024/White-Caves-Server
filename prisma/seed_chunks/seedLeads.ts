@@ -1,7 +1,7 @@
 /* eslint-disable no-console, @typescript-eslint/no-explicit-any */
 import { PrismaClient } from '@prisma/client';
 
-export async function seedLeads(prisma: PrismaClient, agents: any[]) {
+export async function seedLeads(prisma: PrismaClient, agents: any[], managingDirector: any) {
   console.log('📋 Creating leads...');
   const leads = await Promise.all([
     prisma.lead.create({
@@ -17,7 +17,7 @@ export async function seedLeads(prisma: PrismaClient, agents: any[]) {
         notes: 'VIP client. Looking for waterfront villa. Budget not fixed.',
         tags: ['VIP', 'High Budget', 'Waterfront'],
         assignedToId: agents[0].id,
-        createdById: owner.id,
+        createdById: managingDirector.id,
         propertyId: properties[2].id,
       },
     }),
@@ -117,7 +117,7 @@ export async function seedLeads(prisma: PrismaClient, agents: any[]) {
         notes: 'Purchased Arabian Ranches mansion. Great client, may buy more.',
         tags: ['Investor', 'Repeat Client', 'Closed'],
         assignedToId: agents[1].id,
-        createdById: owner.id,
+        createdById: managingDirector.id,
         propertyId: properties[7].id,
       },
     }),
@@ -166,7 +166,7 @@ export async function seedLeads(prisma: PrismaClient, agents: any[]) {
         notes: 'Looking for commercial properties and a personal villa in Emirates Hills.',
         tags: ['High Budget', 'Commercial', 'Villa'],
         assignedToId: agents[0].id,
-        createdById: owner.id,
+        createdById: managingDirector.id,
       },
     }),
   ]);

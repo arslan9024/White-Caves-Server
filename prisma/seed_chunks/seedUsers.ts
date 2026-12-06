@@ -1,12 +1,14 @@
 /* eslint-disable no-console, @typescript-eslint/no-explicit-any */
 import { PrismaClient } from '@prisma/client';
 
+const DEFAULT_PASSWORD = process.env.SEED_PASSWORD || 'password123';
+
 export async function seedUsers(prisma: PrismaClient, hashPassword: (pw: string) => Promise<string>) {
   console.log('👤 Creating users...');
   const defaultHash = await hashPassword(DEFAULT_PASSWORD);
 
   // Primary super user — Managing Director (real account, do NOT duplicate)
-  await prisma.user.upsert({
+  const managingDirector = await prisma.user.upsert({
     where: { email: 'arslanmalikgoraha@gmail.com' },
     update: {
       name: 'Arslan Malik',
@@ -21,28 +23,6 @@ export async function seedUsers(prisma: PrismaClient, hashPassword: (pw: string)
       name: 'Arslan Malik',
       role: 'managing_director',
       phone: '+971501234000',
-      department: 'Executive',
-      status: 'active',
-      passwordHash: defaultHash,
-    },
-  });
-
-  // Seed owner account — dummy data only (not the primary super user)
-  const owner = await prisma.user.upsert({
-    where: { email: 'owner@whitecaves.ae' },
-    update: {
-      name: 'Ahmad Al-Rashid',
-      role: 'owner',
-      phone: '+971501234567',
-      department: 'Executive',
-      status: 'active',
-      passwordHash: defaultHash,
-    },
-    create: {
-      email: 'owner@whitecaves.ae',
-      name: 'Ahmad Al-Rashid',
-      role: 'owner',
-      phone: '+971501234567',
       department: 'Executive',
       status: 'active',
       passwordHash: defaultHash,
@@ -160,10 +140,10 @@ export async function seedUsers(prisma: PrismaClient, hashPassword: (pw: string)
     }),
   ]);
 
-  const totalUsers = agents.length + 4;
+  const totalUsers = agents.length + 3;
   console.log(
-    `  ✅ ${totalUsers} users created (1 managing_director + 1 owner + 1 landlord + 1 tenant + ${agents.length} agents)`
+    `  ✅ ${totalUsers} users created (1 managing_director + 1 landlord + 1 tenant + ${agents.length} agents)`
   );
 
-  return { managingDirector, owner, landlord, tenantUser, agents, totalUsers };
+  return { managingDirector, landlord, tenantUser, agents, totalUsers };
 }

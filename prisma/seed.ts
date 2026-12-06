@@ -53,17 +53,17 @@ async function main() {
   const { seedLeads } = await import('./seed_chunks/seedLeads.js');
   const { seedDealsAndActivities } = await import('./seed_chunks/seedDealsAndActivities.js');
 
-  const { agents, totalUsers } = await seedUsers(prisma, hashPassword);
+  const { managingDirector, agents, totalUsers } = await seedUsers(prisma, hashPassword);
   const properties = await seedProperties(prisma);
-  const leads = await seedLeads(prisma, agents);
-  const { commissions, transactions, tenants, activities } = await seedDealsAndActivities(prisma, agents, properties, leads);
+  const leads = await seedLeads(prisma, agents, managingDirector);
+  const { commissions, transactions, tenants, activities } = await seedDealsAndActivities(prisma, agents, properties, leads, managingDirector);
 
   // ─── SUMMARY ───────────────────────────────────────────────────────────
   console.log(`
 ╔════════════════════════════════════════════════════════════╗
 ║  🌱 DATABASE SEEDED SUCCESSFULLY                         ║
 ╠════════════════════════════════════════════════════════════╣
-║  Users:        ${totalUsers} (1 managing_director + 1 owner + 1 landlord + 1 tenant + ${agents.length} agents) ║
+║  Users:        ${totalUsers} (1 managing_director + 1 landlord + 1 tenant + ${agents.length} agents) ║
 ║  Properties:   ${properties.length}                                       ║
 ║  Leads:        ${leads.length}                                       ║
 ║  Commissions:  ${commissions.length}                                        ║
