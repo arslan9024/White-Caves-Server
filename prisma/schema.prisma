@@ -2625,6 +2625,219 @@ model Organization {
   establishedDate DateTime @default(now())
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
+
+  divisions   OrganizationDivision[]
+  departments Department[]
+}
+
+model OrganizationDivision {
+  id             String       @id @default(auto()) @map("_id") @db.ObjectId
+  organizationId String       @db.ObjectId
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  code           String       @unique // "WHITE_CAVES_HQ" | "AICC_SANCTUM"
+  name           String       // "White Caves HQ" | "AICC-Sanctum"
+  kind           String       @default("DIVISION") // "HQ" | "SANCTUM"
+  isActive       Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  subDepartments SubDepartment[]
+  directors      Director[]
+
+  @@index([organizationId])
+}
+
+model SubDepartment {
+  id           String     @id @default(auto()) @map("_id") @db.ObjectId
+  departmentId String     @db.ObjectId
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  code         String     @unique
+  name         String
+  isActive     Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  managers Manager[]
+
+  @@index([departmentId])
+}
+
+model Director {
+  id           String     @id @default(auto()) @map("_id") @db.ObjectId
+  departmentId String     @db.ObjectId
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  divisionCode String     @default("AICC_SANCTUM") // "WHITE_CAVES_HQ" | "AICC_SANCTUM"
+  code         String     @unique // e.g. "DIR-01"
+  name         String
+  roleTitle    String
+  isAi         Boolean    @default(false)
+  isActive     Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  managers Manager[]
+
+  @@index([departmentId])
+}
+
+model Manager {
+  id              String         @id @default(auto()) @map("_id") @db.ObjectId
+  directorId      String         @db.ObjectId
+  director        Director       @relation(fields: [directorId], references: [id], onDelete: Cascade)
+  subDepartmentId String?        @db.ObjectId
+  subDepartment   SubDepartment? @relation(fields: [subDepartmentId], references: [id], onDelete: SetNull)
+  divisionCode    String         @default("AICC_SANCTUM") // "WHITE_CAVES_HQ" | "AICC_SANCTUM"
+  code            String         @unique // e.g. "MGR-01-1"
+  name            String
+  roleTitle       String
+  isAi            Boolean        @default(false)
+  isActive        Boolean        @default(true)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  assistantManagers AssistantManager[]
+
+  @@index([directorId])
+  @@index([subDepartmentId])
+}
+
+model AssistantManager {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  managerId    String   @db.ObjectId
+  manager      Manager  @relation(fields: [managerId], references: [id], onDelete: Cascade)
+  divisionCode String   @default("AICC_SANCTUM") // "WHITE_CAVES_HQ" | "AICC_SANCTUM"
+  code         String   @unique // e.g. "AMGR-01-1-01"
+  name         String
+  roleTitle    String
+  isAi         Boolean  @default(false)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  supervisors Supervisor[]
+
+  @@index([managerId])
+}
+
+model Supervisor {
+  id                 String           @id @default(auto()) @map("_id") @db.ObjectId
+  assistantManagerId String           @db.ObjectId
+  assistantManager   AssistantManager @relation(fields: [assistantManagerId], references: [id], onDelete: Cascade)
+  divisionCode       String           @default("AICC_SANCTUM") // "WHITE_CAVES_HQ" | "AICC_SANCTUM"
+  code               String           @unique // e.g. "SUP-01-1-01-1"
+  name               String
+  roleTitle          String
+  isAi               Boolean          @default(false)
+  isActive           Boolean          @default(true)
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  @@index([assistantManagerId])
+}
+
+model Department {
+  id             String       @id @default(auto()) @map("_id") @db.ObjectId
+  organizationId String       @db.ObjectId
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  code           String       @unique // "DEPT-01" .. "DEPT-12"
+  name           String
+  slot           Int          @unique // 1 .. 12
+  isActive       Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  subDepartments SubDepartment[]
+  directors      Director[]
+
+  @@index([organizationId])
+}
+
+model SubDepartment {
+  id           String     @id @default(auto()) @map("_id") @db.ObjectId
+  departmentId String     @db.ObjectId
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  code         String     @unique
+  name         String
+  isActive     Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  managers Manager[]
+
+  @@index([departmentId])
+}
+
+model Director {
+  id           String     @id @default(auto()) @map("_id") @db.ObjectId
+  departmentId String     @db.ObjectId
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  divisionCode String     @default("AICC_SANCTUM") // "WHITE_CAVES_HQ" | "AICC_SANCTUM"
+  code         String     @unique // e.g. "DIR-01"
+  name         String
+  roleTitle    String
+  isAi         Boolean    @default(false)
+  isActive     Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  managers Manager[]
+
+  @@index([departmentId])
+}
+
+model Manager {
+  id              String         @id @default(auto()) @map("_id") @db.ObjectId
+  directorId      String         @db.ObjectId
+  director        Director       @relation(fields: [directorId], references: [id], onDelete: Cascade)
+  subDepartmentId String?        @db.ObjectId
+  subDepartment   SubDepartment? @relation(fields: [subDepartmentId], references: [id], onDelete: SetNull)
+  divisionCode    String         @default("AICC_SANCTUM") // "WHITE_CAVES_HQ" | "AICC_SANCTUM"
+  code            String         @unique // e.g. "MGR-01-1"
+  name            String
+  roleTitle       String
+  isAi            Boolean        @default(false)
+  isActive        Boolean        @default(true)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  assistantManagers AssistantManager[]
+
+  @@index([directorId])
+  @@index([subDepartmentId])
+}
+
+model AssistantManager {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  managerId    String   @db.ObjectId
+  manager      Manager  @relation(fields: [managerId], references: [id], onDelete: Cascade)
+  divisionCode String   @default("AICC_SANCTUM") // "WHITE_CAVES_HQ" | "AICC_SANCTUM"
+  code         String   @unique // e.g. "AMGR-01-1-01"
+  name         String
+  roleTitle    String
+  isAi         Boolean  @default(false)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  supervisors Supervisor[]
+
+  @@index([managerId])
+}
+
+model Supervisor {
+  id                 String           @id @default(auto()) @map("_id") @db.ObjectId
+  assistantManagerId String           @db.ObjectId
+  assistantManager   AssistantManager @relation(fields: [assistantManagerId], references: [id], onDelete: Cascade)
+  divisionCode       String           @default("AICC_SANCTUM") // "WHITE_CAVES_HQ" | "AICC_SANCTUM"
+  code               String           @unique // e.g. "SUP-01-1-01-1"
+  name               String
+  roleTitle          String
+  isAi               Boolean          @default(false)
+  isActive           Boolean          @default(true)
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  @@index([assistantManagerId])
 }
 
 // ─── MULTI-ROLE ISOLATED PROFILES (PHASE 1) ─────────────────────────────

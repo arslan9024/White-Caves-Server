@@ -1,10 +1,9 @@
 import { lindaMultiSimPool } from './LindaMultiSimPoolService.js';
+import { isPrimaryMasterAccount, type PoolAccountConfig } from './lindaPoolAccountsConfig.js';
 
 declare const log: any;
 declare const getSocketServer: any;
-declare const isPrimaryMasterAccount: any;
 declare const processLandlordAvailabilityReply: any;
-type PoolAccountConfig = any;
 
 export async function handleInboundWhatsAppMessage(this: any, account: PoolAccountConfig, fromPhone: string, body: string, senderPhone?: string) {
     // 0. Strict Anti-Spam Guard: NEVER auto-process or reply to WhatsApp group chats, status broadcasts, or channels

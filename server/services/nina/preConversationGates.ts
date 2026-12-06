@@ -61,14 +61,41 @@ function recordGateBlock(gate: string, phone: string, reason: string): GateResul
 }
 
 /**
+ * Attempts to extract and normalize the best working UAE mobile number (9715XXXXXXXX)
+ * from messy formats (00971..., 05..., 5..., or multi-number strings separated by / , ; |).
+ */
+export function guessBestUaeMobileDigits(rawPhone: string): string | null {
+  const candidates = String(rawPhone || '')
+    .split(/[/,;|]+/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+
+  for (const candidate of candidates) {
+    let digits = normalizePhoneDigits(candidate);
+    if (digits.startsWith('00')) {
+      digits = digits.slice(2);
+    }
+    if (/^05\d{8}$/.test(digits)) {
+      digits = `971${digits.slice(1)}`;
+    } else if (/^5\d{8}$/.test(digits)) {
+      digits = `971${digits}`;
+    }
+    if (/^9715\d{8}$/.test(digits)) {
+      return digits;
+    }
+  }
+  return null;
+}
+
+/**
  * Gate 1: Strict 9715XXXXXXXX format + optional WhatsApp registration check (onWhatsApp).
  */
 export async function validateAndNormalizeUaeJid(
   rawPhone: string,
   onWhatsAppCheck?: (jid: string) => Promise<boolean>
 ): Promise<GateResult> {
-  const digits = normalizePhoneDigits(rawPhone);
-  if (!/^9715\d{8}$/.test(digits)) {
+  const digits = guessBestUaeMobileDigits(rawPhone);
+  if (!digits) {
     return recordGateBlock('validateAndNormalizeUaeJid', rawPhone, 'invalid_uae_mobile_format');
   }
   const jid = `${digits}@s.whatsapp.net`;

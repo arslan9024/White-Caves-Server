@@ -2,6 +2,7 @@ import { WhatsAppEngineStatus, type WhatsAppChatSummary, type WhatsAppMessage } 
 import { formatChatId, normalizeIncomingMessage } from './whatsAppMessageHelpers.js';
 import { isIsolatedWorkerMode, callWorkerRpc, type WorkerEngineSnapshot } from '../worker/lindaWorkerBridge.js';
 import { getSocketServer } from '../../socketServer.js';
+import { campaignTelemetryCollector } from '../campaignTelemetryCollector.service.js';
 import { isDncOptOutKeyword } from '../campaignGuardrails.fp.js';
 
 export async function getConversationsHelper(engine: any): Promise<WhatsAppChatSummary[]> {
@@ -84,6 +85,7 @@ export function setStatusHelper(engine: any, newStatus: WhatsAppEngineStatus): v
       // Push real-time connection state change to all CRM frontends
       try {
         const isConn = newStatus === WhatsAppEngineStatus.READY && engine.sessionActive;
+        campaignTelemetryCollector.setWhatsappConnected(isConn);
         const normalizedStatus =
           newStatus === WhatsAppEngineStatus.READY
             ? 'connected'

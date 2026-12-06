@@ -8,12 +8,16 @@ import {
   type DeduplicatedCliLogEntry,
 } from './cliLogDeduplicator.fp.js';
 import {
+  renderDevCliScreen,
+  type CliFilterMode,
+  type CliMenuPage,
+} from './devCliRenderer.fp.js';
+import {
   campaignTelemetryCollector,
-  type CampaignPartTelemetry,
   type CampaignTelemetrySnapshot,
 } from '../services/whatsapp/campaignTelemetryCollector.service.js';
 
-export type CliFilterMode = 'ALL' | 'ERRORS' | 'PART1' | 'PART6';
+export type { CliFilterMode };
 
 export interface DevCliDashboardOptions {
   port?: number;
@@ -24,12 +28,22 @@ export interface DevCliDashboardOptions {
 export class DevCliDashboardService {
   private entries: DeduplicatedCliLogEntry[] = [];
   private filterMode: CliFilterMode = 'ALL';
+  private menuPage: CliMenuPage = 'HOME';
+  private menuHistory: CliMenuPage[] = [];
   private port = 5000;
   private dumpPath = path.resolve(process.cwd(), 'logs', 'cli-dump.txt');
   private onRetryFailed?: () => Promise<void> | void;
   private started = false;
   private renderTimer: NodeJS.Timeout | null = null;
   private telemetryListener: ((snap: CampaignTelemetrySnapshot) => void) | null = null;
+  private inputBuffer = '';
+  private commandOutput: string[] = [];
+  private commandHistory: string[] = [];
+  private historyIndex = -1;
+
+  private isDashboardEnabled(): boolean {
+    return process.stdout.isTTY || process.env.LINDA_TERMINAL_DASHBOARD === 'true';
+  }
 
   start(options: DevCliDashboardOptions = {}): void {
     if (this.started) return;
@@ -41,8 +55,8 @@ export class DevCliDashboardService {
     this.telemetryListener = () => this.scheduleRender();
     campaignTelemetryCollector.on('update', this.telemetryListener);
 
-    if (process.stdout.isTTY && process.stdin.isTTY) {
-      this.setupHotkeys();
+    if (this.isDashboardEnabled()) {
+      this.setupInputHandler();
     }
     this.render();
   }
@@ -65,11 +79,13 @@ export class DevCliDashboardService {
 
   pushLog(input: CliLogInput): void {
     this.entries = appendDeduplicatedLog(this.entries, input);
-    if (!process.stdout.isTTY) {
+    if (!this.isDashboardEnabled()) {
       const latest = this.entries[this.entries.length - 1];
       if (latest) {
         const stack = latest.fullStack ? `\n${latest.fullStack}` : '';
-        process.stdout.write(`[${latest.level}] [${latest.channel}] [x${latest.count}] ${latest.fullMessage}${stack}\n`);
+        process.stdout.write(
+          `[${latest.level}] [${latest.channel}] [x${latest.count}] ${latest.fullMessage}${stack}\n`
+        );
       }
       return;
     }
@@ -97,105 +113,74 @@ export class DevCliDashboardService {
   }
 
   getFilteredEntries(): DeduplicatedCliLogEntry[] {
-    return this.entries.filter((e: any) => {
+    return this.entries.filter((e) => {
       if (this.filterMode === 'ERRORS') return e.level === 'ERROR' || e.level === 'WARN';
-      if (this.filterMode === 'PART1') return /part[-_ ]?1|camp-damac-hills-2(?!-part6)/i.test(`${e.channel} ${e.fullMessage}`);
-      if (this.filterMode === 'PART6') return /part[-_ ]?6/i.test(`${e.channel} ${e.fullMessage}`);
+      if (this.filterMode === 'PART1') {
+        return /part[-_ ]?1|camp-damac-hills-2(?!-part6)/i.test(`${e.channel} ${e.fullMessage}`);
+      }
+      if (this.filterMode === 'PART6') {
+        return /part[-_ ]?6/i.test(`${e.channel} ${e.fullMessage}`);
+      }
       return true;
     });
   }
 
-  render(): void {
-    if (!process.stdout.isTTY) return;
-    const cols = Math.max(80, process.stdout.columns || 120);
-    const colAWidth = Math.max(30, Math.floor(cols * 0.38));
-    const colBWidth = Math.max(40, cols - colAWidth - 3);
+  executeCommand(rawCommand: string): string[] {
+    const trimmed = rawCommand.trim();
+    if (!trimmed) return [];
 
-    const snap = campaignTelemetryCollector.getSnapshot();
-    const leftLines = this.buildColALines(snap, colAWidth);
-    const rightLines = this.buildColBLines(colBWidth);
+    this.commandHistory.push(trimmed);
+    this.historyIndex = this.commandHistory.length;
 
-    const maxRows = Math.max(leftLines.length, rightLines.length);
-    const output: string[] = ['\x1b[2J\x1b[H'];
-    output.push(`WHITE CAVES SERVER :${this.port} | DEV CLI DASHBOARD | Filter:[${this.filterMode}] | [A]ll [E]rr [1]P1 [6]P6 [R]etry [C]lear [D]ump`);
-    output.push('='.repeat(cols));
+    const [cmd, ...args] = trimmed.toLowerCase().split(/\s+/);
+    let output: string[] = [];
 
-    for (let i = 0; i < maxRows; i++) {
-      const l = (leftLines[i] || '').slice(0, colAWidth).padEnd(colAWidth, ' ');
-      const r = rightLines[i] || '';
-      output.push(`${l} | ${r}`);
-    }
-    process.stdout.write(output.join('\n') + '\n');
-  }
-
-  private buildColALines(snap: CampaignTelemetrySnapshot, width: number): string[] {
-    const lines: string[] = [
-      `SERVER :${this.port}  HEALTH: OK`,
-      `WHATSAPP: ${snap.whatsappConnected ? 'CONNECTED' : 'DISCONNECTED'}`,
-      '-'.repeat(Math.min(width, 36)),
-      ...this.formatPartBlock('DH2 PART 1', snap.parts.part1),
-      '-'.repeat(Math.min(width, 36)),
-      ...this.formatPartBlock('DH2 PART 6', snap.parts.part6),
-    ];
-    return lines;
-  }
-
-  private formatPartBlock(title: string, part: CampaignPartTelemetry): string[] {
-    return [
-      `${title}: [${part.status}]`,
-      `  Sent/Total : ${part.sent}/${part.total} (Q:${part.queued})`,
-      `  Delivered  : ${part.delivered} | Replies: ${part.replied}`,
-      `  Failed     : ${part.failed} (InvalidJID: ${part.skippedInvalidJid})`,
-      `  Next ETA   : ${part.nextSendEtaSec !== null ? `${part.nextSendEtaSec}s` : 'N/A'}`,
-      ...(part.lastError ? [`  LastErr    : ${part.lastError}`] : []),
-    ];
-  }
-
-  private buildColBLines(width: number): string[] {
-    const filtered = this.getFilteredEntries();
-    if (filtered.length === 0) {
-      return [`(No deduplicated logs matching filter: ${this.filterMode})`];
-    }
-    const lines: string[] = [];
-    for (const entry of filtered.slice(-25)) {
-      lines.push(`[${entry.level}] [${entry.channel}] [x${entry.count}] ${entry.fullMessage}`);
-      if (entry.fullStack) {
-        for (const frame of entry.fullStack.split('\n')) {
-          lines.push(`  ${frame}`);
-        }
+    if (cmd === '00' || cmd === 'home') {
+      this.menuHistory = [];
+      this.menuPage = 'HOME';
+      output = ['Returned to HOME keypad menu.'];
+    } else if (cmd === '0' || cmd === 'back') {
+      this.menuPage = this.menuHistory.pop() ?? 'HOME';
+      output = [`Back to ${this.menuPage} menu.`];
+    } else if (/^[1-9]$/.test(cmd)) {
+      output = this.handleKeypadDigit(cmd);
+    } else if (cmd === 'help' || cmd === '?') {
+      output = [
+        'Keypad: 1-7 | 0=Back | 00=Home | Commands: status, pause, resume, filter <all|err|p1|p6>, retry, clear, dump',
+      ];
+    } else if (cmd === 'pause') {
+      output = this.pauseCampaign('ALL');
+    } else if (cmd === 'resume' || cmd === 'run') {
+      output = this.resumeCampaign('ALL');
+    } else if (cmd === 'status') {
+      const snap = campaignTelemetryCollector.getSnapshot();
+      output = [
+        `Server :${this.port} | WA: ${snap.whatsappConnected ? 'CONNECTED' : 'DISCONNECTED'}`,
+        `P1 [${snap.parts.part1.status}] ${snap.parts.part1.sent}/${snap.parts.part1.total} | P6 [${snap.parts.part6.status}] ${snap.parts.part6.sent}/${snap.parts.part6.total}`,
+      ];
+    } else if (cmd === 'filter') {
+      const target = args[0] || 'all';
+      if (target === 'all' || target === 'a') this.setFilterMode('ALL');
+      else if (target === 'err' || target === 'errors' || target === 'e') this.setFilterMode('ERRORS');
+      else if (target === 'p1' || target === 'part1' || target === '1') this.setFilterMode('PART1');
+      else if (target === 'p6' || target === 'part6' || target === '6') this.setFilterMode('PART6');
+      else {
+        output = [`Unknown filter "${target}". Use: all | err | p1 | p6`];
       }
-      if (entry.maskedMetadata) {
-        lines.push(`  meta: ${JSON.stringify(entry.maskedMetadata).slice(0, width - 8)}`);
+      if (output.length === 0) {
+        output = [`Filter set to ${this.filterMode}`];
       }
-    }
-    return lines;
-  }
-
-  private scheduleRender(): void {
-    if (this.renderTimer) return;
-    this.renderTimer = setTimeout(() => {
-      this.renderTimer = null;
-      this.render();
-    }, 120);
-  }
-
-  private setupHotkeys(): void {
-    readline.emitKeypressEvents(process.stdin);
-    if (typeof process.stdin.setRawMode === 'function') {
-      process.stdin.setRawMode(true);
-    }
-    process.stdin.on('keypress', (str: string) => {
-      const key = (str || '').toLowerCase();
-      if (key === 'a') this.setFilterMode('ALL');
-      else if (key === 'e') this.setFilterMode('ERRORS');
-      else if (key === '1') this.setFilterMode('PART1');
-      else if (key === '6') this.setFilterMode('PART6');
-      else if (key === 'c') this.clearLogs();
-      else if (key === 'd') {
-        const saved = this.dumpReport();
-        this.pushLog({ channel: 'CLI', level: 'INFO', message: `Dumped deduplicated report to ${saved}` });
-      } else if (key === 'r' && this.onRetryFailed) {
-        void Promise.resolve(this.onRetryFailed()).catch((err: any) => {
+    } else if (cmd === 'clear' || cmd === 'c') {
+      this.clearLogs();
+      output = ['Logs cleared.'];
+    } else if (cmd === 'dump' || cmd === 'd') {
+      const saved = this.dumpReport();
+      output = [`Dumped report to ${saved}`];
+    } else if (cmd === 'retry' || cmd === 'r') {
+      if (!this.onRetryFailed) {
+        output = ['No retry handler registered.'];
+      } else {
+        void Promise.resolve(this.onRetryFailed()).catch((err: unknown) => {
           this.pushLog({
             channel: 'CLI',
             level: 'ERROR',
@@ -203,7 +188,238 @@ export class DevCliDashboardService {
             stack: err instanceof Error ? err.stack : undefined,
           });
         });
+        output = ['Triggered retry for failed campaign messages.'];
       }
+    } else {
+      output = [`Unknown command: "${trimmed}". Type "help" for available commands.`];
+    }
+
+    this.commandOutput = output;
+    this.scheduleRender();
+    return output;
+  }
+
+  private navigateToMenu(next: CliMenuPage): void {
+    if (this.menuPage !== next) {
+      this.menuHistory.push(this.menuPage);
+      this.menuPage = next;
+    }
+  }
+
+  private pauseCampaign(target: 'ALL' | 'part1' | 'part6'): string[] {
+    if (target === 'ALL' || target === 'part1') {
+      campaignTelemetryCollector.updatePart('part1', { status: 'PAUSED' });
+    }
+    if (target === 'ALL' || target === 'part6') {
+      campaignTelemetryCollector.updatePart('part6', { status: 'PAUSED' });
+    }
+    return [`Paused campaign(s): ${target}`];
+  }
+
+  private resumeCampaign(target: 'ALL' | 'part1' | 'part6'): string[] {
+    if (target === 'ALL' || target === 'part1') {
+      campaignTelemetryCollector.updatePart('part1', { status: 'RUNNING' });
+    }
+    if (target === 'ALL' || target === 'part6') {
+      campaignTelemetryCollector.updatePart('part6', { status: 'RUNNING' });
+    }
+    return [`Resumed campaign(s): ${target}`];
+  }
+
+  private handleKeypadDigit(digit: string): string[] {
+    if (this.menuPage === 'HOME') {
+      if (digit === '1') {
+        this.navigateToMenu('WHATSAPP');
+        const snap = campaignTelemetryCollector.getSnapshot();
+        return [`WhatsApp & Fleet menu | Primary: ${snap.whatsappConnected ? 'CONNECTED' : 'DISCONNECTED'}`];
+      }
+      if (digit === '2') {
+        this.navigateToMenu('CAMPAIGNS');
+        const snap = campaignTelemetryCollector.getSnapshot();
+        return [
+          `Campaigns menu | P1 [${snap.parts.part1.status}] ${snap.parts.part1.sent}/${snap.parts.part1.total} | P6 [${snap.parts.part6.status}] ${snap.parts.part6.sent}/${snap.parts.part6.total}`,
+        ];
+      }
+      if (digit === '3') {
+        this.navigateToMenu('SERVER');
+        return [`Server & Logs menu | Port :${this.port} | Filter: ${this.filterMode}`];
+      }
+      if (digit === '4') {
+        void import('../services/whatsapp/LindaMultiSimPoolService.js')
+          .then(({ lindaMultiSimPool }) => lindaMultiSimPool.connectAccount('971505760056'))
+          .catch((err: unknown) => {
+            this.pushLog({
+              channel: 'WHATSAPP',
+              level: 'ERROR',
+              message: err instanceof Error ? err.message : 'Primary reconnect failed',
+            });
+          });
+        return ['Triggered Primary Master (+971505760056) reconnect...'];
+      }
+      if (digit === '5') return this.pauseCampaign('ALL');
+      if (digit === '6') return this.resumeCampaign('ALL');
+      if (digit === '7') return this.executeCommand('retry');
+      if (digit === '8') return this.executeCommand('filter err');
+      if (digit === '9') {
+        this.navigateToMenu('WHITE_CAVES');
+        return ['White Caves Ecosystem menu | [1] Health  [2] Ports  [3] Statutory'];
+      }
+      return [`Invalid HOME option "${digit}". Use 1-9, 0 (Back), or 00 (Home).`];
+    }
+
+    if (this.menuPage === 'WHATSAPP') {
+      if (digit === '1') {
+        void import('../services/whatsapp/LindaMultiSimPoolService.js')
+          .then(({ lindaMultiSimPool }) => lindaMultiSimPool.connectAccount('971505760056'))
+          .catch((err: unknown) => {
+            this.pushLog({
+              channel: 'WHATSAPP',
+              level: 'ERROR',
+              message: err instanceof Error ? err.message : 'Primary reconnect failed',
+            });
+          });
+        return ['Triggered Primary Master (+971505760056) reconnect...'];
+      }
+      if (digit === '2') {
+        void import('../services/whatsapp/LindaMultiSimPoolService.js')
+          .then(({ lindaMultiSimPool }) => lindaMultiSimPool.connectAllAccounts())
+          .catch((err: unknown) => {
+            this.pushLog({
+              channel: 'WHATSAPP',
+              level: 'ERROR',
+              message: err instanceof Error ? err.message : 'Fleet connect failed',
+            });
+          });
+        return ['Triggered connectAllAccounts() for saved WhatsApp fleet...'];
+      }
+      if (digit === '3') {
+        const snap = campaignTelemetryCollector.getSnapshot();
+        return [`WhatsApp Status: ${snap.whatsappConnected ? 'CONNECTED' : 'DISCONNECTED'}`];
+      }
+      return [`Invalid WHATSAPP option "${digit}". Use 1-3, 0 (Back), or 00 (Home).`];
+    }
+
+    if (this.menuPage === 'CAMPAIGNS') {
+      if (digit === '1') return this.executeCommand('status');
+      if (digit === '2') return this.pauseCampaign('ALL');
+      if (digit === '3') return this.resumeCampaign('ALL');
+      if (digit === '4') return this.pauseCampaign('part1');
+      if (digit === '5') return this.resumeCampaign('part1');
+      if (digit === '6') return this.pauseCampaign('part6');
+      if (digit === '7') return this.resumeCampaign('part6');
+      if (digit === '8') return this.executeCommand('retry');
+      return [`Invalid CAMPAIGNS option "${digit}". Use 1-8, 0 (Back), or 00 (Home).`];
+    }
+
+    if (this.menuPage === 'SERVER') {
+      if (digit === '1') {
+        return [`Server :${this.port} [ONLINE] | Filter: ${this.filterMode} | Logs: ${this.entries.length}`];
+      }
+      if (digit === '2') return this.executeCommand('filter all');
+      if (digit === '3') return this.executeCommand('filter err');
+      if (digit === '4') return this.executeCommand('filter p1');
+      if (digit === '5') return this.executeCommand('filter p6');
+      if (digit === '6') return this.executeCommand('clear');
+      if (digit === '7') return this.executeCommand('dump');
+      return [`Invalid SERVER option "${digit}". Use 1-7, 0 (Back), or 00 (Home).`];
+    }
+
+    if (this.menuPage === 'WHITE_CAVES') {
+      if (digit === '1') {
+        return [`White Caves Ecosystem: Server :${this.port} [ONLINE] | CRM :3000 | Web :3001`];
+      }
+      if (digit === '2') {
+        return ['Canonical Ports: Server :5001 | CRM :3000 | Web :3001 | Aegis :3333 | Mobile :8081'];
+      }
+      if (digit === '3') {
+        return ['Statutory & AED Status: UAE 5% VAT + 9% Corp Tax | DLD/Ejari Idempotency ACTIVE'];
+      }
+      return [`Invalid WHITE_CAVES option "${digit}". Use 1-3, 0 (Back), or 00 (Home).`];
+    }
+
+    return [`Unknown menu state.`];
+  }
+
+  renderToString(cols?: number): string {
+    return renderDevCliScreen({
+      port: this.port,
+      filterMode: this.filterMode,
+      menuPage: this.menuPage,
+      snapshot: campaignTelemetryCollector.getSnapshot(),
+      entries: this.getFilteredEntries(),
+      inputBuffer: this.inputBuffer,
+      commandOutput: this.commandOutput,
+      cols: cols ?? process.stdout.columns ?? 120,
+    });
+  }
+
+  render(): void {
+    if (!this.isDashboardEnabled()) return;
+    const screen = this.renderToString();
+    process.stdout.write(`\x1b[2J\x1b[H${screen}\n`);
+  }
+
+  private scheduleRender(): void {
+    if (this.renderTimer) return;
+    this.renderTimer = setTimeout(() => {
+      this.renderTimer = null;
+      this.render();
+    }, 100);
+  }
+
+  private setupInputHandler(): void {
+    if (typeof process.stdin.resume === 'function') {
+      process.stdin.resume();
+    }
+    if (process.stdin.isTTY) {
+      readline.emitKeypressEvents(process.stdin);
+      if (typeof process.stdin.setRawMode === 'function') {
+        try {
+          process.stdin.setRawMode(true);
+        } catch {
+          // Fallback to line-buffered stdin if raw mode is unavailable under process manager
+        }
+      }
+      process.stdin.on('keypress', (str: string, key: readline.Key) => {
+        if (key?.ctrl && key.name === 'c') {
+          this.stop();
+          process.exit(0);
+        }
+        if (key?.name === 'return' || key?.name === 'enter') {
+          const cmd = this.inputBuffer;
+          this.inputBuffer = '';
+          this.executeCommand(cmd);
+          return;
+        }
+        if (key?.name === 'backspace') {
+          this.inputBuffer = this.inputBuffer.slice(0, -1);
+          this.scheduleRender();
+          return;
+        }
+        if (key?.name === 'up' && this.commandHistory.length > 0) {
+          this.historyIndex = Math.max(0, this.historyIndex - 1);
+          this.inputBuffer = this.commandHistory[this.historyIndex] ?? '';
+          this.scheduleRender();
+          return;
+        }
+        if (key?.name === 'down' && this.commandHistory.length > 0) {
+          this.historyIndex = Math.min(this.commandHistory.length, this.historyIndex + 1);
+          this.inputBuffer = this.commandHistory[this.historyIndex] ?? '';
+          this.scheduleRender();
+          return;
+        }
+        if (str && !key?.ctrl && !key?.meta && str >= ' ') {
+          this.inputBuffer += str;
+          this.scheduleRender();
+        }
+      });
+      return;
+    }
+
+    const rl = readline.createInterface({ input: process.stdin, terminal: false });
+    rl.on('line', (line: string) => {
+      this.inputBuffer = '';
+      this.executeCommand(line);
     });
   }
 }
