@@ -9,6 +9,14 @@ export const DH2_PART7_MASTER_PHONE = '+971589969886';
 export const DH2_PART7_IMRAN_PHONE = '+971554206562';
 export const DH2_PART7_CAMPAIGN_ID = 'camp-damac-hills-2-part7';
 
+export type Dh2SpeedPreset = 'safe' | 'balanced' | 'fast';
+
+export const DH2_SPEED_PRESETS: Record<Dh2SpeedPreset, { minDelayMs: number; maxDelayMs: number; label: string }> = {
+  safe: { minDelayMs: 45000, maxDelayMs: 75000, label: 'Safe (45-75s)' },
+  balanced: { minDelayMs: 25000, maxDelayMs: 45000, label: 'Balanced (25-45s)' },
+  fast: { minDelayMs: 15000, maxDelayMs: 25000, label: 'Fast Max Safe (15-25s)' },
+};
+
 export interface Dh2Part7RunResult {
   masterPhone: string;
   imranPhone: string;
@@ -30,9 +38,12 @@ export async function runDh2Part7ImranSync(options: {
   dryRun?: boolean;
   overrideQuietHours?: boolean;
   limit?: number;
+  speedPreset?: Dh2SpeedPreset;
 } = {}): Promise<Dh2Part7RunResult> {
   const dryRun = Boolean(options.dryRun);
   const limit = options.limit ?? 50;
+  const speedPreset: Dh2SpeedPreset = options.speedPreset && options.speedPreset in DH2_SPEED_PRESETS ? options.speedPreset : 'balanced';
+  const delayConfig = DH2_SPEED_PRESETS[speedPreset];
   const intelService = new NinaPartnerIntelService(prisma as any);
 
   let threadMessages = options.messages || [];
@@ -105,7 +116,9 @@ export async function runDh2Part7ImranSync(options: {
           dryRun,
           overrideQuietHours: Boolean(options.overrideQuietHours),
           campaignId: DH2_PART7_CAMPAIGN_ID,
-        })
+          minDelayMs: delayConfig.minDelayMs,
+          maxDelayMs: delayConfig.maxDelayMs,
+        } as any)
       : { dispatched: 0, sent: 0 };
 
   return {

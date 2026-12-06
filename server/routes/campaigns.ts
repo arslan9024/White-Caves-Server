@@ -202,13 +202,14 @@ router.post(
   '/dh2/part7/analyze-and-dispatch',
   requirePermission('manage_marketing'),
   asyncHandler(async (req: Request, res: Response) => {
-    const { messages, dryRun = false, overrideQuietHours = false, limit = 50 } = (req.body || {}) as {
+    const { messages, dryRun = false, overrideQuietHours = false, limit = 50, speedPreset = 'balanced' } = (req.body || {}) as {
       messages?: Array<{ sender?: string; text: string; timestamp?: string }>;
       dryRun?: boolean;
       overrideQuietHours?: boolean;
       limit?: number;
+      speedPreset?: 'safe' | 'balanced' | 'fast';
     };
-    const data = await runDh2Part7ImranSync({ messages, dryRun, overrideQuietHours, limit });
+    const data = await runDh2Part7ImranSync({ messages, dryRun, overrideQuietHours, limit, speedPreset });
     res.status(200).json({ success: true, data });
   })
 );
