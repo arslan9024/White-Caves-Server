@@ -6,6 +6,7 @@ import { runPermitAlertSchedulerTick } from './compliance/permitAlertScheduler.j
 import { runPropertyPermitEnforcementTick } from './compliance/propertyPermitEnforcementScheduler.js';
 import { runLeadSlaEscalationTick } from './leadWorkflowService.js';
 import { runHenryExpiryReminders } from './henry/expiryReminders.js';
+import { learnStyleFromAllConversations } from './cobroke/ninaStyleLearner.service.js';
 import cron from 'node-cron';
 export type { CronJobId, CronJobInfo } from './scheduler/scheduler.types.js';
 import type { CronJobId, CronJobInfo } from './scheduler/scheduler.types.js';
@@ -36,6 +37,7 @@ export class SchedulerService {
     this.registerRentRemindersJob();
     this.registerLeaseExpiryRemindersJob();
     this.scheduleTask('henry-expiry-reminders-daily', 'Henry Document Expiry Review', '15 9 * * *', 'Asia/Dubai', () => runHenryExpiryReminders());
+    this.scheduleTask('nina-style-profile-refresh', 'Nina Style Profile Refresh', '0 */6 * * *', 'Asia/Dubai', () => learnStyleFromAllConversations(prisma, { limit: 2000, persist: true }));
     this.registerSitemapRefreshJob();
 
     this.started = true;

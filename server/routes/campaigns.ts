@@ -28,7 +28,8 @@ import { lindaMultiSimPool } from '../services/whatsapp/LindaMultiSimPoolService
 import { executeLindaOutreachHelper } from '../services/whatsapp/lindaCampaignExecutor.js';
 import { isWithinDubaiQuietHours } from '../services/whatsapp/campaignGuardrails.fp.js';
 import { campaignTelemetryCollector } from '../services/whatsapp/campaignTelemetryCollector.service.js';
-import { runDh2Part7ImranSync } from '../services/whatsapp/dh2Part7ImranSync.service.js';
+import { runDh2Part7ImranSync, DH2_PART7_CAMPAIGN_ID } from '../services/whatsapp/dh2Part7ImranSync.service.js';
+import { getLearnedStyleProfile, learnStyleFromAllConversations } from '../services/cobroke/ninaStyleLearner.service.js';
 
 const router = Router();
 
@@ -209,6 +210,97 @@ router.post(
     };
     const data = await runDh2Part7ImranSync({ messages, dryRun, overrideQuietHours, limit });
     res.status(200).json({ success: true, data });
+  })
+);
+
+// ─── GET /api/campaigns/dh2/part7/nina-style — Read Nina learned style ──
+router.get(
+  '/dh2/part7/nina-style',
+  requirePermission('manage_marketing'),
+  asyncHandler(async (_req: Request, res: Response) => {
+    const profile = getLearnedStyleProfile();
+    res.status(200).json({ success: true, data: profile });
+  })
+);
+
+// ─── POST /api/campaigns/dh2/part7/nina-style/refresh — Refresh Nina style ─
+router.post(
+  '/dh2/part7/nina-style/refresh',
+  requirePermission('manage_marketing'),
+  asyncHandler(async (req: Request, res: Response) => {
+    const limit = Number(req.body?.limit) || 2000;
+    const profile = await learnStyleFromAllConversations(prisma, { limit, persist: true });
+    res.status(200).json({ success: true, data: profile });
+  })
+);
+
+// ─── GET /api/campaigns/dh2/part7/metrics — Part 7 conversion & SIM health ─
+router.get(
+  '/dh2/part7/metrics',
+  requirePermission('manage_marketing'),
+  asyncHandler(async (_req: Request, res: Response) => {
+    const snapshot = campaignTelemetryCollector.getSnapshot();
+    const part7 = snapshot.parts?.part7 ?? { sent: 0, delivered: 0, replied: 0, failed: 0, queued: 0, status: 'IDLE' };
+
+    let coldCount = 0;
+    let warmCount = 0;
+    let hotCount = 0;
+    try {
+      const leads = await prisma.lead.groupBy({
+        by: ['temperature'],
+        where: {
+          OR: [
+            { source: { contains: 'part7', mode: 'insensitive' } },
+            { source: { contains: 'imran', mode: 'insensitive' } },
+            { notes: { contains: DH2_PART7_CAMPAIGN_ID } },
+          ],
+        },
+        _count: { _all: true },
+      });
+      for (const row of leads) {
+        const temp = String(row.temperature || '').toUpperCase();
+        if (temp === 'COLD') coldCount += row._count._all;
+        else if (temp === 'WARM') warmCount += row._count._all;
+        else if (temp === 'HOT') hotCount += row._count._all;
+      }
+    } catch {
+      // non-fatal if DB unavailable
+    }
+
+    const accounts = lindaMultiSimPool.listPoolAccounts();
+    const connectedSims = accounts.filter((a: any) => a.isConnected);
+    const replyRate = part7.sent > 0 ? Number(((part7.replied / part7.sent) * 100).toFixed(1)) : 0;
+
+    res.status(200).json({
+      success: true,
+      data: {
+        campaignId: DH2_PART7_CAMPAIGN_ID,
+        status: part7.status,
+        funnel: {
+          cold: coldCount,
+          warm: warmCount,
+          hot: hotCount,
+        },
+        dispatch: {
+          sent: part7.sent,
+          delivered: part7.delivered,
+          replied: part7.replied,
+          failed: part7.failed,
+          queued: part7.queued,
+          replyRate,
+        },
+        hunterSimHealth: {
+          connectedCount: connectedSims.length,
+          totalCount: accounts.length,
+          sims: accounts.map((a: any) => ({
+            phoneNumber: a.phoneNumber,
+            isConnected: Boolean(a.isConnected),
+            label: a.label || a.name || a.phoneNumber,
+          })),
+        },
+        ninaStyleUpdatedAt: getLearnedStyleProfile().updatedAt,
+      },
+    });
   })
 );
 

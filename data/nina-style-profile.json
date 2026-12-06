@@ -1,0 +1,30 @@
+{
+  "updatedAt": "2026-12-06T22:58:11.008Z",
+  "totalMessagesAnalyzed": 0,
+  "byLeadType": {
+    "LANDLORD": {
+      "sampleCount": 0,
+      "topGreeting": "Assalamu Alaikum / Hello",
+      "topClosing": "Please let us know so we can match it with our active clients.",
+      "commonPhrases": []
+    },
+    "SELLER": {
+      "sampleCount": 0,
+      "topGreeting": "Assalamu Alaikum / Hello",
+      "topClosing": "Please let us know your asking price and availability.",
+      "commonPhrases": []
+    },
+    "TENANT": {
+      "sampleCount": 0,
+      "topGreeting": "Assalamu Alaikum / Hello",
+      "topClosing": "We have verified units available and would love to share options.",
+      "commonPhrases": []
+    },
+    "BUYER": {
+      "sampleCount": 0,
+      "topGreeting": "Assalamu Alaikum / Hello",
+      "topClosing": "We have verified options available and can arrange a viewing.",
+      "commonPhrases": []
+    }
+  }
+}
