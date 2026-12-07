@@ -170,7 +170,7 @@ router.post(
       const part7Result = await runDh2Part7ImranSync({
         dryRun: Boolean(dryRun),
         overrideQuietHours: Boolean(overrideQuietHours),
-        limit,
+        limit: Math.max(Number(limit) || 500, 500),
       });
       res.status(200).json({ success: true, data: { part, dryRun: Boolean(dryRun), ...part7Result } });
       return;

@@ -108,7 +108,14 @@ export async function runDh2Part7ImranSync(options: {
   if (!dryRun) {
     process.env.LINDA_OUTREACH_PAUSED = 'false';
   }
-  campaignTelemetryCollector.updatePart('part7', { status: 'RUNNING' });
+  campaignTelemetryCollector.updatePart('part7', {
+    status: 'RUNNING',
+    queued: recipients.length,
+  });
+
+  // Ensure all queued Part 7 leads can be dispatched within 1 hour
+  const fastMinDelayMs = Math.min(delayConfig.minDelayMs ?? 15_000, 15_000);
+  const fastMaxDelayMs = Math.min(delayConfig.maxDelayMs ?? 25_000, 25_000);
 
   const dispatchResult =
     recipients.length > 0
@@ -117,8 +124,8 @@ export async function runDh2Part7ImranSync(options: {
           dryRun,
           overrideQuietHours: Boolean(options.overrideQuietHours),
           campaignId: DH2_PART7_CAMPAIGN_ID,
-          minDelayMs: delayConfig.minDelayMs,
-          maxDelayMs: delayConfig.maxDelayMs,
+          minDelayMs: fastMinDelayMs,
+          maxDelayMs: fastMaxDelayMs,
         } as any)
       : { dispatched: 0, sent: 0 };
 
