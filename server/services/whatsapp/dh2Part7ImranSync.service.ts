@@ -91,7 +91,7 @@ export async function runDh2Part7ImranSync(options: {
     }
   }
 
-  const recipients = analysis.extractedLeads
+  let recipients = analysis.extractedLeads
     .filter(l => Boolean(l.phoneE164))
     .slice(0, limit)
     .map(l => {
@@ -109,6 +109,40 @@ export async function runDh2Part7ImranSync(options: {
         customMessage,
       };
     });
+
+  // Fallback to already-prepared Part 7 leads in Prisma so Resume works even if WhatsApp history hasn't re-synced
+  if (recipients.length === 0) {
+    try {
+      const dbLeads = await prisma.lead.findMany({
+        where: {
+          phone: { not: null },
+          OR: [
+            { source: { contains: 'part7', mode: 'insensitive' } },
+            { source: { contains: 'imran', mode: 'insensitive' } },
+          ],
+        },
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+      });
+      recipients = dbLeads
+        .filter((l: any) => Boolean(l.phone))
+        .map((l: any) => {
+          const leadType = 'LANDLORD';
+          const clusterName = 'DAMAC Hills 2';
+          const greetingName = l.name || 'Property Owner';
+          return {
+            phone: String(l.phone),
+            email: l.email || undefined,
+            ownerName: greetingName,
+            cluster: clusterName,
+            leadType,
+            customMessage: formatOutreachWithLearnedStyle(leadType, greetingName, clusterName),
+          };
+        });
+    } catch {
+      // non-fatal if DB unavailable
+    }
+  }
 
   if (!dryRun) {
     process.env.LINDA_OUTREACH_PAUSED = 'false';
