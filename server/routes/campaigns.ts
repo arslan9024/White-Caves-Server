@@ -156,7 +156,7 @@ router.post(
     const part = resolveDh2Part(String(req.params.part || '1'));
     const telemetryKey =
       part === '8' ? 'part8' : part === '7' ? 'part7' : part === '6' ? 'part6' : 'part1';
-    const { dryRun = false, overrideQuietHours = false, limit = 50 } = (req.body || {}) as {
+    const { dryRun = false, overrideQuietHours = true, limit = 50 } = (req.body || {}) as {
       dryRun?: boolean;
       overrideQuietHours?: boolean;
       limit?: number;
