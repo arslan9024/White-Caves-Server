@@ -71,7 +71,7 @@ export async function diagnoseDh2Parts(parts: Dh2PartNumber[]): Promise<{
       part === '1'
         ? ledger.entries
         : ledger.entries.filter((e: any) =>
-            String(e.partId || '').includes(part === '7' ? 'part-7' : 'part-6')
+            String(e.partId || '').includes(`part-${part}`)
           );
 
     const sentEntries = ledgerEntries.filter((e: any) => e.status === 'sent');
@@ -79,7 +79,8 @@ export async function diagnoseDh2Parts(parts: Dh2PartNumber[]): Promise<{
     const lastSentEntry = sentEntries[sentEntries.length - 1] as any;
     const lastFailedEntry = failedEntries[failedEntries.length - 1] as any;
 
-    const telemetryKey = part === '7' ? 'part7' : part === '6' ? 'part6' : 'part1';
+    const telemetryKey =
+      part === '8' ? 'part8' : part === '7' ? 'part7' : part === '6' ? 'part6' : 'part1';
     const telemetryPart = campaignTelemetryCollector.getSnapshot().parts[telemetryKey];
     const sent = Math.max(sentEntries.length, outbox.sent, telemetryPart?.sent ?? 0);
     const failed = Math.max(failedEntries.length, outbox.failed, telemetryPart?.failed ?? 0);
@@ -110,7 +111,7 @@ export async function diagnoseDh2Parts(parts: Dh2PartNumber[]): Promise<{
     } else if (
       queued > 0 ||
       sent > 0 ||
-      campaignTelemetryCollector.getSnapshot().parts?.[`part${part}` as 'part1' | 'part6' | 'part7']?.status === 'RUNNING'
+      campaignTelemetryCollector.getSnapshot().parts?.[telemetryKey]?.status === 'RUNNING'
     ) {
       status = 'active';
     }

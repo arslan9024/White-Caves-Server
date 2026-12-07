@@ -133,7 +133,8 @@ router.post(
   requirePermission('manage_marketing'),
   asyncHandler(async (req: Request, res: Response) => {
     const part = resolveDh2Part(String(req.params.part || '1'));
-    const telemetryKey = part === '7' ? 'part7' : part === '6' ? 'part6' : 'part1';
+    const telemetryKey =
+      part === '8' ? 'part8' : part === '7' ? 'part7' : part === '6' ? 'part6' : 'part1';
     campaignTelemetryCollector.updatePart(telemetryKey, { status: 'PAUSED' });
 
     res.status(200).json({
@@ -153,7 +154,8 @@ router.post(
   requirePermission('manage_marketing'),
   asyncHandler(async (req: Request, res: Response) => {
     const part = resolveDh2Part(String(req.params.part || '1'));
-    const telemetryKey = part === '7' ? 'part7' : part === '6' ? 'part6' : 'part1';
+    const telemetryKey =
+      part === '8' ? 'part8' : part === '7' ? 'part7' : part === '6' ? 'part6' : 'part1';
     const { dryRun = false, overrideQuietHours = false, limit = 50 } = (req.body || {}) as {
       dryRun?: boolean;
       overrideQuietHours?: boolean;
@@ -165,8 +167,8 @@ router.post(
     }
     campaignTelemetryCollector.updatePart(telemetryKey, { status: 'RUNNING' });
 
-    const recipients = getDh2PartRecipients(part, 'resume', limit);
-    if ((part === '7' || part === '8') && recipients.length === 0) {
+    let recipients = getDh2PartRecipients(part, 'resume', limit);
+    if (part === '7' && recipients.length === 0) {
       const part7Result = await runDh2Part7ImranSync({
         dryRun: Boolean(dryRun),
         overrideQuietHours: Boolean(overrideQuietHours),
@@ -174,6 +176,32 @@ router.post(
       });
       res.status(200).json({ success: true, data: { part, dryRun: Boolean(dryRun), ...part7Result } });
       return;
+    }
+
+    if (part === '8' && recipients.length === 0) {
+      const { prisma } = await import('../database.js');
+      const dbLeads = await prisma.lead.findMany({
+        where: {
+          phone: { not: null },
+          OR: [
+            { source: { contains: 'part7', mode: 'insensitive' } },
+            { source: { contains: 'imran', mode: 'insensitive' } },
+          ],
+        },
+        orderBy: { createdAt: 'asc' },
+        take: Math.max(1, Math.min(500, Number(limit) || 50)),
+      });
+      recipients = dbLeads
+        .filter((l) => Boolean(l.phone))
+        .map((l) => ({
+          phone: String(l.phone),
+          ownerName: l.name || 'Property Owner',
+          cluster: 'DAMAC Hills 2',
+        }));
+      campaignTelemetryCollector.updatePart('part8', {
+        status: 'RUNNING',
+        queued: recipients.length,
+      });
     }
 
     const result = await executeLindaOutreachHelper(lindaMultiSimPool, {
@@ -193,7 +221,8 @@ router.post(
   requirePermission('manage_marketing'),
   asyncHandler(async (req: Request, res: Response) => {
     const part = resolveDh2Part(String(req.params.part || '1'));
-    const telemetryKey = part === '7' ? 'part7' : part === '6' ? 'part6' : 'part1';
+    const telemetryKey =
+      part === '8' ? 'part8' : part === '7' ? 'part7' : part === '6' ? 'part6' : 'part1';
     campaignTelemetryCollector.updatePart(telemetryKey, { status: 'PAUSED' });
 
     res.status(200).json({
