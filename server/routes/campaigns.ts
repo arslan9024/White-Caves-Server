@@ -179,13 +179,36 @@ router.post(
     }
 
     if (part === '8' && recipients.length === 0) {
-      const part8Result = await runDh2Part7ImranSync({
-        dryRun: Boolean(dryRun),
-        overrideQuietHours: Boolean(overrideQuietHours),
-        limit: Math.max(Number(limit) || 500, 500),
-      });
-      res.status(200).json({ success: true, data: { part, dryRun: Boolean(dryRun), ...part8Result } });
-      return;
+      const { DH2_PART7_IMRAN_PHONE, DH2_PART7_MASTER_PHONE } = await import(
+        '../services/whatsapp/dh2Part7ImranSync.service.js'
+      );
+      const masterSim = lindaMultiSimPool
+        .listPoolAccounts()
+        .find((a) => a.phoneNumber === DH2_PART7_MASTER_PHONE || a.phoneNumber?.includes('589969886'));
+      if (masterSim && masterSim.isConnected) {
+        const masterEngine = lindaMultiSimPool.getEngineForAccount(masterSim);
+        const allMsgs = await masterEngine.getConversationHistory(DH2_PART7_IMRAN_PHONE, 5000);
+        const { NinaPartnerIntelService } = await import('../services/cobroke/NinaPartnerIntelService.js');
+        const normalized = allMsgs.map((m: any) => ({
+          sender: m.fromMe ? DH2_PART7_MASTER_PHONE : m.from || 'Agent Imran',
+          text: m.body || m.text || '',
+          timestamp: m.timestamp || new Date().toISOString(),
+        }));
+        const analysis = NinaPartnerIntelService.analyzeConversation(normalized);
+        const maxSend = Math.max(1, Math.min(500, Number(limit) || 50));
+        recipients = analysis.extractedLeads
+          .filter((l) => Boolean(l.phoneE164))
+          .slice(0, maxSend)
+          .map((l) => ({
+            phone: String(l.phoneE164),
+            ownerName: l.ownerName || 'Property Owner',
+            cluster: l.cluster || 'DAMAC Hills 2',
+          }));
+        campaignTelemetryCollector.updatePart('part8', {
+          status: 'RUNNING',
+          queued: recipients.length,
+        });
+      }
     }
 
     const result = await executeLindaOutreachHelper(lindaMultiSimPool, {
