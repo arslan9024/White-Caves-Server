@@ -169,7 +169,7 @@ export async function runDh2Part7ImranSync(options: {
       : { dispatched: 0, sent: 0 };
 
   const blocker =
-    threadMessages.length === 0
+    recipients.length === 0
       ? `Waiting for Master SIM (${DH2_PART7_MASTER_PHONE}) Imran thread sync — auto-resume armed`
       : null;
 
