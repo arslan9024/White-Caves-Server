@@ -113,7 +113,8 @@ export async function runDh2Part7ImranSync(options: {
   // Fallback to already-prepared Part 7 leads in Prisma so Resume works even if WhatsApp history hasn't re-synced
   if (recipients.length === 0) {
     try {
-      const dbLeads = await prisma.lead.findMany({
+      const { prisma: db } = await import('../../prisma/client.js');
+      const dbLeads = await db.lead.findMany({
         where: {
           phone: { not: null },
           OR: [
