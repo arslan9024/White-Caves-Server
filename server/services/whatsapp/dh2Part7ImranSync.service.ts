@@ -58,8 +58,7 @@ export async function runDh2Part7ImranSync(options: {
   // 1. Check already-prepared Part 7 leads in Prisma FIRST (skip WhatsApp history sync while queue is prepared)
   if (!options.messages || options.messages.length === 0) {
     try {
-      const { prisma: db } = await import('../../prisma/client.js');
-      const dbLeads = await db.lead.findMany({
+      const dbLeads = await prisma.lead.findMany({
         where: {
           phone: { not: null },
           OR: [

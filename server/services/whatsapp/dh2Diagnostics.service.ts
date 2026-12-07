@@ -86,7 +86,7 @@ export async function diagnoseDh2Parts(parts: Dh2PartNumber[]): Promise<{
     let queued = Math.max(outbox.queued, telemetryPart?.queued ?? 0);
     if ((part === '7' || part === '8') && queued === 0) {
       try {
-        const { prisma } = await import('../../prisma/client.js');
+        const { prisma } = await import('../../database.js');
         const dbCount = await prisma.lead.count({
           where: {
             phone: { not: null },
