@@ -49,21 +49,18 @@ export async function runDh2Part7ImranSync(options: {
   let threadMessages = options.messages || [];
   if (threadMessages.length === 0) {
     try {
-      const dbMessages = await (prisma as any).nadiaMessage.findMany({
-        where: {
-          OR: [
-            { fromNumber: { contains: '554206562' } },
-            { toNumber: { contains: '554206562' } },
-          ],
-        },
-        orderBy: { createdAt: 'desc' },
-        take: 200,
-      });
-      threadMessages = (dbMessages || []).map((m: any) => ({
-        sender: m.fromNumber || 'Agent Imran',
-        text: m.body || m.text || '',
-        timestamp: m.createdAt ? new Date(m.createdAt).toISOString() : undefined,
-      }));
+      const connectedSims = lindaMultiSimPool.getAllAccounts().filter(a => a.isConnected && a.engine);
+      for (const sim of connectedSims) {
+        const liveMsgs = await sim.engine.getConversationHistory(DH2_PART7_IMRAN_PHONE, 200).catch(() => []);
+        if (Array.isArray(liveMsgs) && liveMsgs.length > 0) {
+          threadMessages = liveMsgs.map((m: any) => ({
+            sender: m.fromMe ? DH2_PART7_MASTER_PHONE : (m.from || 'Agent Imran'),
+            text: m.body || m.text || '',
+            timestamp: m.timestamp ? new Date(m.timestamp * 1000).toISOString() : undefined,
+          }));
+          break;
+        }
+      }
     } catch {
       threadMessages = [];
     }
