@@ -166,7 +166,7 @@ router.post(
     campaignTelemetryCollector.updatePart(telemetryKey, { status: 'RUNNING' });
 
     const recipients = getDh2PartRecipients(part, 'resume', limit);
-    if (part === '7' && recipients.length === 0) {
+    if ((part === '7' || part === '8') && recipients.length === 0) {
       const part7Result = await runDh2Part7ImranSync({
         dryRun: Boolean(dryRun),
         overrideQuietHours: Boolean(overrideQuietHours),

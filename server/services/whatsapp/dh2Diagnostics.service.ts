@@ -4,7 +4,7 @@ import { lindaMultiSimPool } from './LindaMultiSimPoolService.js';
 import { getOutboxSummary } from './campaignOutbox.service.js';
 import { campaignTelemetryCollector } from './campaignTelemetryCollector.service.js';
 
-export type Dh2PartNumber = '1' | '6' | '7';
+export type Dh2PartNumber = '1' | '6' | '7' | '8';
 
 export interface Dh2PartDiagnostic {
   part: Dh2PartNumber;
@@ -23,6 +23,9 @@ export interface Dh2PartDiagnostic {
 
 export function resolveDh2Part(partParam: string): Dh2PartNumber {
   const normalized = String(partParam || '').trim().toLowerCase();
+  if (normalized === '8' || normalized === 'part8' || normalized === 'part-8') {
+    return '8';
+  }
   if (normalized === '7' || normalized === 'part7' || normalized === 'part-7') {
     return '7';
   }
@@ -33,11 +36,13 @@ export function resolveDh2Part(partParam: string): Dh2PartNumber {
 }
 
 export function getCampaignIdForPart(part: Dh2PartNumber): string {
+  if (part === '8') return 'camp-damac-hills-2-part8';
   if (part === '7') return 'camp-damac-hills-2-part7';
   return part === '6' ? 'camp-damac-hills-2-part6' : 'camp-damac-hills-2';
 }
 
 export function getPartIdForPart(part: Dh2PartNumber): string {
+  if (part === '8') return 'part-8-imran-outreach';
   if (part === '7') return 'part-7-imran-master-sync';
   return part === '6' ? 'part-6-followup-nurture' : 'part-1-discovery-greeting';
 }
@@ -79,7 +84,7 @@ export async function diagnoseDh2Parts(parts: Dh2PartNumber[]): Promise<{
     const sent = Math.max(sentEntries.length, outbox.sent, telemetryPart?.sent ?? 0);
     const failed = Math.max(failedEntries.length, outbox.failed, telemetryPart?.failed ?? 0);
     let queued = Math.max(outbox.queued, telemetryPart?.queued ?? 0);
-    if (part === '7' && queued === 0) {
+    if ((part === '7' || part === '8') && queued === 0) {
       try {
         const { prisma } = await import('../../prisma/client.js');
         const dbCount = await prisma.lead.count({
