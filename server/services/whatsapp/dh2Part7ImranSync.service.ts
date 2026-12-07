@@ -46,72 +46,17 @@ export async function runDh2Part7ImranSync(options: {
   const delayConfig = DH2_SPEED_PRESETS[speedPreset];
   const intelService = new NinaPartnerIntelService(prisma as any);
 
-  let threadMessages = options.messages || [];
-  if (threadMessages.length === 0) {
-    try {
-      const connectedSims = lindaMultiSimPool
-        .listPoolAccounts()
-        .filter(a => a.isConnected)
-        .sort((a, b) => (a.phoneNumber === DH2_PART7_MASTER_PHONE ? -1 : b.phoneNumber === DH2_PART7_MASTER_PHONE ? 1 : 0));
-      for (let attempt = 0; attempt < 3 && threadMessages.length === 0; attempt++) {
-        if (attempt > 0) {
-          await new Promise(resolve => setTimeout(resolve, 2000));
-        }
-        for (const sim of connectedSims) {
-          const engine = lindaMultiSimPool.getEngineForAccount(sim);
-          const liveMsgs = await engine.getConversationHistory(DH2_PART7_IMRAN_PHONE, 5000).catch(() => []);
-          if (Array.isArray(liveMsgs) && liveMsgs.length > 0) {
-            threadMessages = liveMsgs.map((m: any) => ({
-              sender: m.fromMe ? DH2_PART7_MASTER_PHONE : (m.from || 'Agent Imran'),
-              text: m.body || m.text || '',
-              timestamp: m.timestamp ? new Date(m.timestamp * 1000).toISOString() : undefined,
-            }));
-            break;
-          }
-        }
-      }
-    } catch {
-      threadMessages = [];
-    }
-  }
+  let recipients: Array<{
+    phone: string;
+    email?: string;
+    ownerName: string;
+    cluster: string;
+    leadType: any;
+    customMessage: string;
+  }> = [];
 
-  const analysis = intelService.analyzePartnerMessages(
-    threadMessages,
-    'Agent Imran',
-    DH2_PART7_IMRAN_PHONE
-  );
-
-  let ingestedLeadIds: string[] = [];
-  if (analysis.extractedLeads.length > 0) {
-    try {
-      const ingested = await intelService.ingestExtractedLeads(analysis);
-      ingestedLeadIds = ingested.leadIds;
-    } catch {
-      // non-fatal if DB unavailable in test/dry-run
-    }
-  }
-
-  let recipients = analysis.extractedLeads
-    .filter(l => Boolean(l.phoneE164))
-    .slice(0, limit)
-    .map(l => {
-      const leadType = l.type || 'LANDLORD';
-      const clusterName = l.cluster || 'DAMAC Hills 2';
-      const greetingName = l.ownerName || (leadType === 'TENANT' || leadType === 'BUYER' ? 'Client' : 'Property Owner');
-      const customMessage = formatOutreachWithLearnedStyle(leadType, greetingName, clusterName);
-
-      return {
-        phone: l.phoneE164!,
-        email: l.email,
-        ownerName: greetingName,
-        cluster: clusterName,
-        leadType,
-        customMessage,
-      };
-    });
-
-  // Fallback to already-prepared Part 7 leads in Prisma so Resume works even if WhatsApp history hasn't re-synced
-  if (recipients.length === 0) {
+  // 1. Check already-prepared Part 7 leads in Prisma FIRST (skip WhatsApp history sync while queue is prepared)
+  if (!options.messages || options.messages.length === 0) {
     try {
       const { prisma: db } = await import('../../prisma/client.js');
       const dbLeads = await db.lead.findMany({
@@ -123,7 +68,6 @@ export async function runDh2Part7ImranSync(options: {
           ],
         },
         take: limit,
-        orderBy: { createdAt: 'desc' },
       });
       recipients = dbLeads
         .filter((l: any) => Boolean(l.phone))
@@ -140,9 +84,83 @@ export async function runDh2Part7ImranSync(options: {
             customMessage: formatOutreachWithLearnedStyle(leadType, greetingName, clusterName),
           };
         });
-    } catch {
-      // non-fatal if DB unavailable
+    } catch (err) {
+      console.error('[Part7] Prisma prepared-leads lookup failed:', err);
     }
+  }
+
+  let threadMessages = options.messages || [];
+  let analysis: ReturnType<NinaPartnerIntelService['analyzePartnerMessages']> = {
+    partnerName: 'Agent Imran',
+    partnerPhone: DH2_PART7_IMRAN_PHONE,
+    messagesAnalyzed: 0,
+    extractedLeads: [],
+  };
+  let ingestedLeadIds: string[] = [];
+
+  // 2. Only analyze WhatsApp message history if no prepared leads exist in Prisma
+  if (recipients.length === 0) {
+    if (threadMessages.length === 0) {
+      try {
+        const connectedSims = lindaMultiSimPool
+          .listPoolAccounts()
+          .filter(a => a.isConnected)
+          .sort((a, b) => (a.phoneNumber === DH2_PART7_MASTER_PHONE ? -1 : b.phoneNumber === DH2_PART7_MASTER_PHONE ? 1 : 0));
+        for (let attempt = 0; attempt < 3 && threadMessages.length === 0; attempt++) {
+          if (attempt > 0) {
+            await new Promise(resolve => setTimeout(resolve, 2000));
+          }
+          for (const sim of connectedSims) {
+            const engine = lindaMultiSimPool.getEngineForAccount(sim);
+            const liveMsgs = await engine.getConversationHistory(DH2_PART7_IMRAN_PHONE, 5000).catch(() => []);
+            if (Array.isArray(liveMsgs) && liveMsgs.length > 0) {
+              threadMessages = liveMsgs.map((m: any) => ({
+                sender: m.fromMe ? DH2_PART7_MASTER_PHONE : (m.from || 'Agent Imran'),
+                text: m.body || m.text || '',
+                timestamp: m.timestamp ? new Date(m.timestamp * 1000).toISOString() : undefined,
+              }));
+              break;
+            }
+          }
+        }
+      } catch {
+        threadMessages = [];
+      }
+    }
+
+    analysis = intelService.analyzePartnerMessages(
+      threadMessages,
+      'Agent Imran',
+      DH2_PART7_IMRAN_PHONE
+    );
+
+    if (analysis.extractedLeads.length > 0) {
+      try {
+        const ingested = await intelService.ingestExtractedLeads(analysis);
+        ingestedLeadIds = ingested.leadIds;
+      } catch {
+        // non-fatal if DB unavailable in test/dry-run
+      }
+    }
+
+    recipients = analysis.extractedLeads
+      .filter(l => Boolean(l.phoneE164))
+      .slice(0, limit)
+      .map(l => {
+        const leadType = l.type || 'LANDLORD';
+        const clusterName = l.cluster || 'DAMAC Hills 2';
+        const greetingName = l.ownerName || (leadType === 'TENANT' || leadType === 'BUYER' ? 'Client' : 'Property Owner');
+        const customMessage = formatOutreachWithLearnedStyle(leadType, greetingName, clusterName);
+
+        return {
+          phone: l.phoneE164!,
+          email: l.email,
+          ownerName: greetingName,
+          cluster: clusterName,
+          leadType,
+          customMessage,
+        };
+      });
   }
 
   if (!dryRun) {
