@@ -367,7 +367,7 @@ router.get(
         ledgerEntry?.senderSimPhone || ledgerEntry?.simPhone || assignedSim || null;
       const scheduledAt =
         status === 'QUEUED'
-          ? new Date(baseNow + (queuedIdx + 1) * 35_000).toISOString()
+          ? new Date(baseNow + queuedIdx * 35_000).toISOString()
           : null;
       if (status === 'QUEUED') queuedIdx += 1;
 
