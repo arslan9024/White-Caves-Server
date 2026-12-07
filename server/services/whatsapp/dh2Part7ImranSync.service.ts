@@ -129,6 +129,18 @@ export async function runDh2Part7ImranSync(options: {
         } as any)
       : { dispatched: 0, sent: 0 };
 
+  const blocker =
+    threadMessages.length === 0
+      ? `Waiting for Master SIM (${DH2_PART7_MASTER_PHONE}) Imran thread sync — auto-resume armed`
+      : null;
+
+  if (blocker) {
+    campaignTelemetryCollector.updatePart('part7', {
+      status: 'RUNNING',
+      lastError: blocker,
+    });
+  }
+
   return {
     masterPhone: DH2_PART7_MASTER_PHONE,
     imranPhone: DH2_PART7_IMRAN_PHONE,
@@ -137,6 +149,7 @@ export async function runDh2Part7ImranSync(options: {
     ingestedLeadIds,
     dispatchedCount: dispatchResult.dispatched ?? dispatchResult.sent ?? 0,
     dryRun,
+    blocker,
     recipients: recipients.map(r => ({
       phone: r.phone,
       email: r.email,
