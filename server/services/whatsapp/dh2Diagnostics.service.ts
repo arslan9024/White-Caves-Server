@@ -85,7 +85,11 @@ export async function diagnoseDh2Parts(parts: Dh2PartNumber[]): Promise<{
       status = 'paused';
     } else if (connectedSims.length === 0 || (failed > 0 && sent === 0)) {
       status = 'stalled';
-    } else if (queued > 0 || sent > 0) {
+    } else if (
+      queued > 0 ||
+      sent > 0 ||
+      campaignTelemetryCollector.getSnapshot().parts?.[`part${part}` as 'part1' | 'part6' | 'part7']?.status === 'RUNNING'
+    ) {
       status = 'active';
     }
 
