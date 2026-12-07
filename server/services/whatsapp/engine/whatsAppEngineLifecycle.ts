@@ -32,8 +32,31 @@ export async function getConversationHistoryHelper(engine: any, phoneNumber: str
       );
     }
     if (!engine.sessionActive || !engine.client) return [];
+    const digits = String(phoneNumber || '').replace(/\D/g, '');
+    const tail9 = digits.slice(-9);
     const chatId = formatChatId(phoneNumber);
-    const chat = await engine.client.getChatById(chatId);
+    let chat: any = null;
+    try {
+      chat = await engine.client.getChatById(chatId);
+    } catch {
+      try {
+        const numberId = await engine.client.getNumberId(digits);
+        if (numberId?._serialized) {
+          chat = await engine.client.getChatById(numberId._serialized);
+        }
+      } catch {
+        // fallback to getChats()
+      }
+      if (!chat) {
+        const chats = await engine.client.getChats();
+        chat = chats.find((c: any) => {
+          const ser = String(c?.id?._serialized || '');
+          const user = String(c?.id?.user || '');
+          return (tail9 && (ser.includes(tail9) || user.includes(tail9))) || ser === chatId;
+        });
+      }
+    }
+    if (!chat) return [];
     const messages = await chat.fetchMessages({ limit });
     return messages.map((m: unknown): WhatsAppMessage => normalizeIncomingMessage(m));
   }

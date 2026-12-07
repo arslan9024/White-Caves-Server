@@ -28,6 +28,42 @@ export class NinaPartnerIntelService {
   }
 
   /**
+   * Computes total, inbound, outbound, and lead-bearing message counts for any conversation.
+   */
+  public summarizeConversationStats(
+    messages: Array<{ fromMe?: boolean; sender?: string; text?: string; body?: string }>,
+    partnerName = 'Agent Imran',
+    partnerPhone = '+971554206562'
+  ): {
+    totalMessages: number;
+    inboundCount: number;
+    outboundCount: number;
+    leadBearingCount: number;
+    mobileCount: number;
+    emailCount: number;
+  } {
+    const list = Array.isArray(messages) ? messages : [];
+    const totalMessages = list.length;
+    const outboundCount = list.filter(m => Boolean(m.fromMe)).length;
+    const inboundCount = totalMessages - outboundCount;
+    const normalized = list.map(m => ({
+      sender: m.sender,
+      text: m.text || m.body || '',
+    }));
+    const analysis = this.analyzePartnerMessages(normalized, partnerName, partnerPhone);
+    const mobileCount = analysis.extractedLeads.filter(l => Boolean(l.phoneE164)).length;
+    const emailCount = analysis.extractedLeads.filter(l => Boolean(l.email)).length;
+    return {
+      totalMessages,
+      inboundCount,
+      outboundCount,
+      leadBearingCount: analysis.extractedLeads.length,
+      mobileCount,
+      emailCount,
+    };
+  }
+
+  /**
    * Upserts extracted leads into the White Caves CRM Lead repository & creates a TMS co-hunting task.
    */
   public async ingestExtractedLeads(

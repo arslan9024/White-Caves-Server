@@ -214,6 +214,86 @@ router.post(
   })
 );
 
+// ─── GET /api/campaigns/dh2/part7/imran-count — Count messages on Master SIM ─
+router.get(
+  '/dh2/part7/imran-count',
+  requirePermission('manage_marketing'),
+  asyncHandler(async (req: Request, res: Response) => {
+    const limit = Math.min(Number(req.query.limit) || 500, 2000);
+    const offset = Math.max(Number(req.query.offset) || 0, 0);
+    const { DH2_PART7_IMRAN_PHONE, DH2_PART7_MASTER_PHONE } = await import('../services/whatsapp/dh2Part7ImranSync.service.js');
+
+    const masterSim = lindaMultiSimPool
+      .listPoolAccounts()
+      .find(a => a.phoneNumber === DH2_PART7_MASTER_PHONE || a.phoneNumber?.includes('589969886'));
+
+    if (!masterSim || !masterSim.isConnected) {
+      res.status(200).json({
+        success: false,
+        data: {
+          masterPhone: DH2_PART7_MASTER_PHONE,
+          imranPhone: DH2_PART7_IMRAN_PHONE,
+          connected: false,
+          totalMessages: 0,
+          inboundCount: 0,
+          outboundCount: 0,
+          error: 'Master SIM (+971589969886) is not connected',
+        },
+      });
+      return;
+    }
+
+    const masterEngine = lindaMultiSimPool.getEngineForAccount(masterSim);
+    try {
+      const fetchLimit = Math.min(limit + offset, 5000);
+      const allMsgs = await masterEngine.getConversationHistory(DH2_PART7_IMRAN_PHONE, fetchLimit);
+      const msgs = offset > 0
+        ? allMsgs.slice(Math.max(0, allMsgs.length - offset - limit), Math.max(0, allMsgs.length - offset))
+        : allMsgs.slice(-limit);
+      const { NinaPartnerIntelService } = await import('../services/cobroke/NinaPartnerIntelService.js');
+      const stats = new NinaPartnerIntelService().summarizeConversationStats(
+        msgs as Array<{ fromMe?: boolean; sender?: string; text?: string; body?: string }>,
+        'Agent Imran',
+        DH2_PART7_IMRAN_PHONE
+      );
+      const nextSendEta = stats.mobileCount > 0 ? new Date(Date.now() + stats.mobileCount * 45_000).toISOString() : null;
+      if (stats.mobileCount > 0) {
+        campaignTelemetryCollector.updatePart('part7', {
+          status: 'IDLE',
+          queued: stats.mobileCount,
+          nextSendEta,
+        });
+      }
+      res.status(200).json({
+        success: true,
+        data: {
+          masterPhone: DH2_PART7_MASTER_PHONE,
+          imranPhone: DH2_PART7_IMRAN_PHONE,
+          connected: true,
+          limit,
+          offset,
+          ...stats,
+          nextSendEta,
+          error: null,
+        },
+      });
+    } catch (err: any) {
+      res.status(200).json({
+        success: false,
+        data: {
+          masterPhone: DH2_PART7_MASTER_PHONE,
+          imranPhone: DH2_PART7_IMRAN_PHONE,
+          connected: true,
+          totalMessages: 0,
+          inboundCount: 0,
+          outboundCount: 0,
+          error: err?.message || String(err),
+        },
+      });
+    }
+  })
+);
+
 // ─── GET /api/campaigns/dh2/part7/nina-style — Read Nina learned style ──
 router.get(
   '/dh2/part7/nina-style',

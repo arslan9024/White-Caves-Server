@@ -49,9 +49,13 @@ export async function runDh2Part7ImranSync(options: {
   let threadMessages = options.messages || [];
   if (threadMessages.length === 0) {
     try {
-      const connectedSims = lindaMultiSimPool.getAllAccounts().filter(a => a.isConnected && a.engine);
+      const connectedSims = lindaMultiSimPool
+        .listPoolAccounts()
+        .filter(a => a.isConnected)
+        .sort((a, b) => (a.phoneNumber === DH2_PART7_MASTER_PHONE ? -1 : b.phoneNumber === DH2_PART7_MASTER_PHONE ? 1 : 0));
       for (const sim of connectedSims) {
-        const liveMsgs = await sim.engine.getConversationHistory(DH2_PART7_IMRAN_PHONE, 200).catch(() => []);
+        const engine = lindaMultiSimPool.getEngineForAccount(sim);
+        const liveMsgs = await engine.getConversationHistory(DH2_PART7_IMRAN_PHONE, 200).catch(() => []);
         if (Array.isArray(liveMsgs) && liveMsgs.length > 0) {
           threadMessages = liveMsgs.map((m: any) => ({
             sender: m.fromMe ? DH2_PART7_MASTER_PHONE : (m.from || 'Agent Imran'),
