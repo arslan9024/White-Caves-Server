@@ -14,7 +14,11 @@ router.get('/tenancy', requirePermission('view_deals'), async (req: any, res: an
     const query: Record<string, any> = {};
     
     if (status) query.status = status;
-    if (brokerId) query['broker.agentId'] = brokerId;
+    if (req.user?.role === 'agent') {
+      query['broker.agentId'] = req.user.agentId || req.user.id;
+    } else if (brokerId) {
+      query['broker.agentId'] = brokerId;
+    }
     if (isDemo !== undefined) query.isDemo = isDemo === 'true';
     
     const skip = (parseInt(page) - 1) * parseInt(limit);
