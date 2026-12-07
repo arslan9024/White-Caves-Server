@@ -109,7 +109,7 @@ router.post(
   requirePermission('manage_marketing'),
   asyncHandler(async (req: Request, res: Response) => {
     const part = resolveDh2Part(String(req.params.part || '1'));
-    const { dryRun = false, overrideQuietHours = false, limit = 20 } = (req.body || {}) as {
+    const { dryRun = false, overrideQuietHours = true, limit = 20 } = (req.body || {}) as {
       dryRun?: boolean;
       overrideQuietHours?: boolean;
       limit?: number;
@@ -552,7 +552,7 @@ router.post(
   '/dh2/part1/retry-failed',
   requirePermission('manage_marketing'),
   asyncHandler(async (req: Request, res: Response) => {
-    const { dryRun = false, overrideQuietHours = false, limit = 20 } = (req.body || {}) as {
+    const { dryRun = false, overrideQuietHours = true, limit = 20 } = (req.body || {}) as {
       dryRun?: boolean;
       overrideQuietHours?: boolean;
       limit?: number;
