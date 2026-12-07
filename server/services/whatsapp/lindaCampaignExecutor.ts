@@ -89,7 +89,7 @@ export async function executeLindaOutreachHelper(pool: any, input: {
     const respectHours = input.overrideQuietHours ? false : input.respectBusinessHours !== false;
     const outsideHours =
       respectHours &&
-      (!isDubaiBusinessHours() || !isWithinDubaiQuietHours() || !isWithinDubaiCampaignHours(new Date()) || fridayPause);
+      (!isDubaiBusinessHours() || isWithinDubaiQuietHours() || !isWithinDubaiCampaignHours(new Date()) || fridayPause);
     const outbox = input.outboxOverride ?? lindaCampaignOutbox;
 
     const plan: Array<{

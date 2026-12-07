@@ -65,7 +65,7 @@ export function shouldTripCircuitBreaker(statusOrError: number | string): boolea
 
 /**
  * Enforces 09:00-20:30 Asia/Dubai outreach window.
- * Returns true when current Dubai time is within 09:00 <= t < 20:30.
+ * Returns true when current Dubai time is OUTSIDE 09:00 <= t < 20:30 (i.e. quiet hours active).
  */
 export function isWithinDubaiQuietHours(now = new Date()): boolean {
   const formatter = new Intl.DateTimeFormat('en-GB', {
@@ -80,7 +80,7 @@ export function isWithinDubaiQuietHours(now = new Date()): boolean {
   const totalMinutes = hour * 60 + minute;
   const startMinutes = 9 * 60; // 09:00
   const endMinutes = 20 * 60 + 30; // 20:30
-  return totalMinutes >= startMinutes && totalMinutes < endMinutes;
+  return !(totalMinutes >= startMinutes && totalMinutes < endMinutes);
 }
 
 /**
