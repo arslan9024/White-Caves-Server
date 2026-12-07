@@ -183,10 +183,6 @@ router.post(
       const dbLeads = await prisma.lead.findMany({
         where: {
           phone: { not: null },
-          OR: [
-            { source: { contains: 'part7', mode: 'insensitive' } },
-            { source: { contains: 'imran', mode: 'insensitive' } },
-          ],
         },
         orderBy: { createdAt: 'asc' },
         take: Math.max(1, Math.min(500, Number(limit) || 50)),
