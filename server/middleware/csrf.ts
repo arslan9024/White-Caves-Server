@@ -5,27 +5,40 @@ import { AppError } from './errorHandler.js';
 export const CSRF_COOKIE_NAME = 'csrf_token';
 const CSRF_HEADER_NAME = 'x-csrf-token';
 
-const CSRF_COOKIE_OPTIONS = {
-  httpOnly: false,
-  secure: process.env.NODE_ENV === 'production',
-  sameSite: process.env.NODE_ENV === 'production' ? ('none' as const) : ('lax' as const),
-  domain: process.env.NODE_ENV === 'production' ? '.whitecaves.com' : undefined,
-  maxAge: 7 * 24 * 60 * 60 * 1000,
-  path: '/',
+const isCrossSiteHttps = (res: Response): boolean => {
+  if (process.env.NODE_ENV === 'production') return true;
+  const req = res.req;
+  if (!req) return false;
+  const host = String(req.headers['x-forwarded-host'] || req.headers.host || '').toLowerCase();
+  const proto = String(req.headers['x-forwarded-proto'] || req.protocol || '').toLowerCase();
+  return proto === 'https' && host.includes('whitecaves.com');
+};
+
+const buildCsrfCookieOptions = (res: Response) => {
+  const crossSite = isCrossSiteHttps(res);
+  return {
+    httpOnly: false,
+    secure: crossSite,
+    sameSite: crossSite ? ('none' as const) : ('lax' as const),
+    domain: crossSite ? '.whitecaves.com' : undefined,
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+    path: '/',
+  };
 };
 
 export const issueCsrfToken = (res: Response): string => {
   const token = crypto.randomBytes(32).toString('hex');
-  res.cookie(CSRF_COOKIE_NAME, token, CSRF_COOKIE_OPTIONS);
+  res.cookie(CSRF_COOKIE_NAME, token, buildCsrfCookieOptions(res));
   return token;
 };
 
 export const clearCsrfToken = (res: Response): void => {
+  const crossSite = isCrossSiteHttps(res);
   res.clearCookie(CSRF_COOKIE_NAME, {
     path: '/',
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: process.env.NODE_ENV === 'production' ? ('none' as const) : ('lax' as const),
-    domain: process.env.NODE_ENV === 'production' ? '.whitecaves.com' : undefined,
+    secure: crossSite,
+    sameSite: crossSite ? ('none' as const) : ('lax' as const),
+    domain: crossSite ? '.whitecaves.com' : undefined,
   });
 };
 

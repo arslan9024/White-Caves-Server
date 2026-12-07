@@ -213,11 +213,17 @@ export const firebaseSyncHandler = asyncHandler(async (req: RouteRequest, res: R
       where: { id: user.id },
       data: { refreshTokenHash: fbRefreshTokenHash },
     });
+    const isCrossSiteHttps =
+      process.env.NODE_ENV === 'production' ||
+      (String(req.headers['x-forwarded-proto'] || req.protocol || '').toLowerCase() === 'https' &&
+        String(req.headers['x-forwarded-host'] || req.headers.host || '')
+          .toLowerCase()
+          .includes('whitecaves.com'));
     res.cookie('refresh_token', `${user.id}:${rawFbRefreshToken}`, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
-      domain: process.env.NODE_ENV === 'production' ? '.whitecaves.com' : undefined,
+      secure: isCrossSiteHttps,
+      sameSite: isCrossSiteHttps ? 'none' : 'lax',
+      domain: isCrossSiteHttps ? '.whitecaves.com' : undefined,
       maxAge: 7 * 24 * 60 * 60 * 1000,
       path: '/api/auth',
     });
