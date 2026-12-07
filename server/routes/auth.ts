@@ -55,6 +55,7 @@ router.post('/logout', authMiddleware, requireDoubleSubmitCsrf, logoutHandler);
 router.post('/refresh', requireDoubleSubmitCsrf, refreshHandler);
 
 // ─── User Profile ──────────────────────────────────────────────────────────
+router.get('/me', authMiddleware, getProfileHandler);
 router.get('/profile', authMiddleware, getProfileHandler);
 router.patch('/profile', authMiddleware, patchProfileHandler);
 

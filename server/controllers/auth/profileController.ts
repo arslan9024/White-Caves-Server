@@ -11,6 +11,7 @@ import { prisma } from '../../database.js';
 import { sanitizeString } from '../../utils/sanitize.js';
 import { RouteRequest, db, resolveProfileCompletion } from './authCommon.js';
 import { isRoleConfirmed } from './selfServiceRolePolicy.js';
+import { resolveUserRolesPayload } from '../../utils/ssoRolesAndRedirect.fp.js';
 
 export const getProfileHandler = asyncHandler(async (req: RouteRequest, res: Response) => {
   const userId = req.user?.id;
@@ -47,6 +48,7 @@ export const getProfileHandler = asyncHandler(async (req: RouteRequest, res: Res
     success: true,
     data: {
       ...safeUser,
+      ...resolveUserRolesPayload(user.role),
       isRoleConfirmed: isRoleConfirmed(user.role),
       hasPassword: Boolean(passwordHash),
       ...resolveProfileCompletion(user),

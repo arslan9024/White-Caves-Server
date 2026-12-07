@@ -15,6 +15,7 @@ import { issueCsrfToken } from '../../middleware/csrf.js';
 import { verifyFirebaseIdToken, FirebaseAdminInitError } from '../../config/firebaseAdmin.js';
 import { sanitizeString } from '../../utils/sanitize.js';
 import logger from '../../utils/logger.js';
+import { resolveUserRolesPayload } from '../../utils/ssoRolesAndRedirect.fp.js';
 import {
   RouteRequest,
   db,
@@ -250,6 +251,7 @@ export const firebaseSyncHandler = asyncHandler(async (req: RouteRequest, res: R
         email: user.email,
         name: user.name,
         role: user.role,
+        ...resolveUserRolesPayload(user.role),
         status: user.status,
         phone: user.phone,
         department: user.department,

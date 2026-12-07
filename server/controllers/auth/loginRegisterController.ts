@@ -14,6 +14,7 @@ import { prisma } from '../../database.js';
 import { clearCsrfToken, issueCsrfToken } from '../../middleware/csrf.js';
 import { sanitizeString } from '../../utils/sanitize.js';
 import logger from '../../utils/logger.js';
+import { resolveUserRolesPayload } from '../../utils/ssoRolesAndRedirect.fp.js';
 import {
   RouteRequest,
   db,
@@ -181,6 +182,7 @@ export const loginHandler = asyncHandler(async (req: RouteRequest, res: Response
         email: effectiveUser.email,
         name: effectiveUser.name,
         role: effectiveUser.role,
+        ...resolveUserRolesPayload(effectiveUser.role),
         status: effectiveUser.status,
         department: effectiveUser.department,
         photoUrl: effectiveUser.photoUrl,
