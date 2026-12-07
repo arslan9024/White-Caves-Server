@@ -129,15 +129,22 @@ export async function executeLindaOutreachHelper(pool: any, input: {
       }
       const now = Date.now();
       const eligibleHunters = pool.listPoolAccounts()
-        .filter((a: any) => !isPrimaryMasterAccount(a))
         .filter((a: any) => !connectedHunters.length || a.isConnected)
         .filter((a: any) => (pool.simErrorCooldownUntil.get(a.phoneNumber) ?? 0) <= now)
         .filter((a: any) => {
           const warmup = computeSimWarmupPolicy(input.simActivatedAtMap?.[a.phoneNumber]);
           return a.hourlySent < Math.min(a.hourlyLimit, warmup.hourlyCap);
-        })
-        .map((a: any) => a.phoneNumber);
-      const selectedSim = pool.rotator.selectBestAccount(eligibleHunters);
+        });
+      // Weight primary master account 2:1 vs other online WhatsApp accounts
+      const weightedSimPool: string[] = [];
+      for (const acc of eligibleHunters) {
+        weightedSimPool.push(acc.phoneNumber);
+        if (isPrimaryMasterAccount(acc)) {
+          weightedSimPool.push(acc.phoneNumber);
+        }
+      }
+      const selectedSim =
+        weightedSimPool.length > 0 ? weightedSimPool[i % weightedSimPool.length] : null;
       if (!selectedSim) {
         plan.push({ to: cleanTo, assignedSim: 'none', delayMs, message, campaignId, isImranIsolated, status: 'rate_capped', error: 'All 9 Hunter SIMs at warmup/hourly anti-ban cap' });
         continue;
@@ -151,17 +158,19 @@ export async function executeLindaOutreachHelper(pool: any, input: {
         plan.push({ to: cleanTo, assignedSim: selectedSim, delayMs, message, campaignId, isImranIsolated, status: 'queued_outside_hours', error: fridayPause ? 'Friday prayer pause (12:00–14:30 GST)' : 'Dubai quiet hours (20:30–09:00 Asia/Dubai)' });
         continue;
       }
-      const ninaAuth = NinaLandlordCampaignService.validateOutreachAuthorization({ campaignId, partId: 'part-1-discovery-greeting', recipientPhone: cleanTo, messageText: message, senderPhone: selectedSim });
+      const ninaAuth = NinaLandlordCampaignService.validateOutreachAuthorization({
+        campaignId,
+        partId: 'part-1-discovery-greeting',
+        recipientPhone: cleanTo,
+        messageText: message,
+        senderPhone: selectedSim,
+        overrideQuietHours: Boolean(input.overrideQuietHours),
+      });
       if (!ninaAuth.authorized) {
         plan.push({ to: cleanTo, assignedSim: 'none', delayMs: 0, message, campaignId, isImranIsolated, status: 'dnc_suppressed', error: ninaAuth.reason });
         continue;
       }
       const account = pool.findAccount(selectedSim)!;
-      if (isPrimaryMasterAccount({ phoneNumber: selectedSim, simTier: account?.simTier ?? 'HUNTER_OUTREACH' })) {
-        plan.push({ to: cleanTo, assignedSim: selectedSim, delayMs: 0, message: '', campaignId, isImranIsolated, status: 'error', error: 'PRIMARY_MASTER_COLD_OUTREACH_BLOCKED' });
-        emitLogOutput('ERROR', 'DH2 Campaign Queue', `Blocked cold outreach attempt on Primary Master (${PRIMARY_MASTER_PHONE})`, { campaignId, selectedSim });
-        continue;
-      }
       const engine = pool.getEngineForAccount(account);
       const isReady = await waitUntilConnectedHelper(engine, 15_000);
       if (!isReady) {

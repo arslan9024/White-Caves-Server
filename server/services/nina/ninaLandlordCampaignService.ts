@@ -245,16 +245,18 @@ export class NinaLandlordCampaignService {
     }
 
     // 4. Audit Check: WHEN (Dubai Daytime Curfew Enforcement: 09:30-19:30 GST)
-    const now = new Date();
-    const gstHour = (now.getUTCHours() + 4) % 24;
-    const hour = typeof params.currentHourGst === 'number' ? params.currentHourGst : gstHour;
-    if (hour < 9 || (hour === 9 && now.getUTCMinutes() < 30) || hour >= 19 || (hour === 19 && now.getUTCMinutes() > 30)) {
-      return {
-        authorized: false,
-        reason: 'BLOCKED by Nina Need-To-Know Protocol: Curfew violation. Transmissions allowed strictly 09:30-19:30 GST. Current GST hour: ' + hour + '.',
-        riskScore: 0.9,
-        recipientAudit: recipient,
-      };
+    if (!(params as { overrideQuietHours?: boolean }).overrideQuietHours) {
+      const now = new Date();
+      const gstHour = (now.getUTCHours() + 4) % 24;
+      const hour = typeof params.currentHourGst === 'number' ? params.currentHourGst : gstHour;
+      if (hour < 9 || (hour === 9 && now.getUTCMinutes() < 30) || hour >= 19 || (hour === 19 && now.getUTCMinutes() > 30)) {
+        return {
+          authorized: false,
+          reason: 'BLOCKED by Nina Need-To-Know Protocol: Curfew violation. Transmissions allowed strictly 09:30-19:30 GST. Current GST hour: ' + hour + '.',
+          riskScore: 0.9,
+          recipientAudit: recipient,
+        };
+      }
     }
 
     // 5. Audit Check: WHO (Sanity verification of recipient)
@@ -295,12 +297,14 @@ export class NinaLandlordCampaignService {
     messageText: string;
     senderPhone?: string;
     currentHourGst?: number;
+    overrideQuietHours?: boolean;
   }): { authorized: boolean; reason: string; riskScore: number } {
     return NinaLandlordCampaignService.validateNeedToKnowProtocol({
       channel: 'WHATSAPP',
       campaignId: params.campaignId,
       partId: params.partId,
       recipientIdentifier: params.recipientPhone,
+      overrideQuietHours: params.overrideQuietHours,
       messageContent: params.messageText,
       senderIdentifier: params.senderPhone,
       currentHourGst: params.currentHourGst,
