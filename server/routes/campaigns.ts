@@ -336,13 +336,55 @@ router.get(
     }));
     const analysis = new NinaPartnerIntelService().analyzePartnerMessages(normalized, 'Agent Imran', DH2_PART7_IMRAN_PHONE);
 
-    const leads = analysis.extractedLeads.map(l => ({
-      phone: l.phoneE164 || null,
-      email: l.email || null,
-      ownerName: l.ownerName || 'Property Owner',
-      cluster: l.cluster || 'DAMAC Hills 2',
-      leadType: l.type || 'LANDLORD',
-    }));
+    const { loadSentLedger } = await import('../services/nina/dh2Part1SentLedger.js');
+    const ledger = loadSentLedger();
+    const ledgerByPhone = new Map<string, any>();
+    for (const entry of ledger.entries as any[]) {
+      const key = String(entry.phone || entry.phoneE164 || '').replace(/\D/g, '');
+      if (key) ledgerByPhone.set(key, entry);
+    }
+
+    const connectedHunterSims = lindaMultiSimPool
+      .listPoolAccounts()
+      .filter((a: any) => a.isConnected && a.phoneNumber);
+
+    let queuedIdx = 0;
+    const baseNow = Date.now();
+    const leads = analysis.extractedLeads.map(l => {
+      const phoneDigits = String(l.phoneE164 || '').replace(/\D/g, '');
+      const ledgerEntry = phoneDigits ? ledgerByPhone.get(phoneDigits) : undefined;
+      const status: 'QUEUED' | 'SUCCESS' | 'FAILED' =
+        ledgerEntry?.status === 'sent'
+          ? 'SUCCESS'
+          : ledgerEntry?.status === 'failed'
+            ? 'FAILED'
+            : 'QUEUED';
+      const assignedSim =
+        connectedHunterSims.length > 0
+          ? connectedHunterSims[queuedIdx % connectedHunterSims.length]?.phoneNumber ?? null
+          : null;
+      const senderSimPhone: string | null =
+        ledgerEntry?.senderSimPhone || ledgerEntry?.simPhone || assignedSim || null;
+      const scheduledAt =
+        status === 'QUEUED'
+          ? new Date(baseNow + (queuedIdx + 1) * 35_000).toISOString()
+          : null;
+      if (status === 'QUEUED') queuedIdx += 1;
+
+      return {
+        phone: l.phoneE164 || null,
+        email: l.email || null,
+        ownerName: l.ownerName || 'Property Owner',
+        cluster: l.cluster || 'DAMAC Hills 2',
+        leadType: l.type || 'LANDLORD',
+        senderSimPhone,
+        scheduledAt,
+        nextSendEta: scheduledAt,
+        status,
+        lastError: ledgerEntry?.error || null,
+        sentAt: ledgerEntry?.sentAt || ledgerEntry?.timestamp || null,
+      };
+    });
 
     res.status(200).json({ success: true, data: { total: leads.length, leads } });
   })

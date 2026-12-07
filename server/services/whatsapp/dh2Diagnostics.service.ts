@@ -17,6 +17,7 @@ export interface Dh2PartDiagnostic {
   skippedInvalidJid: number;
   lastSentAt: string | null;
   nextSendEta: string | null;
+  senderSimPhone: string | null;
   lastError: string | null;
 }
 
@@ -109,6 +110,11 @@ export async function diagnoseDh2Parts(parts: Dh2PartNumber[]): Promise<{
       skippedInvalidJid,
       lastSentAt: lastSentEntry?.sentAt || lastSentEntry?.timestamp || null,
       nextSendEta,
+      senderSimPhone:
+        lastSentEntry?.senderSimPhone ||
+        lastSentEntry?.simPhone ||
+        connectedSims[0]?.phoneNumber ||
+        null,
       lastError:
         connectedSims.length === 0
           ? 'No Hunter SIMs connected'
