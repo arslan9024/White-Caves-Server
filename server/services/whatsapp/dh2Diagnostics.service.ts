@@ -94,7 +94,7 @@ export async function diagnoseDh2Parts(parts: Dh2PartNumber[]): Promise<{
     }
 
     const nextSendEta =
-      status === 'active' && queued > 0
+      status === 'active'
         ? new Date(Date.now() + 35_000).toISOString()
         : null;
 
