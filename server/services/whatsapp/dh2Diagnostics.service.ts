@@ -132,7 +132,7 @@ export function getDh2PartRecipients(
   const entries =
     part === '1'
       ? ledger.entries
-      : ledger.entries.filter((e: any) => String(e.partId || '').includes('part-6'));
+      : ledger.entries.filter((e: any) => String(e.partId || '').includes(`part-${part}`));
 
   return entries
     .filter((e: any) => (mode === 'retry-failed' ? e.status !== 'sent' : e.status !== 'sent'))
