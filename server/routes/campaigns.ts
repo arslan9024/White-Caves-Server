@@ -194,7 +194,11 @@ router.post(
           text: m.body || m.text || '',
           timestamp: m.timestamp || new Date().toISOString(),
         }));
-        const analysis = NinaPartnerIntelService.analyzeConversation(normalized);
+        const analysis = new NinaPartnerIntelService().analyzePartnerMessages(
+          normalized,
+          'Agent Imran',
+          DH2_PART7_IMRAN_PHONE
+        );
         const maxSend = Math.max(1, Math.min(500, Number(limit) || 50));
         recipients = analysis.extractedLeads
           .filter((l) => Boolean(l.phoneE164))
