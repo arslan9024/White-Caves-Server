@@ -53,16 +53,21 @@ export async function runDh2Part7ImranSync(options: {
         .listPoolAccounts()
         .filter(a => a.isConnected)
         .sort((a, b) => (a.phoneNumber === DH2_PART7_MASTER_PHONE ? -1 : b.phoneNumber === DH2_PART7_MASTER_PHONE ? 1 : 0));
-      for (const sim of connectedSims) {
-        const engine = lindaMultiSimPool.getEngineForAccount(sim);
-        const liveMsgs = await engine.getConversationHistory(DH2_PART7_IMRAN_PHONE, 5000).catch(() => []);
-        if (Array.isArray(liveMsgs) && liveMsgs.length > 0) {
-          threadMessages = liveMsgs.map((m: any) => ({
-            sender: m.fromMe ? DH2_PART7_MASTER_PHONE : (m.from || 'Agent Imran'),
-            text: m.body || m.text || '',
-            timestamp: m.timestamp ? new Date(m.timestamp * 1000).toISOString() : undefined,
-          }));
-          break;
+      for (let attempt = 0; attempt < 3 && threadMessages.length === 0; attempt++) {
+        if (attempt > 0) {
+          await new Promise(resolve => setTimeout(resolve, 2000));
+        }
+        for (const sim of connectedSims) {
+          const engine = lindaMultiSimPool.getEngineForAccount(sim);
+          const liveMsgs = await engine.getConversationHistory(DH2_PART7_IMRAN_PHONE, 5000).catch(() => []);
+          if (Array.isArray(liveMsgs) && liveMsgs.length > 0) {
+            threadMessages = liveMsgs.map((m: any) => ({
+              sender: m.fromMe ? DH2_PART7_MASTER_PHONE : (m.from || 'Agent Imran'),
+              text: m.body || m.text || '',
+              timestamp: m.timestamp ? new Date(m.timestamp * 1000).toISOString() : undefined,
+            }));
+            break;
+          }
         }
       }
     } catch {
@@ -149,6 +154,7 @@ export async function runDh2Part7ImranSync(options: {
     ingestedLeadIds,
     dispatchedCount: dispatchResult.dispatched ?? dispatchResult.sent ?? 0,
     dryRun,
+    syncState: threadMessages.length > 0 ? 'READY' : 'SYNCING',
     blocker,
     recipients: recipients.map(r => ({
       phone: r.phone,
