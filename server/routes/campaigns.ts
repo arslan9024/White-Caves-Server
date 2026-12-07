@@ -294,6 +294,50 @@ router.get(
   })
 );
 
+// ─── GET /api/campaigns/dh2/part7/leads — List extracted Part 7 leads ─────
+router.get(
+  '/dh2/part7/leads',
+  requirePermission('manage_marketing'),
+  asyncHandler(async (req: Request, res: Response) => {
+    const limit = Math.min(Number(req.query.limit) || 500, 2000);
+    const offset = Math.max(Number(req.query.offset) || 0, 0);
+    const { DH2_PART7_IMRAN_PHONE, DH2_PART7_MASTER_PHONE } = await import('../services/whatsapp/dh2Part7ImranSync.service.js');
+
+    const masterSim = lindaMultiSimPool
+      .listPoolAccounts()
+      .find(a => a.phoneNumber === DH2_PART7_MASTER_PHONE || a.phoneNumber?.includes('589969886'));
+
+    if (!masterSim || !masterSim.isConnected) {
+      res.status(200).json({ success: false, data: { leads: [], error: 'Master SIM (+971589969886) is not connected' } });
+      return;
+    }
+
+    const masterEngine = lindaMultiSimPool.getEngineForAccount(masterSim);
+    const fetchLimit = Math.min(limit + offset, 5000);
+    const allMsgs = await masterEngine.getConversationHistory(DH2_PART7_IMRAN_PHONE, fetchLimit);
+    const msgs = offset > 0
+      ? allMsgs.slice(Math.max(0, allMsgs.length - offset - limit), Math.max(0, allMsgs.length - offset))
+      : allMsgs.slice(-limit);
+
+    const { NinaPartnerIntelService } = await import('../services/cobroke/NinaPartnerIntelService.js');
+    const normalized = msgs.map((m: any) => ({
+      sender: m.fromMe ? DH2_PART7_MASTER_PHONE : (m.from || 'Agent Imran'),
+      text: m.body || m.text || '',
+    }));
+    const analysis = new NinaPartnerIntelService().analyzePartnerMessages(normalized, 'Agent Imran', DH2_PART7_IMRAN_PHONE);
+
+    const leads = analysis.extractedLeads.map(l => ({
+      phone: l.phoneE164 || null,
+      email: l.email || null,
+      ownerName: l.ownerName || 'Property Owner',
+      cluster: l.cluster || 'DAMAC Hills 2',
+      leadType: l.type || 'LANDLORD',
+    }));
+
+    res.status(200).json({ success: true, data: { total: leads.length, leads } });
+  })
+);
+
 // ─── GET /api/campaigns/dh2/part7/nina-style — Read Nina learned style ──
 router.get(
   '/dh2/part7/nina-style',
