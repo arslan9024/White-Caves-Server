@@ -386,6 +386,15 @@ router.get(
       };
     });
 
+    const queuedCount = leads.filter(l => l.status === 'QUEUED').length;
+    const sentCount = leads.filter(l => l.status === 'SUCCESS').length;
+    const failedCount = leads.filter(l => l.status === 'FAILED').length;
+    campaignTelemetryCollector.updatePart('part7', {
+      queued: queuedCount,
+      sent: sentCount,
+      failed: failedCount,
+    });
+
     res.status(200).json({ success: true, data: { total: leads.length, leads } });
   })
 );

@@ -74,13 +74,12 @@ export async function diagnoseDh2Parts(parts: Dh2PartNumber[]): Promise<{
     const lastSentEntry = sentEntries[sentEntries.length - 1] as any;
     const lastFailedEntry = failedEntries[failedEntries.length - 1] as any;
 
-    const sent = Math.max(sentEntries.length, outbox.sent);
-    const failed = Math.max(failedEntries.length, outbox.failed);
-    const queued = outbox.queued;
-    const skippedInvalidJid = outbox.skippedInvalidJid;
-
     const telemetryKey = part === '7' ? 'part7' : part === '6' ? 'part6' : 'part1';
     const telemetryPart = campaignTelemetryCollector.getSnapshot().parts[telemetryKey];
+    const sent = Math.max(sentEntries.length, outbox.sent, telemetryPart?.sent ?? 0);
+    const failed = Math.max(failedEntries.length, outbox.failed, telemetryPart?.failed ?? 0);
+    const queued = Math.max(outbox.queued, telemetryPart?.queued ?? 0);
+    const skippedInvalidJid = outbox.skippedInvalidJid;
     let status: Dh2PartDiagnostic['status'] = 'idle';
     if (globalOutreachPaused || telemetryPart?.status === 'PAUSED') {
       status = 'paused';
