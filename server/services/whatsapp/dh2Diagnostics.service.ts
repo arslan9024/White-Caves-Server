@@ -78,7 +78,24 @@ export async function diagnoseDh2Parts(parts: Dh2PartNumber[]): Promise<{
     const telemetryPart = campaignTelemetryCollector.getSnapshot().parts[telemetryKey];
     const sent = Math.max(sentEntries.length, outbox.sent, telemetryPart?.sent ?? 0);
     const failed = Math.max(failedEntries.length, outbox.failed, telemetryPart?.failed ?? 0);
-    const queued = Math.max(outbox.queued, telemetryPart?.queued ?? 0);
+    let queued = Math.max(outbox.queued, telemetryPart?.queued ?? 0);
+    if (part === '7' && queued === 0) {
+      try {
+        const { prisma } = await import('../../prisma/client.js');
+        const dbCount = await prisma.lead.count({
+          where: {
+            phone: { not: null },
+            OR: [
+              { source: { contains: 'part7', mode: 'insensitive' } },
+              { source: { contains: 'imran', mode: 'insensitive' } },
+            ],
+          },
+        });
+        queued = Math.max(0, dbCount - sent - failed);
+      } catch {
+        // non-fatal if DB unavailable
+      }
+    }
     const skippedInvalidJid = outbox.skippedInvalidJid;
     let status: Dh2PartDiagnostic['status'] = 'idle';
     if (globalOutreachPaused || telemetryPart?.status === 'PAUSED') {
