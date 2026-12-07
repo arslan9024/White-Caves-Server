@@ -179,25 +179,13 @@ router.post(
     }
 
     if (part === '8' && recipients.length === 0) {
-      const { prisma } = await import('../database.js');
-      const dbLeads = await prisma.lead.findMany({
-        where: {
-          phone: { not: null },
-        },
-        orderBy: { createdAt: 'asc' },
-        take: Math.max(1, Math.min(500, Number(limit) || 50)),
+      const part8Result = await runDh2Part7ImranSync({
+        dryRun: Boolean(dryRun),
+        overrideQuietHours: Boolean(overrideQuietHours),
+        limit: Math.max(Number(limit) || 500, 500),
       });
-      recipients = dbLeads
-        .filter((l) => Boolean(l.phone))
-        .map((l) => ({
-          phone: String(l.phone),
-          ownerName: l.name || 'Property Owner',
-          cluster: 'DAMAC Hills 2',
-        }));
-      campaignTelemetryCollector.updatePart('part8', {
-        status: 'RUNNING',
-        queued: recipients.length,
-      });
+      res.status(200).json({ success: true, data: { part, dryRun: Boolean(dryRun), ...part8Result } });
+      return;
     }
 
     const result = await executeLindaOutreachHelper(lindaMultiSimPool, {
