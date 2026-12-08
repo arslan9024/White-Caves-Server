@@ -69,7 +69,7 @@ describe('Audit Logger Middleware — Wave 43 (W43-001, W43-002)', () => {
       const res = { end: vi.fn(), statusCode: 200 } as unknown as Response;
       const next = vi.fn() as NextFunction;
 
-      auditMutationMiddleware(req: any, res: any, next: any);
+      auditMutationMiddleware(req, res, next);
       expect(next).toHaveBeenCalled();
     });
   });

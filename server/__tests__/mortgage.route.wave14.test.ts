@@ -30,7 +30,7 @@ vi.mock('../middleware/errorHandler.js', () => ({
     }
   },
   asyncHandler: (fn: any) => (req: any, res: any, next: any) =>
-    Promise.resolve(fn(req: any, res: any, next: any)).catch(next),
+    Promise.resolve(fn(req, res, next)).catch(next),
 }));
 
 import mortgageRoutes from '../routes/mortgage.js';

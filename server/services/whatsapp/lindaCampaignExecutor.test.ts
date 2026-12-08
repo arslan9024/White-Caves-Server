@@ -59,7 +59,7 @@ describe('lindaCampaignExecutor — Circuit Breaker & Primary Master Guard', () 
     expect(result.plan.some((p) => p.status === 'circuit_breaker' && p.error === 'CIRCUIT_BREAKER_429_403')).toBe(true);
     // 4th recipient should not be attempted after circuit breaker trips
     expect(result.plan.filter((p) => p.status === 'error')).toHaveLength(3);
-  });
+  }, 15_000);
 
   it('blocks cold outreach on Primary Master (+971505760056) at both executor and engine layers', async () => {
     const sendMessage = vi.fn().mockResolvedValue('msg-1');

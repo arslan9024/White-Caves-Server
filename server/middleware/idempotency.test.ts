@@ -14,7 +14,7 @@ function mockReqRes(key?: string) {
 describe('requireIdempotencyKey', () => {
   it('rejects requests without Idempotency-Key', () => {
     const { req, res, next, status } = mockReqRes();
-    requireIdempotencyKey()(req: any, res: any, next: any);
+    requireIdempotencyKey()(req, res, next);
     expect(status).toHaveBeenCalledWith(400);
     expect(next).not.toHaveBeenCalled();
   });

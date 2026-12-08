@@ -51,7 +51,7 @@ describe('Recruitment Module & Routes', () => {
       const res: any = { status: vi.fn().mockReturnThis(), json: vi.fn() };
       const next = vi.fn();
 
-      middleware(req: any, res: any, next: any);
+      middleware(req, res, next);
       expect(next).toHaveBeenCalled();
     });
   });

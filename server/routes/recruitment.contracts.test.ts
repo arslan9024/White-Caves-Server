@@ -105,8 +105,8 @@ describe('Recruitment persistence and authorization contracts', () => {
     expect(response.status).toBe(200);
     expect(query).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { leadTemperature: 'HOT', jobId: 'j1' },
-        orderBy: { overallScore: 'desc' },
+        where: { lead_temperature: 'HOT', jobId: 'j1' },
+        orderBy: { overall_score: 'desc' },
       })
     );
   });

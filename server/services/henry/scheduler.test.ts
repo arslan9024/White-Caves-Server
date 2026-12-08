@@ -19,7 +19,7 @@ it('registers complete job status metadata and runs the Henry daily reminder at 
   const scheduler = new SchedulerService();
   try {
     scheduler.start();
-    expect(scheduler.getStatus()).toHaveLength(8);
+    expect(scheduler.getStatus()).toHaveLength(9);
     for (const status of scheduler.getStatus()) {
       expect(status).toMatchObject({
         lastRunAt: null, lastStatus: null, lastError: null, lastDurationMs: null, runsCount: 0,

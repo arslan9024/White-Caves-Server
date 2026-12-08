@@ -411,7 +411,7 @@ model Lead {
   lastCampaignTouchAt DateTime?
   // Multi-role classification & People API / DH2 Renewal metadata (AEGIS V6.0)
   roles               String[]  @default([]) // TENANT, LANDLORD, BUYER, SELLER, OTHER
-  googleResourceName  String?   @unique // people/c... from Google People API
+  googleResourceName  String? // people/c... from Google People API
   legacyYear          Int?      // 2021-2026 historical contact year
   isPastClient        Boolean   @default(false)
   community           String?   // e.g. DAMAC_HILLS_2

@@ -60,7 +60,7 @@ vi.mock('../middleware/errorHandler.js', () => ({
     }
   },
   asyncHandler: (fn: any) => (req: any, res: any, next: any) =>
-    Promise.resolve(fn(req: any, res: any, next: any)).catch(next),
+    Promise.resolve(fn(req, res, next)).catch(next),
 }));
 vi.mock('../utils/sanitize.js', () => ({ sanitizeString: (s: string) => s }));
 vi.mock('../utils/validate.js', () => ({

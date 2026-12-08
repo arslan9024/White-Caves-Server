@@ -99,7 +99,7 @@ describe('CSP Middleware', () => {
 
       const next: NextFunction = vi.fn();
 
-      middleware(req: any, res: any, next: any);
+      middleware(req, res, next);
 
       expect(next).toHaveBeenCalled();
       expect(headers).toHaveProperty('content-security-policy-report-only');
@@ -126,7 +126,7 @@ describe('CSP Middleware', () => {
 
       const next: NextFunction = vi.fn();
 
-      middleware(req: any, res: any, next: any);
+      middleware(req, res, next);
 
       expect(next).toHaveBeenCalled();
       expect(headers).toHaveProperty('content-security-policy');
@@ -145,7 +145,7 @@ describe('CSP Middleware', () => {
       } as unknown as Response;
       const next: NextFunction = vi.fn();
 
-      cspMiddleware(req: any, res: any, next: any);
+      cspMiddleware(req, res, next);
       expect(next).toHaveBeenCalled();
     });
   });

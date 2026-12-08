@@ -34,7 +34,7 @@ vi.mock('../middleware/errorHandler', () => ({
     constructor(msg: string, code: number) { super(msg); this.statusCode = code; }
   },
   asyncHandler: (fn: any) => (req: any, res: any, next: any) =>
-    Promise.resolve(fn(req: any, res: any, next: any)).catch(next),
+    Promise.resolve(fn(req, res, next)).catch(next),
 }));
 vi.mock('../middleware/rbac', () => ({
   requirePermission: () => (_req: any, _res: any, next: any) => next(),

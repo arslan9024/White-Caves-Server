@@ -29,7 +29,7 @@ describe('CSRF Protection Middleware — Wave 43 (W43-006)', () => {
     const res = {} as Response;
     const next = vi.fn() as NextFunction;
 
-    requireDoubleSubmitCsrf(req: any, res: any, next: any);
+    requireDoubleSubmitCsrf(req, res, next);
 
     expect(next).toHaveBeenCalledWith();
   });
@@ -39,7 +39,7 @@ describe('CSRF Protection Middleware — Wave 43 (W43-006)', () => {
     const res = {} as Response;
     const next = vi.fn() as NextFunction;
 
-    requireDoubleSubmitCsrf(req: any, res: any, next: any);
+    requireDoubleSubmitCsrf(req, res, next);
 
     expect(next).toHaveBeenCalledWith(
       expect.objectContaining({

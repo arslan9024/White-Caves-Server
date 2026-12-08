@@ -73,7 +73,7 @@ describe('WhatsApp Engine API Routes', () => {
       invalidApp.get('/invalid', (req: any, res: any, next: any) => {
         req.params.agentId = ['nina-md-primary'];
         const handler = whatsappRouter.stack.find((layer: any) => layer.route?.path === '/:agentId/status');
-        handler?.handle(req: any, res: any, next: any);
+        handler?.handle(req, res, next);
       });
       invalidApp.use(errorHandler);
       const res = await request(invalidApp).get('/invalid');

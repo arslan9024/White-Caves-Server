@@ -84,7 +84,7 @@ vi.mock('../middleware/errorHandler', () => ({
   },
   asyncHandler: (fn: unknown) => (req: Request, res: Response, next: NextFunction) =>
     Promise.resolve(
-      (fn as (req: Request, res: Response, next: NextFunction) => unknown)(req: any, res: any, next: any)
+      (fn as (req: Request, res: Response, next: NextFunction) => unknown)(req, res, next)
     ).catch(next),
 }));
 vi.mock('../middleware/auth', () => ({ default: null }));
