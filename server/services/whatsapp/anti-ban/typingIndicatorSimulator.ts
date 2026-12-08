@@ -5,9 +5,9 @@
  * natural cognitive hesitation pauses (3s) and variable reading breaks before send.
  */
 
-const AVG_CHARS_PER_SECOND = 1.2;  // Slow deliberate mobile typing (~72 chars/min)
-const MIN_TYPING_MS = 10_000;      // Minimum 10s typing indicator for organic presence
-const MAX_TYPING_MS = 60_000;      // Upper bound for longer messages
+const AVG_CHARS_PER_SECOND = 0.75; // Slow human mobile typing (~45 chars/min)
+const MIN_TYPING_MS = 15_000;      // Minimum 15s typing indicator for organic presence
+const MAX_TYPING_MS = 90_000;      // Upper bound for longer messages
 const JITTER_FACTOR = 0.35;        // ±35% human rhythm variation
 const PRE_TYPING_THINK_MS = 3_000; // 3s cognitive pause reading recipient before typing
 
