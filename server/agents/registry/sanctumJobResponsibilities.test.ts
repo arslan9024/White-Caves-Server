@@ -3,8 +3,10 @@ import {
   ZOE_COO_JOB_RESPONSIBILITIES,
   DIRECTOR_JOB_RESPONSIBILITIES,
   MANAGER_JOB_RESPONSIBILITIES,
+  ASSISTANT_MANAGER_JOB_RESPONSIBILITIES,
   getDirectorJobResponsibilities,
   getManagerJobResponsibilities,
+  getAssistantManagerJobResponsibilities,
 } from './sanctumJobResponsibilities.js';
 
 describe('sanctumJobResponsibilities', () => {
@@ -50,5 +52,26 @@ describe('sanctumJobResponsibilities', () => {
         expect(entry?.tmsOwnership.length).toBeGreaterThan(0);
       }
     }
+  });
+
+  it('defines all 1,296 Assistant Managers (AMGR-01-1-01..AMGR-12-9-12) with deliverables, SLAs, and DMS/TMS ownership', () => {
+    const keys = Object.keys(ASSISTANT_MANAGER_JOB_RESPONSIBILITIES);
+    expect(keys).toHaveLength(1296);
+
+    const sampleAmina = getAssistantManagerJobResponsibilities('AMGR-05-2-01');
+    expect(sampleAmina).toBeDefined();
+    expect(sampleAmina?.assistantManagerName).toBe('AI Amina Leasing');
+    expect(sampleAmina?.mgrCode).toBe('MGR-05-2');
+    expect(sampleAmina?.deptCode).toBe('DEPT-05');
+    expect(sampleAmina?.dirCode).toBe('DIR-05');
+    expect(sampleAmina?.coreDeliverables.length).toBeGreaterThanOrEqual(3);
+    expect(sampleAmina?.slaTargets.length).toBeGreaterThanOrEqual(2);
+    expect(sampleAmina?.dmsOwnership).toContain('AMGR-05-2-01');
+
+    const sampleLast = getAssistantManagerJobResponsibilities('AMGR-12-9-12');
+    expect(sampleLast).toBeDefined();
+    expect(sampleLast?.mgrCode).toBe('MGR-12-9');
+    expect(sampleLast?.deptCode).toBe('DEPT-12');
+    expect(sampleLast?.dirCode).toBe('DIR-12');
   });
 });

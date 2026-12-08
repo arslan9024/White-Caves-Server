@@ -29,7 +29,13 @@ import {
   agentRunner,
   TaskDelegationRequest,
 } from '../agents/engine/AgentRunner.js';
-import { getDirectorJobResponsibilities, getManagerJobResponsibilities, ZOE_COO_JOB_RESPONSIBILITIES } from '../agents/registry/sanctumJobResponsibilities.js';
+import {
+  getAssistantManagerJobResponsibilities,
+  getAssistantManagersForManager,
+  getDirectorJobResponsibilities,
+  getManagerJobResponsibilities,
+  ZOE_COO_JOB_RESPONSIBILITIES,
+} from '../agents/registry/sanctumJobResponsibilities.js';
 
 const router = Router();
 const standbyManagers: AgentNode[] = [];
@@ -86,11 +92,27 @@ router.get('/agents/:id', (req: Request, res: Response) => {
   const agentId = String(req.params.id);
   const agent = getSanctumAgentById(agentId);
   if (!agent) {
+    const amResp = getAssistantManagerJobResponsibilities(agentId);
+    if (amResp) {
+      return res.json({
+        agent: {
+          id: amResp.amgrCode,
+          code: amResp.amgrCode,
+          name: amResp.assistantManagerName,
+          tier: 'ASSISTANT_MANAGER',
+          departmentCode: amResp.deptCode,
+          reportingTo: amResp.mgrCode,
+          jobResponsibilities: amResp,
+        },
+      });
+    }
     return res.status(404).json({ error: `Agent '${agentId}' not found in Sanctum Hierarchy.` });
   }
   const jobResponsibilities = agent.id === 'zoe' ? ZOE_COO_JOB_RESPONSIBILITIES
     : agent.tier === 'DIRECTOR' ? getDirectorJobResponsibilities(agent.code) ?? null
-    : agent.tier === 'MANAGER' ? getManagerJobResponsibilities(agent.code) ?? null : null;
+    : agent.tier === 'MANAGER' ? getManagerJobResponsibilities(agent.code) ?? null
+    : agent.tier === 'ASSISTANT_MANAGER' ? getAssistantManagerJobResponsibilities(agent.code) ?? null
+    : null;
   return res.json({ agent: { ...agent, jobResponsibilities } });
 });
 
@@ -116,6 +138,7 @@ router.get('/departments', (_req: Request, res: Response) => {
       slot: m.slot,
       capabilities: m.capabilities,
       jobResponsibilities: getManagerJobResponsibilities(m.code) ?? null,
+      assistantManagers: getAssistantManagersForManager(dept.deptCode, m.slot),
     })),
   }));
 
