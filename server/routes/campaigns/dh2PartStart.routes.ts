@@ -53,7 +53,7 @@ router.post(
     let recipients = getDh2PartRecipients(part, 'resume', limit);
     if (part === '1') {
       const { syncDh2PmsAndTenancyContacts } = await import(
-        '../services/whatsapp/dh2PmsCampaignSync.js'
+        '../../services/whatsapp/dh2PmsCampaignSync.js'
       );
       const sync = await syncDh2PmsAndTenancyContacts();
       let upsertedCount = 0;
@@ -120,7 +120,7 @@ router.post(
 
     if (part === '8' && recipients.length === 0) {
       const { DH2_PART7_IMRAN_PHONE, DH2_PART7_MASTER_PHONE } = await import(
-        '../services/whatsapp/dh2Part7ImranSync.service.js'
+        '../../services/whatsapp/dh2Part7ImranSync.service.js'
       );
       const masterSim = lindaMultiSimPool
         .listPoolAccounts()
