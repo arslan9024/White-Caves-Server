@@ -7,6 +7,9 @@ import {
   getDirectorJobResponsibilities,
   getManagerJobResponsibilities,
   getAssistantManagerJobResponsibilities,
+  SUPERVISOR_JOB_RESPONSIBILITIES,
+  getSupervisorJobResponsibilities,
+  getSupervisorsForAssistantManager,
 } from './sanctumJobResponsibilities.js';
 
 describe('sanctumJobResponsibilities', () => {
@@ -73,5 +76,36 @@ describe('sanctumJobResponsibilities', () => {
     expect(sampleLast?.mgrCode).toBe('MGR-12-9');
     expect(sampleLast?.deptCode).toBe('DEPT-12');
     expect(sampleLast?.dirCode).toBe('DIR-12');
+  });
+
+  it('defines explicit responsibilities for all 11,664 Supervisors (SUP-01-1-01-1..SUP-12-9-12-9)', () => {
+    expect(Object.keys(SUPERVISOR_JOB_RESPONSIBILITIES)).toHaveLength(11664);
+
+    const namedExpectations: Array<[string, string]> = [
+      ['SUP-02-6-01-1', 'AI Diana'],
+      ['SUP-05-2-01-1', 'AI Daisy'],
+      ['SUP-06-1-01-1', 'AI Mary'],
+      ['SUP-08-1-01-1', 'AI Linda'],
+      ['SUP-11-1-01-1', 'AI Henry'],
+      ['SUP-12-1-01-1', 'AI Mary Wilkes'],
+    ];
+
+    for (const [code, expectedName] of namedExpectations) {
+      const sup = getSupervisorJobResponsibilities(code);
+      expect(sup).toBeDefined();
+      expect(sup?.supervisorName).toBe(expectedName);
+      expect(sup?.coreDeliverables.length).toBeGreaterThanOrEqual(3);
+      expect(sup?.slaTargets.length).toBeGreaterThanOrEqual(2);
+      expect(sup?.dmsOwnership).toContain(code);
+    }
+
+    const lastSup = getSupervisorJobResponsibilities('SUP-12-9-12-9');
+    expect(lastSup).toBeDefined();
+    expect(lastSup?.amgrCode).toBe('AMGR-12-9-12');
+    expect(lastSup?.mgrCode).toBe('MGR-12-9');
+    expect(lastSup?.deptCode).toBe('DEPT-12');
+    expect(lastSup?.dirCode).toBe('DIR-12');
+
+    expect(getSupervisorsForAssistantManager('DEPT-05', 2, 1)).toHaveLength(9);
   });
 });

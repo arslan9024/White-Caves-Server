@@ -32,6 +32,7 @@ import {
 import {
   getAssistantManagerJobResponsibilities,
   getAssistantManagersForManager,
+  getSupervisorJobResponsibilities,
   getDirectorJobResponsibilities,
   getManagerJobResponsibilities,
   ZOE_COO_JOB_RESPONSIBILITIES,
@@ -106,12 +107,27 @@ router.get('/agents/:id', (req: Request, res: Response) => {
         },
       });
     }
+    const supResp = getSupervisorJobResponsibilities(agentId);
+    if (supResp) {
+      return res.json({
+        agent: {
+          id: supResp.supCode,
+          code: supResp.supCode,
+          name: supResp.supervisorName,
+          tier: 'SUPERVISOR',
+          departmentCode: supResp.deptCode,
+          reportingTo: supResp.amgrCode,
+          jobResponsibilities: supResp,
+        },
+      });
+    }
     return res.status(404).json({ error: `Agent '${agentId}' not found in Sanctum Hierarchy.` });
   }
   const jobResponsibilities = agent.id === 'zoe' ? ZOE_COO_JOB_RESPONSIBILITIES
     : agent.tier === 'DIRECTOR' ? getDirectorJobResponsibilities(agent.code) ?? null
     : agent.tier === 'MANAGER' ? getManagerJobResponsibilities(agent.code) ?? null
     : agent.tier === 'ASSISTANT_MANAGER' ? getAssistantManagerJobResponsibilities(agent.code) ?? null
+    : agent.tier === 'SUPERVISOR' ? getSupervisorJobResponsibilities(agent.code) ?? null
     : null;
   return res.json({ agent: { ...agent, jobResponsibilities } });
 });
@@ -185,7 +201,10 @@ router.post('/delegate', async (req: Request, res: Response) => {
 router.get('/supervisors', (_req: Request, res: Response) => {
   res.json({
     topology: 'MD -> COO (Zoe) -> 12 Directors -> 108 Managers -> 1,296 Assistant Managers -> 11,664 Supervisors',
-    supervisors: OPERATIONAL_SUPERVISOR_SUMMARIES,
+    supervisors: OPERATIONAL_SUPERVISOR_SUMMARIES.map((s) => ({
+      ...s,
+      jobResponsibilities: getSupervisorJobResponsibilities(s.supervisor.code) ?? null,
+    })),
     totalOperationalSupervisors: OPERATIONAL_SUPERVISOR_SUMMARIES.length,
   });
 });

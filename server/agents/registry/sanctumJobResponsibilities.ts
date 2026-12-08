@@ -307,3 +307,10 @@ export {
   getAssistantManagerJobResponsibilities,
   getAssistantManagersForManager,
 } from './sanctumAmResponsibilities.js';
+
+export {
+  type SupervisorJobResponsibilities,
+  SUPERVISOR_JOB_RESPONSIBILITIES,
+  getSupervisorJobResponsibilities,
+  getSupervisorsForAssistantManager,
+} from './sanctumSupResponsibilities.js';
