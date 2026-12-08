@@ -409,6 +409,18 @@ model Lead {
   referredBy         String?
   emailDeliveryStatus String?
   lastCampaignTouchAt DateTime?
+  // Multi-role classification & People API / DH2 Renewal metadata (AEGIS V6.0)
+  roles               String[]  @default([]) // TENANT, LANDLORD, BUYER, SELLER, OTHER
+  googleResourceName  String?   @unique // people/c... from Google People API
+  legacyYear          Int?      // 2021-2026 historical contact year
+  isPastClient        Boolean   @default(false)
+  community           String?   // e.g. DAMAC_HILLS_2
+  assignedAgent       String?   // DAISY, MARY, CLARA, LINDA, NINA, JEN_WANG
+  lockStatus          String    @default("UNLOCKED") // UNLOCKED, LOCKED, SHARED_LEASING
+  leaseEndDate        DateTime?
+  lastRentAmount      Float?
+  linkedPropertyId    String?   @db.ObjectId
+  campaignTrack       String?   // e.g. DH2_TENANCY_RENEWAL
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
 
@@ -440,6 +452,18 @@ model Lead {
   @@index([status, source, createdAt])
   @@index([dealType])
   @@index([leasingStage])
+  @@index([community, campaignTrack])
+  @@index([assignedAgent, lockStatus])
+  @@index([leaseEndDate])
+}
+
+model SyncState {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  provider    String   @unique // e.g. GOOGLE_CONTACTS_GORAHA_BOT
+  syncToken   String?
+  lastSyncedAt DateTime?
+  metadata    Json?
+  updatedAt   DateTime @updatedAt
 }
 
 // ─── LEAD SCORE HISTORY ─────────────────────────────────────────────────

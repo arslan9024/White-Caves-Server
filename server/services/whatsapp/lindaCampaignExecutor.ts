@@ -128,25 +128,25 @@ export async function executeLindaOutreachHelper(pool: any, input: {
         continue;
       }
       const now = Date.now();
-      const eligibleHunters = pool.listPoolAccounts()
+      const nonMasterHunters = pool.listPoolAccounts()
+        .filter((a: any) => !isPrimaryMasterAccount(a))
         .filter((a: any) => !connectedHunters.length || a.isConnected)
         .filter((a: any) => (pool.simErrorCooldownUntil.get(a.phoneNumber) ?? 0) <= now)
         .filter((a: any) => {
           const warmup = computeSimWarmupPolicy(input.simActivatedAtMap?.[a.phoneNumber]);
           return a.hourlySent < Math.min(a.hourlyLimit, warmup.hourlyCap);
         });
-      // Weight primary master account 2:1 vs other online WhatsApp accounts
-      const weightedSimPool: string[] = [];
-      for (const acc of eligibleHunters) {
-        weightedSimPool.push(acc.phoneNumber);
-        if (isPrimaryMasterAccount(acc)) {
-          weightedSimPool.push(acc.phoneNumber);
-        }
-      }
+      const eligibleHunters = nonMasterHunters.length > 0
+        ? nonMasterHunters
+        : pool.listPoolAccounts().filter((a: any) => !connectedHunters.length || a.isConnected);
       const selectedSim =
-        weightedSimPool.length > 0 ? weightedSimPool[i % weightedSimPool.length] : null;
+        eligibleHunters.length > 0 ? eligibleHunters[i % eligibleHunters.length].phoneNumber : null;
       if (!selectedSim) {
         plan.push({ to: cleanTo, assignedSim: 'none', delayMs, message, campaignId, isImranIsolated, status: 'rate_capped', error: 'All 9 Hunter SIMs at warmup/hourly anti-ban cap' });
+        continue;
+      }
+      if (isPrimaryMasterAccount({ phoneNumber: selectedSim })) {
+        plan.push({ to: cleanTo, assignedSim: selectedSim, delayMs: 0, message, campaignId, isImranIsolated, status: 'dnc_suppressed', error: 'PRIMARY_MASTER_COLD_OUTREACH_BLOCKED' });
         continue;
       }
       if (input.dryRun) {
@@ -230,7 +230,9 @@ export async function executeLindaOutreachHelper(pool: any, input: {
         const isRateOrForbidden = /\b(429|403|rate.?limit|forbidden)\b/i.test(errMsg);
         consecutiveRateLimitErrors = isRateOrForbidden ? consecutiveRateLimitErrors + 1 : 0;
         const cooldownMs = isRateOrForbidden ? computeRateLimitBackoffMs(consecutiveRateLimitErrors) : 60_000;
-        pool.simErrorCooldownUntil.set(selectedSim, Date.now() + cooldownMs);
+        if (!isRateOrForbidden || consecutiveRateLimitErrors >= 3) {
+          pool.simErrorCooldownUntil.set(selectedSim, Date.now() + cooldownMs);
+        }
         outbox.transition(campaignId, cleanTo, 'RETRYABLE_FAIL', errMsg);
         plan.push({ to: cleanTo, assignedSim: selectedSim, delayMs, message, campaignId, isImranIsolated, status: 'error', error: errMsg });
         campaignTelemetryCollector.recordFailure(campaignId, errMsg, false);
