@@ -10,7 +10,7 @@ export type LeadStage =
   | 'CLOSING_CONTRACT_SIGNED'
   | 'DEAL_COMPLETED';
 
-export type LeadRole = 'UNKNOWN' | 'LANDLORD' | 'SELLER';
+export type LeadRole = 'UNKNOWN' | 'LANDLORD' | 'SELLER' | 'TENANT' | 'BUYER';
 
 export type LifecycleEvent =
   | { type: 'LEAD_SAVED' }
@@ -106,7 +106,8 @@ export function transitionLeadLifecycle(
 
     case 'DEAL_CONTRACT_EXECUTED': {
       if (current.stage !== 'HOT_FORM_A_SIGNED') return current;
-      const expected = current.role === 'LANDLORD' ? 'EJARI_TENANCY' : 'MOU_FORM_F';
+      const expected =
+        current.role === 'LANDLORD' || current.role === 'TENANT' ? 'EJARI_TENANCY' : 'MOU_FORM_F';
       if (event.contractType !== expected) return current;
       return advance(current, 'CLOSING_CONTRACT_SIGNED', 'SETTLE_TRANSFER_AND_VAT_INVOICE');
     }

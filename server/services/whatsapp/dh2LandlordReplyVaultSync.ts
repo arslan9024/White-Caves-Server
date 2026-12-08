@@ -52,6 +52,15 @@ export const DH2_PART9_AVAILABILITY_TEMPLATES = [
   'May I ask if your property is available for rent or sale?',
 ];
 
+export const DH2_PART10_PRICE_BUDGET_TEMPLATES = {
+  LANDLORD_SELLER: [
+    'Thank you! Could you confirm your asking price for the property?',
+  ],
+  TENANT_BUYER: [
+    'Thank you! Could you confirm your budget range for the property?',
+  ],
+} as const;
+
 const NEGATIVE_REPLY_RE =
   /\b(not available|unavailable|already rented|rented out|occupied|sold|stop|unsubscribe|do not contact|don't contact|wrong number|no thanks|not for rent)\b/i;
 
