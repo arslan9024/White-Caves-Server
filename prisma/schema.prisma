@@ -1493,10 +1493,45 @@ model Campaign {
   updatedAt        DateTime  @updatedAt
 
   recipients CampaignRecipient[]
+  parts      CampaignPart[]
 
   @@index([status])
   @@index([scheduledAt])
   @@index([createdAt])
+}
+
+model CampaignPart {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  campaignId    String   @db.ObjectId
+  partNumber    Int
+  area          String   @default("DAMAC Hills 2")
+  status        String   @default("DRAFT")
+  blockedReason String?
+  failureReason String?
+  retryCount    Int      @default(0)
+  metrics       Json?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  campaign Campaign               @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  audits   CampaignPartAuditLog[]
+
+  @@unique([campaignId, partNumber])
+  @@index([status])
+}
+
+model CampaignPartAuditLog {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  partId     String   @db.ObjectId
+  fromState  String
+  toState    String
+  action     String
+  reason     String?
+  createdAt  DateTime @default(now())
+
+  part CampaignPart @relation(fields: [partId], references: [id], onDelete: Cascade)
+
+  @@index([partId])
 }
 
 model CampaignRecipient {

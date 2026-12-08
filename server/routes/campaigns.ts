@@ -34,6 +34,12 @@ import {
   InMemoryLeadLifecycleStore,
   LeadLifecycleService,
 } from '../services/leads/leadLifecycle.service.js';
+import {
+  createInitialCampaignPart,
+  transitionCampaignPart,
+  type CampaignPartAction,
+  type CampaignPartState,
+} from '../services/campaigns/campaignStateMachine.fp.js';
 
 const dh2LifecycleStore = new InMemoryLeadLifecycleStore();
 const dh2LeadLifecycleService = new LeadLifecycleService(dh2LifecycleStore, {
@@ -281,6 +287,35 @@ router.post(
         status: 'PAUSED',
       },
     });
+  })
+);
+
+// ─── POST /api/campaigns/:id/parts/:partId/transition — 7-State Part Transition ─
+router.post(
+  '/:id/parts/:partId/transition',
+  requirePermission('manage_marketing'),
+  asyncHandler(async (req: Request, res: Response) => {
+    const campaignId = String(req.params.id || '');
+    const partNumber = Number(req.params.partId || 1);
+    const { action, currentState = 'DRAFT', area = 'DAMAC Hills 2', reason } = (req.body || {}) as {
+      action?: CampaignPartAction['type'];
+      currentState?: CampaignPartState;
+      area?: string;
+      reason?: string;
+    };
+
+    if (!action) {
+      throw new AppError('action is required', 400);
+    }
+
+    const baseCtx = createInitialCampaignPart({ campaignId, area, partNumber });
+    const ctx = { ...baseCtx, state: currentState };
+    const result = transitionCampaignPart(ctx, { type: action, reason: reason || 'MANUAL' } as CampaignPartAction);
+    if (!result.ok) {
+      throw new AppError(result.error, 409);
+    }
+
+    res.status(200).json({ success: true, data: result });
   })
 );
 
