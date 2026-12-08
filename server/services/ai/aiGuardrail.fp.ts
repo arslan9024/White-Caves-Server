@@ -63,6 +63,13 @@ const GUARDRAIL_RULES: ViolationRule[] = [
     triggersTakeover: true,
     replacement: '[Pricing subject to market conditions and approval]',
   },
+  {
+    id: 'OFFPLAN_PROMISE',
+    pattern: /\b(guaranteed roi|roi guaranteed|guaranteed rental yield|guaranteed yield|guaranteed appreciation|guaranteed handover|handover guaranteed)\b/gi,
+    violation: 'Unauthorized off-plan ROI or handover promise',
+    triggersTakeover: true,
+    replacement: '[Projected returns and handover timelines are indicative and subject to developer terms]',
+  },
 ];
 
 /**

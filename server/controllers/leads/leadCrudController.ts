@@ -15,6 +15,7 @@ import { createLogger } from '../../utils/logger.js';
 const log = createLogger('leadCrudController');
 import { invalidateLeadCache } from '../../services/cacheInvalidation.js';
 import { triggerLeadRescore } from '../../services/ai/leadAutoRescore.js';
+import { resolveCampaignManager } from '../../services/ai/leadDeduplicator.fp.js';
 import {
   RouteRequest,
   VALID_LEAD_STATUSES,
@@ -36,7 +37,23 @@ export async function createLead(req: RouteRequest, res: Response): Promise<void
     tags,
     assignedToId,
     propertyId,
+    campaign_manager,
+    community,
   } = req.body;
+
+  const attribution = resolveCampaignManager({
+    campaignManager: typeof campaign_manager === 'string' ? campaign_manager : undefined,
+    community: typeof community === 'string' ? community : undefined,
+    tags: Array.isArray(tags) ? tags.map(String) : undefined,
+  });
+
+  const mergedTags = Array.isArray(tags) ? [...tags] : [];
+  if (attribution) {
+    const cmTag = `campaign_manager:${attribution.campaignManagerId}`;
+    const commTag = `community:${attribution.community}`;
+    if (!mergedTags.includes(cmTag)) mergedTags.push(cmTag);
+    if (!mergedTags.includes(commTag)) mergedTags.push(commTag);
+  }
 
   validate(req.body, {
     name: rules.requiredStringWithMax('Lead name', 255),
@@ -63,7 +80,7 @@ export async function createLead(req: RouteRequest, res: Response): Promise<void
       budget: budget ? parseFloat(budget) : null,
       score: score ? Math.max(0, Math.min(100, parseInt(String(score), 10) || 0)) : 0,
       notes: notes ? sanitizeString(notes) : null,
-      tags: (tags || []).map((t: unknown) =>
+      tags: mergedTags.map((t: unknown) =>
         typeof t === 'string' ? sanitizeString(t) : String(t)
       ),
       assignedToId: assignedToId || null,
@@ -148,7 +165,23 @@ export async function updateLead(req: RouteRequest, res: Response): Promise<void
     tags,
     assignedToId,
     propertyId,
+    campaign_manager,
+    community,
   } = req.body;
+
+  const attribution = resolveCampaignManager({
+    campaignManager: typeof campaign_manager === 'string' ? campaign_manager : undefined,
+    community: typeof community === 'string' ? community : undefined,
+    tags: Array.isArray(tags) ? tags.map(String) : undefined,
+  });
+
+  const mergedTags = Array.isArray(tags) ? [...tags] : [];
+  if (attribution) {
+    const cmTag = `campaign_manager:${attribution.campaignManagerId}`;
+    const commTag = `community:${attribution.community}`;
+    if (!mergedTags.includes(cmTag)) mergedTags.push(cmTag);
+    if (!mergedTags.includes(commTag)) mergedTags.push(commTag);
+  }
 
   validate(req.body, {
     name: rules.optionalStringWithMax('Lead name', 255),

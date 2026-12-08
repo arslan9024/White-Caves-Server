@@ -54,6 +54,9 @@ const COMMUNITY_ALIASES: Record<string, string> = {
   akoya: 'DAMAC_HILLS_2',
   'اكويا': 'DAMAC_HILLS_2',
   'داماك هيلز': 'DAMAC_HILLS_2',
+  'the valley': 'THE_VALLEY',
+  'the valley by emaar': 'THE_VALLEY',
+  'ذا فالي': 'THE_VALLEY',
   jvc: 'JVC',
   'jumeirah village circle': 'JVC',
   'business bay': 'BUSINESS_BAY',
@@ -157,4 +160,55 @@ export function deduplicateLeads(
   }
 
   return [...map.values()];
+}
+
+export type CampaignAttribution = {
+  campaignManagerId: 'dina-colson' | 'yamina-belkasem';
+  campaignManagerName: 'Dina Colson' | 'Yamina Belkasem';
+  community: 'the-valley' | 'damac-hills-2';
+};
+
+/**
+ * Resolve AI Campaign Manager attribution from UTM/campaign tags or community slug.
+ * Returns null when no dedicated campaign manager matches (caller falls back to default).
+ */
+export function resolveCampaignManager(input: {
+  campaignManager?: string;
+  community?: string;
+  tags?: string[];
+}): CampaignAttribution | null {
+  const tokens = [
+    input.campaignManager ?? '',
+    input.community ?? '',
+    ...(input.tags ?? []),
+  ]
+    .join(' ')
+    .toLowerCase();
+
+  if (
+    tokens.includes('dina-colson') ||
+    tokens.includes('the-valley') ||
+    tokens.includes('the valley')
+  ) {
+    return {
+      campaignManagerId: 'dina-colson',
+      campaignManagerName: 'Dina Colson',
+      community: 'the-valley',
+    };
+  }
+
+  if (
+    tokens.includes('yamina-belkasem') ||
+    tokens.includes('damac-hills-2') ||
+    tokens.includes('damac hills 2') ||
+    tokens.includes('akoya')
+  ) {
+    return {
+      campaignManagerId: 'yamina-belkasem',
+      campaignManagerName: 'Yamina Belkasem',
+      community: 'damac-hills-2',
+    };
+  }
+
+  return null;
 }
