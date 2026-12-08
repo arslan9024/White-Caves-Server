@@ -29,10 +29,7 @@ import {
   agentRunner,
   TaskDelegationRequest,
 } from '../agents/engine/AgentRunner.js';
-import {
-  getDirectorJobResponsibilities,
-  ZOE_COO_JOB_RESPONSIBILITIES,
-} from '../agents/registry/sanctumJobResponsibilities.js';
+import { getDirectorJobResponsibilities, getManagerJobResponsibilities, ZOE_COO_JOB_RESPONSIBILITIES } from '../agents/registry/sanctumJobResponsibilities.js';
 
 const router = Router();
 const standbyManagers: AgentNode[] = [];
@@ -91,7 +88,10 @@ router.get('/agents/:id', (req: Request, res: Response) => {
   if (!agent) {
     return res.status(404).json({ error: `Agent '${agentId}' not found in Sanctum Hierarchy.` });
   }
-  return res.json({ agent });
+  const jobResponsibilities = agent.id === 'zoe' ? ZOE_COO_JOB_RESPONSIBILITIES
+    : agent.tier === 'DIRECTOR' ? getDirectorJobResponsibilities(agent.code) ?? null
+    : agent.tier === 'MANAGER' ? getManagerJobResponsibilities(agent.code) ?? null : null;
+  return res.json({ agent: { ...agent, jobResponsibilities } });
 });
 
 // ── GET /api/sanctum/departments ─────────────────────────────────────────────
@@ -110,10 +110,12 @@ router.get('/departments', (_req: Request, res: Response) => {
     },
     managers: dept.managers.map((m: any) => ({
       id: m.id,
+      code: m.code,
       name: m.name,
       roleTitle: m.roleTitle,
       slot: m.slot,
       capabilities: m.capabilities,
+      jobResponsibilities: getManagerJobResponsibilities(m.code) ?? null,
     })),
   }));
 

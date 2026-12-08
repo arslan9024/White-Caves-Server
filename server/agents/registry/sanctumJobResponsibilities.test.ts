@@ -2,7 +2,9 @@ import { describe, it, expect } from 'vitest';
 import {
   ZOE_COO_JOB_RESPONSIBILITIES,
   DIRECTOR_JOB_RESPONSIBILITIES,
+  MANAGER_JOB_RESPONSIBILITIES,
   getDirectorJobResponsibilities,
+  getManagerJobResponsibilities,
 } from './sanctumJobResponsibilities.js';
 
 describe('sanctumJobResponsibilities', () => {
@@ -27,6 +29,26 @@ describe('sanctumJobResponsibilities', () => {
       expect(entry?.slaTargets.length).toBeGreaterThanOrEqual(1);
       expect(entry?.dmsOwnership).toContain(dept);
       expect(entry?.tmsOwnership.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('defines all 108 Managers (MGR-01-1..MGR-12-9) with deliverables, SLAs, and DMS/TMS ownership', () => {
+    const keys = Object.keys(MANAGER_JOB_RESPONSIBILITIES);
+    expect(keys).toHaveLength(108);
+    for (let d = 1; d <= 12; d++) {
+      const dept = `DEPT-${String(d).padStart(2, '0')}`;
+      const dir = `DIR-${String(d).padStart(2, '0')}`;
+      for (let m = 1; m <= 9; m++) {
+        const mgrCode = `MGR-${String(d).padStart(2, '0')}-${m}`;
+        const entry = getManagerJobResponsibilities(mgrCode);
+        expect(entry).toBeDefined();
+        expect(entry?.deptCode).toBe(dept);
+        expect(entry?.dirCode).toBe(dir);
+        expect(entry?.coreDeliverables.length).toBeGreaterThanOrEqual(2);
+        expect(entry?.slaTargets.length).toBeGreaterThanOrEqual(1);
+        expect(entry?.dmsOwnership).toContain(mgrCode);
+        expect(entry?.tmsOwnership.length).toBeGreaterThan(0);
+      }
     }
   });
 });

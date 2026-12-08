@@ -1,7 +1,9 @@
 /**
- * sanctumJobResponsibilities.ts — Canonical Job Responsibilities for AI Zoe (COO)
- * and the 12 Department Directors (DIR-01..DIR-12) in the 1-12-108 Sovereign Mesh.
+ * sanctumJobResponsibilities.ts — Canonical Job Responsibilities for AI Zoe (COO),
+ * the 12 Department Directors (DIR-01..DIR-12), and all 108 Managers (MGR-01-1..MGR-12-9)
+ * in the 1-12-108 Sovereign Mesh.
  */
+import { SANCTUM_DEPARTMENTS } from './aiccHierarchy.js';
 
 export interface CooJobResponsibilities {
   mandate: string;
@@ -16,6 +18,19 @@ export interface DirectorJobResponsibilities {
   deptCode: string;
   dirCode: string;
   directorName: string;
+  domainMandate: string;
+  coreDeliverables: string[];
+  slaTargets: string[];
+  dmsOwnership: string;
+  tmsOwnership: string;
+}
+
+export interface ManagerJobResponsibilities {
+  mgrCode: string;
+  deptCode: string;
+  dirCode: string;
+  managerName: string;
+  roleTitle: string;
   domainMandate: string;
   coreDeliverables: string[];
   slaTargets: string[];
@@ -232,4 +247,56 @@ export function getDirectorJobResponsibilities(
   return Object.values(DIRECTOR_JOB_RESPONSIBILITIES).find(
     (d) => d.deptCode.toUpperCase() === normalized
   );
+}
+
+function buildManagerResponsibilities(): Record<string, ManagerJobResponsibilities> {
+  const registry: Record<string, ManagerJobResponsibilities> = {};
+  for (const dept of SANCTUM_DEPARTMENTS) {
+    const dirResp = DIRECTOR_JOB_RESPONSIBILITIES[dept.director.code];
+    for (const mgr of dept.managers) {
+      const caps = mgr.capabilities.length > 0 ? mgr.capabilities.join(', ') : mgr.roleTitle;
+      registry[mgr.code] = {
+        mgrCode: mgr.code,
+        deptCode: dept.deptCode,
+        dirCode: dept.director.code,
+        managerName: mgr.name,
+        roleTitle: mgr.roleTitle,
+        domainMandate: `Execute ${mgr.roleTitle} operations for ${dept.name} (${dept.deptCode}) under ${dept.director.name} (${dept.director.code}), governing 12 Assistant Managers and 108 Supervisors.`,
+        coreDeliverables: [
+          `Deliver ${caps} workflows within ${mgr.slaResponseMinutes}m SLA`,
+          `Supervise 12 Assistant Managers & 108 Supervisors in ${mgr.code} unit`,
+          dirResp
+            ? `Report weekly KPIs to ${dirResp.directorName} (${dirResp.dirCode})`
+            : `Report weekly KPIs to ${dept.director.name} (${dept.director.code})`,
+        ],
+        slaTargets: [
+          `<= ${mgr.slaResponseMinutes} min response SLA`,
+          '>= 99.0% unit task routing accuracy',
+        ],
+        dmsOwnership: `${dept.deptCode} / ${mgr.code} Division (12 Assistant Managers, 108 Supervisors)`,
+        tmsOwnership: `${mgr.roleTitle} (${caps}) task collections`,
+      };
+    }
+  }
+  return registry;
+}
+
+export const MANAGER_JOB_RESPONSIBILITIES: Record<string, ManagerJobResponsibilities> =
+  buildManagerResponsibilities();
+
+export function getManagerJobResponsibilities(
+  codeOrId: string
+): ManagerJobResponsibilities | undefined {
+  const normalized = codeOrId.trim().toUpperCase();
+  if (MANAGER_JOB_RESPONSIBILITIES[normalized]) {
+    return MANAGER_JOB_RESPONSIBILITIES[normalized];
+  }
+  const lower = codeOrId.trim().toLowerCase();
+  for (const dept of SANCTUM_DEPARTMENTS) {
+    const found = dept.managers.find((m) => m.id.toLowerCase() === lower);
+    if (found) {
+      return MANAGER_JOB_RESPONSIBILITIES[found.code];
+    }
+  }
+  return undefined;
 }
