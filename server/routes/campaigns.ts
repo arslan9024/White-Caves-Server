@@ -168,6 +168,22 @@ router.post(
     campaignTelemetryCollector.updatePart(telemetryKey, { status: 'RUNNING' });
 
     let recipients = getDh2PartRecipients(part, 'resume', limit);
+    if (part === '1') {
+      campaignTelemetryCollector.updatePart('part1', {
+        status: 'COMPLETED',
+        queued: recipients.length,
+      });
+      res.status(200).json({
+        success: true,
+        data: {
+          part,
+          mode: 'SHEET_SYNC_ONLY',
+          iceColdLeadsCount: recipients.length,
+          status: 'COMPLETED',
+        },
+      });
+      return;
+    }
     if (part === '7' && recipients.length === 0) {
       const part7Result = await runDh2Part7ImranSync({
         dryRun: Boolean(dryRun),
