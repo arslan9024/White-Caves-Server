@@ -2,7 +2,7 @@ import logger from '../../utils/logger.js';
 import { PRIMARY_MASTER_PHONE } from './leasingSimOutreachFormula.js';
 import { isPrimaryMasterAccount, normalizePhoneDigits } from './lindaPoolAccountsConfig.js';
 import { DH2_LANDLORD_TEMPLATES } from './dh2LandlordReplyVaultSync.js';
-import { isDubaiBusinessHours, isFridayPrayerPause, rotateTemplate } from './anti-ban/index.js';
+import { isDubaiBusinessHours, isFridayPrayerPause, rotateTemplate, simulateTyping } from './anti-ban/index.js';
 import { NinaLandlordCampaignService } from '../nina/ninaLandlordCampaignService.js';
 import { computeSimWarmupPolicy, isPhoneSuppressed, scheduleHunter3TouchCadence } from './dh2OutreachGovernanceService.js';
 import {
@@ -203,6 +203,7 @@ export async function executeLindaOutreachHelper(pool: any, input: {
         if (typeof engine.sendPresenceUpdate === 'function') {
           await engine.sendPresenceUpdate('composing', jid || cleanTo).catch(() => undefined);
         }
+        await simulateTyping(engine, jid || cleanTo, message.length);
         await engine.sendMessage(cleanTo, message);
         outbox.transition(campaignId, cleanTo, 'SENT');
         consecutiveRateLimitErrors = 0;
