@@ -1,0 +1,66 @@
+import { describe, expect, it } from 'vitest';
+import {
+  normalizeAkoyaEmail,
+  normalizeAkoyaPhone,
+  runAkoyaLeadHygiene,
+} from './akoyaLeadHygiene.fp.js';
+
+describe('akoyaLeadHygiene.fp — SANCTUM-D2-OPS Hygiene & Tiering', () => {
+  it('normalizes E.164 phones and quarantines invalid placeholders', () => {
+    expect(normalizeAkoyaPhone('971|501234567')).toBe('+971501234567');
+    expect(normalizeAkoyaPhone('0501234567')).toBe('+971501234567');
+    expect(normalizeAkoyaPhone('00971501234567')).toBe('+971501234567');
+    expect(normalizeAkoyaPhone('0')).toBeNull();
+    expect(normalizeAkoyaPhone('971')).toBeNull();
+    expect(normalizeAkoyaPhone('.')).toBeNull();
+  });
+
+  it('fixes email typos and strips 0 placeholders', () => {
+    expect(normalizeAkoyaEmail(' Owner@GMIL.COM ')).toBe('owner@gmail.com');
+    expect(normalizeAkoyaEmail('0')).toBeNull();
+  });
+
+  it('deduplicates co-owners, tags Portfolio_Owner, and ranks Tier 1/2/3', () => {
+    const res = runAkoyaLeadHygiene([
+      {
+        upid: 'D2-TH-507',
+        sdNumber: 'SD507',
+        ownerId: 'OWN-1',
+        ownerName: 'Saeed Alzaabi',
+        cluster: 'Vardon',
+        unitStatus: 'Vacant',
+        phone: '971|501112233',
+      },
+      {
+        upid: 'D2-TH-507',
+        sdNumber: 'SD507',
+        ownerId: 'OWN-1',
+        ownerName: 'Saeed Alzaabi',
+        cluster: 'Vardon',
+        unitStatus: 'Vacant',
+        phone: '0501112233',
+      },
+      {
+        upid: 'D2-TH-508',
+        sdNumber: 'SD508',
+        ownerId: 'OWN-1',
+        ownerName: 'Saeed Alzaabi',
+        cluster: 'Vardon',
+        unitStatus: 'Rented',
+        phone: '+447700900123',
+      },
+      {
+        upid: 'D2-TH-999',
+        phone: '0',
+        email: '0',
+      },
+    ]);
+
+    expect(res.dedupedCount).toBe(1);
+    expect(res.quarantined).toHaveLength(1);
+    expect(res.cleanLeads).toHaveLength(2);
+    expect(res.cleanLeads[0].tier).toBe('TIER_1');
+    expect(res.cleanLeads[0].isPortfolioOwner).toBe(true);
+    expect(res.cleanLeads[1].tier).toBe('TIER_2');
+  });
+});
