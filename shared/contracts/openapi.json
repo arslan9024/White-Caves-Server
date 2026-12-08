@@ -145,6 +145,44 @@
         ]
       }
     },
+    "/api/leads": {
+      "post": {
+        "summary": "Create Lead",
+        "description": "Create a new CRM lead with optional AI campaign manager and community attribution.",
+        "tags": ["Leads"],
+        "operationId": "createLead",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "email": { "type": "string", "format": "email" },
+                  "phone": { "type": "string" },
+                  "source": { "type": "string" },
+                  "campaign_manager": {
+                    "type": "string",
+                    "description": "Optional AI campaign manager slug (e.g. dina-colson, yamina-belkasem)."
+                  },
+                  "community": {
+                    "type": "string",
+                    "description": "Optional community slug (e.g. the-valley, damac-hills-2)."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Lead created successfully"
+          }
+        }
+      }
+    },
     "/chatbot/conversations/{conversationId}/score-lead": {
       "post": {
         "summary": "Score Lead Quality",
