@@ -1,4 +1,10 @@
 // server/services/nina/ninaFreeGreetingGenerator.ts
+import {
+  classifyLeadNameCulture,
+  classifyLeadPhone,
+  type LeadNameCulture,
+  type LeadPhoneRegion,
+} from '../whatsapp/akoyaLeadHygiene.fp.js';
 
 export const FALLBACK_GREETING_TEMPLATES: readonly string[] = [
   "Hello, hope you're having a great day!",
@@ -91,6 +97,36 @@ async function callFreeLlmVariations(
   } catch {
     return [...fallback];
   }
+}
+
+export interface NinaGreetingContext {
+  nameCulture: LeadNameCulture;
+  phoneRegion: LeadPhoneRegion;
+  isUaePhone: boolean;
+  greeting: string;
+}
+
+export function buildNinaGreetingContext(input: {
+  name?: string;
+  phoneE164?: string | null;
+}): NinaGreetingContext {
+  const nameCulture = classifyLeadNameCulture(input.name);
+  const phoneMeta = classifyLeadPhone(input.phoneE164 ?? null);
+  const preferSalam =
+    nameCulture === 'ARABIC_MUSLIM' ||
+    nameCulture === 'SOUTH_ASIAN_MUSLIM' ||
+    (nameCulture === 'UNKNOWN' && (phoneMeta.isUae || phoneMeta.region === 'GCC'));
+
+  const greeting = preferSalam
+    ? "Salam, hope you're doing well today!"
+    : "Hello, hope you're having a great day!";
+
+  return {
+    nameCulture,
+    phoneRegion: phoneMeta.region,
+    isUaePhone: phoneMeta.isUae,
+    greeting,
+  };
 }
 
 export async function generateFreeLlmGreetings(count = 5): Promise<string[]> {

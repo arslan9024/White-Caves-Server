@@ -7,6 +7,12 @@
 import { AKOYA_PMS_SHEET_ID } from '../google/aiSaritaSheetsService.js';
 import { createAkoyaSheetsClient } from './dh2AkoyaSheetIngestor.js';
 import { normalizeOwnerPhone } from './outreach/OwnerPhoneNormalizer.js';
+import {
+  classifyLeadNameCulture,
+  classifyLeadPhone,
+  type LeadNameCulture,
+  type LeadPhoneRegion,
+} from './akoyaLeadHygiene.fp.js';
 
 export type Dh2CampaignSegment = 'LANDLORD_RETENTION_RENEWAL' | 'TENANT_FOLLOW_UP';
 
@@ -21,6 +27,9 @@ export interface Dh2SegmentedContact {
   daysToExpiry?: number;
   source: 'DB_Owners' | 'DB_Properties' | 'Henry_DH2_Tenancy';
   optedOut: boolean;
+  isUaePhone?: boolean;
+  phoneRegion?: LeadPhoneRegion;
+  nameCulture?: LeadNameCulture;
 }
 
 export interface Dh2SyncSummary {
@@ -114,10 +123,14 @@ export function segmentDh2Rows(input: {
       if (seen.has(key)) continue;
       seen.add(key);
 
+      const e164 = `+${norm.digits}`;
+      const phoneMeta = classifyLeadPhone(e164);
+      const nameCulture = classifyLeadNameCulture(name);
+
       const contact: Dh2SegmentedContact = {
         segment,
         phone: norm.digits,
-        e164: `+${norm.digits}`,
+        e164,
         name: name.trim() || (segment === 'LANDLORD_RETENTION_RENEWAL' ? 'Landlord' : 'Tenant'),
         cluster: cluster.trim() || 'DAMAC Hills 2',
         bedrooms: bedrooms.trim() || undefined,
@@ -125,6 +138,9 @@ export function segmentDh2Rows(input: {
         daysToExpiry: daysUntil(leaseExpiryDate.trim()),
         source,
         optedOut: false,
+        isUaePhone: phoneMeta.isUae,
+        phoneRegion: phoneMeta.region,
+        nameCulture,
       };
 
       if (segment === 'LANDLORD_RETENTION_RENEWAL') landlords.push(contact);
