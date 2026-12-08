@@ -5,7 +5,7 @@ import type {
 } from '../services/whatsapp/campaignTelemetryCollector.service.js';
 
 export type CliFilterMode = 'ALL' | 'ERRORS' | 'PART1' | 'PART6';
-export type CliMenuPage = 'HOME' | 'WHATSAPP' | 'CAMPAIGNS' | 'SERVER' | 'WHITE_CAVES';
+export type CliMenuPage = 'HOME' | 'WHATSAPP' | 'CAMPAIGNS' | 'SERVER' | 'WHITE_CAVES' | 'WHITE_CAVES_HQ' | 'AICC_SANCTUM';
 
 export interface DevCliRenderState {
   port: number;

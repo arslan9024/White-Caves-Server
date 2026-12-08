@@ -163,7 +163,7 @@ export class DevCliDashboardService {
               idx >= 0 && idx < telemetry.accounts.length
                 ? telemetry.accounts[idx].phoneNumber
                 : target;
-            const res = await lindaMultiSimPool.requestPairingCode(resolvedTarget);
+            const res = await lindaMultiSimPool.requestAccountPairingCode(resolvedTarget);
             this.pushLog({
               channel: 'WHATSAPP',
               level: 'INFO',
@@ -309,11 +309,11 @@ export class DevCliDashboardService {
       if (digit === '8') return this.executeCommand('filter err');
       if (digit === '9') {
         this.navigateToMenu('WHITE_CAVES');
-        void import('../prisma/client.js')
+        void import('../database.js')
           .then(({ prisma }) => prisma.organizationDivision.findMany({ include: { organization: true }, orderBy: { code: 'asc' } }))
           .then((divs) => {
             if (divs.length > 0) {
-              divs.forEach((d, idx) => {
+              divs.forEach((d: any, idx: number) => {
                 this.pushLog({
                   channel: 'SERVER',
                   level: 'INFO',
@@ -379,11 +379,11 @@ export class DevCliDashboardService {
               level: 'INFO',
               message: `Fleet Summary: ${telemetry.poolSize} accounts | ${telemetry.connectedCount} online | ${disconnectedCount} disconnected | Active: ${telemetry.activeAccount ?? 'none'}`,
             });
-            telemetry.accounts.forEach((acc: { id: string; phoneNumber: string; simTier: string; isConnected: boolean; status: string }, idx: number) => {
+            telemetry.accounts.forEach((acc, idx: number) => {
               this.pushLog({
                 channel: 'WHATSAPP',
                 level: acc.isConnected ? 'INFO' : 'WARN',
-                message: `  [${idx + 1}] ${acc.phoneNumber} (${acc.simTier}) — ${acc.isConnected ? 'ONLINE' : 'DISCONNECTED'} [${acc.status}]`,
+                message: `  [${idx + 1}] ${acc.phoneNumber} (${acc.simTier}) — ${acc.isConnected ? 'ONLINE' : 'DISCONNECTED'}`,
               });
             });
           })

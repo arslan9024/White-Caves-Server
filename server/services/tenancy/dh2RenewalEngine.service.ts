@@ -6,7 +6,7 @@
  * and enforces AEG-043-P area/cluster-only privacy in initial outreach.
  */
 
-import { prisma } from '../../db/prisma.js';
+import { prisma } from '../../database.js';
 import { calculateNoticeDeadline } from '../compliance/reraRenewalMath.fp.js';
 
 export type Dh2RenewalStage =

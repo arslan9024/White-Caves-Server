@@ -5,7 +5,7 @@
  */
 
 import { google, sheets_v4 } from 'googleapis';
-import { prisma } from '../../db/prisma.js';
+import { prisma } from '../../database.js';
 import { normalizeContactPhone, type LeadRole } from './contactNormalizer.fp.js';
 import { resolveAgentRouting } from './agentRouter.fp.js';
 

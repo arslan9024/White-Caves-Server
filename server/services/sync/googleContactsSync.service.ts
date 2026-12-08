@@ -6,7 +6,7 @@
  */
 
 import { google, people_v1 } from 'googleapis';
-import { prisma } from '../../db/prisma.js';
+import { prisma } from '../../database.js';
 import {
   normalizeGooglePerson,
   type GooglePersonPayload,
