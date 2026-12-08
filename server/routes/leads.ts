@@ -38,6 +38,11 @@ import {
   importLeadsFile,
   bulkImportLeads,
 } from '../controllers/leads/index.js';
+import {
+  syncGoogleContacts,
+  syncSheets,
+  getDh2Renewals,
+} from '../controllers/leads/syncAndRenewalController.js';
 
 const router = Router();
 
@@ -60,6 +65,11 @@ router.post('/batch-rescore', requirePermission('manage_leads'), asyncHandler(ba
 router.post('/import/file', requirePermission('manage_leads'), importUpload.single('file'), asyncHandler(importLeadsFile));
 router.post('/bulk-import', requirePermission('manage_leads'), asyncHandler(bulkImportLeads));
 router.post('/bulk-action', requirePermission('manage_leads'), asyncHandler(executeBulkAction));
+
+// ─── Live Sync & DH2 Renewal Engine (AEG-051) ───────────────────────────
+router.post('/sync/google-contacts', requirePermission('manage_leads'), asyncHandler(syncGoogleContacts));
+router.post('/sync/sheets', requirePermission('manage_leads'), asyncHandler(syncSheets));
+router.get('/dh2-renewals', requirePermission('view_leads'), asyncHandler(getDh2Renewals));
 
 // ─── Public Capture & Core Creation ─────────────────────────────────────
 router.post('/from-search', asyncHandler(createLeadFromSearch));
