@@ -29,6 +29,10 @@ import {
   agentRunner,
   TaskDelegationRequest,
 } from '../agents/engine/AgentRunner.js';
+import {
+  getDirectorJobResponsibilities,
+  ZOE_COO_JOB_RESPONSIBILITIES,
+} from '../agents/registry/sanctumJobResponsibilities.js';
 
 const router = Router();
 const standbyManagers: AgentNode[] = [];
@@ -98,9 +102,11 @@ router.get('/departments', (_req: Request, res: Response) => {
     color: dept.color,
     director: {
       id: dept.director.id,
+      code: dept.director.code,
       name: dept.director.name,
       roleTitle: dept.director.roleTitle,
       slaResponseMinutes: dept.director.slaResponseMinutes,
+      jobResponsibilities: getDirectorJobResponsibilities(dept.director.code) ?? null,
     },
     managers: dept.managers.map((m: any) => ({
       id: m.id,
@@ -111,7 +117,15 @@ router.get('/departments', (_req: Request, res: Response) => {
     })),
   }));
 
-  res.json({ coo: { id: ZOE_COO.id, name: ZOE_COO.name, roleTitle: ZOE_COO.roleTitle }, departments: tree });
+  res.json({
+    coo: {
+      id: ZOE_COO.id,
+      name: ZOE_COO.name,
+      roleTitle: ZOE_COO.roleTitle,
+      jobResponsibilities: ZOE_COO_JOB_RESPONSIBILITIES,
+    },
+    departments: tree,
+  });
 });
 
 // ── POST /api/sanctum/delegate ───────────────────────────────────────────────
