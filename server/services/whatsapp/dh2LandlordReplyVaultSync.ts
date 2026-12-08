@@ -36,7 +36,11 @@ export const DH2_CLUSTERS = [
 ];
 
 export const DH2_LANDLORD_TEMPLATES = [
-  "Hello, hope you're having a great day! May I ask if your property is available for rent or sale?",
+  "Hello, hope you're having a great day!",
+];
+
+export const DH2_PART9_AVAILABILITY_TEMPLATES = [
+  'May I ask if your property is available for rent or sale?',
 ];
 
 const NEGATIVE_REPLY_RE =
