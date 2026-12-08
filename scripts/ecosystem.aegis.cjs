@@ -3,6 +3,21 @@
  * Launches White-Caves-Server (:5000) and Cloudflare Tunnel (1c455631-5076-4685-aa69-64fed903b346)
  * with exponential backoff restarts and single-instance port safety.
  */
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+
+try {
+  const frontendDir = path.resolve(__dirname, '..', '..', 'White-Caves-Frontend');
+  spawnSync('npx', ['tsx', 'scripts/syncCloudflaredIngress.ts'], {
+    cwd: frontendDir,
+    stdio: 'inherit',
+    shell: true,
+    timeout: 8000,
+  });
+} catch {
+  // Non-blocking preflight: never prevent PM2 from booting the stack
+}
+
 module.exports = {
   apps: [
     {

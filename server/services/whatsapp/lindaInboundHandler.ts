@@ -17,6 +17,16 @@ export async function handleInboundWhatsAppMessage(this: any, account: PoolAccou
       return { ignoredGroupOrBroadcast: true, fromPhone };
     }
 
+    // 0.5 Jen Wang (Google Contacts) auto-lookup / upsert for inbound WhatsApp lead phone
+    const rawLeadPhone = String(senderPhone || fromPhone || '').replace(/@(c\.us|s\.whatsapp\.net|lid)$/i, '').trim();
+    if (rawLeadPhone) {
+      import('../nina/ninaGoogleContactsLabelSync.js')
+        .then(({ findOrUpsertLeadContact }) => findOrUpsertLeadContact({ phone: rawLeadPhone }))
+        .catch((err: any) => {
+          log?.warn?.('[JenWang] Linda WhatsApp contact sync skipped:', err?.message);
+        });
+    }
+
     // 1. Universal Broker & Co-Hunting Interceptor (Nina & Linda Option A)
     // Evaluates across ALL lines (Primary Master +971505760056, Master Closer +971563616136, Hunter 04 +971589969886,
     // and all other master/hunter SIM lines) whenever ANY agent, broker, or colleague shares owner/client contacts or inquiries.

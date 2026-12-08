@@ -176,6 +176,13 @@ export async function dispatchDianaCampaign(
         html,
       });
       results.push({ email: recipient.email, status: 'SENT', messageId: info.messageId });
+      import('./nina/ninaGoogleContactsLabelSync.js')
+        .then(({ findOrUpsertLeadContact }) =>
+          findOrUpsertLeadContact({ name: recipient.ownerName, email: recipient.email })
+        )
+        .catch(() => {
+          // Non-blocking: Google Contacts sync failure must not interrupt email campaign delivery
+        });
     } catch (err: any) {
       results.push({
         email: recipient.email,

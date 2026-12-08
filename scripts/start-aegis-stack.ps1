@@ -36,7 +36,19 @@ function Start-TunnelProcess {
   return Start-Process -FilePath "cloudflared" -ArgumentList "tunnel", "run", $TunnelId -PassThru -NoNewWindow
 }
 
+function Sync-TunnelIngressPort {
+  $syncScript = Join-Path (Split-Path -Parent $ServerRoot) "White-Caves-Frontend\scripts\syncCloudflaredIngress.ts"
+  if (Test-Path $syncScript) {
+    try {
+      & npx.cmd tsx $syncScript | Out-Host
+    } catch {
+      Write-Host "[AEGIS] Non-blocking tunnel port sync warning: $_" -ForegroundColor DarkYellow
+    }
+  }
+}
+
 $serverProc = Start-ServerProcess
+Sync-TunnelIngressPort
 $tunnelProc = Start-TunnelProcess
 $backoffSec = 2
 

@@ -99,13 +99,68 @@ export function segmentDh2Rows(input: {
   let skippedInvalid = 0;
   let skippedOptOut = 0;
 
+  const propertyByPNumber = new Map<string, { cluster: string; bedrooms: string }>();
+  if (input.propertiesRows.length > 1) {
+    const propHeader = input.propertiesRows[0].map((h) => String(h || '').trim().toLowerCase());
+    const pNumIdx = propHeader.indexOf('p-number');
+    const buildingIdx = propHeader.indexOf('building');
+    const roomsIdx = propHeader.indexOf('rooms');
+    if (pNumIdx !== -1) {
+      for (const row of input.propertiesRows.slice(1)) {
+        const pNum = String(row[pNumIdx] || '').trim();
+        if (!pNum) continue;
+        propertyByPNumber.set(pNum, {
+          cluster: String((buildingIdx !== -1 ? row[buildingIdx] : '') || '').trim() || 'DAMAC Hills 2',
+          bedrooms: String((roomsIdx !== -1 ? row[roomsIdx] : '') || '').trim(),
+        });
+      }
+    }
+  }
+
   const ingest = (
     rows: string[][],
     segment: Dh2CampaignSegment,
     source: Dh2SegmentedContact['source']
   ) => {
+    if (rows.length <= 1) return;
+    const header = rows[0].map((h) => String(h || '').trim().toLowerCase());
+    const isAkoyaPmsFormat = header.includes('p-number') || header.includes('mobile');
+
+    const pNumIdx = header.indexOf('p-number');
+    const nameIdx = header.indexOf('name');
+    const mobileIdx = header.indexOf('mobile');
+    const phoneIdx = header.indexOf('phone');
+    const secMobileIdx = header.indexOf('secondary mobile');
+    const statusIdx = header.indexOf('responses status');
+    const expiryIdx = header.indexOf('tenancy contract dates');
+
     for (const row of rows.slice(1)) {
-      const [name = '', rawPhone = '', cluster = 'DAMAC Hills 2', bedrooms = '', leaseExpiryDate = '', status = ''] = row;
+      let name = '';
+      let rawPhone = '';
+      let cluster = 'DAMAC Hills 2';
+      let bedrooms = '';
+      let leaseExpiryDate = '';
+      let status = '';
+
+      if (isAkoyaPmsFormat) {
+        const pNum = pNumIdx !== -1 ? String(row[pNumIdx] || '').trim() : '';
+        const prop = pNum ? propertyByPNumber.get(pNum) : undefined;
+        name = nameIdx !== -1 ? String(row[nameIdx] || '') : '';
+        cluster = prop?.cluster || 'DAMAC Hills 2';
+        bedrooms = prop?.bedrooms || '';
+        leaseExpiryDate = expiryIdx !== -1 ? String(row[expiryIdx] || '') : '';
+        status = statusIdx !== -1 ? String(row[statusIdx] || '') : '';
+
+        const candidates = [
+          mobileIdx !== -1 ? String(row[mobileIdx] || '') : '',
+          phoneIdx !== -1 ? String(row[phoneIdx] || '') : '',
+          secMobileIdx !== -1 ? String(row[secMobileIdx] || '') : '',
+        ].filter((v) => v.trim() && v.trim() !== '0');
+        rawPhone = candidates[0] || '';
+      } else {
+        [name = '', rawPhone = '', cluster = 'DAMAC Hills 2', bedrooms = '', leaseExpiryDate = '', status = ''] = row;
+      }
+
       if (OPT_OUT_PATTERN.test(status)) {
         skippedOptOut += 1;
         continue;
@@ -170,7 +225,7 @@ async function fetchAllSheetRows(
     const endRow = startRow + batchSize - 1;
     const res = await sheets.spreadsheets.values.get({
       spreadsheetId,
-      range: `${tabName}!A${startRow}:F${endRow}`,
+      range: `${tabName}!A${startRow}:J${endRow}`,
     });
     const batch = (res.data.values as string[][]) || [];
     if (batch.length === 0) break;

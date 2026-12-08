@@ -144,6 +144,39 @@ router.post(
     };
 
     const recipients = getDh2PartRecipients(part, 'retry-failed', limit);
+    if (!dryRun && recipients.length > 0) {
+      void executeLindaOutreachHelper(lindaMultiSimPool, {
+        recipients,
+        dryRun: false,
+        overrideQuietHours: Boolean(overrideQuietHours),
+        campaignId: getCampaignIdForPart(part),
+      })
+        .then((result) => {
+          campaignTelemetryCollector.updatePart(telemetryKey, {
+            status: 'COMPLETED',
+            sent: (result as { sentCount?: number })?.sentCount ?? recipients.length,
+          });
+        })
+        .catch((err) => {
+          campaignTelemetryCollector.updatePart(telemetryKey, {
+            status: 'FAILED',
+            lastError: err instanceof Error ? err.message : String(err),
+          });
+        });
+
+      res.status(202).json({
+        success: true,
+        data: {
+          part,
+          dryRun: false,
+          mode: 'BACKGROUND_ASYNC',
+          queued: recipients.length,
+          status: 'RUNNING',
+        },
+      });
+      return;
+    }
+
     const result = await executeLindaOutreachHelper(lindaMultiSimPool, {
       recipients,
       dryRun: Boolean(dryRun),
@@ -195,18 +228,57 @@ router.post(
 
     let recipients = getDh2PartRecipients(part, 'resume', limit);
     if (part === '1') {
-      const allPart1Leads = getDh2PartRecipients('1', 'resume', 0);
+      const { syncDh2PmsAndTenancyContacts } = await import(
+        '../services/whatsapp/dh2PmsCampaignSync.js'
+      );
+      const sync = await syncDh2PmsAndTenancyContacts();
+      let upsertedCount = 0;
+      let matchedCount = 0;
+
+      const mongooseMod = await import('mongoose');
+      if (mongooseMod.default.connection.readyState === 1 && sync.landlords.length > 0) {
+        const LeadModel = (await import('../models/Lead.js')).default;
+        const BATCH_SIZE = 1000;
+        for (let i = 0; i < sync.landlords.length; i += BATCH_SIZE) {
+          const batch = sync.landlords.slice(i, i + BATCH_SIZE);
+          const ops = batch.map((c) => ({
+            updateOne: {
+              filter: { phone: c.e164 },
+              update: {
+                $setOnInsert: {
+                  name: c.name || 'DH2 Owner',
+                  phone: c.e164,
+                  source: 'whatsapp' as const,
+                  status: 'new' as const,
+                  stage: 'inquiry' as const,
+                  preferredLocations: [c.cluster || 'DAMAC Hills 2'],
+                  tags: ['dh2-part1', 'ice-cold', 'dh2-owner'],
+                  isActive: true,
+                },
+              },
+              upsert: true,
+            },
+          }));
+          const bulkRes = await LeadModel.bulkWrite(ops, { ordered: false });
+          upsertedCount += bulkRes.upsertedCount ?? 0;
+          matchedCount += bulkRes.matchedCount ?? 0;
+        }
+      }
+
       campaignTelemetryCollector.updatePart('part1', {
         status: 'COMPLETED',
-        queued: allPart1Leads.length,
+        queued: sync.landlords.length,
       });
       res.status(200).json({
         success: true,
         data: {
           part,
-          mode: 'SHEET_SYNC_ONLY',
-          iceColdLeadsCount: allPart1Leads.length,
-          totalCount: allPart1Leads.length,
+          mode: 'SHEET_TO_MONGODB_SYNC',
+          iceColdLeadsCount: sync.landlords.length,
+          totalCount: sync.landlords.length,
+          upsertedCount,
+          matchedCount,
+          skippedInvalid: sync.skippedInvalid,
           status: 'COMPLETED',
         },
       });
@@ -257,6 +329,39 @@ router.post(
           queued: recipients.length,
         });
       }
+    }
+
+    if (!dryRun && recipients.length > 0) {
+      void executeLindaOutreachHelper(lindaMultiSimPool, {
+        recipients,
+        dryRun: false,
+        overrideQuietHours: Boolean(overrideQuietHours),
+        campaignId: getCampaignIdForPart(part),
+      })
+        .then((result) => {
+          campaignTelemetryCollector.updatePart(telemetryKey, {
+            status: 'COMPLETED',
+            sent: (result as { sentCount?: number })?.sentCount ?? recipients.length,
+          });
+        })
+        .catch((err) => {
+          campaignTelemetryCollector.updatePart(telemetryKey, {
+            status: 'FAILED',
+            lastError: err instanceof Error ? err.message : String(err),
+          });
+        });
+
+      res.status(202).json({
+        success: true,
+        data: {
+          part,
+          dryRun: false,
+          mode: 'BACKGROUND_ASYNC',
+          queued: recipients.length,
+          status: 'RUNNING',
+        },
+      });
+      return;
     }
 
     const result = await executeLindaOutreachHelper(lindaMultiSimPool, {
