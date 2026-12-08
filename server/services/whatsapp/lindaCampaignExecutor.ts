@@ -139,13 +139,14 @@ export async function executeLindaOutreachHelper(pool: any, input: {
       const eligibleHunters = nonMasterHunters.length > 0
         ? nonMasterHunters
         : pool.listPoolAccounts().filter((a: any) => !connectedHunters.length || a.isConnected);
-      const selectedSim =
-        eligibleHunters.length > 0 ? eligibleHunters[i % eligibleHunters.length].phoneNumber : null;
-      if (!selectedSim) {
+      const selectedSimAccount =
+        eligibleHunters.length > 0 ? eligibleHunters[i % eligibleHunters.length] : null;
+      const selectedSim = selectedSimAccount ? selectedSimAccount.phoneNumber : null;
+      if (!selectedSim || !selectedSimAccount) {
         plan.push({ to: cleanTo, assignedSim: 'none', delayMs, message, campaignId, isImranIsolated, status: 'rate_capped', error: 'All 9 Hunter SIMs at warmup/hourly anti-ban cap' });
         continue;
       }
-      if (isPrimaryMasterAccount({ phoneNumber: selectedSim })) {
+      if (isPrimaryMasterAccount(selectedSimAccount)) {
         plan.push({ to: cleanTo, assignedSim: selectedSim, delayMs: 0, message, campaignId, isImranIsolated, status: 'dnc_suppressed', error: 'PRIMARY_MASTER_COLD_OUTREACH_BLOCKED' });
         continue;
       }

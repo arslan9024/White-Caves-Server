@@ -25,6 +25,8 @@ export interface Dh2Part7RunResult {
   ingestedLeadIds: string[];
   dispatchedCount: number;
   dryRun: boolean;
+  syncState?: 'READY' | 'SYNCING';
+  blocker?: string | null;
   recipients: Array<{ phone: string; email?: string; ownerName?: string; cluster?: string }>;
 }
 
@@ -91,9 +93,12 @@ export async function runDh2Part7ImranSync(options: {
   let threadMessages = options.messages || [];
   let analysis: ReturnType<NinaPartnerIntelService['analyzePartnerMessages']> = {
     partnerName: 'Agent Imran',
-    partnerPhone: DH2_PART7_IMRAN_PHONE,
-    messagesAnalyzed: 0,
+    partnerPhoneE164: DH2_PART7_IMRAN_PHONE,
+    totalMessagesAnalyzed: 0,
     extractedLeads: [],
+    extractedEmails: [],
+    extractedPhones: [],
+    coHuntingSummary: { landlordsFound: 0, tenantsFound: 0, sellersFound: 0, buyersFound: 0 },
   };
   let ingestedLeadIds: string[] = [];
 
@@ -146,7 +151,7 @@ export async function runDh2Part7ImranSync(options: {
       .filter(l => Boolean(l.phoneE164))
       .slice(0, limit)
       .map(l => {
-        const leadType = l.type || 'LANDLORD';
+        const leadType = l.type && l.type !== 'UNKNOWN' ? l.type : 'LANDLORD';
         const clusterName = l.cluster || 'DAMAC Hills 2';
         const greetingName = l.ownerName || (leadType === 'TENANT' || leadType === 'BUYER' ? 'Client' : 'Property Owner');
         const customMessage = formatOutreachWithLearnedStyle(leadType, greetingName, clusterName);

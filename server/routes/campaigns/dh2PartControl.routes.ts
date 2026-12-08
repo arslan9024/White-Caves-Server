@@ -18,6 +18,7 @@ import { executeLindaOutreachHelper } from '../../services/whatsapp/lindaCampaig
 import { isWithinDubaiQuietHours } from '../../services/whatsapp/campaignGuardrails.fp.js';
 import { campaignTelemetryCollector } from '../../services/whatsapp/campaignTelemetryCollector.service.js';
 import { runDh2Part7ImranSync, DH2_PART7_CAMPAIGN_ID } from '../../services/whatsapp/dh2Part7ImranSync.service.js';
+import { dh2LeadLifecycleService } from './dh2StyleAndLifecycle.routes.js';
 import { getLearnedStyleProfile, learnStyleFromAllConversations } from '../../services/cobroke/ninaStyleLearner.service.js';
 import {
   InMemoryLeadLifecycleStore,

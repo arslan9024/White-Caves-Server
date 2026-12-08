@@ -31,7 +31,7 @@ import {
 } from '../../services/campaigns/campaignStateMachine.fp.js';
 
 const dh2LifecycleStore = new InMemoryLeadLifecycleStore();
-const dh2LeadLifecycleService = new LeadLifecycleService(dh2LifecycleStore, {
+export const dh2LeadLifecycleService = new LeadLifecycleService(dh2LifecycleStore, {
   isPart9Running: () => campaignTelemetryCollector.getSnapshot().parts.part9?.status === 'RUNNING',
   isGloballyPaused: () => process.env.LINDA_OUTREACH_PAUSED !== 'false',
   enqueueOrSendPart9: async (_leadId, phone) => {

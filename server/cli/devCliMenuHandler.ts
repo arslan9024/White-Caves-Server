@@ -217,7 +217,7 @@ export function handleCliMenuDigit(ctx: CliMenuContext, digit: string): string[]
 
     if (ctx.menuPage === 'SERVER') {
       if (digit === '1') {
-        return [`Server :${ctx.port} [ONLINE] | Filter: ${ctx.filterMode} | Logs: ${this.entries.length}`];
+        return [`Server :${ctx.port} [ONLINE] | Filter: ${ctx.filterMode}`];
       }
       if (digit === '2') return ctx.executeCommand('filter all');
       if (digit === '3') return ctx.executeCommand('filter err');

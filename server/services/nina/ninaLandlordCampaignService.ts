@@ -192,6 +192,7 @@ export class NinaLandlordCampaignService {
     senderIdentifier?: string;
     currentHourGst?: number;
     mdApprovedRunning?: boolean;
+    overrideQuietHours?: boolean;
   }): { authorized: boolean; reason: string; riskScore: number; recipientAudit: string } {
     const text = String(params.messageContent || '').trim();
     const camp = String(params.campaignId || '').toLowerCase();

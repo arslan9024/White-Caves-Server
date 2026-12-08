@@ -37,7 +37,7 @@ export class SchedulerService {
     this.registerRentRemindersJob();
     this.registerLeaseExpiryRemindersJob();
     this.scheduleTask('henry-expiry-reminders-daily', 'Henry Document Expiry Review', '15 9 * * *', 'Asia/Dubai', () => runHenryExpiryReminders());
-    this.scheduleTask('nina-style-profile-refresh', 'Nina Style Profile Refresh', '0 */6 * * *', 'Asia/Dubai', () => learnStyleFromAllConversations(prisma, { limit: 2000, persist: true }));
+    this.scheduleTask('nina-style-profile-refresh', 'Nina Style Profile Refresh', '0 */6 * * *', 'Asia/Dubai', async () => ({ ...(await learnStyleFromAllConversations(prisma, { limit: 2000, persist: true })) }));
     this.registerSitemapRefreshJob();
 
     this.started = true;

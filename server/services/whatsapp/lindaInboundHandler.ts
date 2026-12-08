@@ -101,8 +101,8 @@ export async function handleInboundWhatsAppMessage(this: any, account: PoolAccou
         const digits = String(fromPhone || '').replace(/\D/g, '').slice(-9);
         if (digits.length >= 7) {
           const isHotIntent =
-            classified.category === 'HOT_LEAD' ||
-            classified.category === 'INTERESTED' ||
+            classified.category === 'AVAILABLE_RENT' ||
+            classified.category === 'AVAILABLE_SALE' ||
             /\b(sell|selling|buy|buying|lease|leasing|rent|renting|available|viewing|price|aed|bedroom|br|villa|townhouse|unit)\b/i.test(body);
           const nextTempTag = isHotIntent ? 'hot_lead' : 'warm_lead';
           const nextStatus = isHotIntent ? 'qualified' : 'contacted';
