@@ -30,6 +30,28 @@ import { isWithinDubaiQuietHours } from '../services/whatsapp/campaignGuardrails
 import { campaignTelemetryCollector } from '../services/whatsapp/campaignTelemetryCollector.service.js';
 import { runDh2Part7ImranSync, DH2_PART7_CAMPAIGN_ID } from '../services/whatsapp/dh2Part7ImranSync.service.js';
 import { getLearnedStyleProfile, learnStyleFromAllConversations } from '../services/cobroke/ninaStyleLearner.service.js';
+import {
+  InMemoryLeadLifecycleStore,
+  LeadLifecycleService,
+} from '../services/leads/leadLifecycle.service.js';
+
+const dh2LifecycleStore = new InMemoryLeadLifecycleStore();
+const dh2LeadLifecycleService = new LeadLifecycleService(dh2LifecycleStore, {
+  isPart9Running: () => campaignTelemetryCollector.getSnapshot().parts.part9?.status === 'RUNNING',
+  isGloballyPaused: () => process.env.LINDA_OUTREACH_PAUSED !== 'false',
+  enqueueOrSendPart9: async (_leadId, phone) => {
+    if (isWithinDubaiQuietHours()) {
+      return { dispatched: false, queued: true };
+    }
+    await executeLindaOutreachHelper(lindaMultiSimPool, {
+      recipients: [{ phone }],
+      campaignId: getCampaignIdForPart('9'),
+      dryRun: false,
+      overrideQuietHours: false,
+    });
+    return { dispatched: true, queued: false };
+  },
+});
 
 const router = Router();
 
@@ -133,8 +155,7 @@ router.post(
   requirePermission('manage_marketing'),
   asyncHandler(async (req: Request, res: Response) => {
     const part = resolveDh2Part(String(req.params.part || '1'));
-    const telemetryKey =
-      part === '8' ? 'part8' : part === '7' ? 'part7' : part === '6' ? 'part6' : 'part1';
+    const telemetryKey = campaignTelemetryCollector.resolvePartKey(part);
     campaignTelemetryCollector.updatePart(telemetryKey, { status: 'PAUSED' });
 
     res.status(200).json({
@@ -154,8 +175,7 @@ router.post(
   requirePermission('manage_marketing'),
   asyncHandler(async (req: Request, res: Response) => {
     const part = resolveDh2Part(String(req.params.part || '1'));
-    const telemetryKey =
-      part === '8' ? 'part8' : part === '7' ? 'part7' : part === '6' ? 'part6' : 'part1';
+    const telemetryKey = campaignTelemetryCollector.resolvePartKey(part);
     const { dryRun = false, overrideQuietHours = true, limit = 50 } = (req.body || {}) as {
       dryRun?: boolean;
       overrideQuietHours?: boolean;
@@ -250,8 +270,7 @@ router.post(
   requirePermission('manage_marketing'),
   asyncHandler(async (req: Request, res: Response) => {
     const part = resolveDh2Part(String(req.params.part || '1'));
-    const telemetryKey =
-      part === '8' ? 'part8' : part === '7' ? 'part7' : part === '6' ? 'part6' : 'part1';
+    const telemetryKey = campaignTelemetryCollector.resolvePartKey(part);
     campaignTelemetryCollector.updatePart(telemetryKey, { status: 'PAUSED' });
 
     res.status(200).json({
@@ -262,6 +281,30 @@ router.post(
         status: 'PAUSED',
       },
     });
+  })
+);
+
+// ─── POST /api/campaigns/dh2/webhooks/read-receipt — Lead Lifecycle Hook ─
+router.post(
+  '/dh2/webhooks/read-receipt',
+  requirePermission('manage_marketing'),
+  asyncHandler(async (req: Request, res: Response) => {
+    const { leadId, phone, eventType, webhookMessageId } = (req.body || {}) as {
+      leadId?: string;
+      phone?: string;
+      eventType?: 'WHATSAPP_READ_RECEIPT' | 'DELIVERED_24H_FALLBACK';
+      webhookMessageId?: string;
+    };
+    if (!leadId || !phone || (eventType !== 'WHATSAPP_READ_RECEIPT' && eventType !== 'DELIVERED_24H_FALLBACK')) {
+      throw new AppError('leadId, phone, and valid eventType are required', 400);
+    }
+    const result = await dh2LeadLifecycleService.handleWhatsAppReadOrFallback({
+      leadId,
+      phone,
+      eventType,
+      webhookMessageId,
+    });
+    res.status(200).json({ success: true, data: result });
   })
 );
 

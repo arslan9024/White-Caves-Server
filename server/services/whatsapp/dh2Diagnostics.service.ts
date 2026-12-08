@@ -4,7 +4,7 @@ import { lindaMultiSimPool } from './LindaMultiSimPoolService.js';
 import { getOutboxSummary } from './campaignOutbox.service.js';
 import { campaignTelemetryCollector } from './campaignTelemetryCollector.service.js';
 
-export type Dh2PartNumber = '1' | '6' | '7' | '8';
+export type Dh2PartNumber = '1' | '6' | '7' | '8' | '9' | '10';
 
 export interface Dh2PartDiagnostic {
   part: Dh2PartNumber;
@@ -23,6 +23,12 @@ export interface Dh2PartDiagnostic {
 
 export function resolveDh2Part(partParam: string): Dh2PartNumber {
   const normalized = String(partParam || '').trim().toLowerCase();
+  if (normalized === '10' || normalized === 'part10' || normalized === 'part-10') {
+    return '10';
+  }
+  if (normalized === '9' || normalized === 'part9' || normalized === 'part-9') {
+    return '9';
+  }
   if (normalized === '8' || normalized === 'part8' || normalized === 'part-8') {
     return '8';
   }
@@ -36,12 +42,16 @@ export function resolveDh2Part(partParam: string): Dh2PartNumber {
 }
 
 export function getCampaignIdForPart(part: Dh2PartNumber): string {
+  if (part === '10') return 'camp-damac-hills-2-part10';
+  if (part === '9') return 'camp-damac-hills-2-part9';
   if (part === '8') return 'camp-damac-hills-2-part8';
   if (part === '7') return 'camp-damac-hills-2-part7';
   return part === '6' ? 'camp-damac-hills-2-part6' : 'camp-damac-hills-2';
 }
 
 export function getPartIdForPart(part: Dh2PartNumber): string {
+  if (part === '10') return 'part-10-price-budget';
+  if (part === '9') return 'part-9-availability-check';
   if (part === '8') return 'part-8-imran-outreach';
   if (part === '7') return 'part-7-imran-master-sync';
   return part === '6' ? 'part-6-followup-nurture' : 'part-1-discovery-greeting';
@@ -79,8 +89,7 @@ export async function diagnoseDh2Parts(parts: Dh2PartNumber[]): Promise<{
     const lastSentEntry = sentEntries[sentEntries.length - 1] as any;
     const lastFailedEntry = failedEntries[failedEntries.length - 1] as any;
 
-    const telemetryKey =
-      part === '8' ? 'part8' : part === '7' ? 'part7' : part === '6' ? 'part6' : 'part1';
+    const telemetryKey = campaignTelemetryCollector.resolvePartKey(part);
     const telemetryPart = campaignTelemetryCollector.getSnapshot().parts[telemetryKey];
     const sent = Math.max(sentEntries.length, outbox.sent, telemetryPart?.sent ?? 0);
     const failed = Math.max(failedEntries.length, outbox.failed, telemetryPart?.failed ?? 0);

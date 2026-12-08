@@ -26,6 +26,8 @@ export interface CampaignTelemetrySnapshot {
     part6: CampaignPartTelemetry;
     part7: CampaignPartTelemetry;
     part8: CampaignPartTelemetry;
+    part9: CampaignPartTelemetry;
+    part10: CampaignPartTelemetry;
     [key: string]: CampaignPartTelemetry;
   };
 }
@@ -55,6 +57,8 @@ export class CampaignTelemetryCollector extends EventEmitter {
     part6: createDefaultPart('part-6-followup-nurture', 'camp-damac-hills-2-part6'),
     part7: createDefaultPart('part-7-imran-master-sync', 'camp-damac-hills-2-part7'),
     part8: createDefaultPart('part-8-imran-outreach', 'camp-damac-hills-2-part8'),
+    part9: createDefaultPart('part-9-availability-check', 'camp-damac-hills-2-part9'),
+    part10: createDefaultPart('part-10-price-budget', 'camp-damac-hills-2-part10'),
   };
 
   setWhatsappConnected(connected: boolean): void {
@@ -66,6 +70,8 @@ export class CampaignTelemetryCollector extends EventEmitter {
 
   resolvePartKey(campaignIdOrPart?: string): string {
     const raw = String(campaignIdOrPart || '').toLowerCase();
+    if (raw.includes('part-10') || raw.includes('part10') || raw === '10') return 'part10';
+    if (raw.includes('part-9') || raw.includes('part9') || raw === '9') return 'part9';
     if (raw.includes('part-8') || raw.includes('part8') || raw === '8') return 'part8';
     if (raw.includes('part-7') || raw.includes('part7') || raw === '7') return 'part7';
     if (raw.includes('part-6') || raw.includes('part6') || raw === '6') return 'part6';
