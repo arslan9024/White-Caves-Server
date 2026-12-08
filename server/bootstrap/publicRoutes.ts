@@ -1,5 +1,6 @@
 import { Express, Request, Response } from 'express';
 import { prisma } from '../database.js';
+import { createTmsRupRouter } from '../routes/tmsRup.routes.js';
 import { asyncHandler } from '../middleware/errorHandler.js';
 import authRoutes from '../routes/auth.js';
 import assistantsRoutes from '../routes/assistants.js';
@@ -179,6 +180,9 @@ export function mountPublicRoutes(app: Express): void {
 
   // AI Diana Supervisor (SUP-02-6-01-1 under MGR-02-6 AI Celine) Property Owner Email Campaign Engine
   app.use('/api/diana/campaigns', dianaEmailRoutes);
+
+  // AEGIS V6.0 RUP & Lifecycle Engine (TMS)
+  app.use('/api/tms', createTmsRupRouter(prisma));
 
   // GraphQL compatibility endpoints
   app.use('/graphql', graphqlRoutes);

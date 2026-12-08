@@ -10,6 +10,8 @@
  */
 
 import { schedule as cronSchedule, type ScheduledTask } from 'node-cron';
+import { prisma } from '../../database.js';
+import { RupOrchestratorService } from './rupOrchestrator.service.js';
 
 export type MorningBriefingData = {
   date: string;
@@ -85,13 +87,33 @@ export class MorningBriefingScheduler {
     console.log(
       '[MorningBriefing] Scheduled for 08:00 Asia/Dubai (04:00 UTC) daily',
     );
+
+    const orchestrator = new RupOrchestratorService(prisma);
+    this.clawbackTask = cronSchedule('*/15 * * * *', async () => {
+      try {
+        const res = await orchestrator.runLeadClawbackSweep();
+        if (res.clawedBackLeadIds.length > 0) {
+          console.log(
+            `[LeadClawbackSweep] Clawed back ${res.clawedBackLeadIds.length} bounced leads to Diana`,
+          );
+        }
+      } catch (err) {
+        console.error('[LeadClawbackSweep] Error:', err);
+      }
+    });
   }
+
+  private clawbackTask: ScheduledTask | null = null;
 
   /** Stop the cron job and release resources (zero memory leak on unmount) */
   stop(): void {
     if (this.task) {
       this.task.stop();
       this.task = null;
+    }
+    if (this.clawbackTask) {
+      this.clawbackTask.stop();
+      this.clawbackTask = null;
     }
   }
 

@@ -3011,3 +3011,111 @@ model CoBrokeIntentLog {
   @@index([createdAt])
 }
 
+// ─── AEGIS V6.0 RUP & LIFECYCLE ENGINE ──────────────────────────────────
+
+enum ExecutionMode {
+  AI_AUTONOMOUS
+  AI_DRAFT_HUMAN_APPROVE
+  HUMAN_ONLY
+}
+
+enum LifecycleStage {
+  LEAD_GEN
+  LEASING
+  SALES
+  FINANCE_VAT
+  PROPERTY_MGMT
+  LISTING_HYGIENE
+}
+
+enum MasterDealStatus {
+  OPEN
+  PENDING_COLLECTION
+  CLOSED_PAID
+  CANCELLED
+}
+
+enum RupTaskStatus {
+  PENDING
+  IN_PROGRESS
+  VERIFIED
+  FAILED
+  ESCALATED
+}
+
+model RupTaskTemplate {
+  id                     String         @id @default(auto()) @map("_id") @db.ObjectId
+  code                   String         @unique // e.g. "SUP-FN-01"
+  amgrCode               String         // e.g. "AMGR-FIN", "AMGR-LG", "AMGR-LS", "AMGR-SL", "AMGR-PM", "AMGR-LIST"
+  title                  String
+  hrJobDescriptionBullet String
+  aiSystemPrompt         String
+  executionMode          ExecutionMode
+  lifecycleStage         LifecycleStage
+  estimatedMinutes       Int            @default(30)
+  orderIndex             Int            @default(0)
+  createdAt              DateTime       @default(now())
+  updatedAt              DateTime       @updatedAt
+
+  executions             RupTaskExecution[]
+
+  @@index([amgrCode])
+  @@index([lifecycleStage])
+}
+
+model WorkPackage {
+  id             String             @id @default(auto()) @map("_id") @db.ObjectId
+  dealId         String
+  amgrCode       String
+  lifecycleStage LifecycleStage
+  status         String             @default("IN_PROGRESS") // IN_PROGRESS | READY_FOR_REVIEW | ESCALATED | APPROVED
+  totalTasks     Int                @default(9)
+  verifiedTasks  Int                @default(0)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  tasks          RupTaskExecution[]
+
+  @@index([dealId])
+  @@index([amgrCode])
+  @@index([status])
+}
+
+model RupTaskExecution {
+  id              String          @id @default(auto()) @map("_id") @db.ObjectId
+  workPackageId   String          @db.ObjectId
+  workPackage     WorkPackage     @relation(fields: [workPackageId], references: [id], onDelete: Cascade)
+  templateId      String          @db.ObjectId
+  template        RupTaskTemplate @relation(fields: [templateId], references: [id])
+  supervisorCode  String          // e.g. "SUP-FN-01"
+  assignedActorId String?
+  status          RupTaskStatus   @default(PENDING)
+  proofPayload    Json?
+  failureReason   String?
+  verifiedAt      DateTime?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@index([workPackageId])
+  @@index([supervisorCode])
+  @@index([status])
+}
+
+model DealLifecycle {
+  id               String           @id @default(auto()) @map("_id") @db.ObjectId
+  dealId           String           @unique
+  leadId           String?
+  intent           String           // "RENT" | "BUY"
+  masterStatus     MasterDealStatus @default(OPEN)
+  currentStage     LifecycleStage   @default(LEAD_GEN)
+  vatInvoiceIssued Boolean          @default(false)
+  paymentCleared   Boolean          @default(false)
+  clawedBackAt     DateTime?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  @@index([masterStatus])
+  @@index([currentStage])
+}
+
+
