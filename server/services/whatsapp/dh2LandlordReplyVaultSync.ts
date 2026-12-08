@@ -35,9 +35,18 @@ export const DH2_CLUSTERS = [
   'Amargo', 'Zinnia', 'Mimosa', 'Vardon', 'Juniper',
 ];
 
-export const DH2_LANDLORD_TEMPLATES = [
-  "Hello, hope you're having a great day!",
-];
+import {
+  FALLBACK_GREETING_TEMPLATES,
+  generateFreeLlmGreetings,
+} from '../nina/ninaFreeGreetingGenerator.js';
+
+export const DH2_LANDLORD_TEMPLATES: string[] = [...FALLBACK_GREETING_TEMPLATES];
+
+export async function refreshDh2GreetingTemplates(count = 5): Promise<string[]> {
+  const generated = await generateFreeLlmGreetings(count);
+  DH2_LANDLORD_TEMPLATES.splice(0, DH2_LANDLORD_TEMPLATES.length, ...generated);
+  return [...DH2_LANDLORD_TEMPLATES];
+}
 
 export const DH2_PART9_AVAILABILITY_TEMPLATES = [
   'May I ask if your property is available for rent or sale?',
