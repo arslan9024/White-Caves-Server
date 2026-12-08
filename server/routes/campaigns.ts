@@ -169,16 +169,18 @@ router.post(
 
     let recipients = getDh2PartRecipients(part, 'resume', limit);
     if (part === '1') {
+      const allPart1Leads = getDh2PartRecipients('1', 'resume', 0);
       campaignTelemetryCollector.updatePart('part1', {
         status: 'COMPLETED',
-        queued: recipients.length,
+        queued: allPart1Leads.length,
       });
       res.status(200).json({
         success: true,
         data: {
           part,
           mode: 'SHEET_SYNC_ONLY',
-          iceColdLeadsCount: recipients.length,
+          iceColdLeadsCount: allPart1Leads.length,
+          totalCount: allPart1Leads.length,
           status: 'COMPLETED',
         },
       });

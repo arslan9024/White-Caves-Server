@@ -160,7 +160,8 @@ export function getDh2PartRecipients(
   limit = 20
 ): Array<{ phone: string; ownerName?: string; cluster?: string; unitRef?: string }> {
   const ledger = loadSentLedger();
-  const max = Math.max(1, Math.min(100, Number(limit) || 20));
+  const numericLimit = Number(limit);
+  const max = numericLimit <= 0 ? Number.MAX_SAFE_INTEGER : Math.max(1, numericLimit || 20);
   const entries =
     part === '1'
       ? ledger.entries
