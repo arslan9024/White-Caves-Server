@@ -303,4 +303,24 @@ router.post('/initialize', async (req: any, res: any) => {
   }
 });
 
+router.post('/contacts/label-sync/preview', async (_req: any, res: any) => {
+  try {
+    const { runNinaGoogleContactsLabelSync } = await import('../services/nina/ninaGoogleContactsLabelSync.js');
+    const result = await runNinaGoogleContactsLabelSync({ dryRun: true });
+    res.json({ success: true, ...result });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.post('/contacts/label-sync/apply', async (_req: any, res: any) => {
+  try {
+    const { runNinaGoogleContactsLabelSync } = await import('../services/nina/ninaGoogleContactsLabelSync.js');
+    const result = await runNinaGoogleContactsLabelSync({ dryRun: false });
+    res.json({ success: true, ...result });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
 export default router;

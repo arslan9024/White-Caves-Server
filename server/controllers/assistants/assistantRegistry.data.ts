@@ -104,6 +104,15 @@ export const ASSISTANT_REGISTRY: Record<string, AssistantMeta> = {
     colorScheme: '#06B6D4',
     avatar: '🤖',
   },
+  jen_wang: {
+    id: 'jen_wang',
+    name: 'Jen Wang',
+    title: 'Google Contacts Specialist',
+    department: 'communications',
+    icon: 'Contact',
+    colorScheme: '#EC4899',
+    avatar: '👩‍💼',
+  },
   nancy: {
     id: 'nancy',
     name: 'Nancy',
