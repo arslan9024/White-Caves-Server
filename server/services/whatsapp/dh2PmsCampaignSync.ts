@@ -141,6 +141,31 @@ export function segmentDh2Rows(input: {
   return { landlords, tenants, skippedInvalid, skippedOptOut };
 }
 
+async function fetchAllSheetRows(
+  sheets: ReturnType<typeof createAkoyaSheetsClient>,
+  spreadsheetId: string,
+  tabName: string,
+  batchSize = 500
+): Promise<string[][]> {
+  const allRows: string[][] = [];
+  let startRow = 1;
+
+  while (true) {
+    const endRow = startRow + batchSize - 1;
+    const res = await sheets.spreadsheets.values.get({
+      spreadsheetId,
+      range: `${tabName}!A${startRow}:F${endRow}`,
+    });
+    const batch = (res.data.values as string[][]) || [];
+    if (batch.length === 0) break;
+    allRows.push(...batch);
+    if (batch.length < batchSize) break;
+    startRow += batchSize;
+  }
+
+  return allRows;
+}
+
 /**
  * Fetch live Akoya-Oxygen-PMS (DB_Owners & DB_Properties) + optional Henry DH2 tenancy rows.
  */
@@ -149,14 +174,14 @@ export async function syncDh2PmsAndTenancyContacts(
   optedOutPhones?: Set<string>
 ): Promise<Dh2SyncSummary> {
   const sheets = createAkoyaSheetsClient(true);
-  const [ownersRes, propsRes] = await Promise.all([
-    sheets.spreadsheets.values.get({ spreadsheetId, range: 'DB_Owners!A1:F500' }),
-    sheets.spreadsheets.values.get({ spreadsheetId, range: 'DB_Properties!A1:F500' }),
+  const [ownersRows, propertiesRows] = await Promise.all([
+    fetchAllSheetRows(sheets, spreadsheetId, 'DB_Owners'),
+    fetchAllSheetRows(sheets, spreadsheetId, 'DB_Properties'),
   ]);
 
   const segmented = segmentDh2Rows({
-    ownersRows: (ownersRes.data.values as string[][]) || [],
-    propertiesRows: (propsRes.data.values as string[][]) || [],
+    ownersRows,
+    propertiesRows,
     optedOutPhones,
   });
 
