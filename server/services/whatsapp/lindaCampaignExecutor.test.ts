@@ -1,4 +1,13 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+
+vi.mock('./anti-ban/index.js', async (importOriginal) => {
+  const mod = await importOriginal<typeof import('./anti-ban/index.js')>();
+  return {
+    ...mod,
+    simulateTyping: vi.fn().mockResolvedValue(undefined),
+  };
+});
+
 import { executeLindaOutreachHelper } from './lindaCampaignExecutor.js';
 import { sendMessageCore } from './engine/whatsAppIncomingHandler.js';
 

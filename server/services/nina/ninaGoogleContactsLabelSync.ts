@@ -204,17 +204,21 @@ export async function runNinaGoogleContactsLabelSync(options: {
       }
     }
 
+    const BATCH_SIZE = 500;
     for (const [label, resourceNames] of labelToContacts.entries()) {
       const groupRes = groupNameToResource.get(label.toLowerCase());
       if (!groupRes || resourceNames.length === 0) continue;
-      try {
-        await people.contactGroups.members.modify({
-          resourceName: groupRes,
-          requestBody: { resourceNamesToAdd: resourceNames },
-        });
-        appliedCount += resourceNames.length;
-      } catch (err: any) {
-        errors.push(`Google group ${label} update failed: ${err.message}`);
+      for (let i = 0; i < resourceNames.length; i += BATCH_SIZE) {
+        const chunk = resourceNames.slice(i, i + BATCH_SIZE);
+        try {
+          await people.contactGroups.members.modify({
+            resourceName: groupRes,
+            requestBody: { resourceNamesToAdd: chunk },
+          });
+          appliedCount += chunk.length;
+        } catch (err: any) {
+          errors.push(`Google group ${label} batch ${Math.floor(i / BATCH_SIZE) + 1} update failed: ${err.message}`);
+        }
       }
     }
   }
