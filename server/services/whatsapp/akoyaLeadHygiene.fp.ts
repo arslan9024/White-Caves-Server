@@ -51,8 +51,8 @@ export function normalizeAkoyaPhone(raw?: string): string | null {
   if (!/^\d+$/.test(digits) || digits.length < 7) {
     return null;
   }
-  if (digits.startsWith('00971')) {
-    digits = '971' + digits.slice(5);
+  if (digits.startsWith('00')) {
+    digits = digits.slice(2);
   } else if (digits.startsWith('05') && digits.length === 10) {
     digits = '971' + digits.slice(1);
   }
@@ -60,6 +60,47 @@ export function normalizeAkoyaPhone(raw?: string): string | null {
     return null;
   }
   return `+${digits}`;
+}
+
+export type LeadPhoneRegion = 'UAE' | 'GCC' | 'SOUTH_ASIA' | 'EUROPE' | 'NORTH_AMERICA' | 'INTERNATIONAL';
+
+export function classifyLeadPhone(phoneE164: string | null): {
+  isUae: boolean;
+  region: LeadPhoneRegion;
+} {
+  if (!phoneE164) return { isUae: false, region: 'INTERNATIONAL' };
+  if (phoneE164.startsWith('+971')) return { isUae: true, region: 'UAE' };
+  if (/^\+(966|965|974|973|968)/.test(phoneE164)) return { isUae: false, region: 'GCC' };
+  if (/^\+(91|92|880|94)/.test(phoneE164)) return { isUae: false, region: 'SOUTH_ASIA' };
+  if (/^\+(44|33|49|39|34|31|41)/.test(phoneE164)) return { isUae: false, region: 'EUROPE' };
+  if (phoneE164.startsWith('+1')) return { isUae: false, region: 'NORTH_AMERICA' };
+  return { isUae: false, region: 'INTERNATIONAL' };
+}
+
+export type LeadNameCulture =
+  | 'ARABIC_MUSLIM'
+  | 'SOUTH_ASIAN_MUSLIM'
+  | 'INDIAN_HINDU'
+  | 'ENGLISH_WESTERN'
+  | 'UNKNOWN';
+
+const ARABIC_MUSLIM_RE =
+  /\b(mohammed|muhammad|ahmed|ali|omar|khalid|saeed|rashid|tariq|yusuf|hassan|hussein|fatima|aisha|mariam|noura|alzaabi|al\s*maktoum|al\s*nahyan|al\s*marri)\b/i;
+const SOUTH_ASIAN_MUSLIM_RE =
+  /\b(imran|salman|faisal|bilal|kamran|usman|rizwan|zainab|ayesha|sana|farhan|sheikh|qureshi|khan|malik)\b/i;
+const INDIAN_HINDU_RE =
+  /\b(raj|rahul|amit|priya|anjali|vikram|sanjay|deepak|rohit|neha|pooja|sharma|patel|gupta|verma|nair|iyer|singh|kumar|reddy)\b/i;
+const ENGLISH_WESTERN_RE =
+  /\b(john|james|david|michael|robert|william|sarah|emma|olivia|emily|smith|johnson|williams|brown|taylor|anderson)\b/i;
+
+export function classifyLeadNameCulture(name?: string): LeadNameCulture {
+  const text = String(name || '').trim();
+  if (!text) return 'UNKNOWN';
+  if (/[\u0600-\u06FF]/.test(text) || ARABIC_MUSLIM_RE.test(text)) return 'ARABIC_MUSLIM';
+  if (SOUTH_ASIAN_MUSLIM_RE.test(text)) return 'SOUTH_ASIAN_MUSLIM';
+  if (INDIAN_HINDU_RE.test(text)) return 'INDIAN_HINDU';
+  if (ENGLISH_WESTERN_RE.test(text)) return 'ENGLISH_WESTERN';
+  return 'UNKNOWN';
 }
 
 export function normalizeAkoyaEmail(raw?: string): string | null {
