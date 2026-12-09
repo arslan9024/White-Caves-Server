@@ -3,8 +3,11 @@ import { getSocketServer } from '../socketServer.js';
 import { processLandlordAvailabilityReply } from './dh2LandlordReplyVaultSync.js';
 import { lindaMultiSimPool } from './LindaMultiSimPoolService.js';
 import { isPrimaryMasterAccount, type PoolAccountConfig } from './lindaPoolAccountsConfig.js';
+import { evaluateNinaConversationRules } from '../nina/ninaConversationRules.fp.js';
+import { OutboundIdempotencyGuard } from '../nina/leadToDealPipeline.js';
 
 const logger = createLogger('LindaInboundHandler');
+const inboundReplyIdempotencyGuard = new OutboundIdempotencyGuard();
 
 export async function handleInboundWhatsAppMessage(this: any, account: PoolAccountConfig, fromPhone: string, body: string, senderPhone?: string) {
     // 0. Strict Anti-Spam Guard: NEVER auto-process or reply to WhatsApp group chats, status broadcasts, or channels
@@ -54,11 +57,14 @@ export async function handleInboundWhatsAppMessage(this: any, account: PoolAccou
 
         // STRICT ZERO-UNAPPROVED-SEND GATE: Only auto-reply to partner agents when MD explicitly enables it
         if (brokerIntel.responseReply && process.env.LINDA_COBROKE_AUTOREPLY_ENABLED === 'true') {
-          const engine = (this ?? lindaMultiSimPool).getEngineForAccount(account);
-          try {
-            await engine.sendMessage(fromPhone, brokerIntel.responseReply);
-          } catch (replyErr: any) {
-            logger.warn('Could not send auto-reply to partner agent:', replyErr?.message);
+          const phoneDigits = String(senderPhone || fromPhone || '').replace(/\D/g, '');
+          if (inboundReplyIdempotencyGuard.markSent(phoneDigits, 'broker_intel_reply')) {
+            const engine = (this ?? lindaMultiSimPool).getEngineForAccount(account);
+            try {
+              await engine.sendMessage(fromPhone, brokerIntel.responseReply);
+            } catch (replyErr: any) {
+              logger.warn('Could not send auto-reply to partner agent:', replyErr?.message);
+            }
           }
         }
 
@@ -96,6 +102,35 @@ export async function handleInboundWhatsAppMessage(this: any, account: PoolAccou
     try {
       const { classifyInboundLandlordReply } = await import('./dh2InboundReplyClassifier.js');
       const classified = classifyInboundLandlordReply(body);
+      const phoneDigits = String(senderPhone || fromPhone || '').replace(/\D/g, '');
+      const ninaDecision = evaluateNinaConversationRules({
+        phoneDigits,
+        step: 'DISCOVERY',
+        alreadySentThisMessage: inboundReplyIdempotencyGuard.hasSent(phoneDigits, 'identity_query'),
+        isDncSuppressed: false,
+        withinQuietHours: false,
+        isAuthorizedSender: isPrimaryMasterAccount(account),
+        inboundText: body,
+      });
+
+      if (ninaDecision.violations.includes('DNC_OPT_OUT_ACTIVE')) {
+        logger.info(`[NinaRules] DNC/STOP opt-out detected for ${phoneDigits}; blocking outbound replies.`);
+        return { handledByNinaRules: true, blocked: true, violations: ninaDecision.violations };
+      }
+
+      if (ninaDecision.escalateToHuman) {
+        getSocketServer()?.emitLindaHotLead({
+          id: `nina-escalate-${Date.now()}`,
+          phone: senderPhone || fromPhone,
+          name: `Owner (${senderPhone || fromPhone})`,
+          category: 'NINA_HUMAN_ESCALATION',
+          project: 'DAMAC Hills 2',
+          inquiry: `[${account.phoneNumber}] Escalated to human broker: ${body.slice(0, 120)}`,
+          confidence: 0.95,
+          assignedAgent: 'AI Nina -> Human Broker',
+          timestamp: new Date().toISOString(),
+        });
+      }
 
       // Lead temperature progression: Cold -> Warm (any reply) -> Hot (details/request for selling, buying, or leasing)
       if (!String(fromPhone || '').includes('554206562')) {
@@ -130,7 +165,11 @@ export async function handleInboundWhatsAppMessage(this: any, account: PoolAccou
       if (classified.category === 'IDENTITY_QUERY' && classified.autoReplyText) {
         logger.info(`[DH2 Identity Query] Landlord asked who this is. Sending locked identity reply.`);
         const engine = (this ?? lindaMultiSimPool)?.getEngineForAccount?.(account);
-        if (engine) {
+        if (
+          engine &&
+          ninaDecision.allowOutbound &&
+          inboundReplyIdempotencyGuard.markSent(phoneDigits, 'identity_query')
+        ) {
           await engine.sendMessage(fromPhone, classified.autoReplyText).catch((err: any) => {
             logger.warn(`Failed to dispatch identity reply:`, err?.message);
           });

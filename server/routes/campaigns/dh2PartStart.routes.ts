@@ -29,6 +29,10 @@ import {
   type CampaignPartAction,
   type CampaignPartState,
 } from '../../services/campaigns/campaignStateMachine.fp.js';
+import { evaluateNinaConversationRules } from '../../services/nina/ninaConversationRules.fp.js';
+import { OutboundIdempotencyGuard } from '../../services/nina/leadToDealPipeline.js';
+
+const dh2OutboundIdempotencyGuard = new OutboundIdempotencyGuard();
 
 
 const router = Router();
@@ -114,9 +118,15 @@ router.post(
       if (mongooseMod.default.connection.readyState === 1) {
         const LeadModel = (await import('../../models/Lead.js')).default;
         const maxSend = Math.max(1, Math.min(500, Number(limit) || 50));
+        const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
         const leads = await LeadModel.find({
           tags: { $all: ['dh2-part1', 'ice-cold'] },
           isActive: true,
+          $or: [
+            { lastContactedAt: { $exists: false } },
+            { lastContactedAt: null },
+            { lastContactedAt: { $lt: oneDayAgo } },
+          ],
         })
           .select('name phone preferredLocations')
           .limit(maxSend)
@@ -186,7 +196,40 @@ router.post(
       }
     }
 
+    const campaignId = getCampaignIdForPart(part);
+    const messageKey = `${campaignId}:part_a_greeting`;
+    const quietHoursActive = !overrideQuietHours && isWithinDubaiQuietHours();
+    recipients = recipients.filter((r) => {
+      const phoneDigits = String(r.phone || '').replace(/\D/g, '');
+      const decision = evaluateNinaConversationRules({
+        phoneDigits,
+        step: 'CONVERSATION_PART_A_GREETING',
+        alreadySentThisMessage: dh2OutboundIdempotencyGuard.hasSent(phoneDigits, messageKey),
+        isDncSuppressed: false,
+        withinQuietHours: quietHoursActive,
+        isAuthorizedSender: true,
+      });
+      if (!decision.allowOutbound) {
+        return false;
+      }
+      if (!dryRun) {
+        return dh2OutboundIdempotencyGuard.markSent(phoneDigits, messageKey);
+      }
+      return true;
+    });
+
     if (!dryRun && recipients.length > 0) {
+      if (part === '2') {
+        const mongooseMod = await import('mongoose');
+        if (mongooseMod.default.connection.readyState === 1) {
+          const LeadModel = (await import('../../models/Lead.js')).default;
+          const sentPhones = recipients.map((r) => r.phone);
+          await LeadModel.updateMany(
+            { phone: { $in: sentPhones } },
+            { $set: { lastContactedAt: new Date() } }
+          ).catch(() => {});
+        }
+      }
       void executeLindaOutreachHelper(lindaMultiSimPool, {
         recipients,
         dryRun: false,

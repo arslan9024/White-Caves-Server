@@ -16,6 +16,8 @@ import type { LeadPipelineStep } from './leadToDealPipeline.js';
 
 export type NinaRuleViolation =
   | 'DUPLICATE_MESSAGE_BLOCKED'
+  | 'SAME_DAY_GREETING_BLOCKED'
+  | 'ICE_COLD_COOLDOWN_ACTIVE'
   | 'DNC_OPT_OUT_ACTIVE'
   | 'QUIET_HOURS_CURFEW'
   | 'UNAUTHORIZED_PII_REQUEST'
@@ -29,6 +31,10 @@ export interface NinaConversationContext {
   withinQuietHours: boolean;
   isAuthorizedSender: boolean;
   inboundText?: string;
+  isIceCold?: boolean;
+  lastGreetedAt?: Date | string | null;
+  cooldownDays?: number;
+  nowMs?: number;
 }
 
 export interface NinaRuleDecision {
@@ -47,6 +53,23 @@ export function evaluateNinaConversationRules(ctx: NinaConversationContext): Nin
 
   if (ctx.alreadySentThisMessage) {
     violations.push('DUPLICATE_MESSAGE_BLOCKED');
+  }
+
+  if (ctx.lastGreetedAt) {
+    const lastMs = new Date(ctx.lastGreetedAt).getTime();
+    const nowMs = ctx.nowMs ?? Date.now();
+    if (Number.isFinite(lastMs)) {
+      const elapsedMs = nowMs - lastMs;
+      const oneDayMs = 24 * 60 * 60 * 1000;
+      if (elapsedMs < oneDayMs) {
+        violations.push('SAME_DAY_GREETING_BLOCKED');
+      } else if (ctx.isIceCold && ctx.step !== 'HOT_LEAD' && ctx.step !== 'DEAL_START') {
+        const cooldownMs = (ctx.cooldownDays ?? 7) * oneDayMs;
+        if (elapsedMs < cooldownMs) {
+          violations.push('ICE_COLD_COOLDOWN_ACTIVE');
+        }
+      }
+    }
   }
 
   if (ctx.isDncSuppressed || ctx.step === 'OPT_OUT_DNC' || STOP_KEYWORDS.some((k) => text.includes(k))) {
@@ -73,6 +96,8 @@ export function evaluateNinaConversationRules(ctx: NinaConversationContext): Nin
   const hardBlocked = violations.some(
     (v) =>
       v === 'DUPLICATE_MESSAGE_BLOCKED' ||
+      v === 'SAME_DAY_GREETING_BLOCKED' ||
+      v === 'ICE_COLD_COOLDOWN_ACTIVE' ||
       v === 'DNC_OPT_OUT_ACTIVE' ||
       v === 'QUIET_HOURS_CURFEW' ||
       v === 'UNAUTHORIZED_PII_REQUEST',
