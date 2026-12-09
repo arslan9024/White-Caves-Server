@@ -108,6 +108,37 @@ router.post(
       });
       return;
     }
+
+    if (part === '2' && recipients.length === 0) {
+      const mongooseMod = await import('mongoose');
+      if (mongooseMod.default.connection.readyState === 1) {
+        const LeadModel = (await import('../../models/Lead.js')).default;
+        const maxSend = Math.max(1, Math.min(500, Number(limit) || 50));
+        const leads = await LeadModel.find({
+          tags: { $all: ['dh2-part1', 'ice-cold'] },
+          isActive: true,
+        })
+          .select('name phone preferredLocations')
+          .limit(maxSend)
+          .lean();
+
+        recipients = leads
+          .filter((l: any) => Boolean(l.phone))
+          .map((l: any) => ({
+            phone: String(l.phone),
+            ownerName: l.name || 'Property Owner',
+            cluster: Array.isArray(l.preferredLocations) && l.preferredLocations[0]
+              ? String(l.preferredLocations[0])
+              : 'DAMAC Hills 2',
+          }));
+
+        campaignTelemetryCollector.updatePart('part2', {
+          status: 'RUNNING',
+          queued: recipients.length,
+        });
+      }
+    }
+
     if (part === '7' && recipients.length === 0) {
       const part7Result = await runDh2Part7ImranSync({
         dryRun: Boolean(dryRun),

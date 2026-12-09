@@ -4,7 +4,7 @@ import { lindaMultiSimPool } from './LindaMultiSimPoolService.js';
 import { getOutboxSummary } from './campaignOutbox.service.js';
 import { campaignTelemetryCollector } from './campaignTelemetryCollector.service.js';
 
-export type Dh2PartNumber = '1' | '6' | '7' | '8' | '9' | '10';
+export type Dh2PartNumber = '1' | '2' | '6' | '7' | '8' | '9' | '10';
 
 export interface Dh2PartDiagnostic {
   part: Dh2PartNumber;
@@ -38,6 +38,9 @@ export function resolveDh2Part(partParam: string): Dh2PartNumber {
   if (normalized === '6' || normalized === 'part6' || normalized === 'part-6') {
     return '6';
   }
+  if (normalized === '2' || normalized === 'part2' || normalized === 'part-2') {
+    return '2';
+  }
   return '1';
 }
 
@@ -46,6 +49,7 @@ export function getCampaignIdForPart(part: Dh2PartNumber): string {
   if (part === '9') return 'camp-damac-hills-2-part9';
   if (part === '8') return 'camp-damac-hills-2-part8';
   if (part === '7') return 'camp-damac-hills-2-part7';
+  if (part === '2') return 'camp-damac-hills-2-part2';
   return part === '6' ? 'camp-damac-hills-2-part6' : 'camp-damac-hills-2';
 }
 
@@ -54,6 +58,7 @@ export function getPartIdForPart(part: Dh2PartNumber): string {
   if (part === '9') return 'part-9-availability-check';
   if (part === '8') return 'part-8-imran-outreach';
   if (part === '7') return 'part-7-imran-master-sync';
+  if (part === '2') return 'part-2-ice-cold-greeting';
   return part === '6' ? 'part-6-followup-nurture' : 'part-1-discovery-greeting';
 }
 
