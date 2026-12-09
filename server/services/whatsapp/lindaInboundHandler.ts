@@ -189,6 +189,30 @@ export async function handleInboundWhatsAppMessage(this: any, account: PoolAccou
         return { handledByIdentityClassifier: true, category: classified.category };
       }
 
+      // Live AI Nina Draft Reply (Approval-Gated — Zero Auto-Send)
+      if (!String(fromPhone || '').includes('554206562')) {
+        const draftReply =
+          classified.category === 'AVAILABLE_RENT'
+            ? 'Thank you for confirming! Could you please share the expected annual rent in AED, cheque terms, and when the unit is available for viewing?'
+            : classified.category === 'AVAILABLE_SALE'
+              ? 'Thank you for letting us know! Could you please share your asking price in AED and whether the unit is vacant or tenanted?'
+              : classified.category === 'IDENTITY_QUERY' && classified.autoReplyText
+                ? classified.autoReplyText
+                : 'Thank you for your reply! This is Nina from White Caves Real Estate. Are you currently looking to rent or sell your DAMAC Hills 2 property?';
+
+        getSocketServer()?.emitLindaHotLead({
+          id: `nina-draft-${Date.now()}`,
+          phone: senderPhone || fromPhone,
+          name: `Owner (${senderPhone || fromPhone})`,
+          category: 'NINA_DRAFT_REPLY_PENDING_APPROVAL',
+          project: 'DAMAC Hills 2',
+          inquiry: draftReply,
+          confidence: 0.92,
+          assignedAgent: 'AI Nina (Pending Approval)',
+          timestamp: new Date().toISOString(),
+        });
+      }
+
       // Live AI Nina Intent Stream (Read-Only Telemetry — Zero Outbound Sends)
       if (classified.category !== 'GENERAL_QUERY') {
         logger.info(`[NinaIntent] ${account.id} (${account.phoneNumber}) ← ${classified.category}`);
