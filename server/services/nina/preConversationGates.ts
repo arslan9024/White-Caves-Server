@@ -13,13 +13,15 @@
  */
 
 import { createLogger } from '../../utils/logger.js';
-import { normalizePhoneDigits } from '../whatsapp/LindaMultiSimPoolService.js';
 import { isFridayPrayerPause } from '../whatsapp/anti-ban/index.js';
 import { isPhoneSuppressed } from '../whatsapp/dh2OutreachGovernanceService.js';
+import { guessBestUaeMobileDigits, isLidJid } from './jidNormalization.fp.js';
 import {
   inspectLiveFleetHistoryBeforeSend,
   type NinaPreSendAnalysis,
 } from './ninaPreSendConversationAnalyzer.js';
+
+export { guessBestUaeMobileDigits };
 
 const log = createLogger('PreConversationGates');
 
@@ -53,50 +55,49 @@ export function getGateTelemetryStats(): GateTelemetryStats {
   };
 }
 
+const GATE_BLOCK_DEDUP_TTL_MS = 60_000;
+const recentGateBlocks = new Map<string, { expiresAt: number; result: GateResult }>();
+
 function recordGateBlock(gate: string, phone: string, reason: string): GateResult {
+  const cacheKey = `${gate}:${phone}:${reason}`;
+  const now = Date.now();
+  const cached = recentGateBlocks.get(cacheKey);
+  if (cached && cached.expiresAt > now) {
+    return cached.result;
+  }
   telemetry.blocked += 1;
   telemetry.blockReasons[reason] = (telemetry.blockReasons[reason] || 0) + 1;
   log.warn(`[GATE:BLOCK:${reason}] gate=${gate} phone=${phone}`);
-  return { passed: false, gate, reason };
-}
-
-/**
- * Attempts to extract and normalize the best working UAE mobile number (9715XXXXXXXX)
- * from messy formats (00971..., 05..., 5..., or multi-number strings separated by / , ; |).
- */
-export function guessBestUaeMobileDigits(rawPhone: string): string | null {
-  const candidates = String(rawPhone || '')
-    .split(/[/,;|]+/)
-    .map((part) => part.trim())
-    .filter(Boolean);
-
-  for (const candidate of candidates) {
-    let digits = normalizePhoneDigits(candidate);
-    if (digits.startsWith('00')) {
-      digits = digits.slice(2);
-    }
-    if (/^05\d{8}$/.test(digits)) {
-      digits = `971${digits.slice(1)}`;
-    } else if (/^5\d{8}$/.test(digits)) {
-      digits = `971${digits}`;
-    }
-    if (/^9715\d{8}$/.test(digits)) {
-      return digits;
+  const result: GateResult = { passed: false, gate, reason };
+  recentGateBlocks.set(cacheKey, { expiresAt: now + GATE_BLOCK_DEDUP_TTL_MS, result });
+  if (recentGateBlocks.size > 500) {
+    for (const [k, v] of recentGateBlocks) {
+      if (v.expiresAt <= now) recentGateBlocks.delete(k);
     }
   }
-  return null;
+  return result;
 }
 
 /**
- * Gate 1: Strict 9715XXXXXXXX format + optional WhatsApp registration check (onWhatsApp).
+ * Gate 1: Strict 9715XXXXXXXX format + @lid resolution + optional WhatsApp registration check (onWhatsApp).
  */
 export async function validateAndNormalizeUaeJid(
   rawPhone: string,
-  onWhatsAppCheck?: (jid: string) => Promise<boolean>
+  onWhatsAppCheck?: (jid: string) => Promise<boolean>,
+  lidResolver?: (lidJid: string) => Promise<string | null>
 ): Promise<GateResult> {
-  const digits = guessBestUaeMobileDigits(rawPhone);
+  let targetPhone = rawPhone;
+  if (isLidJid(rawPhone)) {
+    const resolved = lidResolver ? await lidResolver(rawPhone).catch(() => null) : null;
+    if (!resolved) {
+      return recordGateBlock('validateAndNormalizeUaeJid', rawPhone, 'unmapped_lid_quarantined');
+    }
+    targetPhone = resolved;
+  }
+
+  const digits = guessBestUaeMobileDigits(targetPhone);
   if (!digits) {
-    return recordGateBlock('validateAndNormalizeUaeJid', rawPhone, 'invalid_uae_mobile_format');
+    return recordGateBlock('validateAndNormalizeUaeJid', targetPhone, 'invalid_uae_mobile_format');
   }
   const jid = `${digits}@s.whatsapp.net`;
   if (onWhatsAppCheck) {

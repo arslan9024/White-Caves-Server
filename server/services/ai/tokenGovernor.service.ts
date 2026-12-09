@@ -58,6 +58,22 @@ export class TokenGovernorService {
     return this.dailyUsage.get(this.todayKey()) ?? 0;
   }
 
+  public canDispatchToSlot(slotStatus: 'ACTIVE' | 'VACANT'): TokenCheckResult {
+    if (slotStatus === 'VACANT') {
+      return {
+        allowed: false,
+        reason: 'VACANT_SLOT_BLOCKED',
+        tokensRemaining: 0,
+      };
+    }
+    const remaining = Math.max(0, this.dailyCeiling - this.getTodayUsage());
+    return {
+      allowed: remaining > 0,
+      reason: remaining > 0 ? undefined : 'DAILY_CEILING_REACHED',
+      tokensRemaining: remaining,
+    };
+  }
+
   /**
    * Check if a token request is allowed and record usage if so.
    */

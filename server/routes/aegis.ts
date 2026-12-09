@@ -251,7 +251,7 @@ router.get('/health', async (req: Request, res: Response) => {
 
 router.get('/readiness', async (_req: Request, res: Response) => {
   try {
-    await prisma.property.count();
+    await prisma.property.findFirst({ select: { id: true } });
     res.status(200).json({ ready: true, db: 'CONNECTED', timestamp: new Date().toISOString() });
   } catch {
     res.status(503).json({ ready: false, db: 'DISCONNECTED', timestamp: new Date().toISOString() });

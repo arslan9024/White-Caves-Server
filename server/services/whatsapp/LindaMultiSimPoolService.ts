@@ -143,7 +143,7 @@ class LindaMultiSimPoolService {
   }
 
   private async handleInboundWhatsAppMessage(account: any, from: string, body: string, msgId?: string) {
-    return handleInboundWhatsAppMessage(account, from, body, msgId);
+    return handleInboundWhatsAppMessage.call(this, account, from, body, msgId);
   }
   public listPoolAccounts(): PoolAccountLiveStatus[] {
     const active = this.switcher.getActiveAccount();

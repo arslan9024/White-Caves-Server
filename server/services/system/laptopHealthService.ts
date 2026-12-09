@@ -99,7 +99,7 @@ export async function getLaptopHealthSnapshot(req?: Request): Promise<LaptopHeal
   let campaignQueueCount = 0;
 
   try {
-    await prisma.property.count();
+    await prisma.property.findFirst({ select: { id: true } });
     try {
       activeAvailableUnits = await prisma.property.count({
         where: { status: { in: ['Available', 'AVAILABLE', 'available'] } },

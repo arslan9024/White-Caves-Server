@@ -1,9 +1,10 @@
+import { createLogger } from '../../utils/logger.js';
+import { getSocketServer } from '../socketServer.js';
+import { processLandlordAvailabilityReply } from './dh2LandlordReplyVaultSync.js';
 import { lindaMultiSimPool } from './LindaMultiSimPoolService.js';
 import { isPrimaryMasterAccount, type PoolAccountConfig } from './lindaPoolAccountsConfig.js';
 
-declare const log: any;
-declare const getSocketServer: any;
-declare const processLandlordAvailabilityReply: any;
+const logger = createLogger('LindaInboundHandler');
 
 export async function handleInboundWhatsAppMessage(this: any, account: PoolAccountConfig, fromPhone: string, body: string, senderPhone?: string) {
     // 0. Strict Anti-Spam Guard: NEVER auto-process or reply to WhatsApp group chats, status broadcasts, or channels
@@ -23,7 +24,7 @@ export async function handleInboundWhatsAppMessage(this: any, account: PoolAccou
       import('../nina/ninaGoogleContactsLabelSync.js')
         .then(({ findOrUpsertLeadContact }) => findOrUpsertLeadContact({ phone: rawLeadPhone }))
         .catch((err: any) => {
-          log?.warn?.('[JenWang] Linda WhatsApp contact sync skipped:', err?.message);
+          logger.warn('[JenWang] Linda WhatsApp contact sync skipped:', err?.message);
         });
     }
 
@@ -38,7 +39,7 @@ export async function handleInboundWhatsAppMessage(this: any, account: PoolAccou
         account.phoneNumber
       );
       if (brokerIntel?.isBrokerIntel) {
-        log.info(`[BrokerIntel] Handled inbound on ${account.displayName} (${account.phoneNumber}) from ${brokerIntel.partnerAgentName} (${brokerIntel.extractedContactsCount} contacts extracted)`);
+        logger.info(`[BrokerIntel] Handled inbound on ${account.displayName} (${account.phoneNumber}) from ${brokerIntel.partnerAgentName} (${brokerIntel.extractedContactsCount} contacts extracted)`);
         getSocketServer()?.emitLindaHotLead({
           id: brokerIntel.taskId || `cobroke-${Date.now()}`,
           phone: fromPhone,
@@ -57,14 +58,14 @@ export async function handleInboundWhatsAppMessage(this: any, account: PoolAccou
           try {
             await engine.sendMessage(fromPhone, brokerIntel.responseReply);
           } catch (replyErr: any) {
-            log.warn('Could not send auto-reply to partner agent:', replyErr?.message);
+            logger.warn('Could not send auto-reply to partner agent:', replyErr?.message);
           }
         }
 
         return { handledByBrokerIntel: true, ...brokerIntel };
       }
     } catch (err: any) {
-      log.warn('Broker intel interception error:', err?.message);
+      logger.warn('Broker intel interception error:', err?.message);
     }
 
     // 1.5 DH2 Part 7 Auto-Trigger: Sync & dispatch when Agent Imran (+971554206562) sends a message
@@ -78,15 +79,15 @@ export async function handleInboundWhatsAppMessage(this: any, account: PoolAccou
           })
         )
         .catch((err: any) => {
-          log.warn('[DH2 Part 7] Auto-sync error:', err?.message);
+          logger.warn('[DH2 Part 7] Auto-sync error:', err?.message);
         });
     }
 
     // 2. MD Keypad & Operational Bridge (for explicit MD control commands like "0", "status", "pair", etc.)
     if (isPrimaryMasterAccount(account)) {
       const { handleMdWhatsAppCommand } = await import('./mdWhatsAppKeypadBridge.js');
-      const engine = (this ?? lindaMultiSimPool).getEngineForAccount(account);
-      if (await handleMdWhatsAppCommand(engine, fromPhone, body, senderPhone)) {
+      const engine = (this ?? lindaMultiSimPool)?.getEngineForAccount?.(account);
+      if (engine && await handleMdWhatsAppCommand(engine, fromPhone, body, senderPhone)) {
         return { handledByMdBridge: true };
       }
     }
@@ -127,11 +128,13 @@ export async function handleInboundWhatsAppMessage(this: any, account: PoolAccou
 
       // Handle IDENTITY_QUERY: reply strictly with locked identity text without leaking extra details
       if (classified.category === 'IDENTITY_QUERY' && classified.autoReplyText) {
-        log.info(`[DH2 Identity Query] Landlord ${fromPhone} asked who this is. Sending locked identity reply.`);
-        const engine = (this ?? lindaMultiSimPool).getEngineForAccount(account);
-        await engine.sendMessage(fromPhone, classified.autoReplyText).catch((err: any) => {
-          log.warn(`Failed to dispatch identity reply to ${fromPhone}:`, err?.message);
-        });
+        logger.info(`[DH2 Identity Query] Landlord asked who this is. Sending locked identity reply.`);
+        const engine = (this ?? lindaMultiSimPool)?.getEngineForAccount?.(account);
+        if (engine) {
+          await engine.sendMessage(fromPhone, classified.autoReplyText).catch((err: any) => {
+            logger.warn(`Failed to dispatch identity reply:`, err?.message);
+          });
+        }
 
         getSocketServer()?.emitLindaHotLead({
           id: `ident-${Date.now()}`,
@@ -149,7 +152,7 @@ export async function handleInboundWhatsAppMessage(this: any, account: PoolAccou
 
       // Live AI Nina Intent Stream (Read-Only Telemetry — Zero Outbound Sends)
       if (classified.category !== 'GENERAL_QUERY') {
-        log.info(`[NinaIntent] ${account.id} (${account.phoneNumber}) ← ${senderPhone || fromPhone} classified as ${classified.category}`);
+        logger.info(`[NinaIntent] ${account.id} (${account.phoneNumber}) ← ${classified.category}`);
         getSocketServer()?.emitLindaHotLead({
           id: `nina-intent-${Date.now()}`,
           phone: senderPhone || fromPhone,
@@ -163,14 +166,14 @@ export async function handleInboundWhatsAppMessage(this: any, account: PoolAccou
         });
       }
     } catch (err: any) {
-      log.warn('DH2 Inbound Reply Classifier error:', err?.message);
+      logger.warn('DH2 Inbound Reply Classifier error:', err?.message);
     }
     if (!isPrimaryMasterAccount(account)) {
       const landlordSync = await processLandlordAvailabilityReply({
         hunterSimPhone: account.phoneNumber, landlordPhone: fromPhone, message: body,
       });
       if (landlordSync.syncedToMaryVault) {
-        log.info(`Mary Vault auto-populated from Hunter SIM ${account.phoneNumber} -> ${landlordSync.handoff?.handoffId}`);
+        logger.info(`Mary Vault auto-populated from Hunter SIM ${account.phoneNumber} -> ${landlordSync.handoff?.handoffId}`);
         getSocketServer()?.emitLindaHotLead({
           id: landlordSync.handoff?.handoffId || `landlord-${Date.now()}`,
           phone: fromPhone,
@@ -186,7 +189,12 @@ export async function handleInboundWhatsAppMessage(this: any, account: PoolAccou
         return landlordSync;
       }
     }
-    const tenant = await this.routeInboundTenantToViewing({ fromPhone, message: body, receivedOnLine: account.phoneNumber });
+    const poolRouter = this ?? lindaMultiSimPool;
+    if (typeof poolRouter?.routeInboundTenantToViewing !== 'function') {
+      logger.warn('routeInboundTenantToViewing unavailable on pool router');
+      return { routed: false, reason: 'viewing_router_unavailable' };
+    }
+    const tenant = await poolRouter.routeInboundTenantToViewing({ fromPhone, message: body, receivedOnLine: account.phoneNumber });
     if (tenant?.routed) {
       getSocketServer()?.emitLindaHotLead({
         id: `tenant-${Date.now()}`,

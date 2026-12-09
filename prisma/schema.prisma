@@ -3142,4 +3142,71 @@ model DealLifecycle {
   @@index([currentStage])
 }
 
+// ─── AICC-SANCTUM 5-TIER SOVEREIGN MESH (13,081 NODES) ──────────────────────
+
+enum SanctumTier {
+  ZOE
+  DIRECTOR
+  MANAGER
+  AMGR
+  SUPERVISOR
+}
+
+enum SanctumNodeStatus {
+  ACTIVE
+  DORMANT
+  PAUSED
+}
+
+enum SanctumTaskStatus {
+  PENDING
+  ROUTING
+  EXECUTING
+  COMPLETED
+  BLOCKED
+  FAILED
+}
+
+model SanctumAgentNode {
+  id         String            @id @default(auto()) @map("_id") @db.ObjectId
+  nodeCode   String            @unique
+  name       String
+  tier       SanctumTier
+  department String
+  status     SanctumNodeStatus @default(DORMANT)
+  boundTool  String?
+  parentId   String?           @db.ObjectId
+  parent     SanctumAgentNode? @relation("SanctumHierarchy", fields: [parentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  children   SanctumAgentNode[] @relation("SanctumHierarchy")
+  tasks      SanctumTaskTicket[]
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+
+  @@index([tier])
+  @@index([department])
+  @@index([status])
+  @@index([parentId])
+}
+
+model SanctumTaskTicket {
+  id              String            @id @default(auto()) @map("_id") @db.ObjectId
+  ticketCode      String            @unique
+  sourceChannel   String
+  intent          String
+  payload         Json
+  status          SanctumTaskStatus @default(PENDING)
+  currentNodeId   String?           @db.ObjectId
+  currentNode     SanctumAgentNode? @relation(fields: [currentNodeId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  trace           Json              @default("[]")
+  tokenSpend      Int               @default(0)
+  guardrailStatus String            @default("PASS")
+  result          Json?
+  error           String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@index([status])
+  @@index([currentNodeId])
+}
+
 
