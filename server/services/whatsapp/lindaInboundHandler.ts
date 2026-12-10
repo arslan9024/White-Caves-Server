@@ -10,6 +10,7 @@ import {
 } from '../nina/ninaIntelligence.js';
 import { OutboundIdempotencyGuard } from '../nina/leadToDealPipeline.js';
 import { InboundMessageDeduplicator } from './inboundDeduplicator.js';
+import { buildUnifiedLeadContext } from '../nina/predictive/crossChannelContext.service.js';
 
 const logger = createLogger('LindaInboundHandler');
 const inboundReplyIdempotencyGuard = new OutboundIdempotencyGuard();
@@ -105,6 +106,12 @@ export async function handleInboundWhatsAppMessage(
           `[Nina Semantic] Objection=${objectionAnalysis.dominantCluster} | Pivot="${objectionAnalysis.clusters[0]?.recommendedPivot}" | Anchor="${compAnchor.anchorLine}"`
         );
       }
+      buildUnifiedLeadContext({
+        leadId: rawLeadPhone || fromPhone,
+        phone: rawLeadPhone || undefined,
+        channel: 'WHATSAPP',
+        body,
+      }).catch(() => {});
     }
 
     // 1.5 DH2 Part 7 Auto-Trigger: Sync & dispatch when Agent Imran (+971554206562) sends a message

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { google, people_v1 } from 'googleapis';
+import { stitchCrossChannelMemory } from './predictive/crossChannelMemoryStitcher.fp.js';
 
 export type NinaRoleLabel = 'Buyer' | 'Seller' | 'Landlord' | 'Tenant' | 'Agent' | 'Security';
 export type NinaAreaLabel = 'D2';
@@ -238,6 +239,7 @@ export interface LeadContactInput {
   name?: string;
   phone?: string;
   email?: string;
+  notes?: string;
   labels?: NinaContactLabel[];
 }
 
@@ -259,6 +261,19 @@ export async function findOrUpsertLeadContact(
   const query = (input.phone || input.email || input.name || '').trim();
   if (!query) {
     throw new Error('At least one of phone, email, or name is required');
+  }
+
+  if (input.notes && input.notes.trim()) {
+    stitchCrossChannelMemory(query, [
+      {
+        id: `gcontact-note-${Date.now()}`,
+        channel: 'EMAIL',
+        direction: 'OUTBOUND',
+        body: input.notes.trim(),
+        timestamp: new Date(),
+        actorName: 'GoogleContacts',
+      },
+    ]);
   }
 
   const people = createPeopleClient();

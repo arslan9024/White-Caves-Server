@@ -11,6 +11,8 @@ import {
 } from '../ai/leadTemperature.fp';
 import { canonicalizePhone, maskPhoneForLog } from '../ai/phoneNormalizer.fp';
 import { leadEscalationService, MASTER_SIM_ID } from './leadEscalation.service';
+import { lindaMultiSimPool } from './LindaMultiSimPoolService.js';
+import { getSocketServer } from '../socketServer.js';
 
 export interface FleetChatSnapshot {
   simId: string;
@@ -145,6 +147,24 @@ export class FleetLeadReconcilerService {
             );
           }
 
+          if (!dryRun) {
+            try {
+              const socketSrv = getSocketServer() as unknown as {
+                io?: { to: (room: string) => { emit: (ev: string, data: unknown) => void } };
+              };
+              socketSrv?.io?.to('crm').emit('fleet:lead:promoted', {
+                leadId: lead.id,
+                simId: session.simId,
+                previousTier: currentTier,
+                nextTier: result.nextTier,
+                escalatedToMaster: result.nextTier === 'HOT',
+                timestamp: new Date().toISOString(),
+              });
+            } catch {
+              // Socket server may not be initialized in CLI/test contexts
+            }
+          }
+
           console.info(
             `[FleetReconciler] ${dryRun ? '[DRY-RUN] ' : ''}${maskPhoneForLog(canonicalPhone)} ${currentTier} -> ${result.nextTier} (${session.simId})`,
           );
@@ -166,3 +186,58 @@ function normalizeTier(raw: string | null | undefined): LeadTemperatureTier {
 }
 
 export const fleetLeadReconcilerService = new FleetLeadReconcilerService();
+
+/**
+ * Builds FleetSimSession adapters from live LindaMultiSimPoolService accounts.
+ */
+export function buildLiveFleetSessions(): FleetSimSession[] {
+  const accounts = lindaMultiSimPool.listPoolAccounts();
+  return accounts.map((account) => {
+    const status: FleetSimSession['status'] = account.isConnected
+      ? 'CONNECTED'
+      : account.qrAvailable
+        ? 'QR_PENDING'
+        : 'DISCONNECTED';
+
+    return {
+      simId: account.id,
+      status,
+      fetchChats: async (): Promise<FleetChatSnapshot[]> => {
+        if (!account.isConnected) return [];
+        const engine = lindaMultiSimPool.getEngineForAccount(account);
+        const client = (engine as unknown as {
+          client?: {
+            getChats?: () => Promise<Array<{
+              id?: { _serialized?: string };
+              fetchMessages?: (opts: { limit: number }) => Promise<Array<{
+                fromMe?: boolean;
+                body?: string;
+                timestamp?: number;
+              }>>;
+            }>>;
+          };
+        }).client;
+
+        if (!client?.getChats) return [];
+        const rawChats = await client.getChats();
+        const snapshots: FleetChatSnapshot[] = [];
+
+        for (const chat of rawChats) {
+          const chatId = chat.id?._serialized;
+          if (!chatId || chatId.endsWith('@g.us') || chatId === 'status@broadcast') continue;
+          const rawMsgs = chat.fetchMessages ? await chat.fetchMessages({ limit: 25 }) : [];
+          snapshots.push({
+            simId: account.id,
+            chatId,
+            messages: rawMsgs.map((m) => ({
+              fromMe: Boolean(m.fromMe),
+              body: m.body || '',
+              timestamp: typeof m.timestamp === 'number' ? m.timestamp : Date.now(),
+            })),
+          });
+        }
+        return snapshots;
+      },
+    };
+  });
+}

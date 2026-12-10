@@ -323,4 +323,14 @@ router.post('/contacts/label-sync/apply', async (_req: any, res: any) => {
   }
 });
 
+router.get('/executive-telemetry', async (_req: any, res: any) => {
+  try {
+    const { getNinaExecutiveTelemetry } = await import('../services/nina/ninaExecutiveTelemetry.service.js');
+    const telemetry = await getNinaExecutiveTelemetry();
+    res.json({ success: true, telemetry });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
 export default router;

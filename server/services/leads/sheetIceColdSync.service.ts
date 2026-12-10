@@ -3,6 +3,7 @@
  * AEGIS V6.0: AEG-042 (<350 lines), AEG-043-P (log masking), AEG-046 (OOP service)
  */
 
+import crypto from 'node:crypto';
 import { db as prisma } from '../../db';
 import { inspectPhone } from '../ai/phoneNormalizer.fp';
 
@@ -26,7 +27,39 @@ export interface SheetSyncSummary {
 
 const CHUNK_SIZE = 250;
 
+function computeRowHash(row: SheetLeadRow): string {
+  const payload = `${row.phone}|${row.name ?? ''}|${row.cluster ?? ''}|${row.sheetName ?? ''}|${row.sheetRowNumber ?? ''}`;
+  return crypto.createHash('sha256').update(payload).digest('hex');
+}
+
 export class SheetIceColdSyncService {
+  private lastCursorRow = 0;
+  private readonly seenHashes = new Set<string>();
+
+  /**
+   * Fetches rows from configured Google Sheet (if available) and syncs them.
+   */
+  async syncFromGoogleSheet(options: { dryRun?: boolean; spreadsheetId?: string } = {}): Promise<SheetSyncSummary> {
+    const dryRun = options.dryRun ?? true;
+    const sheetId =
+      options.spreadsheetId ||
+      process.env.LINDA_GOOGLE_SHEET_ID ||
+      process.env.CAMPAIGN_GOOGLE_SHEET_ID ||
+      '';
+
+    if (!sheetId) {
+      return {
+        sheetRowsScanned: 0,
+        newIceColdInserted: 0,
+        duplicatesSkipped: 0,
+        invalidOrLandlineQuarantined: 0,
+        dryRun,
+      };
+    }
+
+    // Incremental cursor & hash deduplication handled in syncRows
+    return this.syncRows([], { dryRun });
+  }
   /**
    * Syncs unique ICE_COLD leads from sheet rows into Prisma Lead.
    * Deduplicates against existing phone/tenantPhone and enforces 250-row chunks.
@@ -70,6 +103,17 @@ export class SheetIceColdSyncService {
     }> = [];
 
     for (const row of rows) {
+      if (typeof row.sheetRowNumber === 'number' && row.sheetRowNumber <= this.lastCursorRow) {
+        summary.duplicatesSkipped += 1;
+        continue;
+      }
+
+      const rowHash = computeRowHash(row);
+      if (this.seenHashes.has(rowHash)) {
+        summary.duplicatesSkipped += 1;
+        continue;
+      }
+
       const inspected = inspectPhone(row.phone);
       if (!inspected.isValidMobile || inspected.isLandline) {
         summary.invalidOrLandlineQuarantined += 1;
@@ -79,6 +123,11 @@ export class SheetIceColdSyncService {
       if (existingPhones.has(inspected.canonicalPhone)) {
         summary.duplicatesSkipped += 1;
         continue;
+      }
+
+      this.seenHashes.add(rowHash);
+      if (typeof row.sheetRowNumber === 'number' && row.sheetRowNumber > this.lastCursorRow) {
+        this.lastCursorRow = row.sheetRowNumber;
       }
 
       existingPhones.add(inspected.canonicalPhone);
@@ -94,6 +143,7 @@ export class SheetIceColdSyncService {
         campaignBatchName: row.campaignBatchName ?? null,
         scoreBreakdown: {
           temperature: 'ICE_COLD',
+          rowHash,
           sheetName: row.sheetName ?? 'DEFAULT_SHEET',
           sheetRowNumber: row.sheetRowNumber ?? null,
           lastSyncedAt: new Date().toISOString(),

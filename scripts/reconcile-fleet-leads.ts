@@ -3,15 +3,19 @@
  * Usage: npx tsx scripts/reconcile-fleet-leads.ts --dry-run
  */
 
-import { fleetLeadReconcilerService } from '../server/services/whatsapp/fleetLeadReconciler.service';
-import { sheetIceColdSyncService } from '../server/services/leads/sheetIceColdSync.service';
+import {
+  buildLiveFleetSessions,
+  fleetLeadReconcilerService,
+} from '../server/services/whatsapp/fleetLeadReconciler.service.js';
+import { sheetIceColdSyncService } from '../server/services/leads/sheetIceColdSync.service.js';
 
 async function main(): Promise<void> {
   const dryRun = !process.argv.includes('--live');
   console.info(`[reconcile-fleet-leads] Starting fleet reconciliation (dryRun=${dryRun})...`);
 
-  const sheetSummary = await sheetIceColdSyncService.syncRows([], { dryRun });
-  const fleetSummary = await fleetLeadReconcilerService.reconcileFleet([], { dryRun });
+  const sheetSummary = await sheetIceColdSyncService.syncFromGoogleSheet({ dryRun });
+  const sessions = buildLiveFleetSessions();
+  const fleetSummary = await fleetLeadReconcilerService.reconcileFleet(sessions, { dryRun });
 
   console.info('[reconcile-fleet-leads] Sheet Summary:', JSON.stringify(sheetSummary, null, 2));
   console.info('[reconcile-fleet-leads] Fleet Summary:', JSON.stringify(fleetSummary, null, 2));

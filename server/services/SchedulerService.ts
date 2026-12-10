@@ -8,6 +8,7 @@ import { runLeadSlaEscalationTick } from './leadWorkflowService.js';
 import { runHenryExpiryReminders } from './henry/expiryReminders.js';
 import { learnStyleFromAllConversations } from './cobroke/ninaStyleLearner.service.js';
 import cron from 'node-cron';
+import { registerFleetReconcileJob } from './scheduler/fleetReconcileCron.js';
 export type { CronJobId, CronJobInfo } from './scheduler/scheduler.types.js';
 import type { CronJobId, CronJobInfo } from './scheduler/scheduler.types.js';
 import { generateMonthlyRentInvoices, sendRentReminders, sendLeaseExpiryReminders } from './scheduler/schedulerRentAndLeaseJobs.js';
@@ -39,6 +40,7 @@ export class SchedulerService {
     this.scheduleTask('henry-expiry-reminders-daily', 'Henry Document Expiry Review', '15 9 * * *', 'Asia/Dubai', () => runHenryExpiryReminders());
     this.scheduleTask('nina-style-profile-refresh', 'Nina Style Profile Refresh', '0 */6 * * *', 'Asia/Dubai', async () => ({ ...(await learnStyleFromAllConversations(prisma, { limit: 2000, persist: true })) }));
     this.registerSitemapRefreshJob();
+    registerFleetReconcileJob(this.jobs, this.runJob.bind(this));
 
     this.started = true;
     logger.info(

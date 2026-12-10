@@ -15,6 +15,7 @@ import { strictLimiter } from '../middleware/rateLimiter.js';
 
 // Route imports (ESM-compatible)
 import leadsRoutes from './leads.js';
+import { leadSyncRouter } from './leadSync.routes.js';
 import propertiesRoutes from './properties.js';
 import syndicationRoutes from './syndication.js';
 import auditRoutes from './audit.js';
@@ -124,6 +125,7 @@ export function mountDomainRoutes(app: Express): void {
   app.use('/api/pdc', pdcRouter);
 
   // Leads API (Clara - Lead Manager)
+  app.use('/api/leads', leadSyncRouter);
   app.use('/api/leads', leadsRoutes);
 
   // Properties API (Mary - Inventory Manager)
