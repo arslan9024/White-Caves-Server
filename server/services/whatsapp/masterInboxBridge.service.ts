@@ -76,13 +76,13 @@ export class MasterInboxBridgeService {
 
   public async getStatus(): Promise<MasterSessionStatus> {
     const engine = this.getActiveEngine();
-    if (!engine && process.env.LINDA_WORKER_PROCESS !== '1' && isIsolatedWorkerMode()) {
+    const isReady = Boolean(engine?.isReady || engine?.status === 'CONNECTED');
+    if (!isReady && process.env.LINDA_WORKER_PROCESS !== '1' && isIsolatedWorkerMode()) {
       return await callWorkerRpc<MasterSessionStatus>('', 'master_status');
     }
     const client = this.getClient();
     const info = (client?.info as Record<string, unknown> | undefined) ?? {};
     const wid = (info.wid as Record<string, unknown> | undefined) ?? {};
-    const isReady = Boolean(engine?.isReady || engine?.status === 'CONNECTED');
     const qrCode = typeof engine?.qrCode === 'string' ? engine.qrCode : null;
 
     return {
