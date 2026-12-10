@@ -4,6 +4,10 @@ import { processLandlordAvailabilityReply } from './dh2LandlordReplyVaultSync.js
 import { lindaMultiSimPool } from './LindaMultiSimPoolService.js';
 import { isPrimaryMasterAccount, type PoolAccountConfig } from './lindaPoolAccountsConfig.js';
 import { evaluateNinaConversationRules } from '../nina/ninaConversationRules.fp.js';
+import {
+  clusterObjectionsSemantically,
+  anchorDldEjariMarketComp,
+} from '../nina/ninaIntelligence.js';
 import { OutboundIdempotencyGuard } from '../nina/leadToDealPipeline.js';
 import { InboundMessageDeduplicator } from './inboundDeduplicator.js';
 
@@ -84,6 +88,23 @@ export async function handleInboundWhatsAppMessage(
       }
     } catch (err: any) {
       logger.warn('Broker intel interception error:', err?.message);
+    }
+
+    // 1.5 Nina Semantic Objection Clustering & DLD/Ejari Market-Comp Advisory
+    if (body && body.trim().length > 0) {
+      const objectionAnalysis = clusterObjectionsSemantically([body]);
+      if (objectionAnalysis.dominantCluster !== 'OTHER') {
+        const compAnchor = anchorDldEjariMarketComp({
+          clusterName: 'DH2',
+          dealType: 'LEASE',
+          quotedAed: 120_000,
+          areaSqFt: 1_200,
+          ejariMedianAnnualRentAed: 115_000,
+        });
+        logger.info(
+          `[Nina Semantic] Objection=${objectionAnalysis.dominantCluster} | Pivot="${objectionAnalysis.clusters[0]?.recommendedPivot}" | Anchor="${compAnchor.anchorLine}"`
+        );
+      }
     }
 
     // 1.5 DH2 Part 7 Auto-Trigger: Sync & dispatch when Agent Imran (+971554206562) sends a message

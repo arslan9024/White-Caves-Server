@@ -33,4 +33,5 @@ export * from './privacy/piiScrubber.fp.js';
 export * from './privacy/syntheticStressTester.fp.js';
 
 export * from './learning/ninaLearningPersistence.service.js';
+export * from './learning/ninaDealOutcomeLearner.service.js';
 export * from './semantic/semanticReasoning.fp.js';
