@@ -5,6 +5,7 @@ import { shutdownAllWhatsAppEngines, getAllWhatsAppEngines } from '../engine/wha
 import type { WhatsAppEngine } from '../engine/whatsAppEngineCore.js';
 import type { WhatsAppEngineConfig } from '../engine/whatsAppEngineTypes.js';
 import { getLindaWorkerPort, type WorkerEngineSnapshot } from './lindaWorkerBridge.js';
+import { masterInboxBridge } from '../masterInboxBridge.service.js';
 
 process.env.LINDA_WORKER_PROCESS = '1';
 
@@ -111,6 +112,28 @@ async function handleRpc(body: Record<string, unknown>): Promise<unknown> {
   if (action === 'shutdown') {
     setTimeout(() => void gracefulShutdown('RPC_SHUTDOWN'), 50);
     return { shuttingDown: true };
+  }
+  if (action === 'master_status') {
+    return masterInboxBridge.getStatus();
+  }
+  if (action === 'master_chats') {
+    return await masterInboxBridge.syncMasterChats(typeof body.limit === 'number' ? body.limit : 50);
+  }
+  if (action === 'master_messages') {
+    return await masterInboxBridge.syncChatMessages(
+      String(body.chatId || ''),
+      typeof body.limit === 'number' ? body.limit : 50
+    );
+  }
+  if (action === 'master_send') {
+    return await masterInboxBridge.sendMessage({
+      chatId: String(body.chatId || ''),
+      body: String(body.body || ''),
+      quotedMessageId: typeof body.quotedMessageId === 'string' ? body.quotedMessageId : undefined,
+    });
+  }
+  if (action === 'master_media') {
+    return await masterInboxBridge.downloadMedia(String(body.messageId || ''));
   }
 
   const config = (body.config as Omit<WhatsAppEngineConfig, 'clientId'> | undefined) ?? undefined;

@@ -3,6 +3,7 @@
  * Binds to the active whatsapp-web.js LocalAuth client without spawning duplicate browsers.
  */
 import { getAllWhatsAppEngines } from './engine/whatsAppEngineRegistry.js';
+import { callWorkerRpc, isIsolatedWorkerMode } from './worker/lindaWorkerBridge.js';
 import { getSocketServer } from '../socketServer.js';
 import {
   maskOutboundPrivacyFields,
@@ -92,7 +93,12 @@ export class MasterInboxBridgeService {
 
   public async syncMasterChats(limit = 50): Promise<NormalizedWhatsAppChat[]> {
     const client = this.getClient();
-    if (!client || typeof client.getChats !== 'function') return [];
+    if (!client || typeof client.getChats !== 'function') {
+      if (process.env.LINDA_WORKER_PROCESS !== '1' && isIsolatedWorkerMode()) {
+        return await callWorkerRpc<NormalizedWhatsAppChat[]>('', 'master_chats', { limit });
+      }
+      return [];
+    }
     const chats = await (client.getChats as () => Promise<Array<Record<string, unknown>>>)();
     return chats
       .map((c) => normalizeRawChat(c))
@@ -102,7 +108,15 @@ export class MasterInboxBridgeService {
 
   public async syncChatMessages(chatId: string, limit = 50): Promise<NormalizedWhatsAppMessage[]> {
     const client = this.getClient();
-    if (!client || typeof client.getChatById !== 'function') return [];
+    if (!client || typeof client.getChatById !== 'function') {
+      if (process.env.LINDA_WORKER_PROCESS !== '1' && isIsolatedWorkerMode()) {
+        return await callWorkerRpc<NormalizedWhatsAppMessage[]>('', 'master_messages', {
+          chatId,
+          limit,
+        });
+      }
+      return [];
+    }
     const chat = await (client.getChatById as (id: string) => Promise<Record<string, unknown> | null>)(
       normalizeJid(chatId),
     );
@@ -123,6 +137,9 @@ export class MasterInboxBridgeService {
   }): Promise<NormalizedWhatsAppMessage> {
     const client = this.getClient();
     if (!client || typeof client.sendMessage !== 'function') {
+      if (process.env.LINDA_WORKER_PROCESS !== '1' && isIsolatedWorkerMode()) {
+        return await callWorkerRpc<NormalizedWhatsAppMessage>('', 'master_send', input);
+      }
       throw new Error('LocalAuth Master client is not connected');
     }
     const targetJid = normalizeJid(input.chatId);
