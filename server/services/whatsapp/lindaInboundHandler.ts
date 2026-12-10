@@ -90,12 +90,14 @@ export async function handleInboundWhatsAppMessage(this: any, account: PoolAccou
     }
 
     // 2. MD Keypad & Operational Bridge (for explicit MD control commands like "0", "status", "pair", etc.)
-    if (isPrimaryMasterAccount(account)) {
+    // Strict isolation: master / MD_BRIDGE sessions NEVER fall through to CRM Lead.create or LeadScoringMiddleware.
+    if (isPrimaryMasterAccount(account) || (account as { sessionType?: string })?.sessionType === 'master') {
       const { handleMdWhatsAppCommand } = await import('./mdWhatsAppKeypadBridge.js');
       const engine = (this ?? lindaMultiSimPool)?.getEngineForAccount?.(account);
-      if (engine && await handleMdWhatsAppCommand(engine, fromPhone, body, senderPhone)) {
-        return { handledByMdBridge: true };
+      if (engine) {
+        await handleMdWhatsAppCommand(engine, fromPhone, body, senderPhone);
       }
+      return { handledByMdBridge: true, isolatedMasterSession: true };
     }
 
     // DAMAC Hills 2 Inbound Reply Auto-Classifier & Identity Query Interceptor

@@ -76,9 +76,10 @@ export async function triggerRelinkAlert(
   const requests = webhooks.map(async (wh: any) => {
     try {
       const controller = new AbortController();
+      const timeoutMs = wh.timeoutMs ?? DEFAULT_TIMEOUT_MS;
       const timer = setTimeout(
-        () => controller.abort(),
-        wh.timeoutMs ?? DEFAULT_TIMEOUT_MS,
+        () => controller.abort(new Error(`WHATSAPP_WEBHOOK_TIMEOUT: ${wh.url} exceeded ${timeoutMs}ms`)),
+        timeoutMs,
       );
 
       await fetch(wh.url, {

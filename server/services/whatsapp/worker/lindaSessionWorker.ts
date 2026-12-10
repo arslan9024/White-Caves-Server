@@ -109,8 +109,8 @@ function sendJson(res: ServerResponse, statusCode: number, body: unknown): void 
   res.end(raw);
 }
 
-async function handleRpc(body: Record<string, unknown>): Promise<unknown> {
-  const action = String(body.action || '');
+export async function handleRpc(body: Record<string, unknown>): Promise<unknown> {
+  const action = String(body?.action ?? body?.type ?? '').trim();
   const clientId = String(body.clientId || '');
 
   if (action === 'shutdown') {
@@ -170,7 +170,7 @@ async function handleRpc(body: Record<string, unknown>): Promise<unknown> {
     case 'snapshot':
       return buildSnapshot(engine);
     default:
-      throw new Error(`Unknown worker RPC action: ${action}`);
+      throw new Error(`Unknown worker RPC action: "${action}" (keys: ${Object.keys(body ?? {}).join(',')})`);
   }
 }
 

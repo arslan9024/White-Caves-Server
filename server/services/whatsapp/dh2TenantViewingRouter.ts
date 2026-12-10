@@ -35,6 +35,9 @@ export async function routeInboundTenantViewingInquiry(input: {
   const bedMatch = text.match(/(\d)\s*(?:br|bed|bhk|bedroom)/i);
   const bedrooms = bedMatch ? Number(bedMatch[1]) : 3;
   const cleanPhone = String(input.fromPhone || '').replace(/\D/g, '');
+  if (String(input.fromPhone || '').includes('@lid') || cleanPhone.length >= 14) {
+    return { routed: false, reason: 'Blocked raw @lid / 14+ digit internal identifier from CRM lead creation', cleanPhone };
+  }
   if (!isRentalViewingIntent) return { routed: false, reason: 'No rental/viewing intent detected', cleanPhone };
 
   const db = input.dbOverride || defaultDb;
