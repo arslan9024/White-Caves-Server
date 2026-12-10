@@ -9,6 +9,10 @@ const { mockPrisma, mockBroadcastService } = vi.hoisted(() => ({
       findUnique: vi.fn(),
       create: vi.fn(),
     },
+    campaignRecipient: {
+      findMany: vi.fn(),
+      updateMany: vi.fn(),
+    },
   },
   mockBroadcastService: {
     executeCampaign: vi.fn().mockResolvedValue({
@@ -119,6 +123,32 @@ describe('Campaigns Routes — /api/campaigns (Wave 38)', () => {
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
       expect(res.body.data.funnel.deliveryRatePercent).toBe(95);
+    });
+  });
+
+  describe('POST /api/campaigns/:id/requeue-transient', () => {
+    it('requeues only transient failures and leaves permanent failures untouched', async () => {
+      mockPrisma.campaign.findUnique.mockResolvedValueOnce({ id: VALID_CAMPAIGN_ID });
+      mockPrisma.campaignRecipient.findMany.mockResolvedValueOnce([
+        { id: 'rec-1', status: 'FAILED', errorMessage: 'ETIMEDOUT' },
+        { id: 'rec-2', status: 'FAILED', errorMessage: 'Invalid phone number' },
+      ]);
+      mockPrisma.campaignRecipient.updateMany.mockResolvedValueOnce({ count: 1 });
+
+      const res = await request(createApp())
+        .post(`/api/campaigns/${VALID_CAMPAIGN_ID}/requeue-transient`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data).toEqual({
+        campaignId: VALID_CAMPAIGN_ID,
+        requeuedCount: 1,
+        permanentFailedCount: 1,
+      });
+      expect(mockPrisma.campaignRecipient.updateMany).toHaveBeenCalledWith({
+        where: { id: { in: ['rec-1'] } },
+        data: { status: 'PENDING', errorMessage: null },
+      });
     });
   });
 });

@@ -19,6 +19,7 @@ import {
   isPrimaryMasterAccount, loadPoolAccountsConfig, savePoolAccountsConfig, normalizePhoneDigits, type PoolAccountConfig,
 } from './lindaPoolAccountsConfig.js';
 export { DH2_CLUSTERS, DH2_LANDLORD_TEMPLATES, normalizePhoneDigits, type PoolAccountConfig };
+import { bootSessionWithAutoHeal } from './sessionBootGuard.service.js';
 import { LINDA_SESSIONS_PATH, LINDA_HEADLESS } from '../../config/env.js';
 import { getSocketServer } from '../socketServer.js';
 import { createLogger } from '../../utils/logger.js';
@@ -195,7 +196,14 @@ class LindaMultiSimPoolService {
     if (!account) throw new Error(`WhatsApp account "${idOrPhone}" not found in 10-SIM pool`);
     const engine = this.getEngineForAccount(account);
     if (!engine.isConnected() && engine.getStatus() !== WhatsAppEngineStatus.AUTHENTICATING) {
-      void engine.initialize().catch((err: any) => log.error(`Failed initializing ${account.phoneNumber}:`, err));
+      const digits = normalizePhoneDigits(account.phoneNumber);
+      const sessionDir = path.resolve(LINDA_SESSIONS_PATH, `session-${digits}`);
+      const sessionId = account.sessionId || `session-${digits}`;
+      void bootSessionWithAutoHeal(sessionId, sessionDir, () => engine.initialize())
+        .then((res) => {
+          if (!res.ok) log.error(`Failed initializing ${account.phoneNumber}: ${res.error}`);
+        })
+        .catch((err: unknown) => log.error(`Failed initializing ${account.phoneNumber}:`, err));
     }
     return {
       account: account.phoneNumber, displayName: account.displayName, simTier: account.simTier,

@@ -9,6 +9,7 @@
 
 import { prisma } from '../database.js';
 import logger from '../utils/logger.js';
+import { selectHealthySimForCampaign, type SimCandidate } from './campaigns/campaignSimGuard.fp.js';
 import { sendTemplateMessage } from './whatsapp/metaAPI.js';
 
 export interface AudienceFilter {
@@ -98,6 +99,19 @@ export async function executeCampaign(campaignId: string): Promise<CampaignExecu
 
   const filter = (campaign.audienceFilter as AudienceFilter) || {};
   const audience = await buildCampaignAudience(filter);
+
+  const simRepo = (prisma as unknown as { whatsAppSim?: { findMany: (args: unknown) => Promise<SimCandidate[]> } }).whatsAppSim;
+  if (simRepo && typeof simRepo.findMany === 'function') {
+    const sims = await simRepo.findMany({ select: { id: true, phoneNumber: true, status: true, active: true } });
+    if (sims.length > 0) {
+      const healthySim = selectHealthySimForCampaign(sims);
+      if (!healthySim) {
+        logger.warn(`[BroadcastCampaign] No healthy SIM available for campaign ${campaignId}; falling back to Meta WABA`);
+      } else {
+        logger.info(`[BroadcastCampaign] Selected healthy SIM ${healthySim.id} (${healthySim.phoneNumber}) for campaign ${campaignId}`);
+      }
+    }
+  }
 
   let sentCount = 0;
   let failedCount = 0;
