@@ -23,7 +23,8 @@
  * @since Phase 14 - February 15, 2026 (error categorization, enhanced QR, active health)
  */
 
-import { QRAutoRegenerator, getLiveConnectionState } from './ConnectionEnhancements.js';
+import { getLiveConnectionState } from './ConnectionEnhancements.js';
+import { handleQRImpl, handleQRRegenerationFailedImpl, clearQRTimerImpl } from './ConnectionQR.js';
 import {
   handleInitializeErrorImpl,
   scheduleReconnectImpl,
@@ -374,104 +375,16 @@ phoneNumber: any;
   // QR CODE MANAGEMENT (Phase 15: Auto-regeneration)
   // ═══════════════════════════════════════════════════════════════════════════
 
-  /**
-   * Handle QR code generation with auto-regeneration on timeout
-   * Phase 15: Replaces simple timeout warning with active regeneration
-   */
   handleQR(qrCode: any) {
-    const now = Date.now();
-    if (now - this.lastQRTime < this.qrDebounceDelay) return false;
-
-    this.lastQRTime = now;
-    this.qrAttempts++;
-    this.metrics.qrCodesGenerated++;
-    this.log(`[${this.phoneNumber}] 📱 QR received (Attempt ${this.qrAttempts})`, 'info');
-
-    // Phase 15: Initialize auto-regenerator on first QR
-    if (!this.qrRegenerator) {
-      this.qrRegenerator = new QRAutoRegenerator(this.log, this.phoneNumber);
-      
-      // Setup regeneration callback
-      this.qrRegenerator.onFallback(() => {
-        this.handleQRRegenerationFailed();
-      });
-    }
-
-    // Phase 15: Start/restart timeout tracking with auto-regeneration
-    this.qrRegenerator.startTracking((attemptNum: any) => {
-      this.metrics.qrRegenerationAttempts++;
-      this.log(
-        `[${this.phoneNumber}] 🔄 QR regeneration attempt ${attemptNum}/3`,
-        'warn'
-      );
-      
-      // Trigger new QR by restarting client initialization
-      // This will cause whatsapp-web.js to emit a new 'qr' event
-      try {
-        // Note: In a real scenario, you'd call a method to trigger new QR
-        // For now, we log the intent - actual implementation depends on whatsapp-web.js API
-        this.log(
-          `[${this.phoneNumber}] 💡 New QR will be generated on next scan attempt`,
-          'info'
-        );
-      } catch (e: any) {
-        this.log(`[${this.phoneNumber}] QR regeneration error: ${e.message}`, 'warn');
-      }
-    }, 120000);
-
-    return true;
+    return handleQRImpl(this, qrCode);
   }
 
-  /**
-   * Handle QR regeneration failure (fallback to 6-digit code)
-   * Phase 15: Called when QR fails to regenerate after 3 attempts
-   */
   handleQRRegenerationFailed() {
-    this.metrics.qrRegenerationsFailed++;
-    
-    this.log(
-      `[${this.phoneNumber}] ❌ QR regeneration failed after 3 attempts`,
-      'error'
-    );
-    
-    this.log(
-      `[${this.phoneNumber}] 💡 FALLBACK: Using 6-digit pairing code`,
-      'info'
-    );
-    
-    this.log(
-      `[${this.phoneNumber}] Instructions:`,
-      'info'
-    );
-    this.log(
-      `[${this.phoneNumber}]   1. Open WhatsApp on your phone`,
-      'info'
-    );
-    this.log(
-      `[${this.phoneNumber}]   2. Settings → Linked Devices → Link Device`,
-      'info'
-    );
-    this.log(
-      `[${this.phoneNumber}]   3. Select "Use 6-digit code"`,
-      'info'
-    );
-    this.log(
-      `[${this.phoneNumber}]   4. Request a new 6-digit code from the terminal`,
-      'info'
-    );
+    return handleQRRegenerationFailedImpl(this);
   }
 
   clearQRTimer() {
-    if (this.qrTimer) {
-      clearTimeout(this.qrTimer);
-      this.qrTimer = null;
-    }
-    // Phase 15: Clear QR regenerator on successful connection
-    if (this.qrRegenerator) {
-      this.qrRegenerator.stopTracking();
-      this.qrRegenerator = null;
-    }
-    this.qrAttempts = 0;
+    return clearQRTimerImpl(this);
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
