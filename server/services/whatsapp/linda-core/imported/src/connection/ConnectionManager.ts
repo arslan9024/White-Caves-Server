@@ -23,7 +23,19 @@
  * @since Phase 14 - February 15, 2026 (error categorization, enhanced QR, active health)
  */
 
-import { categorizeError, QRAutoRegenerator, getLiveConnectionState } from './ConnectionEnhancements.js';
+import { QRAutoRegenerator, getLiveConnectionState } from './ConnectionEnhancements.js';
+import {
+  handleInitializeErrorImpl,
+  scheduleReconnectImpl,
+  activateCircuitBreakerImpl,
+} from './ConnectionRecovery.js';
+import {
+  formatDuration,
+  trackBrowserPidImpl,
+  killBrowserProcessesImpl,
+  getStatusImpl,
+  getDetailedStatusImpl,
+} from './ConnectionDiagnostics.js';
 
 export default class ConnectionManager {
   [key: string]: any;
@@ -274,108 +286,11 @@ phoneNumber: any;
   }
 
   handleInitializeError(errorMsg: any) {
-    if (this.authRequired) {
-      this.connectionFailureReason = errorMsg;
-      this.setState('AUTH_REQUIRED');
-      this.log(`[${this.phoneNumber}] Recovery stopped: authentication is required. Saved profile is preserved.`, 'warn');
-      return;
-    }
-    // Phase 14: Use intelligent error categorization
-    const errorInfo = categorizeError(errorMsg);
-    if (errorInfo.category === 'AUTH') this.authRequired = true;
-    
-    this.metrics.totalErrors++;
-    this.metrics.lastErrorMessage = errorMsg;
-    this.metrics.lastErrorTime = Date.now();
-    this.metrics.lastErrorCategory = errorInfo.category;
-    this.metrics.lastErrorStrategy = errorInfo.strategy;
-
-    // Critical errors increment counter; others just log
-    if (errorInfo.severity === 'CRITICAL') {
-      this.errorCount++;
-    }
-
-    const logLevel = errorInfo.category === 'AUTH' ? 'error' : 'warn';
-    this.log(
-      `[${this.phoneNumber}] ${errorInfo.category === 'AUTH' ? '❌' : '⚠️'} Error (${errorInfo.category}): ${errorMsg}`,
-      logLevel
-    );
-    this.log(
-      `[${this.phoneNumber}]    Strategy: ${errorInfo.strategy} | Recoverable: ${errorInfo.recoverable}`,
-      'debug'
-    );
-
-    if (!errorInfo.recoverable) {
-      this.connectionFailureReason = errorMsg;
-      this.log(
-        `[${this.phoneNumber}]    ⚠️  Manual intervention required: ${errorInfo.description}`,
-        'warn'
-      );
-    }
-
-    this.setState(this.authRequired ? 'AUTH_REQUIRED' : 'ERROR');
-    this.connectionFailureReason = errorMsg;
-    this._ctx.deviceLinkedManager?.updateDeviceMetadata(this.phoneNumber, {
-      status: this.authRequired ? 'auth_required' : 'restore_failed', isOnline: false, lastError: errorMsg,
-    });
-    if (errorInfo.recoverable && !this.authRequired) this.scheduleReconnect();
+    return handleInitializeErrorImpl(this, errorMsg);
   }
 
   scheduleReconnect() {
-    if (this.isDestroyed || this.reconnectTimer || ['SUSPENDED', 'CONNECTED'].includes(this.state) || this.authRequired) return;
-    if (this.isReconnecting) {
-      this.reconnectRequested = true;
-      return;
-    }
-
-    this.reconnectAttempts++;
-
-    const delay = Math.min(
-      this.baseRetryDelay * Math.pow(2, this.reconnectAttempts - 1),
-      this.maxRetryDelay
-    ) + Math.random() * 1000;
-
-    this.log(`[${this.phoneNumber}] Reconnect in ${Math.round(delay / 1000)}s (Attempt ${this.reconnectAttempts}/${this.maxReconnectAttempts})`, 'info');
-
-    if (this.reconnectAttempts > this.maxReconnectAttempts) {
-      this.log(`[${this.phoneNumber}] Retry budget exhausted; cooling down before retrying the saved session.`, 'warn');
-      this.activateCircuitBreaker();
-      return;
-    }
-
-    this.reconnectTimer = setTimeout(async () => {
-      this.reconnectTimer = null;
-      if (!this.isDestroyed && !['SUSPENDED', 'CONNECTED'].includes(this.state) && !this.authRequired) {
-        this.isReconnecting = true;
-        this.metrics.totalReconnects++;
-        try {
-          this.log(`[${this.phoneNumber}] Reconnecting with saved profile ${this.botId}; authentication data is preserved.`, 'info');
-          if (!this._ctx.sessionRecovery) throw new Error('Session recovery service is unavailable');
-          await this._ctx.sessionRecovery.recover(this.phoneNumber, {
-            source: 'automatic', connectionManager: this,
-          });
-        } catch (err: any) {
-          if (this.isDestroyed) {
-            this.log(`[${this.phoneNumber}] Reconnect ended during shutdown: ${err.message}`, 'warn');
-            return;
-          }
-          this.connectionFailureReason = err.message;
-          this.setState(this.authRequired ? 'AUTH_REQUIRED' : 'ERROR');
-          this._ctx.deviceLinkedManager?.updateDeviceMetadata(this.phoneNumber, {
-            status: this.authenticationFailed ? 'auth_failed' : this.authRequired ? 'auth_required' : 'restore_failed',
-            isOnline: false, lastError: err.message,
-          });
-          this.log(`[${this.phoneNumber}] Reconnect failed: ${err.message}`, 'error');
-          this.scheduleReconnect();
-        } finally {
-          this.isReconnecting = false;
-          if (this.reconnectRequested) {
-            this.reconnectRequested = false;
-            this.scheduleReconnect();
-          }
-        }
-      }
-    }, delay);
+    return scheduleReconnectImpl(this);
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -383,24 +298,7 @@ phoneNumber: any;
   // ═══════════════════════════════════════════════════════════════════════════
 
   activateCircuitBreaker() {
-    this.circuitBreakerTrips++;
-    const progressiveDurations = [60000, 300000, 900000, 1800000];
-    const cooldown = progressiveDurations[Math.min(this.circuitBreakerTrips - 1, progressiveDurations.length - 1)];
-
-    this.setState('SUSPENDED');
-    this.log(`[${this.phoneNumber}] 🔴 Circuit breaker #${this.circuitBreakerTrips} activated for ${cooldown / 1000}s`, 'error');
-
-    if (this.errorResetTimer) clearTimeout(this.errorResetTimer);
-
-    this.errorResetTimer = setTimeout(() => {
-      this.errorResetTimer = null;
-      if (this.isDestroyed || this.authRequired || this.state !== 'SUSPENDED') return;
-      this.log(`[${this.phoneNumber}] Circuit breaker reset (trip #${this.circuitBreakerTrips})`, 'info');
-      this.errorCount = 0;
-      this.reconnectAttempts = 0;
-      this.setState('DISCONNECTED');
-      this.scheduleReconnect();
-    }, cooldown);
+    return activateCircuitBreakerImpl(this);
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -610,22 +508,11 @@ phoneNumber: any;
   }
 
   _trackBrowserPid(client: any) {
-    try {
-      if (client?.pupBrowser) {
-        const proc = client.pupBrowser.process();
-        if (proc?.pid) {
-          this._browserPid = proc.pid;
-          this.log(`[${this.phoneNumber}] Browser PID tracked: ${proc.pid}`, 'info');
-        }
-      }
-    } catch (_: any) { /* best effort */ }
+    return trackBrowserPidImpl(this, client);
   }
 
   _killBrowserProcesses() {
-    // Only the process object owned by this client can be targeted.
-    const browserProcess = this.client?.pupBrowser?.process?.();
-    if (!browserProcess || browserProcess.exitCode !== null || browserProcess.killed) return;
-    if (browserProcess.kill()) this.metrics.browserProcessKills++;
+    return killBrowserProcessesImpl(this);
   }
 
   _killBrowserProcessesAggressive() {
@@ -681,61 +568,14 @@ phoneNumber: any;
   // ═══════════════════════════════════════════════════════════════════════════
 
   getStatus() {
-    return {
-      phoneNumber: this.phoneNumber,
-      state: this.state,
-      isConnected: this.state === 'CONNECTED',
-      reconnectAttempts: this.reconnectAttempts,
-      errorCount: this.errorCount,
-      uptime: this.sessionCreatedAt ? Date.now() - this.sessionCreatedAt : 0,
-    };
+    return getStatusImpl(this);
   }
 
   getDetailedStatus() {
-    const uptime = this.sessionCreatedAt ? Date.now() - this.sessionCreatedAt : 0;
-    const uptimeStr = this._formatDuration(uptime);
-    const avgSession = this._formatDuration(this.metrics.averageSessionDuration);
-
-    return {
-      phoneNumber: this.phoneNumber,
-      botId: this.botId,
-      state: this.state,
-      isConnected: this.state === 'CONNECTED',
-      isInitializing: this.isInitializing,
-      uptime: uptimeStr,
-      uptimeMs: uptime,
-      reconnectAttempts: this.reconnectAttempts,
-      maxReconnectAttempts: this.maxReconnectAttempts,
-      errorCount: this.errorCount,
-      circuitBreakerTrips: this.circuitBreakerTrips,
-      lastError: this.metrics.lastErrorMessage,
-      lastErrorTime: this.metrics.lastErrorTime ? new Date(this.metrics.lastErrorTime).toISOString() : null,
-      connectionFailureReason: this.connectionFailureReason,
-      totalConnections: this.metrics.totalConnections,
-      totalDisconnections: this.metrics.totalDisconnections,
-      totalReconnects: this.metrics.totalReconnects,
-      totalErrors: this.metrics.totalErrors,
-      totalRecoveries: this.metrics.totalRecoveries,
-      averageSessionDuration: avgSession,
-      qrCodesGenerated: this.metrics.qrCodesGenerated,
-      browserProcessKills: this.metrics.browserProcessKills,
-      lockRecoveries: this.metrics.lockRecoveries,
-      recentTransitions: this.metrics.stateHistory.slice(-5).map((t: any) => ({
-        ...t, at: new Date(t.at).toLocaleTimeString()
-      })),
-      browserPid: this._browserPid,
-    };
+    return getDetailedStatusImpl(this);
   }
 
   _formatDuration(ms: any) {
-    if (!ms || ms <= 0) return '0s';
-    const s = Math.floor(ms / 1000);
-    const m = Math.floor(s / 60);
-    const h = Math.floor(m / 60);
-    const d = Math.floor(h / 24);
-    if (d > 0) return `${d}d ${h % 24}h ${m % 60}m`;
-    if (h > 0) return `${h}h ${m % 60}m ${s % 60}s`;
-    if (m > 0) return `${m}m ${s % 60}s`;
-    return `${s}s`;
+    return formatDuration(ms);
   }
 }
