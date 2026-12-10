@@ -24,6 +24,7 @@
  */
 
 import { getLiveConnectionState } from './ConnectionEnhancements.js';
+import { initializeClientImpl } from './ConnectionLifecycle.js';
 import { handleQRImpl, handleQRRegenerationFailedImpl, clearQRTimerImpl } from './ConnectionQR.js';
 import {
   handleInitializeErrorImpl,
@@ -213,77 +214,7 @@ phoneNumber: any;
   // ═══════════════════════════════════════════════════════════════════════════
 
   async initialize() {
-    if (this.isDestroyed) return false;
-    if (this.authRequired) {
-      this.log(`[${this.phoneNumber}] Authentication is required. Choose an explicit link command.`, 'warn');
-      return false;
-    }
-    if (this.isInitializing || this.state === 'CONNECTING') {
-      this.log(`[${this.phoneNumber}] Initialize already in progress`, 'warn');
-      return false;
-    }
-
-    if (this.errorCount >= this.circuitBreakerThreshold) {
-      this.log(`[${this.phoneNumber}] ⚠️  Circuit breaker active (${this.errorCount}/${this.circuitBreakerThreshold})`, 'error');
-      this.setState('SUSPENDED');
-      return false;
-    }
-
-    if (this.state === 'CONNECTED') return true;
-
-    this.isInitializing = true;
-    this.setState('CONNECTING');
-
-    const client = this.client;
-    this.acceptEvents = true;
-    let timer: any;
-    let settle: any;
-    const outcome = new Promise((resolve: any, reject: any) => { settle = { resolve, reject }; });
-    const onReady = () => settle.resolve(true);
-    const onAuthFailure = (msg: any) => {
-      this.authRequired = true;
-      this.authenticationFailed = true;
-      settle.reject(new Error(`Authentication failed: ${msg}`));
-    };
-    const onQR = () => {
-      if (!this.isRestore) return;
-      this.authRequired = true;
-      settle.reject(new Error('WhatsApp requested fresh authentication; saved profile retained'));
-    };
-    const onDisconnected = (reason: any) => settle.reject(new Error(`Disconnected during initialization: ${reason}`));
-    const onError = (error: any) => settle.reject(error instanceof Error ? error : new Error(String(error)));
-    this.cancelInitialization = () => settle.reject(new Error('Session initialization cancelled'));
-    client.once('ready', onReady);
-    client.once('auth_failure', onAuthFailure);
-    client.on('qr', onQR);
-    client.once('disconnected', onDisconnected);
-    client.once('error', onError);
-    try {
-      this.log(`[${this.phoneNumber}] Initializing WhatsApp client...`, 'info');
-      timer = setTimeout(() => settle.reject(new Error('Client readiness timeout after 5 minutes')), 300000);
-      this.initializationPending = true;
-      const launch = Promise.resolve().then(() => client.initialize()).finally(() => {
-        this.initializationPending = false;
-      });
-      return await Promise.race([outcome, launch.then(() => outcome)]);
-    } catch (error: any) {
-      this.acceptEvents = false;
-      this.connectionFailureReason = error?.message || String(error);
-      if (!this.isDestroyed) this.handleInitializeError(this.connectionFailureReason);
-      return false;
-    } finally {
-      clearTimeout(timer);
-      this.isInitializing = false;
-      if (this.authRequired) {
-        this.initializationPending = false;
-      }
-      this.cancelInitialization = null;
-      client.removeListener('ready', onReady);
-      client.removeListener('auth_failure', onAuthFailure);
-      client.removeListener('qr', onQR);
-      client.removeListener('disconnected', onDisconnected);
-      client.removeListener('error', onError);
-    }
+    return initializeClientImpl(this);
   }
 
   handleInitializeError(errorMsg: any) {
