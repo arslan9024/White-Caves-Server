@@ -2,6 +2,7 @@ import express, { Express, Request, Response, NextFunction } from 'express';
 import path from 'path';
 import { errorHandler } from '../middleware/errorHandler.js';
 import { IS_PRODUCTION } from '../config/env.js';
+import { ERROR_CODES } from '../constants/errorCodes.js';
 
 export function configureFinalHandlers(app: Express): void {
   if (IS_PRODUCTION) {
@@ -34,6 +35,7 @@ export function configureFinalHandlers(app: Express): void {
     res.status(404).json({
       status: 'error',
       success: false,
+      code: ERROR_CODES.RESOURCE_NOT_FOUND,
       message: `Route ${req.path} not found`,
       error: 'Not Found',
       statusCode: 404,

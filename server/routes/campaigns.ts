@@ -45,6 +45,8 @@ import dh2PartControlRouter from './campaigns/dh2PartControl.routes.js';
 import dh2PartStartRouter from './campaigns/dh2PartStart.routes.js';
 import dh2Part7Router from './campaigns/dh2Part7.routes.js';
 import dh2StyleAndLifecycleRouter from './campaigns/dh2StyleAndLifecycle.routes.js';
+import { partitionTransientFailures } from '../services/campaigns/campaignSimGuard.fp.js';
+import { ERROR_CODES } from '../constants/errorCodes.js';
 const router = Router();
 router.use(dh2PartControlRouter);
 router.use(dh2PartStartRouter);
@@ -164,6 +166,47 @@ router.get(
     res.status(200).json({
       success: true,
       data: analytics,
+    });
+  })
+);
+
+
+// ─── POST /api/campaigns/:id/requeue-transient — Requeue transient failures ─
+router.post(
+  '/:id/requeue-transient',
+  requirePermission('manage_marketing'),
+  asyncHandler(async (req: Request, res: Response) => {
+    const { id } = req.params as Record<string, string>;
+    validateIdParam(id, 'Campaign ID');
+
+    const campaign = await prisma.campaign.findUnique({ where: { id } });
+    if (!campaign) {
+      throw new AppError(404, ERROR_CODES.RESOURCE_NOT_FOUND, `Campaign ${id} not found`);
+    }
+
+    const failedRecipients = await prisma.campaignRecipient.findMany({
+      where: { campaignId: id, status: 'FAILED' },
+      select: { id: true, status: true, errorMessage: true },
+    });
+
+    const { requeueable, permanent } = partitionTransientFailures(failedRecipients.map((r) => ({ id: r.id, status: r.status, error: r.errorMessage })));
+    const requeueIds = requeueable.map((r) => r.id);
+
+    if (requeueIds.length > 0) {
+      await prisma.campaignRecipient.updateMany({
+        where: { id: { in: requeueIds } },
+        data: { status: 'PENDING', errorMessage: null },
+      });
+    }
+
+    res.setHeader('X-Data-Classification', 'INTERNAL');
+    res.status(200).json({
+      success: true,
+      data: {
+        campaignId: id,
+        requeuedCount: requeueIds.length,
+        permanentFailedCount: permanent.length,
+      },
     });
   })
 );

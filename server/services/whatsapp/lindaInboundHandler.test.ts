@@ -29,10 +29,10 @@ vi.mock('../nina/dh2InboundReplyClassifier.js', () => ({
 
 describe('lindaInboundHandler & PreConversationGates', () => {
   const mockAccount = {
-    id: 'sim-primary',
-    displayName: 'Primary Master',
-    phoneNumber: '+971505760056',
-    role: 'MASTER',
+    id: 'sim-hunter-1',
+    displayName: 'Hunter SIM 1',
+    phoneNumber: '+971509998877',
+    role: 'HUNTER',
   } as any;
 
   beforeEach(() => {
@@ -57,7 +57,7 @@ describe('lindaInboundHandler & PreConversationGates', () => {
     expect(spy).toHaveBeenCalledWith({
       fromPhone: '971503869886@s.whatsapp.net',
       message: 'Looking for 3BR in Vardon for viewing',
-      receivedOnLine: '+971505760056',
+      receivedOnLine: '+971509998877',
     });
     expect(res).toMatchObject({ routed: true, cluster: 'Vardon' });
     spy.mockRestore();

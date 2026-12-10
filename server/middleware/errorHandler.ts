@@ -5,6 +5,7 @@
 
 import { Request, Response, NextFunction } from 'express';
 import { createLogger } from '../utils/logger.js';
+import { ERROR_CODES } from '../constants/errorCodes.js';
 
 const log = createLogger('ErrorHandler');
 
@@ -90,31 +91,31 @@ export class AppError extends Error implements CustomError {
   }
 
   // Factory helpers
-  static badRequest(message = 'Bad request', code = 'BAD_REQUEST', errors?: Array<{ field?: string; message: string }>): AppError {
+  static badRequest(message = 'Bad request', code: string = ERROR_CODES.INVALID_PAYLOAD, errors?: Array<{ field?: string; message: string }>): AppError {
     return new AppError(message, 400, { code, errors });
   }
 
-  static unauthorized(message = 'Unauthorized', code = 'UNAUTHORIZED'): AppError {
+  static unauthorized(message = 'Unauthorized', code: string = ERROR_CODES.AUTH_UNAUTHORIZED): AppError {
     return new AppError(message, 401, { code });
   }
 
-  static forbidden(message = 'Forbidden', code = 'FORBIDDEN'): AppError {
+  static forbidden(message = 'Forbidden', code: string = ERROR_CODES.AUTH_FORBIDDEN): AppError {
     return new AppError(message, 403, { code });
   }
 
-  static notFound(resource = 'Resource', code = 'NOT_FOUND'): AppError {
+  static notFound(resource = 'Resource', code: string = ERROR_CODES.RESOURCE_NOT_FOUND): AppError {
     return new AppError(`${resource} not found`, 404, { code });
   }
 
-  static conflict(message = 'Conflict', code = 'CONFLICT'): AppError {
+  static conflict(message = 'Conflict', code: string = ERROR_CODES.RESOURCE_CONFLICT): AppError {
     return new AppError(message, 409, { code });
   }
 
   static validation(message: string, errors?: Array<{ field?: string; message: string }>): AppError {
-    return new AppError(`Validation error: ${message}`, 422, { code: 'VALIDATION_ERROR', errors });
+    return new AppError(`Validation error: ${message}`, 422, { code: ERROR_CODES.VALIDATION_FAILED, errors });
   }
 
-  static internal(message = 'Internal server error', code = 'INTERNAL_SERVER_ERROR'): AppError {
+  static internal(message = 'Internal server error', code: string = ERROR_CODES.INTERNAL_ERROR): AppError {
     return new AppError(message, 500, { code });
   }
 
@@ -139,7 +140,7 @@ export const errorHandler = (
 ) => {
   const statusCode = (err as CustomError).statusCode || 500;
   const message = err.message || 'Internal Server Error';
-  const code = (err as CustomError).code;
+  const code = (err as CustomError).code || (statusCode === 400 ? ERROR_CODES.INVALID_PAYLOAD : statusCode === 401 ? ERROR_CODES.AUTH_UNAUTHORIZED : statusCode === 403 ? ERROR_CODES.AUTH_FORBIDDEN : statusCode === 404 ? ERROR_CODES.RESOURCE_NOT_FOUND : statusCode === 409 ? ERROR_CODES.RESOURCE_CONFLICT : statusCode === 422 ? ERROR_CODES.VALIDATION_FAILED : statusCode === 429 ? ERROR_CODES.RATE_LIMIT_EXCEEDED : ERROR_CODES.INTERNAL_ERROR);
   const details = (err as CustomError).errors;
 
   log.error(`${statusCode}: ${message}`);
@@ -154,7 +155,7 @@ export const errorHandler = (
     message,
     error: message,
     statusCode,
-    ...(code && { code }),
+    code,
     ...(Array.isArray(details) && details.length > 0 && { errors: details }),
     ...(process.env.NODE_ENV === 'development' && { stack: err.stack }),
   });
