@@ -15,6 +15,7 @@ import { lindaMultiSimPool, normalizePhoneDigits } from './LindaMultiSimPoolServ
 import { WhatsAppEngineStatus } from './WhatsAppEngine.js';
 import { PRIMARY_MASTER_PHONE } from './leasingSimOutreachFormula.js';
 import { isIsolatedWorkerMode, ensureLindaWorkerRunning } from './worker/lindaWorkerBridge.js';
+import { sessionRecoveryService } from './recovery/sessionRecovery.service.js';
 import {
   buildCompliantDh2BroadcastMessage,
   syncDh2PmsAndTenancyContacts,
@@ -38,6 +39,8 @@ export interface LindaOutreachJobRecord {
   startedAt?: string;
   completedAt?: string;
   error?: string;
+  pausedCount?: number;
+  requeuedLeads?: number;
   result?: unknown;
 }
 
@@ -116,6 +119,31 @@ export function getOutreachJob(jobId: string): LindaOutreachJobRecord | undefine
 
 export function listOutreachJobs(limit = 20): LindaOutreachJobRecord[] {
   return Array.from(jobsMap.values()).reverse().slice(0, Math.max(1, Math.min(limit, 50)));
+}
+
+/**
+ * Checks whether a SIM is currently in vault recovery; if so, emits paused telemetry.
+ */
+export function pauseOutreachIfRecovering(simId: string, campaignId = 'linda-outreach'): boolean {
+  if (!sessionRecoveryService.isSessionRecovering(simId)) return false;
+  getSocketServer()?.emitLindaCampaignTelemetry({
+    campaignId,
+    campaignName: 'Linda Outreach (Paused for Vault Recovery)',
+    status: 'paused',
+    totalDispatched: 0,
+    skipped: 0,
+    dailyTarget: 0,
+    timestamp: new Date().toISOString(),
+  });
+  return true;
+}
+
+/**
+ * Resumes outreach after SIM vault recovery completes.
+ */
+export function resumeOutreachAfterRecovery(): { resumed: boolean; recoveringCount: number } {
+  const recovering = sessionRecoveryService.getRecoveringSessions();
+  return { resumed: recovering.length === 0, recoveringCount: recovering.length };
 }
 
 /**

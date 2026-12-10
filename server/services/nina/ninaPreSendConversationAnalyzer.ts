@@ -30,7 +30,8 @@ export type NinaPreSendDecisionCode =
   | 'APPROVE_SEND'
   | 'BLOCK_DNC_OPT_OUT'
   | 'BLOCK_ALREADY_RENTED_OR_OCCUPIED'
-  | 'BLOCK_RECENT_CONTACT_COOLDOWN';
+  | 'BLOCK_RECENT_CONTACT_COOLDOWN'
+  | 'BLOCK_DUPLICATE_PITCH';
 
 export interface NinaPreSendAnalysis {
   approved: boolean;
@@ -40,6 +41,8 @@ export interface NinaPreSendAnalysis {
   historicLineFound: string | null;
   matchedPhrase?: string;
   totalPriorMessages: number;
+  detectedLanguage?: 'EN' | 'AR';
+  recommendedTone?: 'CONVERSATIONAL_EN' | 'FORMAL_AR';
   reason: string;
 }
 
@@ -69,7 +72,12 @@ export function analyzeConversationThreads(
   threads: AccountHistoryThread[],
   preferredSenderSim: string,
   nowMs = Date.now(),
-  cooldownOptions?: { outboundCooldownDays?: number; activeChatCooldownDays?: number; rentedBlockDays?: number }
+  cooldownOptions?: {
+    outboundCooldownDays?: number;
+    activeChatCooldownDays?: number;
+    rentedBlockDays?: number;
+    proposedPitch?: string;
+  }
 ): NinaPreSendAnalysis {
   const outboundCooldownMs = (cooldownOptions?.outboundCooldownDays ?? 14) * 86_400_000;
   const activeChatCooldownMs = (cooldownOptions?.activeChatCooldownDays ?? 7) * 86_400_000;
@@ -81,6 +89,13 @@ export function analyzeConversationThreads(
   let latestAnySim = preferredSenderSim;
   let latestOutboundMs = 0;
   let latestOutboundSim = preferredSenderSim;
+  let arabicInboundCount = 0;
+  let englishInboundCount = 0;
+  const normalizedProposedPitch = (cooldownOptions?.proposedPitch || '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 48);
 
   const primaryDigits = normalizePhoneDigits(PRIMARY_MASTER_PHONE);
 
@@ -108,6 +123,28 @@ export function analyzeConversationThreads(
       if (msg.isFromMe && tsMs > latestOutboundMs) {
         latestOutboundMs = tsMs;
         latestOutboundSim = thread.simPhone;
+      }
+      if (!msg.isFromMe && body) {
+        if (/[\u0600-\u06FF]/.test(body)) arabicInboundCount += 1;
+        else englishInboundCount += 1;
+      }
+      if (
+        msg.isFromMe &&
+        normalizedProposedPitch.length >= 16 &&
+        body.toLowerCase().replace(/\s+/g, ' ').trim().includes(normalizedProposedPitch)
+      ) {
+        return {
+          approved: false,
+          decision: 'BLOCK_DUPLICATE_PITCH',
+          shouldSuppressGlobally: false,
+          recommendedSenderSim: thread.simPhone,
+          historicLineFound: historicLineFound || thread.simPhone,
+          matchedPhrase: normalizedProposedPitch,
+          totalPriorMessages,
+          detectedLanguage: arabicInboundCount > englishInboundCount ? 'AR' : 'EN',
+          recommendedTone: arabicInboundCount > englishInboundCount ? 'FORMAL_AR' : 'CONVERSATIONAL_EN',
+          reason: `Duplicate pitch suppressed on ${thread.simPhone}`,
+        };
       }
 
       // Rule 1: ANY inbound stop / opt-out / sold / wrong number on ANY line -> Permanent Global Block
@@ -190,6 +227,10 @@ export function analyzeConversationThreads(
       ? `Nina Approved: Clean prospect (0 prior chats across ${threads.length} live lines)`
       : `Nina Approved: Historic thread on ${resolvedSender} (${totalPriorMessages} msgs, no stop/cooldown)`;
 
+  const detectedLanguage: 'EN' | 'AR' = arabicInboundCount > englishInboundCount ? 'AR' : 'EN';
+  const recommendedTone: 'CONVERSATIONAL_EN' | 'FORMAL_AR' =
+    detectedLanguage === 'AR' ? 'FORMAL_AR' : 'CONVERSATIONAL_EN';
+
   return {
     approved: true,
     decision: 'APPROVE_SEND',
@@ -197,6 +238,8 @@ export function analyzeConversationThreads(
     recommendedSenderSim: resolvedSender,
     historicLineFound,
     totalPriorMessages,
+    detectedLanguage,
+    recommendedTone,
     reason,
   };
 }

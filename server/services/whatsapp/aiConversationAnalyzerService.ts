@@ -8,6 +8,10 @@ import { prisma } from '../../database.js';
 import { createLogger } from '../../utils/logger.js';
 import { PRIMARY_MASTER_PHONE } from './leasingSimOutreachFormula.js';
 import { normalizeCanonicalPhone } from './dh2OutreachGovernanceService.js';
+import {
+  extractLeadScoringAndNextAction,
+  type LeadScoringExtraction,
+} from './aiConversationLeadScoring.fp.js';
 
 const log = createLogger('AiConversationAnalyzer');
 const defaultDb = prisma as any;
@@ -22,6 +26,7 @@ export interface ExtractedUnitFacts {
   hasPropertyPhotos: boolean;
   hasVoiceNote: boolean;
   confidenceScore: number;
+  leadScoring?: LeadScoringExtraction;
 }
 
 export interface WhatsAppMediaAttachment {
@@ -112,6 +117,7 @@ export function extractStructuredUnitFacts(input: {
 
   const filledFields = [askingRentAed, chequesCount, vacantDate, furnishing, keyStatus].filter(Boolean).length;
   const confidenceScore = Math.min(100, 35 + filledFields * 12 + (hasTitleDeedMedia ? 10 : 0) + (hasPropertyPhotos ? 5 : 0));
+  const leadScoring = extractLeadScoringAndNextAction(text, askingRentAed, vacantDate, hasTitleDeedMedia);
 
   return {
     askingRentAed,
@@ -123,7 +129,29 @@ export function extractStructuredUnitFacts(input: {
     hasPropertyPhotos,
     hasVoiceNote,
     confidenceScore,
+    leadScoring,
   };
+}
+
+export async function syncLeadScoringToPrisma(
+  phone: string,
+  scoring: LeadScoringExtraction
+): Promise<boolean> {
+  try {
+    const canonical = normalizeCanonicalPhone(phone);
+    if (!canonical || !defaultDb?.lead?.updateMany) return false;
+    await defaultDb.lead.updateMany({
+      where: { phone: canonical },
+      data: {
+        score: scoring.leadScore,
+        notes: `[Nina AI] Role=${scoring.intentRole} | Cluster=${scoring.cluster ?? 'N/A'} | Budget=${scoring.budgetAed ?? 'N/A'} | MoveIn=${scoring.moveInDate ?? 'N/A'} | Next=${scoring.nextBestAction}`,
+      },
+    });
+    return true;
+  } catch (err) {
+    log.warn(`syncLeadScoringToPrisma skipped: ${err instanceof Error ? err.message : String(err)}`);
+    return false;
+  }
 }
 
 export async function recordWhatsAppConversationTurn(input: {

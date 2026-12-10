@@ -22,6 +22,7 @@ import { NinaAreaTargetManager } from './ninaAreaTargetManager.js';
 import { NinaLandlordCampaignService } from './ninaLandlordCampaignService.js';
 import { NINA_HUNTER_FLEET } from './ninaHunterFleetConfig.js';
 import { lindaMultiSimPool, normalizePhoneDigits } from '../whatsapp/LindaMultiSimPoolService.js';
+import { sessionRecoveryService } from '../whatsapp/recovery/sessionRecovery.service.js';
 import { isFridayPrayerPause } from '../whatsapp/anti-ban/index.js';
 import { isPhoneSuppressed, suppressPhoneOptOut } from '../whatsapp/dh2OutreachGovernanceService.js';
 import { recordDeliveryLog } from '../whatsapp/dh2CampaignSequencesService.js';
@@ -66,6 +67,7 @@ export interface Part1RunnerDeps {
   isPart1Running?: () => boolean;
   updateCompletedCount?: (totalContacted: number) => void;
   getConnectedEngine?: (senderPhone: string) => { phone: string; sendMessage: (to: string, body: string) => Promise<unknown> } | null;
+  isSessionRecovering?: (simPhone: string) => boolean;
   checkSuppressed?: (digits: string) => Promise<boolean>;
   suppressOptOut?: (phone: string, reason: string, meta?: { ownerName?: string; cluster?: string }) => Promise<unknown>;
   inspectLiveHistory?: (phone: string, preferredSim: string) => Promise<NinaPreSendAnalysis>;
@@ -155,7 +157,12 @@ export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1
 
   const drafts = loadPart1Drafts(deps.draftsPath);
   const getEngine = deps.getConnectedEngine || defaultGetConnectedEngine;
-  const hasConnectedSim = drafts.some((d) => Boolean(getEngine(d.senderAccountPhone)));
+  const isRecovering =
+    deps.isSessionRecovering ||
+    ((simPhone: string) => sessionRecoveryService.isSessionRecovering(normalizePhoneDigits(simPhone)));
+  const hasConnectedSim = drafts.some(
+    (d) => !isRecovering(d.senderAccountPhone) && Boolean(getEngine(d.senderAccountPhone))
+  );
   if (!hasConnectedSim) {
     return {
       action: 'skipped_no_sim',
@@ -179,6 +186,12 @@ export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1
   const syncSummary = deps.syncDailySummary || upsertDailyCampaignSummaryRow;
 
   for (const draft of drafts) {
+    if (isRecovering(draft.senderAccountPhone)) {
+      log.info(
+        `[DH2 Part 1] ⏸ PAUSED dispatch for SIM ***${normalizePhoneDigits(draft.senderAccountPhone).slice(-4)} (vault recovery) — lead remains PENDING`
+      );
+      continue;
+    }
     if (invalidRecipientPhones.has(draft.recipientPhone)) continue;
     // Gate 1: validateAndNormalizeUaeJid()
     const jidGate = await validateAndNormalizeUaeJid(draft.recipientPhone);

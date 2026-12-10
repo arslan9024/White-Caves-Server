@@ -19,6 +19,7 @@ import { NinaAccountAffinityRouter } from './ninaAccountAffinityRouter.js';
 import { NinaConversationAuditor } from './ninaConversationAuditor.js';
 
 import { NinaMessageVariationGenerator } from './ninaMessageVariationGenerator.js';
+import { sessionRecoveryService } from '../whatsapp/recovery/sessionRecovery.service.js';
 
 export interface LandlordCampaignDraft {
   draftId: string;
@@ -152,6 +153,30 @@ export class NinaLandlordCampaignService {
       drafts,
       dispatchedCount: 0,
     };
+  }
+
+  /**
+   * Re-queues in-flight drafts assigned to a SIM entering vault recovery back to PENDING_MD_APPROVAL
+   * without dropping any leads.
+   */
+  public requeueInFlightLeadsForRecoveringSim(
+    drafts: LandlordCampaignDraft[],
+    recoveringSimId: string
+  ): { requeuedCount: number; drafts: LandlordCampaignDraft[]; isRecovering: boolean } {
+    const isRecovering = sessionRecoveryService.isSessionRecovering(recoveringSimId);
+    let requeuedCount = 0;
+    const updated = drafts.map((draft) => {
+      const matchesSim =
+        draft.senderAccountId === recoveringSimId || draft.senderAccountPhone === recoveringSimId;
+      if (!matchesSim) return draft;
+      requeuedCount += 1;
+      return {
+        ...draft,
+        status: 'PENDING_MD_APPROVAL' as const,
+        governanceNotes: `${draft.governanceNotes ? `${draft.governanceNotes} | ` : ''}Re-queued to PENDING due to SIM vault recovery`,
+      };
+    });
+    return { requeuedCount, drafts: updated, isRecovering };
   }
 
   /**

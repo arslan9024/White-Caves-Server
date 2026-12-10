@@ -31,6 +31,41 @@ function isExplicitLogoutError(err?: string): boolean {
 }
 
 export class SessionRecoveryService {
+  private readonly recoveringSessions = new Set<string>();
+  private readonly recoveryListeners = new Set<(sessionId: string, recovering: boolean) => void>();
+
+  public isSessionRecovering(sessionId: string): boolean {
+    return this.recoveringSessions.has(sessionId);
+  }
+
+  public getRecoveringSessions(): string[] {
+    return Array.from(this.recoveringSessions);
+  }
+
+  public onRecoveryStateChange(
+    listener: (sessionId: string, recovering: boolean) => void
+  ): () => void {
+    this.recoveryListeners.add(listener);
+    return () => {
+      this.recoveryListeners.delete(listener);
+    };
+  }
+
+  public markRecovering(sessionId: string, recovering: boolean): void {
+    if (recovering) {
+      this.recoveringSessions.add(sessionId);
+    } else {
+      this.recoveringSessions.delete(sessionId);
+    }
+    for (const listener of this.recoveryListeners) {
+      try {
+        listener(sessionId, recovering);
+      } catch {
+        // Non-fatal listener error
+      }
+    }
+  }
+
   /**
    * Boots a WhatsApp session with 3-tier self-healing:
    * Tier 1: Lockfile scrub + single soft retry (via bootSessionWithAutoHeal)
@@ -42,65 +77,70 @@ export class SessionRecoveryService {
     sessionDir: string,
     initFn: () => Promise<void>
   ): Promise<VaultRecoveryResult> {
-    emitRecoveryProgress(sessionId, 'TIER_1_SOFT_RETRY', 'Booting with lockfile guard');
-    const tier1 = await bootSessionWithAutoHeal(sessionId, sessionDir, initFn);
-    if (tier1.ok) {
-      return { ...tier1, recoveryTier: 'TIER_1_SOFT_RETRY', restoredFromSnapshot: false };
-    }
-
-    if (isExplicitLogoutError(tier1.error)) {
-      emitRecoveryProgress(sessionId, 'QUARANTINED_NEEDS_QR', 'Explicit logout detected');
-      return { ...tier1, recoveryTier: 'QUARANTINED_NEEDS_QR', restoredFromSnapshot: false };
-    }
-
-    const vaultStatus = sessionVaultService.getVaultStatus(sessionId);
-
-    if (vaultStatus.hasLatest) {
-      try {
-        emitRecoveryProgress(sessionId, 'TIER_2_RESTORE_LATEST', 'Restoring latest snapshot');
-        await sessionVaultService.restoreSnapshot(sessionId, sessionDir, 'latest');
-        await initFn();
-        emitRecoveryProgress(sessionId, 'TIER_2_RESTORE_LATEST', 'Recovered from latest snapshot');
-        return {
-          ok: true,
-          sessionId,
-          healedLocks: tier1.healedLocks,
-          attempts: tier1.attempts + 1,
-          recoveryTier: 'TIER_2_RESTORE_LATEST',
-          restoredFromSnapshot: true,
-        };
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err);
-        log.warn(`[${maskSessionId(sessionId)}] Tier 2 latest restore failed: ${msg}`);
+    this.markRecovering(sessionId, true);
+    try {
+      emitRecoveryProgress(sessionId, 'TIER_1_SOFT_RETRY', 'Booting with lockfile guard');
+      const tier1 = await bootSessionWithAutoHeal(sessionId, sessionDir, initFn);
+      if (tier1.ok) {
+        return { ...tier1, recoveryTier: 'TIER_1_SOFT_RETRY', restoredFromSnapshot: false };
       }
-    }
 
-    if (vaultStatus.hasGolden) {
-      try {
-        emitRecoveryProgress(sessionId, 'TIER_3_RESTORE_GOLDEN', 'Restoring golden snapshot');
-        await sessionVaultService.restoreSnapshot(sessionId, sessionDir, 'golden');
-        await initFn();
-        emitRecoveryProgress(sessionId, 'TIER_3_RESTORE_GOLDEN', 'Recovered from golden snapshot');
-        return {
-          ok: true,
-          sessionId,
-          healedLocks: tier1.healedLocks,
-          attempts: tier1.attempts + 2,
-          recoveryTier: 'TIER_3_RESTORE_GOLDEN',
-          restoredFromSnapshot: true,
-        };
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err);
-        log.error(`[${maskSessionId(sessionId)}] Tier 3 golden restore failed: ${msg}`);
+      if (isExplicitLogoutError(tier1.error)) {
+        emitRecoveryProgress(sessionId, 'QUARANTINED_NEEDS_QR', 'Explicit logout detected');
+        return { ...tier1, recoveryTier: 'QUARANTINED_NEEDS_QR', restoredFromSnapshot: false };
       }
-    }
 
-    emitRecoveryProgress(sessionId, 'QUARANTINED_NEEDS_QR', 'All recovery tiers exhausted');
-    return {
-      ...tier1,
-      recoveryTier: 'QUARANTINED_NEEDS_QR',
-      restoredFromSnapshot: false,
-    };
+      const vaultStatus = sessionVaultService.getVaultStatus(sessionId);
+
+      if (vaultStatus.hasLatest) {
+        try {
+          emitRecoveryProgress(sessionId, 'TIER_2_RESTORE_LATEST', 'Restoring latest snapshot');
+          await sessionVaultService.restoreSnapshot(sessionId, sessionDir, 'latest');
+          await initFn();
+          emitRecoveryProgress(sessionId, 'TIER_2_RESTORE_LATEST', 'Recovered from latest snapshot');
+          return {
+            ok: true,
+            sessionId,
+            healedLocks: tier1.healedLocks,
+            attempts: tier1.attempts + 1,
+            recoveryTier: 'TIER_2_RESTORE_LATEST',
+            restoredFromSnapshot: true,
+          };
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : String(err);
+          log.warn(`[${maskSessionId(sessionId)}] Tier 2 latest restore failed: ${msg}`);
+        }
+      }
+
+      if (vaultStatus.hasGolden) {
+        try {
+          emitRecoveryProgress(sessionId, 'TIER_3_RESTORE_GOLDEN', 'Restoring golden snapshot');
+          await sessionVaultService.restoreSnapshot(sessionId, sessionDir, 'golden');
+          await initFn();
+          emitRecoveryProgress(sessionId, 'TIER_3_RESTORE_GOLDEN', 'Recovered from golden snapshot');
+          return {
+            ok: true,
+            sessionId,
+            healedLocks: tier1.healedLocks,
+            attempts: tier1.attempts + 2,
+            recoveryTier: 'TIER_3_RESTORE_GOLDEN',
+            restoredFromSnapshot: true,
+          };
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : String(err);
+          log.error(`[${maskSessionId(sessionId)}] Tier 3 golden restore failed: ${msg}`);
+        }
+      }
+
+      emitRecoveryProgress(sessionId, 'QUARANTINED_NEEDS_QR', 'All recovery tiers exhausted');
+      return {
+        ...tier1,
+        recoveryTier: 'QUARANTINED_NEEDS_QR',
+        restoredFromSnapshot: false,
+      };
+    } finally {
+      this.markRecovering(sessionId, false);
+    }
   }
 
   /**
