@@ -127,6 +127,9 @@ const DEPARTMENTS_12 = [
   },
 ];
 
+const TELEMETRY_CACHE_TTL_MS = 60_000;
+let telemetryCountCache: { expiresAt: number; totalProperties: number; totalLeases: number; totalUsers: number } | null = null;
+
 router.get('/telemetry', async (_req: Request, res: Response) => {
   const memUsage = process.memoryUsage();
 
@@ -136,14 +139,25 @@ router.get('/telemetry', async (_req: Request, res: Response) => {
   let totalUsers = 0;
 
   try {
-    const [pCount, lCount, uCount] = await Promise.all([
-      prisma.property.count(),
-      prisma.lease.count(),
-      prisma.user.count(),
-    ]);
-    totalProperties = pCount;
-    totalLeases = lCount;
-    totalUsers = uCount;
+    const now = Date.now();
+    if (telemetryCountCache && telemetryCountCache.expiresAt > now) {
+      ({ totalProperties, totalLeases, totalUsers } = telemetryCountCache);
+    } else {
+      const [pCount, lCount, uCount] = await Promise.all([
+        prisma.property.count(),
+        prisma.lease.count(),
+        prisma.user.count(),
+      ]);
+      totalProperties = pCount;
+      totalLeases = lCount;
+      totalUsers = uCount;
+      telemetryCountCache = {
+        expiresAt: now + TELEMETRY_CACHE_TTL_MS,
+        totalProperties,
+        totalLeases,
+        totalUsers,
+      };
+    }
   } catch (err: any) {
     dbStatus = 'DEGRADED';
   }

@@ -88,13 +88,15 @@ export async function listProperties(req: Request, res: Response): Promise<void>
     if (!isNaN(parsed)) where.bathrooms = { gte: parsed };
   }
   if (search) {
-    const s = search as string;
-    where.OR = [
-      { title: { contains: s, mode: 'insensitive' } },
-      { location: { contains: s, mode: 'insensitive' } },
-      { description: { contains: s, mode: 'insensitive' } },
-      { area: { contains: s, mode: 'insensitive' } },
-    ];
+    const s = String(search).replace(/[\x00-\x1F\x7F]/g, '').trim().slice(0, 100);
+    if (s) {
+      where.OR = [
+        { title: { contains: s, mode: 'insensitive' } },
+        { location: { contains: s, mode: 'insensitive' } },
+        { description: { contains: s, mode: 'insensitive' } },
+        { area: { contains: s, mode: 'insensitive' } },
+      ];
+    }
   }
 
   // Advanced facet filters

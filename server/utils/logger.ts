@@ -81,10 +81,15 @@ function redactString(value: string): string {
     });
 }
 
+const SENSITIVE_META_KEY_RE = /^(?:passport|titleDeed|emiratesId|password|token|secret|apiKey|authorization)$/i;
+
 function safeSerializeMeta(meta: unknown): string {
   const seen = new WeakSet<object>();
   try {
-    const json = JSON.stringify(meta, (_key: any, val: unknown) => {
+    const json = JSON.stringify(meta, (key: string, val: unknown) => {
+      if (key && SENSITIVE_META_KEY_RE.test(key)) {
+        return '[REDACTED]';
+      }
       if (val instanceof Error) {
         return {
           name: val.name,
