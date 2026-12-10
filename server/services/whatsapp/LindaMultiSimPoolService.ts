@@ -131,9 +131,9 @@ class LindaMultiSimPoolService {
     });
     if (!this.attachedInbound.has(digits)) {
       this.attachedInbound.add(digits);
-      engine.on('message', (msg: { from?: string; body?: string; isFromMe?: boolean; senderPhone?: string }) => {
+      engine.on('message', (msg: { id?: string; from?: string; body?: string; isFromMe?: boolean; senderPhone?: string }) => {
         if (!msg.isFromMe && msg.from && msg.body) {
-          void this.handleInboundWhatsAppMessage(account, msg.from, msg.body, msg.senderPhone).catch((err: any) =>
+          void this.handleInboundWhatsAppMessage(account, msg.from, msg.body, msg.senderPhone, msg.id).catch((err: any) =>
             log.warn('Inbound WhatsApp routing error', err)
           );
         }
@@ -142,8 +142,8 @@ class LindaMultiSimPoolService {
     return engine;
   }
 
-  private async handleInboundWhatsAppMessage(account: any, from: string, body: string, msgId?: string) {
-    return handleInboundWhatsAppMessage.call(this, account, from, body, msgId);
+  private async handleInboundWhatsAppMessage(account: any, from: string, body: string, senderPhone?: string, msgId?: string) {
+    return handleInboundWhatsAppMessage.call(this, account, from, body, senderPhone, msgId);
   }
   public listPoolAccounts(): PoolAccountLiveStatus[] {
     const active = this.switcher.getActiveAccount();

@@ -8,6 +8,8 @@
  */
 
 import { Express } from 'express';
+// AEG-051: Domain routes default to INTERNAL (`X-Data-Classification` enforced by middleware)
+import { mountSovereignRoutes } from './sovereignRoutesRegistry.js';
 import authMiddleware from '../middleware/auth.js';
 import { strictLimiter } from '../middleware/rateLimiter.js';
 
@@ -312,39 +314,6 @@ export function mountDomainRoutes(app: Express): void {
   // /api/tenancy-agreements is an alias for /api/leases: same model, different UI label.
   app.use('/api/tenancy-agreements', authMiddleware, leasesRoutes);
 
-  // Landlord Portal API — stats, properties, maintenance, finances for the portal
-  app.use('/api/landlord', authMiddleware, landlordPortalRoutes);
-
-  // Tenant Portal API — lease, payments, documents, maintenance for the tenant portal
-  app.use('/api/portal/tenant', authMiddleware, tenantPortalRoutes);
-
-  // Role Request APIs — user self-service requests + admin approval queue
-  app.use('/api/users/role-request', authMiddleware, roleRequestRouter);
-  app.use('/api/admin/role-requests', authMiddleware, adminRoleRequestRouter);
-  app.use('/api/linda/proxy', lindaProxyRoutes);
-
-  // AICC-Sanctum Agent Hierarchy API — Zoe COO, 12 Directors, 108 Managers
-  // Delegation engine + bridge endpoints for Linda → Mary / Daisy / Henry
-  app.use('/api/sanctum', sanctumMeshRoutes);
-  app.use('/api/sanctum', authMiddleware, sanctumRoutes);
-
-  // AI Zoe Department Agent Dispatch & Telemetry (LindaWhatsAppAgent, DaisyLeasingAgent)
-  app.use('/api/ai/agents', authMiddleware, aiAgentsRoutes);
-
-  // Daisy Residential Leasing, AI Listing Web Crawler, Ejari Drafts, Receipts & 90-Day Renewals
-  app.use('/api/daisy', authMiddleware, daisyRoutes);
-
-  // Sovereign 10-SIM Hunter/Closer, RBAC Clearance, 12-Stage Tenancy Lifecycle & MD Calendar Formula
-  app.use('/api/leasing-formula', authMiddleware, leasingFormulaRoutes);
-  app.use('/api/leasing-formula', authMiddleware, leasingWorkflowsRoutes);
-
-  // Unified End-to-End Leasing Operations API (Leads, Viewings, Contract Closing, Linda Takeover & Slash Commands)
-  app.use('/api/leasing', leasingPropertyRoutes);
-  app.use('/api/leasing', leasingOpsRoutes);
-
-  // Akoya PMS Codec Batch Promotion API (GorahaBot → Hot Inventory)
-  app.use('/api/akoya', authMiddleware, akoyaPromotionRoutes);
-
-  // DAMAC Hills 2 A2A Co-Broking & Agent D2 Network (Linda & Nina)
-  app.use('/api/cobroke', authMiddleware, cobrokeRoutes);
+  // Sovereign, AICC-Sanctum, Leasing, Portal & Co-Broke routes
+  mountSovereignRoutes(app);
 }

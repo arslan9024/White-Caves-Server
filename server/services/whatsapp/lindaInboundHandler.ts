@@ -5,11 +5,23 @@ import { lindaMultiSimPool } from './LindaMultiSimPoolService.js';
 import { isPrimaryMasterAccount, type PoolAccountConfig } from './lindaPoolAccountsConfig.js';
 import { evaluateNinaConversationRules } from '../nina/ninaConversationRules.fp.js';
 import { OutboundIdempotencyGuard } from '../nina/leadToDealPipeline.js';
+import { InboundMessageDeduplicator } from './inboundDeduplicator.js';
 
 const logger = createLogger('LindaInboundHandler');
 const inboundReplyIdempotencyGuard = new OutboundIdempotencyGuard();
+const inboundMessageDeduplicator = new InboundMessageDeduplicator();
 
-export async function handleInboundWhatsAppMessage(this: any, account: PoolAccountConfig, fromPhone: string, body: string, senderPhone?: string) {
+export async function handleInboundWhatsAppMessage(
+  this: any,
+  account: PoolAccountConfig,
+  fromPhone: string,
+  body: string,
+  senderPhone?: string,
+  messageId?: string
+) {
+    if (messageId && inboundMessageDeduplicator.isDuplicate(messageId)) {
+      return { duplicate: true, messageId, fromPhone };
+    }
     // 0. Strict Anti-Spam Guard: NEVER auto-process or reply to WhatsApp group chats, status broadcasts, or channels
     const lowerFrom = String(fromPhone || '').toLowerCase();
     if (

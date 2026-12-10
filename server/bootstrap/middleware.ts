@@ -5,6 +5,7 @@ import path from 'path';
 import compression from 'compression';
 import cookieParser from 'cookie-parser';
 import { requestIdMiddleware } from '../middleware/requestId.js';
+import { defaultClassificationHeader } from '../middleware/defaultClassificationHeader.js';
 import { correlationIdMiddleware } from '../middleware/privacySanitizer.fp.js';
 import { piiLogScrubber } from '../middleware/piiLogScrubber.js';
 import {
@@ -40,6 +41,7 @@ export function configureMiddleware(app: Express, runtime: ServerRuntime): void 
   const allowedCorsOrigins = buildAllowedCorsOrigins(CORS_ORIGINS, process.env.NODE_ENV);
   // Request ID — must be first so every log/response includes correlation ID
   app.use(requestIdMiddleware);
+  app.use('/api', defaultClassificationHeader);
   app.use(correlationIdMiddleware);
   app.use(piiLogScrubber);
 
