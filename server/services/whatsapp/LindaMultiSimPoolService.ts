@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import qrcode from 'qrcode';
 import { getWhatsAppEngine, WhatsAppEngine, WhatsAppEngineStatus } from './WhatsAppEngine.js';
+import { evaluateSimHeartbeat } from './simHeartbeatMonitor.fp.js';
 import { MultiAccountSwitcherManager } from './linda-core/imported/src/accounts/MultiAccountSwitcherManager.js';
 import { MultiSimAccountRotator } from './linda-core/imported/src/accounts/MultiSimAccountRotator.js';
 import { gaussianDelay, isDubaiBusinessHours, isFridayPrayerPause, rotateTemplate } from './anti-ban/index.js';
@@ -148,7 +149,7 @@ class LindaMultiSimPoolService {
   private async handleInboundWhatsAppMessage(account: any, from: string, body: string, senderPhone?: string, msgId?: string) {
     const coaching = evaluateRealTimeCoaching({
       leadId: from,
-      currentAgentRole: 'LINDA_OUTREACH',
+      currentAgentRole: 'CAMPAIGN_RUNNER',
       estimatedDealValueAed: 120_000,
       microIntentScore: 65,
       unresolvedObjectionCount: 0,
@@ -318,7 +319,7 @@ class LindaMultiSimPoolService {
   }) {
     const routing = routeLeadDynamically({
       leadId: input.fromPhone,
-      currentRole: 'LINDA_OUTREACH',
+      currentRole: 'CAMPAIGN_RUNNER',
       dealType: 'LEASE',
       estimatedDealValueAed: 120_000,
       microIntentScore: 70,
@@ -328,6 +329,14 @@ class LindaMultiSimPoolService {
       primaryMasterPhone: PRIMARY_MASTER_PHONE,
     });
     return { ...baseResult, ninaRouting: routing };
+  }
+
+  public getHeartbeatAlerts(nowMs = Date.now()) {
+    return this.accounts.map((acc) => {
+      const eng = this.getEngineForAccount(acc);
+      const isConnected = eng ? eng.isConnected() : false;
+      return evaluateSimHeartbeat(acc.id, acc.phoneNumber, isConnected, nowMs);
+    });
   }
 }
 

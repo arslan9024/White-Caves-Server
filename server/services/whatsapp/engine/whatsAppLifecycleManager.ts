@@ -2,7 +2,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { WhatsAppEngineCore } from './whatsAppEngineCore.js';
 import type { WhatsAppEngineConfig, WhatsAppEngineStatus } from './whatsAppEngineTypes.js';
-import { sanitizeSessionLocks } from './localAuthLockSanitizer.js';
+import {
+  acquireSessionWriterLock,
+  sanitizeSessionLocks,
+} from './localAuthLockSanitizer.js';
 
 export interface WhatsAppInitOptions {
   clientId: string;
@@ -67,8 +70,11 @@ export async function initializeWhatsAppClient(
     fs.mkdirSync(config.sessionPath, { recursive: true });
   }
 
-  // Clear stale Chromium SingletonLock/Cookie/Socket files before launch
+  // Enforce single-writer PID lock before touching Chromium locks or launching Puppeteer
   const sessionDir = path.join(config.sessionPath, `session-${config.clientId}`);
+  acquireSessionWriterLock(sessionDir);
+
+  // Clear stale Chromium SingletonLock/Cookie/Socket files before launch
   if (fs.existsSync(sessionDir)) {
     const lockResults = sanitizeSessionLocks(sessionDir);
     const cleaned = lockResults.filter((r: any) => r.deleted);

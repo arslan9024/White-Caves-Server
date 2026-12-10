@@ -243,9 +243,14 @@ export class WhatsAppEngine extends EventEmitter implements WhatsAppEngineCore {
       this.clientAuthenticated = false;
       this.sessionActive = false;
       this.qrCode = null;
-      this.setStatus(WhatsAppEngineStatus.ERROR);
+      const isLogoutOr401 = /401|logged[_\s-]?out|unpaired|logout/i.test(String(msg || ''));
+      this.setStatus(isLogoutOr401 ? WhatsAppEngineStatus.PAIRING_REQUIRED : WhatsAppEngineStatus.ERROR);
       this.emit('auth_failure', msg);
-      if (this.config.autoRestart && !this.isShuttingDown) this.attemptReconnect();
+      if (!isLogoutOr401 && this.config.autoRestart && !this.isShuttingDown) {
+        this.attemptReconnect();
+      } else if (isLogoutOr401) {
+        console.warn(`[WhatsAppEngine:${this.config.clientId}] Fail-fast 401/logout detected — halting reconnect loop (PAIRING_REQUIRED)`);
+      }
     });
 
     client.on('disconnected', (reason: string) => {
@@ -254,9 +259,14 @@ export class WhatsAppEngine extends EventEmitter implements WhatsAppEngineCore {
       this.clientAuthenticated = false;
       this.sessionActive = false;
       this.qrCode = null;
-      this.setStatus(WhatsAppEngineStatus.DISCONNECTED);
+      const isLogoutOr401 = /401|logged[_\s-]?out|unpaired|logout/i.test(String(reason || ''));
+      this.setStatus(isLogoutOr401 ? WhatsAppEngineStatus.PAIRING_REQUIRED : WhatsAppEngineStatus.DISCONNECTED);
       this.emit('disconnected', reason);
-      if (this.config.autoRestart && !this.isShuttingDown) this.attemptReconnect();
+      if (!isLogoutOr401 && this.config.autoRestart && !this.isShuttingDown) {
+        this.attemptReconnect();
+      } else if (isLogoutOr401) {
+        console.warn(`[WhatsAppEngine:${this.config.clientId}] Fail-fast 401/logout detected — halting reconnect loop (PAIRING_REQUIRED)`);
+      }
     });
 
     client.on('message', async (message: unknown) => {

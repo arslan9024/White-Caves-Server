@@ -1,0 +1,168 @@
+/**
+ * WhatsApp Fleet Lead Reconciliation Worker
+ * AEGIS V6.0: AEG-042 (<350 lines), AEG-043-P (log masking), AEG-046 (OOP service)
+ */
+
+import { db as prisma } from '../../db';
+import {
+  classifyLeadTemperature,
+  type ChatMessageSample,
+  type LeadTemperatureTier,
+} from '../ai/leadTemperature.fp';
+import { canonicalizePhone, maskPhoneForLog } from '../ai/phoneNormalizer.fp';
+import { leadEscalationService, MASTER_SIM_ID } from './leadEscalation.service';
+
+export interface FleetChatSnapshot {
+  simId: string;
+  chatId: string;
+  messages: readonly ChatMessageSample[];
+}
+
+export interface FleetSimSession {
+  simId: string;
+  status: 'CONNECTED' | 'DISCONNECTED' | 'QR_PENDING';
+  fetchChats: () => Promise<FleetChatSnapshot[]>;
+}
+
+export interface FleetReconcileSummary {
+  dryRun: boolean;
+  simsScanned: number;
+  simsSkippedOffline: number;
+  chatsInspected: number;
+  promotedToCold: number;
+  promotedToWarm: number;
+  escalatedToMasterHot: number;
+  perSimCounts: Record<string, Record<LeadTemperatureTier, number>>;
+  durationMs: number;
+}
+
+const TIER_SCORE_MAP: Record<LeadTemperatureTier, number> = {
+  ICE_COLD: 10,
+  COLD: 40,
+  WARM: 70,
+  HOT: 90,
+};
+
+export class FleetLeadReconcilerService {
+  /**
+   * Reconciles all connected WhatsApp fleet sessions sequentially,
+   * promoting ICE_COLD -> COLD -> WARM -> HOT and escalating HOT leads to Master.
+   */
+  async reconcileFleet(
+    sessions: readonly FleetSimSession[],
+    options: { dryRun?: boolean } = {},
+  ): Promise<FleetReconcileSummary> {
+    const startMs = Date.now();
+    const dryRun = options.dryRun ?? true;
+
+    const summary: FleetReconcileSummary = {
+      dryRun,
+      simsScanned: 0,
+      simsSkippedOffline: 0,
+      chatsInspected: 0,
+      promotedToCold: 0,
+      promotedToWarm: 0,
+      escalatedToMasterHot: 0,
+      perSimCounts: {},
+      durationMs: 0,
+    };
+
+    for (const session of sessions) {
+      if (session.status !== 'CONNECTED') {
+        summary.simsSkippedOffline += 1;
+        console.warn(`[FleetReconciler] Skipping offline SIM ${session.simId} (${session.status})`);
+        continue;
+      }
+
+      summary.simsScanned += 1;
+      summary.perSimCounts[session.simId] = { ICE_COLD: 0, COLD: 0, WARM: 0, HOT: 0 };
+
+      const chats = await session.fetchChats();
+      for (const chat of chats) {
+        if (chat.chatId.endsWith('@g.us') || chat.chatId === 'status@broadcast') continue;
+        summary.chatsInspected += 1;
+
+        const canonicalPhone = canonicalizePhone(chat.chatId);
+        if (!canonicalPhone) continue;
+
+        const lead = await prisma.lead.findFirst({
+          where: {
+            OR: [{ tenantPhone: canonicalPhone }, { phone: canonicalPhone }],
+          },
+          select: {
+            id: true,
+            scoreTier: true,
+            scoreBreakdown: true,
+            roles: true,
+          },
+        });
+
+        if (!lead) continue;
+
+        const breakdown = (lead.scoreBreakdown as Record<string, unknown> | null) ?? {};
+        const currentTier = normalizeTier(lead.scoreTier);
+        const tierLockedByHuman = breakdown.tierLockedByHuman === true;
+
+        const result = classifyLeadTemperature(chat.messages, currentTier, tierLockedByHuman);
+        summary.perSimCounts[session.simId][result.nextTier] += 1;
+
+        if (result.nextTier !== currentTier) {
+          if (result.nextTier === 'COLD') summary.promotedToCold += 1;
+          if (result.nextTier === 'WARM') summary.promotedToWarm += 1;
+          if (result.nextTier === 'HOT') summary.escalatedToMasterHot += 1;
+
+          if (!dryRun) {
+            const nextRoles =
+              result.detectedRole !== 'UNKNOWN'
+                ? Array.from(new Set([...(lead.roles || []), result.detectedRole]))
+                : lead.roles || [];
+
+            await prisma.lead.update({
+              where: { id: lead.id },
+              data: {
+                scoreTier: result.nextTier,
+                score: TIER_SCORE_MAP[result.nextTier],
+                roles: nextRoles,
+                scoreBreakdown: {
+                  ...breakdown,
+                  originSimId: breakdown.originSimId ?? session.simId,
+                  activeOwnerSimId:
+                    result.nextTier === 'HOT' ? MASTER_SIM_ID : (breakdown.activeOwnerSimId ?? session.simId),
+                  triggers: result.triggers,
+                  confidence: result.confidence,
+                  lastReconciledAt: new Date().toISOString(),
+                } as object,
+              },
+            });
+          }
+
+          if (result.nextTier === 'HOT') {
+            await leadEscalationService.escalateToMaster(
+              lead.id,
+              session.simId,
+              result.triggers.join(',') || 'HOT_INTENT',
+              { dryRun },
+            );
+          }
+
+          console.info(
+            `[FleetReconciler] ${dryRun ? '[DRY-RUN] ' : ''}${maskPhoneForLog(canonicalPhone)} ${currentTier} -> ${result.nextTier} (${session.simId})`,
+          );
+        }
+      }
+    }
+
+    summary.durationMs = Date.now() - startMs;
+    return summary;
+  }
+}
+
+function normalizeTier(raw: string | null | undefined): LeadTemperatureTier {
+  const upper = (raw || '').toUpperCase();
+  if (upper === 'ICE_COLD' || upper === 'COLD' || upper === 'WARM' || upper === 'HOT') {
+    return upper;
+  }
+  return 'COLD';
+}
+
+export const fleetLeadReconcilerService = new FleetLeadReconcilerService();

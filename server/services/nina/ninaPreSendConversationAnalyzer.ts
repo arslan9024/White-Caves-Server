@@ -244,13 +244,13 @@ export function analyzeConversationThreads(
   );
   const latestInbound = allInbound[allInbound.length - 1];
   const microIntent = latestInbound
-    ? scoreMicroIntent([{ body: latestInbound.body, isFromMe: false }])
+    ? scoreMicroIntent([{ body: latestInbound.body }])
     : undefined;
   const candidateDraft = cooldownOptions?.proposedPitch;
   const preSendSimulation = candidateDraft
     ? simulatePreSendReaction({
         proposedMessage: candidateDraft,
-        leadArchetype: microIntent?.tier === 'HOT' ? 'CORPORATE_BUYER' : 'LANDLORD_OWNER',
+        leadArchetype: microIntent?.tier === 'HOT_READY' ? 'CORPORATE_PORTFOLIO' : 'END_USER_LANDLORD',
         preferredLanguage: detectedLanguage,
       })
     : undefined;
