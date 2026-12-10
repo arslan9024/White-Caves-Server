@@ -110,6 +110,8 @@ function getDailyCapForSim(simPhone: string): number {
   return NINA_HUNTER_FLEET.find((a: any) => a.digits === clean)?.dailyNewConvLimit ?? 12;
 }
 
+const invalidRecipientPhones = new Set<string>();
+
 /**
  * Executes a single paced Part 1 dispatch tick (at most 1 outbound WhatsApp message per tick).
  */
@@ -177,9 +179,13 @@ export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1
   const syncSummary = deps.syncDailySummary || upsertDailyCampaignSummaryRow;
 
   for (const draft of drafts) {
+    if (invalidRecipientPhones.has(draft.recipientPhone)) continue;
     // Gate 1: validateAndNormalizeUaeJid()
     const jidGate = await validateAndNormalizeUaeJid(draft.recipientPhone);
-    if (!jidGate.passed || !jidGate.normalizedDigits) continue;
+    if (!jidGate.passed || !jidGate.normalizedDigits) {
+      invalidRecipientPhones.add(draft.recipientPhone);
+      continue;
+    }
     const cleanTo = jidGate.normalizedDigits;
     if (alreadyProcessed.has(cleanTo)) continue;
 
