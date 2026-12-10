@@ -28,6 +28,7 @@ import complianceRoutes from './compliance.js';
 import crmRoutes from './crm.js';
 import nadiaRoutes from './nadia.js';
 import { whatsappMasterRouter } from './whatsappMaster.routes.js';
+import whatsappRecoveryRoutes from './whatsappRecovery.routes.js';
 import lindaRoutes from './linda.js';
 import lindaProxyRoutes from './linda-proxy.js';
 import sanctumRoutes from './sanctum.js';
@@ -193,6 +194,7 @@ export function mountDomainRoutes(app: Express): void {
 
   // W24-006: Broadcast Campaigns
   app.use('/api/whatsapp/master', whatsappMasterRouter);
+  app.use('/api/whatsapp/sessions', whatsappRecoveryRoutes);
   app.use('/api/whatsapp', whatsappRouter);
   app.use('/api/whatsapp-engine', whatsappEngineRoutes);
 

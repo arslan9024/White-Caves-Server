@@ -19,7 +19,8 @@ import {
   isPrimaryMasterAccount, loadPoolAccountsConfig, savePoolAccountsConfig, normalizePhoneDigits, type PoolAccountConfig,
 } from './lindaPoolAccountsConfig.js';
 export { DH2_CLUSTERS, DH2_LANDLORD_TEMPLATES, normalizePhoneDigits, type PoolAccountConfig };
-import { bootSessionWithAutoHeal } from './sessionBootGuard.service.js';
+import { sessionRecoveryService } from './recovery/sessionRecovery.service.js';
+import { sessionVaultService } from './recovery/sessionVault.service.js';
 import { LINDA_SESSIONS_PATH, LINDA_HEADLESS } from '../../config/env.js';
 import { getSocketServer } from '../socketServer.js';
 import { createLogger } from '../../utils/logger.js';
@@ -199,9 +200,21 @@ class LindaMultiSimPoolService {
       const digits = normalizePhoneDigits(account.phoneNumber);
       const sessionDir = path.resolve(LINDA_SESSIONS_PATH, `session-${digits}`);
       const sessionId = account.sessionId || `session-${digits}`;
-      void bootSessionWithAutoHeal(sessionId, sessionDir, () => engine.initialize())
-        .then((res) => {
-          if (!res.ok) log.error(`Failed initializing ${account.phoneNumber}: ${res.error}`);
+      void sessionRecoveryService.bootWithVaultRecovery(sessionId, sessionDir, () => engine.initialize())
+        .then(async (res) => {
+          if (!res.ok) {
+            log.error(`Failed initializing ${account.phoneNumber}: ${res.error}`);
+            return;
+          }
+          try {
+            const status = sessionVaultService.getVaultStatus(sessionId);
+            if (!status.hasGolden) {
+              await sessionVaultService.createSnapshot(sessionId, sessionDir, 'golden');
+            }
+            await sessionVaultService.createSnapshot(sessionId, sessionDir, 'latest');
+          } catch (snapErr) {
+            log.warn(`Post-boot snapshot skipped for ${sessionId}:`, snapErr);
+          }
         })
         .catch((err: unknown) => log.error(`Failed initializing ${account.phoneNumber}:`, err));
     }

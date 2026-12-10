@@ -1,0 +1,124 @@
+import { bootSessionWithAutoHeal, type SessionBootResult } from '../sessionBootGuard.service.js';
+import { sessionVaultService } from './sessionVault.service.js';
+import { maskSessionId, type RecoveryTier } from './sessionVault.fp.js';
+import { getSocketServer } from '../../socketServer.js';
+import { createLogger } from '../../../utils/logger.js';
+
+const log = createLogger('SessionRecoveryService');
+
+export interface VaultRecoveryResult extends SessionBootResult {
+  recoveryTier: RecoveryTier;
+  restoredFromSnapshot: boolean;
+}
+
+function emitRecoveryProgress(sessionId: string, tier: RecoveryTier, status: string): void {
+  try {
+    const sock = getSocketServer() as unknown as { emit?: (ev: string, data: unknown) => void } | null;
+    sock?.emit?.('whatsapp:recovery:progress', {
+      sessionId: maskSessionId(sessionId),
+      tier,
+      status,
+      timestamp: new Date().toISOString(),
+    });
+  } catch {
+    // Socket server may not be initialized in unit tests
+  }
+}
+
+function isExplicitLogoutError(err?: string): boolean {
+  if (!err) return false;
+  return /LOGOUT|UNPAIRED|logged out/i.test(err);
+}
+
+export class SessionRecoveryService {
+  /**
+   * Boots a WhatsApp session with 3-tier self-healing:
+   * Tier 1: Lockfile scrub + single soft retry (via bootSessionWithAutoHeal)
+   * Tier 2: Restore `latest` snapshot from vault + retry
+   * Tier 3: Restore `golden` snapshot from vault + retry
+   */
+  public async bootWithVaultRecovery(
+    sessionId: string,
+    sessionDir: string,
+    initFn: () => Promise<void>
+  ): Promise<VaultRecoveryResult> {
+    emitRecoveryProgress(sessionId, 'TIER_1_SOFT_RETRY', 'Booting with lockfile guard');
+    const tier1 = await bootSessionWithAutoHeal(sessionId, sessionDir, initFn);
+    if (tier1.ok) {
+      return { ...tier1, recoveryTier: 'TIER_1_SOFT_RETRY', restoredFromSnapshot: false };
+    }
+
+    if (isExplicitLogoutError(tier1.error)) {
+      emitRecoveryProgress(sessionId, 'QUARANTINED_NEEDS_QR', 'Explicit logout detected');
+      return { ...tier1, recoveryTier: 'QUARANTINED_NEEDS_QR', restoredFromSnapshot: false };
+    }
+
+    const vaultStatus = sessionVaultService.getVaultStatus(sessionId);
+
+    if (vaultStatus.hasLatest) {
+      try {
+        emitRecoveryProgress(sessionId, 'TIER_2_RESTORE_LATEST', 'Restoring latest snapshot');
+        await sessionVaultService.restoreSnapshot(sessionId, sessionDir, 'latest');
+        await initFn();
+        emitRecoveryProgress(sessionId, 'TIER_2_RESTORE_LATEST', 'Recovered from latest snapshot');
+        return {
+          ok: true,
+          sessionId,
+          healedLocks: tier1.healedLocks,
+          attempts: tier1.attempts + 1,
+          recoveryTier: 'TIER_2_RESTORE_LATEST',
+          restoredFromSnapshot: true,
+        };
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        log.warn(`[${maskSessionId(sessionId)}] Tier 2 latest restore failed: ${msg}`);
+      }
+    }
+
+    if (vaultStatus.hasGolden) {
+      try {
+        emitRecoveryProgress(sessionId, 'TIER_3_RESTORE_GOLDEN', 'Restoring golden snapshot');
+        await sessionVaultService.restoreSnapshot(sessionId, sessionDir, 'golden');
+        await initFn();
+        emitRecoveryProgress(sessionId, 'TIER_3_RESTORE_GOLDEN', 'Recovered from golden snapshot');
+        return {
+          ok: true,
+          sessionId,
+          healedLocks: tier1.healedLocks,
+          attempts: tier1.attempts + 2,
+          recoveryTier: 'TIER_3_RESTORE_GOLDEN',
+          restoredFromSnapshot: true,
+        };
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        log.error(`[${maskSessionId(sessionId)}] Tier 3 golden restore failed: ${msg}`);
+      }
+    }
+
+    emitRecoveryProgress(sessionId, 'QUARANTINED_NEEDS_QR', 'All recovery tiers exhausted');
+    return {
+      ...tier1,
+      recoveryTier: 'QUARANTINED_NEEDS_QR',
+      restoredFromSnapshot: false,
+    };
+  }
+
+  /**
+   * Boots multiple SIMs sequentially with a stagger delay to prevent CPU/RAM spikes.
+   */
+  public async staggeredBootAll(
+    tasks: Array<() => Promise<unknown>>,
+    staggerMs = 10_000
+  ): Promise<void> {
+    for (let i = 0; i < tasks.length; i++) {
+      await tasks[i]().catch((err) => {
+        log.warn(`Staggered boot task ${i + 1} failed: ${err instanceof Error ? err.message : String(err)}`);
+      });
+      if (i < tasks.length - 1 && staggerMs > 0) {
+        await new Promise((resolve) => setTimeout(resolve, staggerMs));
+      }
+    }
+  }
+}
+
+export const sessionRecoveryService = new SessionRecoveryService();
