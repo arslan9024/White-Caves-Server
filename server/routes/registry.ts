@@ -90,6 +90,7 @@ import dataDeleteRoutes from './dataDelete.js';
 import financialReportsRoutes from './financialReports.js';
 import invoicesLeaseRoutes from './invoicesLease.js';
 import usersRoutes from './users.js';
+import profileRoutes from './profile.routes.js';
 import leasingInventoryRoutes from './leasing-inventory.js';
 import secondarySalesRoutes from './secondary-sales.js';
 import commissionsRoutes from './commissions.js';
@@ -137,6 +138,9 @@ export function mountDomainRoutes(app: Express): void {
 
   // Users API — user management (list all roles, approve/reject, update role/status)
   app.use('/api/users', usersRoutes);
+
+  // Profile & Avatar API (AEGIS V6.0)
+  app.use('/api/profile', profileRoutes);
 
   // Transactions API (Sophia - Pipeline, Theodora - Finance)
   app.use('/api/transactions', transactionsRoutes);
