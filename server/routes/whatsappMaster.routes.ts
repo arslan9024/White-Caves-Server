@@ -3,8 +3,8 @@ import { masterInboxBridge } from '../services/whatsapp/masterInboxBridge.servic
 
 export const whatsappMasterRouter = Router();
 
-whatsappMasterRouter.get('/status', (_req: Request, res: Response) => {
-  return res.json({ success: true, data: masterInboxBridge.getStatus() });
+whatsappMasterRouter.get('/status', async (_req: Request, res: Response) => {
+  return res.json({ success: true, data: await masterInboxBridge.getStatus() });
 });
 
 whatsappMasterRouter.get('/chats', async (req: Request, res: Response) => {
