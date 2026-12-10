@@ -138,11 +138,8 @@ export class DevCliDashboardService {
         '│ NAV: [0] Back  [00] Home                                                       │',
         '└────────────────────────────────────────────────────────────────────────────────┘',
       ];
-    } else if (cmd === '0' || cmd === 'back') {
-      this.menuPage = this.menuHistory.pop() ?? 'HOME';
-      output = [`Back to ${this.menuPage} menu.`];
-    } else if (/^[1-9]$/.test(cmd)) {
-      output = this.handleKeypadDigit(cmd);
+    } else if (cmd === '0' || cmd === 'back') { this.menuPage = this.menuHistory.pop() ?? 'HOME'; output = [`Back to ${this.menuPage} menu.`];
+    } else if (/^[1-9]$/.test(cmd)) { output = this.handleKeypadDigit(cmd);
     } else if (cmd === 'pair') {
       const target = args[0]?.trim();
       if (!target) {
@@ -174,14 +171,14 @@ export class DevCliDashboardService {
           });
         output = [`Requesting pairing code for "${target}"... Check Server Logs for the 8-digit code.`];
       }
-    } else if (cmd === 'help' || cmd === '?') {
-      output = [
-        'Keypad: 1-7 | 0=Back | 00=Home | Commands: status, pause, resume, filter <all|err|p1|p6>, retry, clear, dump',
-      ];
-    } else if (cmd === 'pause') {
-      output = this.pauseCampaign('ALL');
+    } else if (cmd === 'help' || cmd === '?') { output = ['Keypad: 1-7 | 0=Back | 00=Home | Commands: status, pause, resume, filter <all|err|p1|p6>, retry, clear, dump'];
+    } else if (cmd === 'pause') { output = this.pauseCampaign('ALL');
     } else if (cmd === 'resume' || cmd === 'run') {
       output = this.resumeCampaign('ALL');
+    } else if (cmd === 'nina:resume-after-recovery') {
+      output = this.resumeCampaign('ALL');
+      void import('../services/nina/dh2Part1Scheduler.js').then((m) => m.triggerDh2Part1TickNow()).catch(() => undefined);
+      this.pushLog({ channel: 'CAMPAIGN', level: 'INFO', message: 'Nina fleet resumed after session recovery.' });
     } else if (cmd === 'status') {
       const snap = campaignTelemetryCollector.getSnapshot();
       output = [
