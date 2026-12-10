@@ -4,6 +4,9 @@
  */
 
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { google } from 'googleapis';
 import { db as prisma } from '../../db';
 import { inspectPhone } from '../ai/phoneNormalizer.fp';
 
@@ -57,8 +60,41 @@ export class SheetIceColdSyncService {
       };
     }
 
-    // Incremental cursor & hash deduplication handled in syncRows
-    return this.syncRows([], { dryRun });
+    const rows = await this.fetchGoogleSheetRows(sheetId);
+    return this.syncRows(rows, { dryRun });
+  }
+
+  private async fetchGoogleSheetRows(spreadsheetId: string): Promise<SheetLeadRow[]> {
+    try {
+      const keyFile =
+        process.env.GOOGLE_APPLICATION_CREDENTIALS ||
+        path.resolve(process.cwd(), '..', 'secrets', 'google-sheets-service-account.json');
+      const auth = new google.auth.GoogleAuth({
+        ...(fs.existsSync(keyFile) ? { keyFile } : {}),
+        scopes: ['https://www.googleapis.com/auth/spreadsheets.readonly'],
+      });
+      const sheets = google.sheets({ version: 'v4', auth });
+      const range = process.env.LINDA_GOOGLE_SHEET_RANGE || 'A2:E5000';
+      const res = await sheets.spreadsheets.values.get({ spreadsheetId, range });
+      const values = res.data.values ?? [];
+      return values
+        .map((cols, idx): SheetLeadRow | null => {
+          const phone = String(cols[1] ?? cols[0] ?? '').trim();
+          if (!phone) return null;
+          return {
+            name: String(cols[0] ?? '').trim() || undefined,
+            phone,
+            cluster: String(cols[2] ?? '').trim() || undefined,
+            unitType: String(cols[3] ?? '').trim() || undefined,
+            sheetName: range.split('!')[0] || 'Sheet1',
+            sheetRowNumber: idx + 2,
+          };
+        })
+        .filter((r): r is SheetLeadRow => r !== null);
+    } catch (err) {
+      console.warn('[SheetIceColdSync] Google Sheets fetch skipped:', err instanceof Error ? err.message : String(err));
+      return [];
+    }
   }
   /**
    * Syncs unique ICE_COLD leads from sheet rows into Prisma Lead.

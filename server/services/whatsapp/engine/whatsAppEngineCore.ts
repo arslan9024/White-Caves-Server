@@ -309,12 +309,8 @@ export class WhatsAppEngine extends EventEmitter implements WhatsAppEngineCore {
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 
   private async attemptReconnect(): Promise<void> {
-    if (this.isShuttingDown || isIsolatedWorkerMode()) {
-      return;
-    }
-    if (this.status === WhatsAppEngineStatus.RECONNECTING || this.reconnectTimer) {
-      return;
-    }
+    if (this.isShuttingDown || isIsolatedWorkerMode()) return;
+    if (this.status === WhatsAppEngineStatus.RECONNECTING || this.reconnectTimer) return;
     if (this.reconnectAttempts >= this.config.maxReconnectAttempts || !fleetCircuitBreaker.canAttempt(this.config.clientId)) {
       this.setStatus(WhatsAppEngineStatus.ERROR);
       return;
@@ -331,21 +327,16 @@ export class WhatsAppEngine extends EventEmitter implements WhatsAppEngineCore {
         if (this.client) {
           const prevClient = this.client;
           this.client = null;
-          await Promise.race([
-            prevClient.destroy().catch(() => {}),
-            new Promise<void>((resolve) => setTimeout(resolve, 8_000)),
-          ]);
+          await Promise.race([prevClient.destroy().catch(() => {}), new Promise<void>((resolve) => setTimeout(resolve, 8_000))]);
         }
         await this.initialize();
       } catch (err: any) {
-        const msg = err instanceof Error ? err.message : String(err);
         fleetCircuitBreaker.recordFailure(this.config.clientId);
-        fleetErrorRing.record(this.config.clientId, msg);
+        fleetErrorRing.record(this.config.clientId, err instanceof Error ? err.message : String(err));
         console.error(`[WhatsAppEngine:${this.config.clientId}] Reconnection failed:`, err);
         await this.attemptReconnect();
       }
     }, delay);
   }
 }
-
 
