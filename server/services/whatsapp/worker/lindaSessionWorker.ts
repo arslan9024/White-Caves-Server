@@ -247,9 +247,44 @@ process.on('unhandledRejection', (err: any) => {
   console.error('[LindaSessionWorker] unhandledRejection:', err);
 });
 
+function isPidAlive(pid: number): boolean {
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function initializeWithBackoff(
+  clientId: string,
+  maxAttempts = 3,
+  baseDelayMs = 2000
+): Promise<void> {
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    if (shuttingDown) return;
+    try {
+      const engine = getWhatsAppEngine(clientId);
+      wireEngineEvents(engine);
+      await engine.initialize();
+      console.log(`[LindaSessionWorker] Auto-restored session: ${clientId}`);
+      return;
+    } catch (err: unknown) {
+      if (attempt >= maxAttempts) {
+        console.error(`[LindaSessionWorker] Failed to auto-restore ${clientId} after ${maxAttempts} attempts:`, err);
+        return;
+      }
+      const backoffMs = baseDelayMs * Math.pow(2, attempt - 1);
+      console.warn(`[LindaSessionWorker] Boot attempt ${attempt} failed for ${clientId}; retrying in ${backoffMs}ms...`);
+      await new Promise((r) => setTimeout(r, backoffMs));
+    }
+  }
+}
+
 async function autoRestoreSavedSessions(): Promise<void> {
   const roots = [LINDA_SESSIONS_PATH, path.resolve(process.cwd(), '.wwebjs_auth')];
-  const staggerMs = Math.max(0, Number(process.env.LINDA_BOOT_STAGGER_MS ?? 4000));
+  const staggerMs = Math.max(0, Number(process.env.LINDA_BOOT_STAGGER_MS ?? 12000));
   const discovered = new Map<string, string>();
 
   for (const root of roots) {
@@ -269,24 +304,25 @@ async function autoRestoreSavedSessions(): Promise<void> {
     return;
   }
 
-  console.log(`[LindaSessionWorker] Auto-restoring ${discovered.size} persisted LocalAuth session(s)...`);
+  console.log(`[LindaSessionWorker] Auto-restoring ${discovered.size} persisted LocalAuth session(s) with ${staggerMs}ms stagger...`);
   let index = 0;
   for (const [clientId, sessionDir] of discovered) {
     if (shuttingDown) break;
+    const pidFile = path.join(sessionDir, 'session.pid');
+    if (fs.existsSync(pidFile)) {
+      const pid = Number(fs.readFileSync(pidFile, 'utf8').trim());
+      if (isPidAlive(pid) && pid !== process.pid) {
+        console.warn(`[LindaSessionWorker] Skipping ${clientId}: active PID ${pid} still alive.`);
+        continue;
+      }
+    }
     const cleaned = sanitizeSessionLocks(sessionDir).filter((r) => r.deleted);
     if (cleaned.length > 0) {
       console.log(
         `[LindaSessionWorker] Cleaned ${cleaned.length} stale lockfile(s) for ${clientId}: ${cleaned.map((c) => c.file).join(', ')}`
       );
     }
-    try {
-      const engine = getWhatsAppEngine(clientId);
-      wireEngineEvents(engine);
-      await engine.initialize();
-      console.log(`[LindaSessionWorker] Auto-restored session: ${clientId}`);
-    } catch (err: unknown) {
-      console.error(`[LindaSessionWorker] Failed to auto-restore ${clientId}:`, err);
-    }
+    await initializeWithBackoff(clientId);
     index += 1;
     if (index < discovered.size && staggerMs > 0 && !shuttingDown) {
       await new Promise((r) => setTimeout(r, staggerMs));
