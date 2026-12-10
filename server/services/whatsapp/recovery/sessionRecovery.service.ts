@@ -3,6 +3,7 @@ import { sessionVaultService } from './sessionVault.service.js';
 import { maskSessionId, type RecoveryTier } from './sessionVault.fp.js';
 import { getSocketServer } from '../../socketServer.js';
 import { createLogger } from '../../../utils/logger.js';
+import { diagnoseDropOff, type DropOffDiagnosis } from '../../nina/ninaIntelligence.js';
 
 const log = createLogger('SessionRecoveryService');
 
@@ -33,6 +34,11 @@ function isExplicitLogoutError(err?: string): boolean {
 export class SessionRecoveryService {
   private readonly recoveringSessions = new Set<string>();
   private readonly recoveryListeners = new Set<(sessionId: string, recovering: boolean) => void>();
+  private readonly campaignRuleAdjustments = new Map<string, DropOffDiagnosis>();
+
+  public getCampaignRuleAdjustments(): Record<string, DropOffDiagnosis> {
+    return Object.fromEntries(this.campaignRuleAdjustments.entries());
+  }
 
   public isSessionRecovering(sessionId: string): boolean {
     return this.recoveringSessions.has(sessionId);
@@ -133,6 +139,14 @@ export class SessionRecoveryService {
       }
 
       emitRecoveryProgress(sessionId, 'QUARANTINED_NEEDS_QR', 'All recovery tiers exhausted');
+      const diagnosis = diagnoseDropOff({
+        sessionId,
+        recoveryTier: 'QUARANTINED_NEEDS_QR',
+        consecutiveUnansweredOutbound: tier1.attempts + 2,
+        repeatedTemplateCount: 0,
+      });
+      this.campaignRuleAdjustments.set(sessionId, diagnosis);
+      log.warn(`[${maskSessionId(sessionId)}] Nina drop-off diagnosis: ${diagnosis.rootCause} -> ${diagnosis.campaignRuleAdjustment}`);
       return {
         ...tier1,
         recoveryTier: 'QUARANTINED_NEEDS_QR',

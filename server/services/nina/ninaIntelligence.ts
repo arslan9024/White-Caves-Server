@@ -31,3 +31,6 @@ export * from './supervisory/dynamicLeadRouter.fp.js';
 export * from './privacy/privacyTraining.constants.js';
 export * from './privacy/piiScrubber.fp.js';
 export * from './privacy/syntheticStressTester.fp.js';
+
+export * from './learning/ninaLearningPersistence.service.js';
+export * from './semantic/semanticReasoning.fp.js';

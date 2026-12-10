@@ -3212,4 +3212,45 @@ model SanctumTaskTicket {
   @@index([currentNodeId])
 }
 
+model NinaPlaybookTemplate {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  dealId          String   @unique
+  outcome         String
+  clusterName     String
+  dealType        String
+  pricingAnchors  String[]
+  objectionPivots String[]
+  closingCtas     String[]
+  winCount        Int      @default(0)
+  lossCount       Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([clusterName, dealType])
+  @@index([outcome])
+}
+
+model NinaKnowledgeWeightSnapshot {
+  id                String   @id @default(auto()) @map("_id") @db.ObjectId
+  scope             String   @unique @default("default")
+  weights           Json
+  meanAbsoluteError Float    @default(0)
+  evaluatedCount    Int      @default(0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model NinaScrubbedTrainingLog {
+  id                 String   @id @default(auto()) @map("_id") @db.ObjectId
+  sourceRef          String?
+  clusterName        String?
+  scrubbedText       String
+  redactionCount     Int      @default(0)
+  redactedCategories String[]
+  createdAt          DateTime @default(now())
+
+  @@index([clusterName])
+}
+
+
 

@@ -1,4 +1,5 @@
 import { NinaLandlordCampaignService } from '../nina/ninaLandlordCampaignService.js';
+import { evaluateRealTimeCoaching, routeLeadDynamically } from '../nina/ninaIntelligence.js';
 import { executeLindaOutreachHelper } from './lindaCampaignExecutor.js';
 import { handleInboundWhatsAppMessage } from './lindaInboundHandler.js';
 import fs from 'node:fs';
@@ -145,6 +146,16 @@ class LindaMultiSimPoolService {
   }
 
   private async handleInboundWhatsAppMessage(account: any, from: string, body: string, senderPhone?: string, msgId?: string) {
+    const coaching = evaluateRealTimeCoaching({
+      leadId: from,
+      currentAgentRole: 'LINDA_OUTREACH',
+      estimatedDealValueAed: 120_000,
+      microIntentScore: 65,
+      unresolvedObjectionCount: 0,
+    });
+    if (coaching.action !== 'OBSERVE_SILENTLY') {
+      log.warn(`[Nina Coaching] ${coaching.action} for ${from}: ${coaching.silentPrompt ?? coaching.reason}`);
+    }
     return handleInboundWhatsAppMessage.call(this, account, from, body, senderPhone, msgId);
   }
   public listPoolAccounts(): PoolAccountLiveStatus[] {
@@ -305,10 +316,18 @@ class LindaMultiSimPoolService {
     receivedOnLine?: string;
     preferredDate?: string;
   }) {
-    return routeInboundTenantViewingInquiry({
+    const routing = routeLeadDynamically({
+      leadId: input.fromPhone,
+      currentRole: 'LINDA_OUTREACH',
+      dealType: 'LEASE',
+      estimatedDealValueAed: 120_000,
+      microIntentScore: 70,
+    });
+    const baseResult = await routeInboundTenantViewingInquiry({
       ...input,
       primaryMasterPhone: PRIMARY_MASTER_PHONE,
     });
+    return { ...baseResult, ninaRouting: routing };
   }
 }
 

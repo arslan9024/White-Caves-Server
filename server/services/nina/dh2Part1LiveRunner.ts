@@ -32,6 +32,10 @@ import {
   type NinaPreSendAnalysis,
 } from './ninaPreSendConversationAnalyzer.js';
 import {
+  simulatePreSendReaction,
+  runSyntheticStressTest,
+} from './ninaIntelligence.js';
+import {
   validateAndNormalizeUaeJid,
   checkExistingConversationHistory,
   checkHumanTakeoverAndOptOutGate,
@@ -299,6 +303,15 @@ export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1
     const syncDay = (sent: number, failed: number) => syncSummary({ dateGst: todayGst, totalOutbound: sent + failed, deliveredSent: sent, failedBlocked: failed, activeSimsUsed });
 
     try {
+      const preSendSim = simulatePreSendReaction({
+        proposedMessage: draft.messageBody,
+        leadArchetype: 'END_USER_LANDLORD',
+        preferredLanguage: historyCheck.detectedLanguage ?? 'EN',
+      });
+      const stressReport = runSyntheticStressTest(draft.messageBody);
+      if (preSendSim.predictedReaction !== 'POSITIVE_ENGAGEMENT' || !stressReport.readyForLiveBlast) {
+        log.warn(`[DH2 Part 1] Nina pre-send advisory for ${draft.recipientPhone}: sim=${preSendSim.predictedReaction} stress=${stressReport.readyForLiveBlast ? 'PASS' : 'WARN'}`);
+      }
       await engine.sendMessage(cleanTo, draft.messageBody);
       ledger.entries.push({ phoneDigits: cleanTo, recipientPhone: draft.recipientPhone, senderSim: engine.phone, ownerName: draft.ownerName, cluster: draft.cluster, stage: draft.lifecycleStage, status: 'sent', dateGst: todayGst, timestampIso: now.toISOString() });
       saveSentLedger(ledger, sentLogPath);

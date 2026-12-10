@@ -14,6 +14,12 @@
 
 import { lindaMultiSimPool, normalizePhoneDigits } from '../whatsapp/LindaMultiSimPoolService.js';
 import { PRIMARY_MASTER_PHONE } from '../whatsapp/leasingSimOutreachFormula.js';
+import {
+  scoreMicroIntent,
+  simulatePreSendReaction,
+  type MicroIntentReport,
+  type PreSendSimulationResult,
+} from './ninaIntelligence.js';
 
 export interface HistoryMessageSample {
   body: string;
@@ -43,6 +49,8 @@ export interface NinaPreSendAnalysis {
   totalPriorMessages: number;
   detectedLanguage?: 'EN' | 'AR';
   recommendedTone?: 'CONVERSATIONAL_EN' | 'FORMAL_AR';
+  microIntent?: MicroIntentReport;
+  preSendSimulation?: PreSendSimulationResult;
   reason: string;
 }
 
@@ -231,6 +239,22 @@ export function analyzeConversationThreads(
   const recommendedTone: 'CONVERSATIONAL_EN' | 'FORMAL_AR' =
     detectedLanguage === 'AR' ? 'FORMAL_AR' : 'CONVERSATIONAL_EN';
 
+  const allInbound = threads.flatMap((t) =>
+    (t.messages || []).filter((m) => !m.isFromMe && m.body?.trim())
+  );
+  const latestInbound = allInbound[allInbound.length - 1];
+  const microIntent = latestInbound
+    ? scoreMicroIntent([{ body: latestInbound.body, isFromMe: false }])
+    : undefined;
+  const candidateDraft = cooldownOptions?.proposedPitch;
+  const preSendSimulation = candidateDraft
+    ? simulatePreSendReaction({
+        proposedMessage: candidateDraft,
+        leadArchetype: microIntent?.tier === 'HOT' ? 'CORPORATE_BUYER' : 'LANDLORD_OWNER',
+        preferredLanguage: detectedLanguage,
+      })
+    : undefined;
+
   return {
     approved: true,
     decision: 'APPROVE_SEND',
@@ -240,6 +264,8 @@ export function analyzeConversationThreads(
     totalPriorMessages,
     detectedLanguage,
     recommendedTone,
+    microIntent,
+    preSendSimulation,
     reason,
   };
 }
