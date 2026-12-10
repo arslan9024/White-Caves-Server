@@ -99,6 +99,7 @@ export async function initializeWhatsAppClient(
     puppeteer: {
       headless: config.headless,
       timeout: 120_000,
+      defaultViewport: { width: 1280, height: 800 },
       // Disable Puppeteer's built-in SIGINT/SIGTERM taskkill handlers so graceful
       // client.destroy() flushes Chromium IndexedDB/LocalStorage auth tokens cleanly.
       handleSIGINT: false,
@@ -110,10 +111,20 @@ export async function initializeWhatsAppClient(
         '--disable-setuid-sandbox',
         '--disable-dev-shm-usage',
         '--disable-accelerated-2d-canvas',
+        '--disable-software-rasterizer',
         '--no-first-run',
+        '--no-default-browser-check',
+        '--disable-infobars',
         '--no-zygote',
         '--disable-gpu',
         '--disable-extensions',
+        '--disable-breakpad',
+        '--disable-background-timer-throttling',
+        '--disable-backgrounding-occluded-windows',
+        '--disable-renderer-backgrounding',
+        '--password-store=basic',
+        '--use-mock-keychain',
+        '--js-flags=--max-old-space-size=512',
         '--disable-blink-features=AutomationControlled',
       ],
     },
@@ -132,12 +143,26 @@ export async function initializeWhatsAppClient(
       type: 'remote',
       remotePath: customWaWebVersionUrl,
     };
+  } else {
+    clientOptions.webVersionCache = {
+      type: 'local',
+    };
   }
 
   const client = new Client(clientOptions);
   onClientCreated?.(client);
   setupListeners(client);
   await client.initialize();
+
+  // Attach Puppeteer page crash & browser disconnect listeners for immediate fault visibility
+  client.pupPage?.on?.('crash', () => {
+    console.error(`[WhatsAppEngine:${config.clientId}] Puppeteer page crashed — triggering disconnected`);
+    client.emit?.('disconnected', 'PUPPETEER_PAGE_CRASH');
+  });
+  client.pupBrowser?.on?.('disconnected', () => {
+    console.warn(`[WhatsAppEngine:${config.clientId}] Puppeteer browser disconnected`);
+  });
+
   return client;
 }
 

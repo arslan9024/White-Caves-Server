@@ -3,6 +3,8 @@ import { getConversationsHelper, getConversationHistoryHelper, disconnectHelper,
 import { EventEmitter } from 'events';
 import { getSocketServer } from '../../socketServer.js';
 import { startReadyWatchdog } from './engineReadyWatchdog.js';
+import { fleetCircuitBreaker } from './simCircuitBreaker.js';
+import { fleetErrorRing } from './fleetErrorRingBuffer.js';
 import {
   LINDA_SESSIONS_PATH,
   LINDA_HEADLESS,
@@ -160,8 +162,12 @@ export class WhatsAppEngine extends EventEmitter implements WhatsAppEngineCore {
       try {
         this.stopWatchdog();
         if (this.client) {
-          await this.client.destroy().catch(() => {});
+          const prevClient = this.client;
           this.client = null;
+          await Promise.race([
+            prevClient.destroy().catch(() => {}),
+            new Promise<void>((resolve) => setTimeout(resolve, 8_000)),
+          ]);
         }
         this.clientAuthenticated = false;
         this.client = await initializeWhatsAppClient(
@@ -299,7 +305,7 @@ export class WhatsAppEngine extends EventEmitter implements WhatsAppEngineCore {
     if (this.status === WhatsAppEngineStatus.RECONNECTING || this.reconnectTimer) {
       return;
     }
-    if (this.reconnectAttempts >= this.config.maxReconnectAttempts) {
+    if (this.reconnectAttempts >= this.config.maxReconnectAttempts || !fleetCircuitBreaker.canAttempt(this.config.clientId)) {
       this.setStatus(WhatsAppEngineStatus.ERROR);
       return;
     }
@@ -313,11 +319,18 @@ export class WhatsAppEngine extends EventEmitter implements WhatsAppEngineCore {
       try {
         this.sessionActive = false;
         if (this.client) {
-          await this.client.destroy().catch(() => {});
+          const prevClient = this.client;
           this.client = null;
+          await Promise.race([
+            prevClient.destroy().catch(() => {}),
+            new Promise<void>((resolve) => setTimeout(resolve, 8_000)),
+          ]);
         }
         await this.initialize();
       } catch (err: any) {
+        const msg = err instanceof Error ? err.message : String(err);
+        fleetCircuitBreaker.recordFailure(this.config.clientId);
+        fleetErrorRing.record(this.config.clientId, msg);
         console.error(`[WhatsAppEngine:${this.config.clientId}] Reconnection failed:`, err);
         await this.attemptReconnect();
       }
