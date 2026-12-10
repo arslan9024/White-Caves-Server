@@ -3,6 +3,7 @@ import type { WhatsAppMessage, WhatsAppBroadcastResult } from './whatsAppEngineT
 import { normalizeIncomingMessage, formatChatId, sanitizePhoneNumber } from './whatsAppMessageHelpers.js';
 import { getSocketServer } from '../../socketServer.js';
 import { isIsolatedWorkerMode, callWorkerRpc } from '../worker/lindaWorkerBridge.js';
+import { validateWhatsAppRecipient } from './recipientValidator.fp.js';
 
   export async function handleIncomingMessageCore(engine: any, message: unknown): Promise<void> {
     try {
@@ -101,7 +102,14 @@ export async function sendMessageCore(engine: any, phoneNumber: string, message:
     if (!engine.sessionActive || !engine.client) {
       throw new Error(`WhatsAppEngine(${engine.config.clientId}) session not active — call initialize() first`);
     }
-    const chatId = formatChatId(phoneNumber);
+    let chatId = formatChatId(phoneNumber);
+    if (options?.isColdOutreach) {
+      const check = await validateWhatsAppRecipient(engine.client, phoneNumber);
+      if (!check.valid) {
+        throw new Error(`RECIPIENT_INVALID: ${check.reason ?? 'NOT_REGISTERED_ON_WHATSAPP'}`);
+      }
+      if (check.serializedId) chatId = check.serializedId;
+    }
     const sent = await engine.client.sendMessage(chatId, message);
     const messageId: string = sent?.id?.id ?? `msg_${Date.now()}_${Math.random().toString(36).slice(2)}`;
     engine.messagesSent += 1;
