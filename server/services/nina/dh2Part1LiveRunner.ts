@@ -282,6 +282,8 @@ export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1
     }
 
     markGatePass(cleanTo, engine.phone);
+    const activeSimsUsed = Array.from(new Set([...todaySent.map((e: any) => e.senderSim), engine.phone])).join(', ');
+    const syncDay = (sent: number, failed: number) => syncSummary({ dateGst: todayGst, totalOutbound: sent + failed, deliveredSent: sent, failedBlocked: failed, activeSimsUsed });
 
     try {
       await engine.sendMessage(cleanTo, draft.messageBody);
@@ -290,8 +292,7 @@ export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1
       (deps.updateCompletedCount || defaultUpdateCompletedCount)(ledger.entries.filter((e: any) => e.status === 'sent').length);
       await recordLog(buildPart1DeliveryEntry(now, cleanTo, draft, engine.phone, 'sent', historyCheck.reason));
       const updatedTodaySent = todaySent.length + 1;
-      const simsUsed = Array.from(new Set([...todaySent.map((e: any) => e.senderSim), engine.phone])).join(', ');
-      await syncSummary({ dateGst: todayGst, totalOutbound: updatedTodaySent + todayFailed.length, deliveredSent: updatedTodaySent, failedBlocked: todayFailed.length, activeSimsUsed: simsUsed });
+      await syncDay(updatedTodaySent, todayFailed.length);
       log.info(`[DH2 Part 1] ✓ SENT via ${engine.phone} -> ${draft.recipientPhone} (${draft.cluster}) | Today: ${updatedTodaySent}/${fleetDailyCap}`);
       return { action: 'sent', recipientPhone: draft.recipientPhone, senderSim: engine.phone, todaySentCount: updatedTodaySent, todayFailedCount: todayFailed.length };
     } catch (err: any) {
@@ -299,8 +300,7 @@ export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1
       ledger.entries.push({ phoneDigits: cleanTo, recipientPhone: draft.recipientPhone, senderSim: engine.phone, ownerName: draft.ownerName, cluster: draft.cluster, stage: draft.lifecycleStage, status: 'failed', dateGst: todayGst, timestampIso: now.toISOString(), error: errMsg });
       saveSentLedger(ledger, sentLogPath);
       await recordLog(buildPart1DeliveryEntry(now, cleanTo, draft, engine.phone, 'error', errMsg));
-      const simsUsed = Array.from(new Set([...todaySent.map((e: any) => e.senderSim), engine.phone])).join(', ');
-      await syncSummary({ dateGst: todayGst, totalOutbound: todaySent.length + todayFailed.length + 1, deliveredSent: todaySent.length, failedBlocked: todayFailed.length + 1, activeSimsUsed: simsUsed });
+      await syncDay(todaySent.length, todayFailed.length + 1);
       log.warn(`[DH2 Part 1] ✗ FAILED via ${engine.phone} -> ${draft.recipientPhone}: ${errMsg}`);
       return { action: 'failed', recipientPhone: draft.recipientPhone, senderSim: engine.phone, reason: errMsg, todaySentCount: todaySent.length, todayFailedCount: todayFailed.length + 1 };
     }
@@ -337,13 +337,8 @@ export function startDh2Part1LiveRunner(intervalMs = 55_000): void {
   if (runnerTimer) return;
   log.info(`[DH2 Part 1] Live Runner initialized (pacing: ${Math.round(intervalMs / 1000)}s, strictly gated by area-campaign-targets.json + 09:30–19:30 GST curfew).`);
   // Initial warmup check 15s after server boot so paired WhatsApp sessions settle
-  setTimeout(() => {
-    void triggerDh2Part1TickNow();
-  }, 15_000).unref?.();
-
-  runnerTimer = setInterval(() => {
-    void triggerDh2Part1TickNow();
-  }, intervalMs);
+  setTimeout(() => { void triggerDh2Part1TickNow(); }, 15_000).unref?.();
+  runnerTimer = setInterval(() => { void triggerDh2Part1TickNow(); }, intervalMs);
   runnerTimer.unref?.();
 }
 
