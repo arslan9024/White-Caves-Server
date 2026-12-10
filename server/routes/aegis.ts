@@ -344,4 +344,6 @@ router.post('/internal/ping', requireInternalToken, (_req: Request, res: Respons
   res.status(200).json({ ok: true, service: 'aegis-internal' });
 });
 
+router.get('/funnel-scoreboard', async (_req: Request, res: Response) => { try { const { leadFunnelOrchestrator } = await import('../services/funnel/leadFunnel.service.js'); res.json({ ok: true, scoreboard: await leadFunnelOrchestrator.getLiveScoreboard() }); } catch (err: unknown) { res.status(500).json({ ok: false, error: err instanceof Error ? err.message : 'Scoreboard error' }); } });
+
 export default router;
