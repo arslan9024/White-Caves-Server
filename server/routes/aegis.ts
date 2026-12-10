@@ -263,12 +263,23 @@ router.get('/health', async (req: Request, res: Response) => {
   });
 });
 
+const READINESS_CACHE_TTL_MS = 5_000;
+let readinessCache: { expiresAt: number; status: number; body: Record<string, unknown> } | null = null;
+
 router.get('/readiness', async (_req: Request, res: Response) => {
+  const now = Date.now();
+  if (readinessCache && readinessCache.expiresAt > now) {
+    return res.status(readinessCache.status).json(readinessCache.body);
+  }
   try {
     await prisma.property.findFirst({ select: { id: true } });
-    res.status(200).json({ ready: true, db: 'CONNECTED', timestamp: new Date().toISOString() });
+    const body = { ready: true, db: 'CONNECTED', timestamp: new Date().toISOString() };
+    readinessCache = { expiresAt: now + READINESS_CACHE_TTL_MS, status: 200, body };
+    return res.status(200).json(body);
   } catch {
-    res.status(503).json({ ready: false, db: 'DISCONNECTED', timestamp: new Date().toISOString() });
+    const body = { ready: false, db: 'DISCONNECTED', timestamp: new Date().toISOString() };
+    readinessCache = { expiresAt: now + READINESS_CACHE_TTL_MS, status: 503, body };
+    return res.status(503).json(body);
   }
 });
 

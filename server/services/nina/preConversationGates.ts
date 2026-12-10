@@ -58,6 +58,13 @@ export function getGateTelemetryStats(): GateTelemetryStats {
 const GATE_BLOCK_DEDUP_TTL_MS = 60_000;
 const recentGateBlocks = new Map<string, { expiresAt: number; result: GateResult }>();
 
+setInterval(() => {
+  const now = Date.now();
+  for (const [k, v] of recentGateBlocks) {
+    if (v.expiresAt <= now) recentGateBlocks.delete(k);
+  }
+}, GATE_BLOCK_DEDUP_TTL_MS).unref();
+
 function recordGateBlock(gate: string, phone: string, reason: string): GateResult {
   const cacheKey = `${gate}:${phone}:${reason}`;
   const now = Date.now();

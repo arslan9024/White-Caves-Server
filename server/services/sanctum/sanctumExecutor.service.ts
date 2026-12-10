@@ -2,6 +2,10 @@ import { PrismaClient, type Prisma } from '@prisma/client';
 import { evaluateAiGuardrail, sanitizeSanctumPayload } from './aiGuardrail.fp.js';
 import { resolveTargetRoute, validateDelegationStep } from './sanctumRouter.fp.js';
 import { tokenGovernor } from './tokenGovernor.service.js';
+import { getSocketServer } from '../socketServer.js';
+import { normalizeUaePhone } from '../ai/leadDeduplicator.fp.js';
+import { calculateNoticeDeadline } from '../compliance/reraRenewalMath.fp.js';
+import { calculateVat } from '../compliance/vatInvoice.fp.js';
 
 export interface DispatchTaskInput {
   sourceChannel: string;
@@ -82,13 +86,18 @@ export class SanctumExecutorService {
           throw new Error(check.reason ?? 'Invalid delegation step');
         }
       }
-      trace.push({
+      const hop: TraceHop = {
         nodeCode: current.code,
         tier: current.tier,
         status: 'DELEGATED',
         timestamp: new Date().toISOString(),
         boundTool: current.tier === 'SUPERVISOR' ? 'leadDeduplicator.fp.ts' : null,
-      });
+      };
+      trace.push(hop);
+      (getSocketServer() as unknown as { io?: { emit: (ev: string, data: unknown) => void } })?.io?.emit(
+        'sanctum:hop',
+        { ticketCode, hop },
+      );
     }
 
     const supervisorNode = await this.prisma.sanctumAgentNode.findUnique({
@@ -96,9 +105,50 @@ export class SanctumExecutorService {
       select: { id: true, boundTool: true },
     });
 
+    const boundTool = supervisorNode?.boundTool ?? 'leadDeduplicator.fp.ts';
+    const toolOutput: Record<string, unknown> = {};
+    const rawPhone = (sanitizedPayload.phone ?? sanitizedPayload.tenantPhone) as string | undefined;
+    if (boundTool === 'leadDeduplicator.fp.ts' && rawPhone) {
+      const normalizedPhone = normalizeUaePhone(rawPhone);
+      toolOutput.normalizedPhone = normalizedPhone;
+      const existingLead = await this.prisma.lead.findFirst({
+        where: { phone: normalizedPhone },
+        select: { id: true },
+      });
+      if (!existingLead) {
+        const createdLead = await this.prisma.lead.create({
+          data: {
+            name: String(sanitizedPayload.tenantName ?? sanitizedPayload.name ?? 'Web Inquiry'),
+            phone: normalizedPhone,
+            email: sanitizedPayload.tenantEmail ? String(sanitizedPayload.tenantEmail) : null,
+            source: input.sourceChannel,
+            status: 'NEW',
+          },
+          select: { id: true },
+        });
+        toolOutput.leadId = createdLead.id;
+        toolOutput.leadAction = 'CREATED';
+      } else {
+        toolOutput.leadId = existingLead.id;
+        toolOutput.leadAction = 'DEDUPLICATED';
+      }
+    } else if (boundTool === 'reraRenewalMath.fp.ts' && sanitizedPayload.leaseEndDate) {
+      toolOutput.reraNoticeDeadline = calculateNoticeDeadline(
+        String(sanitizedPayload.leaseEndDate),
+      );
+    } else if (boundTool === 'vatInvoice.fp.ts' && sanitizedPayload.amountAed) {
+      toolOutput.vatSummary = calculateVat([
+        {
+          description: input.intent,
+          amountAed: Number(sanitizedPayload.amountAed),
+          vatApplicable: true,
+        },
+      ]);
+    }
+
     tokenGovernor.recordSpend(180);
 
-    return this.prisma.sanctumTaskTicket.create({
+    const ticket = await this.prisma.sanctumTaskTicket.create({
       data: {
         ticketCode,
         sourceChannel: input.sourceChannel,
@@ -111,11 +161,19 @@ export class SanctumExecutorService {
         guardrailStatus: 'PASS',
         result: {
           dispatchedTo: route.supervisorCode,
-          boundTool: supervisorNode?.boundTool ?? 'leadDeduplicator.fp.ts',
+          boundTool,
           department: route.department,
+          toolOutput,
         } as Prisma.InputJsonValue,
       },
     });
+
+    (getSocketServer() as unknown as { io?: { emit: (ev: string, data: unknown) => void } })?.io?.emit(
+      'sanctum:ticket:completed',
+      { ticketCode, status: ticket.status, result: ticket.result },
+    );
+
+    return ticket;
   }
 }
 

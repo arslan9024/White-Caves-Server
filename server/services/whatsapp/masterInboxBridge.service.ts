@@ -1,0 +1,161 @@
+/**
+ * masterInboxBridge.service.ts — OOP Master Account Bridge (AEG-046)
+ * Binds to the active whatsapp-web.js LocalAuth client without spawning duplicate browsers.
+ */
+import { getAllWhatsAppEngines } from './engine/whatsAppEngineRegistry.js';
+import { getSocketServer } from '../socketServer.js';
+import {
+  maskOutboundPrivacyFields,
+  normalizeJid,
+  normalizeRawChat,
+  normalizeRawMessage,
+  type NormalizedWhatsAppChat,
+  type NormalizedWhatsAppMessage,
+} from './whatsappMessageCodec.fp.js';
+
+export interface MasterSessionStatus {
+  connectionState: 'CONNECTED' | 'QR_REQUIRED' | 'SYNCING' | 'DISCONNECTED';
+  phoneNumber: string | null;
+  pushname: string | null;
+  platform: string | null;
+  qrCode: string | null;
+}
+
+export class MasterInboxBridgeService {
+  private boundClientIds = new Set<string>();
+
+  private getActiveEngine(): Record<string, unknown> | null {
+    const engines = getAllWhatsAppEngines() as unknown as Array<Record<string, unknown>>;
+    if (engines.length === 0) return null;
+    const ready = engines.find((e) => e.isReady === true || e.status === 'CONNECTED');
+    return ready ?? engines[0];
+  }
+
+  private getClient(): Record<string, unknown> | null {
+    const engine = this.getActiveEngine();
+    if (!engine) return null;
+    const client = (engine.client as Record<string, unknown> | undefined) ?? null;
+    if (client && typeof engine.clientId === 'string' && !this.boundClientIds.has(engine.clientId)) {
+      this.attachSocketListeners(engine.clientId, client);
+    }
+    return client;
+  }
+
+  private attachSocketListeners(clientId: string, client: Record<string, unknown>): void {
+    if (typeof client.on !== 'function') return;
+    this.boundClientIds.add(clientId);
+    const on = client.on as (event: string, cb: (...args: unknown[]) => void) => void;
+
+    on('message_create', async (rawMsg: unknown) => {
+      const msg = rawMsg as Record<string, unknown>;
+      let quoted: Record<string, unknown> | null = null;
+      if (msg.hasQuotedMsg && typeof msg.getQuotedMessage === 'function') {
+        quoted = await (msg.getQuotedMessage as () => Promise<Record<string, unknown>>)().catch(() => null);
+      }
+      const normalized = normalizeRawMessage(msg, quoted);
+      this.emitToMasterRoom('inbox2:message:new', normalized);
+    });
+
+    on('message_ack', (rawMsg: unknown, ack: unknown) => {
+      const msg = rawMsg as Record<string, unknown>;
+      const normalized = normalizeRawMessage({ ...msg, ack: typeof ack === 'number' ? ack : 0 });
+      this.emitToMasterRoom('inbox2:message:ack', {
+        id: normalized.id,
+        chatId: normalized.chatId,
+        ack: normalized.ack,
+        ackLabel: normalized.ackLabel,
+      });
+    });
+  }
+
+  private emitToMasterRoom(event: string, payload: unknown): void {
+    const sock = getSocketServer() as unknown as { io?: { emit: (ev: string, data: unknown) => void } } | null;
+    sock?.io?.emit(event, payload);
+  }
+
+  public getStatus(): MasterSessionStatus {
+    const engine = this.getActiveEngine();
+    const client = this.getClient();
+    const info = (client?.info as Record<string, unknown> | undefined) ?? {};
+    const wid = (info.wid as Record<string, unknown> | undefined) ?? {};
+    const isReady = Boolean(engine?.isReady || engine?.status === 'CONNECTED');
+    const qrCode = typeof engine?.qrCode === 'string' ? engine.qrCode : null;
+
+    return {
+      connectionState: isReady ? 'CONNECTED' : qrCode ? 'QR_REQUIRED' : 'DISCONNECTED',
+      phoneNumber: wid.user ? `+${String(wid.user)}` : null,
+      pushname: info.pushname ? String(info.pushname) : null,
+      platform: info.platform ? String(info.platform) : null,
+      qrCode,
+    };
+  }
+
+  public async syncMasterChats(limit = 50): Promise<NormalizedWhatsAppChat[]> {
+    const client = this.getClient();
+    if (!client || typeof client.getChats !== 'function') return [];
+    const chats = await (client.getChats as () => Promise<Array<Record<string, unknown>>>)();
+    return chats
+      .map((c) => normalizeRawChat(c))
+      .sort((a, b) => b.timestamp - a.timestamp)
+      .slice(0, limit);
+  }
+
+  public async syncChatMessages(chatId: string, limit = 50): Promise<NormalizedWhatsAppMessage[]> {
+    const client = this.getClient();
+    if (!client || typeof client.getChatById !== 'function') return [];
+    const chat = await (client.getChatById as (id: string) => Promise<Record<string, unknown> | null>)(
+      normalizeJid(chatId),
+    );
+    if (!chat || typeof chat.fetchMessages !== 'function') return [];
+    if (typeof chat.sendSeen === 'function') {
+      void (chat.sendSeen as () => Promise<unknown>)().catch(() => {});
+    }
+    const messages = await (chat.fetchMessages as (opts: { limit: number }) => Promise<Array<Record<string, unknown>>>)({
+      limit,
+    });
+    return messages.map((m) => normalizeRawMessage(m));
+  }
+
+  public async sendMessage(input: {
+    chatId: string;
+    body: string;
+    quotedMessageId?: string;
+  }): Promise<NormalizedWhatsAppMessage> {
+    const client = this.getClient();
+    if (!client || typeof client.sendMessage !== 'function') {
+      throw new Error('LocalAuth Master client is not connected');
+    }
+    const targetJid = normalizeJid(input.chatId);
+    const safeBody = maskOutboundPrivacyFields(input.body);
+    const options: Record<string, unknown> = {};
+    if (input.quotedMessageId) {
+      options.quotedMessageId = input.quotedMessageId;
+    }
+    const sent = await (
+      client.sendMessage as (to: string, content: string, opts?: Record<string, unknown>) => Promise<Record<string, unknown>>
+    )(targetJid, safeBody, options);
+    return normalizeRawMessage(sent);
+  }
+
+  public async downloadMedia(
+    messageId: string,
+  ): Promise<{ mimetype: string; data: Buffer; filename: string | null } | null> {
+    const client = this.getClient();
+    if (!client || typeof client.getMessageById !== 'function') return null;
+    const msg = await (
+      client.getMessageById as (id: string) => Promise<Record<string, unknown> | null>
+    )(messageId);
+    if (!msg || !msg.hasMedia || typeof msg.downloadMedia !== 'function') return null;
+    const media = await (
+      msg.downloadMedia as () => Promise<{ mimetype: string; data: string; filename?: string } | null>
+    )();
+    if (!media?.data) return null;
+    return {
+      mimetype: media.mimetype || 'application/octet-stream',
+      data: Buffer.from(media.data, 'base64'),
+      filename: media.filename ?? null,
+    };
+  }
+}
+
+export const masterInboxBridge = new MasterInboxBridgeService();

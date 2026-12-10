@@ -1,5 +1,7 @@
-declare const logger: any;
 import { Socket } from 'socket.io';
+import { createLogger } from '../utils/logger.js';
+
+const logger = createLogger('WebSocketHandlers');
 
 export function handleConversationJoinHelper(svc: any, socket: Socket, conversationId: string): void {
     socket.join(`conversation:${conversationId}`);
