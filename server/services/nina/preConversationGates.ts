@@ -57,6 +57,7 @@ export function getGateTelemetryStats(): GateTelemetryStats {
 
 const GATE_BLOCK_DEDUP_TTL_MS = 60_000;
 const recentGateBlocks = new Map<string, { expiresAt: number; result: GateResult }>();
+const permanentInvalidFormatPhones = new Set<string>();
 
 setInterval(() => {
   const now = Date.now();
@@ -67,6 +68,12 @@ setInterval(() => {
 
 function recordGateBlock(gate: string, phone: string, reason: string): GateResult {
   const cacheKey = `${gate}:${phone}:${reason}`;
+  if (reason === 'invalid_uae_mobile_format') {
+    if (permanentInvalidFormatPhones.has(cacheKey)) {
+      return { passed: false, gate, reason };
+    }
+    permanentInvalidFormatPhones.add(cacheKey);
+  }
   const now = Date.now();
   const cached = recentGateBlocks.get(cacheKey);
   if (cached && cached.expiresAt > now) {
