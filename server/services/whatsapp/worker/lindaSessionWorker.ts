@@ -132,8 +132,17 @@ export async function handleRpc(body: Record<string, unknown>): Promise<unknown>
   if (action === 'master_send') {
     return await masterInboxBridge.sendMessage({
       chatId: String(body.chatId || ''),
-      body: String(body.body || ''),
+      body: typeof body.body === 'string' ? body.body : '',
       quotedMessageId: typeof body.quotedMessageId === 'string' ? body.quotedMessageId : undefined,
+      mediaBase64: typeof body.mediaBase64 === 'string' ? body.mediaBase64 : undefined,
+      mediaMimetype: typeof body.mediaMimetype === 'string' ? body.mediaMimetype : undefined,
+      mediaFilename: typeof body.mediaFilename === 'string' ? body.mediaFilename : undefined,
+    });
+  }
+  if (action === 'master_react') {
+    return await masterInboxBridge.reactToMessage({
+      messageId: String(body.messageId || ''),
+      emoji: typeof body.emoji === 'string' ? body.emoji : '',
     });
   }
   if (action === 'master_media') {

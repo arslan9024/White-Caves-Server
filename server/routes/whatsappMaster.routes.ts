@@ -58,24 +58,53 @@ whatsappMasterRouter.get('/chats/:chatId/messages', async (req: Request, res: Re
 
 whatsappMasterRouter.post('/send', async (req: Request, res: Response) => {
   try {
-    const { chatId, body, quotedMessageId } = req.body as {
+    const { chatId, body, quotedMessageId, mediaBase64, mediaMimetype, mediaFilename } = req.body as {
       chatId?: string;
       body?: string;
       quotedMessageId?: string;
+      mediaBase64?: string;
+      mediaMimetype?: string;
+      mediaFilename?: string;
     };
-    if (!chatId || !body?.trim()) {
-      return res.status(400).json({ success: false, error: 'chatId and body are required' });
+    const hasMedia = Boolean(mediaBase64 && mediaMimetype);
+    if (!chatId || (!body?.trim() && !hasMedia)) {
+      return res.status(400).json({
+        success: false,
+        error: 'chatId and either body or mediaBase64+mediaMimetype are required',
+      });
     }
     const sent = await masterInboxBridge.sendMessage({
       chatId,
-      body: body.trim(),
+      body: body?.trim() ?? '',
       quotedMessageId,
+      mediaBase64,
+      mediaMimetype,
+      mediaFilename,
     });
     return res.status(201).json({ success: true, data: sent });
   } catch (err) {
     return res.status(500).json({
       success: false,
       error: err instanceof Error ? err.message : 'Failed to send message',
+    });
+  }
+});
+
+whatsappMasterRouter.post('/react', async (req: Request, res: Response) => {
+  try {
+    const { messageId, emoji } = req.body as {
+      messageId?: string;
+      emoji?: string;
+    };
+    if (!messageId || typeof emoji !== 'string') {
+      return res.status(400).json({ success: false, error: 'messageId and emoji are required' });
+    }
+    const result = await masterInboxBridge.reactToMessage({ messageId, emoji });
+    return res.json({ success: true, data: result });
+  } catch (err) {
+    return res.status(500).json({
+      success: false,
+      error: err instanceof Error ? err.message : 'Failed to react to message',
     });
   }
 });

@@ -2,7 +2,10 @@
  * masterInboxBridge.service.ts — OOP Master Account Bridge (AEG-046)
  * Binds to the active whatsapp-web.js LocalAuth client without spawning duplicate browsers.
  */
+import pkg from 'whatsapp-web.js';
 import { getAllWhatsAppEngines } from './engine/whatsAppEngineRegistry.js';
+
+const { MessageMedia } = pkg;
 import { callWorkerRpc, isIsolatedWorkerMode } from './worker/lindaWorkerBridge.js';
 import { getSocketServer } from '../socketServer.js';
 import {
@@ -157,8 +160,11 @@ export class MasterInboxBridgeService {
 
   public async sendMessage(input: {
     chatId: string;
-    body: string;
+    body?: string;
     quotedMessageId?: string;
+    mediaBase64?: string;
+    mediaMimetype?: string;
+    mediaFilename?: string;
   }): Promise<NormalizedWhatsAppMessage> {
     const client = this.getClient();
     if (!client || typeof client.sendMessage !== 'function') {
@@ -168,17 +174,60 @@ export class MasterInboxBridgeService {
       throw new Error('LocalAuth Master client is not connected');
     }
     const targetJid = normalizeJid(input.chatId);
-    const safeBody = maskOutboundPrivacyFields(input.body);
+    const safeBody = input.body ? maskOutboundPrivacyFields(input.body) : '';
     const options: Record<string, unknown> = {};
     if (input.quotedMessageId) {
       options.quotedMessageId = input.quotedMessageId;
     }
+
+    if (input.mediaBase64 && input.mediaMimetype) {
+      const cleanBase64 = input.mediaBase64.replace(/^data:[^;]+;base64,/, '');
+      const media = new MessageMedia(input.mediaMimetype, cleanBase64, input.mediaFilename);
+      if (safeBody) {
+        options.caption = safeBody;
+      }
+      if (input.mediaMimetype.startsWith('audio/')) {
+        options.sendAudioAsVoice = true;
+      }
+      const sent = await (
+        client as {
+          sendMessage: (
+            to: string,
+            content: unknown,
+            opts?: Record<string, unknown>
+          ) => Promise<Record<string, unknown>>;
+        }
+      ).sendMessage(targetJid, media, options);
+      return normalizeRawMessage(sent);
+    }
+
     const sent = await (
       client as {
         sendMessage: (to: string, content: string, opts?: Record<string, unknown>) => Promise<Record<string, unknown>>;
       }
     ).sendMessage(targetJid, safeBody, options);
     return normalizeRawMessage(sent);
+  }
+
+  public async reactToMessage(input: {
+    messageId: string;
+    emoji: string;
+  }): Promise<{ messageId: string; emoji: string }> {
+    const client = this.getClient();
+    if (!client || typeof client.getMessageById !== 'function') {
+      if (process.env.LINDA_WORKER_PROCESS !== '1' && isIsolatedWorkerMode()) {
+        return await callWorkerRpc<{ messageId: string; emoji: string }>('master_react', '', input);
+      }
+      throw new Error('LocalAuth Master client is not connected');
+    }
+    const msg = await (
+      client as { getMessageById: (id: string) => Promise<Record<string, unknown> | null> }
+    ).getMessageById(input.messageId);
+    if (!msg || typeof msg.react !== 'function') {
+      throw new Error('Message not found or does not support reactions');
+    }
+    await (msg as { react: (emoji: string) => Promise<void> }).react(input.emoji);
+    return { messageId: input.messageId, emoji: input.emoji };
   }
 
   public async downloadMedia(
