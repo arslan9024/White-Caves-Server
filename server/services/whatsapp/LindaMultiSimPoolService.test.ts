@@ -64,4 +64,41 @@ describe('LindaMultiSimPoolService (10-SIM Fleet Rotation & DH2 Inbound Routing)
     expect(routed.delegatedTo?.id).toBe('MGR-05-2');
     expect(DH2_CLUSTERS).toContain('Amargo');
   });
+
+  it('tracks SIM error cooldowns via markSimErrorCooldown, isSimInCooldown, and clearSimErrorCooldown', () => {
+    const testPhone = '+971503869886';
+    lindaMultiSimPool.clearSimErrorCooldown(testPhone);
+    expect(lindaMultiSimPool.isSimInCooldown(testPhone)).toBe(false);
+
+    lindaMultiSimPool.markSimErrorCooldown(testPhone, 60_000);
+    expect(lindaMultiSimPool.isSimInCooldown(testPhone)).toBe(true);
+
+    lindaMultiSimPool.clearSimErrorCooldown(testPhone);
+    expect(lindaMultiSimPool.isSimInCooldown(testPhone)).toBe(false);
+  });
+
+  it('skips SIMs in cooldown when selecting getBestConnectedEngine', () => {
+    const simA = '+971503869886';
+    const simB = '+971505110636';
+    const poolAny = lindaMultiSimPool as any;
+    const origGet = poolAny.getEngineForAccount.bind(poolAny);
+    const mockEngineA = { isConnected: () => true };
+    const mockEngineB = { isConnected: () => true };
+    const mockDisconnected = { isConnected: () => false };
+    poolAny.getEngineForAccount = (acc: { phoneNumber: string }) => {
+      if (acc.phoneNumber === simA) return mockEngineA;
+      if (acc.phoneNumber === simB) return mockEngineB;
+      return mockDisconnected;
+    };
+
+    try {
+      lindaMultiSimPool.markSimErrorCooldown(simA, 60_000);
+      lindaMultiSimPool.clearSimErrorCooldown(simB);
+      const best = lindaMultiSimPool.getBestConnectedEngine(simA);
+      expect(best?.account.phoneNumber).toBe(simB);
+    } finally {
+      lindaMultiSimPool.clearSimErrorCooldown(simA);
+      poolAny.getEngineForAccount = origGet;
+    }
+  });
 });

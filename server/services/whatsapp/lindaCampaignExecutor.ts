@@ -206,6 +206,7 @@ export async function executeLindaOutreachHelper(pool: any, input: {
         await simulateTyping(engine, jid || cleanTo, message.length);
         await engine.sendMessage(cleanTo, message);
         outbox.transition(campaignId, cleanTo, 'SENT');
+        pool.clearSimErrorCooldown?.(selectedSim);
         consecutiveRateLimitErrors = 0;
         completedPhones.add(cleanTo);
         pool.rotator.recordSend(selectedSim);
@@ -233,7 +234,11 @@ export async function executeLindaOutreachHelper(pool: any, input: {
         consecutiveRateLimitErrors = isRateOrForbidden ? consecutiveRateLimitErrors + 1 : 0;
         const cooldownMs = isRateOrForbidden ? computeRateLimitBackoffMs(consecutiveRateLimitErrors) : 60_000;
         if (!isRateOrForbidden || consecutiveRateLimitErrors >= 3) {
-          pool.simErrorCooldownUntil.set(selectedSim, Date.now() + cooldownMs);
+          if (typeof pool.markSimErrorCooldown === 'function') {
+            pool.markSimErrorCooldown(selectedSim, cooldownMs);
+          } else {
+            pool.simErrorCooldownUntil.set(selectedSim, Date.now() + cooldownMs);
+          }
         }
         outbox.transition(campaignId, cleanTo, 'RETRYABLE_FAIL', errMsg);
         plan.push({ to: cleanTo, assignedSim: selectedSim, delayMs, message, campaignId, isImranIsolated, status: 'error', error: errMsg });
