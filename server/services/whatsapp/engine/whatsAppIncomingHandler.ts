@@ -4,6 +4,7 @@ import { normalizeIncomingMessage, formatChatId, sanitizePhoneNumber } from './w
 import { getSocketServer } from '../../socketServer.js';
 import { isIsolatedWorkerMode, callWorkerRpc } from '../worker/lindaWorkerBridge.js';
 import { validateWhatsAppRecipient } from './recipientValidator.fp.js';
+import { promoteIceColdLeadOnReply } from './leadTierPromotion.js';
 
   export async function handleIncomingMessageCore(engine: any, message: unknown): Promise<void> {
     try {
@@ -21,6 +22,7 @@ import { validateWhatsAppRecipient } from './recipientValidator.fp.js';
       engine.messagesReceived += 1;
       engine.emit('message', wrapped);
       getSocketServer()?.emitLindaMessage(wrapped);
+      void promoteIceColdLeadOnReply(wrapped.senderPhone || wrapped.from);
       console.log(`[WhatsAppEngine:${engine.config.clientId}] ← from ${wrapped.from}: ${wrapped.body.substring(0, 60)}`);
     } catch (error: any) {
       console.error(`[WhatsAppEngine:${engine.config.clientId}] Error handling incoming message:`, error);

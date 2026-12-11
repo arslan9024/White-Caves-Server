@@ -293,6 +293,27 @@ export class WhatsAppPairingService {
       return { pairingCode: formatted, phone };
     });
   }
+
+  /**
+   * Returns active cached QR / pairing codes per simId so newly connected
+   * Socket.io clients receive the active pairing state immediately on room join.
+   */
+  public getReplayCache(): Array<{ simId: string; phone: string; qr?: string; pairingCode?: string }> {
+    const phones = new Set<string>([
+      ...this.cachedQr.keys(),
+      ...this.cachedPairingCode.keys(),
+    ]);
+    const entries: Array<{ simId: string; phone: string; qr?: string; pairingCode?: string }> = [];
+    for (const phone of phones) {
+      entries.push({
+        simId: this.getSessionId(phone),
+        phone,
+        qr: this.cachedQr.get(phone),
+        pairingCode: this.cachedPairingCode.get(phone),
+      });
+    }
+    return entries;
+  }
 }
 
 export const whatsappPairingService = new WhatsAppPairingService();

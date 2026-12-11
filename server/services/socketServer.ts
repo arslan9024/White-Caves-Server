@@ -24,6 +24,7 @@ import { createRequire } from 'module';
 import type { Server as HttpServer } from 'http';
 import { verifyJwt } from '../middleware/auth.js';
 import { createLogger } from '../utils/logger.js';
+import { whatsappPairingService } from './linda/whatsappPairing.service.js';
 
 const log = createLogger('SocketServer');
 const require = createRequire(import.meta.url);
@@ -180,6 +181,11 @@ export class SocketServer {
 
     this.setupAuthentication();
     this.setupConnectionHandlers();
+    whatsappPairingService.setSocketEmitter({
+      emit: (event, payload) => {
+        this.io.to('crm').emit(event, payload);
+      },
+    });
 
     log.info('Socket.io server initialised');
   }
@@ -221,6 +227,25 @@ export class SocketServer {
         }
         // All authenticated CRM users
         socket.join('crm');
+
+        // Replay any active QR / pairing code so newly opened modals render immediately
+        for (const entry of whatsappPairingService.getReplayCache()) {
+          if (entry.qr) {
+            socket.emit('linda:qr', {
+              simId: entry.simId,
+              phone: entry.phone,
+              qr: entry.qr,
+              expiresInSeconds: 20,
+            });
+          }
+          if (entry.pairingCode) {
+            socket.emit('linda:pairing-code', {
+              simId: entry.simId,
+              phone: entry.phone,
+              pairingCode: entry.pairingCode,
+            });
+          }
+        }
 
         log.info(
           `Socket connected: ${user.email} (${user.id}) — rooms: user:${user.id}, role:${user.role}, crm`
