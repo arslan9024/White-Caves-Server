@@ -225,7 +225,8 @@ class LindaMultiSimPoolService {
             }
             await sessionVaultService.createSnapshot(sessionId, sessionDir, 'latest');
           } catch (snapErr) {
-            log.warn(`Post-boot snapshot skipped for ${sessionId}:`, snapErr);
+            const msg = snapErr instanceof Error ? snapErr.message : String(snapErr);
+            log.warn(`Post-boot snapshot skipped for ${sessionId}: ${msg}`);
           }
         })
         .catch((err: unknown) => log.error(`Failed initializing ${account.phoneNumber}:`, err));

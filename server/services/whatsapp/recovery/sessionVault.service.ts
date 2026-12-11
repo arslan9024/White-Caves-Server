@@ -74,7 +74,7 @@ export class SessionVaultService {
     const tmpTar = `${targetTar}.tmp`;
 
     const excludeArgs = CACHE_EXCLUDE_DIRS.flatMap((dir) => ['--exclude', dir]);
-    await execFileAsync('tar', ['-czf', tmpTar, ...excludeArgs, '-C', activeDir, '.'], {
+    await execFileAsync('tar', ['-czf', tmpTar, '--ignore-failed-read', ...excludeArgs, '-C', activeDir, '.'], {
       timeout: 30_000,
     });
 

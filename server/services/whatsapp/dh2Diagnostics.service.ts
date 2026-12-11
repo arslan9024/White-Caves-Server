@@ -14,6 +14,9 @@ export interface Dh2PartDiagnostic {
   queued: number;
   sent: number;
   failed: number;
+  skippedHistory: number;
+  noWhatsapp: number;
+  dncSuppressed: number;
   skippedInvalidJid: number;
   lastSentAt: string | null;
   nextSendEta: string | null;
@@ -90,7 +93,10 @@ export async function diagnoseDh2Parts(parts: Dh2PartNumber[]): Promise<{
           );
 
     const sentEntries = ledgerEntries.filter((e: any) => e.status === 'sent');
-    const failedEntries = ledgerEntries.filter((e: any) => e.status !== 'sent');
+    const failedEntries = ledgerEntries.filter((e: any) => e.status === 'failed');
+    const skippedHistoryEntries = ledgerEntries.filter((e: any) => e.status === 'skipped_history');
+    const noWhatsappEntries = ledgerEntries.filter((e: any) => e.status === 'no_whatsapp');
+    const dncSuppressedEntries = ledgerEntries.filter((e: any) => e.status === 'dnc_suppressed');
     const lastSentEntry = sentEntries[sentEntries.length - 1] as any;
     const lastFailedEntry = failedEntries[failedEntries.length - 1] as any;
 
@@ -143,6 +149,9 @@ export async function diagnoseDh2Parts(parts: Dh2PartNumber[]): Promise<{
       queued,
       sent,
       failed,
+      skippedHistory: skippedHistoryEntries.length,
+      noWhatsapp: noWhatsappEntries.length,
+      dncSuppressed: dncSuppressedEntries.length,
       skippedInvalidJid,
       lastSentAt: lastSentEntry?.sentAt || lastSentEntry?.timestamp || null,
       nextSendEta,

@@ -19,6 +19,14 @@ export const CACHE_EXCLUDE_DIRS: readonly string[] = [
   'ShaderCache',
   'Crashpad',
   'Service Worker/CacheStorage',
+  'Sessions_Encrypted',
+  'Sessions',
+  'LOCK',
+  'SingletonLock',
+  'SingletonSocket',
+  'SingletonCookie',
+  'CrashpadMetrics-active.pma',
+  'BrowserMetrics',
 ];
 
 export interface VaultPaths {

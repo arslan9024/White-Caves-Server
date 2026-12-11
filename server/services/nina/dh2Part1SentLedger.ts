@@ -71,7 +71,7 @@ export function buildPart1DeliveryEntry(
   cleanTo: string,
   draft: LandlordCampaignDraft,
   simPhone: string,
-  status: 'sent' | 'dnc_suppressed' | 'error',
+  status: 'sent' | 'dnc_suppressed' | 'skipped_history' | 'no_whatsapp' | 'error',
   error?: string
 ) {
   return {

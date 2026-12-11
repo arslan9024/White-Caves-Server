@@ -234,7 +234,7 @@ export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1
         error: historyCheck.reason,
       });
       saveSentLedger(ledger, sentLogPath);
-      await recordLog(buildPart1DeliveryEntry(now, cleanTo, draft, historyCheck.recommendedSenderSim, 'dnc_suppressed', historyCheck.reason));
+      await recordLog(buildPart1DeliveryEntry(now, cleanTo, draft, historyCheck.recommendedSenderSim, ledgerStatus, historyCheck.reason));
       log.info(`[DH2 Part 1] ⊘ SKIPPED ${draft.recipientPhone} (${draft.ownerName}) — ${historyCheck.reason}`);
       continue;
     }
@@ -311,6 +311,18 @@ export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1
       const stressReport = runSyntheticStressTest(draft.messageBody);
       if (preSendSim.predictedReaction !== 'POSITIVE_ENGAGEMENT' || !stressReport.readyForLiveBlast) {
         log.warn(`[DH2 Part 1] Nina pre-send advisory for ${draft.recipientPhone}: sim=${preSendSim.predictedReaction} stress=${stressReport.readyForLiveBlast ? 'PASS' : 'WARN'}`);
+      }
+      const client = (engine as any).client;
+      if (client && typeof client.getNumberId === 'function') {
+        const numberId = await client.getNumberId(cleanTo).catch(() => undefined);
+        if (numberId === null) {
+          const reason = 'No WhatsApp account / LID for number';
+          ledger.entries.push({ phoneDigits: cleanTo, recipientPhone: draft.recipientPhone, senderSim: engine.phone, ownerName: draft.ownerName, cluster: draft.cluster, stage: draft.lifecycleStage, status: 'no_whatsapp', dateGst: todayGst, timestampIso: now.toISOString(), error: reason });
+          saveSentLedger(ledger, sentLogPath);
+          await recordLog(buildPart1DeliveryEntry(now, cleanTo, draft, engine.phone, 'no_whatsapp', reason));
+          log.info(`[DH2 Part 1] ⊘ SKIPPED ${draft.recipientPhone} (${draft.ownerName}) — ${reason}`);
+          continue;
+        }
       }
       await engine.sendMessage(cleanTo, draft.messageBody);
       ledger.entries.push({ phoneDigits: cleanTo, recipientPhone: draft.recipientPhone, senderSim: engine.phone, ownerName: draft.ownerName, cluster: draft.cluster, stage: draft.lifecycleStage, status: 'sent', dateGst: todayGst, timestampIso: now.toISOString() });

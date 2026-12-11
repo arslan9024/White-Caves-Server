@@ -28,6 +28,8 @@ export interface CampaignDeliveryLogEntry {
   message: string;
   status:
     | 'sent'
+    | 'skipped_history'
+    | 'no_whatsapp'
     | 'dry_run'
     | 'queued_outside_hours'
     | 'no_connected_sim'
