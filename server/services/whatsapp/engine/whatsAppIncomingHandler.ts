@@ -58,6 +58,11 @@ export async function requestPairingCodeCore(engine: any, phoneNumber: string): 
       code = await engine.client.requestPairingCode(sanitizedNumber, true);
     } catch (pairErr: any) {
       const errMsg = pairErr instanceof Error ? pairErr.message : String(pairErr);
+      if (errMsg.includes('window.require is not a function')) {
+        throw new Error(
+          `Pairing code is unavailable on this WhatsApp Web build (window.require is not a function). Please scan the Live QR code instead.`
+        );
+      }
       // Check for rate-limiting by WhatsApp Web
       if (engine.client?.pupPage) {
         try {

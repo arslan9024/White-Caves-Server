@@ -163,7 +163,6 @@ export class LindaPoolConnectionManager {
       const waitSec = Math.ceil((60_000 - elapsedMs) / 1000);
       throw new Error(`Pairing code rate-limited for ${account.phoneNumber}. Retry in ${waitSec}s.`);
     }
-    this.pairingCooldowns.set(account.phoneNumber, Date.now());
     const engine = this.getEngineForAccount(account);
 
     if (engine.isConnected()) {
@@ -186,6 +185,7 @@ export class LindaPoolConnectionManager {
     }
 
     const pairingCode = await engine.requestPairingCode(normalizePhoneDigits(account.phoneNumber));
+    this.pairingCooldowns.set(account.phoneNumber, Date.now());
     return {
       phoneNumber: account.phoneNumber,
       simTier: account.simTier,

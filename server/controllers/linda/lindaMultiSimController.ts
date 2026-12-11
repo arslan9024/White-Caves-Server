@@ -94,7 +94,10 @@ export const requestPoolAccountPairCode = async (req: Request, res: Response) =>
     const result = await lindaMultiSimPool.requestAccountPairingCode(phone);
     res.json({ success: true, data: result });
   } catch (err: any) {
-    res.status(500).json({ success: false, error: err instanceof Error ? err.message : 'Pairing code failed' });
+    const msg = err instanceof Error ? err.message : 'Pairing code failed';
+    const l = msg.toLowerCase();
+    const status = l.includes('not found') ? 404 : l.includes('rate-limited') || l.includes('too many attempts') ? 429 : l.includes('still initializing') || l.includes('already connected') ? 409 : 400;
+    res.status(status).json({ success: false, error: msg });
   }
 };
 
