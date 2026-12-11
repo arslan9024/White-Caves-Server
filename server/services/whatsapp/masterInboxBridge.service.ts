@@ -115,21 +115,23 @@ export class MasterInboxBridgeService {
     };
   }
 
-  public async syncMasterChats(limit = 50): Promise<NormalizedWhatsAppChat[]> {
+  public async syncMasterChats(limit?: number): Promise<NormalizedWhatsAppChat[]> {
     const client = this.getClient();
     if (!client || typeof client.getChats !== 'function') {
       if (process.env.LINDA_WORKER_PROCESS !== '1' && isIsolatedWorkerMode()) {
-        return await callWorkerRpc<NormalizedWhatsAppChat[]>('master_chats', '', { limit });
+        return await callWorkerRpc<NormalizedWhatsAppChat[]>('master_chats', '', {
+          limit: limit ?? 500,
+        });
       }
       return [];
     }
     const chats = await (
       client as { getChats: () => Promise<Array<Record<string, unknown>>> }
     ).getChats();
-    return chats
+    const sorted = chats
       .map((c) => normalizeRawChat(c))
-      .sort((a, b) => b.timestamp - a.timestamp)
-      .slice(0, limit);
+      .sort((a, b) => b.timestamp - a.timestamp);
+    return typeof limit === 'number' && limit > 0 ? sorted.slice(0, limit) : sorted;
   }
 
   public async syncChatMessages(chatId: string, limit = 50): Promise<NormalizedWhatsAppMessage[]> {

@@ -9,10 +9,11 @@ whatsappMasterRouter.get('/status', async (_req: Request, res: Response) => {
 
 whatsappMasterRouter.get('/chats', async (req: Request, res: Response) => {
   try {
-    const limit = Math.min(Number(req.query.limit ?? 50) || 50, 100);
+    const limit = Math.min(Number(req.query.limit ?? 50) || 50, 500);
     const search = String(req.query.search ?? '').trim().toLowerCase();
     const filter = String(req.query.filter ?? 'all');
-    let chats = await masterInboxBridge.syncMasterChats(limit);
+    const hasFilterOrSearch = Boolean(search) || filter !== 'all';
+    let chats = await masterInboxBridge.syncMasterChats(hasFilterOrSearch ? undefined : limit);
 
     if (search) {
       const searchDigits = search.replace(/\D/g, '');
@@ -33,6 +34,11 @@ whatsappMasterRouter.get('/chats', async (req: Request, res: Response) => {
     }
     if (filter === 'unread') chats = chats.filter((c) => c.unreadCount > 0);
     if (filter === 'groups') chats = chats.filter((c) => c.isGroup);
+    if (filter === 'contacts') chats = chats.filter((c) => !c.isGroup);
+
+    if (hasFilterOrSearch) {
+      chats = chats.slice(0, limit);
+    }
 
     return res.json({ success: true, data: chats });
   } catch (err) {
@@ -45,7 +51,7 @@ whatsappMasterRouter.get('/chats', async (req: Request, res: Response) => {
 
 whatsappMasterRouter.get('/chats/:chatId/messages', async (req: Request, res: Response) => {
   try {
-    const limit = Math.min(Number(req.query.limit ?? 50) || 50, 100);
+    const limit = Math.min(Number(req.query.limit ?? 50) || 50, 500);
     const messages = await masterInboxBridge.syncChatMessages(String(req.params.chatId), limit);
     return res.json({ success: true, data: messages });
   } catch (err) {
