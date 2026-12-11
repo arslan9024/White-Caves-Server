@@ -2,7 +2,14 @@ import logger from '../../utils/logger.js';
 import { PRIMARY_MASTER_PHONE } from './leasingSimOutreachFormula.js';
 import { isPrimaryMasterAccount, normalizePhoneDigits } from './lindaPoolAccountsConfig.js';
 import { DH2_LANDLORD_TEMPLATES } from './dh2LandlordReplyVaultSync.js';
-import { isDubaiBusinessHours, isFridayPrayerPause, rotateTemplate, simulateTyping } from './anti-ban/index.js';
+import {
+  computeCadenceGapMs,
+  computeSimRemainingCooldownMs,
+  isDubaiBusinessHours,
+  isFridayPrayerPause,
+  rotateTemplate,
+  simulateTyping,
+} from './anti-ban/index.js';
 import { NinaLandlordCampaignService } from '../nina/ninaLandlordCampaignService.js';
 import { computeSimWarmupPolicy, isPhoneSuppressed, scheduleHunter3TouchCadence } from './dh2OutreachGovernanceService.js';
 import {
@@ -98,6 +105,8 @@ export async function executeLindaOutreachHelper(pool: any, input: {
       error?: string;
     }> = [];
     let consecutiveRateLimitErrors = 0;
+    let consecutiveSentCount = 0;
+    const lastSimSentAt = new Map<string, number>();
 
     for (let i = 0; i < input.recipients.length; i++) {
       if (shutdownPaused) break;
@@ -185,7 +194,10 @@ export async function executeLindaOutreachHelper(pool: any, input: {
         campaignTelemetryCollector.recordFailure(campaignId, uaeNorm.reason || `Invalid phone digits`, true);
         continue;
       }
-      if (delayMs > 0) await new Promise((resolve: any) => setTimeout(resolve, delayMs));
+      const cadence = input.skipSendDelay || i === 0 ? { delayMs: 0, isMicroBreak: false } : computeCadenceGapMs({ consecutiveSent: consecutiveSentCount });
+      const simCooldownMs = input.skipSendDelay || !selectedSim ? 0 : computeSimRemainingCooldownMs(lastSimSentAt.get(selectedSim), undefined, Date.now());
+      const effectiveDelayMs = input.skipSendDelay || i === 0 ? 0 : Math.max(delayMs, cadence.delayMs, simCooldownMs);
+      if (effectiveDelayMs > 0) await new Promise((resolve: any) => setTimeout(resolve, effectiveDelayMs));
       try {
         outbox.transition(campaignId, cleanTo, 'SENDING');
         if (typeof engine.onWhatsApp === 'function') {
@@ -200,14 +212,13 @@ export async function executeLindaOutreachHelper(pool: any, input: {
             continue;
           }
         }
-        if (typeof engine.sendPresenceUpdate === 'function') {
-          await engine.sendPresenceUpdate('composing', jid || cleanTo).catch(() => undefined);
-        }
         await simulateTyping(engine, jid || cleanTo, message.length);
         await engine.sendMessage(cleanTo, message);
         outbox.transition(campaignId, cleanTo, 'SENT');
         pool.clearSimErrorCooldown?.(selectedSim);
         consecutiveRateLimitErrors = 0;
+        consecutiveSentCount++;
+        lastSimSentAt.set(selectedSim, Date.now());
         completedPhones.add(cleanTo);
         pool.rotator.recordSend(selectedSim);
         if (input.scheduleCadence !== false) {
@@ -225,7 +236,7 @@ export async function executeLindaOutreachHelper(pool: any, input: {
           delivered: plan.filter((p: any) => p.status === 'sent').length,
           replied: 0,
           failed: plan.filter((p: any) => p.status === 'error').length,
-          nextSendEtaSeconds: Math.round(delayMs / 1000),
+          nextSendEtaSeconds: Math.round(effectiveDelayMs / 1000),
           timestamp: new Date().toISOString(),
         });
       } catch (err: any) {

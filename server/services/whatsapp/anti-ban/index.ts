@@ -8,7 +8,22 @@ export { isDubaiBusinessHours, isFridayPrayerPause, DubaiBusinessHoursGuard } fr
 
 export { getWeekendMultiplier, isDubaiWeekend, applyWeekendPacing } from './weekendPacingProfile.js';
 
-export { simulateTyping } from './typingIndicatorSimulator.js';
+export {
+  simulateTyping,
+  computeTypingDuration,
+  splitTypingBursts,
+  MIN_TYPING_MS,
+  MAX_TYPING_MS,
+} from './typingIndicatorSimulator.js';
+
+export {
+  computeCadenceGapMs,
+  computeSimRemainingCooldownMs,
+  DEFAULT_MIN_GAP_MS,
+  DEFAULT_MAX_GAP_MS,
+  DEFAULT_SIM_COOLDOWN_MS,
+  DEFAULT_MICRO_BREAK_EVERY,
+} from './cadencePacingGuard.js';
 
 export { emulateReadDelay } from './readReceiptEmulator.js';
 export type { ReadableMessage } from './readReceiptEmulator.js';
