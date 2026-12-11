@@ -86,17 +86,49 @@ class LindaMultiSimPoolService {
     return addPoolAccount(this.accounts, input);
   }
 
+  public isSimInCooldown(phoneOrDigits: string, nowMs = Date.now()): boolean {
+    const digits = normalizePhoneDigits(phoneOrDigits);
+    const until = this.simErrorCooldownUntil.get(digits);
+    if (!until) return false;
+    if (nowMs >= until) {
+      this.simErrorCooldownUntil.delete(digits);
+      return false;
+    }
+    return true;
+  }
+
+  public markSimErrorCooldown(phoneOrDigits: string, durationMs = 5 * 60_000): void {
+    const digits = normalizePhoneDigits(phoneOrDigits);
+    this.simErrorCooldownUntil.set(digits, Date.now() + Math.max(1000, durationMs));
+  }
+
+  public clearSimErrorCooldown(phoneOrDigits: string): void {
+    this.simErrorCooldownUntil.delete(normalizePhoneDigits(phoneOrDigits));
+  }
+
   public getBestConnectedEngine(preferredAccount?: string): { account: PoolAccountConfig; engine: WhatsAppEngine } | null {
+    const nowMs = Date.now();
     if (preferredAccount) {
       const matched = this.findAccount(preferredAccount);
       if (matched) {
         const eng = this.getEngineForAccount(matched);
-        if (eng.isConnected()) return { account: matched, engine: eng };
+        if (eng.isConnected() && !this.isSimInCooldown(matched.phoneNumber, nowMs)) {
+          return { account: matched, engine: eng };
+        }
       }
     }
     const primary = this.getPrimaryAccount();
     const primaryEng = this.getEngineForAccount(primary);
-    if (primaryEng.isConnected()) return { account: primary, engine: primaryEng };
+    if (primaryEng.isConnected() && !this.isSimInCooldown(primary.phoneNumber, nowMs)) {
+      return { account: primary, engine: primaryEng };
+    }
+    for (const acc of this.accounts) {
+      const eng = this.getEngineForAccount(acc);
+      if (eng.isConnected() && !this.isSimInCooldown(acc.phoneNumber, nowMs)) {
+        return { account: acc, engine: eng };
+      }
+    }
+    // Fallback to any connected engine if all connected SIMs are in cooldown
     for (const acc of this.accounts) {
       const eng = this.getEngineForAccount(acc);
       if (eng.isConnected()) return { account: acc, engine: eng };
