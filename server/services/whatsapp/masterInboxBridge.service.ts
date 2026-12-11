@@ -48,7 +48,7 @@ export class MasterInboxBridgeService {
 
   private getClient(): Record<string, unknown> | null {
     const engine = this.getActiveEngine();
-    if (!engine) return null;
+    if (!engine || !this.isEngineConnected(engine)) return null;
     const client = (engine.client as Record<string, unknown> | undefined) ?? null;
     if (client && typeof engine.clientId === 'string' && !this.boundClientIds.has(engine.clientId)) {
       this.attachSocketListeners(engine.clientId, client);
@@ -59,19 +59,23 @@ export class MasterInboxBridgeService {
   private attachSocketListeners(clientId: string, client: Record<string, unknown>): void {
     if (typeof client.on !== 'function') return;
     this.boundClientIds.add(clientId);
-    const on = client.on as (event: string, cb: (...args: unknown[]) => void) => void;
+    const typedClient = client as { on: (event: string, cb: (...args: unknown[]) => void) => void };
 
-    on('message_create', async (rawMsg: unknown) => {
+    typedClient.on('message_create', async (rawMsg: unknown) => {
       const msg = rawMsg as Record<string, unknown>;
       let quoted: Record<string, unknown> | null = null;
       if (msg.hasQuotedMsg && typeof msg.getQuotedMessage === 'function') {
-        quoted = await (msg.getQuotedMessage as () => Promise<Record<string, unknown>>)().catch(() => null);
+        quoted = await (
+          msg as { getQuotedMessage: () => Promise<Record<string, unknown>> }
+        )
+          .getQuotedMessage()
+          .catch(() => null);
       }
       const normalized = normalizeRawMessage(msg, quoted);
       this.emitToMasterRoom('inbox2:message:new', normalized);
     });
 
-    on('message_ack', (rawMsg: unknown, ack: unknown) => {
+    typedClient.on('message_ack', (rawMsg: unknown, ack: unknown) => {
       const msg = rawMsg as Record<string, unknown>;
       const normalized = normalizeRawMessage({ ...msg, ack: typeof ack === 'number' ? ack : 0 });
       this.emitToMasterRoom('inbox2:message:ack', {
@@ -136,14 +140,16 @@ export class MasterInboxBridgeService {
       }
       return [];
     }
-    const chat = await (client.getChatById as (id: string) => Promise<Record<string, unknown> | null>)(
-      normalizeJid(chatId),
-    );
+    const chat = await (
+      client as { getChatById: (id: string) => Promise<Record<string, unknown> | null> }
+    ).getChatById(normalizeJid(chatId));
     if (!chat || typeof chat.fetchMessages !== 'function') return [];
     if (typeof chat.sendSeen === 'function') {
-      void (chat.sendSeen as () => Promise<unknown>)().catch(() => {});
+      void (chat as { sendSeen: () => Promise<unknown> }).sendSeen().catch(() => {});
     }
-    const messages = await (chat.fetchMessages as (opts: { limit: number }) => Promise<Array<Record<string, unknown>>>)({
+    const messages = await (
+      chat as { fetchMessages: (opts: { limit: number }) => Promise<Array<Record<string, unknown>>> }
+    ).fetchMessages({
       limit,
     });
     return messages.map((m) => normalizeRawMessage(m));
@@ -168,8 +174,10 @@ export class MasterInboxBridgeService {
       options.quotedMessageId = input.quotedMessageId;
     }
     const sent = await (
-      client.sendMessage as (to: string, content: string, opts?: Record<string, unknown>) => Promise<Record<string, unknown>>
-    )(targetJid, safeBody, options);
+      client as {
+        sendMessage: (to: string, content: string, opts?: Record<string, unknown>) => Promise<Record<string, unknown>>;
+      }
+    ).sendMessage(targetJid, safeBody, options);
     return normalizeRawMessage(sent);
   }
 
@@ -179,12 +187,12 @@ export class MasterInboxBridgeService {
     const client = this.getClient();
     if (!client || typeof client.getMessageById !== 'function') return null;
     const msg = await (
-      client.getMessageById as (id: string) => Promise<Record<string, unknown> | null>
-    )(messageId);
+      client as { getMessageById: (id: string) => Promise<Record<string, unknown> | null> }
+    ).getMessageById(messageId);
     if (!msg || !msg.hasMedia || typeof msg.downloadMedia !== 'function') return null;
     const media = await (
-      msg.downloadMedia as () => Promise<{ mimetype: string; data: string; filename?: string } | null>
-    )();
+      msg as { downloadMedia: () => Promise<{ mimetype: string; data: string; filename?: string } | null> }
+    ).downloadMedia();
     if (!media?.data) return null;
     return {
       mimetype: media.mimetype || 'application/octet-stream',
