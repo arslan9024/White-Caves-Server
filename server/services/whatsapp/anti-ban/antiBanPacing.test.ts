@@ -42,24 +42,24 @@ describe('WhatsApp Anti-Ban Pacing & Typing Simulator', () => {
   });
 
   it('computeCadenceGapMs enforces inter-message gap bounds and triggers micro-break every N sends', () => {
-    const normal = computeCadenceGapMs({ consecutiveSent: 2, microBreakEvery: 5 });
+    const normal = computeCadenceGapMs({ consecutiveSent: 2, microBreakEvery: 3 });
     expect(normal.isMicroBreak).toBe(false);
     expect(normal.delayMs).toBeGreaterThanOrEqual(DEFAULT_MIN_GAP_MS);
 
     const microBreak = computeCadenceGapMs({
-      consecutiveSent: 5,
-      microBreakEvery: 5,
-      microBreakMinMs: 180_000,
-      microBreakMaxMs: 180_000,
+      consecutiveSent: 3,
+      microBreakEvery: 3,
+      microBreakMinMs: 600_000,
+      microBreakMaxMs: 600_000,
     });
     expect(microBreak.isMicroBreak).toBe(true);
-    expect(microBreak.delayMs).toBeGreaterThanOrEqual(DEFAULT_MIN_GAP_MS + 180_000);
+    expect(microBreak.delayMs).toBeGreaterThanOrEqual(DEFAULT_MIN_GAP_MS + 600_000);
   });
 
   it('computeSimRemainingCooldownMs enforces per-SIM cooldown', () => {
     const now = 1_000_000;
     expect(computeSimRemainingCooldownMs(undefined, DEFAULT_SIM_COOLDOWN_MS, now)).toBe(0);
-    expect(computeSimRemainingCooldownMs(now - 30_000, DEFAULT_SIM_COOLDOWN_MS, now)).toBe(90_000);
-    expect(computeSimRemainingCooldownMs(now - 150_000, DEFAULT_SIM_COOLDOWN_MS, now)).toBe(0);
+    expect(computeSimRemainingCooldownMs(now - 120_000, DEFAULT_SIM_COOLDOWN_MS, now)).toBe(480_000);
+    expect(computeSimRemainingCooldownMs(now - 700_000, DEFAULT_SIM_COOLDOWN_MS, now)).toBe(0);
   });
 });
