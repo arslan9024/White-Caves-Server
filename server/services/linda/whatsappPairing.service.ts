@@ -8,7 +8,10 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { exec } from 'node:child_process';
 import { promisify } from 'node:util';
-import { Client, LocalAuth } from 'whatsapp-web.js';
+import pkg from 'whatsapp-web.js';
+import type { Client as WhatsAppClient } from 'whatsapp-web.js';
+
+const { Client, LocalAuth } = pkg;
 import {
   buildCleanChromiumArgs,
   formatPairingCodeDisplay,
@@ -29,7 +32,7 @@ export class WhatsAppPairingService {
   private readonly activeAbortControllers = new Map<string, AbortController>();
   private readonly inFlightMutex = new Map<string, Promise<void>>();
   private readonly qrTimers = new Map<string, NodeJS.Timeout>();
-  private readonly activeClients = new Map<string, Client>();
+  private readonly activeClients = new Map<string, WhatsAppClient>();
   private readonly cachedQr = new Map<string, string>();
   private readonly cachedPairingCode = new Map<string, string>();
   private readonly pairingCooldowns = new Map<string, number>();
@@ -149,7 +152,7 @@ export class WhatsAppPairingService {
     this.emitSocket('linda:pairing-reset', { phone });
   }
 
-  private createFreshClient(sessionId: string, userDataDir: string): Client {
+  private createFreshClient(sessionId: string, userDataDir: string): WhatsAppClient {
     return new Client({
       authStrategy: new LocalAuth({ clientId: sessionId }),
       puppeteer: {
@@ -198,7 +201,7 @@ export class WhatsAppPairingService {
     });
   }
 
-  private async extractPairingCodeViaDom(client: Client, phoneDigits: string): Promise<string> {
+  private async extractPairingCodeViaDom(client: WhatsAppClient, phoneDigits: string): Promise<string> {
     const page = (client as unknown as { pupPage?: {
       evaluateOnNewDocument: (fn: () => void) => Promise<void>;
       click: (sel: string) => Promise<void>;
