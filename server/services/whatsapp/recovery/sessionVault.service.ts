@@ -55,11 +55,53 @@ export class SessionVaultService {
 
   private writeManifest(manifestPath: string, manifest: VaultManifest): void {
     const tmpPath = `${manifestPath}.tmp`;
-    fs.writeFileSync(tmpPath, JSON.stringify(manifest, null, 2), 'utf-8');
+    const fd = fs.openSync(tmpPath, 'w');
+    try {
+      fs.writeSync(fd, JSON.stringify(manifest, null, 2), 0, 'utf-8');
+      fs.fsyncSync(fd);
+    } finally {
+      fs.closeSync(fd);
+    }
     fs.renameSync(tmpPath, manifestPath);
   }
 
+  private readonly consecutiveFailures = new Map<string, number>();
+
+  private assertValidSessionId(sessionId: string): void {
+    if (!/^[a-zA-Z0-9_*-]+$/.test(sessionId)) {
+      throw new Error(`Invalid sessionId format: ${maskSessionId(sessionId)}`);
+    }
+  }
+
   public async createSnapshot(
+    sessionId: string,
+    activeDir: string,
+    tier: 'latest' | 'golden' = 'latest',
+    forceGolden = false
+  ): Promise<SnapshotMeta> {
+    this.assertValidSessionId(sessionId);
+    if (tier === 'golden' && !forceGolden) {
+      const paths = buildVaultPaths(this.vaultRoot, this.quarantineRoot, sessionId);
+      const manifest = this.readManifest(paths.manifestJson, sessionId);
+      if (fs.existsSync(paths.goldenTar) && manifest.golden) {
+        return manifest.golden;
+      }
+    }
+    try {
+      const meta = await this.createSnapshotInternal(sessionId, activeDir, tier);
+      this.consecutiveFailures.set(sessionId, 0);
+      return meta;
+    } catch (err) {
+      const failures = (this.consecutiveFailures.get(sessionId) ?? 0) + 1;
+      this.consecutiveFailures.set(sessionId, failures);
+      if (failures >= 3) {
+        log.error(`[${maskSessionId(sessionId)}] Snapshot failed ${failures} consecutive times`);
+      }
+      throw err;
+    }
+  }
+
+  private async createSnapshotInternal(
     sessionId: string,
     activeDir: string,
     tier: 'latest' | 'golden' = 'latest'
@@ -88,6 +130,9 @@ export class SessionVaultService {
     const manifest = this.readManifest(paths.manifestJson, sessionId);
 
     if (tier === 'latest' && fs.existsSync(paths.latestTar)) {
+      if (manifest.latest && stat.size < manifest.latest.byteSize * 0.5) {
+        log.warn(`[${maskSessionId(sessionId)}] Snapshot size anomaly: ${stat.size}B (<50% of previous ${manifest.latest.byteSize}B)`);
+      }
       fs.renameSync(paths.latestTar, paths.previousTar);
       if (manifest.latest) {
         manifest.previous = { ...manifest.latest, tier: 'previous' };
@@ -155,6 +200,59 @@ export class SessionVaultService {
       hasLatest: fs.existsSync(paths.latestTar),
       hasPrevious: fs.existsSync(paths.previousTar),
     };
+  }
+
+  public pruneQuarantine(maxAgeDays = 14): number {
+    if (!fs.existsSync(this.quarantineRoot)) return 0;
+    const cutoffMs = Date.now() - maxAgeDays * 24 * 60 * 60 * 1000;
+    let pruned = 0;
+    for (const entry of fs.readdirSync(this.quarantineRoot, { withFileTypes: true })) {
+      const fullPath = path.join(this.quarantineRoot, entry.name);
+      const stat = fs.statSync(fullPath);
+      if (stat.mtimeMs < cutoffMs) {
+        fs.rmSync(fullPath, { recursive: true, force: true });
+        pruned++;
+      }
+    }
+    return pruned;
+  }
+
+  public sweepStaleTmpFiles(): number {
+    if (!fs.existsSync(this.vaultRoot)) return 0;
+    let swept = 0;
+    for (const dir of fs.readdirSync(this.vaultRoot, { withFileTypes: true })) {
+      if (!dir.isDirectory()) continue;
+      const subDir = path.join(this.vaultRoot, dir.name);
+      for (const file of fs.readdirSync(subDir)) {
+        if (file.endsWith('.tmp')) {
+          fs.rmSync(path.join(subDir, file), { force: true });
+          swept++;
+        }
+      }
+    }
+    return swept;
+  }
+
+  public async verifySnapshot(sessionId: string, tier: SnapshotTier = 'latest'): Promise<{ ok: boolean; sha256: string }> {
+    this.assertValidSessionId(sessionId);
+    const paths = buildVaultPaths(this.vaultRoot, this.quarantineRoot, sessionId);
+    const tarMap: Record<SnapshotTier, string> = {
+      latest: paths.latestTar,
+      previous: paths.previousTar,
+      golden: paths.goldenTar,
+    };
+    const tarPath = tarMap[tier];
+    if (!fs.existsSync(tarPath)) {
+      throw new Error(`No ${tier} snapshot found for ${maskSessionId(sessionId)}`);
+    }
+    const manifest = this.readManifest(paths.manifestJson, sessionId);
+    const expectedMeta = manifest[tier];
+    const actualSha = await this.computeFileSha256(tarPath);
+    if (expectedMeta && !verifyChecksum(actualSha, expectedMeta.sha256)) {
+      return { ok: false, sha256: actualSha };
+    }
+    await execFileAsync('tar', ['-tzf', tarPath], { timeout: 15_000 });
+    return { ok: true, sha256: actualSha };
   }
 }
 

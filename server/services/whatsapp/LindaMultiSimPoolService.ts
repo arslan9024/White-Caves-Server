@@ -204,6 +204,8 @@ class LindaMultiSimPoolService {
     return this.switcher.switchAccount(account.id);
   }
 
+  private readonly connectInFlight = new Map<string, Promise<void>>();
+
   public async connectAccount(idOrPhone: string) {
     const account = this.findAccount(idOrPhone);
     if (!account) throw new Error(`WhatsApp account "${idOrPhone}" not found in 10-SIM pool`);
@@ -212,24 +214,30 @@ class LindaMultiSimPoolService {
       const digits = normalizePhoneDigits(account.phoneNumber);
       const sessionDir = path.resolve(LINDA_SESSIONS_PATH, `session-${digits}`);
       const sessionId = account.sessionId || `session-${digits}`;
-      void sessionRecoveryService.bootWithVaultRecovery(sessionId, sessionDir, () => engine.initialize())
-        .then(async (res) => {
-          if (!res.ok) {
-            log.error(`Failed initializing ${account.phoneNumber}: ${res.error}`);
-            return;
-          }
-          try {
-            const status = sessionVaultService.getVaultStatus(sessionId);
-            if (!status.hasGolden) {
-              await sessionVaultService.createSnapshot(sessionId, sessionDir, 'golden');
+      if (!this.connectInFlight.has(sessionId)) {
+        const bootPromise = sessionRecoveryService.bootWithVaultRecovery(sessionId, sessionDir, () => engine.initialize())
+          .then(async (res) => {
+            if (!res.ok) {
+              log.error(`Failed initializing ${account.phoneNumber}: ${res.error}`);
+              return;
             }
-            await sessionVaultService.createSnapshot(sessionId, sessionDir, 'latest');
-          } catch (snapErr) {
-            const msg = snapErr instanceof Error ? snapErr.message : String(snapErr);
-            log.warn(`Post-boot snapshot skipped for ${sessionId}: ${msg}`);
-          }
-        })
-        .catch((err: unknown) => log.error(`Failed initializing ${account.phoneNumber}:`, err));
+            try {
+              const status = sessionVaultService.getVaultStatus(sessionId);
+              if (!status.hasGolden && engine.isConnected()) {
+                await sessionVaultService.createSnapshot(sessionId, sessionDir, 'golden');
+              }
+              await sessionVaultService.createSnapshot(sessionId, sessionDir, 'latest');
+            } catch (snapErr) {
+              const msg = snapErr instanceof Error ? snapErr.message : String(snapErr);
+              log.warn(`Post-boot snapshot skipped for ${sessionId}: ${msg}`);
+            }
+          })
+          .catch((err: unknown) => log.error(`Failed initializing ${account.phoneNumber}:`, err))
+          .finally(() => {
+            this.connectInFlight.delete(sessionId);
+          });
+        this.connectInFlight.set(sessionId, bootPromise);
+      }
     }
     return {
       account: account.phoneNumber, displayName: account.displayName, simTier: account.simTier,
@@ -237,10 +245,48 @@ class LindaMultiSimPoolService {
     };
   }
 
-  public async connectAllAccounts() {
+  public async connectAllAccounts(staggerMs = 2500) {
     const results: any[] = [];
-    for (const account of this.accounts) results.push(await this.connectAccount(account.phoneNumber));
+    for (let i = 0; i < this.accounts.length; i++) {
+      results.push(await this.connectAccount(this.accounts[i].phoneNumber));
+      if (staggerMs > 0 && i < this.accounts.length - 1) {
+        await new Promise((resolve) => setTimeout(resolve, staggerMs));
+      }
+    }
     return results;
+  }
+
+  public async shutdownAll() {
+    for (const account of this.accounts) {
+      const engine = this.getEngineForAccount(account);
+      if (engine.isConnected()) {
+        await engine.disconnect().catch(() => undefined);
+      }
+      const digits = normalizePhoneDigits(account.phoneNumber);
+      const sessionDir = path.resolve(LINDA_SESSIONS_PATH, `session-${digits}`);
+      const sessionId = account.sessionId || `session-${digits}`;
+      await sessionVaultService.createSnapshot(sessionId, sessionDir, 'latest').catch((err: unknown) => {
+        const msg = err instanceof Error ? err.message : String(err);
+        log.warn(`Pre-shutdown snapshot skipped for ${sessionId}: ${msg}`);
+      });
+    }
+    sessionVaultService.pruneQuarantine();
+  }
+
+  public getVaultHealth() {
+    return this.accounts.map((account) => {
+      const digits = normalizePhoneDigits(account.phoneNumber);
+      const sessionId = account.sessionId || `session-${digits}`;
+      const engine = this.getEngineForAccount(account);
+      return {
+        sessionId,
+        phoneNumber: account.phoneNumber,
+        simTier: account.simTier,
+        isConnected: engine.isConnected(),
+        status: engine.getStatus(),
+        vault: sessionVaultService.getVaultStatus(sessionId),
+      };
+    });
   }
 
   public async disconnectAccount(idOrPhone: string) {
@@ -270,9 +316,18 @@ class LindaMultiSimPoolService {
     return { phoneNumber: account.phoneNumber, simTier: account.simTier, isConnected: false, status: engine.getStatus(), qrCode, rawQr };
   }
 
+  private readonly pairingCooldowns = new Map<string, number>();
+
   public async requestAccountPairingCode(idOrPhone: string) {
     const account = this.findAccount(idOrPhone);
     if (!account) throw new Error(`WhatsApp account "${idOrPhone}" not found in 10-SIM pool`);
+    const lastReq = this.pairingCooldowns.get(account.phoneNumber) ?? 0;
+    const elapsedMs = Date.now() - lastReq;
+    if (elapsedMs < 60_000) {
+      const waitSec = Math.ceil((60_000 - elapsedMs) / 1000);
+      throw new Error(`Pairing code rate-limited for ${account.phoneNumber}. Retry in ${waitSec}s.`);
+    }
+    this.pairingCooldowns.set(account.phoneNumber, Date.now());
     const engine = this.getEngineForAccount(account);
 
     if (engine.isConnected()) {
@@ -343,5 +398,12 @@ class LindaMultiSimPoolService {
 
 export const lindaMultiSimPool = new LindaMultiSimPoolService();
 export default lindaMultiSimPool;
+
+process.once('SIGTERM', () => {
+  void lindaMultiSimPool.shutdownAll();
+});
+process.once('SIGINT', () => {
+  void lindaMultiSimPool.shutdownAll();
+});
 
 

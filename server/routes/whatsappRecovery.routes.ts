@@ -2,6 +2,7 @@ import { Router, type Request, type Response } from 'express';
 import path from 'node:path';
 import { LINDA_SESSIONS_PATH } from '../config/env.js';
 import { loadPoolAccountsConfig, normalizePhoneDigits } from '../services/whatsapp/lindaPoolAccountsConfig.js';
+import { lindaMultiSimPool } from '../services/whatsapp/LindaMultiSimPoolService.js';
 import { sessionVaultService } from '../services/whatsapp/recovery/sessionVault.service.js';
 import { maskSessionId, validateSessionId, type SnapshotTier } from '../services/whatsapp/recovery/sessionVault.fp.js';
 
@@ -74,6 +75,40 @@ router.post('/:sessionId/restore', async (req: Request, res: Response) => {
   try {
     const result = await sessionVaultService.restoreSnapshot(sessionId, sessionDir, tier);
     res.status(200).json({ success: true, data: { sessionId: maskSessionId(sessionId), ...result } });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err instanceof Error ? err.message : String(err) });
+  }
+});
+
+/**
+ * GET /api/whatsapp/sessions/health
+ * Returns 200 if at least 1 SIM is connected, 503 otherwise.
+ */
+router.get('/health', (_req: Request, res: Response) => {
+  const sims = lindaMultiSimPool.getVaultHealth();
+  const connectedCount = sims.filter((s) => s.isConnected).length;
+  res.status(connectedCount > 0 ? 200 : 503).json({
+    success: connectedCount > 0,
+    data: { connectedCount, totalSims: sims.length, sims },
+  });
+});
+
+/**
+ * GET /api/whatsapp/sessions/:sessionId/verify
+ * Dry-run integrity check (tar -tzf + SHA-256) for a SIM's snapshot.
+ */
+router.get('/:sessionId/verify', async (req: Request, res: Response) => {
+  const sessionId = String(req.params.sessionId ?? '');
+  if (!validateSessionId(sessionId)) {
+    res.status(400).json({ success: false, error: 'Invalid sessionId' });
+    return;
+  }
+  const rawTier = req.query.tier;
+  const tier: SnapshotTier =
+    rawTier === 'golden' || rawTier === 'previous' || rawTier === 'latest' ? rawTier : 'latest';
+  try {
+    const result = await sessionVaultService.verifySnapshot(sessionId, tier);
+    res.status(result.ok ? 200 : 422).json({ success: result.ok, data: { sessionId: maskSessionId(sessionId), tier, ...result } });
   } catch (err) {
     res.status(500).json({ success: false, error: err instanceof Error ? err.message : String(err) });
   }

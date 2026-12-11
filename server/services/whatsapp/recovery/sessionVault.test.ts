@@ -1,4 +1,7 @@
 import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import {
   validateSessionId,
   maskSessionId,
@@ -6,6 +9,7 @@ import {
   verifyChecksum,
   computeNextRecoveryTier,
 } from './sessionVault.fp.js';
+import { SessionVaultService } from './sessionVault.service.js';
 
 describe('sessionVault.fp', () => {
   it('validates canonical sessionId and rejects path traversal', () => {
@@ -38,5 +42,33 @@ describe('sessionVault.fp', () => {
     expect(computeNextRecoveryTier('TIER_2_RESTORE_LATEST', false)).toBe('TIER_3_RESTORE_GOLDEN');
     expect(computeNextRecoveryTier('TIER_3_RESTORE_GOLDEN', false)).toBe('QUARANTINED_NEEDS_QR');
     expect(computeNextRecoveryTier('TIER_1_SOFT_RETRY', true)).toBe('QUARANTINED_NEEDS_QR');
+  });
+
+  it('sweeps stale .tmp files and prunes old quarantine folders', () => {
+    const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'vault-test-'));
+    const vaultRoot = path.join(tmpRoot, 'vault');
+    const quarantineRoot = path.join(tmpRoot, 'quarantine');
+    const simDir = path.join(vaultRoot, 'sim-1');
+    fs.mkdirSync(simDir, { recursive: true });
+    fs.writeFileSync(path.join(simDir, 'latest.tar.gz.tmp'), 'stale');
+    fs.writeFileSync(path.join(simDir, 'latest.tar.gz'), 'keep');
+
+    const oldQ = path.join(quarantineRoot, 'old-sim');
+    fs.mkdirSync(oldQ, { recursive: true });
+    const oldTime = new Date(Date.now() - 20 * 24 * 60 * 60 * 1000);
+    fs.utimesSync(oldQ, oldTime, oldTime);
+
+    const svc = new SessionVaultService(vaultRoot, quarantineRoot);
+    expect(svc.sweepStaleTmpFiles()).toBe(1);
+    expect(fs.existsSync(path.join(simDir, 'latest.tar.gz'))).toBe(true);
+    expect(svc.pruneQuarantine(14)).toBe(1);
+    expect(fs.existsSync(oldQ)).toBe(false);
+
+    fs.rmSync(tmpRoot, { recursive: true, force: true });
+  });
+
+  it('rejects invalid sessionId in createSnapshot', async () => {
+    const svc = new SessionVaultService();
+    await expect(svc.createSnapshot('../bad', '/tmp')).rejects.toThrow('Invalid sessionId');
   });
 });
