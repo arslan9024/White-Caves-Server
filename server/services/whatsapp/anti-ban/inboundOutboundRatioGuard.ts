@@ -51,6 +51,18 @@ export class InboundOutboundRatioGuard {
     return !status.blocked;
   }
 
+  /**
+   * Enforce >= minInboundToOutbound (default 1:1) inbound-to-outbound ratio
+   * BEFORE sending an outbound reply.
+   */
+  canReplyWithInboundRatio(minInboundToOutbound = 1): boolean {
+    this.prune();
+    const inbound = this.inboundLog.length;
+    const projectedOutbound = this.outboundLog.length + 1;
+    if (inbound === 0) return false;
+    return inbound / projectedOutbound >= minInboundToOutbound;
+  }
+
   /** Get the current ratio status with details. */
   getStatus(): RatioStatus {
     this.prune();

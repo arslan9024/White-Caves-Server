@@ -13,6 +13,9 @@ export interface PoolAccountLiveStatus extends PoolAccountConfig {
   hourlyRemaining: number;
   messagesSent: number;
   messagesReceived: number;
+  cooldownRemainingSeconds?: number;
+  microBreakActive?: boolean;
+  nextSendEtaSeconds?: number;
 }
 
 export const computeAntiBanDelayMs = (): number =>

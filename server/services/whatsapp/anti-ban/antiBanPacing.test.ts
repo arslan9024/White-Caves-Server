@@ -9,6 +9,7 @@ import {
   computeSimRemainingCooldownMs,
   DEFAULT_MIN_GAP_MS,
   DEFAULT_SIM_COOLDOWN_MS,
+  InboundOutboundRatioGuard,
 } from './index.js';
 
 describe('WhatsApp Anti-Ban Pacing & Typing Simulator', () => {
@@ -61,5 +62,14 @@ describe('WhatsApp Anti-Ban Pacing & Typing Simulator', () => {
     expect(computeSimRemainingCooldownMs(undefined, DEFAULT_SIM_COOLDOWN_MS, now)).toBe(0);
     expect(computeSimRemainingCooldownMs(now - 120_000, DEFAULT_SIM_COOLDOWN_MS, now)).toBe(480_000);
     expect(computeSimRemainingCooldownMs(now - 700_000, DEFAULT_SIM_COOLDOWN_MS, now)).toBe(0);
+  });
+
+  it('InboundOutboundRatioGuard enforces >= 1:1 inbound-to-outbound before any outbound reply', () => {
+    const guard = new InboundOutboundRatioGuard();
+    expect(guard.canReplyWithInboundRatio(1)).toBe(false);
+    guard.recordInbound();
+    expect(guard.canReplyWithInboundRatio(1)).toBe(true);
+    guard.recordOutbound();
+    expect(guard.canReplyWithInboundRatio(1)).toBe(false);
   });
 });

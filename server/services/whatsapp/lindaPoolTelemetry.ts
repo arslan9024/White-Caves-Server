@@ -2,7 +2,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { MultiAccountSwitcherManager } from './linda-core/imported/src/accounts/MultiAccountSwitcherManager.js';
 import type { MultiSimAccountRotator } from './linda-core/imported/src/accounts/MultiSimAccountRotator.js';
-import { isDubaiBusinessHours, isFridayPrayerPause } from './anti-ban/index.js';
+import {
+  computeCadenceGapMs,
+  computeSimRemainingCooldownMs,
+  DEFAULT_SIM_COOLDOWN_MS,
+  isDubaiBusinessHours,
+  isFridayPrayerPause,
+} from './anti-ban/index.js';
 import { PRIMARY_MASTER_PHONE } from './leasingSimOutreachFormula.js';
 import { isPrimaryMasterAccount, normalizePhoneDigits, type PoolAccountConfig } from './lindaPoolAccountsConfig.js';
 import { evaluateSimHeartbeat } from './simHeartbeatMonitor.fp.js';
@@ -29,6 +35,11 @@ export function listPoolAccountsStatus(
     const stats = engine.getStats();
     const hourlySent = rotator.getHourlyCount(account.phoneNumber);
     const sessionDirExists = fs.existsSync(path.join(sessionsBase, `session-${digits}`));
+    const lastSentMs = (stats as { lastMessageTimestamp?: number }).lastMessageTimestamp;
+    const cooldownRemainingMs = computeSimRemainingCooldownMs(lastSentMs, DEFAULT_SIM_COOLDOWN_MS);
+    const cadence = computeCadenceGapMs({ consecutiveSent: hourlySent });
+    const cooldownRemainingSeconds = Math.ceil(cooldownRemainingMs / 1000);
+    const nextSendEtaSeconds = Math.ceil(Math.max(cooldownRemainingMs, cadence.delayMs) / 1000);
     return {
       ...account,
       digits,
@@ -41,6 +52,9 @@ export function listPoolAccountsStatus(
       hourlyRemaining: Math.max(0, account.hourlyLimit - hourlySent),
       messagesSent: stats.messagesSent,
       messagesReceived: stats.messagesReceived,
+      cooldownRemainingSeconds,
+      microBreakActive: cadence.isMicroBreak,
+      nextSendEtaSeconds,
     };
   });
 }

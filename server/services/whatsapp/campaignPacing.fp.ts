@@ -7,6 +7,23 @@
  */
 
 export const CONSECUTIVE_ZERO_REPLY_LIMIT = 40;
+export const MASTER_CLOSER_PHONE = '+971563616136';
+
+/**
+ * 7-day post-review warm-up profile for Master Closer (+971563616136):
+ * - Days 1-2: 2-3/day (Day 1 = 2, Day 2 = 3)
+ * - Days 3-4: 5/day
+ * - Days 5-7: 10/day
+ * - Day 8+: matures to DEFAULT_WARMUP_RAMP.matureCap
+ */
+export function getMasterCloserPostReviewDailyCap(postReviewDay: number): number {
+  const day = Math.max(1, Math.floor(postReviewDay));
+  if (day === 1) return 2;
+  if (day === 2) return 3;
+  if (day <= 4) return 5;
+  if (day <= 7) return 10;
+  return DEFAULT_WARMUP_RAMP.matureCap;
+}
 
 export interface WarmUpRampSchedule {
   readonly day1Cap: number;

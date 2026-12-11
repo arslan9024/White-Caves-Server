@@ -3,6 +3,7 @@ import {
   CONSECUTIVE_ZERO_REPLY_LIMIT,
   evaluateCampaignPacing,
   getDailyWarmUpCap,
+  getMasterCloserPostReviewDailyCap,
   recordInboundReply,
   recordOutboundSend,
 } from './campaignPacing.fp.js';
@@ -49,5 +50,15 @@ describe('campaignPacing.fp', () => {
     state = recordInboundReply(state);
     expect(state.consecutiveZeroReplies).toBe(0);
     expect(evaluateCampaignPacing(state).allowed).toBe(true);
+  });
+
+  it('enforces 7-day post-review warm-up caps for Master Closer (+971563616136)', () => {
+    expect(getMasterCloserPostReviewDailyCap(1)).toBe(2);
+    expect(getMasterCloserPostReviewDailyCap(2)).toBe(3);
+    expect(getMasterCloserPostReviewDailyCap(3)).toBe(5);
+    expect(getMasterCloserPostReviewDailyCap(4)).toBe(5);
+    expect(getMasterCloserPostReviewDailyCap(5)).toBe(10);
+    expect(getMasterCloserPostReviewDailyCap(7)).toBe(10);
+    expect(getMasterCloserPostReviewDailyCap(8)).toBe(250);
   });
 });
