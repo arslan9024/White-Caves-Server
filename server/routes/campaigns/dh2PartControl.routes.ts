@@ -47,6 +47,56 @@ router.get(
   })
 );
 
+// ─── GET /api/campaigns/dh2/live-leads — Recent & active DH2 lead dispatches ─
+router.get(
+  '/dh2/live-leads',
+  requirePermission('manage_marketing'),
+  asyncHandler(async (req: Request, res: Response) => {
+    const partFilter = String(req.query.part || 'ALL').trim().toUpperCase();
+    const statusFilter = String(req.query.status || 'ALL').trim().toLowerCase();
+    const limit = Math.min(Math.max(Number(req.query.limit) || 100, 1), 500);
+
+    const ledger = loadSentLedger();
+    let entries = [...ledger.entries].reverse();
+
+    if (partFilter !== 'ALL') {
+      const normalizedPart = resolveDh2Part(partFilter);
+      entries = entries.filter((e: any) =>
+        normalizedPart === '1'
+          ? !String(e.partId || '').includes('part-') || String(e.partId || '').includes('part-1')
+          : String(e.partId || '').includes(`part-${normalizedPart}`)
+      );
+    }
+
+    if (statusFilter !== 'ALL') {
+      entries = entries.filter((e) => e.status === statusFilter);
+    }
+
+    const total = entries.length;
+    const leads = entries.slice(0, limit).map((e: any) => ({
+      phone: e.recipientPhone || e.phoneDigits,
+      ownerName: e.ownerName || 'Property Owner',
+      cluster: e.cluster || 'DAMAC Hills 2',
+      stage: e.stage || 'OUTREACH',
+      senderSimPhone: e.senderSim || null,
+      status: e.status,
+      timestampIso: e.timestampIso,
+      dateGst: e.dateGst,
+      reason: e.error || null,
+      partId: e.partId || 'part-1-discovery-greeting',
+    }));
+
+    res.status(200).json({
+      success: true,
+      data: {
+        leads,
+        total,
+        updatedAt: ledger.updatedAt,
+      },
+    });
+  })
+);
+
 // ─── POST /api/campaigns/dh2/:part/retry-failed — Retry failed DH2 Part ──
 router.post(
   '/dh2/:part/retry-failed',
