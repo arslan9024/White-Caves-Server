@@ -1,4 +1,4 @@
-import { prisma } from '../../../db.js';
+import { db } from '../../../db.js';
 import { getSocketServer } from '../../socketServer.js';
 import { createLogger } from '../../../utils/logger.js';
 
@@ -31,7 +31,7 @@ export async function promoteIceColdLeadOnReply(rawFrom: string): Promise<LeadTi
     const suffix = extractPhoneSuffix(rawFrom);
     if (!suffix) return { promoted: false };
 
-    const lead = await (prisma as any).lead.findFirst({
+    const lead = await (db as any).lead.findFirst({
       where: {
         phone: { endsWith: suffix },
       },
@@ -45,7 +45,7 @@ export async function promoteIceColdLeadOnReply(rawFrom: string): Promise<LeadTi
     const previousTier = 'ICE_COLD';
     const newTier = 'COLD';
 
-    await (prisma as any).lead.update({
+    await (db as any).lead.update({
       where: { id: lead.id },
       data: { tier: newTier, previousTier },
     });
