@@ -25,11 +25,25 @@ export interface MasterSessionStatus {
 export class MasterInboxBridgeService {
   private boundClientIds = new Set<string>();
 
+  private isEngineConnected(e: Record<string, unknown> | null): boolean {
+    if (!e) return false;
+    if (typeof e.isConnected === 'function' && (e.isConnected as () => boolean)()) return true;
+    const status = String(e.status ?? '').toLowerCase();
+    return Boolean(e.isReady === true || status === 'ready' || status === 'connected');
+  }
+
   private getActiveEngine(): Record<string, unknown> | null {
     const engines = getAllWhatsAppEngines() as unknown as Array<Record<string, unknown>>;
     if (engines.length === 0) return null;
-    const ready = engines.find((e) => e.isReady === true || e.status === 'CONNECTED');
-    return ready ?? engines[0];
+    const connected = engines.filter((e) => this.isEngineConnected(e));
+    const master0505 = connected.find((e) => {
+      const cid =
+        typeof e.getClientId === 'function'
+          ? String((e.getClientId as () => string)())
+          : String(e.clientId ?? '');
+      return cid.includes('971505760056') || cid.includes('0505760056');
+    });
+    return master0505 ?? connected[0] ?? engines[0];
   }
 
   private getClient(): Record<string, unknown> | null {
@@ -76,9 +90,9 @@ export class MasterInboxBridgeService {
 
   public async getStatus(): Promise<MasterSessionStatus> {
     const engine = this.getActiveEngine();
-    const isReady = Boolean(engine?.isReady || engine?.status === 'CONNECTED');
+    const isReady = this.isEngineConnected(engine);
     if (!isReady && process.env.LINDA_WORKER_PROCESS !== '1' && isIsolatedWorkerMode()) {
-      return await callWorkerRpc<MasterSessionStatus>('', 'master_status');
+      return await callWorkerRpc<MasterSessionStatus>('master_status', '');
     }
     const client = this.getClient();
     const info = (client?.info as Record<string, unknown> | undefined) ?? {};
@@ -98,11 +112,13 @@ export class MasterInboxBridgeService {
     const client = this.getClient();
     if (!client || typeof client.getChats !== 'function') {
       if (process.env.LINDA_WORKER_PROCESS !== '1' && isIsolatedWorkerMode()) {
-        return await callWorkerRpc<NormalizedWhatsAppChat[]>('', 'master_chats', { limit });
+        return await callWorkerRpc<NormalizedWhatsAppChat[]>('master_chats', '', { limit });
       }
       return [];
     }
-    const chats = await (client.getChats as () => Promise<Array<Record<string, unknown>>>)();
+    const chats = await (
+      client as { getChats: () => Promise<Array<Record<string, unknown>>> }
+    ).getChats();
     return chats
       .map((c) => normalizeRawChat(c))
       .sort((a, b) => b.timestamp - a.timestamp)
@@ -113,7 +129,7 @@ export class MasterInboxBridgeService {
     const client = this.getClient();
     if (!client || typeof client.getChatById !== 'function') {
       if (process.env.LINDA_WORKER_PROCESS !== '1' && isIsolatedWorkerMode()) {
-        return await callWorkerRpc<NormalizedWhatsAppMessage[]>('', 'master_messages', {
+        return await callWorkerRpc<NormalizedWhatsAppMessage[]>('master_messages', '', {
           chatId,
           limit,
         });
@@ -141,7 +157,7 @@ export class MasterInboxBridgeService {
     const client = this.getClient();
     if (!client || typeof client.sendMessage !== 'function') {
       if (process.env.LINDA_WORKER_PROCESS !== '1' && isIsolatedWorkerMode()) {
-        return await callWorkerRpc<NormalizedWhatsAppMessage>('', 'master_send', input);
+        return await callWorkerRpc<NormalizedWhatsAppMessage>('master_send', '', input);
       }
       throw new Error('LocalAuth Master client is not connected');
     }

@@ -15,12 +15,21 @@ whatsappMasterRouter.get('/chats', async (req: Request, res: Response) => {
     let chats = await masterInboxBridge.syncMasterChats(limit);
 
     if (search) {
-      chats = chats.filter(
-        (c) =>
+      const searchDigits = search.replace(/\D/g, '');
+      const uaeNormalized =
+        searchDigits.startsWith('05') && searchDigits.length >= 9
+          ? `971${searchDigits.slice(1)}`
+          : searchDigits;
+      chats = chats.filter((c) => {
+        const phoneDigits = (c.phone ?? '').replace(/\D/g, '');
+        return (
           c.name.toLowerCase().includes(search) ||
           (c.phone ?? '').toLowerCase().includes(search) ||
-          c.lastMessagePreview.toLowerCase().includes(search),
-      );
+          (searchDigits.length > 0 && phoneDigits.includes(searchDigits)) ||
+          (uaeNormalized.length > 0 && phoneDigits.includes(uaeNormalized)) ||
+          c.lastMessagePreview.toLowerCase().includes(search)
+        );
+      });
     }
     if (filter === 'unread') chats = chats.filter((c) => c.unreadCount > 0);
     if (filter === 'groups') chats = chats.filter((c) => c.isGroup);
