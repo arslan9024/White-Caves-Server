@@ -139,4 +139,9 @@ router.get('/md-followup-queue', requireRole('owner', 'admin'), getMdFollowUpQue
 router.patch('/md-followup-queue/:id', requireRole('owner', 'admin'), patchMdFollowUpQueueItem);
 router.get('/cadence/due', requireRole('owner', 'admin'), getDueCadenceTouchesHandler);
 
+import lindaPoolRoutes from './lindaPool.routes.js';
+
+// Mount Teardown-First WhatsApp Pairing routes
+router.use(lindaPoolRoutes);
+
 export default router;
