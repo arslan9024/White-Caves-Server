@@ -10,6 +10,7 @@ import type { WhatsAppEngineConfig } from '../engine/whatsAppEngineTypes.js';
 import { sanitizeSessionLocks } from '../engine/localAuthLockSanitizer.js';
 import { getLindaWorkerPort, type WorkerEngineSnapshot } from './lindaWorkerBridge.js';
 import { masterInboxBridge } from '../masterInboxBridge.service.js';
+import { extractRpcAction, formatUnknownRpcActionError } from './lindaWorkerRpc.fp.js';
 
 process.env.LINDA_WORKER_PROCESS = '1';
 
@@ -110,7 +111,7 @@ function sendJson(res: ServerResponse, statusCode: number, body: unknown): void 
 }
 
 export async function handleRpc(body: Record<string, unknown>): Promise<unknown> {
-  const action = String(body?.action ?? body?.type ?? '').trim();
+  const action = extractRpcAction(body);
   const clientId = String(body.clientId || '');
 
   if (action === 'shutdown') {
@@ -179,7 +180,7 @@ export async function handleRpc(body: Record<string, unknown>): Promise<unknown>
     case 'snapshot':
       return buildSnapshot(engine);
     default:
-      throw new Error(`Unknown worker RPC action: "${action}" (keys: ${Object.keys(body ?? {}).join(',')})`);
+      throw new Error(formatUnknownRpcActionError(action, body));
   }
 }
 

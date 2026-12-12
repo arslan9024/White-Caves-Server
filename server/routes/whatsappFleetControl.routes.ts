@@ -164,6 +164,15 @@ router.post('/:simId/reconnect', async (req: Request, res: Response) => {
     return;
   }
 
+  if (isSimUnderReview(simId)) {
+    res.status(409).json({
+      success: false,
+      code: 'SIM_UNDER_REVIEW',
+      error: `SIM ${maskPhoneLast4(simId)} is UNDER_REVIEW and locked`,
+    });
+    return;
+  }
+
   const forceNewPairing = Boolean(req.body?.forceNewPairing);
   const digits = normalizePhoneDigits(simId);
   const sessionId = simId.startsWith('session-') ? simId : `session-${digits}`;

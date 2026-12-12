@@ -15,6 +15,15 @@ vi.mock('../masterInboxBridge.service.js', () => ({
   },
 }));
 
+vi.mock('../WhatsAppEngine.js', () => ({
+  getWhatsAppEngine: vi.fn().mockReturnValue({ getClientId: () => 'test', on: vi.fn() }),
+}));
+
+vi.mock('../engine/whatsAppEngineRegistry.js', () => ({
+  getAllWhatsAppEngines: vi.fn().mockReturnValue([]),
+  shutdownAllWhatsAppEngines: vi.fn().mockResolvedValue(undefined),
+}));
+
 vi.mock('../engine/whatsAppEngineCore.js', () => ({
   WhatsAppEngine: vi.fn(),
   getWhatsAppEngine: vi.fn().mockReturnValue({ getClientId: () => 'test', on: vi.fn() }),
