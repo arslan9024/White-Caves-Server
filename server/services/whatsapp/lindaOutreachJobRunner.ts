@@ -264,7 +264,7 @@ export function startLindaPairedSessionAutoReconnect(): void {
   const autoReconnectAll = process.env.LINDA_AUTO_RECONNECT_HUNTERS === 'true';
   const candidates = accounts.filter((acc: any) => {
     if (normalizePhoneDigits(acc.phoneNumber) === normalizePhoneDigits(PRIMARY_MASTER_PHONE)) return true;
-    return autoReconnectAll && hasSavedLocalAuthProfile(acc.phoneNumber);
+    return autoReconnectAll && hasSavedLocalAuthProfile(acc.phoneNumber) && !acc.isConnected;
   });
 
   if (candidates.length === 0) {
