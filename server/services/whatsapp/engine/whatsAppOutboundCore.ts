@@ -38,12 +38,17 @@ export async function sendMessageCore(
     }
     if (check.serializedId) chatId = check.serializedId;
   }
-  const sent = await engine.client.sendMessage(chatId, message);
-  const messageId: string = sent?.id?.id ?? `msg_${Date.now()}_${Math.random().toString(36).slice(2)}`;
-  engine.messagesSent += 1;
-  engine.emit('message_sent', { to: phoneNumber, message, messageId, timestamp: new Date() });
-  console.log(`[WhatsAppEngine:${engine.config.clientId}] → to ${phoneNumber}: ${message.substring(0, 60)}`);
-  return messageId;
+  try {
+    const sent = await engine.client.sendMessage(chatId, message);
+    const messageId: string = sent?.id?.id ?? `msg_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+    engine.messagesSent += 1;
+    engine.emit('message_sent', { to: phoneNumber, message, messageId, timestamp: new Date() });
+    console.log(`[WhatsAppEngine:${engine.config.clientId}] → to ${phoneNumber}: ${message.substring(0, 60)}`);
+    return messageId;
+  } catch (err: unknown) {
+    engine.emit('message_error', err);
+    throw err;
+  }
 }
 
 export async function broadcastMessageCore(

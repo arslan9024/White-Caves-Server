@@ -4,6 +4,7 @@ import { WhatsAppEngineStatus, type WhatsAppEngine } from './WhatsAppEngine.js';
 import { normalizePhoneDigits, type PoolAccountConfig } from './lindaPoolAccountsConfig.js';
 import { sessionRecoveryService } from './recovery/sessionRecovery.service.js';
 import { sessionVaultService } from './recovery/sessionVault.service.js';
+import { verifyAuthBackupSnapshot } from './recovery/authBackupVerifier.fp.js';
 import { LINDA_SESSIONS_PATH } from '../../config/env.js';
 import { createLogger } from '../../utils/logger.js';
 
@@ -30,6 +31,10 @@ export class LindaPoolConnectionManager {
       const digits = normalizePhoneDigits(account.phoneNumber);
       const sessionDir = path.resolve(LINDA_SESSIONS_PATH, `session-${digits}`);
       const sessionId = account.sessionId || `session-${digits}`;
+      const backupCheck = verifyAuthBackupSnapshot(sessionId);
+      if (!backupCheck.exists) {
+        log.warn(`Auth backup snapshot missing for ${sessionId}; boot will rely on live session or QR`);
+      }
       if (!this.connectInFlight.has(sessionId)) {
         const bootPromise = sessionRecoveryService
           .bootWithVaultRecovery(sessionId, sessionDir, () => engine.initialize())

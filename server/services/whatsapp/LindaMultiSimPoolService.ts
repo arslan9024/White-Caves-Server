@@ -4,6 +4,7 @@ import { handleInboundWhatsAppMessage } from './lindaInboundHandler.js';
 import { getWhatsAppEngine, WhatsAppEngine } from './WhatsAppEngine.js';
 import { MultiAccountSwitcherManager } from './linda-core/imported/src/accounts/MultiAccountSwitcherManager.js';
 import { MultiSimAccountRotator } from './linda-core/imported/src/accounts/MultiSimAccountRotator.js';
+import { simFleetOrchestrator } from './fleet/simFleetOrchestrator.service.js';
 import { PRIMARY_MASTER_PHONE } from './leasingSimOutreachFormula.js';
 import {
   DH2_CLUSTERS,
@@ -112,6 +113,7 @@ class LindaMultiSimPoolService {
       findAccount: (idOrPhone) => this.findAccount(idOrPhone),
       getEngine: (acc) => this.getEngineForAccount(acc),
       cooldownMap: this.simErrorCooldownUntil,
+      getHourlyUsed: (phone) => this.rotator.getHourlyCount(phone),
     });
   }
 
@@ -124,6 +126,16 @@ class LindaMultiSimPoolService {
     });
     if (!this.attachedInbound.has(digits)) {
       this.attachedInbound.add(digits);
+      engine.on('message_sent', () => {
+        simFleetOrchestrator.markSent(digits);
+      });
+      engine.on('message_ack', () => {
+        simFleetOrchestrator.markAck(digits);
+      });
+      engine.on('message_error', (err: unknown) => {
+        const msg = err instanceof Error ? err.message : String(err ?? 'SEND_ERROR');
+        simFleetOrchestrator.markFailure(digits, msg);
+      });
       engine.on('message', (msg: { id?: string; from?: string; body?: string; isFromMe?: boolean; senderPhone?: string }) => {
         if (!msg.isFromMe && msg.from && msg.body) {
           void this.handleInboundWhatsAppMessage(account, msg.from, msg.body, msg.senderPhone, msg.id).catch((err: unknown) =>
