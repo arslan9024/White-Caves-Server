@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-12T07:19:47.554Z",
+  "updatedAt": "2026-12-12T07:23:32.387Z",
   "entries": [
     {
       "phoneDigits": "9715041240775",
@@ -2659,6 +2659,51 @@
       "status": "sent",
       "dateGst": "2026-12-12",
       "timestampIso": "2026-12-12T07:19:38.128Z"
+    },
+    {
+      "phoneDigits": "971567000078",
+      "recipientPhone": "+971567000078",
+      "senderSim": "+971559156636",
+      "ownerName": "SAMI KHALED JABR",
+      "cluster": "Vardon",
+      "stage": "STAGE_1_AVAILABILITY_CHECK",
+      "status": "sent",
+      "dateGst": "2026-12-12",
+      "timestampIso": "2026-12-12T07:20:33.143Z"
+    },
+    {
+      "phoneDigits": "971504458844",
+      "recipientPhone": "+971504458844",
+      "senderSim": "+971589969886",
+      "ownerName": "BADR SALEH EBRAHIM ALHAMROONI ALSHEHHI",
+      "cluster": "Vardon",
+      "stage": "STAGE_1_AVAILABILITY_CHECK",
+      "status": "sent",
+      "dateGst": "2026-12-12",
+      "timestampIso": "2026-12-12T07:21:28.154Z"
+    },
+    {
+      "phoneDigits": "971500400450",
+      "recipientPhone": "+971500400450",
+      "senderSim": "+971589969886",
+      "ownerName": "HASAN NASER A ALHARBI",
+      "cluster": "Vardon",
+      "stage": "STAGE_1_AVAILABILITY_CHECK",
+      "status": "failed",
+      "dateGst": "2026-12-12",
+      "timestampIso": "2026-12-12T07:22:23.160Z",
+      "error": "No LID for user"
+    },
+    {
+      "phoneDigits": "971502855423",
+      "recipientPhone": "+971502855423",
+      "senderSim": "+971589969886",
+      "ownerName": "ARWA AHMED ALHAJ SULEIMAN ABU SHABAB",
+      "cluster": "Vardon",
+      "stage": "STAGE_1_AVAILABILITY_CHECK",
+      "status": "sent",
+      "dateGst": "2026-12-12",
+      "timestampIso": "2026-12-12T07:23:18.168Z"
     }
   ]
 }
