@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T12:06:39.221Z",
+  "updatedAt": "2026-12-12T07:09:37.521Z",
   "entries": [
     {
       "phoneDigits": "9715041240775",
@@ -2247,6 +2247,297 @@
       "dateGst": "2026-12-11",
       "timestampIso": "2026-12-11T10:30:26.074Z",
       "error": "Nina Cooldown Block: Already messaged 3d ago on +971505760056 (14d cooldown)"
+    },
+    {
+      "phoneDigits": "971544629808",
+      "recipientPhone": "+971544629808",
+      "senderSim": "+971505760056",
+      "ownerName": "MAGDY MOHAMED MAHMOUD YOUSSEF",
+      "cluster": "Vardon",
+      "stage": "STAGE_0_DISCOVERY",
+      "status": "sent",
+      "dateGst": "2026-12-12",
+      "timestampIso": "2026-12-12T06:44:45.550Z"
+    },
+    {
+      "phoneDigits": "971504575630",
+      "recipientPhone": "+971504575630",
+      "senderSim": "+971505110636",
+      "ownerName": "HALA MOHD ABBAAS AL KHATIB",
+      "cluster": "Vardon",
+      "stage": "STAGE_1_AVAILABILITY_CHECK",
+      "status": "sent",
+      "dateGst": "2026-12-12",
+      "timestampIso": "2026-12-12T06:45:40.554Z"
+    },
+    {
+      "phoneDigits": "971555454575",
+      "recipientPhone": "+971555454575",
+      "senderSim": "+971505760056",
+      "ownerName": "IBRAHIM SANQOUR QAMBAR",
+      "cluster": "Vardon",
+      "stage": "STAGE_0_DISCOVERY",
+      "status": "sent",
+      "dateGst": "2026-12-12",
+      "timestampIso": "2026-12-12T06:46:35.570Z"
+    },
+    {
+      "phoneDigits": "971504820388",
+      "recipientPhone": "+971504820388",
+      "senderSim": "+971505760056",
+      "ownerName": "MOHAMED ADEL HASSANEIN KHAMIS MAHRAN",
+      "cluster": "Vardon",
+      "stage": "STAGE_0_DISCOVERY",
+      "status": "sent",
+      "dateGst": "2026-12-12",
+      "timestampIso": "2026-12-12T06:47:30.579Z"
+    },
+    {
+      "phoneDigits": "971503999877",
+      "recipientPhone": "+971503999877",
+      "senderSim": "+971505760056",
+      "ownerName": "HAMAD HASSAN JASEM SALEM ALZAABI",
+      "cluster": "Vardon",
+      "stage": "STAGE_0_DISCOVERY",
+      "status": "sent",
+      "dateGst": "2026-12-12",
+      "timestampIso": "2026-12-12T06:49:41.613Z"
+    },
+    {
+      "phoneDigits": "971506441656",
+      "recipientPhone": "+971506441656",
+      "senderSim": "+971505760056",
+      "ownerName": "HUDA SALEH ALI MOHAMMAD BIN TAMIM",
+      "cluster": "Vardon",
+      "stage": "STAGE_0_DISCOVERY",
+      "status": "sent",
+      "dateGst": "2026-12-12",
+      "timestampIso": "2026-12-12T06:50:21.615Z"
+    },
+    {
+      "phoneDigits": "971507111866",
+      "recipientPhone": "+971507111866",
+      "senderSim": "+971505110636",
+      "ownerName": "MOHAMED GHALOUM FATEHALLA ALMARZOOQI",
+      "cluster": "Vardon",
+      "stage": "STAGE_1_AVAILABILITY_CHECK",
+      "status": "sent",
+      "dateGst": "2026-12-12",
+      "timestampIso": "2026-12-12T06:51:16.625Z"
+    },
+    {
+      "phoneDigits": "971506747477",
+      "recipientPhone": "+971506747477",
+      "senderSim": "+971505760056",
+      "ownerName": "AZMI ELSHEIKH ABDELGHANI GURASHI",
+      "cluster": "Vardon",
+      "stage": "STAGE_1_AVAILABILITY_CHECK",
+      "status": "sent",
+      "dateGst": "2026-12-12",
+      "timestampIso": "2026-12-12T06:52:11.632Z"
+    },
+    {
+      "phoneDigits": "971505222730",
+      "recipientPhone": "+971505222730",
+      "senderSim": "+971505110636",
+      "ownerName": "RASHED AHMED ALI ALBEDAIWI ALMHEIRI",
+      "cluster": "Vardon",
+      "stage": "STAGE_1_AVAILABILITY_CHECK",
+      "status": "sent",
+      "dateGst": "2026-12-12",
+      "timestampIso": "2026-12-12T06:53:06.641Z"
+    },
+    {
+      "phoneDigits": "971550096650",
+      "recipientPhone": "+971550096650",
+      "senderSim": "+971589969886",
+      "ownerName": "ABDULGADIR SINJR T KHAN",
+      "cluster": "Vardon",
+      "stage": "STAGE_1_AVAILABILITY_CHECK",
+      "status": "failed",
+      "dateGst": "2026-12-12",
+      "timestampIso": "2026-12-12T06:54:01.642Z",
+      "error": "No LID for user"
+    },
+    {
+      "phoneDigits": "971558825017",
+      "recipientPhone": "+971558825017",
+      "senderSim": "+971589969886",
+      "ownerName": "HITHAM MOHAMED ELARABY HASSAN ABDELAAL",
+      "cluster": "Vardon",
+      "stage": "STAGE_1_AVAILABILITY_CHECK",
+      "status": "sent",
+      "dateGst": "2026-12-12",
+      "timestampIso": "2026-12-12T06:57:01.378Z"
+    },
+    {
+      "phoneDigits": "971506777698",
+      "recipientPhone": "+971506777698",
+      "senderSim": "+971505110636",
+      "ownerName": "MUNA EISA OBAID ALHAFOUF ALSHAMSI",
+      "cluster": "Vardon",
+      "stage": "STAGE_1_AVAILABILITY_CHECK",
+      "status": "sent",
+      "dateGst": "2026-12-12",
+      "timestampIso": "2026-12-12T06:57:41.379Z"
+    },
+    {
+      "phoneDigits": "971508332322",
+      "recipientPhone": "+971508332322",
+      "senderSim": "+971505760056",
+      "ownerName": "LATIFA SULTAN SAEED ABDULLA ALSHAMSI",
+      "cluster": "Vardon",
+      "stage": "STAGE_1_AVAILABILITY_CHECK",
+      "status": "sent",
+      "dateGst": "2026-12-12",
+      "timestampIso": "2026-12-12T06:58:36.381Z"
+    },
+    {
+      "phoneDigits": "971506255606",
+      "recipientPhone": "+971506255606",
+      "senderSim": "+971505110636",
+      "ownerName": "MURLI PURSUMAL BHATIA",
+      "cluster": "Vardon",
+      "stage": "STAGE_1_AVAILABILITY_CHECK",
+      "status": "sent",
+      "dateGst": "2026-12-12",
+      "timestampIso": "2026-12-12T06:59:21.248Z"
+    },
+    {
+      "phoneDigits": "971504722240",
+      "recipientPhone": "+971504722240",
+      "senderSim": "+971505760056",
+      "ownerName": "FATIMA ALI SALEM MOHAIMED ALDHAHERI",
+      "cluster": "Vardon",
+      "stage": "STAGE_0_DISCOVERY",
+      "status": "sent",
+      "dateGst": "2026-12-12",
+      "timestampIso": "2026-12-12T07:00:01.250Z"
+    },
+    {
+      "phoneDigits": "971527309000",
+      "recipientPhone": "+971527309000",
+      "senderSim": "+971505760056",
+      "ownerName": "TARESH KUMAR DEVNANI",
+      "cluster": "Vardon",
+      "stage": "STAGE_0_DISCOVERY",
+      "status": "failed",
+      "dateGst": "2026-12-12",
+      "timestampIso": "2026-12-12T07:00:56.251Z",
+      "error": "No LID for user"
+    },
+    {
+      "phoneDigits": "971554267778",
+      "recipientPhone": "+971554267778",
+      "senderSim": "+971505760056",
+      "ownerName": "ASHRAF SHAAT",
+      "cluster": "Vardon",
+      "stage": "STAGE_0_DISCOVERY",
+      "status": "failed",
+      "dateGst": "2026-12-12",
+      "timestampIso": "2026-12-12T07:01:51.251Z",
+      "error": "No LID for user"
+    },
+    {
+      "phoneDigits": "971536887721",
+      "recipientPhone": "+971536887721",
+      "senderSim": "+971505760056",
+      "ownerName": "MUHAMMAD ZIA IQBAL",
+      "cluster": "Vardon",
+      "stage": "STAGE_0_DISCOVERY",
+      "status": "failed",
+      "dateGst": "2026-12-12",
+      "timestampIso": "2026-12-12T07:02:46.254Z",
+      "error": "No LID for user"
+    },
+    {
+      "phoneDigits": "971508309169",
+      "recipientPhone": "+971508309169",
+      "senderSim": "+971505110636",
+      "ownerName": "HISHAM ABDELAZIZ MORSI ELSAID",
+      "cluster": "Vardon",
+      "stage": "STAGE_1_AVAILABILITY_CHECK",
+      "status": "failed",
+      "dateGst": "2026-12-12",
+      "timestampIso": "2026-12-12T07:03:41.271Z",
+      "error": "No LID for user"
+    },
+    {
+      "phoneDigits": "971507977783",
+      "recipientPhone": "+971507977783",
+      "senderSim": "+971505760056",
+      "ownerName": "ABDULLA SAEED ABDULLA AHMED ALYAMMAHI",
+      "cluster": "Vardon",
+      "stage": "STAGE_0_DISCOVERY",
+      "status": "sent",
+      "dateGst": "2026-12-12",
+      "timestampIso": "2026-12-12T07:04:36.277Z"
+    },
+    {
+      "phoneDigits": "971505686980",
+      "recipientPhone": "+971505686980",
+      "senderSim": "+971589969886",
+      "ownerName": "ASIF AHMED",
+      "cluster": "Vardon",
+      "stage": "STAGE_1_AVAILABILITY_CHECK",
+      "status": "sent",
+      "dateGst": "2026-12-12",
+      "timestampIso": "2026-12-12T07:05:31.289Z"
+    },
+    {
+      "phoneDigits": "971509715031",
+      "recipientPhone": "+971509715031",
+      "senderSim": "+971505760056",
+      "ownerName": "MOHAMED ABDULLA ALI BAMAKHRAMA AL HADRAMI",
+      "cluster": "Vardon",
+      "stage": "STAGE_0_DISCOVERY",
+      "status": "sent",
+      "dateGst": "2026-12-12",
+      "timestampIso": "2026-12-12T07:06:26.293Z"
+    },
+    {
+      "phoneDigits": "971506510333",
+      "recipientPhone": "+971506510333",
+      "senderSim": "+971505760056",
+      "ownerName": "ALI FARHAT",
+      "cluster": "Vardon",
+      "stage": "STAGE_1_AVAILABILITY_CHECK",
+      "status": "sent",
+      "dateGst": "2026-12-12",
+      "timestampIso": "2026-12-12T07:07:21.296Z"
+    },
+    {
+      "phoneDigits": "971551300120",
+      "recipientPhone": "+971551300120",
+      "senderSim": "+971505760056",
+      "ownerName": "MOHAMED MAHMOOD MOHAMED SALEH ALKHATIB",
+      "cluster": "Vardon",
+      "stage": "STAGE_0_DISCOVERY",
+      "status": "sent",
+      "dateGst": "2026-12-12",
+      "timestampIso": "2026-12-12T07:08:15.889Z"
+    },
+    {
+      "phoneDigits": "971506422731",
+      "recipientPhone": "+971506422731",
+      "senderSim": "+971505110636",
+      "ownerName": "SALEH MOHAMED ALI AL MENHALI",
+      "cluster": "Vardon",
+      "stage": "STAGE_1_AVAILABILITY_CHECK",
+      "status": "sent",
+      "dateGst": "2026-12-12",
+      "timestampIso": "2026-12-12T07:08:50.997Z"
+    },
+    {
+      "phoneDigits": "971504546474",
+      "recipientPhone": "+971504546474",
+      "senderSim": "+971505110636",
+      "ownerName": "HISHAM MAHMOUD AUDI",
+      "cluster": "Vardon",
+      "stage": "STAGE_1_AVAILABILITY_CHECK",
+      "status": "sent",
+      "dateGst": "2026-12-12",
+      "timestampIso": "2026-12-12T07:09:31.001Z"
     }
   ]
 }

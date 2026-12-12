@@ -39,6 +39,13 @@ router.post(
     }
 
     const now = new Date();
+    let ownerUserId: string | null =
+      (req as any).user?.id || (req as any).user?.userId || null;
+    if (!ownerUserId && db.user?.findFirst) {
+      const fallbackUser = await db.user.findFirst({ select: { id: true } }).catch(() => null);
+      ownerUserId = fallbackUser?.id ?? null;
+    }
+
     const results = await Promise.all(
       units.map(async (unit: any) => {
         const result = GorahaAkoyaPromotionService.promoteToHotInventory(unit);
@@ -51,13 +58,17 @@ router.post(
           const rentAed = normalized.askingRentAed || 95000;
           const bedrooms = result.publicView?.bedrooms ?? 3;
           const promotedFromSheet = Boolean(unit.promotedFromSheet ?? true);
+          const numericLayoutCode =
+            typeof normalized.layoutCode === 'number' && Number.isFinite(normalized.layoutCode)
+              ? normalized.layoutCode
+              : parseInt(String(normalized.layoutCode || 0), 10) || 0;
 
           const propertyData = {
             slug,
             pNumber: normalized.pNumber,
             projectCode: normalized.projectCode,
             statusCode: normalized.statusCode,
-            layoutCode: normalized.layoutCode,
+            layoutCode: numericLayoutCode,
             sdNumber: normalized.sdNumber ?? null,
             promotedFromSheet,
             promotedAt: now,
@@ -85,15 +96,18 @@ router.post(
             images: [],
           };
 
-          if (db.property?.upsert) {
+          if (db.property?.upsert && ownerUserId) {
             try {
               const persisted = await db.property.upsert({
                 where: { slug },
-                create: propertyData,
+                create: {
+                  ...propertyData,
+                  user: { connect: { id: ownerUserId } },
+                },
                 update: {
                   projectCode: normalized.projectCode,
                   statusCode: normalized.statusCode,
-                  layoutCode: normalized.layoutCode,
+                  layoutCode: numericLayoutCode,
                   status: 'AVAILABLE',
                   price: rentAed,
                   annualRentAed: rentAed,
