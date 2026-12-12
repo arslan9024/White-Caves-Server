@@ -2,9 +2,17 @@ import { handleIncomingMessageCore, sendMessageCore, broadcastMessageCore, reque
 import { getConversationsHelper, getConversationHistoryHelper, disconnectHelper, setStatusHelper } from './whatsAppEngineLifecycle.js';
 import { EventEmitter } from 'events';
 import { getSocketServer } from '../../socketServer.js';
-import { startReadyWatchdog } from './engineReadyWatchdog.js';
 import { fleetCircuitBreaker } from './simCircuitBreaker.js';
 import { fleetErrorRing } from './fleetErrorRingBuffer.js';
+import { PairingHandshakeGuard } from './pairingHandshakeGuard.js';
+import { persistAuthBackupSnapshot } from './pairingReadyBackup.js';
+import { classifyPairingFailure } from './pairingFailureClassifier.fp.js';
+import {
+  createQrArtifact,
+  createPairingCodeArtifact,
+  type PairingArtifactState,
+} from './pairingQrAndCodeTracker.fp.js';
+import { wireWhatsAppEngineEvents } from './whatsAppEngineEventWiring.js';
 import {
   LINDA_SESSIONS_PATH,
   LINDA_HEADLESS,
@@ -71,6 +79,8 @@ export class WhatsAppEngine extends EventEmitter implements WhatsAppEngineCore {
   private initPromise: Promise<void> | null = null;
   private watchdogStop: (() => void) | null = null;
   private isShuttingDown = false;
+  private readonly handshakeGuard = new PairingHandshakeGuard();
+  private pairingArtifact: PairingArtifactState | null = null;
 
   constructor(config: WhatsAppEngineConfig) {
     super();
@@ -127,11 +137,18 @@ export class WhatsAppEngine extends EventEmitter implements WhatsAppEngineCore {
 
   private markReady(): void {
     this.stopWatchdog();
+    this.handshakeGuard.clear();
+    this.pairingArtifact = null;
     this.qrCode = null;
     this.reconnectAttempts = 0;
     this.clientAuthenticated = true;
     this.sessionActive = true;
     this.setStatus(WhatsAppEngineStatus.READY);
+    try {
+      persistAuthBackupSnapshot(this.config.clientId, this.config.sessionPath);
+    } catch (err) {
+      console.warn(`[WhatsAppEngine:${this.config.clientId}] Auth backup snapshot skipped:`, err);
+    }
     this.emit('ready');
   }
 
@@ -197,83 +214,54 @@ export class WhatsAppEngine extends EventEmitter implements WhatsAppEngineCore {
   }
 
   private setupEventListeners(client: any): void {
-    if (!client) return;
-
-    client.on('qr', (qr: string) => {
-      if (this.sessionActive || this.clientAuthenticated) {
-        return;
-      }
-      console.log(`[WhatsAppEngine:${this.config.clientId}] STATE 1: QR Code generated — scan to authenticate`);
-      this.clientAuthenticated = false;
-      this.qrCode = qr;
-      this.emit('qr', qr);
+    wireWhatsAppEngineEvents(client, {
+      clientId: this.config.clientId,
+      getClient: () => this.client,
+      isSessionActive: () => this.sessionActive,
+      isClientAuthenticated: () => this.clientAuthenticated,
+      isShuttingDown: () => this.isShuttingDown,
+      isAutoRestart: () => this.config.autoRestart,
+      handshakeGuard: this.handshakeGuard,
+      onQr: (qr: string) => {
+        this.clientAuthenticated = false;
+        this.qrCode = qr;
+        this.pairingArtifact = createQrArtifact(qr);
+        this.emit('qr', qr);
+      },
+      onCode: (code: string) => {
+        this.pairingArtifact = createPairingCodeArtifact(code);
+        this.emit('code', code);
+      },
+      onAuthenticated: () => {
+        this.clientAuthenticated = true;
+        this.emit('authenticated');
+      },
+      onReady: () => this.markReady(),
+      onAuthFailure: (msg, status) => {
+        this.clientAuthenticated = false;
+        this.sessionActive = false;
+        this.qrCode = null;
+        this.pairingArtifact = null;
+        this.setStatus(status);
+        this.emit('auth_failure', msg);
+      },
+      onDisconnected: (reason, status) => {
+        this.clientAuthenticated = false;
+        this.sessionActive = false;
+        this.qrCode = null;
+        this.pairingArtifact = null;
+        this.setStatus(status);
+        this.emit('disconnected', reason);
+      },
+      onMessage: (message: unknown) => this.handleIncomingMessage(message),
+      onAttemptReconnect: () => {
+        void this.attemptReconnect();
+      },
+      setWatchdogStop: (stop) => {
+        this.watchdogStop = stop;
+      },
+      stopWatchdog: () => this.stopWatchdog(),
     });
-
-    client.on('code', (code: string) => {
-      console.log(`[WhatsAppEngine:${this.config.clientId}] PAIRING CODE: ${code}`);
-      this.emit('code', code);
-    });
-
-    client.on('authenticated', () => {
-      console.log(`[WhatsAppEngine:${this.config.clientId}] STATE 2: Physical device authenticated successfully`);
-      this.clientAuthenticated = true;
-      this.emit('authenticated');
-
-      this.stopWatchdog();
-      this.watchdogStop = startReadyWatchdog({
-        clientId: this.config.clientId,
-        getClient: () => this.client,
-        isReady: () => this.sessionActive,
-        onReady: () => this.markReady(),
-        onTimeout: () => {
-          if (this.config.autoRestart && !this.isShuttingDown) void this.attemptReconnect();
-        },
-      });
-    });
-
-    client.on('ready', () => {
-      if (this.sessionActive) return;
-      console.log(`[WhatsAppEngine:${this.config.clientId}] STATE 3: Client ready and physical hardware link active`);
-      this.markReady();
-    });
-
-    client.on('auth_failure', (msg: string) => {
-      console.error(`[WhatsAppEngine:${this.config.clientId}] EXCEPTION: Auth failure:`, msg);
-      this.stopWatchdog();
-      this.clientAuthenticated = false;
-      this.sessionActive = false;
-      this.qrCode = null;
-      const isLogoutOr401 = /401|logged[_\s-]?out|unpaired|logout/i.test(String(msg || ''));
-      this.setStatus(isLogoutOr401 ? WhatsAppEngineStatus.PAIRING_REQUIRED : WhatsAppEngineStatus.ERROR);
-      this.emit('auth_failure', msg);
-      if (!isLogoutOr401 && this.config.autoRestart && !this.isShuttingDown) {
-        this.attemptReconnect();
-      } else if (isLogoutOr401) {
-        console.warn(`[WhatsAppEngine:${this.config.clientId}] Fail-fast 401/logout detected — halting reconnect loop (PAIRING_REQUIRED)`);
-      }
-    });
-
-    client.on('disconnected', (reason: string) => {
-      console.log(`[WhatsAppEngine:${this.config.clientId}] EXCEPTION: Disconnected from hardware:`, reason);
-      this.stopWatchdog();
-      this.clientAuthenticated = false;
-      this.sessionActive = false;
-      this.qrCode = null;
-      const isLogoutOr401 = /401|logged[_\s-]?out|unpaired|logout/i.test(String(reason || ''));
-      this.setStatus(isLogoutOr401 ? WhatsAppEngineStatus.PAIRING_REQUIRED : WhatsAppEngineStatus.DISCONNECTED);
-      this.emit('disconnected', reason);
-      if (!isLogoutOr401 && this.config.autoRestart && !this.isShuttingDown) {
-        this.attemptReconnect();
-      } else if (isLogoutOr401) {
-        console.warn(`[WhatsAppEngine:${this.config.clientId}] Fail-fast 401/logout detected — halting reconnect loop (PAIRING_REQUIRED)`);
-      }
-    });
-
-    client.on('message', async (message: unknown) => {
-      await this.handleIncomingMessage(message);
-    });
-
-    console.log(`[WhatsAppEngine:${this.config.clientId}] Hardware event listeners registered`);
   }
 
   public async requestPairingCode(phoneNumber: string): Promise<string> { return requestPairingCodeCore(this, phoneNumber); }
@@ -335,20 +323,12 @@ export class WhatsAppEngine extends EventEmitter implements WhatsAppEngineCore {
         fleetCircuitBreaker.recordFailure(this.config.clientId);
         fleetErrorRing.record(this.config.clientId, errMsg);
         console.error(`[WhatsAppEngine:${this.config.clientId}] Reconnection failed:`, errMsg);
-        const lower = errMsg.toLowerCase();
-        const isTerminalOrRateLimit =
-          lower.includes('too many attempts') ||
-          lower.includes('rate limit') ||
-          lower.includes('rate_limit') ||
-          lower.includes('banned') ||
-          lower.includes('restricted') ||
-          lower.includes('auth_failure') ||
-          lower.includes('logout');
-        if (isTerminalOrRateLimit) {
+        const classified = classifyPairingFailure(errMsg);
+        if (classified.shouldHaltReconnect) {
           console.warn(
-            `[WhatsAppEngine:${this.config.clientId}] Rate-limit/ban/auth failure detected — halting reconnect loop (fail-fast).`
+            `[WhatsAppEngine:${this.config.clientId}] ${classified.kind} detected — halting reconnect loop (fail-fast).`
           );
-          this.setStatus(WhatsAppEngineStatus.ERROR);
+          this.setStatus(classified.targetStatus);
           return;
         }
         await this.attemptReconnect();
