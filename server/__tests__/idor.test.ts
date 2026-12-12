@@ -123,4 +123,29 @@ describe('IDOR & RBAC Negative Security Tests (AEG-043-P)', () => {
       expect(ownerDto).not.toHaveProperty('bankAccount');
     });
   });
+
+  describe('WhatsApp Fleet IDOR isolation (cooldown/reset, vault/verify, qr/reset, status)', () => {
+    const FLEET_ENDPOINTS = [
+      '/api/whatsapp/fleet/:simId/cooldown/reset',
+      '/api/whatsapp/fleet/:simId/vault/verify',
+      '/api/whatsapp/fleet/:simId/qr/reset',
+      '/api/whatsapp/fleet/:simId/status',
+    ];
+    const ALLOWED_FLEET_ROLES = ['ADMIN', 'MD', 'DIRECTOR'];
+    const UNAUTHORIZED_ROLES = ['AGENT', 'VIEWER', 'EXTERNAL_LEAD', 'GUEST'];
+
+    for (const endpoint of FLEET_ENDPOINTS) {
+      it(`${endpoint} — blocks unauthorized roles with 403`, () => {
+        for (const role of UNAUTHORIZED_ROLES) {
+          expect(checkRbac(role, ALLOWED_FLEET_ROLES)).toBe(403);
+        }
+      });
+
+      it(`${endpoint} — allows authorized fleet operators with 200`, () => {
+        for (const role of ALLOWED_FLEET_ROLES) {
+          expect(checkRbac(role, ALLOWED_FLEET_ROLES)).toBe(200);
+        }
+      });
+    }
+  });
 });

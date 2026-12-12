@@ -2,6 +2,8 @@ import { bootSessionWithAutoHeal, type SessionBootResult } from '../sessionBootG
 import { sessionVaultService } from './sessionVault.service.js';
 import { maskSessionId, type RecoveryTier } from './sessionVault.fp.js';
 import { getSocketServer } from '../../socketServer.js';
+import { fleetTelemetryBroadcaster } from '../fleet/fleetTelemetryBroadcaster.service.js';
+import type { RecoveryTierEvent } from '../fleet/fleetTelemetryPayload.fp.js';
 import { createLogger } from '../../../utils/logger.js';
 import { diagnoseDropOff, type DropOffDiagnosis } from '../../nina/ninaIntelligence.js';
 
@@ -10,6 +12,15 @@ const log = createLogger('SessionRecoveryService');
 export interface VaultRecoveryResult extends SessionBootResult {
   recoveryTier: RecoveryTier;
   restoredFromSnapshot: boolean;
+}
+
+function mapRecoveryTierToEvent(tier: RecoveryTier, status: string): RecoveryTierEvent {
+  if (/recovered|ready/i.test(status)) return 'RECOVERED';
+  if (/fail|quarantine/i.test(status) || tier === 'QUARANTINED_NEEDS_QR') return 'FAILED';
+  if (tier === 'TIER_1_SOFT_RETRY') return 'LOCK_CLEANUP';
+  if (tier === 'TIER_2_RESTORE_LATEST') return 'VAULT_RESTORE_GEN1';
+  if (tier === 'TIER_3_RESTORE_GOLDEN') return 'VAULT_RESTORE_GEN3';
+  return 'STAGGERED_REBOOT';
 }
 
 function emitRecoveryProgress(sessionId: string, tier: RecoveryTier, status: string): void {
@@ -24,6 +35,11 @@ function emitRecoveryProgress(sessionId: string, tier: RecoveryTier, status: str
   } catch {
     // Socket server may not be initialized in unit tests
   }
+  fleetTelemetryBroadcaster.emitSessionRecovery({
+    simId: sessionId,
+    tier: mapRecoveryTierToEvent(tier, status),
+    detail: status,
+  });
 }
 
 function isExplicitLogoutError(err?: string): boolean {
