@@ -193,7 +193,8 @@ export async function processDueQueueBatch(limit = 25, dbOverride?: any) {
     let engine = account ? lindaMultiSimPool.getEngineForAccount(account) : null;
 
     if ((!engine || !engine.isConnected()) && !payload.stickySim) {
-      const connectedAccounts = lindaMultiSimPool.getConnectedAccounts?.() || [];
+      const allAccounts = lindaMultiSimPool.getAccounts?.() || [];
+      const connectedAccounts = allAccounts.filter((a: any) => lindaMultiSimPool.getEngineForAccount(a)?.isConnected());
       const failoverAccount =
         connectedAccounts.find((a: any) => a.phone?.endsWith('6636') || a.phone?.endsWith('9886')) ||
         connectedAccounts[0];
