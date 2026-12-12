@@ -155,8 +155,9 @@ export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1
         cluster: draft.cluster,
         stage: draft.lifecycleStage,
         status: 'failed',
+        dateGst: getTodayGstDate(),
         reason: jidGate.reason ?? 'invalid_uae_mobile_format',
-        timestamp: new Date().toISOString(),
+        timestampIso: new Date().toISOString(),
       });
       continue;
     }

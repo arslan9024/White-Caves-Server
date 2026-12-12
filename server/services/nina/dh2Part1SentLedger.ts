@@ -24,6 +24,7 @@ export interface Dh2SentEntry {
   dateGst: string;
   timestampIso: string;
   error?: string;
+  reason?: string;
 }
 
 export interface Dh2SentLedger {
