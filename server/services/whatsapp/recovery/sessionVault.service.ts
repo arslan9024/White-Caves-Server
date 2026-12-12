@@ -116,7 +116,9 @@ export class SessionVaultService {
     const tmpTar = `${targetTar}.tmp`;
 
     const excludeArgs = CACHE_EXCLUDE_DIRS.flatMap((dir) => ['--exclude', dir]);
-    await execFileAsync('tar', ['-czf', tmpTar, '--ignore-failed-read', ...excludeArgs, '-C', activeDir, '.'], {
+    // Windows bsdtar does not support GNU tar's --ignore-failed-read flag.
+    const ignoreFailedReadArgs = process.platform === 'win32' ? [] : ['--ignore-failed-read'];
+    await execFileAsync('tar', ['-czf', tmpTar, ...ignoreFailedReadArgs, ...excludeArgs, '-C', activeDir, '.'], {
       timeout: 30_000,
     });
 
