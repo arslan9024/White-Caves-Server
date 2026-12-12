@@ -53,7 +53,7 @@ export async function acquireOutboxLease(
   templateBody?: string
 ): Promise<boolean> {
   const idempotencyKey = templateBody
-    ? buildOutboundIdempotencyKey(campaignId, recipientPhone, templateBody)
+    ? buildOutboundIdempotencyKey({ leadId: recipientPhone, campaignId, templateBody })
     : undefined;
   const now = new Date();
   const leasedUntil = new Date(now.getTime() + leaseDurationMs);
