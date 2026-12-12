@@ -16,6 +16,7 @@ import { createLogger } from '../../utils/logger.js';
 import { isFridayPrayerPause } from '../whatsapp/anti-ban/index.js';
 import { isPhoneSuppressed } from '../whatsapp/dh2OutreachGovernanceService.js';
 import { guessBestUaeMobileDigits, isLidJid } from './jidNormalization.fp.js';
+import { normalizeSalvageableUaePhone } from '../linda/uaePhoneNormalizer.fp.js';
 import {
   inspectLiveFleetHistoryBeforeSend,
   type NinaPreSendAnalysis,
@@ -109,7 +110,8 @@ export async function validateAndNormalizeUaeJid(
     targetPhone = resolved;
   }
 
-  const digits = guessBestUaeMobileDigits(targetPhone);
+  const salvaged = normalizeSalvageableUaePhone(targetPhone);
+  const digits = salvaged?.normalizedDigits ?? guessBestUaeMobileDigits(targetPhone);
   if (!digits) {
     return recordGateBlock('validateAndNormalizeUaeJid', targetPhone, 'invalid_uae_mobile_format');
   }
@@ -178,6 +180,21 @@ export async function checkHumanTakeoverAndOptOutGate(
 /**
  * Gate 4: Enforces Dubai send window (09:00-20:30 Asia/Dubai) and per-account daily/hourly caps.
  */
+const simDailyCapCache = new Map<string, string>();
+
+function getGstDateKey(now: Date): string {
+  const gstMs = now.getTime() + 4 * 60 * 60 * 1000;
+  return new Date(gstMs).toISOString().slice(0, 10);
+}
+
+export function isSimDailyCapCached(simPhone: string, now: Date = new Date()): boolean {
+  const cachedDate = simDailyCapCache.get(simPhone);
+  if (!cachedDate) return false;
+  if (cachedDate === getGstDateKey(now)) return true;
+  simDailyCapCache.delete(simPhone);
+  return false;
+}
+
 export function checkBusinessWindowAndRateLimit(params: {
   now?: Date;
   simPhone: string;
@@ -189,6 +206,9 @@ export function checkBusinessWindowAndRateLimit(params: {
   fleetDailyCap: number;
 }): GateResult {
   const now = params.now ?? new Date();
+  if (isSimDailyCapCached(params.simPhone, now)) {
+    return { passed: false, gate: 'checkBusinessWindowAndRateLimit', reason: 'sim_daily_cap_reached' };
+  }
   if (isFridayPrayerPause(now)) {
     return recordGateBlock('checkBusinessWindowAndRateLimit', params.simPhone, 'friday_prayer_pause');
   }
@@ -204,6 +224,7 @@ export function checkBusinessWindowAndRateLimit(params: {
     return recordGateBlock('checkBusinessWindowAndRateLimit', params.simPhone, 'fleet_daily_cap_reached');
   }
   if (params.simSentToday >= params.simDailyCap) {
+    simDailyCapCache.set(params.simPhone, getGstDateKey(now));
     return recordGateBlock('checkBusinessWindowAndRateLimit', params.simPhone, 'sim_daily_cap_reached');
   }
   if (

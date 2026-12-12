@@ -108,7 +108,7 @@ async function batchUpdateStatus(
 let schedulerHandle: ReturnType<typeof setInterval> | null = null;
 let workerTickRunning = false;
 
-export async function processDueQueueBatch(limit = 20, dbOverride?: any) {
+export async function processDueQueueBatch(limit = 25, dbOverride?: any) {
   const db = dbOverride || defaultDb;
   const now = new Date();
 
@@ -129,6 +129,11 @@ export async function processDueQueueBatch(limit = 20, dbOverride?: any) {
         where: {
           status: 'pending',
           scheduledAt: { lte: now },
+        },
+        select: {
+          id: true,
+          entityId: true,
+          payload: true,
         },
         orderBy: { scheduledAt: 'asc' },
         take: limit,
@@ -184,8 +189,22 @@ export async function processDueQueueBatch(limit = 20, dbOverride?: any) {
       continue;
     }
 
-    const account = lindaMultiSimPool.findAccount(senderSimPhone);
-    const engine = account ? lindaMultiSimPool.getEngineForAccount(account) : null;
+    let account = lindaMultiSimPool.findAccount(senderSimPhone);
+    let engine = account ? lindaMultiSimPool.getEngineForAccount(account) : null;
+
+    if ((!engine || !engine.isConnected()) && !payload.stickySim) {
+      const connectedAccounts = lindaMultiSimPool.getConnectedAccounts?.() || [];
+      const failoverAccount =
+        connectedAccounts.find((a: any) => a.phone?.endsWith('6636') || a.phone?.endsWith('9886')) ||
+        connectedAccounts[0];
+      if (failoverAccount) {
+        const failoverEngine = lindaMultiSimPool.getEngineForAccount(failoverAccount);
+        if (failoverEngine?.isConnected()) {
+          account = failoverAccount;
+          engine = failoverEngine;
+        }
+      }
+    }
 
     if (!engine || !engine.isConnected()) {
       deferredOffline++;

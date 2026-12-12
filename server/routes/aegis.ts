@@ -22,6 +22,7 @@ import { lindaMultiSimPool } from '../services/whatsapp/LindaMultiSimPoolService
 import { getOldConversationAuditStats } from '../services/nina/oldConversationAuditService.js';
 import { getGateTelemetryStats } from '../services/nina/preConversationGates.js';
 import { getLaptopHealthSnapshot } from '../services/system/laptopHealthService.js';
+import { DEPARTMENTS_12 } from './aegis.constants.js';
 
 const router = Router();
 const AEGIS_ROOT = path.resolve(process.cwd(), '..', 'Aegis-Sterling');
@@ -40,92 +41,6 @@ function getLivePolicyVersion(): string {
   const policy = readAegisJson<{ version?: string }>('.agents', 'orchestrator', 'policy.json');
   return policy?.version ?? '2026.11.21-aegis-v5.1-ts-sovereign';
 }
-const DEPARTMENTS_12 = [
-  {
-    id: 'sales',
-    name: 'Luxury Sales & Brokerage',
-    supervisors: 9,
-    slaTargetMin: 15,
-    currentSlaMin: 4.2,
-  },
-  {
-    id: 'offplan',
-    name: 'Off-Plan & Projects',
-    supervisors: 9,
-    slaTargetMin: 15,
-    currentSlaMin: 6.1,
-  },
-  {
-    id: 'commercial',
-    name: 'Commercial Real Estate',
-    supervisors: 9,
-    slaTargetMin: 15,
-    currentSlaMin: 5.4,
-  },
-  {
-    id: 'leasing',
-    name: 'Residential Leasing',
-    supervisors: 9,
-    slaTargetMin: 15,
-    currentSlaMin: 3.8,
-  },
-  {
-    id: 'asset_mgmt',
-    name: 'Asset Management (DH2)',
-    supervisors: 9,
-    slaTargetMin: 15,
-    currentSlaMin: 8.0,
-  },
-  {
-    id: 'finance',
-    name: 'Revenue & Treasury',
-    supervisors: 9,
-    slaTargetMin: 15,
-    currentSlaMin: 2.1,
-  },
-  {
-    id: 'marketing',
-    name: 'Performance Marketing',
-    supervisors: 9,
-    slaTargetMin: 15,
-    currentSlaMin: 7.3,
-  },
-  {
-    id: 'comms',
-    name: 'Corporate Communications',
-    supervisors: 9,
-    slaTargetMin: 15,
-    currentSlaMin: 1.5,
-  },
-  {
-    id: 'executive',
-    name: 'Executive Governance',
-    supervisors: 9,
-    slaTargetMin: 15,
-    currentSlaMin: 0.9,
-  },
-  {
-    id: 'compliance',
-    name: 'RERA & Regulatory',
-    supervisors: 9,
-    slaTargetMin: 15,
-    currentSlaMin: 4.5,
-  },
-  {
-    id: 'conveyancing',
-    name: 'DLD & Conveyancing',
-    supervisors: 9,
-    slaTargetMin: 15,
-    currentSlaMin: 9.2,
-  },
-  {
-    id: 'intelligence',
-    name: 'Market Intelligence & IoT',
-    supervisors: 9,
-    slaTargetMin: 15,
-    currentSlaMin: 3.1,
-  },
-];
 
 const TELEMETRY_CACHE_TTL_MS = 60_000;
 let telemetryCountCache: { expiresAt: number; totalProperties: number; totalLeases: number; totalUsers: number } | null = null;
@@ -218,7 +133,16 @@ router.get('/telemetry', async (_req: Request, res: Response) => {
   res.status(200).json(payload);
 });
 
+const HEALTH_CACHE_TTL_MS = 10_000;
+let healthCache: { expiresAt: number; body: Record<string, unknown> } | null = null;
+
 router.get('/health', async (req: Request, res: Response) => {
+  const now = Date.now();
+  if (healthCache && healthCache.expiresAt > now) {
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(200).json(healthCache.body);
+  }
+
   const snapshot = await getLaptopHealthSnapshot(req);
   let dh2State: Record<string, unknown> = {};
   try {
@@ -228,8 +152,7 @@ router.get('/health', async (req: Request, res: Response) => {
     dh2State = { error: 'unavailable' };
   }
 
-  res.setHeader('Cache-Control', 'no-store');
-  res.status(200).json({
+  const body: Record<string, unknown> = {
     status: 'PASS',
     port: Number(process.env.PORT || 5000),
     uptimeSec: snapshot.uptimeSeconds,
@@ -260,7 +183,11 @@ router.get('/health', async (req: Request, res: Response) => {
     preConversationGates: getGateTelemetryStats(),
     rssMemoryMb: snapshot.memory.rssMb,
     heapUsedMb: snapshot.memory.heapUsedMb,
-  });
+  };
+
+  healthCache = { expiresAt: now + HEALTH_CACHE_TTL_MS, body };
+  res.setHeader('Cache-Control', 'no-store');
+  res.status(200).json(body);
 });
 
 const READINESS_CACHE_TTL_MS = 5_000;

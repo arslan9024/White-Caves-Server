@@ -146,6 +146,18 @@ export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1
     const jidGate = await validateAndNormalizeUaeJid(draft.recipientPhone);
     if (!jidGate.passed || !jidGate.normalizedDigits) {
       invalidRecipientPhones.add(draft.recipientPhone);
+      alreadyProcessed.add(draft.recipientPhone);
+      ledger.entries.push({
+        phoneDigits: draft.recipientPhone,
+        recipientPhone: draft.recipientPhone,
+        senderSim: draft.senderAccountPhone,
+        ownerName: draft.ownerName,
+        cluster: draft.cluster,
+        stage: draft.lifecycleStage,
+        status: 'skipped_invalid_jid',
+        reason: jidGate.reason ?? 'invalid_uae_mobile_format',
+        timestamp: new Date().toISOString(),
+      });
       continue;
     }
     const cleanTo = jidGate.normalizedDigits;

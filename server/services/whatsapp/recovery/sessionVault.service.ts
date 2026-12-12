@@ -115,12 +115,23 @@ export class SessionVaultService {
     const targetTar = tier === 'golden' ? paths.goldenTar : paths.latestTar;
     const tmpTar = `${targetTar}.tmp`;
 
-    const excludeArgs = CACHE_EXCLUDE_DIRS.flatMap((dir) => ['--exclude', dir]);
+    const lockExcludes = ['lockfile', 'Singleton*', 'LOCK'];
+    const excludeArgs = [...CACHE_EXCLUDE_DIRS, ...lockExcludes].flatMap((dir) => ['--exclude', dir]);
     // Windows bsdtar does not support GNU tar's --ignore-failed-read flag.
-    const ignoreFailedReadArgs = process.platform === 'win32' ? [] : ['--ignore-failed-read'];
-    await execFileAsync('tar', ['-czf', tmpTar, ...ignoreFailedReadArgs, ...excludeArgs, '-C', activeDir, '.'], {
-      timeout: 30_000,
-    });
+    const ignoreFailedReadArgs = process.platform === 'win32' ? [] : ['--ignore-failed-read', '--warning=no-file-changed'];
+    try {
+      await execFileAsync('tar', ['-czf', tmpTar, ...ignoreFailedReadArgs, ...excludeArgs, '-C', activeDir, '.'], {
+        timeout: 30_000,
+      });
+    } catch (tarErr) {
+      // Tolerate bsdtar non-zero exit when ephemeral lockfiles vanish mid-archive if a valid archive was produced
+      const msg = tarErr instanceof Error ? tarErr.message : String(tarErr);
+      const hasValidTmp = fs.existsSync(tmpTar) && fs.statSync(tmpTar).size >= MIN_ARCHIVE_BYTES;
+      if (!hasValidTmp || !/lockfile|Singleton|file changed|Cannot stat/i.test(msg)) {
+        throw tarErr;
+      }
+      log.warn(`[${maskSessionId(sessionId)}] Snapshot completed with ephemeral lockfile warning`);
+    }
 
     const stat = fs.statSync(tmpTar);
     if (stat.size < MIN_ARCHIVE_BYTES) {
