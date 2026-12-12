@@ -1,0 +1,7 @@
+export const DEFAULT_SIM_DAILY_CAP = 120;
+export const MAX_CONSECUTIVE_SIM_ERRORS = 4;
+export const HEALTH_SCORE_MIN_THRESHOLD = 25;
+export const NO_LID_ERROR_PENALTY = 8;
+export const GENERIC_ERROR_PENALTY = 15;
+export const ACK_RECOVERY_BONUS = 5;
+export const DEFAULT_COOLDOWN_BACKOFF_MS = 5 * 60_000;

@@ -1,5 +1,6 @@
 import type { WhatsAppEngine } from './WhatsAppEngine.js';
 import { normalizePhoneDigits, type PoolAccountConfig } from './lindaPoolAccountsConfig.js';
+import { simFleetOrchestrator } from './fleet/simFleetOrchestrator.service.js';
 
 export function isSimInCooldown(
   cooldownMap: Map<string, number>,
@@ -39,6 +40,7 @@ export function selectBestConnectedEngine(params: {
   findAccount: (idOrPhone: string) => PoolAccountConfig | undefined;
   getEngine: (account: PoolAccountConfig) => WhatsAppEngine;
   cooldownMap: Map<string, number>;
+  getHourlyUsed?: (phoneNumber: string) => number;
   nowMs?: number;
 }): { account: PoolAccountConfig; engine: WhatsAppEngine } | null {
   const nowMs = params.nowMs ?? Date.now();
@@ -57,13 +59,28 @@ export function selectBestConnectedEngine(params: {
     }
   }
 
+  // Smart fleet scoring across all connected, non-cooldown SIMs
+  let bestHit: { account: PoolAccountConfig; engine: WhatsAppEngine; score: number } | null = null;
+  for (const acc of params.accounts) {
+    const eng = params.getEngine(acc);
+    const inCooldown = isSimInCooldown(params.cooldownMap, acc.phoneNumber, nowMs);
+    const hourlyUsed = params.getHourlyUsed ? params.getHourlyUsed(acc.phoneNumber) : 0;
+    const candidate = simFleetOrchestrator.scoreCandidate({
+      phoneOrDigits: acc.phoneNumber,
+      isConnected: eng.isConnected(),
+      inCooldown,
+      hourlyUsed,
+      hourlyLimit: acc.hourlyLimit,
+      nowMs,
+    });
+    if (candidate.eligible && (!bestHit || candidate.compositeScore > bestHit.score)) {
+      bestHit = { account: acc, engine: eng, score: candidate.compositeScore };
+    }
+  }
+  if (bestHit) return { account: bestHit.account, engine: bestHit.engine };
+
   const primaryHit = isAvailable(params.primaryAccount);
   if (primaryHit) return primaryHit;
-
-  for (const acc of params.accounts) {
-    const hit = isAvailable(acc);
-    if (hit) return hit;
-  }
 
   // Fallback to any connected engine if all connected SIMs are in cooldown
   for (const acc of params.accounts) {

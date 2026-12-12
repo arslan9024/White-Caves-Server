@@ -12,6 +12,7 @@ import {
 import { PRIMARY_MASTER_PHONE } from './leasingSimOutreachFormula.js';
 import { isPrimaryMasterAccount, normalizePhoneDigits, type PoolAccountConfig } from './lindaPoolAccountsConfig.js';
 import { evaluateSimHeartbeat } from './simHeartbeatMonitor.fp.js';
+import { simFleetOrchestrator } from './fleet/simFleetOrchestrator.service.js';
 import type { WhatsAppEngine } from './WhatsAppEngine.js';
 import type { PoolAccountLiveStatus } from './lindaPoolTypes.js';
 import { LINDA_SESSIONS_PATH } from '../../config/env.js';
@@ -85,6 +86,7 @@ export function getPoolTelemetrySnapshot(
       fridayPrayerPauseActive: isFridayPrayerPause(),
     },
     accounts,
+    fleetHealth: simFleetOrchestrator.getSummary(),
     timestamp: new Date().toISOString(),
   };
 }
