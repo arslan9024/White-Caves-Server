@@ -5,6 +5,20 @@ import { promoteIceColdLeadOnReply } from './leadTierPromotion.js';
 export { requestPairingCodeCore } from './whatsAppPairingCore.js';
 export { sendMessageCore, broadcastMessageCore } from './whatsAppOutboundCore.js';
 
+const humanTakeoverTimestamps = new Map<string, number>();
+
+export function getLastHumanReplyAtMs(phone: string): number | undefined {
+  const digits = String(phone || '').replace(/\D/g, '');
+  return digits ? humanTakeoverTimestamps.get(digits) : undefined;
+}
+
+export function recordHumanTakeoverReply(phone: string, atMs: number = Date.now()): void {
+  const digits = String(phone || '').replace(/\D/g, '');
+  if (digits) {
+    humanTakeoverTimestamps.set(digits, atMs);
+  }
+}
+
 export async function handleIncomingMessageCore(engine: any, message: unknown): Promise<void> {
   try {
     const wrapped = normalizeIncomingMessage(message);
@@ -21,7 +35,11 @@ export async function handleIncomingMessageCore(engine: any, message: unknown): 
     engine.messagesReceived += 1;
     engine.emit('message', wrapped);
     getSocketServer()?.emitLindaMessage(wrapped);
-    void promoteIceColdLeadOnReply(wrapped.senderPhone || wrapped.from);
+    if (wrapped.isFromMe) {
+      recordHumanTakeoverReply(wrapped.to || wrapped.senderPhone || wrapped.from);
+    } else {
+      void promoteIceColdLeadOnReply(wrapped.senderPhone || wrapped.from);
+    }
     console.log(`[WhatsAppEngine:${engine.config.clientId}] ← from ${wrapped.from}: ${wrapped.body.substring(0, 60)}`);
   } catch (error: any) {
     console.error(`[WhatsAppEngine:${engine.config.clientId}] Error handling incoming message:`, error);

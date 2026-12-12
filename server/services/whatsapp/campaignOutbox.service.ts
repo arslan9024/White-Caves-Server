@@ -1,8 +1,10 @@
 import mongoose, { Schema, type Model } from 'mongoose';
+import { buildOutboundIdempotencyKey } from './outboundIdempotency.fp.js';
 
 export interface OutboxEntry {
   campaignId: string;
   recipientPhone: string;
+  idempotencyKey?: string;
   status: 'pending' | 'leased' | 'sent' | 'failed' | 'dnc_suppressed' | 'skipped_invalid_jid';
   leaseOwner?: string;
   leasedUntil?: Date;
@@ -47,8 +49,12 @@ export async function acquireOutboxLease(
   campaignId: string,
   recipientPhone: string,
   leaseOwner: string,
-  leaseDurationMs = 120_000
+  leaseDurationMs = 120_000,
+  templateBody?: string
 ): Promise<boolean> {
+  const idempotencyKey = templateBody
+    ? buildOutboundIdempotencyKey(campaignId, recipientPhone, templateBody)
+    : undefined;
   const now = new Date();
   const leasedUntil = new Date(now.getTime() + leaseDurationMs);
   const model = getOutboxModel();
@@ -56,6 +62,9 @@ export async function acquireOutboxLease(
   if (model) {
     const existing = await model.findOne({ campaignId, recipientPhone }).lean();
     if (existing && (existing.status === 'sent' || existing.status === 'dnc_suppressed')) {
+      return false;
+    }
+    if (idempotencyKey && existing?.idempotencyKey === idempotencyKey && existing.status === 'leased') {
       return false;
     }
     const doc = await model.findOneAndUpdate(

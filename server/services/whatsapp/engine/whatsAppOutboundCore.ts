@@ -2,13 +2,28 @@ import type { WhatsAppBroadcastResult } from './whatsAppEngineTypes.js';
 import { formatChatId } from './whatsAppMessageHelpers.js';
 import { isIsolatedWorkerMode, callWorkerRpc } from '../worker/lindaWorkerBridge.js';
 import { validateWhatsAppRecipient } from './recipientValidator.fp.js';
+import { checkDubaiQuietHours } from '../dubaiQuietHours.fp.js';
+import { checkHumanTakeoverMute } from '../humanTakeoverMute.fp.js';
+import { getLastHumanReplyAtMs } from './whatsAppIncomingHandler.js';
 
 export async function sendMessageCore(
   engine: any,
   phoneNumber: string,
   message: string,
-  options?: { isColdOutreach?: boolean }
+  options?: { isColdOutreach?: boolean; isAutoReply?: boolean }
 ): Promise<string> {
+  if (options?.isColdOutreach) {
+    const qh = checkDubaiQuietHours();
+    if (qh.blocked) {
+      throw new Error(`QUIET_HOURS_HOLD: ${qh.reason} (Dubai ${qh.dubaiHour}:${String(qh.dubaiMinute).padStart(2, '0')})`);
+    }
+  }
+  if (options?.isAutoReply || options?.isColdOutreach) {
+    const mute = checkHumanTakeoverMute(getLastHumanReplyAtMs(phoneNumber));
+    if (mute.muted) {
+      throw new Error(`HUMAN_TAKEOVER_MUTE: ${Math.ceil(mute.remainingMs / 60000)}m remaining`);
+    }
+  }
   const clientDigits = String(engine?.config?.clientId ?? '').replace(/\D/g, '');
   if (options?.isColdOutreach && (clientDigits === '971505760056' || clientDigits.endsWith('505760056'))) {
     throw new Error('PRIMARY_MASTER_COLD_OUTREACH_BLOCKED: +971505760056 cannot be used for cold outreach');
