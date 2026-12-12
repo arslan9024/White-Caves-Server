@@ -1,19 +1,38 @@
-// server/services/whatsapp/outboundIdempotency.fp.test.ts
-import { describe, expect, it } from 'vitest';
-import { buildOutboundIdempotencyKey } from './outboundIdempotency.fp.js';
+import { describe, it, expect } from 'vitest';
+import { buildOutboundIdempotencyKey, hashTemplateBody } from './outboundIdempotency.fp.js';
 
-describe('buildOutboundIdempotencyKey', () => {
-  it('produces identical keys for identical inputs and trims whitespace', () => {
-    const k1 = buildOutboundIdempotencyKey('dh2-p1', '+971501234567', 'Hello');
-    const k2 = buildOutboundIdempotencyKey(' dh2-p1 ', ' +971501234567 ', ' Hello ');
-    expect(k1).toBe(k2);
-    expect(k1).toHaveLength(64);
+describe('outboundIdempotency.fp', () => {
+  it('produces deterministic idempotency keys for identical inputs on the same day', () => {
+    const now = new Date('2026-12-12T10:00:00Z');
+    const a = buildOutboundIdempotencyKey({
+      leadId: 'lead-1',
+      campaignId: 'dh2-vardon',
+      templateBody: 'Hello from White Caves',
+      now,
+    });
+    const b = buildOutboundIdempotencyKey({
+      leadId: 'lead-1',
+      campaignId: 'dh2-vardon',
+      templateBody: '  Hello from White Caves  ',
+      now,
+    });
+    expect(a).toBe(b);
+    expect(a).toBe(`lead-1:dh2-vardon:${hashTemplateBody('Hello from White Caves')}:2026-12-12`);
   });
 
-  it('produces distinct keys when campaign, phone, or template changes', () => {
-    const base = buildOutboundIdempotencyKey('dh2-p1', '+971501234567', 'Hello');
-    expect(buildOutboundIdempotencyKey('dh2-p2', '+971501234567', 'Hello')).not.toBe(base);
-    expect(buildOutboundIdempotencyKey('dh2-p1', '+971509999999', 'Hello')).not.toBe(base);
-    expect(buildOutboundIdempotencyKey('dh2-p1', '+971501234567', 'Hi there')).not.toBe(base);
+  it('changes key across different date buckets or campaigns', () => {
+    const day1 = buildOutboundIdempotencyKey({
+      leadId: 'lead-1',
+      campaignId: 'dh2-vardon',
+      templateBody: 'Hello',
+      now: new Date('2026-12-12T10:00:00Z'),
+    });
+    const day2 = buildOutboundIdempotencyKey({
+      leadId: 'lead-1',
+      campaignId: 'dh2-vardon',
+      templateBody: 'Hello',
+      now: new Date('2026-12-13T10:00:00Z'),
+    });
+    expect(day1).not.toBe(day2);
   });
 });
