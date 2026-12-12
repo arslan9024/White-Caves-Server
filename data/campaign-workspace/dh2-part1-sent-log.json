@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-12T07:17:03.856Z",
+  "updatedAt": "2026-12-12T07:19:47.554Z",
   "entries": [
     {
       "phoneDigits": "9715041240775",
@@ -2626,6 +2626,39 @@
       "status": "sent",
       "dateGst": "2026-12-12",
       "timestampIso": "2026-12-12T07:16:53.098Z"
+    },
+    {
+      "phoneDigits": "971552648300",
+      "recipientPhone": "+971552648300",
+      "senderSim": "+971589969886",
+      "ownerName": "NAWAF YOUSSEF ALACHRAM",
+      "cluster": "Vardon",
+      "stage": "STAGE_1_AVAILABILITY_CHECK",
+      "status": "sent",
+      "dateGst": "2026-12-12",
+      "timestampIso": "2026-12-12T07:17:48.110Z"
+    },
+    {
+      "phoneDigits": "971505579802",
+      "recipientPhone": "+971505579802",
+      "senderSim": "+971559156636",
+      "ownerName": "GHASSAN CHINDER",
+      "cluster": "Vardon",
+      "stage": "STAGE_1_AVAILABILITY_CHECK",
+      "status": "sent",
+      "dateGst": "2026-12-12",
+      "timestampIso": "2026-12-12T07:18:43.123Z"
+    },
+    {
+      "phoneDigits": "971555510153",
+      "recipientPhone": "+971555510153",
+      "senderSim": "+971559156636",
+      "ownerName": "QUSAI MOHAMMAD H BAFAQEH",
+      "cluster": "Vardon",
+      "stage": "STAGE_1_AVAILABILITY_CHECK",
+      "status": "sent",
+      "dateGst": "2026-12-12",
+      "timestampIso": "2026-12-12T07:19:38.128Z"
     }
   ]
 }
