@@ -17,8 +17,17 @@ export const getProfileHandler = asyncHandler(async (req: RouteRequest, res: Res
   const userId = req.user?.id;
   if (!userId) throw new AppError('Not authenticated', 401);
 
+  const isValidObjectId = /^[a-fA-F0-9]{24}$/.test(userId);
+  const whereClause = isValidObjectId
+    ? { id: userId }
+    : req.user?.email
+      ? { email: req.user.email }
+      : null;
+
+  if (!whereClause) throw new AppError('User not found', 404);
+
   const user = await prisma.user.findUnique({
-    where: { id: userId },
+    where: whereClause,
     select: {
       id: true,
       email: true,
