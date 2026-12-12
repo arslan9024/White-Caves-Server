@@ -16,6 +16,7 @@ import { loadPoolAccountsConfig } from '../services/whatsapp/lindaPoolAccountsCo
 import { sessionVaultService } from '../services/whatsapp/recovery/sessionVault.service.js';
 import { verifyAuthBackupSnapshot } from '../services/whatsapp/recovery/authBackupVerifier.fp.js';
 import { fleetTelemetryBroadcaster } from '../services/whatsapp/fleet/fleetTelemetryBroadcaster.service.js';
+import { fleetSimCrudService } from '../services/whatsapp/fleet/fleetSimCrud.service.js';
 import {
   isSimUnderReview,
   maskPhoneLast4,
@@ -223,5 +224,71 @@ router.post('/:simId/reconnect', async (req: Request, res: Response) => {
     },
   });
 });
+
+/**
+ * POST /api/whatsapp/fleet
+ * Adds a new fleet SIM slot with E.164 validation, duplicate check, and immediate persistence.
+ */
+router.post('/', (req: Request, res: Response) => {
+  const result = fleetSimCrudService.addSim({
+    phoneNumber: String(req.body?.phoneNumber ?? ''),
+    label: req.body?.label !== undefined ? String(req.body.label) : undefined,
+    role: req.body?.role,
+    pacingProfile: req.body?.pacingProfile,
+  });
+
+  if (!result.ok) {
+    res.status(result.statusCode).json({
+      success: false,
+      code: result.code,
+      error: result.error,
+    });
+    return;
+  }
+
+  res.status(201).json({
+    success: true,
+    data: result.data,
+  });
+});
+
+/**
+ * PATCH /api/whatsapp/fleet/:simId (and PUT alias)
+ * Updates an existing SIM's phoneNumber, label, role, or pacingProfile.
+ * Automatically tears down any active/stuck PAIRING or READY session when phoneNumber changes.
+ */
+const handleUpdateSim = async (req: Request, res: Response) => {
+  const simId = String(req.params.simId ?? '').trim();
+  if (!simId) {
+    res.status(400).json({ success: false, error: 'simId is required' });
+    return;
+  }
+
+  const result = await fleetSimCrudService.updateSim(simId, {
+    phoneNumber: req.body?.phoneNumber !== undefined ? String(req.body.phoneNumber) : undefined,
+    label: req.body?.label !== undefined ? String(req.body.label) : undefined,
+    role: req.body?.role,
+    pacingProfile: req.body?.pacingProfile,
+    confirmPrimaryMasterChange: Boolean(req.body?.confirmPrimaryMasterChange),
+  });
+
+  if (!result.ok) {
+    res.status(result.statusCode).json({
+      success: false,
+      code: result.code,
+      error: result.error,
+    });
+    return;
+  }
+
+  res.status(200).json({
+    success: true,
+    data: result.data,
+    teardownPerformed: Boolean(result.teardownPerformed),
+  });
+};
+
+router.patch('/:simId', handleUpdateSim);
+router.put('/:simId', handleUpdateSim);
 
 export default router;
