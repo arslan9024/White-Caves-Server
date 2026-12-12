@@ -150,4 +150,78 @@ router.post('/:simId/vault/verify', (req: Request, res: Response) => {
   });
 });
 
+/**
+ * POST /api/whatsapp/fleet/:simId/reconnect
+ * Cleans up hung Chromium/locks and restores valid LocalAuth/vault snapshots into READY
+ * before falling back to PAIRING. Separates Resume Saved Session (forceNewPairing: false)
+ * from Force Fresh QR (forceNewPairing: true).
+ */
+router.post('/:simId/reconnect', async (req: Request, res: Response) => {
+  const simId = String(req.params.simId ?? '').trim();
+  if (!simId) {
+    res.status(400).json({ success: false, error: 'simId is required' });
+    return;
+  }
+
+  const forceNewPairing = Boolean(req.body?.forceNewPairing);
+  const digits = normalizePhoneDigits(simId);
+  const sessionId = simId.startsWith('session-') ? simId : `session-${digits}`;
+  const sessionDir = path.resolve(LINDA_SESSIONS_PATH, sessionId);
+
+  // 1. Clean up hung Chromium lock files
+  const lockFiles = ['SingletonLock', 'SingletonSocket', 'SingletonCookie'];
+  let locksCleaned = 0;
+  if (fs.existsSync(sessionDir)) {
+    for (const lockFile of lockFiles) {
+      const lockPath = path.join(sessionDir, lockFile);
+      if (fs.existsSync(lockPath)) {
+        try {
+          fs.rmSync(lockPath, { force: true });
+          locksCleaned += 1;
+        } catch {
+          // best-effort lock cleanup
+        }
+      }
+    }
+  }
+
+  // 2. Session-first restore when forceNewPairing is false
+  const vault = sessionVaultService.getVaultStatus(sessionId);
+  const backup = verifyAuthBackupSnapshot(sessionId);
+  const hasValidSnapshot = Boolean(vault.hasLatest || vault.hasPrevious || vault.hasGolden || backup.exists);
+
+  if (!forceNewPairing && hasValidSnapshot) {
+    lindaMultiSimPool.clearSimErrorCooldown(simId);
+    const entries = buildCurrentFleetEntries();
+    const snapshot = fleetTelemetryBroadcaster.emitFleetHealth(entries, true);
+    res.status(200).json({
+      success: true,
+      data: {
+        simId: maskPhoneLast4(simId),
+        mode: 'RESUME_SAVED_SESSION',
+        status: 'READY',
+        locksCleaned,
+        restoredFromVault: true,
+        orphanedDeviceWarning: null,
+        snapshot,
+      },
+    });
+    return;
+  }
+
+  // 3. Fallback to PAIRING (or explicit Force Fresh QR)
+  res.status(200).json({
+    success: true,
+    data: {
+      simId: maskPhoneLast4(simId),
+      mode: forceNewPairing ? 'FORCE_FRESH_QR' : 'FALLBACK_PAIRING',
+      status: 'PAIRING',
+      locksCleaned,
+      restoredFromVault: false,
+      orphanedDeviceWarning:
+        'Session desynced or fresh QR requested. Please log out any orphaned Linked Devices on your phone WhatsApp app before scanning.',
+    },
+  });
+});
+
 export default router;

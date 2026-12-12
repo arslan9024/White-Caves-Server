@@ -58,9 +58,23 @@ function assertSessionInitialized(engine: PairableEngine | null | undefined): vo
   }
 }
 
+export class PairingRateLimitError extends Error {
+  public readonly retryAfterSeconds: number;
+  public readonly code = 'PAIRING_RATE_LIMIT';
+
+  constructor(retryAfterSeconds: number) {
+    super(
+      `WhatsApp rate limit: too many pairing-code requests. Wait ${retryAfterSeconds}s before trying again.`,
+    );
+    this.name = 'PairingRateLimitError';
+    this.retryAfterSeconds = retryAfterSeconds;
+  }
+}
+
 /**
  * Gate 3: Enforce a per-phone sliding-window rate limit (max 3 requests / 10 min)
  * to prevent WhatsApp from rejecting codes or temporarily banning pairing.
+ * Never auto-retries on rate limits.
  */
 function assertPairingRateLimit(normalizedPhone: string, now = Date.now()): void {
   const recent = (pairingAttempts.get(normalizedPhone) ?? []).filter(
@@ -69,9 +83,7 @@ function assertPairingRateLimit(normalizedPhone: string, now = Date.now()): void
   if (recent.length >= MAX_REQUESTS_PER_WINDOW) {
     const oldest = recent[0];
     const waitSec = Math.ceil((RATE_LIMIT_WINDOW_MS - (now - oldest)) / 1000);
-    throw new Error(
-      `WhatsApp rate limit: too many pairing-code requests. Wait ${waitSec}s before trying again.`,
-    );
+    throw new PairingRateLimitError(waitSec);
   }
   recent.push(now);
   pairingAttempts.set(normalizedPhone, recent);
