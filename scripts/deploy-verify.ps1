@@ -1,10 +1,10 @@
-﻿/**
+<#
  * deploy-verify.ps1 — Zero-Downtime Health-Checked Deploy & Rollback Guard
  *
  * Calls /api/aegis/health within 30 seconds after restart/deploy.
  * On failure, retains previous build artifact and rolls back gracefully.
  * Complies with AEGIS V6.0 Safety Law — NEVER runs git reset --hard.
- */
+ #>
 
 param(
   [string]$HealthUrl = "http://localhost:5000/api/aegis/health",

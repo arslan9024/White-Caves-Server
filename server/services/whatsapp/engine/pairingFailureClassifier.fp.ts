@@ -33,12 +33,12 @@ export function classifyPairingFailure(reasonOrError: unknown): PairingFailureCl
     };
   }
 
-  if (lower.includes('banned') || lower.includes('restricted')) {
+  if (lower.includes('banned') || lower.includes('restricted') || lower.includes('auth_failure') || lower.includes('auth failure')) {
     return {
       kind: 'BANNED',
       shouldHaltReconnect: true,
       targetStatus: WhatsAppEngineStatus.ERROR,
-      userMessage: 'WhatsApp account restricted or banned.',
+      userMessage: 'WhatsApp authentication failure or account restriction detected.',
     };
   }
 
