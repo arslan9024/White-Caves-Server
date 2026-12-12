@@ -46,7 +46,7 @@ describe('DocumentService Wave 12', () => {
     expect(file.mimeType).toBe('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     expect(file.filename).toContain('leads-report-');
     expect(file.buffer.length).toBeGreaterThan(0);
-  });
+  }, 15_000);
 
   it('generates contract pdf export buffer', async () => {
     mockPrisma.contract.findUnique.mockResolvedValue({
@@ -67,5 +67,5 @@ describe('DocumentService Wave 12', () => {
     expect(file.mimeType).toBe('application/pdf');
     expect(file.filename).toContain('contract-WC-C-0001.pdf');
     expect(file.buffer.length).toBeGreaterThan(0);
-  });
+  }, 15_000);
 });

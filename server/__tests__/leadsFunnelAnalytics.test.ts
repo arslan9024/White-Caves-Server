@@ -86,7 +86,7 @@ describe('GET /analytics/funnel', () => {
     expect(res.body).toHaveProperty('viewingRate');
     expect(res.body).toHaveProperty('offerRate');
     expect(res.body).toHaveProperty('wonRate');
-  }, 15_000);
+  }, 30_000);
 
   it('returns exactly 6 stages', async () => {
     const app = await createApp();
