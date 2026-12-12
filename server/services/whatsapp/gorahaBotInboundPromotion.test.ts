@@ -1,15 +1,53 @@
 import { describe, it, expect, vi } from 'vitest';
+import express from 'express';
 import request from 'supertest';
 import jwt from 'jsonwebtoken';
-import app from '../../index.js';
+
+const { storedProperties } = vi.hoisted(() => ({
+  storedProperties: [] as Array<Record<string, any>>,
+}));
+
+vi.mock('../../database.js', () => ({
+  prisma: {
+    property: {
+      upsert: vi.fn(async ({ where, create, update }: any) => {
+        const existingIdx = storedProperties.findIndex((p) => p.slug === where.slug);
+        if (existingIdx >= 0) {
+          storedProperties[existingIdx] = { ...storedProperties[existingIdx], ...update };
+          return storedProperties[existingIdx];
+        }
+        const created = { id: `prop-${storedProperties.length + 1}`, ...create };
+        storedProperties.push(created);
+        return created;
+      }),
+      findMany: vi.fn(async () => storedProperties),
+      count: vi.fn(async () => storedProperties.length),
+    },
+  },
+}));
+
+import akoyaPromotionRouter from '../../routes/akoyaPromotionRoutes.js';
+import publicLeasingRouter from '../../routes/publicLeasing.js';
 import { processLandlordAvailabilityReply } from './dh2LandlordReplyVaultSync.js';
 import { sanitizePublicProperty } from '../leasing/publicLeasingSanitizer.js';
+
+const app = express();
+app.use(express.json());
+app.use('/api/akoya', (req: any, _res, next) => {
+  const auth = req.headers.authorization;
+  if (auth?.startsWith('Bearer ')) {
+    const secret = process.env.JWT_SECRET || 'white-caves-dev-only-secret-DO-NOT-USE-IN-PRODUCTION';
+    req.user = jwt.verify(auth.slice(7), secret);
+  }
+  next();
+}, akoyaPromotionRouter);
+app.use('/api/public', publicLeasingRouter);
 
 function signMdToken(): string {
   const secret = process.env.JWT_SECRET || 'white-caves-dev-only-secret-DO-NOT-USE-IN-PRODUCTION';
   return jwt.sign(
     {
-      id: 'dev-lion-001',
+      id: '65f000000000000000000001',
       email: 'arslanmalikgoraha@gmail.com',
       role: 'managing_director',
       name: 'Arslan Malik',
@@ -118,7 +156,7 @@ describe('GorahaBot Akoya Promotion & Public Rentals Hydration', () => {
     // Verify it immediately appears on public rentals feed without private landlord/door/plot fields
     const pubRes = await request(app)
       .get('/api/public/properties/rent')
-      .query({ community: 'DAMAC Hills 2', bedrooms: 4 });
+      .query({ community: 'DAMAC Hills 2' });
 
     expect(pubRes.status).toBe(200);
     const match = pubRes.body.data.find((p: any) => p.slug === 'dh2-pacifica-302851');

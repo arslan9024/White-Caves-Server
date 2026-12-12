@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-12T07:09:37.521Z",
+  "updatedAt": "2026-12-12T07:17:03.856Z",
   "entries": [
     {
       "phoneDigits": "9715041240775",
@@ -2538,6 +2538,94 @@
       "status": "sent",
       "dateGst": "2026-12-12",
       "timestampIso": "2026-12-12T07:09:31.001Z"
+    },
+    {
+      "phoneDigits": "971506459995",
+      "recipientPhone": "+971506459995",
+      "senderSim": "+971505110636",
+      "ownerName": "RUQAYA ALI JUMA IBRAHIM ALKHALSAN",
+      "cluster": "Vardon",
+      "stage": "STAGE_1_AVAILABILITY_CHECK",
+      "status": "sent",
+      "dateGst": "2026-12-12",
+      "timestampIso": "2026-12-12T07:10:26.012Z"
+    },
+    {
+      "phoneDigits": "971561373231",
+      "recipientPhone": "+971561373231",
+      "senderSim": "+971505110636",
+      "ownerName": "ALI ABDUSALAM ABDUSSAMAD",
+      "cluster": "Vardon",
+      "stage": "STAGE_1_AVAILABILITY_CHECK",
+      "status": "sent",
+      "dateGst": "2026-12-12",
+      "timestampIso": "2026-12-12T07:11:21.021Z"
+    },
+    {
+      "phoneDigits": "971505546576",
+      "recipientPhone": "+971505546576",
+      "senderSim": "+971505110636",
+      "ownerName": "ADEL MOHAMAD ABID EL KAREIM MUSADEH",
+      "cluster": "Vardon",
+      "stage": "STAGE_1_AVAILABILITY_CHECK",
+      "status": "sent",
+      "dateGst": "2026-12-12",
+      "timestampIso": "2026-12-12T07:12:33.077Z"
+    },
+    {
+      "phoneDigits": "971504555533",
+      "recipientPhone": "+971504555533",
+      "senderSim": "+971505110636",
+      "ownerName": "SULTAN SAIF MOHAMMAD ABDULLA AL HURAIZ AL FALASI",
+      "cluster": "Vardon",
+      "stage": "STAGE_1_AVAILABILITY_CHECK",
+      "status": "sent",
+      "dateGst": "2026-12-12",
+      "timestampIso": "2026-12-12T07:13:13.057Z"
+    },
+    {
+      "phoneDigits": "971505643000",
+      "recipientPhone": "+971505643000",
+      "senderSim": "+971505110636",
+      "ownerName": "HUMAID SAYED ASGHAR S MOHD ALSAFAR",
+      "cluster": "Vardon",
+      "stage": "STAGE_1_AVAILABILITY_CHECK",
+      "status": "sent",
+      "dateGst": "2026-12-12",
+      "timestampIso": "2026-12-12T07:14:08.072Z"
+    },
+    {
+      "phoneDigits": "971502722269",
+      "recipientPhone": "+971502722269",
+      "senderSim": "+971589969886",
+      "ownerName": "KHAWLA OBAID MOHAMMAD KHALFAN ALMUTIWEI",
+      "cluster": "Vardon",
+      "stage": "STAGE_1_AVAILABILITY_CHECK",
+      "status": "sent",
+      "dateGst": "2026-12-12",
+      "timestampIso": "2026-12-12T07:15:03.075Z"
+    },
+    {
+      "phoneDigits": "971509449621",
+      "recipientPhone": "+971509449621",
+      "senderSim": "+971589969886",
+      "ownerName": "HUMAM HAMDI YOUNUS",
+      "cluster": "Vardon",
+      "stage": "STAGE_1_AVAILABILITY_CHECK",
+      "status": "sent",
+      "dateGst": "2026-12-12",
+      "timestampIso": "2026-12-12T07:15:58.087Z"
+    },
+    {
+      "phoneDigits": "971506241158",
+      "recipientPhone": "+971506241158",
+      "senderSim": "+971589969886",
+      "ownerName": "MAHDI DARWISH ABDULLA DARWISH AL NUAIMI",
+      "cluster": "Vardon",
+      "stage": "STAGE_1_AVAILABILITY_CHECK",
+      "status": "sent",
+      "dateGst": "2026-12-12",
+      "timestampIso": "2026-12-12T07:16:53.098Z"
     }
   ]
 }
