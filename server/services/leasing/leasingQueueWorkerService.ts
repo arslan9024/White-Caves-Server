@@ -13,6 +13,7 @@ import { lindaMultiSimPool } from '../whatsapp/LindaMultiSimPoolService.js';
 import { isPhoneSuppressed } from '../whatsapp/dh2OutreachGovernanceService.js';
 import { PRIMARY_MASTER_PHONE } from '../whatsapp/leasingSimOutreachFormula.js';
 import { isDubaiBusinessHours, isFridayPrayerPause } from '../whatsapp/anti-ban/index.js';
+import { sanitizeOutboundWhatsAppText } from '../whatsapp/outboundPrivacySanitizer.fp.js';
 
 const log = createLogger('LeasingQueueWorker');
 const defaultDb = prisma as any;
@@ -230,7 +231,11 @@ export async function processDueQueueBatch(limit = 25, dbOverride?: any) {
     }
 
     try {
-      await engine.sendMessage(String(recipientPhone), String(message));
+      const sanitized = sanitizeOutboundWhatsAppText(String(message));
+      if (sanitized.redactedFields.length > 0) {
+        log.warn(`AEG-043-P redacted ${sanitized.redactedFields.join(', ')} on FollowUpQueue item ${item.id}`);
+      }
+      await engine.sendMessage(String(recipientPhone), sanitized.safeText);
       processedIds.push(item.id);
       processedCount++;
     } catch (sendErr: any) {

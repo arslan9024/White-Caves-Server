@@ -4,6 +4,7 @@ import {
   BaseAIAgent,
   BaseAIAgentConfig,
 } from '../ai/BaseAIAgent';
+import { sanitizeOutboundWhatsAppText } from './outboundPrivacySanitizer.fp.js';
 
 export type LindaTaskType =
   | 'send_campaign'
@@ -118,11 +119,14 @@ export class LindaWhatsAppAgent extends BaseAIAgent {
     if (!payload?.contactPhone || typeof payload.delayMinutes !== 'number') {
       throw new Error('Invalid schedule_followup payload');
     }
+    const sanitized = sanitizeOutboundWhatsAppText(payload.message ?? '');
     const scheduledFor = new Date(
       Date.now() + payload.delayMinutes * 60_000,
     ).toISOString();
     return {
       contactPhone: payload.contactPhone,
+      message: sanitized.safeText,
+      redactedFields: sanitized.redactedFields,
       scheduledFor,
       status: 'scheduled',
     };
