@@ -315,38 +315,14 @@ export class SocketServer {
     this.io.to('crm').emit('whatsapp:linda:connection_state', payload);
   }
 
-  // ─── CRM Emitters ─────────────────────────────────────────────────────────
-
-  /** Push a CRM notification to a specific user's room */
-  emitNotification(userId: string, payload: CrmNotificationPayload): void {
-    this.io.to(`notification:${userId}`).emit('notification:new', payload);
-  }
-
-  /** Broadcast a lead-updated event to CRM users */
-  emitLeadUpdated(payload: LeadUpdatedPayload): void {
-    this.io.to('crm').emit('lead:updated', payload);
-  }
-
-  /** Broadcast a Nadia conversation-updated event to CRM users */
-  emitConversationUpdated(payload: ConversationUpdatedPayload): void {
-    this.io.to('crm').emit('conversation:updated', payload);
-  }
-
-  // ─── Utility ──────────────────────────────────────────────────────────────
-
+  emitNotification(userId: string, payload: CrmNotificationPayload): void { this.io.to(`notification:${userId}`).emit('notification:new', payload); }
+  emitLeadUpdated(payload: LeadUpdatedPayload): void { this.io.to('crm').emit('lead:updated', payload); }
+  emitConversationUpdated(payload: ConversationUpdatedPayload): void { this.io.to('crm').emit('conversation:updated', payload); }
   getIO(): IoLike { return this.io; }
   getConnectedCount(): number { return this.io.sockets.sockets.size; }
 }
 
-// ─── Singleton ────────────────────────────────────────────────────────────────
-
 let _instance: SocketServer | null = null;
-
-/**
- * Create and register the Socket.io server.
- * Must be called once with the Node.js http.Server before any route tries to
- * call getSocketServer().
- */
 export function createSocketServer(httpServer: HttpServer): SocketServer {
   if (_instance) {
     log.warn('createSocketServer called more than once — reusing existing instance');
@@ -355,13 +331,5 @@ export function createSocketServer(httpServer: HttpServer): SocketServer {
   _instance = new SocketServer(httpServer);
   return _instance;
 }
-
-/**
- * Retrieve the singleton SocketServer.
- * Returns null if the server has not been initialised yet (safe to call —
- * callers should guard: `getSocketServer()?.emit...`).
- */
-export function getSocketServer(): SocketServer | null {
-  return _instance;
-}
+export function getSocketServer(): SocketServer | null { return _instance; }
 

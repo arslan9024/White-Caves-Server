@@ -303,11 +303,7 @@ export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1
     const syncDay = (sent: number, failed: number) => syncSummary({ dateGst: todayGst, totalOutbound: sent + failed, deliveredSent: sent, failedBlocked: failed, activeSimsUsed });
 
     try {
-      const preSendSim = simulatePreSendReaction({
-        proposedMessage: draft.messageBody,
-        leadArchetype: 'END_USER_LANDLORD',
-        preferredLanguage: historyCheck.detectedLanguage ?? 'EN',
-      });
+      const preSendSim = simulatePreSendReaction({ proposedMessage: draft.messageBody, leadArchetype: 'END_USER_LANDLORD', preferredLanguage: historyCheck.detectedLanguage ?? 'EN' });
       const stressReport = runSyntheticStressTest(draft.messageBody);
       if (preSendSim.predictedReaction !== 'POSITIVE_ENGAGEMENT' || !stressReport.readyForLiveBlast) {
         log.warn(`[DH2 Part 1] Nina pre-send advisory for ${draft.recipientPhone}: sim=${preSendSim.predictedReaction} stress=${stressReport.readyForLiveBlast ? 'PASS' : 'WARN'}`);
@@ -351,9 +347,4 @@ export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1
     todayFailedCount: todayFailed.length,
   };
 }
-
-export {
-  triggerDh2Part1TickNow,
-  startDh2Part1LiveRunner,
-  stopDh2Part1LiveRunner,
-} from './dh2Part1Scheduler.js';
+export { triggerDh2Part1TickNow, startDh2Part1LiveRunner, stopDh2Part1LiveRunner } from './dh2Part1Scheduler.js';
