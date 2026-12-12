@@ -15,6 +15,7 @@ import { lindaMultiSimPool, normalizePhoneDigits } from './LindaMultiSimPoolServ
 import { WhatsAppEngineStatus } from './WhatsAppEngine.js';
 import { PRIMARY_MASTER_PHONE } from './leasingSimOutreachFormula.js';
 import { isIsolatedWorkerMode, ensureLindaWorkerRunning } from './worker/lindaWorkerBridge.js';
+import { runPairedHunterRecoveryTick } from './engine/pairedHunterRecoveryTick.js';
 import { sessionRecoveryService } from './recovery/sessionRecovery.service.js';
 import {
   buildCompliantDh2BroadcastMessage,
@@ -228,18 +229,48 @@ export function cleanStaleChromiumLocks(phoneNumber: string): void {
 export async function runPrimaryMasterKeepAliveTick(): Promise<boolean> {
   if (keepAliveInFlight) return keepAliveInFlight;
   const run = (async () => {
-    if (!hasSavedLocalAuthProfile(PRIMARY_MASTER_PHONE)) return false;
-    const pool = lindaMultiSimPool.listPoolAccounts();
-    const master = pool.find(
-      (acc: any) => normalizePhoneDigits(acc.phoneNumber) === normalizePhoneDigits(PRIMARY_MASTER_PHONE)
-    );
-    if (!shouldRecoverPrimaryMaster(master)) return false;
-    if (!isIsolatedWorkerMode()) {
-      cleanStaleChromiumLocks(PRIMARY_MASTER_PHONE);
+    let reconnectedMaster = false;
+    if (hasSavedLocalAuthProfile(PRIMARY_MASTER_PHONE)) {
+      const pool = lindaMultiSimPool.listPoolAccounts();
+      const master = pool.find(
+        (acc: any) => normalizePhoneDigits(acc.phoneNumber) === normalizePhoneDigits(PRIMARY_MASTER_PHONE)
+      );
+      if (shouldRecoverPrimaryMaster(master)) {
+        if (!isIsolatedWorkerMode()) {
+          cleanStaleChromiumLocks(PRIMARY_MASTER_PHONE);
+        }
+        log.info(`24/7 Keep-Alive: Reconnecting Primary Master (${PRIMARY_MASTER_PHONE})...`);
+        await lindaMultiSimPool.connectAccount(PRIMARY_MASTER_PHONE);
+        reconnectedMaster = true;
+      }
     }
-    log.info(`24/7 Keep-Alive: Reconnecting Primary Master (${PRIMARY_MASTER_PHONE})...`);
-    await lindaMultiSimPool.connectAccount(PRIMARY_MASTER_PHONE);
-    return true;
+
+    if (process.env.LINDA_AUTO_RECONNECT_HUNTERS === 'true') {
+      await runPairedHunterRecoveryTick({
+        listAccounts: () =>
+          lindaMultiSimPool.listPoolAccounts().map((acc: any) => ({
+            clientId: acc.phoneNumber,
+            isConnected: Boolean(acc.isConnected),
+            engineStatus: acc.engineStatus,
+            sessionDirExists: hasSavedLocalAuthProfile(acc.phoneNumber),
+          })),
+        connectAccount: async (clientId) => {
+          if (!isIsolatedWorkerMode()) cleanStaleChromiumLocks(clientId);
+          await lindaMultiSimPool.connectAccount(clientId);
+        },
+        onRecovered: (clientId) => {
+          log.info(`24/7 Keep-Alive: Recovered stalled PAIRED Hunter SIM ${clientId}`);
+        },
+        onError: (clientId, err) => {
+          log.warn(
+            `24/7 Keep-Alive: Hunter SIM ${clientId} recovery failed:`,
+            err instanceof Error ? err.message : err
+          );
+        },
+      });
+    }
+
+    return reconnectedMaster;
   })();
   keepAliveInFlight = run;
   try {
