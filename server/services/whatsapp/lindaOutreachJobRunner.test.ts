@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { lindaMultiSimPool } from './LindaMultiSimPoolService.js';
+import * as pairedHunterRecovery from './engine/pairedHunterRecoveryTick.js';
 import { PRIMARY_MASTER_PHONE } from './leasingSimOutreachFormula.js';
 import { WhatsAppEngineStatus } from './WhatsAppEngine.js';
 import { cleanStaleChromiumLocks, parsePositiveDelayMs, runPrimaryMasterKeepAliveTick, shouldRecoverPrimaryMaster, startLindaPairedSessionAutoReconnect } from './lindaOutreachJobRunner.js';
@@ -92,5 +93,36 @@ describe('lindaOutreachJobRunner keep-alive & safety guards', () => {
     const intervalSpy = vi.spyOn(globalThis, 'setInterval');
     startLindaPairedSessionAutoReconnect();
     expect(intervalSpy).not.toHaveBeenCalled();
+  });
+
+  it('runPrimaryMasterKeepAliveTick auto-recovers stalled PAIRED Hunter SIMs when LINDA_AUTO_RECONNECT_HUNTERS is true', async () => {
+    vi.stubEnv('LINDA_AUTO_RECONNECT_HUNTERS', 'true');
+    vi.spyOn(fs, 'existsSync').mockReturnValue(true);
+    vi.spyOn(fs, 'lstatSync').mockImplementation(() => { throw Object.assign(new Error('ENOENT'), { code: 'ENOENT' }); });
+    vi.spyOn(lindaMultiSimPool, 'listPoolAccounts').mockReturnValue([
+      { id: 'sim-01-master', phoneNumber: PRIMARY_MASTER_PHONE, isConnected: true, engineStatus: WhatsAppEngineStatus.READY } as never,
+      { id: 'sim-02-hunter', phoneNumber: '+971500000002', isConnected: false, engineStatus: WhatsAppEngineStatus.DISCONNECTED } as never,
+    ]);
+    const connectSpy = vi.spyOn(lindaMultiSimPool, 'connectAccount').mockResolvedValue({} as never);
+    const recoverySpy = vi.spyOn(pairedHunterRecovery, 'runPairedHunterRecoveryTick');
+
+    await expect(runPrimaryMasterKeepAliveTick()).resolves.toBe(false);
+    expect(recoverySpy).toHaveBeenCalledTimes(1);
+    expect(connectSpy).toHaveBeenCalledWith('+971500000002');
+  });
+
+  it('runPrimaryMasterKeepAliveTick skips Hunter SIM recovery when LINDA_AUTO_RECONNECT_HUNTERS is disabled', async () => {
+    vi.stubEnv('LINDA_AUTO_RECONNECT_HUNTERS', 'false');
+    vi.spyOn(fs, 'existsSync').mockReturnValue(true);
+    vi.spyOn(lindaMultiSimPool, 'listPoolAccounts').mockReturnValue([
+      { id: 'sim-01-master', phoneNumber: PRIMARY_MASTER_PHONE, isConnected: true, engineStatus: WhatsAppEngineStatus.READY } as never,
+      { id: 'sim-02-hunter', phoneNumber: '+971500000002', isConnected: false, engineStatus: WhatsAppEngineStatus.DISCONNECTED } as never,
+    ]);
+    const connectSpy = vi.spyOn(lindaMultiSimPool, 'connectAccount').mockResolvedValue({} as never);
+    const recoverySpy = vi.spyOn(pairedHunterRecovery, 'runPairedHunterRecoveryTick');
+
+    await expect(runPrimaryMasterKeepAliveTick()).resolves.toBe(false);
+    expect(recoverySpy).not.toHaveBeenCalled();
+    expect(connectSpy).not.toHaveBeenCalled();
   });
 });
