@@ -31,6 +31,12 @@ import {
   listPoolAccountsStatus,
 } from './lindaPoolTelemetry.js';
 import { LindaPoolConnectionManager } from './lindaPoolConnectionManager.js';
+import {
+  clearSimErrorCooldown as clearCooldownEntry,
+  isSimInCooldown as checkSimCooldown,
+  markSimErrorCooldown as markCooldownEntry,
+  selectBestConnectedEngine,
+} from './lindaPoolCooldown.fp.js';
 import { LINDA_SESSIONS_PATH, LINDA_HEADLESS } from '../../config/env.js';
 import { createLogger } from '../../utils/logger.js';
 
@@ -87,53 +93,26 @@ class LindaMultiSimPoolService {
   }
 
   public isSimInCooldown(phoneOrDigits: string, nowMs = Date.now()): boolean {
-    const digits = normalizePhoneDigits(phoneOrDigits);
-    const until = this.simErrorCooldownUntil.get(digits);
-    if (!until) return false;
-    if (nowMs >= until) {
-      this.simErrorCooldownUntil.delete(digits);
-      return false;
-    }
-    return true;
+    return checkSimCooldown(this.simErrorCooldownUntil, phoneOrDigits, nowMs);
   }
 
   public markSimErrorCooldown(phoneOrDigits: string, durationMs = 5 * 60_000): void {
-    const digits = normalizePhoneDigits(phoneOrDigits);
-    this.simErrorCooldownUntil.set(digits, Date.now() + Math.max(1000, durationMs));
+    markCooldownEntry(this.simErrorCooldownUntil, phoneOrDigits, durationMs);
   }
 
   public clearSimErrorCooldown(phoneOrDigits: string): void {
-    this.simErrorCooldownUntil.delete(normalizePhoneDigits(phoneOrDigits));
+    clearCooldownEntry(this.simErrorCooldownUntil, phoneOrDigits);
   }
 
   public getBestConnectedEngine(preferredAccount?: string): { account: PoolAccountConfig; engine: WhatsAppEngine } | null {
-    const nowMs = Date.now();
-    if (preferredAccount) {
-      const matched = this.findAccount(preferredAccount);
-      if (matched) {
-        const eng = this.getEngineForAccount(matched);
-        if (eng.isConnected() && !this.isSimInCooldown(matched.phoneNumber, nowMs)) {
-          return { account: matched, engine: eng };
-        }
-      }
-    }
-    const primary = this.getPrimaryAccount();
-    const primaryEng = this.getEngineForAccount(primary);
-    if (primaryEng.isConnected() && !this.isSimInCooldown(primary.phoneNumber, nowMs)) {
-      return { account: primary, engine: primaryEng };
-    }
-    for (const acc of this.accounts) {
-      const eng = this.getEngineForAccount(acc);
-      if (eng.isConnected() && !this.isSimInCooldown(acc.phoneNumber, nowMs)) {
-        return { account: acc, engine: eng };
-      }
-    }
-    // Fallback to any connected engine if all connected SIMs are in cooldown
-    for (const acc of this.accounts) {
-      const eng = this.getEngineForAccount(acc);
-      if (eng.isConnected()) return { account: acc, engine: eng };
-    }
-    return null;
+    return selectBestConnectedEngine({
+      accounts: this.accounts,
+      primaryAccount: this.getPrimaryAccount(),
+      preferredAccount,
+      findAccount: (idOrPhone) => this.findAccount(idOrPhone),
+      getEngine: (acc) => this.getEngineForAccount(acc),
+      cooldownMap: this.simErrorCooldownUntil,
+    });
   }
 
   public getEngineForAccount(account: PoolAccountConfig): WhatsAppEngine {
@@ -156,6 +135,9 @@ class LindaMultiSimPoolService {
     return engine;
   }
 
+  private readonly coachingLogCooldownMs = 10 * 60_000;
+  private readonly coachingLogCooldownMap = new Map<string, number>();
+
   private async handleInboundWhatsAppMessage(
     account: PoolAccountConfig,
     from: string,
@@ -171,7 +153,13 @@ class LindaMultiSimPoolService {
       unresolvedObjectionCount: 0,
     });
     if (coaching.action !== 'OBSERVE_SILENTLY') {
-      log.warn(`[Nina Coaching] ${coaching.action} for ${from}: ${coaching.silentPrompt ?? coaching.reason}`);
+      const dedupeKey = `${from}:${coaching.action}`;
+      const nowMs = Date.now();
+      const lastLoggedAt = this.coachingLogCooldownMap.get(dedupeKey) || 0;
+      if (nowMs - lastLoggedAt >= this.coachingLogCooldownMs) {
+        this.coachingLogCooldownMap.set(dedupeKey, nowMs);
+        log.warn(`[Nina Coaching] ${coaching.action} for ${from}: ${coaching.silentPrompt ?? coaching.reason}`);
+      }
     }
     return handleInboundWhatsAppMessage.call(this, account, from, body, senderPhone, msgId);
   }

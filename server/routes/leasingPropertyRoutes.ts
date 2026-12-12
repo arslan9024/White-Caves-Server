@@ -82,6 +82,7 @@ router.post(
     });
 
     const currentUserId = req.user?.id || 'dev-lion-001';
+    const validUserId = /^[a-fA-F0-9]{24}$/.test(currentUserId) ? currentUserId : undefined;
 
     let created: any = null;
     try {
@@ -109,7 +110,7 @@ router.post(
           images,
           unitNumber: unitNumber || null,
           reraPermitNumber,
-          userId: currentUserId,
+          ...(validUserId ? { userId: validUserId } : {}),
         },
       });
       await invalidatePropertyCache(created.id);

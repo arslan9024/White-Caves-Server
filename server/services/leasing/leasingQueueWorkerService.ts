@@ -17,6 +17,93 @@ import { isDubaiBusinessHours, isFridayPrayerPause } from '../whatsapp/anti-ban/
 const log = createLogger('LeasingQueueWorker');
 const defaultDb = prisma as any;
 const MAX_DELIVERY_RETRIES = 5;
+const SIM_BACKOFF_BASE_MS = 60_000;
+const SIM_BACKOFF_MAX_MS = 15 * 60_000;
+
+interface SimBackoffEntry {
+  consecutiveOffline: number;
+  nextRetryAt: number;
+}
+
+const simBackoffMap = new Map<string, SimBackoffEntry>();
+
+export function resetSimBackoff(): void {
+  simBackoffMap.clear();
+}
+
+function maskSimPhone(phone: string): string {
+  const digits = phone.replace(/\D/g, '');
+  if (digits.length <= 4) return phone;
+  return `***${digits.slice(-4)}`;
+}
+
+export function formatQueueSendError(err: unknown): {
+  message: string;
+  retryable: boolean;
+} {
+  let rawMessage = '';
+  let code = '';
+
+  if (err instanceof Error) {
+    rawMessage = err.message || err.name;
+    code = String((err as any).code || (err as any).statusCode || '');
+  } else if (typeof err === 'object' && err !== null) {
+    const obj = err as Record<string, unknown>;
+    rawMessage = String(obj.message || obj.error || obj.reason || '');
+    code = String(obj.code || obj.statusCode || '');
+    if (!rawMessage || rawMessage.length < 3) {
+      try {
+        rawMessage = JSON.stringify(obj);
+      } catch {
+        rawMessage = Object.prototype.toString.call(obj);
+      }
+    }
+  } else {
+    rawMessage = String(err ?? 'unknown_error');
+  }
+
+  const trimmed = rawMessage.trim();
+  const normalized =
+    !trimmed || trimmed.length < 3
+      ? `whatsapp_send_error(raw=${JSON.stringify(trimmed)}${code ? `, code=${code}` : ''})`
+      : code
+        ? `[${code}] ${trimmed}`
+        : trimmed;
+
+  const lower = normalized.toLowerCase();
+  const nonRetryable =
+    lower.includes('not registered') ||
+    lower.includes('invalid number') ||
+    lower.includes('invalid_number') ||
+    lower.includes('unregistered') ||
+    lower.includes('blocked');
+
+  return { message: normalized, retryable: !nonRetryable };
+}
+
+async function batchUpdateStatus(
+  db: any,
+  ids: string[],
+  status: string,
+  processedAt: Date
+): Promise<void> {
+  if (ids.length === 0) return;
+  if (typeof db.followUpQueue?.updateMany === 'function') {
+    await db.followUpQueue.updateMany({
+      where: { id: { in: ids } },
+      data: { status, processedAt },
+    });
+    return;
+  }
+  await Promise.all(
+    ids.map((id) =>
+      db.followUpQueue.update({
+        where: { id },
+        data: { status, processedAt },
+      })
+    )
+  );
+}
 
 let schedulerHandle: ReturnType<typeof setInterval> | null = null;
 let workerTickRunning = false;
@@ -60,6 +147,11 @@ export async function processDueQueueBatch(limit = 20, dbOverride?: any) {
   let processedCount = 0;
   let deferredOffline = 0;
   let failedCount = 0;
+  const nowMs = now.getTime();
+  const processedIds: string[] = [];
+  const failedIds: string[] = [];
+  const suppressedIds: string[] = [];
+  const offlineSimCounts = new Map<string, number>();
 
   for (const item of items) {
     const payload = (item.payload || {}) as Record<string, any>;
@@ -67,65 +159,90 @@ export async function processDueQueueBatch(limit = 20, dbOverride?: any) {
       payload.tenantPhone || payload.landlordPhone || payload.recipientPhone || item.entityId;
 
     if (!recipientPhone) {
-      await db.followUpQueue.update({
-        where: { id: item.id },
-        data: { status: 'failed', processedAt: now },
-      });
+      failedIds.push(item.id);
       failedCount++;
       continue;
     }
 
     if (await isPhoneSuppressed(recipientPhone, db)) {
-      await db.followUpQueue.update({
-        where: { id: item.id },
-        data: { status: 'suppressed_dnc', processedAt: now },
-      });
+      suppressedIds.push(item.id);
       continue;
     }
 
     const message = payload.message || payload.whatsappMessage;
     if (!message) {
-      await db.followUpQueue.update({
-        where: { id: item.id },
-        data: { status: 'processed', processedAt: now },
-      });
+      processedIds.push(item.id);
       processedCount++;
       continue;
     }
 
     const senderSimPhone = payload.senderWhatsApp || payload.hunterSimPhone || PRIMARY_MASTER_PHONE;
+    const backoff = simBackoffMap.get(senderSimPhone);
+    if (backoff && nowMs < backoff.nextRetryAt) {
+      deferredOffline++;
+      offlineSimCounts.set(senderSimPhone, (offlineSimCounts.get(senderSimPhone) || 0) + 1);
+      continue;
+    }
+
     const account = lindaMultiSimPool.findAccount(senderSimPhone);
     const engine = account ? lindaMultiSimPool.getEngineForAccount(account) : null;
 
     if (!engine || !engine.isConnected()) {
-      // Do NOT mark as processed while SIM is offline — defer for next scheduler tick
       deferredOffline++;
-      log.warn(`Deferred queue item ${item.id}: SIM ${senderSimPhone} is offline.`);
+      const prev = simBackoffMap.get(senderSimPhone);
+      const consecutiveOffline = (prev?.consecutiveOffline || 0) + 1;
+      const delayMs = Math.min(
+        SIM_BACKOFF_MAX_MS,
+        SIM_BACKOFF_BASE_MS * Math.pow(2, consecutiveOffline - 1)
+      );
+      simBackoffMap.set(senderSimPhone, {
+        consecutiveOffline,
+        nextRetryAt: nowMs + delayMs,
+      });
+      offlineSimCounts.set(senderSimPhone, (offlineSimCounts.get(senderSimPhone) || 0) + 1);
       continue;
+    }
+
+    if (backoff) {
+      simBackoffMap.delete(senderSimPhone);
     }
 
     try {
       await engine.sendMessage(String(recipientPhone), String(message));
-      await db.followUpQueue.update({
-        where: { id: item.id },
-        data: { status: 'processed', processedAt: now },
-      });
+      processedIds.push(item.id);
       processedCount++;
     } catch (sendErr: any) {
       const retries = Number(payload.retryCount || 0) + 1;
-      const errMsg = sendErr instanceof Error ? sendErr.message : String(sendErr);
-      log.warn(`Failed sending queued message ${item.id} (attempt ${retries}/${MAX_DELIVERY_RETRIES}):`, errMsg);
+      const { message: errMsg, retryable } = formatQueueSendError(sendErr);
+      const isDeadLetter = !retryable || retries >= MAX_DELIVERY_RETRIES;
+      log.warn(
+        `Failed sending queued message ${item.id} (attempt ${retries}/${MAX_DELIVERY_RETRIES}, retryable=${retryable}): ${errMsg}`
+      );
+      const retryDelayMs = Math.min(15 * 60_000, 60_000 * Math.pow(2, retries - 1));
       await db.followUpQueue.update({
         where: { id: item.id },
         data: {
-          status: retries >= MAX_DELIVERY_RETRIES ? 'failed' : 'pending',
-          processedAt: retries >= MAX_DELIVERY_RETRIES ? now : undefined,
+          status: isDeadLetter ? 'failed' : 'pending',
+          processedAt: isDeadLetter ? now : undefined,
+          scheduledAt: isDeadLetter ? undefined : new Date(nowMs + retryDelayMs),
           payload: { ...payload, retryCount: retries, lastError: errMsg },
         },
       });
-      if (retries >= MAX_DELIVERY_RETRIES) failedCount++;
+      if (isDeadLetter) failedCount++;
     }
   }
+
+  for (const [simPhone, count] of offlineSimCounts.entries()) {
+    const entry = simBackoffMap.get(simPhone);
+    const waitSec = entry ? Math.max(0, Math.round((entry.nextRetryAt - nowMs) / 1000)) : 60;
+    log.warn(`SIM ${maskSimPhone(simPhone)} offline — deferred ${count} item(s), next check in ${waitSec}s.`);
+  }
+
+  await Promise.all([
+    batchUpdateStatus(db, processedIds, 'processed', now),
+    batchUpdateStatus(db, failedIds, 'failed', now),
+    batchUpdateStatus(db, suppressedIds, 'suppressed_dnc', now),
+  ]);
 
   return {
     processed: processedCount,

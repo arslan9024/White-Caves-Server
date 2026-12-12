@@ -331,9 +331,26 @@ export class WhatsAppEngine extends EventEmitter implements WhatsAppEngineCore {
         }
         await this.initialize();
       } catch (err: any) {
+        const errMsg = err instanceof Error ? err.message : String(err);
         fleetCircuitBreaker.recordFailure(this.config.clientId);
-        fleetErrorRing.record(this.config.clientId, err instanceof Error ? err.message : String(err));
-        console.error(`[WhatsAppEngine:${this.config.clientId}] Reconnection failed:`, err);
+        fleetErrorRing.record(this.config.clientId, errMsg);
+        console.error(`[WhatsAppEngine:${this.config.clientId}] Reconnection failed:`, errMsg);
+        const lower = errMsg.toLowerCase();
+        const isTerminalOrRateLimit =
+          lower.includes('too many attempts') ||
+          lower.includes('rate limit') ||
+          lower.includes('rate_limit') ||
+          lower.includes('banned') ||
+          lower.includes('restricted') ||
+          lower.includes('auth_failure') ||
+          lower.includes('logout');
+        if (isTerminalOrRateLimit) {
+          console.warn(
+            `[WhatsAppEngine:${this.config.clientId}] Rate-limit/ban/auth failure detected — halting reconnect loop (fail-fast).`
+          );
+          this.setStatus(WhatsAppEngineStatus.ERROR);
+          return;
+        }
         await this.attemptReconnect();
       }
     }, delay);

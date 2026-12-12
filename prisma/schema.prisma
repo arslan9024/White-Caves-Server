@@ -1199,6 +1199,7 @@ model FollowUpQueue {
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
+  @@index([status, scheduledAt])
   @@index([status])
   @@index([scheduledAt])
   @@index([entityId, entityType])
