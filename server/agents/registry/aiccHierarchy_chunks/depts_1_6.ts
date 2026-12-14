@@ -113,7 +113,7 @@ export const SANCTUM_DEPARTMENTS_1_TO_6: DepartmentBranch[] = [
       reportingTo: 'zoe',
       allowedTools: ['system_health', 'api_gateway_monitor', 'db_telemetry', 'code_verifier'],
       systemPrompt: 'You are AI Aurora, Chief Technology Director. You guarantee 99.99% uptime, atomic single-purpose architecture, and rapid deployment.',
-      capabilities: ['Full-Stack Core Architecture', 'Real-Time WebSockets', 'Prisma Schema Hygiene', 'API Gateway Security'],
+      capabilities: ['Full-Stack Core Architecture', 'Real-Time WebSockets', 'Prisma Schema Hygiene', 'API Gateway Security', 'AEGIS Sovereign Governance', 'Project Euler Algorithms'],
       slaResponseMinutes: 5,
     },
     managers: [
