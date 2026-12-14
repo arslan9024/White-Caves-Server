@@ -10,6 +10,7 @@ import { asyncHandler, AppError } from '../../middleware/errorHandler.js';
 import { JWT_SECRET } from '../../config/env.js';
 import { prisma } from '../../database.js';
 import logger from '../../utils/logger.js';
+import { buildRefreshCookieClearOptions } from './cookieOptions.fp.js';
 import {
   RouteRequest,
   db,
@@ -116,7 +117,7 @@ export const forgotPasswordResetHandler =   asyncHandler(async (req: Request, re
       where: { id: user.id },
       data: { passwordHash: hashedPassword, refreshTokenHash: null },
     });
-    res.clearCookie('refresh_token', { path: '/api/auth' });
+    res.clearCookie('refresh_token', buildRefreshCookieClearOptions());
 
     const ip = getClientIp(req);
     const userAgent = String(req.headers['user-agent'] || 'unknown').slice(0, 256);
@@ -236,7 +237,7 @@ export const changePasswordHandler =   asyncHandler(async (req: RouteRequest, re
       where: { id: userId },
       data: { passwordHash: newHash, refreshTokenHash: null },
     });
-    res.clearCookie('refresh_token', { path: '/api/auth' });
+    res.clearCookie('refresh_token', buildRefreshCookieClearOptions());
 
     // Audit success
     await prisma.activity.create({

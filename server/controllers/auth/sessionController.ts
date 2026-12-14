@@ -11,6 +11,7 @@ import { asyncHandler, AppError } from '../../middleware/errorHandler.js';
 import { JWT_SECRET, BCRYPT_ROUNDS } from '../../config/env.js';
 import { prisma } from '../../database.js';
 import { clearCsrfToken, issueCsrfToken } from '../../middleware/csrf.js';
+import { buildRefreshCookieClearOptions, buildRefreshCookieOptions } from './cookieOptions.fp.js';
 import { RouteRequest, db, JWT_SIGN_OPTIONS, resolveProfileCompletion } from './authCommon.js';
 
 export const logoutHandler =   asyncHandler(async (req: RouteRequest, res: Response) => {
@@ -43,15 +44,7 @@ export const logoutHandler =   asyncHandler(async (req: RouteRequest, res: Respo
           });
       }
     }
-const REFRESH_COOKIE_CLEAR_OPTIONS = {
-  path: '/api/auth',
-  httpOnly: true,
-  secure: process.env.NODE_ENV === 'production',
-  sameSite: process.env.NODE_ENV === 'production' ? ('none' as const) : ('lax' as const),
-  domain: process.env.NODE_ENV === 'production' ? '.whitecaves.com' : undefined,
-};
-
-    res.clearCookie('refresh_token', REFRESH_COOKIE_CLEAR_OPTIONS);
+    res.clearCookie('refresh_token', buildRefreshCookieClearOptions());
     clearCsrfToken(res);
 
     res.status(200).json({ success: true, message: 'Logged out successfully' });
@@ -83,15 +76,7 @@ export const refreshHandler =   asyncHandler(async (req: RouteRequest, res: Resp
     });
 
     if (!user || !user.refreshTokenHash || user.status !== 'active') {
-  const REFRESH_COOKIE_CLEAR_OPTIONS = {
-  path: '/api/auth',
-  httpOnly: true,
-  secure: process.env.NODE_ENV === 'production',
-  sameSite: process.env.NODE_ENV === 'production' ? ('none' as const) : ('lax' as const),
-  domain: process.env.NODE_ENV === 'production' ? '.whitecaves.com' : undefined,
-};
-
-    res.clearCookie('refresh_token', REFRESH_COOKIE_CLEAR_OPTIONS);
+      res.clearCookie('refresh_token', buildRefreshCookieClearOptions());
       throw new AppError('Invalid or expired refresh token', 401);
     }
 
@@ -99,15 +84,7 @@ export const refreshHandler =   asyncHandler(async (req: RouteRequest, res: Resp
     if (!isValid) {
       // Possible token theft — invalidate every active session for this user
       await prisma.user.update({ where: { id: userId }, data: { refreshTokenHash: null } });
-  const REFRESH_COOKIE_CLEAR_OPTIONS = {
-  path: '/api/auth',
-  httpOnly: true,
-  secure: process.env.NODE_ENV === 'production',
-  sameSite: process.env.NODE_ENV === 'production' ? ('none' as const) : ('lax' as const),
-  domain: process.env.NODE_ENV === 'production' ? '.whitecaves.com' : undefined,
-};
-
-    res.clearCookie('refresh_token', REFRESH_COOKIE_CLEAR_OPTIONS);
+      res.clearCookie('refresh_token', buildRefreshCookieClearOptions());
       throw new AppError('Refresh token reuse detected — all sessions invalidated', 401);
     }
 
@@ -127,14 +104,7 @@ export const refreshHandler =   asyncHandler(async (req: RouteRequest, res: Resp
     );
 
     // Write the rotated cookie
-    res.cookie('refresh_token', `${user.id}:${newRawToken}`, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
-    domain: process.env.NODE_ENV === 'production' ? '.whitecaves.com' : undefined,
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-      path: '/api/auth',
-    });
+    res.cookie('refresh_token', `${user.id}:${newRawToken}`, buildRefreshCookieOptions());
     issueCsrfToken(res);
 
     res.json({

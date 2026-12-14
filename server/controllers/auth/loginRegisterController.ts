@@ -12,6 +12,7 @@ import { asyncHandler, AppError } from '../../middleware/errorHandler.js';
 import { JWT_SECRET, BCRYPT_ROUNDS } from '../../config/env.js';
 import { prisma } from '../../database.js';
 import { clearCsrfToken, issueCsrfToken } from '../../middleware/csrf.js';
+import { buildRefreshCookieOptions } from './cookieOptions.fp.js';
 import { sanitizeString } from '../../utils/sanitize.js';
 import logger from '../../utils/logger.js';
 import { resolveUserRolesPayload } from '../../utils/ssoRolesAndRedirect.fp.js';
@@ -143,14 +144,7 @@ export const loginHandler = asyncHandler(async (req: RouteRequest, res: Response
   const rawRefreshToken = crypto.randomBytes(32).toString('hex');
   const refreshTokenHash = await bcrypt.hash(rawRefreshToken, BCRYPT_ROUNDS);
   await prisma.user.update({ where: { id: effectiveUser.id }, data: { refreshTokenHash } });
-  res.cookie('refresh_token', `${effectiveUser.id}:${rawRefreshToken}`, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
-    domain: process.env.NODE_ENV === 'production' ? '.whitecaves.com' : undefined,
-    maxAge: 7 * 24 * 60 * 60 * 1000,
-    path: '/api/auth',
-  });
+  res.cookie('refresh_token', `${effectiveUser.id}:${rawRefreshToken}`, buildRefreshCookieOptions());
   issueCsrfToken(res);
 
   // Log activity with enriched audit metadata (IP + UA) for forensics.
