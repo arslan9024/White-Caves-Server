@@ -15,8 +15,14 @@
 import { createLogger } from '../../utils/logger.js';
 import { isFridayPrayerPause } from '../whatsapp/anti-ban/index.js';
 import { isPhoneSuppressed } from '../whatsapp/dh2OutreachGovernanceService.js';
-import { guessBestUaeMobileDigits, isLidJid } from './jidNormalization.fp.js';
-import { normalizeSalvageableUaePhone } from '../linda/uaePhoneNormalizer.fp.js';
+import {
+  guessBestUaeMobileDigits,
+  isLidJid,
+  maskJidForLog,
+  parseNinaTarget,
+  toWhatsappNetJid,
+} from './ninaJidCodec.fp.js';
+import { ninaIdentityResolver } from './ninaIdentityResolver.service.js';
 import {
   inspectLiveFleetHistoryBeforeSend,
   type NinaPreSendAnalysis,
@@ -82,7 +88,7 @@ function recordGateBlock(gate: string, phone: string, reason: string): GateResul
   }
   telemetry.blocked += 1;
   telemetry.blockReasons[reason] = (telemetry.blockReasons[reason] || 0) + 1;
-  log.warn(`[GATE:BLOCK:${reason}] gate=${gate} phone=${phone}`);
+  log.warn(`[GATE:BLOCK:${reason}] gate=${gate} target=${maskJidForLog(phone)}`);
   const result: GateResult = { passed: false, gate, reason };
   recentGateBlocks.set(cacheKey, { expiresAt: now + GATE_BLOCK_DEDUP_TTL_MS, result });
   if (recentGateBlocks.size > 500) {
@@ -103,19 +109,22 @@ export async function validateAndNormalizeUaeJid(
 ): Promise<GateResult> {
   let targetPhone = rawPhone;
   if (isLidJid(rawPhone)) {
-    const resolved = lidResolver ? await lidResolver(rawPhone).catch(() => null) : null;
-    if (!resolved) {
+    const resolved = lidResolver
+      ? await lidResolver(rawPhone).catch(() => null)
+      : ninaIdentityResolver.resolveDisplayPhone(rawPhone);
+    const isResolvedPhone = resolved && !resolved.includes('@lid') && !resolved.startsWith('[');
+    if (!isResolvedPhone) {
       return recordGateBlock('validateAndNormalizeUaeJid', rawPhone, 'unmapped_lid_quarantined');
     }
     targetPhone = resolved;
   }
 
-  const salvaged = normalizeSalvageableUaePhone(targetPhone);
-  const digits = salvaged?.normalizedDigits ?? guessBestUaeMobileDigits(targetPhone);
-  if (!digits) {
+  const parsed = parseNinaTarget(targetPhone);
+  if (parsed.kind === 'INVALID' || parsed.kind === 'GROUP_JID' || !parsed.rawDigits) {
     return recordGateBlock('validateAndNormalizeUaeJid', targetPhone, 'invalid_uae_mobile_format');
   }
-  const jid = `${digits}@s.whatsapp.net`;
+  const digits = parsed.rawDigits;
+  const jid = toWhatsappNetJid(digits);
   if (onWhatsAppCheck) {
     const registered = await onWhatsAppCheck(jid).catch(() => true);
     if (!registered) {
@@ -124,6 +133,8 @@ export async function validateAndNormalizeUaeJid(
   }
   return { passed: true, gate: 'validateAndNormalizeUaeJid', normalizedDigits: digits, jid };
 }
+
+export const validateAndNormalizeNinaTarget = validateAndNormalizeUaeJid;
 
 /**
  * Gate 2: Checks prior outbound/inbound history across all WhatsApp accounts
