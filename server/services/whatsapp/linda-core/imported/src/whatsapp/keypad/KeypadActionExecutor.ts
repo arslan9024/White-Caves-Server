@@ -231,7 +231,7 @@ export class KeypadActionExecutor {
       `or\n` +
       `👉 \`add device <+phone> [Name]\`\n\n` +
       `Example:\n` +
-      `*add master +971505110636 Linda Work*\n\n` +
+      `*add master +971505760056 Linda Work*\n\n` +
       `Once added, message Linda from that new phone:\n` +
       `*"Hi Linda, add my device"* to receive your 8-digit pairing code!`
     );

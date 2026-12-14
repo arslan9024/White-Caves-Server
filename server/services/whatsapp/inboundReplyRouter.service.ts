@@ -1,5 +1,6 @@
 // server/services/whatsapp/inboundReplyRouter.service.ts (< 350 lines | AEG-042 & AEG-046)
 import { evaluateLeadHeatTransition, type LeadHeatTier } from './campaignDispatch.fp';
+import { PRIMARY_MASTER_PHONE, shouldShiftToPrimaryMaster } from './hotDealIntake.fp';
 
 export interface InboundThreadState {
   readonly threadId: string;
@@ -15,7 +16,7 @@ export interface InboundRouteDecision {
   readonly masterAccountPhone: string;
 }
 
-const MASTER_ACCOUNT_PHONE = '+971 50 511 0636';
+const MASTER_ACCOUNT_PHONE = PRIMARY_MASTER_PHONE;
 const MUTE_DURATION_MS = 30 * 60 * 1000;
 
 export class InboundReplyRouterService {
@@ -52,7 +53,7 @@ export class InboundReplyRouterService {
       nextTier,
       promoted,
       botMuted,
-      escalateToMaster: nextTier === 'HOT',
+      escalateToMaster: shouldShiftToPrimaryMaster(nextTier),
       masterAccountPhone: MASTER_ACCOUNT_PHONE,
     };
   }

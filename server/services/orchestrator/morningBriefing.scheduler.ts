@@ -27,3 +27,20 @@ export function formatMorningBriefingText(
   }
   return `${header}\nPending Manual Party Approvals (${actionLines.length}):\n${actionLines.join('\n')}`;
 }
+
+export interface FleetMorningSummary {
+  readonly coldRepliesOnHunters: number;
+  readonly warmShiftedToMaster: number;
+  readonly hotNegotiations: number;
+  readonly simsInProbation: number;
+}
+
+export function formatMasterFleetMorningBriefing(summary: FleetMorningSummary): string {
+  return [
+    'AEGIS V6.0 Fleet Briefing -> Primary Master (+971505760056)',
+    `- 24h COLD replies on Hunter SIMs: ${summary.coldRepliesOnHunters}`,
+    `- WARM inventory/leads shifted to Master: ${summary.warmShiftedToMaster}`,
+    `- HOT negotiations & KYC/DLD docs: ${summary.hotNegotiations}`,
+    `- SIMs in probation/vault: ${summary.simsInProbation}`,
+  ].join('\n');
+}

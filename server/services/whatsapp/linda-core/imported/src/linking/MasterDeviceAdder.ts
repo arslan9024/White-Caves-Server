@@ -6,11 +6,11 @@
  * the closed circle master list directly via WhatsApp messages.
  *
  * Supported command formats from authorized masters:
- *   - "add master +971505110636 [DisplayName]"
- *   - "add device +971505110636 [DisplayName]"
- *   - "add +971505110636 [DisplayName]"
- *   - "link master +971505110636 [DisplayName]"
- *   - "Hi Linda, please add device +971505110636 [DisplayName]"
+ *   - "add master +971505760056 [DisplayName]"
+ *   - "add device +971505760056 [DisplayName]"
+ *   - "add +971505760056 [DisplayName]"
+ *   - "link master +971505760056 [DisplayName]"
+ *   - "Hi Linda, please add device +971505760056 [DisplayName]"
  *
  * @since Development Phase — October 2026
  */

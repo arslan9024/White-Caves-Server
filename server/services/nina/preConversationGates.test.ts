@@ -32,13 +32,13 @@ describe('preConversationGates', () => {
   describe('checkExistingConversationHistory', () => {
     it('passes when inspectFn approves', async () => {
       const inspectFn = vi.fn().mockResolvedValue({ approved: true, decision: 'APPROVED' });
-      const res = await checkExistingConversationHistory('971503869886', '+971505110636', inspectFn);
+      const res = await checkExistingConversationHistory('971503869886', '+971505760056', inspectFn);
       expect(res.passed).toBe(true);
     });
 
     it('blocks when inspectFn rejects', async () => {
       const inspectFn = vi.fn().mockResolvedValue({ approved: false, decision: 'PRIOR_CONVERSATION_EXISTS' });
-      const res = await checkExistingConversationHistory('971503869886', '+971505110636', inspectFn);
+      const res = await checkExistingConversationHistory('971503869886', '+971505760056', inspectFn);
       expect(res.passed).toBe(false);
       expect(res.reason).toBe('PRIOR_CONVERSATION_EXISTS');
     });
@@ -93,7 +93,7 @@ describe('preConversationGates', () => {
     it('passes inside Dubai window and below caps', () => {
       const res = checkBusinessWindowAndRateLimit({
         now: validDubaiDate,
-        simPhone: '+971505110636',
+        simPhone: '+971505760056',
         simSentToday: 5,
         simDailyCap: 40,
         simSentThisHour: 2,
@@ -107,7 +107,7 @@ describe('preConversationGates', () => {
     it('blocks outside Dubai window', () => {
       const res = checkBusinessWindowAndRateLimit({
         now: outsideDubaiDate,
-        simPhone: '+971505110636',
+        simPhone: '+971505760056',
         simSentToday: 0,
         simDailyCap: 40,
         fleetSentToday: 0,

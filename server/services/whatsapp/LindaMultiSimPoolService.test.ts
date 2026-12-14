@@ -13,7 +13,7 @@ describe('LindaMultiSimPoolService (10-SIM Fleet Rotation & DH2 Inbound Routing)
     const phones = accounts.map((a: any) => a.phoneNumber);
     expect(phones).toContain(PRIMARY_MASTER_PHONE);
     expect(phones).toContain('+971503869886');
-    expect(phones).toContain('+971505110636');
+    expect(phones).toContain('+971505760056');
     expect(phones).toContain('+971589969886');
     expect(phones).toContain('+971553633595');
     expect(lindaMultiSimPool.getHunterPoolAccounts()).toHaveLength(9);
@@ -79,7 +79,7 @@ describe('LindaMultiSimPoolService (10-SIM Fleet Rotation & DH2 Inbound Routing)
 
   it('skips SIMs in cooldown when selecting getBestConnectedEngine', () => {
     const simA = '+971503869886';
-    const simB = '+971505110636';
+    const simB = '+971505760056';
     const poolAny = lindaMultiSimPool as any;
     const origGet = poolAny.getEngineForAccount.bind(poolAny);
     const mockEngineA = { isConnected: () => true };

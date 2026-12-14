@@ -46,9 +46,9 @@ export interface WhatsAppAuditTargetLine {
 export const LIVE_WHATSAPP_AUDIT_LINES: WhatsAppAuditTargetLine[] = [
   {
     accountId: 'sim-03-hunter',
-    phoneNumber: '+971505110636',
+    phoneNumber: '+971505760056',
     role: 'MASTER',
-    sessionName: 'session-971505110636',
+    sessionName: 'session-971505760056',
   },
   {
     accountId: 'sim-04-hunter',

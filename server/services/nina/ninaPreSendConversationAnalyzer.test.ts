@@ -31,7 +31,7 @@ describe('ninaPreSendConversationAnalyzer — Live Chat History Decision Gate', 
     const res = analyzeConversationThreads(
       [
         {
-          simPhone: '+971505110636',
+          simPhone: '+971505760056',
           messages: [{ body: 'توقف عن الإرسال بعت الفيلا', isFromMe: false, timestamp: daysAgo(60) }],
         },
       ],

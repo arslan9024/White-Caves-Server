@@ -53,7 +53,7 @@ export async function runDamacDryRun(clients: any, acm: any) {
 
   const sampleLead = {
     name: 'Hassan Al Shamsi',
-    phone: '+971505110636',
+    phone: '+971505760056',
     community: 'Damac Hills 2',
     unit: 'Amazon Cluster Villa 12',
   };

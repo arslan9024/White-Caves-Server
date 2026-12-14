@@ -57,11 +57,11 @@ export function analyzeConversationAndPromoteHeat(
   if (hotSignals.length > 0) {
     candidate = 'HOT';
     reason = `Negotiation or transaction document signal detected (${hotSignals.join(', ')}).`;
-    nextAction = 'Escalate to master account (+971 50 511 0636) & book DH2 viewing.';
+    nextAction = 'Escalate on Primary Master (+971505760056) & request/verify KYC + DLD docs.';
   } else if (warmSignals.length > 0) {
     candidate = 'WARM';
-    reason = `Actionable property/work details shared (${warmSignals.join(', ')}).`;
-    nextAction = 'Qualify viewing slot and offer terms.';
+    reason = `Actionable property/requirement details shared (${warmSignals.join(', ')}).`;
+    nextAction = 'Shift immediately to Primary Master (+971505760056) & halt Hunter SIM outreach.';
   }
 
   // Monotonic promotion: never downgrade

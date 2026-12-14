@@ -199,10 +199,10 @@ export const WHATSAPP_BOTS: Record<string, BotConfig> = {
     displayName: 'Master 971551105099',
     createdAt: '2026-10-30',
   }),
-  master_971505110636: createBot({
-    id: 'master_971505110636',
-    phoneNumber: '+971505110636',
-    displayName: 'Master 971505110636',
+  master_971505760056: createBot({
+    id: 'master_971505760056',
+    phoneNumber: '+971505760056',
+    displayName: 'Master 971505760056',
     createdAt: '2026-10-31',
   }),
 };

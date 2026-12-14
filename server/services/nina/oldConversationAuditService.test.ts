@@ -18,7 +18,7 @@ describe('oldConversationAuditService', () => {
     });
 
     it('scores WARM intent when maybe/details keywords appear', () => {
-      const finding = scoreConversationTranscript('971505110636', [
+      const finding = scoreConversationTranscript('971505760056', [
         { body: 'Maybe next month, send details please', isFromMe: false },
       ]);
       expect(finding.intent).toBe('WARM');

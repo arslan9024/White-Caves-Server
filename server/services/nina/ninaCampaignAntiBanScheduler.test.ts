@@ -23,7 +23,7 @@ describe('NinaCampaignAntiBanScheduler — Full Fleet Anti-Ban Staging', () => {
     expect(NINA_HUNTER_FLEET.length).toBe(7);
     const phones = NINA_HUNTER_FLEET.map((a: any) => a.phoneNumber);
     expect(phones).toContain('+971505760056'); // Primary Master
-    expect(phones).toContain('+971505110636'); // SIM 03
+    expect(phones).toContain('+971505760056'); // SIM 03
     expect(phones).toContain('+971563616136'); // Master 11
     expect(phones).toContain('+971589969886'); // SIM 04
     expect(phones).toContain('+971559156636'); // SIM 06

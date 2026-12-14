@@ -1,14 +1,14 @@
 /**
  * Channel-Isolated WhatsApp Policy (AEG-046)
  * Linda (whatsapp-web.js) NEVER uses Meta 24h template locks.
- * Zoe WABA (+971 50 511 0636 Official Cloud API) enforces Meta 24h window + template fallback.
+ * Zoe WABA (+971 50 576 0056 Official Cloud API) enforces Meta 24h window + template fallback.
  */
 
 export type WhatsAppChannel = 'LINDA_WEB' | 'ZOE_WABA';
 
 export type WabaTemplateName = 'viewing_reminder' | 'rera_renewal_alert' | 'unit_match_update';
 
-export const ZOE_WABA_NUMBER = '+971 50 511 0636' as const;
+export const ZOE_WABA_NUMBER = '+971 50 576 0056' as const;
 export const META_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 export interface ChannelDispatchDecision {

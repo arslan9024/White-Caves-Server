@@ -18,7 +18,7 @@ export const COMPANY_CONFIG = {
   RERA_ORN: readEnvStr('RERA_ORN', '44483'),
   DET_LICENSE: readEnvStr('DET_LICENSE', '1388443'),
   FTA_VAT_RATE: readEnvNum('FTA_VAT_RATE', 0.05),
-  WHATSAPP_NUMBER: readEnvStr('NEXT_PUBLIC_WHATSAPP_NUMBER', '971505110636'),
+  WHATSAPP_NUMBER: readEnvStr('NEXT_PUBLIC_WHATSAPP_NUMBER', '971505760056'),
   CANONICAL_DOMAINS: {
     WEB: readEnvStr('NEXT_PUBLIC_WEB_URL', 'https://whitecaves.com'),
     CRM: readEnvStr('VITE_CRM_URL', 'https://crm.whitecaves.com'),

@@ -323,13 +323,13 @@
       "createdAt": "2026-10-30",
       "lastSync": null
     },
-    "master_971505110636": {
-      "id": "master_971505110636",
-      "phoneNumber": "+971505110636",
-      "displayName": "Master Account 3 (+971505110636)",
-      "description": "Master Account - +971505110636",
+    "master_971505760056": {
+      "id": "master_971505760056",
+      "phoneNumber": "+971505760056",
+      "displayName": "Master Account 3 (+971505760056)",
+      "description": "Master Account - +971505760056",
       "role": "master",
-      "sessionPath": "sessions/session-971505110636",
+      "sessionPath": "sessions/session-971505760056",
       "enabled": true,
       "features": {
         "messaging": true,

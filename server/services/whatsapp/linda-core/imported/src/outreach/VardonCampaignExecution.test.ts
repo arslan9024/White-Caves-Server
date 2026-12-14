@@ -218,13 +218,13 @@ describe('Vardon Campaign & WhatsApp Multi-Account Dispatch Suite', () => {
 
     const msg = {
       from: '971505760056@c.us',
-      body: '!pair +971505110636 Agent2',
+      body: '!pair +971505760056 Agent2',
       reply: async (text) => { sentMessages.push({ to: 'reply', text }); },
     };
 
     const handled = await linkingService.handleMessage(msg, mockPrimaryClient, '+971505760056');
     expect(handled).toBe(true);
-    expect(accounts.has('+971505110636')).toBe(true);
+    expect(accounts.has('+971505760056')).toBe(true);
     expect(sentMessages.some((m: any) => m.text.includes('ABCD-1234'))).toBe(true);
   });
 

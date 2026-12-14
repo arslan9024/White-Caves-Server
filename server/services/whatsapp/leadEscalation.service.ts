@@ -7,7 +7,7 @@ import { db as prisma } from '../../db';
 import { maskPhoneForLog } from '../ai/phoneNormalizer.fp';
 
 export const MASTER_SIM_ID = 'SIM_1_MASTER';
-export const MASTER_SIM_PHONE = '+971505110636';
+export const MASTER_SIM_PHONE = '+971505760056';
 
 export interface EscalationResult {
   leadId: string;
@@ -19,7 +19,7 @@ export interface EscalationResult {
 
 export class LeadEscalationService {
   /**
-   * Escalates a HOT or DEAL lead to the Primary Master Account (+971505110636),
+   * Escalates a HOT or DEAL lead to the Primary Master Account (+971505760056),
    * preserving originSimId for attribution and muting secondary outreach SIMs.
    */
   async escalateToMaster(

@@ -42,7 +42,7 @@ export const DEGREE_HIERARCHY = {
 export const INTERVIEW_DURATION_MINUTES = 45;
 export const DEFAULT_EDUCATION_SCORE = 40;
 export const RESUME_CACHE_TTL_MS = 3600000;
-export const WHATSAPP_NUMBER = '+971505110636';
+export const WHATSAPP_NUMBER = '+971505760056';
 
 export default {
   SCORE_THRESHOLDS,

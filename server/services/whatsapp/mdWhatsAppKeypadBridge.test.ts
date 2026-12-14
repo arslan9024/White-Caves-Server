@@ -29,9 +29,9 @@ describe('handleMdWhatsAppCommand', () => {
 
   it('handles pair <phone> from MD with device-suffixed jid', async () => {
     const engine = fakeEngine();
-    const handled = await handleMdWhatsAppCommand(engine, '971503869886:14@c.us', 'pair 0505110636');
+    const handled = await handleMdWhatsAppCommand(engine, '971503869886:14@c.us', 'pair 0505760056');
     expect(handled).toBe(true);
-    expect(engine.sendMessage).toHaveBeenCalledWith('971503869886:14@c.us', 'CODE for 0505110636');
+    expect(engine.sendMessage).toHaveBeenCalledWith('971503869886:14@c.us', 'CODE for 0505760056');
   });
 
   it('ignores non-MD senders (left for Linda)', async () => {

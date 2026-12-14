@@ -18,7 +18,7 @@
  *
  * Live Active Fleet (7 accounts with live LevelDB sessions > 1 GB):
  *   session-971505760056  ~ 80 MB  (Primary Master + Hunter)
- *   session-971505110636  ~100 MB  (Hunter SIM 03)
+ *   session-971505760056  ~100 MB  (Hunter SIM 03)
  *   session-971563616136  ~ 70 MB  (Master-11 / Hunter)
  *   session-971589969886  ~ 70 MB  (Hunter SIM 04)
  *   session-971559156636  ~ 32 MB  (Hunter SIM 06)
@@ -58,10 +58,10 @@ export const NINA_HUNTER_FLEET: HunterAccount[] = [
   },
   {
     id: 'sim-03-hunter',
-    phoneNumber: '+971505110636',
-    digits: '971505110636',
+    phoneNumber: '+971505760056',
+    digits: '971505760056',
     displayName: 'Hunter SIM 03 — DH2 Discovery',
-    sessionName: 'session-971505110636',
+    sessionName: 'session-971505760056',
     isPrimaryMaster: false,
     sessionSizeKB: 101338,
     hourlyCap: 18,

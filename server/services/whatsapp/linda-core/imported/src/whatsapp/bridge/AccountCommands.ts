@@ -48,7 +48,7 @@ export const accountCommands = {
     let [target, phone, ...nameParts] = args;
     let name = nameParts.join(' ').trim();
 
-    // Support: linda add +971505110636 [name] or linda link +971505110636 [name]
+    // Support: linda add +971505760056 [name] or linda link +971505760056 [name]
     if (String(target).startsWith('+') || /^\d{10,15}$/.test(target)) {
       phone = target;
       target = 'master';
