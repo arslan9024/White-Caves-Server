@@ -11,8 +11,15 @@ export interface DealSnapshot extends DealApprovalState {
   readonly status: 'DRAFT' | 'PENDING_APPROVAL' | 'READY_FOR_DLD' | 'COMPLETED';
 }
 
+export interface DealEvent {
+  readonly type: 'STEP_APPROVED' | 'DEAL_COMPLETED';
+  readonly dealId: string;
+  readonly step?: string;
+}
+
 export class DealAggregate {
   private state: DealSnapshot;
+  private readonly outbox: DealEvent[] = [];
 
   constructor(dealId: string, track: DealTrack) {
     this.state = Object.freeze({
@@ -70,6 +77,11 @@ export class DealAggregate {
       throw new Error(`DEAL_ERR:BLOCKED_BY_${pending}`);
     }
     this.state = Object.freeze({ ...this.state, status: 'COMPLETED' });
+    this.outbox.push({ type: 'DEAL_COMPLETED', dealId: this.state.dealId });
     return this.state;
+  }
+
+  public pullEvents(): readonly DealEvent[] {
+    return this.outbox.splice(0, this.outbox.length);
   }
 }
