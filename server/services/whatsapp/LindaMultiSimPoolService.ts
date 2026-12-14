@@ -1,4 +1,5 @@
 import { evaluateRealTimeCoaching, routeLeadDynamically } from '../nina/ninaIntelligence.js';
+import { isProcessableLeadMessage } from './whatsappJidGuard.fp.js';
 import { executeLindaOutreachHelper } from './lindaCampaignExecutor.js';
 import { handleInboundWhatsAppMessage } from './lindaInboundHandler.js';
 import { getWhatsAppEngine, WhatsAppEngine } from './WhatsAppEngine.js';
@@ -136,8 +137,11 @@ class LindaMultiSimPoolService {
         const msg = err instanceof Error ? err.message : String(err ?? 'SEND_ERROR');
         simFleetOrchestrator.markFailure(digits, msg);
       });
-      engine.on('message', (msg: { id?: string; from?: string; body?: string; isFromMe?: boolean; senderPhone?: string }) => {
-        if (!msg.isFromMe && msg.from && msg.body) {
+      engine.on('message', (msg: { id?: string; from?: string; body?: string; isFromMe?: boolean; isStatus?: boolean; senderPhone?: string }) => {
+        if (!isProcessableLeadMessage({ from: msg.from, isStatus: msg.isStatus, fromMe: msg.isFromMe })) {
+          return;
+        }
+        if (msg.from && msg.body) {
           void this.handleInboundWhatsAppMessage(account, msg.from, msg.body, msg.senderPhone, msg.id).catch((err: unknown) =>
             log.warn('Inbound WhatsApp routing error', err)
           );
@@ -157,6 +161,9 @@ class LindaMultiSimPoolService {
     senderPhone?: string,
     msgId?: string
   ) {
+    if (!isProcessableLeadMessage({ from })) {
+      return;
+    }
     const coaching = evaluateRealTimeCoaching({
       leadId: from,
       currentAgentRole: 'CAMPAIGN_RUNNER',
