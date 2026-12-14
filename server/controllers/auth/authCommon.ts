@@ -247,26 +247,23 @@ export const checkIpLockout = async (
 ): Promise<{ locked: boolean; retryAfterSeconds: number; failureCount: number }> => {
   if (!ip || ip === 'unknown') return { locked: false, retryAfterSeconds: 0, failureCount: 0 };
   const since = new Date(Date.now() - LOGIN_LOCKOUT_WINDOW_MINUTES * 60 * 1000);
-  const failureCount = await prisma.activity.count({
+  const recentFailures = await prisma.activity.findMany({
     where: {
       type: 'system',
       action: 'login_failed',
       createdAt: { gte: since },
-      metadata: { path: ['ip'], equals: ip } as Prisma.JsonFilter,
     },
+    select: { metadata: true, createdAt: true },
+    orderBy: { createdAt: 'asc' },
   });
+  const matchingFailures = recentFailures.filter(
+    row => (row.metadata as Record<string, unknown> | null)?.ip === ip
+  );
+  const failureCount = matchingFailures.length;
   if (failureCount < LOGIN_IP_LOCKOUT_THRESHOLD) {
     return { locked: false, retryAfterSeconds: 0, failureCount };
   }
-  const oldest = await prisma.activity.findFirst({
-    where: {
-      type: 'system',
-      action: 'login_failed',
-      createdAt: { gte: since },
-      metadata: { path: ['ip'], equals: ip } as Prisma.JsonFilter,
-    },
-    orderBy: { createdAt: 'asc' },
-  });
+  const oldest = matchingFailures[0] ?? null;
   const baseTs = oldest?.createdAt?.getTime?.() ?? Date.now();
   const unlockAt = baseTs + LOGIN_LOCKOUT_WINDOW_MINUTES * 60 * 1000;
   const retryAfterSeconds = Math.max(1, Math.ceil((unlockAt - Date.now()) / 1000));
