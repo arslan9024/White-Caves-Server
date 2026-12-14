@@ -15,6 +15,7 @@ import { strictLimiter } from '../middleware/rateLimiter.js';
 
 // Route imports (ESM-compatible)
 import leadsRoutes from './leads.js';
+import leadMigrationRoutes from './leadMigration.routes.js';
 import { leadSyncRouter } from './leadSync.routes.js';
 import propertiesRoutes from './properties.js';
 import syndicationRoutes from './syndication.js';
@@ -139,6 +140,7 @@ export function mountDomainRoutes(app: Express): void {
   // Portal syndication API (Property Finder / Bayut queueing & /api/feeds/portals.xml)
   app.use('/api/syndication', syndicationRoutes);
   app.use('/api/feeds', syndicationRoutes);
+  app.use('/api/leads/migration', leadMigrationRoutes);
   app.use('/api/audit', auditRoutes);
 
   // Agents API
