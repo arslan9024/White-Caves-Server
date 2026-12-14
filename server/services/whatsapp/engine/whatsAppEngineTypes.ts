@@ -32,6 +32,7 @@ export enum WhatsAppEngineStatus {
   READY = 'READY',
   RECONNECTING = 'RECONNECTING',
   PAIRING_REQUIRED = 'PAIRING_REQUIRED',
+  UNPAIRED = 'UNPAIRED',
   ERROR = 'ERROR',
 }
 

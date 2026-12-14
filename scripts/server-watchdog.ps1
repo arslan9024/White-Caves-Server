@@ -1,6 +1,6 @@
 param(
   [ValidateRange(1, 65535)]
-  [int]$Port = 5001,
+  [int]$Port = 5000,
   [ValidateRange(1, 3600)]
   [int]$CheckIntervalSec = 30,
   [ValidateRange(5, 600)]

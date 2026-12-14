@@ -1,5 +1,5 @@
 $ErrorActionPreference = "SilentlyContinue"
-$Port = 5001
+$Port = 5000
 $LogPath = Join-Path $PSScriptRoot "..\server-dev.log"
 
 $isUp = (Test-NetConnection -ComputerName "127.0.0.1" -Port $Port -InformationLevel Quiet)

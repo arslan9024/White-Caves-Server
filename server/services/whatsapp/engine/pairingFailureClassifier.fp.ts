@@ -33,21 +33,21 @@ export function classifyPairingFailure(reasonOrError: unknown): PairingFailureCl
     };
   }
 
-  if (lower.includes('banned') || lower.includes('restricted') || lower.includes('auth_failure') || lower.includes('auth failure')) {
+  if (lower.includes('banned') || lower.includes('restricted')) {
     return {
       kind: 'BANNED',
       shouldHaltReconnect: true,
       targetStatus: WhatsAppEngineStatus.ERROR,
-      userMessage: 'WhatsApp authentication failure or account restriction detected.',
+      userMessage: 'WhatsApp account restriction or ban detected.',
     };
   }
 
-  if (/401|logged[_\s-]?out|unpaired|logout/i.test(raw)) {
+  if (/401|logged[_\s-]?out|unpaired|logout|navigation|auth[_\s-]?failure/i.test(raw)) {
     return {
       kind: 'LOGOUT_401',
       shouldHaltReconnect: true,
-      targetStatus: WhatsAppEngineStatus.PAIRING_REQUIRED,
-      userMessage: 'Session logged out or unpaired (401). Fresh pairing required.',
+      targetStatus: WhatsAppEngineStatus.UNPAIRED,
+      userMessage: 'Session logged out or unlinked. Fresh pairing required.',
     };
   }
 

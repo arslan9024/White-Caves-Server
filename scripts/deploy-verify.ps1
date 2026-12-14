@@ -1,7 +1,7 @@
 # scripts/deploy-verify.ps1 (< 350 lines | AEGIS V6.0 Production Guard)
 $ErrorActionPreference = 'Stop'
 $PrevCommit = git rev-parse HEAD
-$HealthUrl = 'http://127.0.0.1:5001/api/aegis/health'
+$HealthUrl = 'http://127.0.0.1:5000/api/aegis/health'
 
 function Invoke-Rollback {
   param([string]$Reason)
@@ -33,7 +33,7 @@ try {
         break
       }
     } catch {
-      Write-Host "Waiting for :5001 health ($i/15)..."
+      Write-Host "Waiting for :5000 health ($i/15)..."
     }
   }
 
@@ -41,7 +41,7 @@ try {
     Invoke-Rollback -Reason 'Health endpoint failed to reach HEALTHY within 30s'
   }
 
-  Write-Host 'AEGIS V6.0 Deploy Verified: :5001 + Aurora Gate + PM2 ONLINE.'
+  Write-Host 'AEGIS V6.0 Deploy Verified: :5000 + Aurora Gate + PM2 ONLINE.'
 } catch {
   Invoke-Rollback -Reason $_.Exception.Message
 }

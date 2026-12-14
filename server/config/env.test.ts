@@ -46,9 +46,9 @@ describe('server/config/env', () => {
 
   // ─── PORT ─────────────────────────────────────────────────────────
   describe('PORT', () => {
-    it('defaults to 5001 when not set', async () => {
+    it('defaults to 5000 when not set', async () => {
       const env = await importEnvFresh();
-      expect(env.PORT).toBe(5001);
+      expect(env.PORT).toBe(5000);
     });
 
     it('parses PORT from environment', async () => {

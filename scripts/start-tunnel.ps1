@@ -2,7 +2,7 @@ param(
   [ValidateSet('quick', 'named')]
   [string]$Mode = 'quick',
   [ValidateRange(1, 65535)]
-  [int]$Port = 5001,
+  [int]$Port = 5000,
   [ValidateRange(5, 600)]
   [int]$StartupTimeoutSec = 120,
   [ValidatePattern('^[a-zA-Z0-9-]+$')]

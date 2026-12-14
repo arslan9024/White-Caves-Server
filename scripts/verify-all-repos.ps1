@@ -18,12 +18,12 @@ foreach ($Repo in $Repos) {
   }
 }
 
-$Health = Invoke-RestMethod -Uri 'http://127.0.0.1:5001/api/aegis/health' -Method Get -TimeoutSec 5
+$Health = Invoke-RestMethod -Uri 'http://127.0.0.1:5000/api/aegis/health' -Method Get -TimeoutSec 5
 if ($Health.status -ne 'HEALTHY' -and $Health.status -ne 'PASS') {
   throw "SMOKE_FAIL:Server health is $($Health.status)"
 }
 
-$PublicPropsRaw = Invoke-WebRequest -Uri 'http://127.0.0.1:5001/api/public/properties' -UseBasicParsing -TimeoutSec 5
+$PublicPropsRaw = Invoke-WebRequest -Uri 'http://127.0.0.1:5000/api/public/properties' -UseBasicParsing -TimeoutSec 5
 foreach ($SecretKey in @('doorNumber', 'plotNumber', 'dewaPremiseNo', 'landlordPhone')) {
   if ($PublicPropsRaw.Content -match "`"$SecretKey`"") {
     throw "AEG_043_P_SMOKE_FAIL:Leaked $SecretKey on public endpoint"

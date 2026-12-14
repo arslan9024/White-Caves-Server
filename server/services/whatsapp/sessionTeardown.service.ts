@@ -4,32 +4,64 @@ import { join } from 'node:path';
 
 export interface ActiveClientHandle {
   destroy(): Promise<void>;
+  pupBrowser?: { process?: () => { pid?: number } | null } | null;
 }
 
 const LOCK_FILES = ['SingletonLock', 'SingletonCookie', 'SingletonSocket'] as const;
+const TEARDOWN_TIMEOUT_MS = 5000;
 
 export class SessionTeardownService {
   constructor(private readonly authBaseDir = '.wwebjs_auth') {}
 
-  public async teardown(simId: string, activeClient?: ActiveClientHandle | null): Promise<void> {
-    if (activeClient) {
-      try {
-        await activeClient.destroy();
-      } catch {
-        // Ignore teardown errors on already-closed browser instances
-      }
+  public async teardown(
+    simId: string,
+    activeClient?: ActiveClientHandle | null,
+    deleteSessionDir = false
+  ): Promise<{ fastPath: boolean }> {
+    const sessionDir = join(this.authBaseDir, `session-${simId}`);
+    const hasSessionDir = existsSync(sessionDir);
+
+    // Fast-path return when no prior session/client exists (critical for first-time pairing)
+    if (!activeClient && !hasSessionDir) {
+      return { fastPath: true };
     }
 
-    const sessionDir = join(this.authBaseDir, `session-${simId}`);
-    for (const lockFile of LOCK_FILES) {
-      const target = join(sessionDir, lockFile);
-      if (existsSync(target)) {
+    if (activeClient) {
+      const pid = activeClient.pupBrowser?.process?.()?.pid;
+      await Promise.race([
+        activeClient.destroy().catch(() => undefined),
+        new Promise<void>(resolve => setTimeout(resolve, TEARDOWN_TIMEOUT_MS)),
+      ]);
+      if (typeof pid === 'number' && pid > 0) {
         try {
-          rmSync(target, { force: true });
+          process.kill(pid, 'SIGKILL');
         } catch {
-          // Best-effort lock cleanup
+          // Process already exited
         }
       }
     }
+
+    if (hasSessionDir) {
+      for (const lockFile of LOCK_FILES) {
+        const target = join(sessionDir, lockFile);
+        if (existsSync(target)) {
+          try {
+            rmSync(target, { force: true });
+          } catch {
+            // Best-effort lock cleanup
+          }
+        }
+      }
+
+      if (deleteSessionDir) {
+        try {
+          rmSync(sessionDir, { recursive: true, force: true });
+        } catch {
+          // Best-effort stale session directory cleanup
+        }
+      }
+    }
+
+    return { fastPath: false };
   }
 }

@@ -15,9 +15,11 @@ import { lindaMultiSimPool, normalizePhoneDigits } from '../services/whatsapp/Li
 import { loadPoolAccountsConfig } from '../services/whatsapp/lindaPoolAccountsConfig.js';
 import { sessionVaultService } from '../services/whatsapp/recovery/sessionVault.service.js';
 import { verifyAuthBackupSnapshot } from '../services/whatsapp/recovery/authBackupVerifier.fp.js';
+import { pairingHandshakeService } from '../services/whatsapp/pairingHandshake.service.js';
+import { mapPairingError, validatePairingPayload } from '../services/whatsapp/pairingPayload.fp.js';
+import { getSocketServer } from '../services/socketServer.js';
 import { fleetTelemetryBroadcaster } from '../services/whatsapp/fleet/fleetTelemetryBroadcaster.service.js';
 import { fleetSimCrudService } from '../services/whatsapp/fleet/fleetSimCrud.service.js';
-import { fleetReconnectService } from '../services/whatsapp/fleetReconnect.service.js';
 import {
   isSimUnderReview,
   maskPhoneLast4,
@@ -302,30 +304,57 @@ router.patch('/:simId', handleUpdateSim);
 router.put('/:simId', handleUpdateSim);
 
 /**
- * POST /api/whatsapp/fleet/:simId/reconnect
- * Teardown-first reconnect: closes dead browser, cleans stale Chromium Singleton* locks,
- * re-initializes client, transitions to AUTH_EXPIRED/PAIRING if unlinked, and snapshots vault on READY.
+ * POST /api/whatsapp/fleet/:simId/reconnect and POST /api/whatsapp/fleet/:simId/pair
+ * Teardown-first handshake: initializes LocalAuth client, waits for qr-ready barrier,
+ * returns { simId, status, method, code, qr, expiresAt } directly and emits via Socket.io.
  */
-router.post('/:simId/reconnect', async (req: Request, res: Response) => {
+const handleFleetPairOrReconnect = async (req: Request, res: Response): Promise<void> => {
   const simId = String(req.params.simId ?? '').trim();
-  if (!simId) {
-    res.status(400).json({ success: false, error: 'simId is required' });
+  const validation = validatePairingPayload({
+    simId,
+    phone: typeof req.body?.phone === 'string' ? req.body.phone : undefined,
+    method: typeof req.body?.method === 'string' ? req.body.method : 'code',
+    forceFreshPair: Boolean(req.body?.forceFreshPair),
+  });
+
+  if (!validation.ok) {
+    res.status(validation.error.status).json({
+      success: false,
+      error: validation.error.message,
+      code: validation.error.code,
+    });
     return;
   }
-  const forceFreshPair = Boolean(req.body?.forceFreshPair);
-  const result = await fleetReconnectService.reconnectSim(
-    simId,
-    LINDA_SESSIONS_PATH,
-    {
-      reinitialize: async ({ forceFreshPair: force }) => {
-        if (force) return { ready: false, phoneUnlinked: true };
-        return { ready: true, phoneUnlinked: false };
+
+  const { digits, method, forceFreshPair } = validation.value;
+  try {
+    const io = getSocketServer()?.getIO();
+    const result = await pairingHandshakeService.startHandshake({
+      simId,
+      digits,
+      method,
+      forceFreshPair,
+      emitSocket: (event, payload) => {
+        (io as unknown as { emit?: (ev: string, data: unknown) => void })?.emit?.(event, payload);
       },
-      snapshotVault: async () => true,
-    },
-    { forceFreshPair },
-  );
-  res.status(result.error ? 409 : 200).json({ success: !result.error, data: result });
-});
+    });
+    res.status(200).json({
+      success: true,
+      ...result,
+      data: result,
+    });
+  } catch (err) {
+    const mapped = mapPairingError(err);
+    res.status(mapped.status).json({
+      success: false,
+      error: mapped.message,
+      code: mapped.code,
+      retryAfterSeconds: mapped.retryAfterSeconds,
+    });
+  }
+};
+
+router.post('/:simId/reconnect', handleFleetPairOrReconnect);
+router.post('/:simId/pair', handleFleetPairOrReconnect);
 
 export default router;

@@ -50,7 +50,7 @@ if (!isTestRuntime) {
 }
 
 // ─── Server ──────────────────────────────────────────────────────────────
-export const PORT = parseInt(process.env.PORT || '5001', 10);
+export const PORT = parseInt(process.env.PORT || '5000', 10);
 export const NODE_ENV = process.env.NODE_ENV || 'development';
 export const IS_PRODUCTION = NODE_ENV === 'production';
 

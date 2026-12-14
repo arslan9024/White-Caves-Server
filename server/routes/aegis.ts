@@ -125,7 +125,7 @@ router.get('/telemetry', async (_req: Request, res: Response) => {
     tunnelGuard: {
       watchdogScript: 'scripts/server-watchdog.ps1',
       tunnelScript: 'scripts/start-tunnel.ps1',
-      monitoredPort: 5001,
+      monitoredPort: 5000,
       tunnelStatus: 'GUARDED',
     },
   };
