@@ -29,6 +29,9 @@ import complianceRoutes from './compliance.js';
 import crmRoutes from './crm.js';
 import nadiaRoutes from './nadia.js';
 import { whatsappMasterRouter } from './whatsappMaster.routes.js';
+import hotDealIntakeRoutes from './hotDealIntake.routes.js';
+import maryInventoryApprovalRoutes from './maryInventoryApproval.routes.js';
+import zohoFinanceSyncRoutes from './zohoFinanceSync.routes.js';
 import whatsappRecoveryRoutes from './whatsappRecovery.routes.js';
 import whatsappFleetControlRoutes from './whatsappFleetControl.routes.js';
 import lindaRoutes from './linda.js';
@@ -197,6 +200,9 @@ export function mountDomainRoutes(app: Express): void {
 
   // W24-006: Broadcast Campaigns
   app.use('/api/whatsapp/master', whatsappMasterRouter);
+  app.use('/api/whatsapp/hot-deals', hotDealIntakeRoutes);
+  app.use('/api', maryInventoryApprovalRoutes);
+  app.use('/api/finance', zohoFinanceSyncRoutes);
   app.use('/api/whatsapp/sessions', whatsappRecoveryRoutes);
   app.use('/api/whatsapp/fleet', whatsappFleetControlRoutes);
   app.use('/api/whatsapp', whatsappRouter);
