@@ -9,6 +9,8 @@
  * dewaPremiseNo, and owner contacts from syndicated XML.
  */
 
+import { evaluateTrakheesiPermit, maskListingId } from '../compliance/trakheesiGate.fp.js';
+
 export type ListingForFeed = {
   id: string;
   trakheesiPermit: string;
@@ -44,9 +46,16 @@ export function isEligibleForFeed(
   asOf?: Date,
 ): boolean {
   if (listing.status !== 'AVAILABLE') return false;
-  const expiry = new Date(listing.trakheesiExpiresAt);
-  const now = asOf ?? new Date();
-  return expiry.getTime() - now.getTime() > 24 * 60 * 60 * 1000;
+  const gate = evaluateTrakheesiPermit(
+    {
+      id: listing.id,
+      title: listing.titleEn,
+      trakheesiPermitNo: listing.trakheesiPermit,
+      trakheesiExpiryDate: listing.trakheesiExpiresAt,
+    },
+    asOf ?? new Date(),
+  );
+  return gate.allowed;
 }
 
 /**
@@ -118,7 +127,15 @@ export function generatePortalXmlFeed(
   listings: ListingForFeed[],
   asOf?: Date,
 ): string {
-  const eligible = listings.filter((l: any) => isEligibleForFeed(l, asOf));
+  const excludedIds: string[] = [];
+  const eligible = listings.filter((l) => {
+    const ok = isEligibleForFeed(l, asOf);
+    if (!ok) excludedIds.push(maskListingId(l.id));
+    return ok;
+  });
+  if (excludedIds.length > 0) {
+    console.warn(`[TrakheesiGate] Excluded ${excludedIds.length} listing(s) from portal XML: ${excludedIds.join(', ')}`);
+  }
   const propertyNodes = eligible.map(buildPropertyNode).join('\n');
 
   return `<?xml version="1.0" encoding="UTF-8"?>

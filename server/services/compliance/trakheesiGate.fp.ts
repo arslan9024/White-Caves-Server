@@ -16,7 +16,7 @@ export interface TrakheesiGateAlert {
   listingId: string;
   title: string;
   permitNo: string | null;
-  reason: 'MISSING_PERMIT' | 'EXPIRED_PERMIT' | 'RERA_90_DAY_RENEWAL_DUE';
+  reason: 'MISSING_PERMIT' | 'EXPIRED_PERMIT' | 'TRAKHEESI_14_DAY_EXPIRY_DUE' | 'RERA_90_DAY_RENEWAL_DUE';
   daysRemaining: number | null;
 }
 
@@ -27,7 +27,23 @@ export interface TrakheesiGateResult<T extends TrakheesiListingInput> {
 }
 
 const MS_PER_DAY = 86_400_000;
+const TRAKHEESI_WARNING_WINDOW_DAYS = 14;
 const RERA_RENEWAL_WINDOW_DAYS = 90;
+
+export function getDubaiDateKey(date: Date = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Dubai',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date);
+}
+
+export function maskListingId(id: string): string {
+  const trimmed = id.trim();
+  if (trimmed.length <= 4) return '****';
+  return `***${trimmed.slice(-4)}`;
+}
 
 function toDateOrNull(value?: Date | string | null): Date | null {
   if (!value) return null;
@@ -78,6 +94,19 @@ export function evaluateTrakheesiPermit(
         title,
         permitNo,
         reason: 'EXPIRED_PERMIT',
+        daysRemaining,
+      },
+    };
+  }
+
+  if (daysRemaining <= TRAKHEESI_WARNING_WINDOW_DAYS) {
+    return {
+      allowed: true,
+      alert: {
+        listingId: listing.id,
+        title,
+        permitNo,
+        reason: 'TRAKHEESI_14_DAY_EXPIRY_DUE',
         daysRemaining,
       },
     };

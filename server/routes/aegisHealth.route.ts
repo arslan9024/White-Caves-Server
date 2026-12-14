@@ -1,6 +1,6 @@
 // server/routes/aegisHealth.route.ts (< 350 lines)
-import { runAuroraEulerGate } from '../src/aicc-sanctum/council/aurora/aurora.bench';
-import { optimizeViewingRoute, type GeoPoint } from '../src/aicc-sanctum/council/aurora/aurora.algo.fp';
+import { runAuroraEulerGate } from '../../src/aicc-sanctum/council/aurora/aurora.bench';
+import { optimizeViewingRoute, type GeoPoint } from '../../src/aicc-sanctum/council/aurora/aurora.algo.fp';
 
 export function handleGetAegisHealth() {
   const euler = runAuroraEulerGate();

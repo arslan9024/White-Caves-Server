@@ -75,7 +75,7 @@ export function buildLeadTags(roles: LeadRole[], cluster?: string | null, budget
   if (cluster && cluster.trim()) {
     tags.add(`cluster:${cluster.trim().toLowerCase().replace(/\s+/g, '_')}`);
   }
-  if (budget !== null) {
+  if (budget !== null && budget !== undefined) {
     const tier = budget >= 2_000_000 ? 'high_value' : budget >= 100_000 ? 'mid_tier' : 'standard';
     tags.add(`budget:${tier}`);
   }

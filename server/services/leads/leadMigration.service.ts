@@ -4,7 +4,7 @@
  * AEG-042 (<350 lines) | AEG-046 (OOP/FP)
  */
 
-import prisma from '../../lib/prisma.js';
+import { prisma } from '../../database.js';
 import {
   deduplicateHistoricalLeads,
   type NormalizedHistoricalLead,
@@ -14,35 +14,62 @@ import {
 export interface LeadMigrationSummary {
   totalInput: number;
   dedupedCount: number;
+  processed: number;
+  inserted: number;
   created: number;
   updated: number;
   skipped: number;
+  skippedDuplicates: number;
+  dryRun: boolean;
 }
 
 export class LeadMigrationService {
-  public async ingestBatch(rawLeads: RawHistoricalLead[]): Promise<LeadMigrationSummary> {
-    const normalized = deduplicateHistoricalLeads(rawLeads);
-    let created = 0;
-    let updated = 0;
-    let skipped = 0;
+  private isRunning = false;
 
-    for (const lead of normalized) {
-      const outcome = await this.upsertSingleLead(lead);
-      if (outcome === 'created') created += 1;
-      else if (outcome === 'updated') updated += 1;
-      else skipped += 1;
+  public async ingestBatch(
+    rawLeads: RawHistoricalLead[],
+    options: { dryRun?: boolean } = {},
+  ): Promise<LeadMigrationSummary> {
+    if (this.isRunning) {
+      throw new Error('Lead migration is already running');
     }
+    this.isRunning = true;
+    const dryRun = Boolean(options.dryRun);
 
-    return {
-      totalInput: rawLeads.length,
-      dedupedCount: normalized.length,
-      created,
-      updated,
-      skipped,
-    };
+    try {
+      const normalized = deduplicateHistoricalLeads(rawLeads);
+      const skippedDuplicates = Math.max(0, rawLeads.length - normalized.length);
+      let created = 0;
+      let updated = 0;
+      let skipped = 0;
+
+      for (const lead of normalized) {
+        const outcome = await this.upsertSingleLead(lead, dryRun);
+        if (outcome === 'created') created += 1;
+        else if (outcome === 'updated') updated += 1;
+        else skipped += 1;
+      }
+
+      return {
+        totalInput: rawLeads.length,
+        dedupedCount: normalized.length,
+        processed: normalized.length,
+        inserted: created,
+        created,
+        updated,
+        skipped,
+        skippedDuplicates,
+        dryRun,
+      };
+    } finally {
+      this.isRunning = false;
+    }
   }
 
-  private async upsertSingleLead(lead: NormalizedHistoricalLead): Promise<'created' | 'updated' | 'skipped'> {
+  private async upsertSingleLead(
+    lead: NormalizedHistoricalLead,
+    dryRun: boolean,
+  ): Promise<'created' | 'updated' | 'skipped'> {
     const orConditions: Array<{ phone?: string; email?: string }> = [];
     if (lead.phone) orConditions.push({ phone: lead.phone });
     if (lead.email) orConditions.push({ email: lead.email });
@@ -52,39 +79,43 @@ export class LeadMigrationService {
       : null;
 
     if (!existing) {
-      await prisma.lead.create({
-        data: {
-          name: lead.name,
-          phone: lead.phone,
-          tenantPhone: lead.roles.includes('TENANT') ? lead.phone : null,
-          email: lead.email,
-          roles: lead.roles,
-          budget: lead.budget,
-          budgetCurrency: lead.budgetCurrency,
-          community: lead.community,
-          tags: lead.tags,
-          legacyYear: lead.legacyYear,
-          source: lead.source,
-          notes: lead.notes,
-        },
-      });
+      if (!dryRun) {
+        await prisma.lead.create({
+          data: {
+            name: lead.name,
+            phone: lead.phone,
+            tenantPhone: lead.roles.includes('TENANT') ? lead.phone : null,
+            email: lead.email,
+            roles: lead.roles,
+            budget: lead.budget,
+            budgetCurrency: lead.budgetCurrency,
+            community: lead.community,
+            tags: lead.tags,
+            legacyYear: lead.legacyYear,
+            source: lead.source,
+            notes: lead.notes,
+          },
+        });
+      }
       return 'created';
     }
 
     const mergedRoles = Array.from(new Set([...(existing.roles ?? []), ...lead.roles]));
     const mergedTags = Array.from(new Set([...(existing.tags ?? []), ...lead.tags]));
 
-    await prisma.lead.update({
-      where: { id: existing.id },
-      data: {
-        roles: mergedRoles,
-        tags: mergedTags,
-        budget: existing.budget ?? lead.budget,
-        community: existing.community ?? lead.community,
-        email: existing.email ?? lead.email,
-        phone: existing.phone ?? lead.phone,
-      },
-    });
+    if (!dryRun) {
+      await prisma.lead.update({
+        where: { id: existing.id },
+        data: {
+          roles: mergedRoles,
+          tags: mergedTags,
+          budget: existing.budget ?? lead.budget,
+          community: existing.community ?? lead.community,
+          email: existing.email ?? lead.email,
+          phone: existing.phone ?? lead.phone,
+        },
+      });
+    }
     return 'updated';
   }
 }
