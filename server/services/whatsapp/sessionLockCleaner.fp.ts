@@ -1,16 +1,42 @@
 import fs from 'fs';
 import path from 'path';
+import {
+  CHROMIUM_LOCK_PATTERNS,
+  FLEET_RUNTIME_STATES,
+  type FleetRuntimeState,
+} from './fleetReconnect.constants.js';
 
-export const STALE_LOCK_FILENAMES = [
-  'SingletonLock',
-  'SingletonCookie',
-  'SingletonSocket',
-  'lockfile',
-] as const;
+export const STALE_LOCK_FILENAMES = CHROMIUM_LOCK_PATTERNS;
 
 export interface LockCleanResult {
   cleaned: string[];
   errors: string[];
+}
+
+export function buildSessionDirPath(authRoot: string, simId: string): string {
+  const safeId = simId.replace(/[^a-zA-Z0-9_-]/g, '');
+  return path.join(authRoot, `session-${safeId}`);
+}
+
+export function reconcileSimRuntimeState(params: {
+  dbPaired: boolean;
+  liveSocketReady: boolean;
+  phoneUnlinked: boolean;
+  underReview?: boolean;
+}): FleetRuntimeState {
+  if (params.underReview) {
+    return FLEET_RUNTIME_STATES.UNDER_REVIEW;
+  }
+  if (params.phoneUnlinked) {
+    return FLEET_RUNTIME_STATES.AUTH_EXPIRED;
+  }
+  if (params.liveSocketReady) {
+    return FLEET_RUNTIME_STATES.READY;
+  }
+  if (params.dbPaired) {
+    return FLEET_RUNTIME_STATES.PAIRED_STALE;
+  }
+  return FLEET_RUNTIME_STATES.DISCONNECTED;
 }
 
 export function isStaleLockFile(filename: string): boolean {
