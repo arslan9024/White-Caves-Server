@@ -32,6 +32,7 @@ import { whatsappMasterRouter } from './whatsappMaster.routes.js';
 import hotDealIntakeRoutes from './hotDealIntake.routes.js';
 import maryInventoryApprovalRoutes from './maryInventoryApproval.routes.js';
 import zohoFinanceSyncRoutes from './zohoFinanceSync.routes.js';
+import dh2ClusterDiscoveryRoutes from './dh2ClusterDiscovery.routes.js';
 import whatsappRecoveryRoutes from './whatsappRecovery.routes.js';
 import whatsappFleetControlRoutes from './whatsappFleetControl.routes.js';
 import lindaRoutes from './linda.js';
@@ -203,6 +204,7 @@ export function mountDomainRoutes(app: Express): void {
   app.use('/api/whatsapp/hot-deals', hotDealIntakeRoutes);
   app.use('/api', maryInventoryApprovalRoutes);
   app.use('/api/finance', zohoFinanceSyncRoutes);
+  app.use('/api/dh2', dh2ClusterDiscoveryRoutes);
   app.use('/api/whatsapp/sessions', whatsappRecoveryRoutes);
   app.use('/api/whatsapp/fleet', whatsappFleetControlRoutes);
   app.use('/api/whatsapp', whatsappRouter);
