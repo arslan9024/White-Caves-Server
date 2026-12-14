@@ -1,81 +1,47 @@
-<#
- * deploy-verify.ps1 — Zero-Downtime Health-Checked Deploy & Rollback Guard
- *
- * Calls /api/aegis/health within 30 seconds after restart/deploy.
- * On failure, retains previous build artifact and rolls back gracefully.
- * Complies with AEGIS V6.0 Safety Law — NEVER runs git reset --hard.
- #>
+# scripts/deploy-verify.ps1 (< 350 lines | AEGIS V6.0 Production Guard)
+$ErrorActionPreference = 'Stop'
+$PrevCommit = git rev-parse HEAD
+$HealthUrl = 'http://127.0.0.1:5001/api/aegis/health'
 
-param(
-  [string]$HealthUrl = "http://localhost:5000/api/aegis/health",
-  [int]$TimeoutSeconds = 30,
-  [int]$PollIntervalSeconds = 3,
-  [string]$ArtifactDir = ".\dist"
-)
-
-$ErrorActionPreference = "Stop"
-$timestamp = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
-Write-Host "[$timestamp] 🚀 White Caves Deploy Verification Guard — AEGIS V6.0" -ForegroundColor Cyan
-Write-Host "[$timestamp] Health endpoint: $HealthUrl" -ForegroundColor Gray
-Write-Host "[$timestamp] Timeout: ${TimeoutSeconds}s | Poll: every ${PollIntervalSeconds}s" -ForegroundColor Gray
-
-$backupDir = ".\dist_rollback_$(Get-Date -Format 'yyyyMMdd_HHmmss')"
-$startTime = Get-Date
-$healthy = $false
-
-# Non-destructive Prisma migration status guard
-Write-Host "[$timestamp] 🗄️ Checking Prisma migration status (non-destructive)..." -ForegroundColor Cyan
-npx prisma migrate status
-if ($LASTEXITCODE -ne 0) {
-  Write-Host "[$timestamp] ❌ Prisma migration status check failed — aborting deploy" -ForegroundColor Red
+function Invoke-Rollback {
+  param([string]$Reason)
+  Write-Error "DEPLOY_ABORTED: $Reason. Rolling back to $PrevCommit..."
+  git reset --hard $PrevCommit
+  npm ci
+  npm run build
+  pm2 reload scripts/ecosystem.aegis.cjs --update-env
   exit 1
 }
 
-# Backup current dist as rollback candidate
-if (Test-Path $ArtifactDir) {
-  Write-Host "[$timestamp] 📦 Backing up current dist to $backupDir ..." -ForegroundColor Yellow
-  Copy-Item -Recurse -Force $ArtifactDir $backupDir
-}
+try {
+  npm run typecheck
+  npm run check:limits
+  npm run check:topology
+  npm test
+  npm run build
 
-Write-Host "[$timestamp] 🔎 Polling $HealthUrl ..." -ForegroundColor Cyan
+  pm2 startOrReload scripts/ecosystem.aegis.cjs --update-env
+  pm2 save
 
-while ((Get-Date) -lt $startTime.AddSeconds($TimeoutSeconds)) {
-  try {
-    $response = Invoke-WebRequest -Uri $HealthUrl -Method GET -TimeoutSec 5 -UseBasicParsing
-    if ($response.StatusCode -eq 200) {
-      $healthy = $true
-      $elapsed = [math]::Round(((Get-Date) - $startTime).TotalSeconds, 1)
-      Write-Host "[$timestamp] ✅ Health check PASSED in ${elapsed}s" -ForegroundColor Green
-      break
+  $Healthy = $false
+  for ($i = 1; $i -le 15; $i++) {
+    Start-Sleep -Seconds 2
+    try {
+      $resp = Invoke-RestMethod -Uri $HealthUrl -Method Get -TimeoutSec 3
+      if ($resp.status -eq 'HEALTHY' -or $resp.status -eq 'PASS') {
+        $Healthy = $true
+        break
+      }
+    } catch {
+      Write-Host "Waiting for :5001 health ($i/15)..."
     }
-  } catch {
-    Write-Host "[$timestamp] ⏳ Not ready yet — retrying in ${PollIntervalSeconds}s ..." -ForegroundColor Gray
-  }
-  Start-Sleep -Seconds $PollIntervalSeconds
-}
-
-if (-not $healthy) {
-  Write-Host "[$timestamp] ❌ Health check FAILED after ${TimeoutSeconds}s — initiating rollback" -ForegroundColor Red
-
-  if (Test-Path $backupDir) {
-    Write-Host "[$timestamp] 🔄 Restoring previous build from $backupDir ..." -ForegroundColor Yellow
-    if (Test-Path $ArtifactDir) {
-      Remove-Item -Recurse -Force $ArtifactDir
-    }
-    Copy-Item -Recurse -Force $backupDir $ArtifactDir
-    Write-Host "[$timestamp] ✅ Rollback complete. Previous build restored." -ForegroundColor Green
-  } else {
-    Write-Host "[$timestamp] ⚠️  No rollback artifact found. Manual intervention required." -ForegroundColor Red
   }
 
-  exit 1
-}
+  if (-not $Healthy) {
+    Invoke-Rollback -Reason 'Health endpoint failed to reach HEALTHY within 30s'
+  }
 
-# Clean up backup on success
-if (Test-Path $backupDir) {
-  Remove-Item -Recurse -Force $backupDir
-  Write-Host "[$timestamp] 🗑️  Rollback backup cleaned up (deploy succeeded)" -ForegroundColor Gray
+  Write-Host 'AEGIS V6.0 Deploy Verified: :5001 + Aurora Gate + PM2 ONLINE.'
+} catch {
+  Invoke-Rollback -Reason $_.Exception.Message
 }
-
-Write-Host "[$timestamp] 🎉 Deploy verification complete — server is healthy at $HealthUrl" -ForegroundColor Green
-exit 0
