@@ -42,7 +42,7 @@ export function classifyPairingFailure(reasonOrError: unknown): PairingFailureCl
     };
   }
 
-  if (/401|logged[_\s-]?out|unpaired|logout|navigation|auth[_\s-]?failure/i.test(raw)) {
+  if (/401|logged[_\s-]?out|unpaired|logout|auth[_\s-]?failure/i.test(raw)) {
     return {
       kind: 'LOGOUT_401',
       shouldHaltReconnect: true,

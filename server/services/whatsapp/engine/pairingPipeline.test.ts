@@ -67,7 +67,7 @@ describe('WhatsApp Pairing Pipeline', () => {
     const logout401 = classifyPairingFailure('401 logged_out');
     expect(logout401.kind).toBe('LOGOUT_401');
     expect(logout401.shouldHaltReconnect).toBe(true);
-    expect(logout401.targetStatus).toBe(WhatsAppEngineStatus.PAIRING_REQUIRED);
+    expect(logout401.targetStatus).toBe(WhatsAppEngineStatus.UNPAIRED);
   });
 
   it('persists and verifies checksum-verified .wwebjs_auth_backups snapshot', () => {

@@ -1,0 +1,96 @@
+/**
+ * whatsappFleetControl.fp.ts — Pure validation, session ID normalization,
+ * and masked response formatters for WhatsApp SIM Fleet control routes.
+ * AEG-042 (<350 lines) | AEG-043-P (masked identifiers) | AEG-046 (OOP/FP)
+ */
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { LINDA_SESSIONS_PATH } from '../config/env.js';
+import { lindaMultiSimPool, normalizePhoneDigits } from '../services/whatsapp/LindaMultiSimPoolService.js';
+import { loadPoolAccountsConfig } from '../services/whatsapp/lindaPoolAccountsConfig.js';
+import { sessionVaultService } from '../services/whatsapp/recovery/sessionVault.service.js';
+import {
+  maskPhoneLast4,
+  resolveEffectiveSimStatus,
+  type FleetSimHealthEntry,
+} from '../services/whatsapp/fleet/fleetTelemetryPayload.fp.js';
+
+export function resolveFleetSessionId(simId: string): string {
+  const digits = normalizePhoneDigits(simId);
+  return simId.startsWith('session-') ? simId : `session-${digits}`;
+}
+
+export function buildCurrentFleetEntries(): FleetSimHealthEntry[] {
+  return loadPoolAccountsConfig().map((acc) => {
+    const digits = normalizePhoneDigits(acc.phoneNumber);
+    const vault = sessionVaultService.getVaultStatus(acc.sessionId || `session-${digits}`);
+    const generationCount = [vault.hasGolden, vault.hasPrevious, vault.hasLatest].filter(Boolean).length;
+    const inCooldown = lindaMultiSimPool.isSimInCooldown(acc.phoneNumber);
+    const masked = maskPhoneLast4(acc.phoneNumber);
+    return {
+      simId: masked,
+      maskedPhone: masked,
+      status: resolveEffectiveSimStatus(acc.phoneNumber, inCooldown ? 'DISCONNECTED' : 'READY'),
+      cooldownUntil: inCooldown ? new Date(Date.now() + 5 * 60_000).toISOString() : null,
+      dailyOutboundCount: 0,
+      consecutiveErrors: 0,
+      healthScore: inCooldown ? 70 : 100,
+      vault: {
+        lastSnapshotAt: vault.latest?.createdAt ?? vault.golden?.createdAt ?? null,
+        generationCount,
+        checksumValid: Boolean(vault.latest?.sha256 || vault.golden?.sha256),
+      },
+    };
+  });
+}
+
+export function inspectVaultGenerations(vault: {
+  hasLatest?: boolean;
+  hasPrevious?: boolean;
+  hasGolden?: boolean;
+}): string[] {
+  const generationsAvailable: string[] = [];
+  if (vault.hasLatest) generationsAvailable.push('latest');
+  if (vault.hasPrevious) generationsAvailable.push('previous');
+  if (vault.hasGolden) generationsAvailable.push('golden');
+  return generationsAvailable;
+}
+
+export function inspectSessionDirIssues(
+  sessionId: string,
+  generationsAvailable: string[],
+  backupExists: boolean,
+): string[] {
+  const issues: string[] = [];
+  if (generationsAvailable.length === 0 && !backupExists) {
+    issues.push('NO_VAULT_GENERATIONS_FOUND');
+  }
+
+  const sessionDir = path.resolve(LINDA_SESSIONS_PATH, sessionId);
+  if (fs.existsSync(sessionDir)) {
+    const defaultDir = path.join(sessionDir, 'Default');
+    if (!fs.existsSync(path.join(defaultDir, 'IndexedDB'))) issues.push('MISSING_INDEXED_DB');
+    if (!fs.existsSync(path.join(defaultDir, 'Local Storage'))) issues.push('MISSING_LOCAL_STORAGE');
+    if (fs.existsSync(path.join(sessionDir, 'SingletonLock'))) {
+      issues.push('SINGLETON_LOCK_CONTAMINATION');
+    }
+  }
+  return issues;
+}
+
+export function formatVaultVerifyResponse(
+  simId: string,
+  generationsAvailable: string[],
+  issues: string[],
+  latestVerifiedAt: string | null,
+  backupExists: boolean,
+) {
+  return {
+    simId: maskPhoneLast4(simId),
+    valid: issues.length === 0 && (generationsAvailable.length > 0 || backupExists),
+    generationsAvailable,
+    latestVerifiedAt,
+    issues,
+  };
+}

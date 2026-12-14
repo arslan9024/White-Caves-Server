@@ -23,35 +23,16 @@ import { fleetSimCrudService } from '../services/whatsapp/fleet/fleetSimCrud.ser
 import {
   isSimUnderReview,
   maskPhoneLast4,
-  resolveEffectiveSimStatus,
-  type FleetSimHealthEntry,
 } from '../services/whatsapp/fleet/fleetTelemetryPayload.fp.js';
+import {
+  buildCurrentFleetEntries,
+  formatVaultVerifyResponse,
+  inspectSessionDirIssues,
+  inspectVaultGenerations,
+  resolveFleetSessionId,
+} from './whatsappFleetControl.fp.js';
 
 const router = Router();
-
-function buildCurrentFleetEntries(): FleetSimHealthEntry[] {
-  return loadPoolAccountsConfig().map((acc) => {
-    const digits = normalizePhoneDigits(acc.phoneNumber);
-    const vault = sessionVaultService.getVaultStatus(acc.sessionId || `session-${digits}`);
-    const generationCount = [vault.hasGolden, vault.hasPrevious, vault.hasLatest].filter(Boolean).length;
-    const inCooldown = lindaMultiSimPool.isSimInCooldown(acc.phoneNumber);
-    const masked = maskPhoneLast4(acc.phoneNumber);
-    return {
-      simId: masked,
-      maskedPhone: masked,
-      status: resolveEffectiveSimStatus(acc.phoneNumber, inCooldown ? 'DISCONNECTED' : 'READY'),
-      cooldownUntil: inCooldown ? new Date(Date.now() + 5 * 60_000).toISOString() : null,
-      dailyOutboundCount: 0,
-      consecutiveErrors: 0,
-      healthScore: inCooldown ? 70 : 100,
-      vault: {
-        lastSnapshotAt: vault.latest?.createdAt ?? vault.golden?.createdAt ?? null,
-        generationCount,
-        checksumValid: Boolean(vault.latest?.sha256 || vault.golden?.sha256),
-      },
-    };
-  });
-}
 
 /**
  * GET /api/whatsapp/fleet/health
@@ -109,45 +90,17 @@ router.post('/:simId/vault/verify', (req: Request, res: Response) => {
     return;
   }
 
-  const digits = normalizePhoneDigits(simId);
-  const sessionId = simId.startsWith('session-') ? simId : `session-${digits}`;
+  const sessionId = resolveFleetSessionId(simId);
   const vault = sessionVaultService.getVaultStatus(sessionId);
   const backup = verifyAuthBackupSnapshot(sessionId);
 
-  const generationsAvailable: string[] = [];
-  if (vault.hasLatest) generationsAvailable.push('latest');
-  if (vault.hasPrevious) generationsAvailable.push('previous');
-  if (vault.hasGolden) generationsAvailable.push('golden');
-
-  const issues: string[] = [];
-  if (generationsAvailable.length === 0 && !backup.exists) {
-    issues.push('NO_VAULT_GENERATIONS_FOUND');
-  }
-
-  const sessionDir = path.resolve(LINDA_SESSIONS_PATH, sessionId);
-  if (fs.existsSync(sessionDir)) {
-    const defaultDir = path.join(sessionDir, 'Default');
-    const hasIndexedDb = fs.existsSync(path.join(defaultDir, 'IndexedDB'));
-    const hasLocalStorage = fs.existsSync(path.join(defaultDir, 'Local Storage'));
-    if (!hasIndexedDb) issues.push('MISSING_INDEXED_DB');
-    if (!hasLocalStorage) issues.push('MISSING_LOCAL_STORAGE');
-    if (fs.existsSync(path.join(sessionDir, 'SingletonLock'))) {
-      issues.push('SINGLETON_LOCK_CONTAMINATION');
-    }
-  }
-
+  const generationsAvailable = inspectVaultGenerations(vault);
+  const issues = inspectSessionDirIssues(sessionId, generationsAvailable, backup.exists);
   const latestVerifiedAt = vault.latest?.createdAt ?? vault.golden?.createdAt ?? null;
-  const valid = issues.length === 0 && (generationsAvailable.length > 0 || backup.exists);
 
   res.status(200).json({
     success: true,
-    data: {
-      simId: maskPhoneLast4(simId),
-      valid,
-      generationsAvailable,
-      latestVerifiedAt,
-      issues,
-    },
+    data: formatVaultVerifyResponse(simId, generationsAvailable, issues, latestVerifiedAt, backup.exists),
   });
 });
 
