@@ -93,6 +93,8 @@ const ALLOWED_STATIC_ORIGINS: readonly string[] = [
   'https://md.whitecaves.com',
   'https://landlord.whitecaves.com',
   'https://tenant.whitecaves.com',
+  'https://buyer.whitecaves.com',
+  'https://seller.whitecaves.com',
   'https://portal.whitecaves.ae',
   'https://api.whitecaves.com',
   'https://server.whitecaves.com',
