@@ -35,10 +35,19 @@ export class PropertyEntity {
     return this.toPublicDTO();
   }
 
-  public getInternalVaultForAuthorizedActor(role: 'ADMIN' | 'COMPLIANCE'): Readonly<PropertyPrivateVault> {
-    if (role !== 'ADMIN' && role !== 'COMPLIANCE') {
-      throw new Error('AEG_043_P:UNAUTHORIZED_VAULT_ACCESS');
+  public getInternalVaultForAuthorizedActor(role: 'ADMIN' | 'COMPLIANCE' | 'COMPLIANCE_OFFICER'): Readonly<PropertyPrivateVault> {
+    if (role !== 'ADMIN' && role !== 'COMPLIANCE' && role !== 'COMPLIANCE_OFFICER') {
+      throw new Error('AEG_043_P_PRIVACY_VIOLATION:UNAUTHORIZED_VAULT_ACCESS');
     }
     return this.#vault;
+  }
+
+  public revealVaultForDldContract(actorRole: 'ADMIN' | 'COMPLIANCE_OFFICER'): Readonly<PropertyPrivateVault> {
+    return this.getInternalVaultForAuthorizedActor(actorRole);
+  }
+
+  public updateStatus(status: PropertyPublicDto['status']): Readonly<PropertyPublicDto> {
+    this.publicState = Object.freeze({ ...this.publicState, status });
+    return this.publicState;
   }
 }
