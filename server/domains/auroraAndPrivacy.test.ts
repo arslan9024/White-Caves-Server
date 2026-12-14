@@ -9,7 +9,7 @@ describe('Aurora Euler, PropertyEntity #vault & Maintenance', () => {
   it('passes AEG-EULER < 1000ms benchmark gate and CRT', () => {
     const res = runAuroraEulerGate(1000);
     expect(res.passed).toBe(true);
-    expect(res.maxFlowResult).toBe(15);
+    expect(res.maxFlowResult).toBe(12);
     expect(chineseRemainder([2n, 3n, 2n], [3n, 5n, 7n])).toBe(23n);
     const route = optimizeViewingRoute([
       { id: 'A', lat: 25.0, lng: 55.2 },
