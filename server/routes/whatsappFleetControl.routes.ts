@@ -30,25 +30,22 @@ import {
 const router = Router();
 
 function buildCurrentFleetEntries(): FleetSimHealthEntry[] {
-  const accounts = loadPoolAccountsConfig();
-  return accounts.map((acc) => {
+  return loadPoolAccountsConfig().map((acc) => {
     const digits = normalizePhoneDigits(acc.phoneNumber);
-    const sessionId = acc.sessionId || `session-${digits}`;
-    const vault = sessionVaultService.getVaultStatus(sessionId);
+    const vault = sessionVaultService.getVaultStatus(acc.sessionId || `session-${digits}`);
     const generationCount = [vault.hasGolden, vault.hasPrevious, vault.hasLatest].filter(Boolean).length;
-    const lastSnapshotAt = vault.latest?.createdAt ?? vault.golden?.createdAt ?? null;
     const inCooldown = lindaMultiSimPool.isSimInCooldown(acc.phoneNumber);
-
+    const masked = maskPhoneLast4(acc.phoneNumber);
     return {
-      simId: maskPhoneLast4(acc.phoneNumber),
-      maskedPhone: maskPhoneLast4(acc.phoneNumber),
+      simId: masked,
+      maskedPhone: masked,
       status: resolveEffectiveSimStatus(acc.phoneNumber, inCooldown ? 'DISCONNECTED' : 'READY'),
       cooldownUntil: inCooldown ? new Date(Date.now() + 5 * 60_000).toISOString() : null,
       dailyOutboundCount: 0,
       consecutiveErrors: 0,
       healthScore: inCooldown ? 70 : 100,
       vault: {
-        lastSnapshotAt,
+        lastSnapshotAt: vault.latest?.createdAt ?? vault.golden?.createdAt ?? null,
         generationCount,
         checksumValid: Boolean(vault.latest?.sha256 || vault.golden?.sha256),
       },
