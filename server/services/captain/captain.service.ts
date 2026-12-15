@@ -110,6 +110,27 @@ export class CaptainService {
           },
         });
 
+        // Increment Owner Mobile Fetch (5-Key Unlock) KPI counters
+        const unlockUser = await this.prisma.user.findUnique({
+          where: { id: userId },
+          select: { dashboardPreference: { select: { layout: true } } },
+        });
+        const unlockLayout = JSON.parse(unlockUser?.dashboardPreference?.layout || '{}') as Record<string, unknown>;
+        const monthlyUnlocks = Number(unlockLayout.monthlyUnlocks ?? 0) + 1;
+        const annualUnlocks = Number(unlockLayout.annualUnlocks ?? 0) + 1;
+        await this.prisma.userDashboardPreference.upsert({
+          where: { userId },
+          update: {
+            layout: JSON.stringify({ ...unlockLayout, monthlyUnlocks, annualUnlocks }),
+          },
+          create: {
+            userId,
+            role: 'ACTING_CAPTAIN',
+            widgets: '[]',
+            layout: JSON.stringify({ monthlyUnlocks, annualUnlocks }),
+          },
+        });
+
         return { status: 200, body: match };
       }
     }
@@ -190,6 +211,8 @@ export class CaptainService {
     const monthlyCommissionAed = Number(layout.monthlyCommissionAed ?? 0);
     const monthlyWarmLeads = Number(layout.monthlyWarmLeads ?? 0);
     const annualWarmLeads = Number(layout.annualWarmLeads ?? 0);
+    const monthlyUnlocks = Number(layout.monthlyUnlocks ?? 0);
+    const annualUnlocks = Number(layout.annualUnlocks ?? 0);
 
     const tasks = await this.prisma.lead.findMany({
       where: {
@@ -227,6 +250,8 @@ export class CaptainService {
       kpis: {
         monthlyWarmLeads,
         annualWarmLeads,
+        monthlyUnlocks,
+        annualUnlocks,
       },
       tasks,
     };
