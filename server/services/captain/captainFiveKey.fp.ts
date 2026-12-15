@@ -40,8 +40,10 @@ export interface FiveKeyMatchResult {
 }
 
 export type CaptainLeadAvailability =
+  | 'VACANT'
   | 'AVAILABLE_FOR_RENT'
   | 'AVAILABLE_FOR_SALE'
+  | 'AVAILABLE_IN_FUTURE'
   | 'BOTH'
   | 'NOT_AVAILABLE';
 
@@ -122,6 +124,7 @@ export function evaluateFiveKeyMatch(
 
 export function resolveDealRouting(availability: CaptainLeadAvailability): DealRoutingDecision {
   switch (availability) {
+    case 'VACANT':
     case 'AVAILABLE_FOR_RENT':
       return {
         supervisorCode: 'SUP-LS',
@@ -130,6 +133,15 @@ export function resolveDealRouting(availability: CaptainLeadAvailability): DealR
         dealType: 'lease',
         nextTemperature: 'WARM',
         incrementWarmKpi: true,
+      };
+    case 'AVAILABLE_IN_FUTURE':
+      return {
+        supervisorCode: null,
+        amgrCode: null,
+        supervisorName: null,
+        dealType: null,
+        nextTemperature: 'WARM',
+        incrementWarmKpi: false,
       };
     case 'AVAILABLE_FOR_SALE':
       return {
