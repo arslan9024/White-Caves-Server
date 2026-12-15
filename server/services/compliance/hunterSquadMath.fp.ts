@@ -215,3 +215,89 @@ export function calculateSquadLeaderMetrics({
     },
   };
 }
+
+export type GovernanceTier = 'INDIVIDUAL' | 'PROVISIONAL_PAIR' | 'CAPTAIN';
+export type CaptainUnlockPath = 'LONE_WOLF_SOLO_3X' | 'SQUAD_BUILDER_TEAM_3X' | 'NONE';
+export type ScoreboardGateStatus =
+  | 'TERMINATION_REVIEW'
+  | 'LEADERBOARD_ELIGIBLE'
+  | 'CAPTAIN_ACTIVE'
+  | 'DEMOTED_TO_50_50';
+
+export const ONE_X_THREE_X_CONSTANTS = {
+  individualMonthlyAED: 10000,
+  individualAnnualAED: 120000,
+  captainMonthlyAED: 30000,
+  captainAnnualAED: 360000,
+  minCaptainHeadcount: 3,
+  maxCaptainHeadcount: 9,
+  individualSplit: 0.5,
+  captainSplit: 0.7,
+} as const;
+
+export interface CaptainTierEvaluationInput {
+  headcount: number;
+  personalMonthlyAED: number;
+  teamMembersMonthlyAED: number;
+  wasPreviouslyCaptain?: boolean;
+}
+
+export interface CaptainTierEvaluationResult {
+  tier: GovernanceTier;
+  unlockPath: CaptainUnlockPath;
+  effectiveSplit: number;
+  monthlyTargetAED: number;
+  annualTargetAED: number;
+  combinedMonthlyAED: number;
+  autoDemoted: boolean;
+  scoreboardStatus: ScoreboardGateStatus;
+}
+
+/**
+ * Evaluates the 1x Individual (10K/mo, 50/50) vs 3x Captain (30K/mo, 70/30)
+ * governance law, including Provisional Pair (2 people) and Strict Demotion Gate.
+ */
+export function evaluateCaptainTierAndDemotion(
+  input: CaptainTierEvaluationInput
+): CaptainTierEvaluationResult {
+  const c = ONE_X_THREE_X_CONSTANTS;
+  const headcount = Math.max(1, Math.min(c.maxCaptainHeadcount, Math.floor(input.headcount)));
+  const combinedMonthlyAED = Number(
+    (input.personalMonthlyAED + input.teamMembersMonthlyAED).toFixed(2)
+  );
+
+  const solo3x = input.personalMonthlyAED >= c.captainMonthlyAED;
+  const squad3x = headcount >= c.minCaptainHeadcount && combinedMonthlyAED >= c.captainMonthlyAED;
+
+  if (solo3x || squad3x) {
+    return {
+      tier: 'CAPTAIN',
+      unlockPath: solo3x ? 'LONE_WOLF_SOLO_3X' : 'SQUAD_BUILDER_TEAM_3X',
+      effectiveSplit: c.captainSplit,
+      monthlyTargetAED: c.captainMonthlyAED,
+      annualTargetAED: c.captainAnnualAED,
+      combinedMonthlyAED,
+      autoDemoted: false,
+      scoreboardStatus: 'CAPTAIN_ACTIVE',
+    };
+  }
+
+  const tier: GovernanceTier = headcount === 2 ? 'PROVISIONAL_PAIR' : 'INDIVIDUAL';
+  const autoDemoted = Boolean(input.wasPreviouslyCaptain);
+  const scoreboardStatus: ScoreboardGateStatus = autoDemoted
+    ? 'DEMOTED_TO_50_50'
+    : input.personalMonthlyAED >= c.individualMonthlyAED
+      ? 'LEADERBOARD_ELIGIBLE'
+      : 'TERMINATION_REVIEW';
+
+  return {
+    tier,
+    unlockPath: 'NONE',
+    effectiveSplit: c.individualSplit,
+    monthlyTargetAED: c.individualMonthlyAED,
+    annualTargetAED: c.individualAnnualAED,
+    combinedMonthlyAED,
+    autoDemoted,
+    scoreboardStatus,
+  };
+}

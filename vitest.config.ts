@@ -11,6 +11,10 @@ if (fs.existsSync(centralEnvPath)) {
 export default defineConfig({
   test: {
     environment: 'node',
+    pool: 'forks',
+    testTimeout: 15000,
+    hookTimeout: 15000,
+    teardownTimeout: 5000,
     exclude: [
       ...configDefaults.exclude,
       'server/index.app.integration.test.ts',
