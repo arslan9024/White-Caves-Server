@@ -3253,5 +3253,26 @@ model NinaScrubbedTrainingLog {
   @@index([clusterName])
 }
 
+model SimRateLimitState {
+  id                     String    @id @default(auto()) @map("_id") @db.ObjectId
+  simId                  String    @unique
+  phoneNumber            String?
+  tier                   String    @default("EMPLOYEE")
+  probationDay           Int       @default(1)
+  nextAvailableAt        DateTime?
+  sentThisHour           Int       @default(0)
+  hourWindowStart        DateTime?
+  sentToday              Int       @default(0)
+  dayWindowStart         DateTime?
+  batchStreakCount       Int       @default(0)
+  consecutiveAckFailures Int       @default(0)
+  isPaused               Boolean   @default(false)
+  pausedUntil            DateTime?
+  pauseReason            String?
+  lastErrorReason        String?
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+}
+
 
 

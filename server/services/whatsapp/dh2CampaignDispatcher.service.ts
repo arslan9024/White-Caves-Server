@@ -4,11 +4,14 @@ import {
   isWithinDubaiQuietHours,
   sanitizeOutboundCampaignCopy,
 } from './campaignDispatch.fp';
+import { simRateGovernor } from './simRateGovernor.service';
+import type { SimAccountTier } from './antiBanPacing.fp';
 
 export interface Dh2SimSlot {
   readonly simId: string;
   readonly status: 'READY' | 'PROBATION' | 'UNDER_REVIEW' | 'PAUSED';
   readonly remainingDailyQuota: number;
+  readonly phoneNumber?: string;
 }
 
 export interface Dh2LeadItem {
@@ -66,8 +69,31 @@ export class Dh2CampaignDispatcherService {
       const cleanCopy = sanitizeOutboundCampaignCopy(lead.messageText);
       const _delayMs = computeDispatchDelayMs(2_500, sim.status === 'PROBATION');
       if (!options.dryRun) {
-        const res = await sendFn(sim.simId, lead.phone, cleanCopy);
-        if (res.ack < 1) {
+        const tier: SimAccountTier = sim.status === 'PROBATION' ? 'PROBATION' : 'EMPLOYEE';
+        const jid = lead.phone.includes('@') ? lead.phone : `${lead.phone.replace(/\D/g, '')}@c.us`;
+        const bubbleResult = await simRateGovernor.dispatchThreeBubbles({
+          simId: sim.simId,
+          tier,
+          phoneNumber: sim.phoneNumber,
+          jid,
+          payload: {
+            leadName: lead.leadId,
+            clusterName: lead.queueName,
+            customHook: cleanCopy,
+          },
+          transport: {
+            sendStateTyping: async () => undefined,
+            sendMessage: async (_targetJid, text) => {
+              const res = await sendFn(sim.simId, lead.phone, text);
+              if (res.ack < 1) {
+                throw new Error('SEND_ACK_FAILED');
+              }
+            },
+            hasLeadRepliedSince: async () => false,
+          },
+          nowDubai: options.nowUtc,
+        });
+        if (!bubbleResult.completed) {
           skippedCount += 1;
           continue;
         }

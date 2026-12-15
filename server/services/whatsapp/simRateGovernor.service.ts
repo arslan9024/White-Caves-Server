@@ -23,6 +23,8 @@ import {
   type OutboundBubble,
 } from './campaignMessageSplitter.fp';
 
+import { PrismaSimRateStore } from './prismaSimRateStore';
+
 export interface SimRateStateStore {
   load(simId: string): Promise<SimPacingState | null>;
   save(state: SimPacingState): Promise<void>;
@@ -64,7 +66,7 @@ export class SimRateGovernorService {
   private readonly cache = new Map<string, SimPacingState>();
 
   constructor(store?: SimRateStateStore) {
-    this.store = store ?? new InMemorySimRateStore();
+    this.store = store ?? new PrismaSimRateStore();
   }
 
   private async getOrInitState(

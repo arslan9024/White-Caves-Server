@@ -7,6 +7,8 @@ import { MultiAccountSwitcherManager } from './linda-core/imported/src/accounts/
 import { MultiSimAccountRotator } from './linda-core/imported/src/accounts/MultiSimAccountRotator.js';
 import { simFleetOrchestrator } from './fleet/simFleetOrchestrator.service.js';
 import { PRIMARY_MASTER_PHONE } from './leasingSimOutreachFormula.js';
+import { simRateGovernor } from './simRateGovernor.service.js';
+import type { SimAccountTier } from './antiBanPacing.fp.js';
 import {
   DH2_CLUSTERS,
   DH2_LANDLORD_TEMPLATES,
@@ -227,6 +229,37 @@ class LindaMultiSimPoolService {
 
   public async dispatchRotatedOutreach(input: Parameters<typeof executeLindaOutreachHelper>[1]) {
     return executeLindaOutreachHelper(this, input);
+  }
+
+  public async dispatchDh2ThreeBubbles(input: {
+    simId: string;
+    tier: SimAccountTier;
+    phoneNumber?: string;
+    jid: string;
+    leadName?: string;
+    clusterName?: string;
+    customHook?: string;
+  }) {
+    const account = this.findAccount(input.simId) ?? this.getPrimaryAccount();
+    const engine = this.getEngineForAccount(account);
+    return simRateGovernor.dispatchThreeBubbles({
+      simId: input.simId,
+      tier: input.tier,
+      phoneNumber: input.phoneNumber ?? account.phoneNumber,
+      jid: input.jid,
+      payload: {
+        leadName: input.leadName,
+        clusterName: input.clusterName,
+        customHook: input.customHook,
+      },
+      transport: {
+        sendStateTyping: async () => undefined,
+        sendMessage: async (targetJid, text) => {
+          await engine.sendMessage(targetJid, text);
+        },
+        hasLeadRepliedSince: async () => false,
+      },
+    });
   }
 
   public async routeInboundTenantToViewing(input: {
