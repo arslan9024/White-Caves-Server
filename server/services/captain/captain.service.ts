@@ -89,10 +89,14 @@ export class CaptainService {
       });
 
       if (match.verified && match.payload) {
-        // Transition linked ICE_COLD lead -> COLD
+        // Transition linked ICE_COLD lead -> COLD and assign to Captain
         await this.prisma.lead.updateMany({
           where: { propertyId: prop.id, status: 'ICE_COLD' },
-          data: { status: 'COLD', scoreTier: 'cold' },
+          data: { status: 'COLD', scoreTier: 'cold', assignedToId: userId },
+        });
+        await this.prisma.lead.updateMany({
+          where: { propertyId: prop.id, status: { not: 'ICE_COLD' } },
+          data: { assignedToId: userId },
         });
 
         // Immutable audit entry
@@ -151,8 +155,21 @@ export class CaptainService {
     userId: string,
     leadId: string,
     availability: CaptainLeadAvailability,
+    details?: {
+      askingRentAed?: number;
+      chequeTerms?: string;
+      askingSalePriceAed?: number;
+      notes?: string;
+    },
   ) {
     const routing = resolveDealRouting(availability);
+    const noteParts: string[] = [];
+    if (details?.askingRentAed) noteParts.push(`Rent: AED ${details.askingRentAed.toLocaleString()}/yr`);
+    if (details?.chequeTerms) noteParts.push(`Cheques: ${details.chequeTerms}`);
+    if (details?.askingSalePriceAed) noteParts.push(`Sale: AED ${details.askingSalePriceAed.toLocaleString()}`);
+    if (details?.notes) noteParts.push(details.notes);
+    const combinedNotes = noteParts.length > 0 ? noteParts.join(' | ') : undefined;
+
     const updatedLead = await this.prisma.lead.update({
       where: { id: leadId },
       data: {
@@ -160,8 +177,9 @@ export class CaptainService {
         scoreTier: routing.nextTemperature === 'WARM' ? 'warm' : 'cold',
         dealType: routing.dealType ?? undefined,
         assignedAgent: routing.supervisorCode ?? undefined,
+        ...(combinedNotes ? { notes: combinedNotes } : {}),
       },
-      select: { id: true, status: true, scoreTier: true, dealType: true, assignedAgent: true },
+      select: { id: true, status: true, scoreTier: true, dealType: true, assignedAgent: true, notes: true },
     });
 
     if (routing.incrementWarmKpi) {

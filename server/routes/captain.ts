@@ -4,6 +4,7 @@ import { CaptainService } from '../services/captain/captain.service.js';
 import type { CaptainLeadAvailability } from '../services/captain/captainFiveKey.fp.js';
 
 const CAPTAIN_ALLOWED_ROLES = new Set([
+  'CAPTAIN',
   'ACTING_CAPTAIN',
   'SQUAD_CAPTAIN',
   'ADMIN',
@@ -56,7 +57,12 @@ export function createCaptainRouter(prisma: PrismaClient): Router {
       return res.status(400).json({ error: 'INVALID_AVAILABILITY' });
     }
 
-    const result = await service.updateLeadAvailability(userId, String(req.params.id), availability);
+    const result = await service.updateLeadAvailability(userId, String(req.params.id), availability, {
+      askingRentAed: typeof req.body?.askingRentAed === 'number' ? req.body.askingRentAed : undefined,
+      chequeTerms: typeof req.body?.chequeTerms === 'string' ? req.body.chequeTerms : undefined,
+      askingSalePriceAed: typeof req.body?.askingSalePriceAed === 'number' ? req.body.askingSalePriceAed : undefined,
+      notes: typeof req.body?.notes === 'string' ? req.body.notes : undefined,
+    });
     return res.status(200).json(result);
   });
 
