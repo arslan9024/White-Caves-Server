@@ -4,6 +4,7 @@
  */
 
 import type { PrismaClient } from '@prisma/client';
+import { aiSaritaSheetsService, AKOYA_PMS_SHEET_ID } from '../google/aiSaritaSheetsService.js';
 import {
   CaptainLeadAvailability,
   computeCaptainPromotionProgress,
@@ -34,6 +35,15 @@ export function checkCaptainVerifyRateLimit(key: string, nowMs = Date.now()): bo
   bucket.count += 1;
   return true;
 }
+
+const AVAILABILITY_TO_AKOYA_STATUS: Record<CaptainLeadAvailability, number> = {
+  AVAILABLE_FOR_RENT: 1,
+  AVAILABLE_FOR_SALE: 5,
+  BOTH: 6,
+  VACANT: 6,
+  AVAILABLE_IN_FUTURE: 2,
+  NOT_AVAILABLE: 4,
+};
 
 export class CaptainService {
   constructor(private readonly prisma: PrismaClient) {}
@@ -179,8 +189,49 @@ export class CaptainService {
         assignedAgent: routing.supervisorCode ?? undefined,
         ...(combinedNotes ? { notes: combinedNotes } : {}),
       },
-      select: { id: true, status: true, scoreTier: true, dealType: true, assignedAgent: true, notes: true },
+      select: {
+        id: true,
+        status: true,
+        scoreTier: true,
+        dealType: true,
+        assignedAgent: true,
+        notes: true,
+        propertyId: true,
+        property: { select: { id: true, pNumber: true, legacyRawMeta: true } },
+      },
     });
+
+    const akoyaStatusCode = AVAILABILITY_TO_AKOYA_STATUS[availability];
+    let akoyaSynced = false;
+    if (updatedLead.propertyId) {
+      await this.prisma.property.update({
+        where: { id: updatedLead.propertyId },
+        data: { statusCode: akoyaStatusCode },
+      });
+
+      const pNumber = updatedLead.property?.pNumber;
+      if (pNumber) {
+        try {
+          const meta = (updatedLead.property?.legacyRawMeta ?? {}) as Record<string, unknown>;
+          let rowIndex = typeof meta.sheetRowIndex === 'number' ? meta.sheetRowIndex : null;
+          if (!rowIndex) {
+            const colA = await aiSaritaSheetsService.getRange(AKOYA_PMS_SHEET_ID, 'DB_Properties!A1:A15000');
+            const idx = colA.values.findIndex((r) => String(r[0] ?? '').trim() === pNumber);
+            if (idx > 0) rowIndex = idx + 1;
+          }
+          if (rowIndex) {
+            await aiSaritaSheetsService.updateRange(
+              AKOYA_PMS_SHEET_ID,
+              `DB_Properties!E${rowIndex}`,
+              [[akoyaStatusCode]],
+            );
+            akoyaSynced = true;
+          }
+        } catch (err) {
+          console.warn('[CaptainService] Akoya PMS PropertyStatus write-back failed:', err);
+        }
+      }
+    }
 
     if (routing.incrementWarmKpi) {
       const user = await this.prisma.user.findUnique({
@@ -208,6 +259,8 @@ export class CaptainService {
     return {
       lead: updatedLead,
       routing,
+      akoyaStatusCode,
+      akoyaSynced,
     };
   }
 

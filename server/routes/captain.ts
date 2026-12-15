@@ -52,7 +52,14 @@ export function createCaptainRouter(prisma: PrismaClient): Router {
     if (!userId) return;
 
     const availability = String(req.body?.availability ?? '') as CaptainLeadAvailability;
-    const valid = new Set(['AVAILABLE_FOR_RENT', 'AVAILABLE_FOR_SALE', 'BOTH', 'NOT_AVAILABLE']);
+    const valid = new Set([
+      'AVAILABLE_FOR_RENT',
+      'AVAILABLE_FOR_SALE',
+      'BOTH',
+      'NOT_AVAILABLE',
+      'VACANT',
+      'AVAILABLE_IN_FUTURE',
+    ]);
     if (!valid.has(availability)) {
       return res.status(400).json({ error: 'INVALID_AVAILABILITY' });
     }
