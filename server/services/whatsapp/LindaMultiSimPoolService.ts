@@ -249,7 +249,8 @@ class LindaMultiSimPoolService {
       jid: input.jid,
       payload: {
         leadName: input.leadName,
-        customHook: input.customHook,
+        cluster: input.clusterName,
+        propertyInquiry: input.customHook,
       },
       transport: {
         sendStateTyping: async () => undefined,
