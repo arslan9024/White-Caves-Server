@@ -18,6 +18,7 @@ import { logger } from '../utils/logger.js';
 import { requireInternalToken } from '../middleware/internalAuth.js';
 import { requireClassification } from '../middleware/classificationGuard.js';
 import { diagnoseDh2Parts } from '../services/whatsapp/dh2Diagnostics.service.js';
+import { ontologyRouter } from './ontology.routes.js';
 import { lindaMultiSimPool } from '../services/whatsapp/LindaMultiSimPoolService.js';
 import { getOldConversationAuditStats } from '../services/nina/oldConversationAuditService.js';
 import { getGateTelemetryStats } from '../services/nina/preConversationGates.js';
@@ -272,5 +273,7 @@ router.post('/internal/ping', requireInternalToken, (_req: Request, res: Respons
 });
 
 router.get('/funnel-scoreboard', async (_req: Request, res: Response) => { try { const { leadFunnelOrchestrator } = await import('../services/funnel/leadFunnel.service.js'); res.json({ ok: true, scoreboard: await leadFunnelOrchestrator.getLiveScoreboard() }); } catch (err: unknown) { res.status(500).json({ ok: false, error: err instanceof Error ? err.message : 'Scoreboard error' }); } });
+
+router.use('/ontology', ontologyRouter);
 
 export default router;
