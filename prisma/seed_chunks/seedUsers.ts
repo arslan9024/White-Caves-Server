@@ -141,19 +141,20 @@ export async function seedUsers(prisma: PrismaClient, hashPassword: (pw: string)
   ]);
 
   const mrJerry = await prisma.user.upsert({
-    where: { email: 'jerry@whitecaves.ae' },
+    where: { email: 'agent.two.whitecaves@gmail.com' },
     update: {
-      role: 'ACTING_CAPTAIN',
-      roles: ['ACTING_CAPTAIN', 'ROLE-DH2-CAPTAIN'],
+      name: 'Mr. Jerry',
+      role: 'CAPTAIN',
+      roles: ['CAPTAIN', 'ROLE-DH2-CAPTAIN'],
       preferredPortal: 'captain',
       department: 'DAMAC Hills 2',
       status: 'active',
     },
     create: {
-      email: 'jerry@whitecaves.ae',
+      email: 'agent.two.whitecaves@gmail.com',
       name: 'Mr. Jerry',
-      role: 'ACTING_CAPTAIN',
-      roles: ['ACTING_CAPTAIN', 'ROLE-DH2-CAPTAIN'],
+      role: 'CAPTAIN',
+      roles: ['CAPTAIN', 'ROLE-DH2-CAPTAIN'],
       preferredPortal: 'captain',
       phone: '+971500000001',
       department: 'DAMAC Hills 2',
