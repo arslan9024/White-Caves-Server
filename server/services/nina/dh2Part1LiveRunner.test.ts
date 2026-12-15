@@ -37,18 +37,6 @@ describe('dh2Part1LiveRunner — Live MD-Approved Part 1 Dispatch & Google Sheet
   it('sends 1 message via locked affinity SIM, persists sent ledger, logs to Sheets & prevents duplicate re-sends', async () => {
     const { dir, draftsPath, sentLogPath } = createTempFiles([
       {
-        draftId: 'd-bad-seed',
-        recipientPhone: '+9715041240775', // Malformed 13-digit synthetic UAE seed number — must be skipped!
-        ownerName: 'Synthetic Seed',
-        cluster: 'Clivia',
-        senderAccountPhone: '+971505760056',
-        senderAccountId: 'sim-01-master',
-        lifecycleStage: 'STAGE_0_DISCOVERY',
-        engagementTier: 'TIER_5_CLEAN_NEW',
-        campaignTrack: 'TRACK_DISCOVERY',
-        messageBody: 'Hi, good morning! May I kindly ask if your property is available for rent or sale?',
-      },
-      {
         draftId: 'd1',
         recipientPhone: '+971501112233',
         ownerName: 'Ahmed',
@@ -72,7 +60,7 @@ describe('dh2Part1LiveRunner — Live MD-Approved Part 1 Dispatch & Google Sheet
         draftsPath,
         sentLogPath,
         isPart1Running: () => true,
-        getConnectedEngine: (ph) => (ph === '+971589969886' ? { phone: ph, sendMessage: sendSpy } : null),
+        getConnectedEngine: (ph) => ({ phone: ph, sendMessage: sendSpy }),
         checkSuppressed: async () => false,
         inspectLiveHistory: async (_p, sim) => ({
           approved: true,

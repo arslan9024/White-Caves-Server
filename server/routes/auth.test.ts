@@ -190,6 +190,32 @@ function createApp(
 describe('Auth Routes — /api/auth', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockPrisma.user.findUnique.mockReset().mockResolvedValue(null);
+    mockPrisma.user.create.mockReset().mockResolvedValue({
+      id: 'new-user-1',
+      email: 'new@whitecaves.ae',
+      name: 'New User',
+      role: 'agent',
+      status: 'active',
+    });
+    mockPrisma.user.update.mockReset().mockResolvedValue({
+      id: 'user-1',
+      email: 'test@whitecaves.ae',
+      name: 'Updated',
+      role: 'agent',
+      phone: null,
+      department: 'sales',
+      photoUrl: null,
+    });
+    mockPrisma.activity.create.mockReset().mockResolvedValue({ id: 'act-1' });
+    mockPrisma.activity.findMany.mockReset().mockResolvedValue([]);
+    mockPrisma.activity.findUnique.mockReset().mockResolvedValue(null);
+    mockPrisma.activity.count.mockReset().mockResolvedValue(0);
+    mockPrisma.activity.findFirst.mockReset().mockResolvedValue(null);
+    mockPrisma.activity.update.mockReset().mockResolvedValue({ id: 'act-1' });
+    mockPrisma.activity.deleteMany.mockReset().mockResolvedValue({ count: 0 });
+    mockBcrypt.hash.mockReset().mockResolvedValue('$2a$10$newhashedpassword');
+    mockBcrypt.compare.mockReset().mockResolvedValue(true);
   });
 
   describe('GET /api/auth/csrf', () => {
@@ -474,7 +500,7 @@ describe('Auth Routes — /api/auth', () => {
         passwordHash: '$2a$10$hashedvalue',
       });
       // IP check (first count) → below threshold; account check (second count) → trips lockout
-      mockPrisma.activity.count.mockResolvedValueOnce(0).mockResolvedValueOnce(5);
+      mockPrisma.activity.count.mockResolvedValueOnce(5);
       mockPrisma.activity.findFirst.mockResolvedValueOnce({
         createdAt: new Date(Date.now() - 60 * 1000),
       });
@@ -496,7 +522,7 @@ describe('Auth Routes — /api/auth', () => {
         status: 'active',
         passwordHash: '$2a$10$hashedvalue',
       });
-      mockPrisma.activity.count.mockResolvedValueOnce(0).mockResolvedValueOnce(7);
+      mockPrisma.activity.count.mockResolvedValueOnce(7);
       mockPrisma.activity.findFirst.mockResolvedValueOnce({
         createdAt: new Date(Date.now() - 30 * 1000),
       });
@@ -530,10 +556,11 @@ describe('Auth Routes — /api/auth', () => {
     });
 
     it('returns 429 when the source IP exceeds the per-IP brute-force threshold', async () => {
-      mockPrisma.activity.count.mockResolvedValueOnce(25);
-      mockPrisma.activity.findFirst.mockResolvedValueOnce({
-        createdAt: new Date(Date.now() - 2 * 60 * 1000),
-      });
+      const ts = new Date(Date.now() - 2 * 60 * 1000);
+      mockPrisma.activity.findMany.mockResolvedValueOnce([
+        ...Array.from({ length: 25 }, () => ({ metadata: { ip: '::ffff:127.0.0.1' }, createdAt: ts })),
+        ...Array.from({ length: 25 }, () => ({ metadata: { ip: '127.0.0.1' }, createdAt: ts })),
+      ]);
       const res = await request(createApp())
         .post('/api/auth/login')
         .send({ email: 'whoever@whitecaves.ae', password: 'Anything1' });
@@ -545,10 +572,11 @@ describe('Auth Routes — /api/auth', () => {
     });
 
     it('records a login_failed activity with reason=ip_locked_out when IP is throttled', async () => {
-      mockPrisma.activity.count.mockResolvedValueOnce(30);
-      mockPrisma.activity.findFirst.mockResolvedValueOnce({
-        createdAt: new Date(Date.now() - 60 * 1000),
-      });
+      const ts = new Date(Date.now() - 60 * 1000);
+      mockPrisma.activity.findMany.mockResolvedValueOnce([
+        ...Array.from({ length: 30 }, () => ({ metadata: { ip: '::ffff:127.0.0.1' }, createdAt: ts })),
+        ...Array.from({ length: 30 }, () => ({ metadata: { ip: '127.0.0.1' }, createdAt: ts })),
+      ]);
       await request(createApp())
         .post('/api/auth/login')
         .send({ email: 'whoever@whitecaves.ae', password: 'Anything1' });
@@ -800,7 +828,7 @@ describe('Auth Routes — /api/auth', () => {
         totpSecret: 'JBSWY3DPEHPK3PXP',
       });
       // First count is IP check (0), second count is account check (5 -> locked)
-      mockPrisma.activity.count.mockResolvedValueOnce(0).mockResolvedValueOnce(5);
+      mockPrisma.activity.count.mockResolvedValueOnce(5);
       mockPrisma.activity.findFirst.mockResolvedValueOnce({
         createdAt: new Date(Date.now() - 5 * 60 * 1000),
       });

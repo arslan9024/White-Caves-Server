@@ -25,7 +25,7 @@ describe('WhatsAppEngine fail-fast on rate-limit/ban/auth_failure', () => {
 
     fakeClient.emit('auth_failure', '401 logged out from device');
 
-    expect(engine.getStatus()).toBe(WhatsAppEngineStatus.PAIRING_REQUIRED);
+    expect(engine.getStatus()).toBe(WhatsAppEngineStatus.UNPAIRED);
     expect(reconnectSpy).not.toHaveBeenCalled();
   });
 
@@ -41,16 +41,16 @@ describe('WhatsAppEngine fail-fast on rate-limit/ban/auth_failure', () => {
 
     fakeClient.emit('disconnected', 'unpaired_401');
 
-    expect(engine.getStatus()).toBe(WhatsAppEngineStatus.PAIRING_REQUIRED);
+    expect(engine.getStatus()).toBe(WhatsAppEngineStatus.UNPAIRED);
     expect(reconnectSpy).not.toHaveBeenCalled();
   });
 
   it.each([
-    'Too many attempts, please try again later',
-    'rate_limit exceeded',
-    'Account banned by WhatsApp',
-    'auth_failure during handshake',
-  ])('halts reconnect loop (fail-fast) when initialize throws "%s"', async (errMsg) => {
+    ['Too many attempts, please try again later', WhatsAppEngineStatus.ERROR],
+    ['rate_limit exceeded', WhatsAppEngineStatus.ERROR],
+    ['Account banned by WhatsApp', WhatsAppEngineStatus.ERROR],
+    ['auth_failure during handshake', WhatsAppEngineStatus.UNPAIRED],
+  ])('halts reconnect loop (fail-fast) when initialize throws "%s"', async (errMsg, expectedStatus) => {
     const engine = new WhatsAppEngine({
       clientId: 'test-wa-ratelimit',
       autoRestart: true,
@@ -67,7 +67,7 @@ describe('WhatsAppEngine fail-fast on rate-limit/ban/auth_failure', () => {
     await vi.advanceTimersByTimeAsync(1000);
 
     expect(initSpy).toHaveBeenCalledTimes(1);
-    expect(engine.getStatus()).toBe(WhatsAppEngineStatus.ERROR);
+    expect(engine.getStatus()).toBe(expectedStatus);
     // Should NOT have called attemptReconnect a second time
     expect(reconnectSpy).toHaveBeenCalledTimes(1);
   });
