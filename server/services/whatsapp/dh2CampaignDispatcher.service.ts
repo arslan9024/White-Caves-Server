@@ -69,7 +69,7 @@ export class Dh2CampaignDispatcherService {
       const cleanCopy = sanitizeOutboundCampaignCopy(lead.messageText);
       const _delayMs = computeDispatchDelayMs(2_500, sim.status === 'PROBATION');
       if (!options.dryRun) {
-        const tier: SimAccountTier = sim.status === 'PROBATION' ? 'PROBATION' : 'EMPLOYEE';
+        const tier: SimAccountTier = sim.status === 'PROBATION' ? 'PROBATION' : 'STANDARD';
         const jid = lead.phone.includes('@') ? lead.phone : `${lead.phone.replace(/\D/g, '')}@c.us`;
         const bubbleResult = await simRateGovernor.dispatchThreeBubbles({
           simId: sim.simId,
@@ -78,7 +78,6 @@ export class Dh2CampaignDispatcherService {
           jid,
           payload: {
             leadName: lead.leadId,
-            clusterName: lead.queueName,
             customHook: cleanCopy,
           },
           transport: {

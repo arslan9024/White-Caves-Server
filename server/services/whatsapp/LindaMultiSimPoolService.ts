@@ -249,7 +249,6 @@ class LindaMultiSimPoolService {
       jid: input.jid,
       payload: {
         leadName: input.leadName,
-        clusterName: input.clusterName,
         customHook: input.customHook,
       },
       transport: {
