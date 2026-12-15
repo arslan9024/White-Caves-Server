@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 
 vi.mock('node-cron', () => ({ default: { schedule: vi.fn(() => ({ stop: vi.fn(), destroy: vi.fn() })) } }));
 vi.mock('../../database.js', () => ({ prisma: { activity: { create: vi.fn().mockResolvedValue({}) } } }));
-vi.mock('../../utils/logger.js', () => ({ default: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
+vi.mock('../../utils/logger.js', () => ({ default: { info: vi.fn(), warn: vi.fn(), error: vi.fn() }, createLogger: vi.fn(() => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() })) }));
 vi.mock('../ai/leadScoringEngine.js', () => ({ batchRescoreLeads: vi.fn() }));
 vi.mock('../compliance/permitAlertScheduler.js', () => ({ runPermitAlertSchedulerTick: vi.fn() }));
 vi.mock('../compliance/propertyPermitEnforcementScheduler.js', () => ({ runPropertyPermitEnforcementTick: vi.fn() }));
@@ -19,7 +19,7 @@ it('registers complete job status metadata and runs the Henry daily reminder at 
   const scheduler = new SchedulerService();
   try {
     scheduler.start();
-    expect(scheduler.getStatus()).toHaveLength(9);
+    expect(scheduler.getStatus()).toHaveLength(10);
     for (const status of scheduler.getStatus()) {
       expect(status).toMatchObject({
         lastRunAt: null, lastStatus: null, lastError: null, lastDurationMs: null, runsCount: 0,

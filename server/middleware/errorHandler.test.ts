@@ -82,11 +82,11 @@ describe('AppError', () => {
 
     const unauth = AppError.unauthorized('Please log in');
     expect(unauth.statusCode).toBe(401);
-    expect(unauth.code).toBe('UNAUTHORIZED');
+    expect(unauth.code).toBe('AUTH_UNAUTHORIZED');
 
     const forbidden = AppError.forbidden();
     expect(forbidden.statusCode).toBe(403);
-    expect(forbidden.code).toBe('FORBIDDEN');
+    expect(forbidden.code).toBe('AUTH_FORBIDDEN');
 
     const notFound = AppError.notFound('Contract');
     expect(notFound.statusCode).toBe(404);

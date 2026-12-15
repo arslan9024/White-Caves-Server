@@ -4,8 +4,8 @@ import { canonicalizePhone, inspectPhone, maskPhoneForLog } from '../phoneNormal
 
 describe('phoneNormalizer.fp (Fuzz & Edge Cases)', () => {
   it('normalizes UAE local, 00971, and WhatsApp JID formats', () => {
-    expect(canonicalizePhone('050 511 0636')).toBe('+971505760056');
-    expect(canonicalizePhone('00971-50-511-0636')).toBe('+971505760056');
+    expect(canonicalizePhone('050 511 0636')).toBe('+971505110636');
+    expect(canonicalizePhone('00971-50-511-0636')).toBe('+971505110636');
     expect(canonicalizePhone('971505760056@c.us')).toBe('+971505760056');
     expect(canonicalizePhone('971505760056@s.whatsapp.net')).toBe('+971505760056');
     expect(canonicalizePhone('971505760056@lid')).toBe('+971505760056');
@@ -20,7 +20,7 @@ describe('phoneNormalizer.fp (Fuzz & Edge Cases)', () => {
   });
 
   it('masks phone numbers per AEG-043-P', () => {
-    expect(maskPhoneForLog('+971505760056')).toBe('+97150***0636');
+    expect(maskPhoneForLog('+971505760056')).toBe('+97150***0056');
     expect(maskPhoneForLog('invalid')).toBe('[INVALID_PHONE]');
   });
 });
