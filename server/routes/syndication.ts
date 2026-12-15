@@ -92,29 +92,25 @@ router.post('/sync-queue', requirePermission('manage_properties'), asyncHandler(
   }
 
   const queuedAt = new Date();
-  const queueRecords = await Promise.all(
-    propertyIds.map((propertyId: string) =>
-      prisma.activity.create({
-        data: {
-          type: 'property',
-          action: 'syndication_queued',
-          description: `Queued property ${propertyId} for syndication (${provider})`,
-          userId: req.user?.id || null,
-          metadata: {
-            propertyId,
-            provider,
-            queuedAt: queuedAt.toISOString(),
-            status: 'queued',
-          },
-        },
-      }),
-    ),
-  );
+  const queueResult = await prisma.activity.createMany({
+    data: propertyIds.map((propertyId: string) => ({
+      type: 'property',
+      action: 'syndication_queued',
+      description: `Queued property ${propertyId} for syndication (${provider})`,
+      userId: req.user?.id || null,
+      metadata: {
+        propertyId,
+        provider,
+        queuedAt: queuedAt.toISOString(),
+        status: 'queued',
+      },
+    })),
+  });
 
   res.status(201).json({
     success: true,
     data: {
-      queued: queueRecords.length,
+      queued: queueResult.count,
       provider,
       queuedAt: queuedAt.toISOString(),
     },

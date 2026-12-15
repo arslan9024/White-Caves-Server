@@ -13,7 +13,7 @@ import {
 import { CONNECTION_POOL_CONFIG, tuneMongoConnectionString } from './config/connectionPool.js';
 
 const log = createLogger('Database');
-const SLOW_QUERY_THRESHOLD_MS = Number(process.env.SLOW_QUERY_THRESHOLD_MS ?? 200);
+const SLOW_QUERY_THRESHOLD_MS = Number(process.env.SLOW_QUERY_THRESHOLD_MS ?? 1000);
 
 if (DATABASE_URL) {
   process.env.DATABASE_URL = tuneMongoConnectionString(DATABASE_URL);
