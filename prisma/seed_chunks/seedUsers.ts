@@ -140,7 +140,64 @@ export async function seedUsers(prisma: PrismaClient, hashPassword: (pw: string)
     }),
   ]);
 
-  const totalUsers = agents.length + 3;
+  const mrJerry = await prisma.user.upsert({
+    where: { email: 'jerry@whitecaves.ae' },
+    update: {
+      role: 'ACTING_CAPTAIN',
+      roles: ['ACTING_CAPTAIN', 'ROLE-DH2-CAPTAIN'],
+      preferredPortal: 'captain',
+      department: 'DAMAC Hills 2',
+      status: 'active',
+    },
+    create: {
+      email: 'jerry@whitecaves.ae',
+      name: 'Mr. Jerry',
+      role: 'ACTING_CAPTAIN',
+      roles: ['ACTING_CAPTAIN', 'ROLE-DH2-CAPTAIN'],
+      preferredPortal: 'captain',
+      phone: '+971500000001',
+      department: 'DAMAC Hills 2',
+      status: 'active',
+      passwordHash: defaultHash,
+    },
+  });
+
+  await prisma.userDashboardPreference.upsert({
+    where: { userId: mrJerry.id },
+    update: {
+      layout: JSON.stringify({
+        commissionSplit: 0.50,
+        captainTargetSplit: 0.70,
+        monthlyTargetAed: 10000,
+        annualTargetAed: 120000,
+        minSquadSize: 3,
+        maxSquadSize: 9,
+        squadCount: 0,
+        monthlyCommissionAed: 0,
+        monthlyWarmLeads: 0,
+        annualWarmLeads: 0,
+      }),
+    },
+    create: {
+      userId: mrJerry.id,
+      role: 'ACTING_CAPTAIN',
+      widgets: '[]',
+      layout: JSON.stringify({
+        commissionSplit: 0.50,
+        captainTargetSplit: 0.70,
+        monthlyTargetAed: 10000,
+        annualTargetAed: 120000,
+        minSquadSize: 3,
+        maxSquadSize: 9,
+        squadCount: 0,
+        monthlyCommissionAed: 0,
+        monthlyWarmLeads: 0,
+        annualWarmLeads: 0,
+      }),
+    },
+  });
+
+  const totalUsers = agents.length + 4;
   console.log(
     `  ✅ ${totalUsers} users created (1 managing_director + 1 landlord + 1 tenant + ${agents.length} agents)`
   );

@@ -1,6 +1,7 @@
 import { Express, Request, Response } from 'express';
 import { prisma } from '../database.js';
 import { createTmsRupRouter } from '../routes/tmsRup.routes.js';
+import { createCaptainRouter } from '../routes/captain.js';
 import { asyncHandler } from '../middleware/errorHandler.js';
 import authRoutes from '../routes/auth.js';
 import assistantsRoutes from '../routes/assistants.js';
@@ -183,6 +184,9 @@ export function mountPublicRoutes(app: Express): void {
 
   // AEGIS V6.0 RUP & Lifecycle Engine (TMS)
   app.use('/api/tms', createTmsRupRouter(prisma));
+
+  // AEGIS V6.0 Captain Workspace & 5-Key Inventory Unlocker
+  app.use('/api/captain', createCaptainRouter(prisma));
 
   // GraphQL compatibility endpoints
   app.use('/graphql', graphqlRoutes);
