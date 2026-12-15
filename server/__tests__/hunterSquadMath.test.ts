@@ -23,7 +23,7 @@ describe('AEG-047 Hunter Team Leader Squad, Override & XP Engine', () => {
 
   it('promotes to ASSISTANT_MANAGER_120K_CAPTAIN with 9-member squad and 120K+ gross', () => {
     const res = calculateSquadLeaderMetrics({
-      personalGrossAED: 50000,
+      personalGrossAED: 80000,
       teamMembersGrossAED: 100000,
       activeTrainedMembersCount: 12, // clamped to 9
       personalVerifiedCount: 50,
