@@ -104,3 +104,50 @@ export function sortFleetSimsMasterFirst<T extends FleetSimSortable>(sims: reado
     return aMaster - bMaster;
   });
 }
+
+export interface ChromeProcessEntry {
+  readonly pid: number;
+  readonly commandLine: string;
+}
+
+export const DEFAULT_LOCK_BACKOFF_BASE_MS = 150;
+export const DEFAULT_LOCK_BACKOFF_MAX_MS = 2_400;
+
+export function isScopedWhatsAppChromeProcess(commandLine: string, simId?: string): boolean {
+  if (!commandLine) return false;
+  const normalized = commandLine.toLowerCase();
+  if (simId) {
+    const safeId = simId.replace(/[^a-zA-Z0-9_-]/g, '').toLowerCase();
+    if (!safeId) return false;
+    return normalized.includes(`session-${safeId}`);
+  }
+  return normalized.includes('.wwebjs_auth') || /session-[a-z0-9_-]+/i.test(commandLine);
+}
+
+export function filterScopedChromiumPids(
+  processes: readonly ChromeProcessEntry[],
+  simId?: string
+): number[] {
+  const pids: number[] = [];
+  for (const proc of processes) {
+    if (
+      Number.isInteger(proc.pid) &&
+      proc.pid > 0 &&
+      isScopedWhatsAppChromeProcess(proc.commandLine, simId)
+    ) {
+      pids.push(proc.pid);
+    }
+  }
+  return pids;
+}
+
+export function computeLockRetryBackoffMs(
+  attempt: number,
+  baseMs: number = DEFAULT_LOCK_BACKOFF_BASE_MS,
+  maxMs: number = DEFAULT_LOCK_BACKOFF_MAX_MS
+): number {
+  const safeAttempt = Math.max(0, Math.floor(attempt));
+  const safeBase = Math.max(0, baseMs);
+  const safeMax = Math.max(safeBase, maxMs);
+  return Math.min(safeMax, safeBase * Math.pow(2, safeAttempt));
+}
