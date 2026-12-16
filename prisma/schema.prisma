@@ -1483,6 +1483,24 @@ model WhatsAppConsent {
   @@index([cluster, consent])
 }
 
+model WhatsAppFleetSim {
+  id              String    @id @default(auto()) @map("_id") @db.ObjectId
+  simId           String    @unique
+  phoneE164       String    @unique
+  label           String?
+  role            String    @default("hunter") // master | hunter | probation
+  tier            String    @default("FLEET_HUNTERS") // PRIMARY_MASTER | PROBATION_2X_STRICT | FLEET_HUNTERS
+  status          String    @default("DISCONNECTED")
+  dailyQuota      Int       @default(20)
+  sentToday       Int       @default(0)
+  lastConnectedAt DateTime?
+  lastBackupAt    DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([role, status])
+}
+
 // ─── BROADCAST STATS (W24-006) ──────────────────────────────────────────
 
 model BroadcastStat {

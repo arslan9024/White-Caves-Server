@@ -18,6 +18,7 @@ import {
 import { fleetProbationService } from '../services/whatsapp/fleet/fleetProbation.service.js';
 import { isWithinGstCurfew } from '../services/whatsapp/fleet/fleetPacingProbation.fp.js';
 import { inspectSimVaultStatus, QUARANTINE_DIR_NAME } from '../services/whatsapp/sessionVaultIntegrity.fp.js';
+import { deduplicateFleetSims } from '../services/whatsapp/fleet/fleetDeduplicator.fp.js';
 
 export function resolveFleetSessionId(simId: string): string {
   const digits = normalizePhoneDigits(simId);
@@ -27,7 +28,7 @@ export function resolveFleetSessionId(simId: string): string {
 export function buildCurrentFleetEntries(): FleetSimHealthEntry[] {
   const curfew = isWithinGstCurfew();
   const liveAccounts = lindaMultiSimPool.listPoolAccounts();
-  return loadPoolAccountsConfig().map((acc) => {
+  const entries = loadPoolAccountsConfig().map((acc) => {
     const digits = normalizePhoneDigits(acc.phoneNumber);
     const vault = sessionVaultService.getVaultStatus(acc.sessionId || `session-${digits}`);
     const generationCount = [vault.hasGolden, vault.hasPrevious, vault.hasLatest].filter(Boolean).length;
@@ -68,6 +69,7 @@ export function buildCurrentFleetEntries(): FleetSimHealthEntry[] {
       },
     };
   });
+  return deduplicateFleetSims(entries as any) as FleetSimHealthEntry[];
 }
 
 export function inspectVaultGenerations(vault: {
