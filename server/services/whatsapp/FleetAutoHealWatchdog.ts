@@ -20,6 +20,11 @@ import {
 } from './snapshotChecksum.fp.js';
 import { maskPhoneLast4 } from './fleet/fleetTelemetryPayload.fp.js';
 import { getSocketServer } from '../socketServer.js';
+import {
+  evaluateHeartbeatEscalation,
+  MAX_HEARTBEAT_CONCURRENCY,
+  probeFleetHeartbeatsBounded,
+} from './sessionHeartbeat.fp.js';
 
 export interface WatchdogSimEntry {
   simId: string;
@@ -59,12 +64,44 @@ interface SimAttemptState {
 }
 
 const MAX_RETAINED_SNAPSHOTS = 3;
+const PROBE_TIMEOUT_MS = 5_000;
 
 export class FleetAutoHealWatchdog {
   private readonly state = new Map<string, SimAttemptState>();
+  private readonly consecutiveProbeFailures = new Map<string, number>();
+  private isProbing = false;
   private timer: NodeJS.Timeout | null = null;
 
   constructor(private readonly deps: WatchdogDeps) {}
+
+  public async probeFleetWithMutex(): Promise<void> {
+    if (this.isProbing || !this.deps.probeSimHeartbeat) return;
+    this.isProbing = true;
+    try {
+      const entries = this.deps.getFleetEntries();
+      const probes = entries.map((e) => ({
+        simId: e.simId,
+        getState: async () => ((await this.deps.probeSimHeartbeat!(e.simId)) ? 'CONNECTED' : 'DISCONNECTED'),
+      }));
+      const results = await probeFleetHeartbeatsBounded(
+        probes,
+        MAX_HEARTBEAT_CONCURRENCY,
+        PROBE_TIMEOUT_MS,
+      );
+      for (let i = 0; i < entries.length; i++) {
+        const simId = entries[i].simId;
+        const failed = !results[i]?.ok;
+        const prev = this.consecutiveProbeFailures.get(simId) ?? 0;
+        const decision = evaluateHeartbeatEscalation(prev, failed);
+        this.consecutiveProbeFailures.set(simId, decision.consecutiveTimeouts);
+        if (decision.shouldEscalate) {
+          this.deps.onSimStaleHeartbeat?.(simId);
+        }
+      }
+    } finally {
+      this.isProbing = false;
+    }
+  }
 
   start(intervalMs = 30_000): void {
     if (this.timer) return;

@@ -11,6 +11,7 @@ export const DEFAULT_RESERVATION_TTL_MS = 15_000;
 export interface DispatchSimCandidate {
   readonly simId: string;
   readonly status?: string;
+  readonly isPrimary?: boolean;
   readonly pacingMode: PacingMode;
   readonly sentToday: number;
   readonly dailyLimit: number;
@@ -90,6 +91,9 @@ export function selectHealthyDispatchSim<T extends DispatchSimCandidate>(
   }
 
   const ranked = [...eligible].sort((a, b) => {
+    const primaryA = a.isPrimary ? 1 : 0;
+    const primaryB = b.isPrimary ? 1 : 0;
+    if (primaryA !== primaryB) return primaryA - primaryB;
     const utilA = a.sentToday / a.dailyLimit;
     const utilB = b.sentToday / b.dailyLimit;
     if (utilA !== utilB) return utilA - utilB;
@@ -104,4 +108,25 @@ export function selectHealthyDispatchSim<T extends DispatchSimCandidate>(
     reservationToken: `res_${chosen.simId}_${nowMs}`,
     reservedUntilMs: nowMs + reservationTtlMs,
   };
+}
+
+/**
+ * Atomically selects a healthy SIM and records its reservation in `reservations`
+ * so concurrent schedulers cannot double-dispatch the same SIM.
+ */
+export function reserveHealthyDispatchSim<T extends DispatchSimCandidate>(
+  candidates: readonly T[],
+  reservations: Map<string, number>,
+  nowMs: number = Date.now(),
+  reservationTtlMs: number = DEFAULT_RESERVATION_TTL_MS,
+): DispatchSelectionResult<T> {
+  const effectiveCandidates = candidates.map((c) => ({
+    ...c,
+    nextEligibleAtMs: Math.max(c.nextEligibleAtMs, reservations.get(c.simId) ?? 0),
+  }));
+  const result = selectHealthyDispatchSim(effectiveCandidates, nowMs, reservationTtlMs);
+  if (result.ok) {
+    reservations.set(result.sim.simId, result.reservedUntilMs);
+  }
+  return result;
 }
