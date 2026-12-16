@@ -1800,6 +1800,21 @@ model HenryDocumentAudit {
   @@index([ownerUserId, createdAt])
 }
 
+model ActorMobilityAudit {
+  id                String   @id @default(auto()) @map("_id") @db.ObjectId
+  actorId           String
+  actionType        String
+  previousRank      String
+  newRank           String
+  departmentId      String
+  actorLabelMasked  String
+  performedByMasked String
+  reasonMasked      String
+  createdAt         DateTime @default(now())
+
+  @@index([actorId, createdAt])
+}
+
 // Durable delivery markers and one revision-guarded scanner checkpoint.
 model HenryExpiryReminder {
   id           String    @id @map("_id") @db.ObjectId

@@ -101,10 +101,10 @@ ontologyRouter.get('/relations/:nodeId', async (req: Request, res: Response) => 
   res.json(await ontologyGraphService.getRelationsForNodeHydrated(nodeId));
 });
 
-ontologyRouter.get('/actors/:actorId/mobility-history', (req: Request, res: Response) => {
+ontologyRouter.get('/actors/:actorId/mobility-history', async (req: Request, res: Response) => {
   res.setHeader('X-Data-Classification', 'INTERNAL');
   const actorId = typeof req.params.actorId === 'string' ? req.params.actorId : '';
-  const history = actorMobilityService.getMobilityHistory(actorId);
+  const history = await actorMobilityService.getMobilityHistory(actorId);
   res.json({ ok: true, actorId, history });
 });
 

@@ -5,9 +5,11 @@
 
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
+  ActorMobilityService,
   actorMobilityService,
   maskSensitiveMetadata,
 } from '../actorMobility.service';
+import { buildActorMobilityAuditCreateInput } from '../actorMobilityAudit.fp';
 import { TIER_CAPACITY_LIMITS } from '../actorRankMobility.fp';
 
 describe('ActorMobilityService Integration', () => {
@@ -140,5 +142,40 @@ describe('ActorMobilityService Integration', () => {
     expect(masked.municipalityNo).toBe('***MASKED(AEG-043-P)***');
     expect(masked.dewaPremiseNo).toBe('***MASKED(AEG-043-P)***');
     expect(masked.ownerPhone).toBe('***MASKED(AEG-043-P)***');
+  });
+
+  it('strips raw phone and email strings in ActorMobilityAudit payloads (AEG-043-P)', () => {
+    const payload = buildActorMobilityAuditCreateInput({
+      actorId: 'EMP-CLAIRE',
+      actionType: 'PROMOTE_ACTOR',
+      previousRank: 'SUPERVISOR',
+      newRank: 'AMGR',
+      departmentId: 'UNIT-06-01-01',
+      actorLabel: 'Claire claire.personal@gmail.com',
+      performedBy: 'MD-01 +971501234567',
+      reason: 'Promoted by arslan@whitecaves.ae via +971 50 999 8888',
+    });
+
+    expect(payload.actorLabelMasked).not.toContain('claire.personal@gmail.com');
+    expect(payload.performedByMasked).not.toContain('+971501234567');
+    expect(payload.reasonMasked).not.toContain('arslan@whitecaves.ae');
+    expect(payload.reasonMasked).not.toContain('+971 50 999 8888');
+    expect(payload.actorLabelMasked).toContain('***MASKED(AEG-043-P)***');
+  });
+
+  it('persists mobility audit records across service re-instantiation (simulated restart)', async () => {
+    const res = await actorMobilityService.executeMobility({
+      employeeId: 'EMP-CLAIRE',
+      action: 'PROMOTE_ACTOR',
+      targetObjectId: 'UNIT-06-01-01',
+      performedBy: 'MD-01',
+    });
+    expect(res.ok).toBe(true);
+
+    const freshService = new ActorMobilityService();
+    const history = await freshService.getMobilityHistory('EMP-CLAIRE');
+    expect(history.length).toBeGreaterThanOrEqual(1);
+    expect(history[0].employeeId).toBe('EMP-CLAIRE');
+    expect(history[0].action).toBe('PROMOTE_ACTOR');
   });
 });

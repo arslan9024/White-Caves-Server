@@ -19,6 +19,10 @@ import {
   formatMaskedMobilityAuditEntry,
   type MaskedMobilityAuditEntry,
 } from './actorHydration.fp.js';
+import {
+  buildActorMobilityAuditCreateInput,
+  mapPrismaAuditToMaskedEntry,
+} from './actorMobilityAudit.fp.js';
 
 export type MobilityActionType = 'PROMOTE_ACTOR' | 'DEMOTE_ACTOR' | 'TRANSFER_ACTOR';
 
@@ -119,7 +123,25 @@ export class ActorMobilityService {
     return this.cacheVersion;
   }
 
-  public getMobilityHistory(employeeId: string): readonly MaskedMobilityAuditEntry[] {
+  public async getMobilityHistory(employeeId: string): Promise<readonly MaskedMobilityAuditEntry[]> {
+    try {
+      const { PrismaClient } = await import('@prisma/client');
+      const prisma = new PrismaClient();
+      try {
+        const rows = await prisma.actorMobilityAudit.findMany({
+          where: { actorId: employeeId },
+          orderBy: { createdAt: 'desc' },
+          take: 200,
+        });
+        if (rows.length > 0) {
+          return rows.map((row) => mapPrismaAuditToMaskedEntry(row));
+        }
+      } finally {
+        await prisma.$disconnect();
+      }
+    } catch {
+      // Graceful fallback when running without a live Mongo/Prisma connection (e.g. isolated unit tests)
+    }
     return this.auditLog.filter((entry) => entry.employeeId === employeeId);
   }
 
@@ -204,9 +226,18 @@ export class ActorMobilityService {
     this.cacheVersion += 1;
     const updatedActor = this.state.actors[req.employeeId];
 
-    await this.persistToPrismaSafe(updatedActor);
+    const persistedAuditId = await this.persistToPrismaSafe(updatedActor, {
+      actorId: req.employeeId,
+      actionType: req.action,
+      previousRank: sourceTier,
+      newRank: updatedActor.rankTier,
+      departmentId: updatedActor.stationedAtObjectId,
+      actorLabel: req.employeeId,
+      performedBy: req.performedBy,
+      reason: `${req.action} ${sourceTier} -> ${updatedActor.rankTier}`,
+    });
 
-    const auditId = `AUD-MOB-${Date.now()}`;
+    const auditId = persistedAuditId ?? `AUD-MOB-${Date.now()}`;
     const auditEntry = formatMaskedMobilityAuditEntry({
       auditId,
       employeeId: req.employeeId,
@@ -230,21 +261,35 @@ export class ActorMobilityService {
     };
   }
 
-  private async persistToPrismaSafe(actor: ActorAssignment): Promise<void> {
+  private async persistToPrismaSafe(
+    actor: ActorAssignment,
+    auditInput: Parameters<typeof buildActorMobilityAuditCreateInput>[0],
+  ): Promise<string | null> {
     try {
       const { PrismaClient } = await import('@prisma/client');
       const prisma = new PrismaClient();
-      const tierLevel = RANK_TO_TIER_LEVEL[actor.rankTier];
-      await prisma.employeeProfile.updateMany({
-        where: { personaCode: actor.employeeId },
-        data: {
-          tierLevel,
-          department: actor.stationedAtObjectId,
-        },
-      });
-      await prisma.$disconnect();
+      try {
+        const tierLevel = RANK_TO_TIER_LEVEL[actor.rankTier];
+        const maskedAuditData = buildActorMobilityAuditCreateInput(auditInput);
+        const createdAudit = await prisma.$transaction(async (tx) => {
+          await tx.employeeProfile.updateMany({
+            where: { personaCode: actor.employeeId },
+            data: {
+              tierLevel,
+              department: actor.stationedAtObjectId,
+            },
+          });
+          return tx.actorMobilityAudit.create({
+            data: maskedAuditData,
+          });
+        });
+        return createdAudit.id;
+      } finally {
+        await prisma.$disconnect();
+      }
     } catch {
       // Safe fallback when running without a live Mongo/Prisma connection (e.g. unit tests)
+      return null;
     }
   }
 }
