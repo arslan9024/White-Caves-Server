@@ -10,7 +10,7 @@ import { LINDA_SESSIONS_PATH } from '../config/env.js';
 import { lindaMultiSimPool, normalizePhoneDigits } from '../services/whatsapp/LindaMultiSimPoolService.js';
 import { loadPoolAccountsConfig } from '../services/whatsapp/lindaPoolAccountsConfig.js';
 import { sessionVaultService } from '../services/whatsapp/recovery/sessionVault.service.js';
-import { verifyAuthBackupSnapshot } from '../services/whatsapp/recovery/authBackupVerifier.fp.js';
+import { simReconnectFlowService } from '../services/whatsapp/recovery/simReconnectFlow.service.js';
 import { pairingHandshakeService } from '../services/whatsapp/pairingHandshake.service.js';
 import { mapPairingError, validatePairingPayload } from '../services/whatsapp/pairingPayload.fp.js';
 import { getSocketServer } from '../services/socketServer.js';
@@ -132,45 +132,15 @@ router.post('/:simId/reconnect', async (req: Request, res: Response) => {
   }
 
   const forceNewPairing = Boolean(req.body?.forceNewPairing);
-  const digits = normalizePhoneDigits(simId);
-  const sessionId = simId.startsWith('session-') ? simId : `session-${digits}`;
-  const sessionDir = path.resolve(LINDA_SESSIONS_PATH, sessionId);
+  const result = await simReconnectFlowService.reconnectFromVault(simId, forceNewPairing);
+  const entries = buildCurrentFleetEntries();
+  const snapshot = fleetTelemetryBroadcaster.emitFleetHealth(entries, true);
 
-  // 1. Clean up hung Chromium lock files
-  const lockFiles = ['SingletonLock', 'SingletonSocket', 'SingletonCookie'];
-  let locksCleaned = 0;
-  if (fs.existsSync(sessionDir)) {
-    for (const lockFile of lockFiles) {
-      const lockPath = path.join(sessionDir, lockFile);
-      if (fs.existsSync(lockPath)) {
-        try {
-          fs.rmSync(lockPath, { force: true });
-          locksCleaned += 1;
-        } catch {
-          // best-effort lock cleanup
-        }
-      }
-    }
-  }
-
-  // 2. Session-first restore when forceNewPairing is false
-  const vault = sessionVaultService.getVaultStatus(sessionId);
-  const backup = verifyAuthBackupSnapshot(sessionId);
-  const hasValidSnapshot = Boolean(vault.hasLatest || vault.hasPrevious || vault.hasGolden || backup.exists);
-
-  if (!forceNewPairing && hasValidSnapshot) {
-    lindaMultiSimPool.clearSimErrorCooldown(simId);
-    void lindaMultiSimPool.connectAccount(simId).catch(() => undefined);
-    const entries = buildCurrentFleetEntries();
-    const snapshot = fleetTelemetryBroadcaster.emitFleetHealth(entries, true);
+  if (result.mode === 'RESUME_SAVED_SESSION') {
     res.status(200).json({
       success: true,
       data: {
-        simId: maskPhoneLast4(simId),
-        mode: 'RESUME_SAVED_SESSION',
-        status: 'READY',
-        locksCleaned,
-        restoredFromVault: true,
+        ...result,
         orphanedDeviceWarning: null,
         snapshot,
       },
