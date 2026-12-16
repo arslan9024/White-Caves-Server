@@ -4,12 +4,12 @@
  * @governance AEG-042 (< 350 lines), AEG-046 (OOP service), AEG-047 (Strict TypeScript)
  */
 
-import fs from 'node:fs';
 import path from 'node:path';
 import { LINDA_SESSIONS_PATH } from '../../../config/env.js';
 import { lindaMultiSimPool } from '../LindaMultiSimPoolService.js';
 import { sessionVaultService } from './sessionVault.service.js';
 import { verifyAuthBackupSnapshot } from './authBackupVerifier.fp.js';
+import { cleanSessionLocks } from './simProcessGuard.fp.js';
 
 function normalizeDigits(phone: string): string {
   return phone.replace(/\D/g, '');
@@ -28,34 +28,27 @@ export interface SimReconnectResult {
   restoredFromVault: boolean;
 }
 
-const LOCK_FILES = ['SingletonLock', 'SingletonSocket', 'SingletonCookie'] as const;
 const CONNECT_WAIT_MS = 20_000;
 
 export class SimReconnectFlowService {
-  public cleanChromiumLocks(sessionId: string): number {
-    const sessionDir = path.resolve(LINDA_SESSIONS_PATH, sessionId);
-    if (!fs.existsSync(sessionDir)) return 0;
-    let cleaned = 0;
-    for (const lockFile of LOCK_FILES) {
-      const lockPath = path.join(sessionDir, lockFile);
-      if (!fs.existsSync(lockPath)) continue;
-      try {
-        fs.rmSync(lockPath, { force: true });
-        cleaned += 1;
-      } catch {
-        // Best-effort lock cleanup
-      }
-    }
-    return cleaned;
-  }
-
   public async reconnectFromVault(
     simId: string,
     forceNewPairing: boolean,
   ): Promise<SimReconnectResult> {
     const digits = normalizeDigits(simId);
     const sessionId = simId.startsWith('session-') ? simId : `session-${digits}`;
-    const locksCleaned = this.cleanChromiumLocks(sessionId);
+    const sessionDir = path.resolve(LINDA_SESSIONS_PATH, sessionId);
+
+    const pool = lindaMultiSimPool as unknown as {
+      destroySimClient?: (id: string) => Promise<void>;
+    };
+    try {
+      await pool.destroySimClient?.(simId);
+    } catch {
+      // Best-effort worker teardown before touching session files
+    }
+
+    const locksCleaned = cleanSessionLocks(sessionDir);
 
     const vault = sessionVaultService.getVaultStatus(sessionId);
     const backup = verifyAuthBackupSnapshot(sessionId);
