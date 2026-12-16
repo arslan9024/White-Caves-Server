@@ -4,6 +4,8 @@
  * AEG-042 (<350 lines) | AEG-043-P (masked payloads) | AEG-046 (OOP/FP)
  */
 
+import fs from 'node:fs';
+import path from 'node:path';
 import { getSocketServer } from '../../socketServer.js';
 import { logger } from '../../../utils/logger.js';
 import { maskPhoneLast4 } from './fleetTelemetryPayload.fp.js';
@@ -27,14 +29,83 @@ export interface MaskedProbationTransitionEvent {
   readonly timestamp: string;
 }
 
+const DEFAULT_LEDGER_PATH = path.resolve(
+  process.cwd(),
+  'data',
+  'whatsapp-fleet-probation-ledger.json',
+);
+
+interface PersistedProbationEntry {
+  pacingMode: PacingMode;
+  sentToday: number;
+  dailyLimit: 40 | 20 | 0;
+  consecutiveCleanSends: number;
+  recoveryThreshold: 15;
+  nextEligibleAtMs: number;
+  ledgerDay: string;
+}
+
 class FleetProbationService {
   private readonly states = new Map<string, SimProbationState>();
+  private ledgerPath: string = DEFAULT_LEDGER_PATH;
+  private loaded = false;
+
+  public setLedgerPath(customPath: string): void {
+    this.ledgerPath = customPath;
+    this.states.clear();
+    this.loaded = false;
+  }
+
+  private ensureLoaded(): void {
+    if (this.loaded) return;
+    this.loaded = true;
+    try {
+      if (!fs.existsSync(this.ledgerPath)) return;
+      const raw = JSON.parse(fs.readFileSync(this.ledgerPath, 'utf8')) as Record<
+        string,
+        PersistedProbationEntry
+      >;
+      const today = new Date().toISOString().slice(0, 10);
+      for (const [key, entry] of Object.entries(raw)) {
+        if (!entry || typeof entry !== 'object') continue;
+        const sameDay = entry.ledgerDay === today;
+        this.states.set(key, {
+          pacingMode: entry.pacingMode ?? 'STANDARD',
+          sentToday: sameDay ? (entry.sentToday ?? 0) : 0,
+          dailyLimit: entry.dailyLimit ?? resolveDailyLimit(entry.pacingMode ?? 'STANDARD'),
+          consecutiveCleanSends: entry.consecutiveCleanSends ?? 0,
+          recoveryThreshold: PROBATION_RECOVERY_CLEAN_SENDS,
+          nextEligibleAtMs: entry.nextEligibleAtMs ?? Date.now(),
+        });
+      }
+    } catch {
+      // Corrupt or unreadable ledger; start fresh
+    }
+  }
+
+  private persistToDisk(): void {
+    try {
+      const dir = path.dirname(this.ledgerPath);
+      fs.mkdirSync(dir, { recursive: true });
+      const today = new Date().toISOString().slice(0, 10);
+      const out: Record<string, PersistedProbationEntry> = {};
+      for (const [key, st] of this.states.entries()) {
+        out[key] = { ...st, ledgerDay: today };
+      }
+      const tmp = `${this.ledgerPath}.tmp`;
+      fs.writeFileSync(tmp, JSON.stringify(out, null, 2), 'utf8');
+      fs.renameSync(tmp, this.ledgerPath);
+    } catch {
+      // Non-fatal in read-only or test environments
+    }
+  }
 
   private normalizeKey(simId: string): string {
     return simId.replace(/\D/g, '') || simId;
   }
 
   public getSimState(simId: string, defaultMode: PacingMode = 'STANDARD'): SimProbationState {
+    this.ensureLoaded();
     const key = this.normalizeKey(simId);
     const existing = this.states.get(key);
     if (existing) return existing;
@@ -73,6 +144,7 @@ class FleetProbationService {
     }
 
     this.states.set(key, nextState);
+    this.persistToDisk();
 
     if (result.transitioned) {
       const maskedSim = maskPhoneLast4(simId);
@@ -101,8 +173,12 @@ class FleetProbationService {
     return nextState;
   }
 
-  public resetForTests(): void {
+  public resetForTests(clearDisk = false): void {
     this.states.clear();
+    this.loaded = false;
+    if (clearDisk && fs.existsSync(this.ledgerPath)) {
+      fs.rmSync(this.ledgerPath, { force: true });
+    }
   }
 }
 

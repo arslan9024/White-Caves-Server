@@ -10,11 +10,16 @@ import path from 'node:path';
 import {
   isMasterSimEntry,
   purgeStaleChromiumLocks,
-  selectNewestValidBackupSnapshot,
   shouldAutoHealSim,
+  sortFleetSimsMasterFirst,
   validateSessionDirIntegrity,
 } from './sessionRecovery.fp.js';
+import {
+  selectValidSnapshotWithRollback,
+  writeSnapshotManifest,
+} from './snapshotChecksum.fp.js';
 import { maskPhoneLast4 } from './fleet/fleetTelemetryPayload.fp.js';
+import { getSocketServer } from '../socketServer.js';
 
 export interface WatchdogSimEntry {
   simId: string;
@@ -26,11 +31,21 @@ export interface WatchdogSimEntry {
   pairingCode?: string | null;
 }
 
+export interface VaultRollbackEvent {
+  simId: string;
+  rolledBackFrom: string[];
+  restoredSnapshot: string | null;
+  timestamp: string;
+}
+
 export interface WatchdogDeps {
   sessionsRoot: string;
   backupsRoot: string;
   getFleetEntries: () => WatchdogSimEntry[];
   reconnectSim: (simId: string, useBackup: boolean) => Promise<{ status: string; pairingCode?: string | null }>;
+  probeSimHeartbeat?: (simId: string) => Promise<boolean>;
+  onSimStaleHeartbeat?: (simId: string) => void;
+  onVaultRollback?: (event: VaultRollbackEvent) => void;
   onLog?: (msg: string) => void;
 }
 
@@ -87,13 +102,38 @@ export class FleetAutoHealWatchdog {
   }
 
   async tick(nowMs = Date.now()): Promise<void> {
-    const entries = this.deps.getFleetEntries();
+    const entries = sortFleetSimsMasterFirst(this.deps.getFleetEntries());
     for (const entry of entries) {
       const st = this.getOrInitState(entry.simId, nowMs);
       const prevStatus = st.lastStatus;
       st.lastStatus = entry.status;
 
       if (entry.status === 'READY') {
+        if (this.deps.probeSimHeartbeat) {
+          const alive = await this.deps.probeSimHeartbeat(entry.simId).catch(() => false);
+          if (!alive) {
+            st.lastStatus = 'STALE_HEARTBEAT';
+            this.deps.onSimStaleHeartbeat?.(entry.simId);
+            this.deps.onLog?.(
+              `[FleetAutoHealWatchdog] Heartbeat probe failed for ${maskPhoneLast4(entry.simId)} -> STALE_HEARTBEAT`,
+            );
+            const decision = shouldAutoHealSim(
+              {
+                simId: entry.simId,
+                status: 'STALE_HEARTBEAT',
+                underReview: entry.underReview,
+                lastAttemptMs: st.lastAttemptMs,
+                attemptCount: st.attemptCount,
+                dailyPairingCount: st.dailyPairingCount,
+              },
+              nowMs,
+            );
+            if (decision.shouldHeal) {
+              await this.triggerBackupFirstReconnect(entry.simId, st, nowMs);
+            }
+            continue;
+          }
+        }
         st.attemptCount = 0;
         this.saveRotatingSnapshot(entry.simId, nowMs, st);
         continue;
@@ -137,7 +177,31 @@ export class FleetAutoHealWatchdog {
     const sessionDir = path.join(this.deps.sessionsRoot, `session-${safeId}`);
     purgeStaleChromiumLocks(sessionDir);
 
-    const backup = selectNewestValidBackupSnapshot(this.deps.backupsRoot, simId);
+    const { selected: backup, rolledBackFrom } = selectValidSnapshotWithRollback(
+      this.deps.backupsRoot,
+      simId,
+    );
+    if (rolledBackFrom.length > 0) {
+      const rollbackEvent: VaultRollbackEvent = {
+        simId: maskPhoneLast4(simId),
+        rolledBackFrom,
+        restoredSnapshot: backup?.name ?? null,
+        timestamp: new Date(nowMs).toISOString(),
+      };
+      this.deps.onVaultRollback?.(rollbackEvent);
+      try {
+        const sock = getSocketServer() as unknown as {
+          emit?: (ev: string, data: unknown) => void;
+        } | null;
+        sock?.emit?.('whatsapp:vault:rollback', rollbackEvent);
+      } catch {
+        // Socket server may not be initialized in unit tests
+      }
+      this.deps.onLog?.(
+        `[FleetAutoHealWatchdog] Vault rollback for ${maskPhoneLast4(simId)}: skipped [${rolledBackFrom.join(', ')}], restored=${backup?.name ?? 'none'}`,
+      );
+    }
+
     if (backup && !validateSessionDirIntegrity(sessionDir).valid) {
       fs.mkdirSync(sessionDir, { recursive: true });
       fs.cpSync(backup.fullPath, sessionDir, { recursive: true, force: true });
@@ -175,6 +239,7 @@ export class FleetAutoHealWatchdog {
     const snapName = `snap-${nowMs}`;
     const snapPath = path.join(simBackupDir, snapName);
     fs.cpSync(sessionDir, snapPath, { recursive: true, force: true });
+    writeSnapshotManifest(snapPath);
     if (st) st.lastSnapshotAtMs = nowMs;
 
     const dirs = fs
