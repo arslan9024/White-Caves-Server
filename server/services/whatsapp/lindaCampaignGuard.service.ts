@@ -8,6 +8,7 @@
  */
 import { applyAiGuardrail, type GuardrailResult } from '../ai/aiGuardrail.fp.js';
 import { maskPhoneContact } from '../../middleware/privacySanitizer.fp.js';
+import { computeDynamicQuotaDelayMs } from './quotaPacingMath.fp.js';
 
 export const HUMAN_TAKEOVER_LOCK_MS = 30 * 60 * 1000; // 30 minutes
 
@@ -28,6 +29,7 @@ export interface OutboundValidationResult {
 
 export class LindaCampaignGuardService {
   private readonly takeoverLocks = new Map<string, number>();
+  private readonly lanePacing = new Map<string, { lastDispatchAtMs: number; nextEligibleAtMs: number }>();
 
   private buildLockKey(campaignId: string, normalizedPhone: string): string {
     return `${this.normalizeCampaignScope(campaignId)}::${normalizedPhone}`;
@@ -116,6 +118,48 @@ export class LindaCampaignGuardService {
       sanitizedMessage: guardrail.sanitizedMessage,
       guardrail,
     };
+  }
+
+  isLaneEligible(laneKey: string, nowMs = Date.now()): boolean {
+    const state = this.lanePacing.get(laneKey);
+    if (!state) return true;
+    return nowMs >= state.nextEligibleAtMs;
+  }
+
+  getNextEligibleAtMs(laneKey: string): number {
+    return this.lanePacing.get(laneKey)?.nextEligibleAtMs ?? 0;
+  }
+
+  recordLaneDispatch(params: {
+    laneKey: string;
+    dailyQuota: number;
+    sentToday: number;
+    probationMultiplier?: number;
+    nowMs?: number;
+  }): { nextEligibleAtMs: number; jitteredDelayMs: number; baseDelayMs: number } {
+    const nowMs = params.nowMs ?? Date.now();
+    const pacing = computeDynamicQuotaDelayMs({
+      nowMs,
+      curfewEndHourGst: 19,
+      curfewEndMinuteGst: 30,
+      dailyQuota: params.dailyQuota,
+      sentToday: params.sentToday,
+      probationMultiplier: params.probationMultiplier,
+    });
+    const nextEligibleAtMs = nowMs + pacing.jitteredDelayMs;
+    this.lanePacing.set(params.laneKey, {
+      lastDispatchAtMs: nowMs,
+      nextEligibleAtMs,
+    });
+    return {
+      nextEligibleAtMs,
+      jitteredDelayMs: pacing.jitteredDelayMs,
+      baseDelayMs: pacing.baseDelayMs,
+    };
+  }
+
+  clearLanePacing(): void {
+    this.lanePacing.clear();
   }
 }
 

@@ -196,6 +196,8 @@ let schedulerRunning = false;
 
 export async function runLindaCampaignSchedulerTick(): Promise<'ran' | 'skipped'> {
   if (schedulerRunning) return 'skipped';
+  const { lindaCampaignGuard } = await import('./lindaCampaignGuard.service.js');
+  if (!lindaCampaignGuard.isLaneEligible('linda-campaign-scheduler')) return 'skipped';
 
   schedulerRunning = true;
   try {
@@ -203,6 +205,16 @@ export async function runLindaCampaignSchedulerTick(): Promise<'ran' | 'skipped'
     if (result.due > 0) {
       logger.info(
         `[LindaCampaignScheduler] Processed due campaigns: due=${result.due}, dispatched=${result.dispatched}, failed=${result.failed}`
+      );
+    }
+    if (result.dispatched > 0) {
+      const pacing = lindaCampaignGuard.recordLaneDispatch({
+        laneKey: 'linda-campaign-scheduler',
+        dailyQuota: 20,
+        sentToday: result.dispatched,
+      });
+      logger.info(
+        `[LindaCampaignScheduler] Next eligible window in ${Math.round(pacing.jitteredDelayMs / 60_000)}m (dispatched=${result.dispatched})`
       );
     }
     return 'ran';
