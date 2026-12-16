@@ -15,6 +15,10 @@ import {
   type MobilityState,
   type RankTier,
 } from './actorRankMobility.fp.js';
+import {
+  formatMaskedMobilityAuditEntry,
+  type MaskedMobilityAuditEntry,
+} from './actorHydration.fp.js';
 
 export type MobilityActionType = 'PROMOTE_ACTOR' | 'DEMOTE_ACTOR' | 'TRANSFER_ACTOR';
 
@@ -109,9 +113,14 @@ function createInitialMobilityState(): MobilityState {
 export class ActorMobilityService {
   private state: MobilityState = createInitialMobilityState();
   private cacheVersion = 0;
+  private auditLog: MaskedMobilityAuditEntry[] = [];
 
   public getCacheVersion(): number {
     return this.cacheVersion;
+  }
+
+  public getMobilityHistory(employeeId: string): readonly MaskedMobilityAuditEntry[] {
+    return this.auditLog.filter((entry) => entry.employeeId === employeeId);
   }
 
   public getActor(employeeId: string): ActorAssignment | undefined {
@@ -128,6 +137,7 @@ export class ActorMobilityService {
 
   public resetForTesting(customState?: MobilityState): void {
     this.state = customState ?? createInitialMobilityState();
+    this.auditLog = [];
     this.cacheVersion += 1;
   }
 
@@ -186,6 +196,10 @@ export class ActorMobilityService {
       return { ok: false, status, error: result.error };
     }
 
+    const previousActor = this.state.actors[req.employeeId];
+    const sourceTier = previousActor?.rankTier ?? 'SUPERVISOR';
+    const sourceObjectId = previousActor?.stationedAtObjectId ?? 'UNKNOWN';
+
     this.state = result.state;
     this.cacheVersion += 1;
     const updatedActor = this.state.actors[req.employeeId];
@@ -193,6 +207,19 @@ export class ActorMobilityService {
     await this.persistToPrismaSafe(updatedActor);
 
     const auditId = `AUD-MOB-${Date.now()}`;
+    const auditEntry = formatMaskedMobilityAuditEntry({
+      auditId,
+      employeeId: req.employeeId,
+      action: req.action,
+      sourceTier,
+      targetTier: updatedActor.rankTier,
+      sourceObjectId,
+      targetObjectId: updatedActor.stationedAtObjectId,
+      performedBy: req.performedBy,
+      timestamp: new Date().toISOString(),
+    });
+    this.auditLog = [auditEntry, ...this.auditLog].slice(0, 200);
+
     return {
       ok: true,
       status: 200,

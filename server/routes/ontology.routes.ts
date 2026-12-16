@@ -80,14 +80,14 @@ ontologyRouter.get('/triad/objects', (req: Request, res: Response) => {
   res.json(ontologyGraphService.getObjectsSlice({ parentId, domain, workforceType, cursor, limit }));
 });
 
-ontologyRouter.get('/triad/actors', (req: Request, res: Response) => {
+ontologyRouter.get('/triad/actors', async (req: Request, res: Response) => {
   res.setHeader('X-Data-Classification', 'INTERNAL');
   const parentId = typeof req.query.parentId === 'string' ? req.query.parentId : undefined;
   const workforceType = typeof req.query.workforceType === 'string' ? (req.query.workforceType as EmployeeWorkforceType) : undefined;
   const cursor = typeof req.query.cursor === 'string' ? req.query.cursor : undefined;
   const limit = typeof req.query.limit === 'string' ? Number(req.query.limit) : undefined;
 
-  res.json(ontologyGraphService.getActorsSlice({ parentId, workforceType, cursor, limit }));
+  res.json(await ontologyGraphService.getActorsSlice({ parentId, workforceType, cursor, limit }));
 });
 
 ontologyRouter.get('/triad/actions', (_req: Request, res: Response) => {
@@ -95,10 +95,17 @@ ontologyRouter.get('/triad/actions', (_req: Request, res: Response) => {
   res.json(ontologyGraphService.getActionsSlice());
 });
 
-ontologyRouter.get('/relations/:nodeId', (req: Request, res: Response) => {
+ontologyRouter.get('/relations/:nodeId', async (req: Request, res: Response) => {
   res.setHeader('X-Data-Classification', 'INTERNAL');
   const nodeId = typeof req.params.nodeId === 'string' ? req.params.nodeId : 'WHITE_CAVES_ROOT';
-  res.json(ontologyGraphService.getRelationsForNode(nodeId));
+  res.json(await ontologyGraphService.getRelationsForNodeHydrated(nodeId));
+});
+
+ontologyRouter.get('/actors/:actorId/mobility-history', (req: Request, res: Response) => {
+  res.setHeader('X-Data-Classification', 'INTERNAL');
+  const actorId = typeof req.params.actorId === 'string' ? req.params.actorId : '';
+  const history = actorMobilityService.getMobilityHistory(actorId);
+  res.json({ ok: true, actorId, history });
 });
 
 ontologyRouter.post(

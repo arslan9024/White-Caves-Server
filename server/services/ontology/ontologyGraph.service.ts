@@ -25,6 +25,11 @@ import {
   buildRupActionSwimlane,
   projectRupTriadForNode,
 } from './projectors/rupActionRealization.fp.js';
+import {
+  hydrateActorNodesOverlay,
+  hydrateActorRelationEdges,
+  type HydratedActorRecord,
+} from './actorHydration.fp.js';
 
 export interface OntologySliceQuery {
   parentId?: string;
@@ -81,7 +86,60 @@ export class OntologyGraphService {
     };
   }
 
-  public getActorsSlice(query: OntologySliceQuery): PaginatedOntologySlice {
+  private async loadHydratedActorsFromPrismaSafe(): Promise<readonly HydratedActorRecord[]> {
+    try {
+      const { PrismaClient } = await import('@prisma/client');
+      const prisma = new PrismaClient();
+      const [profiles, assignments] = await Promise.all([
+        prisma.employeeProfile.findMany({
+          where: { personaCode: { not: null } },
+          select: {
+            userId: true,
+            personaCode: true,
+            tierLevel: true,
+            department: true,
+            workforceType: true,
+            seatStatus: true,
+          },
+          take: 200,
+        }),
+        prisma.roleAssignment.findMany({
+          where: { isActiveRotation: true },
+          select: {
+            userId: true,
+            departmentCode: true,
+            roleName: true,
+            operationalLevel: true,
+            floorNumber: true,
+          },
+          take: 200,
+        }),
+      ]);
+      await prisma.$disconnect();
+
+      const assignmentByUserId = new Map(assignments.map((a) => [a.userId, a]));
+      const records: HydratedActorRecord[] = [];
+      for (const p of profiles) {
+        if (!p.personaCode) continue;
+        const role = assignmentByUserId.get(p.userId);
+        records.push({
+          personaCode: p.personaCode,
+          tierLevel: p.tierLevel,
+          stationedAtObjectId: p.department ?? role?.departmentCode ?? 'REG_EMPLOYEES',
+          departmentCode: role?.departmentCode,
+          roleName: role?.roleName,
+          floorNumber: role?.floorNumber,
+          workforceType: p.workforceType === 'AI' ? 'AI' : 'HUMAN',
+          seatStatus: p.seatStatus,
+        });
+      }
+      return records;
+    } catch {
+      return [];
+    }
+  }
+
+  public async getActorsSlice(query: OntologySliceQuery): Promise<PaginatedOntologySlice> {
     const cursorNum = Number.parseInt(query.cursor ?? '0', 10) || 0;
     const flyweight = synthesizeFlyweightSeats({
       departmentId: query.parentId ?? 'DEPT_01',
@@ -91,11 +149,14 @@ export class OntologyGraphService {
       limit: query.limit ?? 25,
     });
 
+    const dbRecords = await this.loadHydratedActorsFromPrismaSafe();
+    const hydratedNodes = hydrateActorNodesOverlay(flyweight.nodes, dbRecords);
+
     return {
-      nodes: flyweight.nodes,
+      nodes: hydratedNodes,
       edges: flyweight.edges,
       nextCursor: flyweight.nextCursor,
-      totalCount: flyweight.totalCount,
+      totalCount: Math.max(flyweight.totalCount, hydratedNodes.length),
       parentId: query.parentId ?? 'REG_EMPLOYEES',
       depth: 3,
     };
@@ -115,6 +176,12 @@ export class OntologyGraphService {
 
   public getRelationsForNode(nodeId: string): RupTriadResponse {
     return projectRupTriadForNode(nodeId);
+  }
+
+  public async getRelationsForNodeHydrated(nodeId: string): Promise<RupTriadResponse> {
+    const baseTriad = projectRupTriadForNode(nodeId);
+    const dbRecords = await this.loadHydratedActorsFromPrismaSafe();
+    return hydrateActorRelationEdges(nodeId, baseTriad, dbRecords);
   }
 }
 
