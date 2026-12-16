@@ -1,130 +1,100 @@
 /**
- * sessionSnapshotVault.fp.ts — Pure & filesystem helpers for WhatsApp backup
- * snapshot selection, SHA-256 verification, and EPERM/EBUSY-safe vault restoration.
- * AEG-042 (<320 lines) | AEG-046 (FP)
+ * sessionSnapshotVault.fp.ts — 3-generation rotating session snapshot writer
+ * (skipping Chromium lockfiles) and `.retired` archive-on-remove with 30-day pruning.
+ * AEG-042 (<350 lines) | AEG-046 (pure *.fp.ts)
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { validateSessionDirIntegrity, terminateOrphanedChromiumForSession } from './sessionRecovery.fp.js';
-import { validateSnapshotSha256 } from './sessionVaultIntegrity.fp.js';
+import { CHROMIUM_LOCK_FILES } from './fleetLockHygiene.fp.js';
 
-export * from './sessionVaultIntegrity.fp.js';
+const LOCK_SET = new Set<string>(CHROMIUM_LOCK_FILES);
+const MAX_GENERATIONS = 3;
+const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
-export interface BackupSnapshotCandidate {
-  name: string;
-  fullPath: string;
-  mtimeMs: number;
-  valid: boolean;
-}
-
-export interface VaultRestoreResult {
-  simId: string;
-  restored: boolean;
-  reason: 'LIVE_VALID' | 'RESTORED_FROM_VAULT' | 'NO_VALID_BACKUP' | 'RESTORE_FAILED';
-  sourceDir?: string;
-}
-
-export function selectNewestValidBackupSnapshot(
+/**
+ * Snapshots a healthy session directory into `.wwebjs_auth_backups/<simId>/snap-<ts>`
+ * while skipping Chromium lockfiles, retaining only the latest 3 generations.
+ */
+export function snapshotSessionVault(
+  sessionDir: string,
   backupsRoot: string,
   simId: string,
-): BackupSnapshotCandidate | null {
+  nowMs = Date.now(),
+): string | null {
+  const safeId = simId.replace(/[^a-zA-Z0-9_-]/g, '');
+  if (!safeId || !sessionDir || !fs.existsSync(sessionDir)) {
+    return null;
+  }
+
+  const simBackupDir = path.join(backupsRoot, safeId);
+  fs.mkdirSync(simBackupDir, { recursive: true });
+
+  const snapPath = path.join(simBackupDir, `snap-${nowMs}`);
+  fs.cpSync(sessionDir, snapPath, {
+    recursive: true,
+    force: true,
+    filter: (src) => !LOCK_SET.has(path.basename(src)),
+  });
+
+  const dirs = fs
+    .readdirSync(simBackupDir, { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .map((d) => {
+      const full = path.join(simBackupDir, d.name);
+      return { full, mtimeMs: fs.statSync(full).mtimeMs };
+    })
+    .sort((a, b) => b.mtimeMs - a.mtimeMs);
+
+  for (const old of dirs.slice(MAX_GENERATIONS)) {
+    fs.rmSync(old.full, { recursive: true, force: true });
+  }
+
+  return snapPath;
+}
+
+/**
+ * Moves the latest snapshot for `simId` into `.wwebjs_auth_backups/.retired/<simId>-<ts>/`
+ * and prunes `.retired` archives older than 30 days.
+ */
+export function archiveToRetiredVault(
+  backupsRoot: string,
+  simId: string,
+  nowMs = Date.now(),
+): string | null {
   const safeId = simId.replace(/[^a-zA-Z0-9_-]/g, '');
   const simBackupDir = path.join(backupsRoot, safeId);
-  if (!safeId || !fs.existsSync(simBackupDir)) {
-    return null;
+  const retiredRoot = path.join(backupsRoot, '.retired');
+  fs.mkdirSync(retiredRoot, { recursive: true });
+
+  let archivedPath: string | null = null;
+  if (safeId && fs.existsSync(simBackupDir)) {
+    const retiredTarget = path.join(retiredRoot, `${safeId}-${nowMs}`);
+    fs.renameSync(simBackupDir, retiredTarget);
+    archivedPath = retiredTarget;
   }
 
-  let entries: fs.Dirent[];
-  try {
-    entries = fs.readdirSync(simBackupDir, { withFileTypes: true });
-  } catch {
-    return null;
-  }
+  pruneRetiredVault(backupsRoot, nowMs);
+  return archivedPath;
+}
 
-  const candidates: BackupSnapshotCandidate[] = [];
-  for (const entry of entries) {
+export function pruneRetiredVault(backupsRoot: string, nowMs = Date.now()): number {
+  const retiredRoot = path.join(backupsRoot, '.retired');
+  if (!fs.existsSync(retiredRoot)) return 0;
+
+  let pruned = 0;
+  for (const entry of fs.readdirSync(retiredRoot, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue;
-    const fullPath = path.join(simBackupDir, entry.name);
-    const integrity = validateSessionDirIntegrity(fullPath);
-    if (!integrity.valid) continue;
-
+    const full = path.join(retiredRoot, entry.name);
     try {
-      const stat = fs.statSync(fullPath);
-      candidates.push({
-        name: entry.name,
-        fullPath,
-        mtimeMs: stat.mtimeMs,
-        valid: true,
-      });
-    } catch {
-      // Skip unreadable directory
-    }
-  }
-
-  if (candidates.length === 0) {
-    return null;
-  }
-
-  candidates.sort((a, b) => b.mtimeMs - a.mtimeMs);
-  return candidates[0];
-}
-
-export function copySnapshotWithRetry(
-  sourceDir: string,
-  targetDir: string,
-  maxRetries: number = 3,
-): { ok: boolean; attempts: number; error?: string } {
-  let attempts = 0;
-  let lastError: string | undefined;
-
-  while (attempts < maxRetries) {
-    attempts += 1;
-    try {
-      fs.mkdirSync(targetDir, { recursive: true });
-      fs.cpSync(sourceDir, targetDir, { recursive: true, force: true });
-      return { ok: true, attempts };
-    } catch (err) {
-      const code = (err as NodeJS.ErrnoException)?.code ?? '';
-      lastError = err instanceof Error ? err.message : String(err);
-      if (code === 'EPERM' || code === 'EBUSY') {
-        terminateOrphanedChromiumForSession(targetDir);
-        continue;
+      const stat = fs.statSync(full);
+      if (nowMs - stat.mtimeMs > THIRTY_DAYS_MS) {
+        fs.rmSync(full, { recursive: true, force: true });
+        pruned += 1;
       }
-      break;
+    } catch {
+      // Skip unreadable entry
     }
   }
-
-  return { ok: false, attempts, error: lastError };
-}
-
-export function verifyAndRestoreSessionVault(
-  authDir: string,
-  backupDir: string,
-  simId: string,
-): VaultRestoreResult {
-  const safeId = simId.replace(/[^a-zA-Z0-9_-]/g, '');
-  const sessionDir = path.join(authDir, `session-${safeId}`);
-  const liveReport = validateSessionDirIntegrity(sessionDir);
-  if (liveReport.valid) {
-    return { simId, restored: false, reason: 'LIVE_VALID' };
-  }
-
-  const simBackupDir = path.join(backupDir, safeId);
-  if (!fs.existsSync(simBackupDir)) {
-    return { simId, restored: false, reason: 'NO_VALID_BACKUP' };
-  }
-
-  const checksum = validateSnapshotSha256(simBackupDir);
-  if (!checksum.valid) {
-    return { simId, restored: false, reason: 'NO_VALID_BACKUP' };
-  }
-
-  try {
-    fs.mkdirSync(sessionDir, { recursive: true });
-    fs.cpSync(simBackupDir, sessionDir, { recursive: true, force: true });
-    return { simId, restored: true, reason: 'RESTORED_FROM_VAULT', sourceDir: simBackupDir };
-  } catch {
-    return { simId, restored: false, reason: 'RESTORE_FAILED', sourceDir: simBackupDir };
-  }
+  return pruned;
 }

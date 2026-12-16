@@ -151,3 +151,64 @@ export function computeLockRetryBackoffMs(
   const safeMax = Math.max(safeBase, maxMs);
   return Math.min(safeMax, safeBase * Math.pow(2, safeAttempt));
 }
+
+export const CHROMIUM_LOCK_FILES = [
+  'SingletonLock',
+  'SingletonCookie',
+  'SingletonSocket',
+] as const;
+
+export interface ProcessCommandEntry {
+  pid: number;
+  commandLine: string;
+}
+
+export function matchScopedChromePids(
+  processes: readonly ProcessCommandEntry[],
+  simId?: string,
+): number[] {
+  const scopeToken = simId ? `session-${simId}` : '.wwebjs_auth';
+  const pids: number[] = [];
+  for (const proc of processes) {
+    const cmd = proc.commandLine || '';
+    if (!/chrome(\.exe)?|chromium/i.test(cmd)) continue;
+    if (cmd.includes('.wwebjs_auth') && (!simId || cmd.includes(scopeToken))) {
+      pids.push(proc.pid);
+    }
+  }
+  return pids;
+}
+
+export function cleanScopedLocks(
+  sessionDir: string,
+  maxRetries = 3,
+  baseBackoffMs = 50,
+): { removed: string[]; errors: string[] } {
+  const removed: string[] = [];
+  const errors: string[] = [];
+  if (!sessionDir || !fs.existsSync(sessionDir)) return { removed, errors };
+
+  for (const lockName of CHROMIUM_LOCK_FILES) {
+    const target = path.join(sessionDir, lockName);
+    if (!fs.existsSync(target)) continue;
+    for (let attempt = 0; attempt <= maxRetries; attempt++) {
+      try {
+        fs.rmSync(target, { force: true });
+        removed.push(target);
+        break;
+      } catch (err) {
+        const code = (err as NodeJS.ErrnoException)?.code;
+        if ((code === 'EPERM' || code === 'EBUSY') && attempt < maxRetries) {
+          const end = Date.now() + baseBackoffMs * (attempt + 1);
+          while (Date.now() < end) {
+            // Bounded wait
+          }
+          continue;
+        }
+        errors.push(`${lockName}: ${err instanceof Error ? err.message : String(err)}`);
+        break;
+      }
+    }
+  }
+  return { removed, errors };
+}

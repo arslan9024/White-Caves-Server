@@ -33,9 +33,11 @@ import {
   sortFleetSimsMasterFirst,
 } from '../services/whatsapp/sessionRecovery.fp.js';
 import whatsappFleetMasterRouter from './whatsappFleetMaster.routes.js';
+import whatsappFleetSimsRouter from './whatsappFleetSims.routes.js';
 
 const router = Router();
 router.use('/master', whatsappFleetMasterRouter);
+router.use('/sims', whatsappFleetSimsRouter);
 
 /**
  * GET /api/whatsapp/fleet/health
