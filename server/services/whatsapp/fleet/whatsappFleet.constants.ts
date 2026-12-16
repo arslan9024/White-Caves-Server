@@ -1,0 +1,19 @@
+/**
+ * whatsappFleet.constants.ts — Single Source of Truth for WhatsApp Fleet
+ * timeouts, concurrency limits, GST curfew windows, and daily caps (AEG-057).
+ * AEG-042 (<350 lines)
+ */
+
+export const WHATSAPP_FLEET_CONSTANTS = {
+  HEARTBEAT_TIMEOUT_MS: 3_500,
+  PROBE_TIMEOUT_MS: 5_000,
+  MAX_HEARTBEAT_CONCURRENCY: 3,
+  CONSECUTIVE_TIMEOUT_ESCALATION_THRESHOLD: 2,
+  DEFAULT_RESERVATION_TTL_MS: 15_000,
+  STAGGER_BOOT_DELAY_MS: 12_000,
+  STANDARD_DAILY_CAP: 40,
+  PROBATION_DAILY_CAP: 20,
+  UNDER_REVIEW_DAILY_CAP: 0,
+  PROBATION_RECOVERY_CLEAN_SENDS: 15,
+  GST_CURFEW_WINDOW: '09:30–19:30',
+} as const;
