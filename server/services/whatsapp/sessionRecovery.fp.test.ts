@@ -8,6 +8,8 @@ import {
   identifyStaleChromiumLocks,
   purgeStaleChromiumLocks,
   selectNewestValidBackupSnapshot,
+  shouldAutoHealSim,
+  sortFleetSimsMasterFirst,
   validateSessionDirIntegrity,
 } from './sessionRecovery.fp.js';
 
@@ -110,5 +112,48 @@ describe('sessionRecovery.fp', () => {
     // attempt 2 => 5000 * 4 = 20000; +/- 20% => [16000, 24000]
     expect(minJitter).toBe(16_000);
     expect(maxJitter).toBe(24_000);
+  });
+
+  it('sorts fleet SIMs master-first so primary SIM runs at delayMs=0', () => {
+    const ordered = sortFleetSimsMasterFirst([
+      { simId: 'hunter-1', role: 'SERVANT' },
+      { simId: 'master-1', role: 'MASTER' },
+      { simId: 'hunter-2', role: 'SERVANT' },
+    ]);
+    expect(ordered.map((s) => s.simId)).toEqual(['master-1', 'hunter-1', 'hunter-2']);
+    expect(computeStaggeredBootDelayMs(0)).toBe(0);
+  });
+
+  it('shouldAutoHealSim respects UNDER_REVIEW, daily cap, and backoff cooldowns', () => {
+    const now = 1_000_000;
+    expect(shouldAutoHealSim({ simId: 's1', status: 'UNDER_REVIEW' }, now)).toEqual({
+      shouldHeal: false,
+      reason: 'UNDER_REVIEW',
+    });
+    expect(shouldAutoHealSim({ simId: 's1', status: 'READY' }, now)).toEqual({
+      shouldHeal: false,
+      reason: 'ALREADY_READY',
+    });
+    expect(
+      shouldAutoHealSim({ simId: 's1', status: 'DISCONNECTED', dailyPairingCount: 5 }, now),
+    ).toEqual({
+      shouldHeal: false,
+      reason: 'DAILY_PAIRING_CAP',
+    });
+    const cooldown = shouldAutoHealSim(
+      { simId: 's1', status: 'DISCONNECTED', attemptCount: 1, lastAttemptMs: now - 1_000 },
+      now,
+    );
+    expect(cooldown.shouldHeal).toBe(false);
+    expect(cooldown.reason).toBe('COOLDOWN_ACTIVE');
+    expect(
+      shouldAutoHealSim(
+        { simId: 's1', status: 'DISCONNECTED', attemptCount: 1, lastAttemptMs: now - 10_000 },
+        now,
+      ),
+    ).toEqual({
+      shouldHeal: true,
+      reason: 'ELIGIBLE',
+    });
   });
 });

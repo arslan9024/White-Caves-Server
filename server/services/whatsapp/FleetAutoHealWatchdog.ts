@@ -1,0 +1,215 @@
+/**
+ * FleetAutoHealWatchdog.ts — OOP background watchdog for Master-first WhatsApp
+ * self-healing, rotating known-good session snapshots (retaining latest 3),
+ * and immediate Master SIM recovery.
+ * AEG-042 (<350 lines) | AEG-046 (OOP service) | AEG-043-P (masked IDs)
+ */
+
+import fs from 'node:fs';
+import path from 'node:path';
+import {
+  isMasterSimEntry,
+  purgeStaleChromiumLocks,
+  selectNewestValidBackupSnapshot,
+  shouldAutoHealSim,
+  validateSessionDirIntegrity,
+} from './sessionRecovery.fp.js';
+import { maskPhoneLast4 } from './fleet/fleetTelemetryPayload.fp.js';
+
+export interface WatchdogSimEntry {
+  simId: string;
+  role?: string;
+  tier?: string;
+  isPrimary?: boolean;
+  status: string;
+  underReview?: boolean;
+  pairingCode?: string | null;
+}
+
+export interface WatchdogDeps {
+  sessionsRoot: string;
+  backupsRoot: string;
+  getFleetEntries: () => WatchdogSimEntry[];
+  reconnectSim: (simId: string, useBackup: boolean) => Promise<{ status: string; pairingCode?: string | null }>;
+  onLog?: (msg: string) => void;
+}
+
+interface SimAttemptState {
+  lastStatus: string;
+  lastAttemptMs?: number;
+  attemptCount: number;
+  dailyPairingCount: number;
+  dailyResetDay: string;
+  lastSnapshotAtMs?: number;
+}
+
+const MAX_RETAINED_SNAPSHOTS = 3;
+
+export class FleetAutoHealWatchdog {
+  private readonly state = new Map<string, SimAttemptState>();
+  private timer: NodeJS.Timeout | null = null;
+
+  constructor(private readonly deps: WatchdogDeps) {}
+
+  start(intervalMs = 30_000): void {
+    if (this.timer) return;
+    this.timer = setInterval(() => {
+      void this.tick();
+    }, intervalMs);
+    this.timer.unref?.();
+  }
+
+  stop(): void {
+    if (this.timer) {
+      clearInterval(this.timer);
+      this.timer = null;
+    }
+  }
+
+  private getOrInitState(simId: string, nowMs: number): SimAttemptState {
+    const today = new Date(nowMs).toISOString().slice(0, 10);
+    const existing = this.state.get(simId);
+    if (!existing) {
+      const fresh: SimAttemptState = {
+        lastStatus: 'UNKNOWN',
+        attemptCount: 0,
+        dailyPairingCount: 0,
+        dailyResetDay: today,
+      };
+      this.state.set(simId, fresh);
+      return fresh;
+    }
+    if (existing.dailyResetDay !== today) {
+      existing.dailyPairingCount = 0;
+      existing.dailyResetDay = today;
+    }
+    return existing;
+  }
+
+  async tick(nowMs = Date.now()): Promise<void> {
+    const entries = this.deps.getFleetEntries();
+    for (const entry of entries) {
+      const st = this.getOrInitState(entry.simId, nowMs);
+      const prevStatus = st.lastStatus;
+      st.lastStatus = entry.status;
+
+      if (entry.status === 'READY') {
+        st.attemptCount = 0;
+        this.saveRotatingSnapshot(entry.simId, nowMs, st);
+        continue;
+      }
+
+      const isMaster = isMasterSimEntry(entry);
+      const droppedFromReady =
+        prevStatus === 'READY' &&
+        (entry.status === 'DISCONNECTED' || entry.status === 'STALE_HEARTBEAT');
+
+      if (!isMaster && !droppedFromReady) {
+        continue;
+      }
+
+      const decision = shouldAutoHealSim(
+        {
+          simId: entry.simId,
+          status: entry.status,
+          underReview: entry.underReview,
+          lastAttemptMs: st.lastAttemptMs,
+          attemptCount: st.attemptCount,
+          dailyPairingCount: st.dailyPairingCount,
+        },
+        nowMs,
+      );
+
+      if (!decision.shouldHeal) {
+        continue;
+      }
+
+      await this.triggerBackupFirstReconnect(entry.simId, st, nowMs);
+    }
+  }
+
+  private async triggerBackupFirstReconnect(
+    simId: string,
+    st: SimAttemptState,
+    nowMs: number,
+  ): Promise<{ status: string; pairingCode?: string | null }> {
+    const safeId = simId.replace(/[^a-zA-Z0-9_-]/g, '');
+    const sessionDir = path.join(this.deps.sessionsRoot, `session-${safeId}`);
+    purgeStaleChromiumLocks(sessionDir);
+
+    const backup = selectNewestValidBackupSnapshot(this.deps.backupsRoot, simId);
+    if (backup && !validateSessionDirIntegrity(sessionDir).valid) {
+      fs.mkdirSync(sessionDir, { recursive: true });
+      fs.cpSync(backup.fullPath, sessionDir, { recursive: true, force: true });
+    }
+
+    st.lastAttemptMs = nowMs;
+    st.attemptCount += 1;
+
+    const result = await this.deps.reconnectSim(simId, Boolean(backup));
+    if (result.status === 'NEEDS_PAIRING') {
+      st.dailyPairingCount += 1;
+    }
+    this.deps.onLog?.(
+      `[FleetAutoHealWatchdog] Auto-heal ${maskPhoneLast4(simId)} -> ${result.status} (backup=${Boolean(backup)})`,
+    );
+    return result;
+  }
+
+  saveRotatingSnapshot(simId: string, nowMs = Date.now(), st?: SimAttemptState): string | null {
+    const safeId = simId.replace(/[^a-zA-Z0-9_-]/g, '');
+    if (!safeId) return null;
+
+    if (st?.lastSnapshotAtMs && nowMs - st.lastSnapshotAtMs < 5 * 60_000) {
+      return null;
+    }
+
+    const sessionDir = path.join(this.deps.sessionsRoot, `session-${safeId}`);
+    if (!validateSessionDirIntegrity(sessionDir).valid) {
+      return null;
+    }
+
+    const simBackupDir = path.join(this.deps.backupsRoot, safeId);
+    fs.mkdirSync(simBackupDir, { recursive: true });
+
+    const snapName = `snap-${nowMs}`;
+    const snapPath = path.join(simBackupDir, snapName);
+    fs.cpSync(sessionDir, snapPath, { recursive: true, force: true });
+    if (st) st.lastSnapshotAtMs = nowMs;
+
+    const dirs = fs
+      .readdirSync(simBackupDir, { withFileTypes: true })
+      .filter((d) => d.isDirectory())
+      .map((d) => {
+        const full = path.join(simBackupDir, d.name);
+        return { full, mtimeMs: fs.statSync(full).mtimeMs };
+      })
+      .sort((a, b) => b.mtimeMs - a.mtimeMs);
+
+    for (const old of dirs.slice(MAX_RETAINED_SNAPSHOTS)) {
+      fs.rmSync(old.full, { recursive: true, force: true });
+    }
+
+    return snapPath;
+  }
+
+  async recoverMasterNow(nowMs = Date.now()): Promise<{
+    found: boolean;
+    simId?: string;
+    status?: string;
+    pairingCode?: string | null;
+  }> {
+    const master = this.deps.getFleetEntries().find((e) => isMasterSimEntry(e));
+    if (!master) {
+      return { found: false };
+    }
+    const st = this.getOrInitState(master.simId, nowMs);
+    const result = await this.triggerBackupFirstReconnect(master.simId, st, nowMs);
+    return {
+      found: true,
+      simId: maskPhoneLast4(master.simId),
+      status: result.status,
+      pairingCode: result.pairingCode ?? master.pairingCode ?? null,
+    };
+  }
+}

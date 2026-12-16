@@ -1,9 +1,5 @@
 /**
  * whatsappFleetControl.routes.ts — Manual operator controls for WhatsApp SIM Fleet.
- * Endpoints:
- *   GET  /api/whatsapp/fleet/health
- *   POST /api/whatsapp/fleet/:simId/cooldown/reset
- *   POST /api/whatsapp/fleet/:simId/vault/verify
  * AEG-042 (<350 lines) | AEG-043-P (masked identifiers)
  */
 
@@ -31,9 +27,15 @@ import {
   inspectVaultGenerations,
   resolveFleetSessionId,
 } from './whatsappFleetControl.fp.js';
-import { computeStaggeredBootDelayMs, purgeStaleChromiumLocks } from '../services/whatsapp/sessionRecovery.fp.js';
+import {
+  computeStaggeredBootDelayMs,
+  purgeStaleChromiumLocks,
+  sortFleetSimsMasterFirst,
+} from '../services/whatsapp/sessionRecovery.fp.js';
+import whatsappFleetMasterRouter from './whatsappFleetMaster.routes.js';
 
 const router = Router();
+router.use('/master', whatsappFleetMasterRouter);
 
 /**
  * GET /api/whatsapp/fleet/health
@@ -314,8 +316,10 @@ router.post('/:simId/pair', handleFleetPairOrReconnect);
  */
 router.post('/reconnect-all', (_req: Request, res: Response) => {
   const entries = buildCurrentFleetEntries();
-  const targets = entries.filter(
-    (entry) => entry.status !== 'READY' && !isSimUnderReview(entry.simId),
+  const targets = sortFleetSimsMasterFirst(
+    entries.filter(
+      (entry) => entry.status !== 'READY' && !isSimUnderReview(entry.simId),
+    ),
   );
 
   const queued = targets.map((entry, idx) => {

@@ -202,3 +202,89 @@ export function computeExponentialBackoffMs(
 
   return Math.max(0, Math.round(rawDelay + jitterOffset));
 }
+
+export interface FleetSimSortable {
+  simId: string;
+  role?: string;
+  tier?: string;
+  isPrimary?: boolean;
+}
+
+export function isMasterSimEntry(sim: FleetSimSortable): boolean {
+  return (
+    sim.isPrimary === true ||
+    sim.role?.toUpperCase() === 'MASTER' ||
+    sim.tier === 'PRIMARY_MASTER_CLOSER'
+  );
+}
+
+/**
+ * Sorts a fleet SIM list so the primary Master SIM executes first (index 0, delayMs = 0),
+ * while Hunter/Campaign SIMs stagger after it in their original relative order.
+ */
+export function sortFleetSimsMasterFirst<T extends FleetSimSortable>(sims: readonly T[]): T[] {
+  const masters: T[] = [];
+  const others: T[] = [];
+  for (const sim of sims) {
+    if (isMasterSimEntry(sim)) {
+      masters.push(sim);
+    } else {
+      others.push(sim);
+    }
+  }
+  return [...masters, ...others];
+}
+
+export interface SimAutoHealHealthInput {
+  simId: string;
+  status: string;
+  underReview?: boolean;
+  lastAttemptMs?: number;
+  attemptCount?: number;
+  dailyPairingCount?: number;
+  dailyPairingCap?: number;
+}
+
+export interface SimAutoHealDecision {
+  shouldHeal: boolean;
+  reason: 'UNDER_REVIEW' | 'ALREADY_READY' | 'DAILY_PAIRING_CAP' | 'COOLDOWN_ACTIVE' | 'ELIGIBLE';
+  remainingCooldownMs?: number;
+}
+
+export const DEFAULT_DAILY_PAIRING_CAP = 5;
+
+/**
+ * Pure predicate deciding whether a SIM is eligible for auto-healing at `nowMs`,
+ * respecting UNDER_REVIEW locks, exponential backoff cooldowns, and daily pairing caps.
+ */
+export function shouldAutoHealSim(
+  simHealth: SimAutoHealHealthInput,
+  nowMs: number = Date.now(),
+): SimAutoHealDecision {
+  if (simHealth.underReview || simHealth.status === 'UNDER_REVIEW') {
+    return { shouldHeal: false, reason: 'UNDER_REVIEW' };
+  }
+  if (simHealth.status === 'READY') {
+    return { shouldHeal: false, reason: 'ALREADY_READY' };
+  }
+
+  const cap = simHealth.dailyPairingCap ?? DEFAULT_DAILY_PAIRING_CAP;
+  if ((simHealth.dailyPairingCount ?? 0) >= cap) {
+    return { shouldHeal: false, reason: 'DAILY_PAIRING_CAP' };
+  }
+
+  const attempt = Math.max(0, simHealth.attemptCount ?? 0);
+  if (simHealth.lastAttemptMs !== undefined && attempt > 0) {
+    const cooldownMs = computeExponentialBackoffMs(attempt - 1, { jitterRatio: 0 });
+    const elapsedMs = Math.max(0, nowMs - simHealth.lastAttemptMs);
+    if (elapsedMs < cooldownMs) {
+      return {
+        shouldHeal: false,
+        reason: 'COOLDOWN_ACTIVE',
+        remainingCooldownMs: cooldownMs - elapsedMs,
+      };
+    }
+  }
+
+  return { shouldHeal: true, reason: 'ELIGIBLE' };
+}
