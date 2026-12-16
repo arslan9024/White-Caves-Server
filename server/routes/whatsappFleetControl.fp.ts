@@ -41,9 +41,11 @@ export function buildCurrentFleetEntries(): FleetSimHealthEntry[] {
     const status = resolveEffectiveSimStatus(acc.phoneNumber, baseStatus);
     const defaultMode = status === 'UNDER_REVIEW' ? 'UNDER_REVIEW' : 'STANDARD';
     const probState = fleetProbationService.getSimState(acc.phoneNumber, defaultMode);
+    const isPrimaryMaster = digits === '971505760056' || acc.sessionId === 'session-master';
     return {
       simId: masked,
       maskedPhone: masked,
+      ...(isPrimaryMaster ? { role: 'MASTER', tier: 'PRIMARY_MASTER' } : {}),
       status,
       cooldownUntil: inCooldown ? new Date(Date.now() + 5 * 60_000).toISOString() : null,
       dailyOutboundCount: probState.sentToday,
