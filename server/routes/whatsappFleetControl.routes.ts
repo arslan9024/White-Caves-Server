@@ -10,6 +10,7 @@ import { LINDA_SESSIONS_PATH } from '../config/env.js';
 import { lindaMultiSimPool, normalizePhoneDigits } from '../services/whatsapp/LindaMultiSimPoolService.js';
 import { loadPoolAccountsConfig } from '../services/whatsapp/lindaPoolAccountsConfig.js';
 import { sessionVaultService } from '../services/whatsapp/recovery/sessionVault.service.js';
+import { verifyAuthBackupSnapshot } from '../services/whatsapp/recovery/authBackupVerifier.fp.js';
 import { simReconnectFlowService } from '../services/whatsapp/recovery/simReconnectFlow.service.js';
 import { pairingHandshakeService } from '../services/whatsapp/pairingHandshake.service.js';
 import { mapPairingError, validatePairingPayload } from '../services/whatsapp/pairingPayload.fp.js';
@@ -155,7 +156,7 @@ router.post('/:simId/reconnect', async (req: Request, res: Response) => {
       simId: maskPhoneLast4(simId),
       mode: forceNewPairing ? 'FORCE_FRESH_QR' : 'FALLBACK_PAIRING',
       status: 'PAIRING',
-      locksCleaned,
+      locksCleaned: result.locksCleaned,
       restoredFromVault: false,
       orphanedDeviceWarning:
         'Session desynced or fresh QR requested. Please log out any orphaned Linked Devices on your phone WhatsApp app before scanning.',

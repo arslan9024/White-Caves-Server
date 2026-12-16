@@ -8,10 +8,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { LINDA_SESSIONS_PATH } from '../../../config/env.js';
 import { lindaMultiSimPool } from '../LindaMultiSimPoolService.js';
-import { normalizePhoneDigits } from '../whatsappPhone.fp.js';
-import { maskPhoneLast4 } from '../../../routes/whatsappFleetControl.fp.js';
 import { sessionVaultService } from './sessionVault.service.js';
 import { verifyAuthBackupSnapshot } from './authBackupVerifier.fp.js';
+
+function normalizeDigits(phone: string): string {
+  return phone.replace(/\D/g, '');
+}
+
+function maskLast4(phone: string): string {
+  const d = normalizeDigits(phone);
+  return d.length >= 4 ? `***${d.slice(-4)}` : '***0000';
+}
 
 export interface SimReconnectResult {
   simId: string;
@@ -46,7 +53,7 @@ export class SimReconnectFlowService {
     simId: string,
     forceNewPairing: boolean,
   ): Promise<SimReconnectResult> {
-    const digits = normalizePhoneDigits(simId);
+    const digits = normalizeDigits(simId);
     const sessionId = simId.startsWith('session-') ? simId : `session-${digits}`;
     const locksCleaned = this.cleanChromiumLocks(sessionId);
 
@@ -58,7 +65,7 @@ export class SimReconnectFlowService {
 
     if (forceNewPairing || !hasValidSnapshot) {
       return {
-        simId: maskPhoneLast4(simId),
+        simId: maskLast4(simId),
         mode: 'NEEDS_PAIRING',
         status: 'NEEDS_PAIRING',
         locksCleaned,
@@ -75,10 +82,10 @@ export class SimReconnectFlowService {
 
     const live = lindaMultiSimPool
       .listPoolAccounts()
-      .find((la) => normalizePhoneDigits(la.phoneNumber) === digits);
+      .find((la) => normalizeDigits(la.phoneNumber) === digits);
 
     return {
-      simId: maskPhoneLast4(simId),
+      simId: maskLast4(simId),
       mode: 'RESUME_SAVED_SESSION',
       status: live?.isConnected ? 'READY' : 'AUTHENTICATING',
       locksCleaned,
