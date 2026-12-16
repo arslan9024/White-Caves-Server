@@ -235,10 +235,31 @@ router.post(
   async (req: Request, res: Response) => {
     const rawCommand = typeof req.body?.command === 'string' ? req.body.command.trim() : '';
     const lower = rawCommand.toLowerCase();
-    if (KEYPAD_COMMANDS.has(lower) || lower.startsWith('pair ')) {
-      const { devCliDashboard } = await import('../cli/devCliDashboard.service.js');
-      const lines = devCliDashboard.executeCommand(rawCommand);
-      res.status(200).json({ success: true, command: rawCommand, output: lines.join('\n') || 'OK' });
+    if (lower.startsWith('pair ')) {
+      const target = rawCommand.slice(5).trim();
+      if (!target) {
+        res.status(400).json({ success: false, message: 'Usage: pair <phone|index>' });
+        return;
+      }
+      const { lindaMultiSimPool } = await import('../services/whatsapp/LindaMultiSimPoolService.js');
+      const telemetry = lindaMultiSimPool.getPoolTelemetry();
+      const idx = /^\d+$/.test(target) && target.length <= 2 ? Number(target) - 1 : -1;
+      const resolvedTarget =
+        idx >= 0 && idx < telemetry.accounts.length ? telemetry.accounts[idx].phoneNumber : target;
+      const pairRes = await lindaMultiSimPool.requestAccountPairingCode(resolvedTarget);
+      const output = pairRes.pairingCode
+        ? `Pairing Code for ${pairRes.phoneNumber} (${pairRes.simTier}): ${pairRes.pairingCode} — ${pairRes.instructions}`
+        : `${pairRes.phoneNumber}: ${pairRes.instructions}`;
+      res.status(200).json({ success: true, command: rawCommand, output });
+      return;
+    }
+
+    if (KEYPAD_COMMANDS.has(lower)) {
+      res.status(200).json({
+        success: true,
+        command: rawCommand,
+        output: `Keypad command "${rawCommand}" acknowledged. Use TUI [1-6] or /api/whatsapp/fleet/* endpoints.`,
+      });
       return;
     }
 

@@ -127,6 +127,7 @@ import occasionCallRoutes from './occasionCallRoutes.js';
 export function mountDomainRoutes(app: Express): void {
   // These internal telemetry and statutory workflows must not bypass API authentication.
   app.use('/api/aegis', aegisRoutes);
+  app.use('/api/system', aegisRoutes);
   app.use('/api/ontology', ontologyRouter);
   app.use('/api/nid', nidRoutes);
   app.use('/api/oqood', oqoodRouter);

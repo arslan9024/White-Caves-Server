@@ -3,8 +3,8 @@ import { TuiApiClientService } from './tuiApiClient.service.js';
 import {
   TUI_COMMANDS,
   formatApiResponse,
-  formatTuiBanner,
   normalizeCustomPath,
+  renderSplitTuiScreen,
 } from './tuiCommands.fp.js';
 
 const POLL_INTERVAL_MS = 4000;
@@ -15,6 +15,7 @@ async function runInteractiveTui(): Promise<void> {
   let tailEnabled = false;
   let tailTimer: NodeJS.Timeout | null = null;
   let retryTimer: NodeJS.Timeout | null = null;
+  const outputLines: string[] = [];
 
   const rl = readline.createInterface({
     input: process.stdin,
@@ -22,8 +23,26 @@ async function runInteractiveTui(): Promise<void> {
     prompt: 'tui> ',
   });
 
-  const renderHeader = (): void => {
-    console.log(formatTuiBanner(client.port, online, tailEnabled));
+  const appendOutput = (text: string): void => {
+    const lines = text.split('\n');
+    outputLines.push(...lines);
+    if (outputLines.length > 120) {
+      outputLines.splice(0, outputLines.length - 120);
+    }
+  };
+
+  const renderScreen = (): void => {
+    if (process.stdout.isTTY) {
+      process.stdout.write('\x1B[2J\x1B[H');
+    }
+    console.log(
+      renderSplitTuiScreen({
+        port: client.port,
+        online,
+        tailEnabled,
+        outputLines,
+      })
+    );
   };
 
   const stopTimers = (): void => {
@@ -38,8 +57,8 @@ async function runInteractiveTui(): Promise<void> {
       const nowOnline = await client.checkOnline();
       if (nowOnline) {
         online = true;
-        console.log(`\n[TUI] Connected to server :${client.port}`);
-        renderHeader();
+        appendOutput(`[TUI] Connected to server :${client.port}`);
+        renderScreen();
         rl.prompt();
       }
     }
@@ -48,25 +67,28 @@ async function runInteractiveTui(): Promise<void> {
   const toggleTail = (): void => {
     tailEnabled = !tailEnabled;
     if (tailEnabled) {
-      console.log('\n[TUI] Live Fleet/Health tail enabled (polling every 4s)...');
+      appendOutput('[TUI] Live Fleet/Health tail enabled (polling every 4s)...');
+      renderScreen();
       tailTimer = setInterval(async () => {
         const res = await client.request('GET', '/api/whatsapp/fleet/health');
         online = !res.offline;
         if (res.offline) {
-          console.log(`\n[TAIL] Server :${client.port} Offline — waiting for npm run dev...`);
+          appendOutput(`[TAIL] Server :${client.port} Offline — waiting for npm run dev...`);
         } else {
-          console.log(formatApiResponse('Live Fleet Tail', res.status, res.data));
+          appendOutput(formatApiResponse('Live Fleet Tail', res.status, res.data));
         }
+        renderScreen();
         rl.prompt();
       }, POLL_INTERVAL_MS);
     } else if (tailTimer) {
       clearInterval(tailTimer);
       tailTimer = null;
-      console.log('\n[TUI] Live tail disabled.');
+      appendOutput('[TUI] Live tail disabled.');
+      renderScreen();
     }
   };
 
-  renderHeader();
+  renderScreen();
   rl.prompt();
 
   rl.on('line', async (line: string) => {
@@ -89,10 +111,32 @@ async function runInteractiveTui(): Promise<void> {
         const res = await client.request('GET', targetPath);
         online = !res.offline;
         if (res.offline) {
-          console.log(`\nServer :${client.port} Offline — waiting for npm run dev...`);
+          appendOutput(`Server :${client.port} Offline — waiting for npm run dev...`);
         } else {
-          console.log(formatApiResponse(`GET ${targetPath}`, res.status, res.data));
+          appendOutput(formatApiResponse(`GET ${targetPath}`, res.status, res.data));
         }
+        renderScreen();
+        rl.prompt();
+      });
+      return;
+    }
+
+    if (input === '6') {
+      rl.question('Enter AEGIS/Keypad command (e.g. health, 1, pair +971...): ', async (rawCmd) => {
+        const command = rawCmd.trim();
+        if (!command) {
+          renderScreen();
+          rl.prompt();
+          return;
+        }
+        const res = await client.request('POST', '/api/system/tui/execute', { command });
+        online = !res.offline;
+        if (res.offline) {
+          appendOutput(`Server :${client.port} Offline — waiting for npm run dev...`);
+        } else {
+          appendOutput(formatApiResponse(`TUI Execute: ${command}`, res.status, res.data));
+        }
+        renderScreen();
         rl.prompt();
       });
       return;
@@ -103,12 +147,14 @@ async function runInteractiveTui(): Promise<void> {
       const res = await client.request(cmd.method, cmd.path);
       online = !res.offline;
       if (res.offline) {
-        console.log(`\nServer :${client.port} Offline — waiting for npm run dev...`);
+        appendOutput(`Server :${client.port} Offline — waiting for npm run dev...`);
       } else {
-        console.log(formatApiResponse(cmd.label, res.status, res.data));
+        appendOutput(formatApiResponse(cmd.label, res.status, res.data));
       }
+      renderScreen();
     } else if (input.length > 0) {
-      console.log(`Unknown command "${input}". Enter 1-5 or q.`);
+      appendOutput(`Unknown command "${input}". Enter 1-5 or q.`);
+      renderScreen();
     }
 
     rl.prompt();

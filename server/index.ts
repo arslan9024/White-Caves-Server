@@ -1,9 +1,6 @@
 import './config/env.js';
 import { installConsoleLogDeduplicator } from './lib/consoleDeduplicator.js';
 installConsoleLogDeduplicator();
-if (process.env.LINDA_TERMINAL_DASHBOARD === 'true' && process.stdout.isTTY) {
-  process.stdout.write('\x1Bc');
-}
 import express from 'express';
 import { mountDomainRoutes } from './routes/registry.js';
 import { configureMiddleware } from './bootstrap/middleware.js';
@@ -16,8 +13,6 @@ import { mountSystemCompatibilityRoutes } from './routes/systemCompatibility.js'
 import { configureFinalHandlers } from './bootstrap/finalHandlers.js';
 import { startApplication } from './bootstrap/lifecycle.js';
 import type { ServerRuntime } from './bootstrap/runtime.js';
-import { devCliDashboard } from './cli/devCliDashboard.service.js';
-import { validateServerEnv } from './config/envValidator.fp.js';
 
 const app = express();
 const runtime: ServerRuntime = { dbInitPromise: null, httpServer: null, realtimeService: null };
@@ -32,10 +27,5 @@ mountValuationCompatibilityRoutes(app);
 mountSystemCompatibilityRoutes(app);
 configureFinalHandlers(app);
 startApplication(app, runtime);
-const enableInlineTui = process.argv.includes('--inline-tui') || process.env.LINDA_TERMINAL_DASHBOARD === 'true';
-if (process.env.NODE_ENV !== 'test' && enableInlineTui) {
-  const validatedEnv = validateServerEnv(process.env);
-  devCliDashboard.start({ port: validatedEnv.API_PORT });
-}
 
 export default app;

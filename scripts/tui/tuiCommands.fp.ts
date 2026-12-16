@@ -67,7 +67,8 @@ export function formatTuiBanner(port: number, online: boolean, tailEnabled: bool
     '============================================================',
     ' [1] Server & AEGIS Health       [4] Toggle Live Event Tail',
     ' [2] WhatsApp Fleet Status       [5] Custom API Endpoint',
-    ' [3] Recover / Reconnect Master  [q] Quit TUI',
+    ' [3] Recover / Reconnect Master  [6] Run AEGIS/Keypad Command',
+    ' [q] Quit TUI',
     '------------------------------------------------------------',
   ].join('\n');
 }
@@ -76,6 +77,42 @@ export function formatApiResponse(title: string, status: number, payload: unknow
   const masked = maskSensitiveTelemetry(payload);
   const body = typeof masked === 'string' ? masked : JSON.stringify(masked, null, 2);
   return `\n--- ${title} (HTTP ${status}) ---\n${body}\n`;
+}
+
+export interface TuiScreenState {
+  readonly port: number;
+  readonly online: boolean;
+  readonly tailEnabled: boolean;
+  readonly outputLines: readonly string[];
+  readonly maxOutputLines?: number;
+}
+
+export function renderSplitTuiScreen(state: TuiScreenState): string {
+  const maxLines = state.maxOutputLines ?? 22;
+  const status = state.online
+    ? `ONLINE (:${state.port})`
+    : `OFFLINE (waiting for :${state.port})`;
+  const tail = state.tailEnabled ? 'ON' : 'OFF';
+  const visibleLines = state.outputLines.slice(-maxLines);
+  const outputBody =
+    visibleLines.length > 0
+      ? visibleLines.join('\n')
+      : '  (No output yet — select a command [1-5] below)';
+
+  return [
+    '========================================================================',
+    ` WHITE CAVES SERVER :${state.port} | TUI CONSOLE | ${status} | Tail: ${tail}`,
+    '========================================================================',
+    '[ OUTPUT PANEL ]',
+    outputBody,
+    '------------------------------------------------------------------------',
+    '[ INPUT PANEL ]',
+    ' [1] Server & AEGIS Health       [4] Toggle Live Event Tail',
+    ' [2] WhatsApp Fleet Status       [5] Custom API Endpoint',
+    ' [3] Recover / Reconnect Master  [6] Run AEGIS/Keypad Command',
+    ' [q] Quit TUI',
+    '------------------------------------------------------------------------',
+  ].join('\n');
 }
 
 export function normalizeCustomPath(rawInput: string): string {
