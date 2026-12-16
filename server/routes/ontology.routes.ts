@@ -17,6 +17,12 @@ import {
   type OntologyBranchQuery,
 } from '../services/ontology/ontologyNodesPagination.fp';
 import { ontologyGraphService } from '../services/ontology/ontologyGraph.service';
+import {
+  actorMobilityService,
+  type MobilityActionType,
+} from '../services/ontology/actorMobility.service';
+import { authenticateToken } from '../middleware/auth';
+import { requireRole } from '../middleware/rbac';
 import type {
   EmployeeWorkforceType,
   RegistryDomain,
@@ -94,3 +100,34 @@ ontologyRouter.get('/relations/:nodeId', (req: Request, res: Response) => {
   const nodeId = typeof req.params.nodeId === 'string' ? req.params.nodeId : 'WHITE_CAVES_ROOT';
   res.json(ontologyGraphService.getRelationsForNode(nodeId));
 });
+
+ontologyRouter.post(
+  '/actors/mobility',
+  authenticateToken,
+  requireRole('owner', 'admin', 'director', 'manager'),
+  async (req: Request, res: Response) => {
+    res.setHeader('X-Data-Classification', 'INTERNAL');
+    const { employeeId, action, targetObjectId } = (req.body ?? {}) as {
+      employeeId?: string;
+      action?: MobilityActionType;
+      targetObjectId?: string;
+    };
+
+    if (!employeeId || !action || !targetObjectId) {
+      res.status(400).json({
+        ok: false,
+        error: 'Missing required fields: employeeId, action, targetObjectId',
+      });
+      return;
+    }
+
+    const result = await actorMobilityService.executeMobility({
+      employeeId,
+      action,
+      targetObjectId,
+      performedBy: req.user?.id,
+    });
+
+    res.status(result.status).json(result);
+  }
+);

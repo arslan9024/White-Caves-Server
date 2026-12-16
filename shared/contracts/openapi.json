@@ -407,6 +407,37 @@
           }
         }
       }
+    },
+    "/aegis/ontology/actors/mobility": {
+      "post": {
+        "summary": "Execute Actor Rank Mobility",
+        "description": "Promote, demote, or transfer an internal Actor with 1-12-9-12-9 capacity guardrails, AEG-002 Floor_13/MD/Zoe protection, and JIT Workstation lifecycle.",
+        "tags": ["Ontology"],
+        "operationId": "executeActorMobility",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["employeeId", "action", "targetObjectId"],
+                "properties": {
+                  "employeeId": { "type": "string" },
+                  "action": { "type": "string", "enum": ["PROMOTE_ACTOR", "DEMOTE_ACTOR", "TRANSFER_ACTOR"] },
+                  "targetObjectId": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Mobility transition persisted and ontology cache invalidated" },
+          "400": { "description": "Invalid request payload" },
+          "403": { "description": "AEG-002 Sovereign Guardrail or RBAC rejection" },
+          "409": { "description": "1-12-9-12-9 capacity overflow or invalid rank transition" }
+        },
+        "security": [{ "Bearer": [] }]
+      }
     }
   },
   "components": {
