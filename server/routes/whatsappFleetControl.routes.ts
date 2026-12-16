@@ -307,7 +307,6 @@ const handleFleetPairOrReconnect = async (req: Request, res: Response): Promise<
   }
 };
 
-router.post('/:simId/reconnect', handleFleetPairOrReconnect);
 router.post('/:simId/pair', handleFleetPairOrReconnect);
 
 /**
