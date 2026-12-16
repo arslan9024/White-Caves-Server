@@ -17,6 +17,7 @@ import {
 } from '../services/whatsapp/fleet/fleetTelemetryPayload.fp.js';
 import { fleetProbationService } from '../services/whatsapp/fleet/fleetProbation.service.js';
 import { isWithinGstCurfew } from '../services/whatsapp/fleet/fleetPacingProbation.fp.js';
+import { inspectSimVaultStatus, QUARANTINE_DIR_NAME } from '../services/whatsapp/sessionVaultIntegrity.fp.js';
 
 export function resolveFleetSessionId(simId: string): string {
   const digits = normalizePhoneDigits(simId);
@@ -50,6 +51,11 @@ export function buildCurrentFleetEntries(): FleetSimHealthEntry[] {
       consecutiveCleanSends: probState.consecutiveCleanSends,
       recoveryThreshold: probState.recoveryThreshold,
       nextEligibleAtMs: probState.nextEligibleAtMs,
+      vaultStatus: inspectSimVaultStatus(
+        path.resolve(LINDA_SESSIONS_PATH, '..', '.wwebjs_auth_backups'),
+        path.resolve(LINDA_SESSIONS_PATH, '..', QUARANTINE_DIR_NAME),
+        acc.sessionId || `session-${digits}`,
+      ),
       vault: {
         lastSnapshotAt: vault.latest?.createdAt ?? vault.golden?.createdAt ?? null,
         generationCount,

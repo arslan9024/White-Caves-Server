@@ -288,3 +288,5 @@ export function shouldAutoHealSim(
 
   return { shouldHeal: true, reason: 'ELIGIBLE' };
 }
+
+export * from './sessionVaultIntegrity.fp.js';

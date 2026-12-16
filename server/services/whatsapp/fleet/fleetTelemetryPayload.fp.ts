@@ -42,6 +42,13 @@ export interface FleetSimHealthEntry {
   consecutiveCleanSends?: number;
   recoveryThreshold?: 15;
   nextEligibleAtMs?: number;
+  lastHeartbeatMs?: number | null;
+  consecutiveTimeouts?: number;
+  vaultStatus?: {
+    verifiedSnapshots: number;
+    quarantinedCount: number;
+    lastVerifiedAtMs: number | null;
+  };
   vault: VaultBackupSummary;
 }
 
