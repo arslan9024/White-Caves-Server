@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { CANONICAL_10_SIM_FLEET, PRIMARY_MASTER_PHONE, type SimTier } from './leasingSimOutreachFormula.js';
+import { deduplicatePoolAccountsByPhone } from './lindaPoolAccountsConfig.fp.js';
 import { createLogger } from '../../utils/logger.js';
 
 const log = createLogger('LindaPoolConfig');
@@ -56,7 +57,7 @@ export function loadPoolAccountsConfig(): PoolAccountConfig[] {
     if (fs.existsSync(configPath)) {
       const parsed = JSON.parse(fs.readFileSync(configPath, 'utf8'));
       if (Array.isArray(parsed?.accounts) && parsed.accounts.length > 0) {
-        return parsed.accounts.map((a: any, idx: number) => {
+        const mapped = parsed.accounts.map((a: any, idx: number) => {
           const phoneNumber = String(a.phoneNumber);
           const isMaster =
             a.simTier === 'PRIMARY_MASTER_CLOSER' ||
@@ -71,6 +72,7 @@ export function loadPoolAccountsConfig(): PoolAccountConfig[] {
             hourlyLimit: Number(a.hourlyLimit || (isMaster ? 25 : 18)),
           };
         });
+        return deduplicatePoolAccountsByPhone(mapped);
       }
     }
   } catch (err: any) {
