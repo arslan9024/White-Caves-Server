@@ -7,11 +7,19 @@ import type { PrismaClient } from '@prisma/client';
 import { aiSaritaSheetsService, AKOYA_PMS_SHEET_ID } from '../google/aiSaritaSheetsService.js';
 import {
   CaptainLeadAvailability,
-  computeCaptainPromotionProgress,
   evaluateFiveKeyMatch,
   FiveKeyInput,
   resolveDealRouting,
 } from './captainFiveKey.fp.js';
+import {
+  AvailabilityDetailsInput,
+  buildAvailabilityNotes,
+  buildCaptainDashboardResponse,
+  buildUpdatedLayoutJson,
+  CaptainProfilePatch,
+  parseDashboardLayout,
+  resolveAkoyaStatusCode,
+} from './captainPolicy.fp.js';
 
 const VERIFY_RATE_LIMIT_MAX = 10;
 const VERIFY_RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
@@ -35,15 +43,6 @@ export function checkCaptainVerifyRateLimit(key: string, nowMs = Date.now()): bo
   bucket.count += 1;
   return true;
 }
-
-const AVAILABILITY_TO_AKOYA_STATUS: Record<CaptainLeadAvailability, number> = {
-  AVAILABLE_FOR_RENT: 1,
-  AVAILABLE_FOR_SALE: 5,
-  BOTH: 6,
-  VACANT: 6,
-  AVAILABLE_IN_FUTURE: 2,
-  NOT_AVAILABLE: 4,
-};
 
 export class CaptainService {
   constructor(private readonly prisma: PrismaClient) {}
@@ -165,20 +164,10 @@ export class CaptainService {
     userId: string,
     leadId: string,
     availability: CaptainLeadAvailability,
-    details?: {
-      askingRentAed?: number;
-      chequeTerms?: string;
-      askingSalePriceAed?: number;
-      notes?: string;
-    },
+    details?: AvailabilityDetailsInput,
   ) {
     const routing = resolveDealRouting(availability);
-    const noteParts: string[] = [];
-    if (details?.askingRentAed) noteParts.push(`Rent: AED ${details.askingRentAed.toLocaleString()}/yr`);
-    if (details?.chequeTerms) noteParts.push(`Cheques: ${details.chequeTerms}`);
-    if (details?.askingSalePriceAed) noteParts.push(`Sale: AED ${details.askingSalePriceAed.toLocaleString()}`);
-    if (details?.notes) noteParts.push(details.notes);
-    const combinedNotes = noteParts.length > 0 ? noteParts.join(' | ') : undefined;
+    const combinedNotes = buildAvailabilityNotes(details);
 
     const updatedLead = await this.prisma.lead.update({
       where: { id: leadId },
@@ -201,7 +190,7 @@ export class CaptainService {
       },
     });
 
-    const akoyaStatusCode = AVAILABILITY_TO_AKOYA_STATUS[availability];
+    const akoyaStatusCode = resolveAkoyaStatusCode(availability);
     let akoyaSynced = false;
     if (updatedLead.propertyId) {
       await this.prisma.property.update({
@@ -277,14 +266,6 @@ export class CaptainService {
       },
     });
 
-    const layout = JSON.parse(user?.dashboardPreference?.layout || '{}') as Record<string, unknown>;
-    const squadCount = Number(layout.squadCount ?? 0);
-    const monthlyCommissionAed = Number(layout.monthlyCommissionAed ?? 0);
-    const monthlyWarmLeads = Number(layout.monthlyWarmLeads ?? 0);
-    const annualWarmLeads = Number(layout.annualWarmLeads ?? 0);
-    const monthlyUnlocks = Number(layout.monthlyUnlocks ?? 0);
-    const annualUnlocks = Number(layout.annualUnlocks ?? 0);
-
     const tasks = await this.prisma.lead.findMany({
       where: {
         community: 'DAMAC_HILLS_2',
@@ -302,38 +283,10 @@ export class CaptainService {
       },
     });
 
-    return {
-      captain: {
-        id: user?.id ?? userId,
-        name: user?.name ?? 'Mr. Jerry',
-        email: user?.email ?? '',
-        whatsappContact: user?.phone ?? '',
-        role: user?.role ?? 'ACTING_CAPTAIN',
-        bio: String(layout.bio ?? 'DAMAC Hills 2 Leasing, Sales & Acting Squad Captain'),
-        activeClusters: Array.isArray(layout.activeClusters) ? layout.activeClusters : ['Vardon', 'Amazonia', 'Claret'],
-        dualRoleTitles: ['Leasing Agent', 'Sales Agent', 'Acting Team Leader'],
-        escalationSupervisors: {
-          inventory: { name: 'Mary', floor: 7, code: 'SUP-INV-07' },
-          leasing: { name: 'Daisy', floor: 6, code: 'SUP-LS-06', amgrCode: 'AMGR-LS' },
-          offPlanSales: { name: 'Claire Sinclair', floor: 6, code: 'SUP-OP-06' },
-          secondarySales: { name: 'Victoria Sterling', floor: 6, code: 'SUP-SM-06' },
-        },
-      },
-      progress: computeCaptainPromotionProgress(squadCount, monthlyCommissionAed),
-      kpis: {
-        monthlyWarmLeads,
-        annualWarmLeads,
-        monthlyUnlocks,
-        annualUnlocks,
-      },
-      tasks,
-    };
+    return buildCaptainDashboardResponse(userId, user, tasks);
   }
 
-  async updateProfile(
-    userId: string,
-    patch: { name?: string; whatsappContact?: string; bio?: string; activeClusters?: string[] },
-  ) {
+  async updateProfile(userId: string, patch: CaptainProfilePatch) {
     if (patch.name || patch.whatsappContact) {
       await this.prisma.user.update({
         where: { id: userId },
@@ -348,16 +301,12 @@ export class CaptainService {
       where: { userId },
       select: { layout: true },
     });
-    const currentLayout = JSON.parse(pref?.layout || '{}') as Record<string, unknown>;
+    const currentLayout = parseDashboardLayout(pref?.layout);
 
     await this.prisma.userDashboardPreference.upsert({
       where: { userId },
       update: {
-        layout: JSON.stringify({
-          ...currentLayout,
-          bio: patch.bio ?? currentLayout.bio,
-          activeClusters: patch.activeClusters ?? currentLayout.activeClusters,
-        }),
+        layout: buildUpdatedLayoutJson(currentLayout, patch),
       },
       create: {
         userId,

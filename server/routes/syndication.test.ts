@@ -8,6 +8,9 @@ const { mockPrisma } = vi.hoisted(() => {
     mockPrisma: {
       activity: {
         create: fn().mockResolvedValue({ id: 'act-1', createdAt: new Date() }),
+        createMany: fn().mockImplementation(({ data }: { data: unknown[] }) =>
+          Promise.resolve({ count: Array.isArray(data) ? data.length : 0 }),
+        ),
         findMany: fn().mockResolvedValue([]),
       },
     },
@@ -81,7 +84,7 @@ describe('Syndication routes — /api/syndication', () => {
     expect(res.status).toBe(201);
     expect(res.body.success).toBe(true);
     expect(res.body.data.queued).toBe(2);
-    expect(mockPrisma.activity.create).toHaveBeenCalledTimes(2);
+    expect(mockPrisma.activity.createMany).toHaveBeenCalledTimes(1);
   });
 
   it('GET /sync-queue returns queue list', async () => {
