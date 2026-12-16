@@ -5,6 +5,8 @@
  * AEG-042 (<350 lines) | AEG-043-P (No raw credentials/PII in logs)
  */
 
+import fs from 'node:fs';
+import path from 'node:path';
 import {
   FLEET_RUNTIME_STATES,
   RECONNECT_DEFAULTS,
@@ -12,12 +14,18 @@ import {
 } from './fleetReconnect.constants.js';
 import {
   buildSessionDirPath,
-  cleanStaleSessionLocks,
   reconcileSimRuntimeState,
 } from './sessionLockCleaner.fp.js';
+import {
+  purgeStaleChromiumLocks,
+  selectNewestValidBackupSnapshot,
+  validateSessionDirIntegrity,
+} from './sessionRecovery.fp.js';
 
 export interface ReconnectOptions {
   forceFreshPair?: boolean;
+  backupsRoot?: string;
+  emitTransition?: (payload: { simId: string; state: string; timestamp: string }) => void;
 }
 
 export interface ReconnectResult {
@@ -94,7 +102,26 @@ export class FleetReconnectService {
       }
 
       const sessionDir = buildSessionDirPath(authRoot, simId);
-      const lockResult = cleanStaleSessionLocks(sessionDir);
+      const lockResult = purgeStaleChromiumLocks(sessionDir);
+
+      if (!options.forceFreshPair) {
+        const integrity = validateSessionDirIntegrity(sessionDir);
+        if (!integrity.valid) {
+          const backupsRoot = options.backupsRoot ?? path.resolve(authRoot, '..', '.wwebjs_auth_backups');
+          const snapshot = selectNewestValidBackupSnapshot(backupsRoot, simId);
+          if (snapshot) {
+            fs.mkdirSync(sessionDir, { recursive: true });
+            fs.cpSync(snapshot.fullPath, sessionDir, { recursive: true, force: true });
+            purgeStaleChromiumLocks(sessionDir);
+          }
+        }
+      }
+
+      options.emitTransition?.({
+        simId,
+        state: 'INITIALIZING',
+        timestamp: new Date().toISOString(),
+      });
 
       const initResult = await worker.reinitialize({
         forceFreshPair: Boolean(options.forceFreshPair),
@@ -102,10 +129,15 @@ export class FleetReconnectService {
 
       if (initResult.phoneUnlinked) {
         this.simStates.set(simId, FLEET_RUNTIME_STATES.AUTH_EXPIRED);
+        options.emitTransition?.({
+          simId,
+          state: 'NEEDS_PAIRING',
+          timestamp: new Date().toISOString(),
+        });
         return {
           simId,
           state: FLEET_RUNTIME_STATES.AUTH_EXPIRED,
-          cleanedLocks: lockResult.cleaned,
+          cleanedLocks: lockResult.removed,
           vaultSnapshotted: false,
           durationMs: Date.now() - startedAt,
           pairingRequired: true,
@@ -113,14 +145,24 @@ export class FleetReconnectService {
       }
 
       if (initResult.ready) {
+        options.emitTransition?.({
+          simId,
+          state: 'AUTHENTICATED',
+          timestamp: new Date().toISOString(),
+        });
         this.simStates.set(simId, FLEET_RUNTIME_STATES.READY);
+        options.emitTransition?.({
+          simId,
+          state: 'READY',
+          timestamp: new Date().toISOString(),
+        });
         const vaultSnapshotted = worker.snapshotVault
           ? await worker.snapshotVault().catch(() => false)
           : false;
         return {
           simId,
           state: FLEET_RUNTIME_STATES.READY,
-          cleanedLocks: lockResult.cleaned,
+          cleanedLocks: lockResult.removed,
           vaultSnapshotted,
           durationMs: Date.now() - startedAt,
           pairingRequired: false,
@@ -128,10 +170,15 @@ export class FleetReconnectService {
       }
 
       this.simStates.set(simId, FLEET_RUNTIME_STATES.PAIRING);
+      options.emitTransition?.({
+        simId,
+        state: 'NEEDS_PAIRING',
+        timestamp: new Date().toISOString(),
+      });
       return {
         simId,
         state: FLEET_RUNTIME_STATES.PAIRING,
-        cleanedLocks: lockResult.cleaned,
+        cleanedLocks: lockResult.removed,
         vaultSnapshotted: false,
         durationMs: Date.now() - startedAt,
         pairingRequired: true,

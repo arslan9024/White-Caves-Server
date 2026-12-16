@@ -31,6 +31,7 @@ import {
   inspectVaultGenerations,
   resolveFleetSessionId,
 } from './whatsappFleetControl.fp.js';
+import { computeStaggeredBootDelayMs, purgeStaleChromiumLocks } from '../services/whatsapp/sessionRecovery.fp.js';
 
 const router = Router();
 
@@ -306,5 +307,38 @@ const handleFleetPairOrReconnect = async (req: Request, res: Response): Promise<
 
 router.post('/:simId/reconnect', handleFleetPairOrReconnect);
 router.post('/:simId/pair', handleFleetPairOrReconnect);
+
+/**
+ * POST /api/whatsapp/fleet/reconnect-all
+ * Queues all non-READY and non-UNDER_REVIEW SIMs through the staggered recovery pipeline.
+ */
+router.post('/reconnect-all', (_req: Request, res: Response) => {
+  const entries = buildCurrentFleetEntries();
+  const targets = entries.filter(
+    (entry) => entry.status !== 'READY' && !isSimUnderReview(entry.simId),
+  );
+
+  const queued = targets.map((entry, idx) => {
+    const delayMs = computeStaggeredBootDelayMs(idx);
+    const sessionDir = path.resolve(LINDA_SESSIONS_PATH, resolveFleetSessionId(entry.simId));
+    purgeStaleChromiumLocks(sessionDir);
+    lindaMultiSimPool.clearSimErrorCooldown(entry.simId);
+    return {
+      simId: maskPhoneLast4(entry.simId),
+      delayMs,
+      previousStatus: entry.status,
+    };
+  });
+
+  const snapshot = fleetTelemetryBroadcaster.emitFleetHealth(buildCurrentFleetEntries(), true);
+  res.status(200).json({
+    success: true,
+    data: {
+      queuedCount: queued.length,
+      queued,
+      snapshot,
+    },
+  });
+});
 
 export default router;
