@@ -16,6 +16,8 @@ import { asyncHandler, AppError } from '../middleware/errorHandler.js';
 import { requirePermission } from '../middleware/rbac.js';
 import { executeCampaign, getCampaignAnalytics } from '../services/broadcastCampaignService.js';
 import { validateIdParam } from '../utils/validate.js';
+import { evaluateCampaignDryRun } from '../services/whatsapp/fleet/fleetPacingProbation.fp.js';
+import { fleetProbationService } from '../services/whatsapp/fleet/fleetProbation.service.js';
 import { loadSentLedger, getTodayGstDate } from '../services/nina/dh2Part1SentLedger.js';
 import {
   diagnoseDh2Parts,
@@ -103,6 +105,30 @@ router.post(
     res.status(201).json({
       success: true,
       data: campaign,
+    });
+  })
+);
+
+// ─── POST /api/campaigns/dry-run — Curfew, Probation & AEG-043-P Dry-Run ──
+router.post(
+  '/dry-run',
+  requirePermission('manage_marketing'),
+  asyncHandler(async (req: Request, res: Response) => {
+    const body = (req.body || {}) as {
+      simId?: string;
+      messagePayload?: string;
+      nowMs?: number;
+    };
+    const simId = String(body.simId || 'default-sim');
+    const simState = fleetProbationService.getSimState(simId);
+    const result = evaluateCampaignDryRun({
+      simState,
+      messagePayload: String(body.messagePayload || ''),
+      nowMs: typeof body.nowMs === 'number' ? body.nowMs : undefined,
+    });
+    res.status(result.ok ? 200 : 422).json({
+      success: result.ok,
+      data: result,
     });
   })
 );

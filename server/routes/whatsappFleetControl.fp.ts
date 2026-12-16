@@ -15,6 +15,8 @@ import {
   resolveEffectiveSimStatus,
   type FleetSimHealthEntry,
 } from '../services/whatsapp/fleet/fleetTelemetryPayload.fp.js';
+import { fleetProbationService } from '../services/whatsapp/fleet/fleetProbation.service.js';
+import { isWithinGstCurfew } from '../services/whatsapp/fleet/fleetPacingProbation.fp.js';
 
 export function resolveFleetSessionId(simId: string): string {
   const digits = normalizePhoneDigits(simId);
@@ -22,20 +24,32 @@ export function resolveFleetSessionId(simId: string): string {
 }
 
 export function buildCurrentFleetEntries(): FleetSimHealthEntry[] {
+  const curfew = isWithinGstCurfew();
   return loadPoolAccountsConfig().map((acc) => {
     const digits = normalizePhoneDigits(acc.phoneNumber);
     const vault = sessionVaultService.getVaultStatus(acc.sessionId || `session-${digits}`);
     const generationCount = [vault.hasGolden, vault.hasPrevious, vault.hasLatest].filter(Boolean).length;
     const inCooldown = lindaMultiSimPool.isSimInCooldown(acc.phoneNumber);
     const masked = maskPhoneLast4(acc.phoneNumber);
+    const status = resolveEffectiveSimStatus(acc.phoneNumber, inCooldown ? 'DISCONNECTED' : 'READY');
+    const defaultMode = status === 'UNDER_REVIEW' ? 'UNDER_REVIEW' : 'STANDARD';
+    const probState = fleetProbationService.getSimState(acc.phoneNumber, defaultMode);
     return {
       simId: masked,
       maskedPhone: masked,
-      status: resolveEffectiveSimStatus(acc.phoneNumber, inCooldown ? 'DISCONNECTED' : 'READY'),
+      status,
       cooldownUntil: inCooldown ? new Date(Date.now() + 5 * 60_000).toISOString() : null,
-      dailyOutboundCount: 0,
+      dailyOutboundCount: probState.sentToday,
       consecutiveErrors: 0,
       healthScore: inCooldown ? 70 : 100,
+      curfewActive: curfew.curfewActive,
+      curfewWindowGst: curfew.curfewWindowGst,
+      sentToday: probState.sentToday,
+      dailyLimit: probState.dailyLimit,
+      pacingMode: probState.pacingMode,
+      consecutiveCleanSends: probState.consecutiveCleanSends,
+      recoveryThreshold: probState.recoveryThreshold,
+      nextEligibleAtMs: probState.nextEligibleAtMs,
       vault: {
         lastSnapshotAt: vault.latest?.createdAt ?? vault.golden?.createdAt ?? null,
         generationCount,

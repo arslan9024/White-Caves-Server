@@ -34,6 +34,14 @@ export interface FleetSimHealthEntry {
   dailyOutboundCount: number;
   consecutiveErrors: number;
   healthScore: number;
+  curfewActive?: boolean;
+  curfewWindowGst?: string;
+  sentToday?: number;
+  dailyLimit?: 40 | 20 | 0;
+  pacingMode?: 'STANDARD' | 'PROBATION_2X_STRICT' | 'UNDER_REVIEW';
+  consecutiveCleanSends?: number;
+  recoveryThreshold?: 15;
+  nextEligibleAtMs?: number;
   vault: VaultBackupSummary;
 }
 
