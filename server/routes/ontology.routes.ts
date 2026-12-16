@@ -12,8 +12,23 @@ import {
   getOntologyObjects,
   getOntologySummary,
 } from '../services/ontology/ontologyRegistry.fp';
+import {
+  queryPaginatedOntologyNodes,
+  type OntologyBranchQuery,
+} from '../services/ontology/ontologyNodesPagination.fp';
 
 export const ontologyRouter = Router();
+
+ontologyRouter.get('/nodes', (req: Request, res: Response) => {
+  res.setHeader('X-Data-Classification', 'INTERNAL');
+  const parentId = typeof req.query.parentId === 'string' && req.query.parentId.length > 0 ? req.query.parentId : null;
+  const branch = typeof req.query.branch === 'string' ? (req.query.branch as OntologyBranchQuery) : 'ALL';
+  const cursor = typeof req.query.cursor === 'string' ? req.query.cursor : null;
+  const limit = typeof req.query.limit === 'string' ? Number(req.query.limit) : 36;
+  const q = typeof req.query.q === 'string' ? req.query.q : null;
+
+  res.json(queryPaginatedOntologyNodes({ parentId, branch, cursor, limit, q }));
+});
 
 ontologyRouter.get('/summary', (_req: Request, res: Response) => {
   res.setHeader('X-Data-Classification', 'INTERNAL');
