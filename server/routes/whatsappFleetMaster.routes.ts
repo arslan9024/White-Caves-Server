@@ -11,6 +11,12 @@ import { lindaMultiSimPool } from '../services/whatsapp/LindaMultiSimPoolService
 import { fleetTelemetryBroadcaster } from '../services/whatsapp/fleet/fleetTelemetryBroadcaster.service.js';
 import { FleetAutoHealWatchdog } from '../services/whatsapp/FleetAutoHealWatchdog.js';
 import { buildCurrentFleetEntries } from './whatsappFleetControl.fp.js';
+import { cleanStaleChromiumLocks } from '../services/whatsapp/fleetLockHygiene.fp.js';
+import {
+  classifyMasterRecoveryError,
+  MASTER_RECOVERY_TIMEOUT_MS,
+  withRecoveryTimeout,
+} from '../services/whatsapp/masterRecoveryErrors.fp.js';
 
 const router = Router();
 
@@ -28,7 +34,29 @@ export const fleetAutoHealWatchdog = new FleetAutoHealWatchdog({
       pairingCode: (e as { pairingCode?: string | null }).pairingCode ?? null,
     })),
   reconnectSim: async (simId: string) => {
-    lindaMultiSimPool.clearSimErrorCooldown(simId);
+    const pool = lindaMultiSimPool as unknown as {
+      clearSimErrorCooldown: (id: string) => void;
+      destroySimClient?: (id: string) => Promise<void>;
+      reconnectSim?: (id: string) => Promise<{ status?: string; pairingCode?: string | null }>;
+    };
+    try {
+      await pool.destroySimClient?.(simId);
+    } catch {
+      // Safe destroy
+    }
+    cleanStaleChromiumLocks(LINDA_SESSIONS_PATH, simId);
+    pool.clearSimErrorCooldown(simId);
+
+    if (pool.reconnectSim) {
+      const res = await withRecoveryTimeout(pool.reconnectSim(simId), MASTER_RECOVERY_TIMEOUT_MS);
+      cleanStaleChromiumLocks(LINDA_SESSIONS_PATH, simId);
+      const status = res?.status === 'AUTH_FAILURE' || res?.status === 'LOGGED_OUT' ? 'NEEDS_PAIRING' : (res?.status ?? 'DISCONNECTED');
+      return {
+        status,
+        pairingCode: res?.pairingCode ?? null,
+      };
+    }
+
     const entries = buildCurrentFleetEntries();
     const match = entries.find((e) => e.simId === simId);
     return {
@@ -43,20 +71,44 @@ export const fleetAutoHealWatchdog = new FleetAutoHealWatchdog({
  * Immediately recovers the primary Master SIM and returns live status or 8-digit pairing code.
  */
 router.post('/recover', async (_req: Request, res: Response) => {
-  const result = await fleetAutoHealWatchdog.recoverMasterNow();
-  if (!result.found) {
-    res.status(404).json({ success: false, error: 'Primary Master SIM not configured' });
-    return;
-  }
+  try {
+    const result = await withRecoveryTimeout(
+      fleetAutoHealWatchdog.recoverMasterNow(),
+      MASTER_RECOVERY_TIMEOUT_MS,
+    );
+    if (!result.found) {
+      res.status(404).json({
+        ok: false,
+        success: false,
+        code: 'MASTER_NOT_CONFIGURED',
+        message: 'Primary Master SIM not configured',
+        simId: '***0000',
+      });
+      return;
+    }
 
-  const snapshot = fleetTelemetryBroadcaster.emitFleetHealth(buildCurrentFleetEntries(), true);
-  res.status(200).json({
-    success: true,
-    data: {
-      ...result,
-      snapshot,
-    },
-  });
+    const snapshot = fleetTelemetryBroadcaster.emitFleetHealth(buildCurrentFleetEntries(), true);
+    res.status(200).json({
+      ok: true,
+      success: true,
+      data: {
+        ...result,
+        snapshot,
+      },
+    });
+  } catch (err) {
+    const masterEntry = buildCurrentFleetEntries().find(
+      (e) => (e as { role?: string }).role?.toUpperCase() === 'MASTER',
+    );
+    const structured = classifyMasterRecoveryError(err, masterEntry?.simId ?? '0056');
+    res.status(structured.httpStatus).json({
+      ok: false,
+      success: false,
+      code: structured.code,
+      message: structured.message,
+      simId: structured.simId,
+    });
+  }
 });
 
 export default router;

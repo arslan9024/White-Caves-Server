@@ -1,0 +1,65 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import { cleanStaleChromiumLocks } from './fleetLockHygiene.fp.js';
+import { classifyMasterRecoveryError } from './masterRecoveryErrors.fp.js';
+
+const tempDirs: string[] = [];
+
+function createTempDir(prefix: string): string {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+  tempDirs.push(dir);
+  return dir;
+}
+
+afterEach(() => {
+  while (tempDirs.length > 0) {
+    const dir = tempDirs.pop();
+    if (dir && fs.existsSync(dir)) {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+});
+
+describe('fleetLockHygiene.fp & masterRecoveryErrors.fp', () => {
+  it('cleans stale Chromium lockfiles in both root session dir and nested Default/ profile dir', () => {
+    const authDir = createTempDir('wa-lock-hygiene-');
+    const simId = '971505760056';
+    const sessionDir = path.join(authDir, `session-${simId}`);
+    const defaultDir = path.join(sessionDir, 'Default');
+    fs.mkdirSync(defaultDir, { recursive: true });
+
+    fs.writeFileSync(path.join(sessionDir, 'SingletonLock'), '1');
+    fs.writeFileSync(path.join(sessionDir, 'DevToolsActivePort'), '9222');
+    fs.writeFileSync(path.join(defaultDir, 'SingletonCookie'), '2');
+    fs.writeFileSync(path.join(defaultDir, 'LOCK'), '3');
+
+    const result = cleanStaleChromiumLocks(authDir, simId);
+    expect(result.maskedSimId).toBe('***0056');
+    expect(result.errors).toEqual([]);
+    expect(result.removed).toContain('SingletonLock');
+    expect(result.removed).toContain('DevToolsActivePort');
+    expect(result.removed).toContain('Default/SingletonCookie');
+    expect(result.removed).toContain('Default/LOCK');
+  });
+
+  it('maps recovery failures into structured masked JSON errors', () => {
+    const authErr = classifyMasterRecoveryError(new Error('auth_failure: session revoked'), '971505760056');
+    expect(authErr).toEqual({
+      ok: false,
+      code: 'AUTH_FAILURE',
+      message: 'Session revoked by WhatsApp for ***0056',
+      simId: '***0056',
+      httpStatus: 409,
+    });
+
+    const lockErr = classifyMasterRecoveryError(new Error('EBUSY: SingletonLock'), '971505760056');
+    expect(lockErr.code).toBe('LOCKED_PROFILE');
+    expect(lockErr.httpStatus).toBe(409);
+
+    const timeoutErr = classifyMasterRecoveryError(new Error('Master recovery timeout after 45000ms'), '971505760056');
+    expect(timeoutErr.code).toBe('TIMEOUT');
+    expect(timeoutErr.httpStatus).toBe(504);
+  });
+});

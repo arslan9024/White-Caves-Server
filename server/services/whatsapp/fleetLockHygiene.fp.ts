@@ -11,6 +11,7 @@ export const CHROMIUM_SINGLETON_LOCKS = [
   'SingletonLock',
   'SingletonCookie',
   'SingletonSocket',
+  'DevToolsActivePort',
   'LOCK',
 ] as const;
 
@@ -64,16 +65,20 @@ export function cleanStaleChromiumLocks(authDir: string, simId: string): CleanLo
     return { simId, maskedSimId, sessionDir, removed, errors };
   }
 
-  for (const lockName of CHROMIUM_SINGLETON_LOCKS) {
-    const lockPath = path.join(sessionDir, lockName);
-    try {
-      fs.lstatSync(lockPath);
-      fs.rmSync(lockPath, { force: true });
-      removed.push(lockName);
-    } catch (err) {
-      const code = (err as NodeJS.ErrnoException)?.code;
-      if (code !== 'ENOENT') {
-        errors.push(`${lockName}: ${err instanceof Error ? err.message : String(err)}`);
+  const candidateDirs = [sessionDir, path.join(sessionDir, 'Default')];
+  for (const dir of candidateDirs) {
+    if (!fs.existsSync(dir)) continue;
+    for (const lockName of CHROMIUM_SINGLETON_LOCKS) {
+      const lockPath = path.join(dir, lockName);
+      try {
+        fs.lstatSync(lockPath);
+        fs.rmSync(lockPath, { force: true });
+        removed.push(dir === sessionDir ? lockName : `Default/${lockName}`);
+      } catch (err) {
+        const code = (err as NodeJS.ErrnoException)?.code;
+        if (code !== 'ENOENT') {
+          errors.push(`${lockName}: ${err instanceof Error ? err.message : String(err)}`);
+        }
       }
     }
   }
