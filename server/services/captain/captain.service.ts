@@ -313,8 +313,10 @@ export class CaptainService {
         activeClusters: Array.isArray(layout.activeClusters) ? layout.activeClusters : ['Vardon', 'Amazonia', 'Claret'],
         dualRoleTitles: ['Leasing Agent', 'Sales Agent', 'Acting Team Leader'],
         escalationSupervisors: {
-          leasing: { name: 'Daisy', code: 'SUP-LS', amgrCode: 'AMGR-LS' },
-          sales: { name: 'Sales Supervisor', code: 'SUP-SL', amgrCode: 'AMGR-SL' },
+          inventory: { name: 'Mary', floor: 7, code: 'SUP-INV-07' },
+          leasing: { name: 'Daisy', floor: 6, code: 'SUP-LS-06', amgrCode: 'AMGR-LS' },
+          offPlanSales: { name: 'Claire Sinclair', floor: 6, code: 'SUP-OP-06' },
+          secondarySales: { name: 'Victoria Sterling', floor: 6, code: 'SUP-SM-06' },
         },
       },
       progress: computeCaptainPromotionProgress(squadCount, monthlyCommissionAed),

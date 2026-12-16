@@ -10,7 +10,7 @@ alwaysApply: true
 
 # 1. Server Role & Authority
 - Authoritative backend for White Caves Real Estate LLC.
-- Host for Express/Fastify API, Prisma ORM, PostgreSQL/Supabase, Redis, and Background Micro-workers.
+- Host for Express/Fastify API, Prisma ORM, MongoDB Atlas, Redis, and Background Micro-workers.
 - Global rule reference: `~/.gemini/config/rules/antigravity.md`
 - Monorepo umbrella reference: `../.agents/antigravity.md`
 
