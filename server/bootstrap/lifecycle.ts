@@ -20,6 +20,12 @@ import { campaignRecoveryService } from '../services/whatsapp/campaignRecovery.s
 import { shutdownAllWhatsAppEngines } from '../services/whatsapp/engine/whatsAppEngineRegistry.js';
 import { detachLindaWorkerBridge, isIsolatedWorkerMode } from '../services/whatsapp/worker/lindaWorkerBridge.js';
 import { RealtimeService } from '../websocket/realtimeService.js';
+import path from 'node:path';
+import { LINDA_SESSIONS_PATH } from '../config/env.js';
+import { FleetBootOrchestratorService } from '../services/whatsapp/FleetBootOrchestrator.service.js';
+import { lindaMultiSimPool } from '../services/whatsapp/LindaMultiSimPoolService.js';
+import { getSocketServer } from '../services/socketServer.js';
+import { buildCurrentFleetEntries } from '../routes/whatsappFleetControl.fp.js';
 import type { ServerRuntime } from './runtime.js';
 import { PREFERRED_PORT, parsePort, listenWithPortFallback } from './listener.js';
 const startServer = async (app: Express, runtime: ServerRuntime) => {
@@ -137,8 +143,41 @@ export function startApplication(app: Express, runtime: ServerRuntime): void {
   // Start the server
 
   startServer(app, runtime)
-    .then((s: any) => {
-      runtime.httpServer = s;
+    .then((s: unknown) => {
+      runtime.httpServer = s as typeof runtime.httpServer;
+      const fleetBoot = new FleetBootOrchestratorService({
+        authDir: LINDA_SESSIONS_PATH,
+        backupDir: path.resolve(process.cwd(), '.wwebjs_auth_backups'),
+        listActiveSims: async () =>
+          buildCurrentFleetEntries().map((e) => ({
+            simId: e.simId,
+            phoneNumber: e.simId,
+            role: (e as { role?: string }).role,
+          })),
+        connectSim: async (sim) => {
+          lindaMultiSimPool.clearSimErrorCooldown(sim.simId);
+          const pool = lindaMultiSimPool as unknown as {
+            reconnectSim?: (id: string) => Promise<{ status?: string }>;
+          };
+          const res = await pool.reconnectSim?.(sim.simId);
+          return res?.status === 'READY' ? 'READY' : 'NEEDS_PAIRING';
+        },
+        emitSocketEvent: (event, payload) => {
+          try {
+            const sock = getSocketServer() as unknown as {
+              emit?: (ev: string, data: unknown) => void;
+            } | null;
+            sock?.emit?.(event, payload);
+          } catch {
+            // Socket server optional
+          }
+        },
+      });
+      void fleetBoot.bootAllFleetSimsOnStartup().catch((bootErr: unknown) => {
+        logger.warn('[FleetBoot] Startup boot failed', {
+          error: bootErr instanceof Error ? bootErr.message : String(bootErr),
+        });
+      });
     })
     .catch((err: any) => {
       logger.error('Failed to start server', {
