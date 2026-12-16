@@ -17,8 +17,10 @@ import {
   reconcileSimRuntimeState,
 } from './sessionLockCleaner.fp.js';
 import {
+  copySnapshotWithRetry,
   purgeStaleChromiumLocks,
   selectNewestValidBackupSnapshot,
+  terminateOrphanedChromiumForSession,
   validateSessionDirIntegrity,
 } from './sessionRecovery.fp.js';
 
@@ -102,6 +104,7 @@ export class FleetReconnectService {
       }
 
       const sessionDir = buildSessionDirPath(authRoot, simId);
+      terminateOrphanedChromiumForSession(sessionDir);
       const lockResult = purgeStaleChromiumLocks(sessionDir);
 
       if (!options.forceFreshPair) {
@@ -110,8 +113,7 @@ export class FleetReconnectService {
           const backupsRoot = options.backupsRoot ?? path.resolve(authRoot, '..', '.wwebjs_auth_backups');
           const snapshot = selectNewestValidBackupSnapshot(backupsRoot, simId);
           if (snapshot) {
-            fs.mkdirSync(sessionDir, { recursive: true });
-            fs.cpSync(snapshot.fullPath, sessionDir, { recursive: true, force: true });
+            copySnapshotWithRetry(snapshot.fullPath, sessionDir);
             purgeStaleChromiumLocks(sessionDir);
           }
         }

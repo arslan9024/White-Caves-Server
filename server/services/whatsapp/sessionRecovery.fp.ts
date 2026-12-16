@@ -6,6 +6,7 @@
  * AEG-042 (<350 lines) | AEG-046 (pure *.fp.ts) | AEG-043-P (masked IDs)
  */
 
+import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -201,6 +202,62 @@ export function computeExponentialBackoffMs(
   const jitterOffset = (randomFn() * 2 - 1) * jitterSpread;
 
   return Math.max(0, Math.round(rawDelay + jitterOffset));
+}
+
+/**
+ * Best-effort termination of orphaned Chromium processes whose command line
+ * references `sessionDir` (prevents Windows EPERM/EBUSY file-lock errors).
+ */
+export function terminateOrphanedChromiumForSession(sessionDir: string): boolean {
+  if (!sessionDir) return false;
+  const sessionFolder = path.basename(sessionDir);
+  if (!sessionFolder) return false;
+
+  try {
+    if (process.platform === 'win32') {
+      const escaped = sessionFolder.replace(/'/g, "''");
+      execSync(
+        `powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \\"Name='chrome.exe'\\" | Where-Object { $_.CommandLine -like '*${escaped}*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"`,
+        { stdio: 'ignore', timeout: 5_000 },
+      );
+      return true;
+    }
+    execSync(`pkill -f "${sessionFolder}" || true`, { stdio: 'ignore', timeout: 5_000 });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Copies a backup snapshot into `sessionDir` with retry on Windows EPERM/EBUSY.
+ */
+export function copySnapshotWithRetry(
+  sourceDir: string,
+  targetDir: string,
+  maxRetries: number = 3,
+): { ok: boolean; attempts: number; error?: string } {
+  let attempts = 0;
+  let lastError: string | undefined;
+
+  while (attempts < maxRetries) {
+    attempts += 1;
+    try {
+      fs.mkdirSync(targetDir, { recursive: true });
+      fs.cpSync(sourceDir, targetDir, { recursive: true, force: true });
+      return { ok: true, attempts };
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException)?.code ?? '';
+      lastError = err instanceof Error ? err.message : String(err);
+      if (code === 'EPERM' || code === 'EBUSY') {
+        terminateOrphanedChromiumForSession(targetDir);
+        continue;
+      }
+      break;
+    }
+  }
+
+  return { ok: false, attempts, error: lastError };
 }
 
 export interface FleetSimSortable {
