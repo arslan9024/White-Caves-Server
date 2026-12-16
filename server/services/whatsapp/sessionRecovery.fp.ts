@@ -290,3 +290,46 @@ export function shouldAutoHealSim(
 }
 
 export * from './sessionVaultIntegrity.fp.js';
+import { validateSnapshotSha256 } from './sessionVaultIntegrity.fp.js';
+
+export interface VaultRestoreResult {
+  simId: string;
+  restored: boolean;
+  reason: 'LIVE_VALID' | 'RESTORED_FROM_VAULT' | 'NO_VALID_BACKUP' | 'RESTORE_FAILED';
+  sourceDir?: string;
+}
+
+/**
+ * Verifies live `.wwebjs_auth/session-<simId>` integrity; if missing or corrupted,
+ * validates `.wwebjs_auth_backups/<simId>` via `snapshot.sha256.json` and restores it.
+ */
+export function verifyAndRestoreSessionVault(
+  authDir: string,
+  backupDir: string,
+  simId: string,
+): VaultRestoreResult {
+  const safeId = simId.replace(/[^a-zA-Z0-9_-]/g, '');
+  const sessionDir = path.join(authDir, `session-${safeId}`);
+  const liveReport = validateSessionDirIntegrity(sessionDir);
+  if (liveReport.valid) {
+    return { simId, restored: false, reason: 'LIVE_VALID' };
+  }
+
+  const simBackupDir = path.join(backupDir, safeId);
+  if (!fs.existsSync(simBackupDir)) {
+    return { simId, restored: false, reason: 'NO_VALID_BACKUP' };
+  }
+
+  const checksum = validateSnapshotSha256(simBackupDir);
+  if (!checksum.valid) {
+    return { simId, restored: false, reason: 'NO_VALID_BACKUP' };
+  }
+
+  try {
+    fs.mkdirSync(sessionDir, { recursive: true });
+    fs.cpSync(simBackupDir, sessionDir, { recursive: true, force: true });
+    return { simId, restored: true, reason: 'RESTORED_FROM_VAULT', sourceDir: simBackupDir };
+  } catch {
+    return { simId, restored: false, reason: 'RESTORE_FAILED', sourceDir: simBackupDir };
+  }
+}
