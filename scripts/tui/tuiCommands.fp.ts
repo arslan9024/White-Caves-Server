@@ -13,24 +13,45 @@ export interface TuiCommandSpec {
 export const TUI_COMMANDS: readonly TuiCommandSpec[] = [
   {
     key: '1',
-    label: 'Server & AEGIS Health',
-    method: 'GET',
-    path: '/api/aegis/health',
-    description: 'Check backend API and AEGIS engine health',
-  },
-  {
-    key: '2',
-    label: 'WhatsApp Fleet Status',
+    label: 'WhatsApp',
     method: 'GET',
     path: '/api/whatsapp/fleet/health',
     description: 'Inspect live WhatsApp SIM connection states',
   },
   {
+    key: '2',
+    label: 'Campaigns',
+    method: 'GET',
+    path: '/api/campaigns',
+    description: 'Inspect active campaigns',
+  },
+  {
     key: '3',
-    label: 'Recover Master SIM',
+    label: 'Server',
+    method: 'GET',
+    path: '/api/health',
+    description: 'Check backend API health',
+  },
+  {
+    key: '4',
+    label: 'Reconnect',
     method: 'POST',
-    path: '/api/whatsapp/fleet/master/recover',
-    description: 'Trigger recovery/reconnect for Master SIM',
+    path: '/api/whatsapp/fleet/reconnect-all',
+    description: 'Reconnect all offline WhatsApp SIMs',
+  },
+  {
+    key: '8',
+    label: 'ErrLogs',
+    method: 'GET',
+    path: '/api/aegis/health',
+    description: 'Check AEGIS engine health & logs',
+  },
+  {
+    key: '9',
+    label: 'White Caves',
+    method: 'POST',
+    path: '/api/system/tui/execute',
+    description: 'Run AEGIS sovereign health check',
   },
 ];
 
@@ -62,14 +83,11 @@ export function formatTuiBanner(port: number, online: boolean, tailEnabled: bool
   const status = online ? `ONLINE (:${port})` : `Server :${port} Offline — waiting for npm run dev...`;
   const tail = tailEnabled ? 'ON' : 'OFF';
   return [
-    '============================================================',
-    ` WHITE CAVES TUI CLIENT | ${status} | Tail: ${tail}`,
-    '============================================================',
-    ' [1] Server & AEGIS Health       [4] Toggle Live Event Tail',
-    ' [2] WhatsApp Fleet Status       [5] Custom API Endpoint',
-    ' [3] Recover / Reconnect Master  [6] Run AEGIS/Keypad Command',
-    ' [q] Quit TUI',
-    '------------------------------------------------------------',
+    '┌─ WHITE CAVES REAL ESTATE LLC — AEGIS V6.0 SOVEREIGN TUI ─────────────────────────┐',
+    `│ STATUS: ${status} | Tail: ${tail}`,
+    '│ KEYPAD [HOME]: [1] WhatsApp [2] Campaigns [3] Server | [4] Reconnect [5] Pause [6] Resume [7] Retry [8] ErrLogs [9] White Caves │',
+    '│ NAV: [0] Back [00] Home | [q] Quit | Type digit(s) or command + Enter │',
+    '└──────────────────────────────────────────────────────────────────────────────────┘',
   ].join('\n');
 }
 
@@ -107,10 +125,8 @@ export function renderSplitTuiScreen(state: TuiScreenState): string {
     outputBody,
     '------------------------------------------------------------------------',
     '[ INPUT PANEL ]',
-    ' [1] Server & AEGIS Health       [4] Toggle Live Event Tail',
-    ' [2] WhatsApp Fleet Status       [5] Custom API Endpoint',
-    ' [3] Recover / Reconnect Master  [6] Run AEGIS/Keypad Command',
-    ' [q] Quit TUI',
+    ' KEYPAD [HOME]: [1] WhatsApp [2] Campaigns [3] Server | [4] Reconnect [5] Pause [6] Resume [7] Retry [8] ErrLogs [9] White Caves',
+    ' NAV: [0] Back [00] Home | [q] Quit | Type digit(s) or command (aegis health, aegis gates, aegis scan) + Enter',
     '------------------------------------------------------------------------',
   ].join('\n');
 }
