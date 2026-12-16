@@ -1,17 +1,30 @@
 import { createLogger } from '../../utils/logger.js';
 import { maskPhoneContact } from '../../middleware/privacySanitizer.fp.js';
 import { lindaCampaignGuard } from '../whatsapp/lindaCampaignGuard.service.js';
+import { reserveHealthyDispatchSim, type DispatchSimCandidate } from '../whatsapp/fleet/fleetDispatchSelector.fp.js';
 import { runDh2Part1Tick, type Part1TickResult } from './dh2Part1LiveRunner.js';
 
 const log = createLogger('Dh2Part1Scheduler');
 
 let runnerTimer: ReturnType<typeof setInterval> | null = null;
 let tickInFlight = false;
+const dh2SimReservations = new Map<string, number>();
 
-export async function triggerDh2Part1TickNow(): Promise<Part1TickResult | null> {
+export async function triggerDh2Part1TickNow(
+  candidates?: readonly DispatchSimCandidate[],
+): Promise<Part1TickResult | null> {
   if (tickInFlight) return null;
   if (!lindaCampaignGuard.isLaneEligible('dh2-part-1')) {
     return null;
+  }
+  if (candidates && candidates.length > 0) {
+    const reservation = reserveHealthyDispatchSim(candidates, dh2SimReservations);
+    if (!reservation.ok) {
+      if (reservation.earliestNextEligibleAtMs !== null) {
+        lindaCampaignGuard.setLaneSleepUntil('dh2-part-1', reservation.earliestNextEligibleAtMs);
+      }
+      return null;
+    }
   }
   tickInFlight = true;
   try {

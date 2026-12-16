@@ -130,6 +130,14 @@ export class LindaCampaignGuardService {
     return this.lanePacing.get(laneKey)?.nextEligibleAtMs ?? 0;
   }
 
+  setLaneSleepUntil(laneKey: string, nextEligibleAtMs: number, nowMs = Date.now()): void {
+    const existing = this.lanePacing.get(laneKey);
+    this.lanePacing.set(laneKey, {
+      lastDispatchAtMs: existing?.lastDispatchAtMs ?? nowMs,
+      nextEligibleAtMs: Math.max(existing?.nextEligibleAtMs ?? 0, nextEligibleAtMs),
+    });
+  }
+
   recordLaneDispatch(params: {
     laneKey: string;
     dailyQuota: number;

@@ -193,11 +193,25 @@ export async function dispatchDueLindaCampaigns(limit = 20) {
 
 let campaignSchedulerInterval: ReturnType<typeof setInterval> | null = null;
 let schedulerRunning = false;
+const lindaSimReservations = new Map<string, number>();
 
-export async function runLindaCampaignSchedulerTick(): Promise<'ran' | 'skipped'> {
+export async function runLindaCampaignSchedulerTick(
+  candidates?: readonly import('./fleet/fleetDispatchSelector.fp.js').DispatchSimCandidate[],
+): Promise<'ran' | 'skipped'> {
   if (schedulerRunning) return 'skipped';
   const { lindaCampaignGuard } = await import('./lindaCampaignGuard.service.js');
   if (!lindaCampaignGuard.isLaneEligible('linda-campaign-scheduler')) return 'skipped';
+
+  if (candidates && candidates.length > 0) {
+    const { reserveHealthyDispatchSim } = await import('./fleet/fleetDispatchSelector.fp.js');
+    const reservation = reserveHealthyDispatchSim(candidates, lindaSimReservations);
+    if (!reservation.ok) {
+      if (reservation.earliestNextEligibleAtMs !== null) {
+        lindaCampaignGuard.setLaneSleepUntil('linda-campaign-scheduler', reservation.earliestNextEligibleAtMs);
+      }
+      return 'skipped';
+    }
+  }
 
   schedulerRunning = true;
   try {
