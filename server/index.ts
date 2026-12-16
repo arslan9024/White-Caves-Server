@@ -32,7 +32,8 @@ mountValuationCompatibilityRoutes(app);
 mountSystemCompatibilityRoutes(app);
 configureFinalHandlers(app);
 startApplication(app, runtime);
-if (process.env.NODE_ENV !== 'test') {
+const enableInlineTui = process.argv.includes('--inline-tui') || process.env.LINDA_TERMINAL_DASHBOARD === 'true';
+if (process.env.NODE_ENV !== 'test' && enableInlineTui) {
   const validatedEnv = validateServerEnv(process.env);
   devCliDashboard.start({ port: validatedEnv.API_PORT });
 }
