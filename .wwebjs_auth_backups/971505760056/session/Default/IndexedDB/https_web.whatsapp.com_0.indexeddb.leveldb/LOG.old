@@ -1,77 +1,32 @@
-2026/12/14-23:00:10.419 6dd4 Reusing MANIFEST C:\Users\Dell\Documents\antigravity\White-Caves\White-Caves-Server\.linda-sessions\session-971505760056\Default\IndexedDB\https_web.whatsapp.com_0.indexeddb.leveldb/MANIFEST-048893
-2026/12/14-23:00:10.419 6dd4 Recovering log #49223
-2026/12/14-23:00:10.424 6dd4 Reusing old log C:\Users\Dell\Documents\antigravity\White-Caves\White-Caves-Server\.linda-sessions\session-971505760056\Default\IndexedDB\https_web.whatsapp.com_0.indexeddb.leveldb/049223.log 
-2026/12/14-23:00:10.424 6dd4 Delete type=2 #49220
-2026/12/14-23:00:10.424 6dd4 Delete type=2 #49221
-2026/12/14-23:00:10.424 6dd4 Delete type=2 #49226
-2026/12/14-23:00:11.948 6dd4 Compacting 1@2 + 9@3 files
-2026/12/14-23:00:12.004 6dd4 Generated table #49243@2: 21161 keys, 2230413 bytes
-2026/12/14-23:00:12.048 6dd4 Generated table #49244@2: 9349 keys, 2145997 bytes
-2026/12/14-23:00:12.089 6dd4 Generated table #49245@2: 9593 keys, 2146632 bytes
-2026/12/14-23:00:12.124 6dd4 Generated table #49246@2: 10403 keys, 2151562 bytes
-2026/12/14-23:00:12.173 6dd4 Generated table #49247@2: 44737 keys, 2200713 bytes
-2026/12/14-23:00:12.234 6dd4 Generated table #49248@2: 47906 keys, 2240799 bytes
-2026/12/14-23:00:12.285 6dd4 Generated table #49249@2: 27916 keys, 2230778 bytes
-2026/12/14-23:00:12.380 6dd4 Generated table #49250@2: 63502 keys, 2252401 bytes
-2026/12/14-23:00:12.427 6dd4 Generated table #49251@2: 44468 keys, 2197720 bytes
-2026/12/14-23:00:12.430 6dd4 Generated table #49252@2: 3 keys, 13977 bytes
-2026/12/14-23:00:12.430 6dd4 Compacted 1@2 + 9@3 files => 19810992 bytes
-2026/12/14-23:00:12.431 6dd4 compacted to: files[ 0 0 3 73 0 0 0 ]
-2026/12/14-23:01:08.216 6dd4 Compacting 1@2 + 1@3 files
-2026/12/14-23:01:08.262 6dd4 Generated table #49253@2: 6972 keys, 2044114 bytes
-2026/12/14-23:01:08.262 6dd4 Compacted 1@2 + 1@3 files => 2044114 bytes
-2026/12/14-23:01:08.264 6dd4 compacted to: files[ 0 0 2 73 0 0 0 ]
-2026/12/14-23:01:08.265 6dd4 Delete type=2 #49210
-2026/12/14-23:01:08.265 6dd4 Delete type=2 #49211
-2026/12/14-23:01:08.265 6dd4 Delete type=2 #49212
-2026/12/14-23:01:08.265 6dd4 Delete type=2 #49213
-2026/12/14-23:01:08.265 6dd4 Delete type=2 #49214
-2026/12/14-23:01:08.265 6dd4 Delete type=2 #49215
-2026/12/14-23:01:08.265 6dd4 Delete type=2 #49216
-2026/12/14-23:01:08.265 6dd4 Delete type=2 #49217
-2026/12/14-23:01:08.265 6dd4 Delete type=2 #49218
-2026/12/14-23:01:08.265 6dd4 Delete type=2 #49222
-2026/12/14-23:01:08.265 6dd4 Delete type=2 #49225
-2026/12/14-23:01:08.265 6dd4 Delete type=2 #49229
-2026/12/14-23:01:19.223 6b6c Level-0 table #49255: started
-2026/12/14-23:01:19.297 6b6c Level-0 table #49255: 1788345 bytes OK
-2026/12/14-23:01:19.300 6b6c Delete type=0 #49223
-2026/12/14-23:01:20.649 6b6c Compacting 1@1 + 1@2 files
-2026/12/14-23:01:20.665 6b6c Generated table #49256@1: 4765 keys, 40882 bytes
-2026/12/14-23:01:20.683 6b6c Generated table #49257@1: 1918 keys, 262379 bytes
-2026/12/14-23:01:20.688 6b6c Generated table #49258@1: 1554 keys, 55745 bytes
-2026/12/14-23:01:20.691 6b6c Generated table #49259@1: 13 keys, 953 bytes
-2026/12/14-23:01:20.694 6b6c Generated table #49260@1: 24 keys, 1907 bytes
-2026/12/14-23:01:20.694 6b6c Compacted 1@1 + 1@2 files => 361866 bytes
-2026/12/14-23:01:20.695 6b6c compacted to: files[ 0 0 6 73 0 0 0 ]
-2026/12/14-23:01:20.696 6b6c Delete type=2 #49228
-2026/12/14-23:01:20.696 6b6c Delete type=2 #49255
-2026/12/14-23:01:25.217 5034 Compacting 1@2 + 10@3 files
-2026/12/14-23:01:25.316 5034 Generated table #49261@2: 69130 keys, 2437401 bytes
-2026/12/14-23:01:25.364 5034 Generated table #49262@2: 12940 keys, 2817389 bytes
-2026/12/14-23:01:25.436 5034 Generated table #49263@2: 20800 keys, 2170350 bytes
-2026/12/14-23:01:25.493 5034 Generated table #49264@2: 12764 keys, 2156801 bytes
-2026/12/14-23:01:25.574 5034 Generated table #49265@2: 15658 keys, 2161129 bytes
-2026/12/14-23:01:25.666 5034 Generated table #49266@2: 27142 keys, 2173869 bytes
-2026/12/14-23:01:25.809 5034 Generated table #49267@2: 81261 keys, 2247246 bytes
-2026/12/14-23:01:25.953 5034 Generated table #49268@2: 66972 keys, 2236417 bytes
-2026/12/14-23:01:26.072 5034 Generated table #49269@2: 48093 keys, 2217181 bytes
-2026/12/14-23:01:26.149 5034 Generated table #49270@2: 46640 keys, 2213169 bytes
-2026/12/14-23:01:26.153 5034 Generated table #49271@2: 295 keys, 13795 bytes
-2026/12/14-23:01:26.154 5034 Compacted 1@2 + 10@3 files => 22844747 bytes
-2026/12/14-23:01:26.155 5034 compacted to: files[ 0 0 5 74 0 0 0 ]
-2026/12/14-23:01:26.157 5034 Delete type=2 #49230
-2026/12/14-23:01:26.157 5034 Delete type=2 #49231
-2026/12/14-23:01:26.157 5034 Delete type=2 #49232
-2026/12/14-23:01:26.157 5034 Delete type=2 #49233
-2026/12/14-23:01:26.157 5034 Delete type=2 #49234
-2026/12/14-23:01:26.157 5034 Delete type=2 #49235
-2026/12/14-23:01:26.157 5034 Delete type=2 #49236
-2026/12/14-23:01:26.157 5034 Delete type=2 #49237
-2026/12/14-23:01:26.157 5034 Delete type=2 #49238
-2026/12/14-23:01:26.157 5034 Delete type=2 #49239
-2026/12/14-23:01:26.157 5034 Delete type=2 #49258
-2026/12/14-23:01:27.234 6b6c Compacting 1@2 + 1@3 files
-2026/12/14-23:01:27.301 6b6c Generated table #49272@2: 36762 keys, 2080004 bytes
-2026/12/14-23:01:27.301 6b6c Compacted 1@2 + 1@3 files => 2080004 bytes
-2026/12/14-23:01:27.302 6b6c compacted to: files[ 0 0 4 74 0 0 0 ]
+2026/12/16-14:03:47.949 2bf4 Reusing MANIFEST C:\Users\Dell\Documents\antigravity\White-Caves\White-Caves-Server\.linda-sessions\session-971505760056\Default\IndexedDB\https_web.whatsapp.com_0.indexeddb.leveldb/MANIFEST-055858
+2026/12/16-14:03:47.951 2bf4 Recovering log #55915
+2026/12/16-14:03:47.963 2bf4 Reusing old log C:\Users\Dell\Documents\antigravity\White-Caves\White-Caves-Server\.linda-sessions\session-971505760056\Default\IndexedDB\https_web.whatsapp.com_0.indexeddb.leveldb/055915.log 
+2026/12/16-14:03:53.083 2bf4 Compacting 1@2 + 2@3 files
+2026/12/16-14:03:53.182 2bf4 Generated table #55956@2: 43223 keys, 2187624 bytes
+2026/12/16-14:03:53.238 2bf4 Generated table #55957@2: 6503 keys, 1663096 bytes
+2026/12/16-14:03:53.238 2bf4 Compacted 1@2 + 2@3 files => 3850720 bytes
+2026/12/16-14:03:53.239 2bf4 compacted to: files[ 0 0 2 92 0 0 0 ]
+2026/12/16-14:03:53.241 2bf4 Delete type=2 #55912
+2026/12/16-14:03:53.241 2bf4 Delete type=2 #55913
+2026/12/16-14:03:53.241 2bf4 Delete type=2 #55918
+2026/12/16-14:04:01.253 2bf4 Compacting 1@2 + 2@3 files
+2026/12/16-14:04:01.351 2bf4 Generated table #55958@2: 35385 keys, 2185785 bytes
+2026/12/16-14:04:01.392 2bf4 Generated table #55959@2: 16499 keys, 1324626 bytes
+2026/12/16-14:04:01.392 2bf4 Compacted 1@2 + 2@3 files => 3510411 bytes
+2026/12/16-14:04:01.393 2bf4 compacted to: files[ 0 0 1 92 0 0 0 ]
+2026/12/16-14:04:14.029 2bf4 Compacting 1@2 + 10@3 files
+2026/12/16-14:04:14.084 2bf4 Generated table #55960@2: 7183 keys, 2127912 bytes
+2026/12/16-14:04:14.122 2bf4 Generated table #55961@2: 2388 keys, 2122298 bytes
+2026/12/16-14:04:14.161 2bf4 Generated table #55962@2: 3424 keys, 2120501 bytes
+2026/12/16-14:04:14.249 2bf4 Generated table #55963@2: 51900 keys, 2184022 bytes
+2026/12/16-14:04:14.375 2bf4 Generated table #55964@2: 91600 keys, 2241162 bytes
+2026/12/16-14:04:14.496 2bf4 Generated table #55965@2: 93554 keys, 2241032 bytes
+2026/12/16-14:04:14.596 2bf4 Generated table #55966@2: 90766 keys, 2237595 bytes
+2026/12/16-14:04:14.782 2bf4 Generated table #55967@2: 92658 keys, 2240377 bytes
+2026/12/16-14:04:14.984 2bf4 Generated table #55968@2: 91873 keys, 2241159 bytes
+2026/12/16-14:04:15.160 2bf4 Generated table #55969@2: 85536 keys, 2069054 bytes
+2026/12/16-14:04:15.160 2bf4 Compacted 1@2 + 10@3 files => 21825112 bytes
+2026/12/16-14:04:15.161 2bf4 compacted to: files[ 0 0 0 92 0 0 0 ]
+2026/12/16-14:04:15.162 2bf4 Delete type=2 #55877
+2026/12/16-14:04:15.162 2bf4 Delete type=2 #55878
+2026/12/16-14:04:15.162 2bf4 Delete type=2 #55922

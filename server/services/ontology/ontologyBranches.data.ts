@@ -15,8 +15,8 @@ export const ONTOLOGY_ROOT_NODES: readonly OntologyNode[] = [
     kind: 'OBJECT',
     branchScope: 'ROOT',
     tierLevel: 0,
-    label: 'White Caves Real Estate LLC',
-    subtitle: 'Sovereign Root · Dubai, UAE',
+    label: 'WhiteCaves',
+    subtitle: 'White Caves Real Estate LLC · Sovereign Root · Dubai, UAE',
   },
   {
     id: 'BRANCH_THE_HUB',
@@ -40,8 +40,26 @@ export const ONTOLOGY_ROOT_NODES: readonly OntologyNode[] = [
     domain: 'DEPARTMENTS',
     branchScope: 'THE_HUB',
     tierLevel: 2,
-    label: 'Floor 13 · Managing Director Office',
-    subtitle: 'MD-01 · Exclusive under TheHub',
+    label: 'Floor_13 · Managing Director Office',
+    subtitle: 'MD-01 · Exclusive under TheHub (AEG-002)',
+  },
+  {
+    id: 'OPERATIONAL_FLOORS',
+    kind: 'OBJECT',
+    domain: 'DEPARTMENTS',
+    branchScope: 'THE_HUB',
+    tierLevel: 2,
+    label: 'OperationalFloors (Floor_01 – Floor_12)',
+    subtitle: '12 Physical Stories · 1-to-1 hosts -> DEPT_01..DEPT_12',
+  },
+  {
+    id: 'REG_ROLES',
+    kind: 'OBJECT',
+    domain: 'EMPLOYEES',
+    branchScope: 'SHARED',
+    tierLevel: 2,
+    label: 'Roles Registry',
+    subtitle: 'RBAC & Rank Tier Bindings (SUPERVISOR..DIRECTOR)',
   },
   {
     id: 'REG_DEPARTMENTS',
@@ -110,12 +128,12 @@ export const ONTOLOGY_ROOT_NODES: readonly OntologyNode[] = [
 
 const SHARED_REGISTRY_IDS = [
   'REG_DEPARTMENTS',
+  'REG_ROLES',
   'REG_EMPLOYEES',
-  'REG_STAKEHOLDERS',
   'REG_PROPERTIES',
+  'REG_STAKEHOLDERS',
   'REG_LEADS',
   'REG_DEALS',
-  'REG_CLIENTS',
 ] as const;
 
 export const ONTOLOGY_ROOT_EDGES: readonly OntologyEdge[] = [
@@ -142,6 +160,14 @@ export const ONTOLOGY_ROOT_EDGES: readonly OntologyEdge[] = [
     sourceKind: 'OBJECT',
     targetKind: 'OBJECT',
     verb: 'OWNS',
+  },
+  {
+    id: 'edge-thehub-opfloors',
+    source: 'BRANCH_THE_HUB',
+    target: 'OPERATIONAL_FLOORS',
+    sourceKind: 'OBJECT',
+    targetKind: 'OBJECT',
+    verb: 'HOSTS',
   },
   ...SHARED_REGISTRY_IDS.flatMap((regId): OntologyEdge[] => [
     {

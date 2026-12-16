@@ -12,6 +12,7 @@ import type {
 
 export type RelationVerb =
   | 'OWNS'
+  | 'HOSTS'
   | 'SHARES_REGISTRY'
   | 'REPORTS_TO'
   | 'EXECUTES'
