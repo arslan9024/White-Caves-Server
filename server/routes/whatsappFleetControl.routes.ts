@@ -315,6 +315,7 @@ router.post('/:simId/pair', handleFleetPairOrReconnect);
  * Queues all non-READY and non-UNDER_REVIEW SIMs through the staggered recovery pipeline.
  */
 router.post('/reconnect-all', (_req: Request, res: Response) => {
+  const accounts = loadPoolAccountsConfig();
   const entries = buildCurrentFleetEntries();
   const targets = sortFleetSimsMasterFirst(
     entries.filter(
@@ -324,11 +325,20 @@ router.post('/reconnect-all', (_req: Request, res: Response) => {
 
   const queued = targets.map((entry, idx) => {
     const delayMs = computeStaggeredBootDelayMs(idx);
-    const sessionDir = path.resolve(LINDA_SESSIONS_PATH, resolveFleetSessionId(entry.simId));
+    const matched = accounts.find((a) => maskPhoneLast4(a.phoneNumber) === entry.simId);
+    const phoneOrId = matched?.phoneNumber ?? entry.simId;
+    const sessionId = matched?.sessionId || resolveFleetSessionId(phoneOrId);
+    const sessionDir = path.resolve(LINDA_SESSIONS_PATH, sessionId);
     purgeStaleChromiumLocks(sessionDir);
-    lindaMultiSimPool.clearSimErrorCooldown(entry.simId);
+    lindaMultiSimPool.clearSimErrorCooldown(phoneOrId);
+
+    const timer = setTimeout(() => {
+      void lindaMultiSimPool.connectAccount(phoneOrId);
+    }, delayMs);
+    timer.unref?.();
+
     return {
-      simId: maskPhoneLast4(entry.simId),
+      simId: maskPhoneLast4(phoneOrId),
       delayMs,
       previousStatus: entry.status,
     };
