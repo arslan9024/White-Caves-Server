@@ -6,6 +6,7 @@
 import { PrismaClient } from '@prisma/client';
 import { DATABASE_URL } from './config/env.js';
 import { createLogger } from './utils/logger.js';
+import { invalidateSummaryCache } from './utils/summaryCountCache.fp.js';
 import {
   registerLeadScoringMiddleware,
   handleLeadScoringOperation,
@@ -70,13 +71,25 @@ if (typeof prisma.$extends === 'function') {
           const result = await query(args);
           const elapsed = Date.now() - before;
           if (elapsed > SLOW_QUERY_THRESHOLD_MS) {
-            log.warn(`Slow query detected (${elapsed}ms): ${model}.${operation}`, {
+            log.warn(`Slow query detected: ${model}.${operation}`, {
               model,
               action: operation,
               elapsedMs: elapsed,
             });
           }
           handleLeadScoringOperation(model, operation, args, result);
+          if (
+            (model === 'Offer' || model === 'Commission' || model === 'Viewing') &&
+            (operation === 'create' ||
+              operation === 'createMany' ||
+              operation === 'update' ||
+              operation === 'updateMany' ||
+              operation === 'upsert' ||
+              operation === 'delete' ||
+              operation === 'deleteMany')
+          ) {
+            invalidateSummaryCache();
+          }
           return result;
         },
       },

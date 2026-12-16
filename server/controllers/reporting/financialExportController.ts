@@ -29,8 +29,7 @@ export async function getLeasingDashboard(req: Request, res: Response): Promise<
     expiringIn90,
     totalLeases,
     leasingLeads,
-    pendingOffers,
-    acceptedOffers,
+    leaseOfferGroups,
     pdcCleared,
     pdcBounced,
     pdcPending,
@@ -64,8 +63,11 @@ export async function getLeasingDashboard(req: Request, res: Response): Promise<
     }),
     prisma.lease.count(),
     prisma.lead.count({ where: { dealType: 'lease' } }),
-    prisma.offer.count({ where: { offerType: 'lease', status: 'pending' } }),
-    prisma.offer.count({ where: { offerType: 'lease', status: 'accepted' } }),
+    prisma.offer.groupBy({
+      by: ['status'],
+      where: { offerType: 'lease', status: { in: ['pending', 'accepted'] } },
+      _count: { _all: true },
+    }),
     prisma.pDCSchedule.aggregate({
       where: { status: 'cleared' },
       _sum: { amount: true },
@@ -87,6 +89,11 @@ export async function getLeasingDashboard(req: Request, res: Response): Promise<
       select: { amount: true, status: true },
     }),
   ]);
+
+  const pendingOffers =
+    leaseOfferGroups.find((g: { status: string; _count: { _all: number } }) => g.status === 'pending')?._count._all ?? 0;
+  const acceptedOffers =
+    leaseOfferGroups.find((g: { status: string; _count: { _all: number } }) => g.status === 'accepted')?._count._all ?? 0;
 
   const mrr = activeLeases.reduce((s: any, l: any) => s + l.monthlyRent, 0);
 
