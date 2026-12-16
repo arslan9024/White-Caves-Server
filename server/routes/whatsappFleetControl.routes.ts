@@ -326,21 +326,11 @@ router.post('/reconnect-all', (_req: Request, res: Response) => {
     const delayMs = computeStaggeredBootDelayMs(idx);
     const matched = accounts.find((a) => maskPhoneLast4(a.phoneNumber) === entry.simId);
     const phoneOrId = matched?.phoneNumber ?? entry.simId;
-    const sessionId = matched?.sessionId || resolveFleetSessionId(phoneOrId);
-    const sessionDir = path.resolve(LINDA_SESSIONS_PATH, sessionId);
+    const sessionDir = path.resolve(LINDA_SESSIONS_PATH, matched?.sessionId || resolveFleetSessionId(phoneOrId));
     purgeStaleChromiumLocks(sessionDir);
     lindaMultiSimPool.clearSimErrorCooldown(phoneOrId);
-
-    const timer = setTimeout(() => {
-      void lindaMultiSimPool.connectAccount(phoneOrId);
-    }, delayMs);
-    timer.unref?.();
-
-    return {
-      simId: maskPhoneLast4(phoneOrId),
-      delayMs,
-      previousStatus: entry.status,
-    };
+    setTimeout(() => void lindaMultiSimPool.connectAccount(phoneOrId), delayMs).unref?.();
+    return { simId: maskPhoneLast4(phoneOrId), delayMs, previousStatus: entry.status };
   });
 
   const snapshot = fleetTelemetryBroadcaster.emitFleetHealth(buildCurrentFleetEntries(), true);
