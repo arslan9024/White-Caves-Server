@@ -5,6 +5,7 @@
 
 import { Request, Response } from 'express';
 import { prisma } from '../../database.js';
+import { dbQueryTtlCache } from '../../lib/ttlQueryCache.js';
 import { AppError } from '../../middleware/errorHandler.js';
 
 export async function getKpiBaseline(req: Request, res: Response): Promise<void> {
@@ -57,10 +58,14 @@ export async function getKpiBaseline(req: Request, res: Response): Promise<void>
       ? Math.round((viewingLeads30d.filter((v: any) => v.leadId).length / totalLeads30d) * 100)
       : 18;
 
-  const viewingCount = await prisma.viewing.count({
-    where: { createdAt: { gte: thirtyDaysAgo } },
-  });
-  const offerCount = await prisma.offer.count({ where: { createdAt: { gte: thirtyDaysAgo } } });
+  const [viewingCount, offerCount] = await dbQueryTtlCache.getOrCompute(
+    'kpi:30d-counts',
+    () =>
+      Promise.all([
+        prisma.viewing.count({ where: { createdAt: { gte: thirtyDaysAgo } } }),
+        prisma.offer.count({ where: { createdAt: { gte: thirtyDaysAgo } } }),
+      ]),
+  );
   const offerToViewingRatio =
     viewingCount > 0 ? Math.round((offerCount / viewingCount) * 100) : 11;
 

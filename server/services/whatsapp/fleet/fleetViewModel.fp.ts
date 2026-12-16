@@ -1,0 +1,190 @@
+/**
+ * fleetViewModel.fp.ts — Pure server-side view-model builder for WhatsApp Fleet.
+ * Centralizes sorting, badge/tone derivation, backup age formatting, cooldown math,
+ * and primary-master extraction so the frontend remains 100% presentational.
+ * AEG-042 (<350 lines) | AEG-043-P (masked) | AEG-046 (pure FP)
+ */
+
+import type { FleetSimHealthEntry, FleetSimStatus } from './fleetTelemetryPayload.fp.js';
+
+export type FleetBadgeTone = 'emerald' | 'sky' | 'amber' | 'rose' | 'indigo' | 'slate';
+
+export interface FleetSimViewModel extends FleetSimHealthEntry {
+  role?: string;
+  tier?: string;
+  isPrimaryMaster: boolean;
+  label: string;
+  badge: string;
+  tone: FleetBadgeTone;
+  canRecover: boolean;
+  canPair: boolean;
+  backupAgeLabel: string;
+  cooldownRemainingLabel: string | null;
+  syncProgress: number | null;
+  pairingCode?: string | null;
+}
+
+export interface FleetSummaryViewModel {
+  total: number;
+  ready: number;
+  syncing: number;
+  needsPairing: number;
+  underReview: number;
+  recovering: number;
+  disconnected: number;
+}
+
+export interface FleetAvailableActions {
+  canRecoverMaster: boolean;
+  canReconnectAll: boolean;
+}
+
+export interface FleetPairingState {
+  masterNeedsPairing: boolean;
+  masterPairingCode: string | null;
+  activePairingSimIds: string[];
+}
+
+export interface FleetViewModel {
+  masterAccount: FleetSimViewModel | null;
+  secondarySims: FleetSimViewModel[];
+  summary: FleetSummaryViewModel;
+  availableActions: FleetAvailableActions;
+  pairingState: FleetPairingState;
+}
+
+export function isPrimaryMasterSim(entry: {
+  simId: string;
+  role?: string;
+  tier?: string;
+}): boolean {
+  return (
+    entry.role?.toUpperCase() === 'MASTER' ||
+    entry.tier?.toUpperCase() === 'PRIMARY_MASTER' ||
+    entry.simId.endsWith('0056') ||
+    entry.simId === 'session-master' ||
+    entry.simId === 'master'
+  );
+}
+
+export function sortFleetSimsMasterFirst<T extends { simId: string; role?: string; tier?: string }>(
+  entries: readonly T[],
+): T[] {
+  return [...entries].sort((a, b) => {
+    const aMaster = isPrimaryMasterSim(a) ? 0 : 1;
+    const bMaster = isPrimaryMasterSim(b) ? 0 : 1;
+    if (aMaster !== bMaster) return aMaster - bMaster;
+    return a.simId.localeCompare(b.simId);
+  });
+}
+
+export function deriveSimPresentation(status: FleetSimStatus | string): {
+  label: string;
+  badge: string;
+  tone: FleetBadgeTone;
+} {
+  switch (status) {
+    case 'READY':
+      return { label: 'Online & Ready', badge: 'READY', tone: 'emerald' };
+    case 'SYNCING':
+      return { label: 'Syncing Messages', badge: 'SYNCING', tone: 'sky' };
+    case 'NEEDS_PAIRING':
+      return { label: 'Needs 8-Digit Pairing', badge: 'NEEDS_PAIRING', tone: 'amber' };
+    case 'UNDER_REVIEW':
+      return { label: 'Under Review (Locked)', badge: 'UNDER_REVIEW', tone: 'rose' };
+    case 'RECOVERING':
+      return { label: 'Recovering Session', badge: 'RECOVERING', tone: 'indigo' };
+    default:
+      return { label: 'Disconnected', badge: 'DISCONNECTED', tone: 'slate' };
+  }
+}
+
+export function formatBackupAgeLabel(lastSnapshotAt: string | null | undefined, nowMs: number): string {
+  if (!lastSnapshotAt) return 'No snapshot';
+  const ts = Date.parse(lastSnapshotAt);
+  if (!Number.isFinite(ts)) return 'No snapshot';
+  const diffSec = Math.max(0, Math.floor((nowMs - ts) / 1000));
+  if (diffSec < 60) return `${diffSec}s ago`;
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin}m ago`;
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) return `${diffHr}h ago`;
+  const diffDays = Math.floor(diffHr / 24);
+  return `${diffDays}d ago`;
+}
+
+export function formatCooldownRemainingLabel(
+  cooldownUntil: string | null | undefined,
+  nowMs: number,
+): string | null {
+  if (!cooldownUntil) return null;
+  const ts = Date.parse(cooldownUntil);
+  if (!Number.isFinite(ts) || ts <= nowMs) return null;
+  const remSec = Math.ceil((ts - nowMs) / 1000);
+  if (remSec < 60) return `${remSec}s`;
+  const remMin = Math.floor(remSec / 60);
+  const sec = remSec % 60;
+  return sec > 0 ? `${remMin}m ${sec}s` : `${remMin}m`;
+}
+
+export function buildFleetViewModel(
+  entries: readonly (FleetSimHealthEntry & {
+    role?: string;
+    tier?: string;
+    syncProgress?: number | null;
+    pairingCode?: string | null;
+  })[],
+  nowMs = Date.now(),
+): FleetViewModel {
+  const sorted = sortFleetSimsMasterFirst(entries);
+  const mapped: FleetSimViewModel[] = sorted.map((entry) => {
+    const master = isPrimaryMasterSim(entry);
+    const pres = deriveSimPresentation(entry.status);
+    const isLocked = entry.status === 'UNDER_REVIEW';
+    return {
+      ...entry,
+      isPrimaryMaster: master,
+      label: pres.label,
+      badge: pres.badge,
+      tone: pres.tone,
+      canRecover: !isLocked && entry.status !== 'READY',
+      canPair: !isLocked && (entry.status === 'NEEDS_PAIRING' || entry.status === 'DISCONNECTED'),
+      backupAgeLabel: formatBackupAgeLabel(entry.vault?.lastSnapshotAt, nowMs),
+      cooldownRemainingLabel: formatCooldownRemainingLabel(entry.cooldownUntil, nowMs),
+      syncProgress: typeof entry.syncProgress === 'number' ? entry.syncProgress : null,
+      pairingCode: entry.pairingCode ?? null,
+    };
+  });
+
+  const masterAccount = mapped.find((s) => s.isPrimaryMaster) ?? null;
+  const secondarySims = mapped.filter((s) => !s.isPrimaryMaster);
+
+  const summary: FleetSummaryViewModel = {
+    total: mapped.length,
+    ready: mapped.filter((s) => s.status === 'READY').length,
+    syncing: mapped.filter((s) => s.status === 'SYNCING').length,
+    needsPairing: mapped.filter((s) => s.status === 'NEEDS_PAIRING').length,
+    underReview: mapped.filter((s) => s.status === 'UNDER_REVIEW').length,
+    recovering: mapped.filter((s) => s.status === 'RECOVERING').length,
+    disconnected: mapped.filter((s) => s.status === 'DISCONNECTED').length,
+  };
+
+  const availableActions: FleetAvailableActions = {
+    canRecoverMaster: Boolean(masterAccount && masterAccount.status !== 'UNDER_REVIEW'),
+    canReconnectAll: mapped.some((s) => s.canRecover),
+  };
+
+  const pairingState: FleetPairingState = {
+    masterNeedsPairing: masterAccount?.status === 'NEEDS_PAIRING',
+    masterPairingCode: masterAccount?.pairingCode ?? null,
+    activePairingSimIds: mapped.filter((s) => s.status === 'NEEDS_PAIRING').map((s) => s.simId),
+  };
+
+  return {
+    masterAccount,
+    secondarySims,
+    summary,
+    availableActions,
+    pairingState,
+  };
+}

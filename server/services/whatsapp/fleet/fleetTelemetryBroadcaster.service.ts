@@ -56,6 +56,7 @@ export class FleetTelemetryBroadcaster {
         emit?: (event: string, payload: unknown) => void;
       } | null;
       sock?.emit?.('fleet:health', snapshot);
+      sock?.emit?.('whatsapp:fleet:update', snapshot);
     } catch {
       // Socket server may not be initialized in unit tests
     }

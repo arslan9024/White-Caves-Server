@@ -3,8 +3,19 @@
  * AEG-042 (<350 lines) | AEG-046 (OOP/FP separation)
  */
 
+import {
+  buildFleetViewModel,
+  type FleetAvailableActions,
+  type FleetPairingState,
+  type FleetSimViewModel,
+  type FleetSummaryViewModel,
+} from './fleetViewModel.fp.js';
+
 export type FleetSimStatus =
   | 'READY'
+  | 'SYNCING'
+  | 'NEEDS_PAIRING'
+  | 'RECOVERING'
   | 'INITIALIZING'
   | 'QR_READY'
   | 'AUTHENTICATING'
@@ -56,6 +67,11 @@ export interface FleetHealthSnapshot {
   timestamp: string;
   generation: number;
   sims: FleetSimHealthEntry[];
+  masterAccount?: FleetSimViewModel | null;
+  secondarySims?: FleetSimViewModel[];
+  summary?: FleetSummaryViewModel;
+  availableActions?: FleetAvailableActions;
+  pairingState?: FleetPairingState;
 }
 
 export interface WhatsAppSessionRecoveryEvent {
@@ -122,10 +138,12 @@ export function buildFleetHealthSnapshot(
     },
   }));
 
+  const viewModel = buildFleetViewModel(sanitizedSims, Date.parse(nowIso) || Date.now());
   return {
     timestamp: nowIso,
     generation,
     sims: sanitizedSims,
+    ...viewModel,
   };
 }
 
