@@ -152,8 +152,27 @@ async function runInteractiveTui(): Promise<void> {
         appendOutput(formatApiResponse(cmd.label, res.status, res.data));
       }
       renderScreen();
+    } else if (input.toLowerCase() === 'clear' || input.toLowerCase() === 'cls') {
+      outputLines.length = 0;
+      renderScreen();
+    } else if (input.startsWith('/')) {
+      const targetPath = normalizeCustomPath(input);
+      const res = await client.request('GET', targetPath);
+      online = !res.offline;
+      if (res.offline) {
+        appendOutput(`Server :${client.port} Offline — waiting for npm run dev...`);
+      } else {
+        appendOutput(formatApiResponse(`GET ${targetPath}`, res.status, res.data));
+      }
+      renderScreen();
     } else if (input.length > 0) {
-      appendOutput(`Unknown command "${input}". Enter 1-5 or q.`);
+      const res = await client.request('POST', '/api/system/tui/execute', { command: input });
+      online = !res.offline;
+      if (res.offline) {
+        appendOutput(`Server :${client.port} Offline — waiting for npm run dev...`);
+      } else {
+        appendOutput(formatApiResponse(`TUI Execute: ${input}`, res.status, res.data));
+      }
       renderScreen();
     }
 

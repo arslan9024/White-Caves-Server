@@ -105,29 +105,43 @@ export interface TuiScreenState {
   readonly maxOutputLines?: number;
 }
 
+const ANSI = {
+  reset: '\x1b[0m',
+  bold: '\x1b[1m',
+  dim: '\x1b[2m',
+  cyan: '\x1b[36m',
+  green: '\x1b[32m',
+  red: '\x1b[31m',
+  yellow: '\x1b[33m',
+  blue: '\x1b[34m',
+  magenta: '\x1b[35m',
+} as const;
+
 export function renderSplitTuiScreen(state: TuiScreenState): string {
   const maxLines = state.maxOutputLines ?? 22;
   const status = state.online
-    ? `ONLINE (:${state.port})`
-    : `OFFLINE (waiting for :${state.port})`;
-  const tail = state.tailEnabled ? 'ON' : 'OFF';
+    ? `${ANSI.green}${ANSI.bold}ONLINE (:${state.port})${ANSI.reset}`
+    : `${ANSI.red}${ANSI.bold}OFFLINE (waiting for :${state.port})${ANSI.reset}`;
+  const tail = state.tailEnabled
+    ? `${ANSI.green}ON${ANSI.reset}`
+    : `${ANSI.dim}OFF${ANSI.reset}`;
   const visibleLines = state.outputLines.slice(-maxLines);
   const outputBody =
     visibleLines.length > 0
       ? visibleLines.join('\n')
-      : '  (No output yet — select a command [1-5] below)';
+      : `${ANSI.dim}  (No output yet — select a command [1-6] or type any command below)${ANSI.reset}`;
 
   return [
-    '========================================================================',
-    ` WHITE CAVES SERVER :${state.port} | TUI CONSOLE | ${status} | Tail: ${tail}`,
-    '========================================================================',
-    '[ OUTPUT PANEL ]',
+    `${ANSI.cyan}========================================================================${ANSI.reset}`,
+    ` ${ANSI.bold}${ANSI.cyan}WHITE CAVES SERVER :${state.port}${ANSI.reset} | ${ANSI.bold}TUI CONSOLE${ANSI.reset} | ${status} | Tail: ${tail}`,
+    `${ANSI.cyan}========================================================================${ANSI.reset}`,
+    `${ANSI.blue}${ANSI.bold}[ OUTPUT PANEL ]${ANSI.reset}`,
     outputBody,
-    '------------------------------------------------------------------------',
-    '[ INPUT PANEL ]',
-    ' KEYPAD [HOME]: [1] WhatsApp [2] Campaigns [3] Server | [4] Reconnect [5] Pause [6] Resume [7] Retry [8] ErrLogs [9] White Caves',
-    ' NAV: [0] Back [00] Home | [q] Quit | Type digit(s) or command (aegis health, aegis gates, aegis scan) + Enter',
-    '------------------------------------------------------------------------',
+    `${ANSI.dim}------------------------------------------------------------------------${ANSI.reset}`,
+    `${ANSI.yellow}${ANSI.bold}[ INPUT PANEL ]${ANSI.reset}`,
+    ` ${ANSI.magenta}KEYPAD [HOME]:${ANSI.reset} [1] WhatsApp [2] Campaigns [3] Server | [4] Tail [5] GET Path [6] Execute`,
+    ` ${ANSI.magenta}COMMANDS:${ANSI.reset} clear | restart | aegis health | aegis gates | aegis scan | /api/... | [q] Quit`,
+    `${ANSI.dim}------------------------------------------------------------------------${ANSI.reset}`,
   ].join('\n');
 }
 
