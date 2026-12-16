@@ -2902,13 +2902,20 @@ model OrgMember {
 // ─── MULTI-ROLE ISOLATED PROFILES (PHASE 1) ─────────────────────────────
 
 model EmployeeProfile {
-  id         String   @id @default(auto()) @map("_id") @db.ObjectId
-  userId     String   @unique @db.ObjectId
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  department String?
-  brnNumber  String?
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  id            String                @id @default(auto()) @map("_id") @db.ObjectId
+  userId        String                @unique @db.ObjectId
+  user          User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  department    String?
+  departmentId  String?               @db.ObjectId
+  workforceType EmployeeWorkforceType @default(HUMAN)
+  seatStatus    EmployeeSeatStatus    @default(ACTIVE)
+  tierLevel     Int                   @default(5)
+  personaCode   String?
+  brnNumber     String?
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+
+  @@index([departmentId, workforceType, tierLevel])
 }
 
 model LandlordProfile {
@@ -3272,6 +3279,49 @@ model SimRateLimitState {
   lastErrorReason        String?
   createdAt              DateTime  @default(now())
   updatedAt              DateTime  @updatedAt
+}
+
+// ─── RUP TRIAD ONTOLOGY: UNIFIED WORKFORCE & STAKEHOLDERS ───────────────
+
+enum EmployeeWorkforceType {
+  HUMAN
+  AI
+}
+
+enum EmployeeSeatStatus {
+  ACTIVE
+  VACANT
+  SUSPENDED
+}
+
+enum StakeholderCategory {
+  GATE_SECURITY
+  EXTERNAL_AGENT
+  HUNTER
+  DEVELOPER_OPS
+  SERVICE_VENDOR
+}
+
+model Stakeholder {
+  id          String              @id @default(auto()) @map("_id") @db.ObjectId
+  fullName    String
+  category    StakeholderCategory
+  community   String?
+  cluster     String?
+  companyName String?
+  accessTier  String              @default("STANDARD")
+  phoneNumber String?
+  email       String?
+  propertyId  String?             @db.ObjectId
+  dealId      String?             @db.ObjectId
+  taskId      String?             @db.ObjectId
+  isActive    Boolean             @default(true)
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  @@index([category, community])
+  @@index([propertyId])
+  @@index([dealId])
 }
 
 

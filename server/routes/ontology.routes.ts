@@ -16,6 +16,11 @@ import {
   queryPaginatedOntologyNodes,
   type OntologyBranchQuery,
 } from '../services/ontology/ontologyNodesPagination.fp';
+import { ontologyGraphService } from '../services/ontology/ontologyGraph.service';
+import type {
+  EmployeeWorkforceType,
+  RegistryDomain,
+} from '../../shared/contracts/ontologyDomain.contract';
 
 export const ontologyRouter = Router();
 
@@ -56,4 +61,36 @@ ontologyRouter.get('/actions', (req: Request, res: Response) => {
   const actionType = typeof req.query.actionType === 'string' ? (req.query.actionType as ActionType) : undefined;
 
   res.json({ actions: filterOntologyActions({ targetObjectId, jobRoleId, actionType }) });
+});
+
+ontologyRouter.get('/triad/objects', (req: Request, res: Response) => {
+  res.setHeader('X-Data-Classification', 'INTERNAL');
+  const parentId = typeof req.query.parentId === 'string' ? req.query.parentId : undefined;
+  const domain = typeof req.query.domain === 'string' ? (req.query.domain as RegistryDomain) : undefined;
+  const workforceType = typeof req.query.workforceType === 'string' ? (req.query.workforceType as EmployeeWorkforceType) : undefined;
+  const cursor = typeof req.query.cursor === 'string' ? req.query.cursor : undefined;
+  const limit = typeof req.query.limit === 'string' ? Number(req.query.limit) : undefined;
+
+  res.json(ontologyGraphService.getObjectsSlice({ parentId, domain, workforceType, cursor, limit }));
+});
+
+ontologyRouter.get('/triad/actors', (req: Request, res: Response) => {
+  res.setHeader('X-Data-Classification', 'INTERNAL');
+  const parentId = typeof req.query.parentId === 'string' ? req.query.parentId : undefined;
+  const workforceType = typeof req.query.workforceType === 'string' ? (req.query.workforceType as EmployeeWorkforceType) : undefined;
+  const cursor = typeof req.query.cursor === 'string' ? req.query.cursor : undefined;
+  const limit = typeof req.query.limit === 'string' ? Number(req.query.limit) : undefined;
+
+  res.json(ontologyGraphService.getActorsSlice({ parentId, workforceType, cursor, limit }));
+});
+
+ontologyRouter.get('/triad/actions', (_req: Request, res: Response) => {
+  res.setHeader('X-Data-Classification', 'INTERNAL');
+  res.json(ontologyGraphService.getActionsSlice());
+});
+
+ontologyRouter.get('/relations/:nodeId', (req: Request, res: Response) => {
+  res.setHeader('X-Data-Classification', 'INTERNAL');
+  const nodeId = typeof req.params.nodeId === 'string' ? req.params.nodeId : 'WHITE_CAVES_ROOT';
+  res.json(ontologyGraphService.getRelationsForNode(nodeId));
 });
