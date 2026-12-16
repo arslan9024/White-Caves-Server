@@ -292,9 +292,10 @@ export function startLindaPairedSessionAutoReconnect(): void {
   }
 
   const accounts = lindaMultiSimPool.listPoolAccounts();
-  const autoReconnectAll = process.env.LINDA_AUTO_RECONNECT_HUNTERS === 'true';
+  const autoReconnectAll = process.env.LINDA_AUTO_RECONNECT_HUNTERS !== 'false';
   const candidates = accounts.filter((acc: any) => {
     if (normalizePhoneDigits(acc.phoneNumber) === normalizePhoneDigits(PRIMARY_MASTER_PHONE)) return true;
+    if (acc.status === 'UNDER_REVIEW' || acc.underReview) return false;
     return autoReconnectAll && hasSavedLocalAuthProfile(acc.phoneNumber) && !acc.isConnected;
   });
 

@@ -158,6 +158,7 @@ router.post('/:simId/reconnect', async (req: Request, res: Response) => {
 
   if (!forceNewPairing && hasValidSnapshot) {
     lindaMultiSimPool.clearSimErrorCooldown(simId);
+    void lindaMultiSimPool.connectAccount(simId).catch(() => undefined);
     const entries = buildCurrentFleetEntries();
     const snapshot = fleetTelemetryBroadcaster.emitFleetHealth(entries, true);
     res.status(200).json({

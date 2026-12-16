@@ -26,13 +26,18 @@ export function resolveFleetSessionId(simId: string): string {
 
 export function buildCurrentFleetEntries(): FleetSimHealthEntry[] {
   const curfew = isWithinGstCurfew();
+  const liveAccounts = lindaMultiSimPool.listPoolAccounts();
   return loadPoolAccountsConfig().map((acc) => {
     const digits = normalizePhoneDigits(acc.phoneNumber);
     const vault = sessionVaultService.getVaultStatus(acc.sessionId || `session-${digits}`);
     const generationCount = [vault.hasGolden, vault.hasPrevious, vault.hasLatest].filter(Boolean).length;
     const inCooldown = lindaMultiSimPool.isSimInCooldown(acc.phoneNumber);
+    const live = liveAccounts.find(
+      (la) => normalizePhoneDigits(la.phoneNumber) === digits,
+    );
     const masked = maskPhoneLast4(acc.phoneNumber);
-    const status = resolveEffectiveSimStatus(acc.phoneNumber, inCooldown ? 'DISCONNECTED' : 'READY');
+    const baseStatus = !inCooldown && live?.isConnected ? 'READY' : 'DISCONNECTED';
+    const status = resolveEffectiveSimStatus(acc.phoneNumber, baseStatus);
     const defaultMode = status === 'UNDER_REVIEW' ? 'UNDER_REVIEW' : 'STANDARD';
     const probState = fleetProbationService.getSimState(acc.phoneNumber, defaultMode);
     return {
