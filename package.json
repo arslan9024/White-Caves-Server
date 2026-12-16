@@ -18,6 +18,7 @@
     "ts:ratchet": "node scripts/check-ts-ratchet.ts",
     "build": "tsc -p tsconfig.json",
     "prisma:generate": "prisma generate",
+    "prisma:regen": "powershell -ExecutionPolicy Bypass -File scripts/prisma-regen.ps1",
     "prisma:push": "prisma db push",
     "prisma:seed": "tsx prisma/seed.ts",
     "prisma:studio": "prisma studio",
