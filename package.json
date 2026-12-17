@@ -13,7 +13,7 @@
     "dev:dashboard": "cross-env LINDA_TERMINAL_DASHBOARD=true tsx watch server/index.ts",
     "start:dashboard": "cross-env LINDA_TERMINAL_DASHBOARD=true tsx server/index.ts",
     "linda:terminal": "tsx server/scripts/lindaTerminalDashboard.ts",
-    "tui": "tsx scripts/tui/index.ts",
+    "tui": "tsx scripts/tui/fleetTui.ts",
     "start": "tsx server/index.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "ts:ratchet": "node scripts/check-ts-ratchet.ts",

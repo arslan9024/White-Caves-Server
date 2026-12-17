@@ -4,10 +4,9 @@
  */
 
 import { Router, type Request, type Response } from 'express';
-import fs from 'node:fs';
 import path from 'node:path';
 import { LINDA_SESSIONS_PATH } from '../config/env.js';
-import { lindaMultiSimPool, normalizePhoneDigits } from '../services/whatsapp/LindaMultiSimPoolService.js';
+import { lindaMultiSimPool } from '../services/whatsapp/LindaMultiSimPoolService.js';
 import { loadPoolAccountsConfig } from '../services/whatsapp/lindaPoolAccountsConfig.js';
 import { sessionVaultService } from '../services/whatsapp/recovery/sessionVault.service.js';
 import { verifyAuthBackupSnapshot } from '../services/whatsapp/recovery/authBackupVerifier.fp.js';
@@ -17,6 +16,10 @@ import { mapPairingError, validatePairingPayload } from '../services/whatsapp/pa
 import { getSocketServer } from '../services/socketServer.js';
 import { fleetTelemetryBroadcaster } from '../services/whatsapp/fleet/fleetTelemetryBroadcaster.service.js';
 import { fleetSimCrudService } from '../services/whatsapp/fleet/fleetSimCrud.service.js';
+import { FleetReconnectQueueService } from '../services/whatsapp/fleet/fleetReconnectQueue.service.js';
+import { FleetPairingService } from '../services/whatsapp/fleet/fleetPairing.service.js';
+import { buildFleetViewModel } from '../services/whatsapp/fleet/fleetViewModel.fp.js';
+import { isSimBlockedFromAutoReconnect } from '../services/whatsapp/fleet/fleetReviewGuard.fp.js';
 import {
   isSimUnderReview,
   maskPhoneLast4,
@@ -28,11 +31,7 @@ import {
   inspectVaultGenerations,
   resolveFleetSessionId,
 } from './whatsappFleetControl.fp.js';
-import {
-  computeStaggeredBootDelayMs,
-  purgeStaleChromiumLocks,
-  sortFleetSimsMasterFirst,
-} from '../services/whatsapp/sessionRecovery.fp.js';
+import { purgeStaleChromiumLocks } from '../services/whatsapp/sessionRecovery.fp.js';
 import whatsappFleetMasterRouter from './whatsappFleetMaster.routes.js';
 import whatsappFleetSimsRouter from './whatsappFleetSims.routes.js';
 
@@ -40,14 +39,37 @@ const router = Router();
 router.use('/master', whatsappFleetMasterRouter);
 router.use('/sims', whatsappFleetSimsRouter);
 
+const fleetPairingService = new FleetPairingService();
+
+const fleetReconnectQueueService = new FleetReconnectQueueService({
+  getFleetSims: async () =>
+    buildCurrentFleetEntries().map((entry) => ({
+      simId: entry.simId,
+      status: isSimBlockedFromAutoReconnect({ simId: entry.simId, status: entry.status })
+        ? 'UNDER_REVIEW'
+        : (entry.status as 'READY' | 'SYNCING' | 'NEEDS_PAIRING' | 'UNDER_REVIEW' | 'RECOVERING' | 'DISCONNECTED'),
+    })),
+  recoverSim: async (simId: string) => {
+    const matched = loadPoolAccountsConfig().find((a) => maskPhoneLast4(a.phoneNumber) === simId);
+    const phoneOrId = matched?.phoneNumber ?? simId;
+    purgeStaleChromiumLocks(path.resolve(LINDA_SESSIONS_PATH, matched?.sessionId || resolveFleetSessionId(phoneOrId)));
+    lindaMultiSimPool.clearSimErrorCooldown(phoneOrId);
+    await lindaMultiSimPool.connectAccount(phoneOrId);
+    const updated = buildCurrentFleetEntries().find((e) => e.simId === simId);
+    return (updated?.status ?? 'DISCONNECTED') as 'READY' | 'SYNCING' | 'NEEDS_PAIRING' | 'UNDER_REVIEW' | 'RECOVERING' | 'DISCONNECTED';
+  },
+  emitFleetUpdate: () => { fleetTelemetryBroadcaster.emitFleetHealth(buildCurrentFleetEntries(), true); },
+});
+
 /**
  * GET /api/whatsapp/fleet/health
- * Returns the latest masked fleet health snapshot (for initial socket/page sync).
+ * Returns the latest masked fleet health snapshot & authoritative fleetViewModel.
  */
 router.get('/health', (_req: Request, res: Response) => {
   const entries = buildCurrentFleetEntries();
   const snapshot = fleetTelemetryBroadcaster.emitFleetHealth(entries, true);
-  res.status(200).json({ success: true, data: snapshot });
+  const viewModel = buildFleetViewModel(entries);
+  res.status(200).json({ success: true, data: { ...snapshot, ...viewModel } });
 });
 
 /**
@@ -256,19 +278,39 @@ const handleFleetPairOrReconnect = async (req: Request, res: Response): Promise<
   const { digits, method, forceFreshPair } = validation.value;
   try {
     const io = getSocketServer()?.getIO();
-    const result = await pairingHandshakeService.startHandshake({
-      simId,
-      digits,
-      method,
-      forceFreshPair,
-      emitSocket: (event, payload) => {
-        (io as unknown as { emit?: (ev: string, data: unknown) => void })?.emit?.(event, payload);
-      },
+    const pairingResult = await fleetPairingService.requestPairing(simId, async () => {
+      const handshake = await pairingHandshakeService.startHandshake({
+        simId,
+        digits,
+        method,
+        forceFreshPair,
+        emitSocket: (event, payload) => {
+          (io as unknown as { emit?: (ev: string, data: unknown) => void })?.emit?.(event, payload);
+        },
+      });
+      return handshake.code ?? null;
     });
+
+    if (!pairingResult.accepted) {
+      res.status(pairingResult.statusCode).json({
+        success: false,
+        error: `Pairing cooldown active. Retry after ${pairingResult.retryAfterSec}s`,
+        code: 'PAIRING_COOLDOWN',
+        retryAfterSeconds: pairingResult.retryAfterSec,
+      });
+      return;
+    }
+
+    const entries = buildCurrentFleetEntries();
+    const viewModel = buildFleetViewModel(entries);
     res.status(200).json({
       success: true,
-      ...result,
-      data: result,
+      simId: maskPhoneLast4(simId),
+      code: pairingResult.pairingCode,
+      data: {
+        ...pairingResult,
+        ...viewModel,
+      },
     });
   } catch (err) {
     const mapped = mapPairingError(err);
@@ -285,35 +327,22 @@ router.post('/:simId/pair', handleFleetPairOrReconnect);
 
 /**
  * POST /api/whatsapp/fleet/reconnect-all
- * Queues all non-READY and non-UNDER_REVIEW SIMs through the staggered recovery pipeline.
+ * Delegates to FleetReconnectQueueService.reconnectAllDisconnected() (filtering out UNDER_REVIEW).
  */
-router.post('/reconnect-all', (_req: Request, res: Response) => {
-  const accounts = loadPoolAccountsConfig();
+router.post('/reconnect-all', async (_req: Request, res: Response) => {
+  const queueResult = await fleetReconnectQueueService.reconnectAllDisconnected();
   const entries = buildCurrentFleetEntries();
-  const targets = sortFleetSimsMasterFirst(
-    entries.filter(
-      (entry) => entry.status !== 'READY' && !isSimUnderReview(entry.simId),
-    ),
-  );
+  const snapshot = fleetTelemetryBroadcaster.emitFleetHealth(entries, true);
+  const viewModel = buildFleetViewModel(entries);
 
-  const queued = targets.map((entry, idx) => {
-    const delayMs = computeStaggeredBootDelayMs(idx);
-    const matched = accounts.find((a) => maskPhoneLast4(a.phoneNumber) === entry.simId);
-    const phoneOrId = matched?.phoneNumber ?? entry.simId;
-    const sessionDir = path.resolve(LINDA_SESSIONS_PATH, matched?.sessionId || resolveFleetSessionId(phoneOrId));
-    purgeStaleChromiumLocks(sessionDir);
-    lindaMultiSimPool.clearSimErrorCooldown(phoneOrId);
-    setTimeout(() => void lindaMultiSimPool.connectAccount(phoneOrId), delayMs).unref?.();
-    return { simId: maskPhoneLast4(phoneOrId), delayMs, previousStatus: entry.status };
-  });
-
-  const snapshot = fleetTelemetryBroadcaster.emitFleetHealth(buildCurrentFleetEntries(), true);
   res.status(200).json({
     success: true,
     data: {
-      queuedCount: queued.length,
-      queued,
+      queuedCount: queueResult.processed.length,
+      processed: queueResult.processed,
+      skipped: queueResult.skipped,
       snapshot,
+      ...viewModel,
     },
   });
 });

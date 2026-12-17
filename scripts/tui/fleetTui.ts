@@ -1,0 +1,199 @@
+/**
+ * fleetTui.ts — Interactive Split-Panel TUI Runner (`npm run tui`).
+ * Left 1/4: Phone Keypad Menu (1-9, 0 Back, 00 Home, Up/Down + Enter, typed commands).
+ * Right 3/4: Live Fleet Health & Socket.IO / HTTP Telemetry from http://127.0.0.1:5000.
+ * AEG-042 (<350 lines) | AEG-046 (Stateful CLI Runner)
+ */
+
+import readline from 'node:readline';
+import {
+  createInitialKeypadState,
+  executeSelectedMenuItem,
+  handleKeypadKey,
+  moveSelection,
+  type KeypadNavState,
+  type TuiActionId,
+} from './tuiKeypadNav.fp.js';
+import {
+  renderSplitScreen,
+  type TuiFleetSummary,
+  type TuiRenderModel,
+  type TuiSimRow,
+} from './tuiLayout.fp.js';
+
+const BASE_URL = process.env.FLEET_API_URL ?? 'http://127.0.0.1:5000/api/whatsapp/fleet';
+
+let navState: KeypadNavState = createInitialKeypadState();
+let promptMode: string | null = null;
+let summary: TuiFleetSummary = { total: 0, ready: 0, syncing: 0, needsPairing: 0, underReview: 0, disconnected: 0 };
+let masterStatus = 'UNKNOWN';
+let sims: TuiSimRow[] = [];
+const logs: string[] = ['TUI initialized. Connecting to :5000...'];
+
+function pushLog(msg: string): void {
+  const ts = new Date().toISOString().slice(11, 19);
+  logs.push(`[${ts}] ${msg}`);
+  if (logs.length > 40) logs.shift();
+}
+
+function render(): void {
+  const model: TuiRenderModel = { navState, summary, masterStatus, sims, logs, promptMode };
+  const cols = process.stdout.columns ?? 120;
+  process.stdout.write('\x1b[2J\x1b[H' + renderSplitScreen(model, cols) + '\n');
+}
+
+async function fetchHealth(): Promise<void> {
+  try {
+    const res = await fetch(`${BASE_URL}/health`);
+    const json = (await res.json()) as {
+      data?: {
+        summary?: TuiFleetSummary;
+        masterAccount?: { status?: string } | null;
+        secondarySims?: TuiSimRow[];
+        sims?: TuiSimRow[];
+      };
+    };
+    const data = json.data;
+    if (data?.summary) summary = data.summary;
+    masterStatus = data?.masterAccount?.status ?? 'DISCONNECTED';
+    const combined: TuiSimRow[] = [];
+    if (data?.masterAccount) combined.push(data.masterAccount as TuiSimRow);
+    if (Array.isArray(data?.secondarySims)) combined.push(...data.secondarySims);
+    else if (Array.isArray(data?.sims)) combined.push(...data.sims);
+    sims = combined;
+    pushLog(`Health synced: ${summary.ready}/${summary.total} READY`);
+  } catch (err) {
+    pushLog(`Health fetch failed: ${err instanceof Error ? err.message : 'network error'}`);
+  }
+  render();
+}
+
+async function postAction(endpoint: string, label: string, body?: Record<string, unknown>): Promise<void> {
+  pushLog(`Executing ${label}...`);
+  render();
+  try {
+    const res = await fetch(`${BASE_URL}${endpoint}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const json = (await res.json()) as { success?: boolean; error?: string; code?: string };
+    pushLog(json.success ? `${label} OK` : `${label} ERR: ${json.error ?? json.code ?? res.status}`);
+  } catch (err) {
+    pushLog(`${label} failed: ${err instanceof Error ? err.message : 'error'}`);
+  }
+  await fetchHealth();
+}
+
+async function runAction(action: TuiActionId): Promise<void> {
+  switch (action) {
+    case 'RECOVER_MASTER':
+      await postAction('/master/recover', 'Recover Master');
+      break;
+    case 'RECONNECT_ALL':
+      await postAction('/reconnect-all', 'Reconnect All');
+      break;
+    case 'REFRESH_HEALTH':
+      await fetchHealth();
+      break;
+    case 'PAIR_PROMPT':
+      promptMode = 'PAIR simId';
+      navState = { ...navState, inputBuffer: '' };
+      render();
+      break;
+    case 'CLEAR_REVIEW':
+      promptMode = 'RESET simId';
+      navState = { ...navState, inputBuffer: '' };
+      render();
+      break;
+    case 'QUIT':
+      cleanupAndExit(0);
+      break;
+    default:
+      render();
+  }
+}
+
+async function submitPromptInput(raw: string): Promise<void> {
+  const val = raw.trim();
+  const mode = promptMode;
+  promptMode = null;
+  navState = { ...navState, inputBuffer: '' };
+  if (!val) {
+    render();
+    return;
+  }
+  if (mode === 'PAIR simId') {
+    await postAction(`/${encodeURIComponent(val)}/pair`, `Pair ${val}`, { method: 'code' });
+  } else if (mode === 'RESET simId') {
+    await postAction(`/${encodeURIComponent(val)}/cooldown/reset`, `Reset ${val}`);
+  } else if (val.startsWith('pair ')) {
+    const id = val.slice(5).trim();
+    if (id) await postAction(`/${encodeURIComponent(id)}/pair`, `Pair ${id}`, { method: 'code' });
+  }
+}
+
+function cleanupAndExit(code = 0): void {
+  if (process.stdin.isTTY) process.stdin.setRawMode(false);
+  process.stdout.write('\x1b[?25h\n');
+  process.exit(code);
+}
+
+function start(): void {
+  readline.emitKeypressEvents(process.stdin);
+  if (process.stdin.isTTY) process.stdin.setRawMode(true);
+  process.stdout.write('\x1b[?25l');
+
+  process.stdin.on('keypress', (str: string, key: readline.Key) => {
+    if (key.ctrl && key.name === 'c') cleanupAndExit(0);
+
+    if (promptMode) {
+      if (key.name === 'return') {
+        void submitPromptInput(navState.inputBuffer);
+      } else if (key.name === 'escape') {
+        promptMode = null;
+        navState = { ...navState, inputBuffer: '' };
+        render();
+      } else if (key.name === 'backspace') {
+        navState = { ...navState, inputBuffer: navState.inputBuffer.slice(0, -1) };
+        render();
+      } else if (str && /^[\w\-+ ]$/.test(str)) {
+        navState = { ...navState, inputBuffer: navState.inputBuffer + str };
+        render();
+      }
+      return;
+    }
+
+    if (key.name === 'up') {
+      navState = moveSelection(navState, -1);
+      render();
+      return;
+    }
+    if (key.name === 'down') {
+      navState = moveSelection(navState, 1);
+      render();
+      return;
+    }
+    if (key.name === 'return') {
+      const { nextState, executedAction } = executeSelectedMenuItem(navState);
+      navState = nextState;
+      if (executedAction) void runAction(executedAction);
+      else render();
+      return;
+    }
+    if (str) {
+      const { nextState, executedAction } = handleKeypadKey(navState, str);
+      navState = nextState;
+      if (executedAction) void runAction(executedAction);
+      else render();
+    }
+  });
+
+  process.on('SIGINT', () => cleanupAndExit(0));
+  process.on('SIGTERM', () => cleanupAndExit(0));
+
+  void fetchHealth();
+  setInterval(() => void fetchHealth(), 5000).unref();
+}
+
+start();
