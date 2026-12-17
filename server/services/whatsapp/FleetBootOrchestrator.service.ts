@@ -160,7 +160,12 @@ export class FleetBootOrchestratorService {
         return 'NEEDS_PAIRING';
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
+        const isFailFast = /LOGGED_OUT|429|TOO_MANY_ATTEMPTS|Too many attempts|RATE_LIMIT/i.test(msg);
         log.warn(`[${masked}] Boot attempt ${attempt}/${maxRetries} error: ${msg}`);
+        if (isFailFast) {
+          this.emitProgress(sim, 'NEEDS_PAIRING', attempt, `Fail-fast (${masked}): ${msg.slice(0, 120)}`);
+          return 'NEEDS_PAIRING';
+        }
         if (attempt < maxRetries) {
           cleanStaleChromiumLocks(this.deps.authDir, sim.simId);
           await (this.deps.sleep ?? defaultSleep)(2_000 * attempt);

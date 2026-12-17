@@ -7,6 +7,7 @@
 
 import path from 'node:path';
 import { cleanScopedSessionLocks } from './chromiumLockHygiene.fp.js';
+import { resolveSessionRoots } from './sessionPaths.fp.js';
 import {
   maskSessionIdForLog,
   normalizeSessionId,
@@ -36,7 +37,7 @@ export class FleetMasterBrowserLauncher {
   private readonly authRoot: string;
 
   constructor(private readonly deps: BrowserLaunchDeps) {
-    this.authRoot = deps.authRoot ?? path.resolve(process.cwd(), '.wwebjs_auth');
+    this.authRoot = deps.authRoot ?? resolveSessionRoots().sessionRoot;
   }
 
   async launch(rawSessionId: string, authTimeoutMs = 120_000): Promise<BrowserLaunchResult> {

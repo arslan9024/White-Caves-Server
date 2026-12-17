@@ -20,6 +20,7 @@ export interface FleetSimViewModel extends FleetSimHealthEntry {
   canPair: boolean;
   backupAgeLabel: string;
   cooldownRemainingLabel: string | null;
+  retryAfterSeconds: number | null;
   syncProgress: number | null;
   pairingCode?: string | null;
 }
@@ -37,6 +38,7 @@ export interface FleetSummaryViewModel {
 export interface FleetAvailableActions {
   canRecoverMaster: boolean;
   canReconnectAll: boolean;
+  reviewGuardReason: string | null;
 }
 
 export interface FleetPairingState {
@@ -127,6 +129,16 @@ export function formatCooldownRemainingLabel(
   return sec > 0 ? `${remMin}m ${sec}s` : `${remMin}m`;
 }
 
+export function computeRetryAfterSeconds(
+  cooldownUntil: string | null | undefined,
+  nowMs = Date.now(),
+): number | null {
+  if (!cooldownUntil) return null;
+  const targetMs = Date.parse(cooldownUntil);
+  if (!Number.isFinite(targetMs) || targetMs <= nowMs) return null;
+  return Math.max(1, Math.ceil((targetMs - nowMs) / 1000));
+}
+
 export function buildFleetViewModel(
   entries: readonly (FleetSimHealthEntry & {
     role?: string;
@@ -151,6 +163,7 @@ export function buildFleetViewModel(
       canPair: !isLocked && (entry.status === 'NEEDS_PAIRING' || entry.status === 'DISCONNECTED'),
       backupAgeLabel: formatBackupAgeLabel(entry.vault?.lastSnapshotAt, nowMs),
       cooldownRemainingLabel: formatCooldownRemainingLabel(entry.cooldownUntil, nowMs),
+      retryAfterSeconds: computeRetryAfterSeconds(entry.cooldownUntil, nowMs),
       syncProgress: typeof entry.syncProgress === 'number' ? entry.syncProgress : null,
       pairingCode: entry.pairingCode ?? null,
     };
@@ -169,9 +182,16 @@ export function buildFleetViewModel(
     disconnected: mapped.filter((s) => s.status === 'DISCONNECTED').length,
   };
 
+  const underReviewSims = mapped.filter((s) => s.status === 'UNDER_REVIEW');
+  const reviewGuardReason =
+    underReviewSims.length > 0
+      ? `SIM ${underReviewSims.map((s) => s.maskedPhone).join(', ')} UNDER_REVIEW (locked)`
+      : null;
+
   const availableActions: FleetAvailableActions = {
     canRecoverMaster: Boolean(masterAccount && masterAccount.status !== 'UNDER_REVIEW'),
     canReconnectAll: mapped.some((s) => s.canRecover),
+    reviewGuardReason,
   };
 
   const pairingState: FleetPairingState = {
