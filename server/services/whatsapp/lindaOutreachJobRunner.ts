@@ -22,6 +22,11 @@ import {
   syncDh2PmsAndTenancyContacts,
   type Dh2CampaignSegment,
 } from './dh2PmsCampaignSync.js';
+import { cleanSessionLockArtifacts } from './session/sessionLockHygiene.fp.js';
+import { maskSessionIdForLog, resolveCanonicalMasterSessionId } from './session/masterSessionResolver.fp.js';
+
+export { LindaOutreachJobRunner, createDefaultLindaOutreachJobRunner } from './campaigns/LindaOutreachJobRunner.js';
+export { evaluateLindaOutreachSchedule } from './campaigns/lindaOutreachScheduleGuard.fp.js';
 
 const log = createLogger('LindaOutreachJobRunner');
 
