@@ -17,7 +17,7 @@ import {
   type FleetSimHealthEntry,
 } from '../services/whatsapp/fleet/fleetTelemetryPayload.fp.js';
 import { fleetProbationService } from '../services/whatsapp/fleet/fleetProbation.service.js';
-import { isWithinGstCurfew } from '../services/whatsapp/fleet/fleetPacingProbation.fp.js';
+import { computeNextGstWindowOpenMs, isWithinGstCurfew } from '../services/whatsapp/fleet/fleetPacingProbation.fp.js';
 import { inspectSimVaultStatus, QUARANTINE_DIR_NAME } from '../services/whatsapp/sessionVaultIntegrity.fp.js';
 import { deduplicateFleetSims } from '../services/whatsapp/fleet/fleetDeduplicator.fp.js';
 
@@ -59,6 +59,7 @@ export function buildCurrentFleetEntries(): FleetSimHealthEntry[] {
     return {
       simId: masked,
       maskedPhone: masked,
+      phoneE164: `+${digits}`,
       ...(isPrimaryMaster ? { role: 'MASTER', tier: 'PRIMARY_MASTER' } : {}),
       status,
       cooldownUntil: inCooldown ? new Date(Date.now() + 5 * 60_000).toISOString() : null,
@@ -72,12 +73,23 @@ export function buildCurrentFleetEntries(): FleetSimHealthEntry[] {
       pacingMode: probState.pacingMode,
       consecutiveCleanSends: probState.consecutiveCleanSends,
       recoveryThreshold: probState.recoveryThreshold,
-      nextEligibleAtMs: probState.nextEligibleAtMs,
-      vaultStatus: inspectSimVaultStatus(
-        resolveSessionRoots(path.resolve(LINDA_SESSIONS_PATH, '..')).backupRoot,
-        path.resolve(LINDA_SESSIONS_PATH, '..', QUARANTINE_DIR_NAME),
-        acc.sessionId || `session-${digits}`,
-      ),
+      nextEligibleAtMs: curfew.curfewActive ? computeNextGstWindowOpenMs() : probState.nextEligibleAtMs,
+      vaultStatus: (() => {
+        const inspected = inspectSimVaultStatus(
+          resolveSessionRoots(path.resolve(LINDA_SESSIONS_PATH, '..')).backupRoot,
+          path.resolve(LINDA_SESSIONS_PATH, '..', QUARANTINE_DIR_NAME),
+          acc.sessionId || `session-${digits}`,
+        );
+        if (inspected.verifiedSnapshots > 0 || generationCount === 0) {
+          return inspected;
+        }
+        const latestIso = vault.latest?.createdAt ?? vault.golden?.createdAt ?? null;
+        return {
+          verifiedSnapshots: generationCount,
+          quarantinedCount: inspected.quarantinedCount,
+          lastVerifiedAtMs: latestIso ? Date.parse(latestIso) : null,
+        };
+      })(),
       vault: {
         lastSnapshotAt: vault.latest?.createdAt ?? vault.golden?.createdAt ?? null,
         generationCount,

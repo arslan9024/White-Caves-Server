@@ -78,6 +78,22 @@ export function resolveDailyLimit(pacingMode: PacingMode): 40 | 20 | 0 {
   return STANDARD_DAILY_CAP;
 }
 
+export function computeNextGstWindowOpenMs(nowMs: number = Date.now()): number {
+  const gstDate = new Date(nowMs + GST_OFFSET_MS);
+  const minutesOfDay = gstDate.getUTCHours() * 60 + gstDate.getUTCMinutes();
+  const addDays = minutesOfDay >= GST_END_MINUTES ? 1 : 0;
+  const openGstMs = Date.UTC(
+    gstDate.getUTCFullYear(),
+    gstDate.getUTCMonth(),
+    gstDate.getUTCDate() + addDays,
+    9,
+    30,
+    0,
+    0,
+  );
+  return openGstMs - GST_OFFSET_MS;
+}
+
 export function isWithinGstCurfew(nowMs: number = Date.now()): GstCurfewStatus {
   const gstDate = new Date(nowMs + GST_OFFSET_MS);
   const minutesOfDay = gstDate.getUTCHours() * 60 + gstDate.getUTCMinutes();
@@ -103,13 +119,14 @@ export function computeDynamicQuotaSpreadMs(params: {
   const curfew = isWithinGstCurfew(nowMs);
 
   if (curfew.curfewActive) {
+    const nextOpenMs = computeNextGstWindowOpenMs(nowMs);
     return Object.freeze({
       allowed: false,
       reason: 'GST_CURFEW_ACTIVE',
       baseIntervalMs: 0,
       jitteredIntervalMs: 0,
-      nextEligibleAtMs: nowMs,
-      nextEligibleInMinutes: 0,
+      nextEligibleAtMs: nextOpenMs,
+      nextEligibleInMinutes: Math.max(1, Math.ceil((nextOpenMs - nowMs) / 60_000)),
     });
   }
 
