@@ -23,7 +23,9 @@ export type TuiActionId =
   | 'RECONNECT_ALL'
   | 'REFRESH_HEALTH'
   | 'PAIR_PROMPT'
+  | 'PAIR_SIM'
   | 'CLEAR_REVIEW'
+  | 'CLEAR_REVIEW_SIM'
   | 'CLEAR_OUTPUT'
   | 'AEGIS_HEALTH'
   | 'CHROMIUM_HYGIENE'
@@ -36,6 +38,13 @@ export interface KeypadMenuItem {
   label: string;
   action: TuiActionId;
   targetScreen?: TuiScreenId;
+  simId?: string;
+}
+
+export interface KeypadSimOption {
+  simId: string;
+  maskedId?: string;
+  status: string;
 }
 
 export interface KeypadNavState {
@@ -43,6 +52,7 @@ export interface KeypadNavState {
   selectedIndex: number;
   lastZeroAtMs: number;
   inputBuffer: string;
+  sims?: readonly KeypadSimOption[];
 }
 
 export const DOUBLE_ZERO_WINDOW_MS = 350;
@@ -105,7 +115,23 @@ export function getActiveScreen(state: KeypadNavState): TuiScreenId {
 }
 
 export function getActiveMenuItems(state: KeypadNavState): readonly KeypadMenuItem[] {
-  return KEYPAD_MENUS[getActiveScreen(state)];
+  const screen = getActiveScreen(state);
+  const sims = state.sims ?? [];
+  if ((screen === 'BACKUPS' || screen === 'PAIRING') && sims.length > 0) {
+    const action: TuiActionId = screen === 'BACKUPS' ? 'CLEAR_REVIEW_SIM' : 'PAIR_SIM';
+    const simItems: KeypadMenuItem[] = sims.slice(0, 9).map((s, idx) => ({
+      key: String(idx + 1),
+      label: `${s.maskedId ?? s.simId} (${s.status})`,
+      action,
+      simId: s.simId,
+    }));
+    return [
+      ...simItems,
+      { key: '0', label: 'Back', action: 'BACK' },
+      { key: '00', label: 'Home', action: 'HOME' },
+    ];
+  }
+  return KEYPAD_MENUS[screen];
 }
 
 export function getBreadcrumb(state: KeypadNavState): string {

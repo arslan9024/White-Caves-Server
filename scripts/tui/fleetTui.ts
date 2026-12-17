@@ -9,6 +9,7 @@ import readline from 'node:readline';
 import {
   createInitialKeypadState,
   executeSelectedMenuItem,
+  getActiveMenuItems,
   handleKeypadKey,
   moveSelection,
   type KeypadNavState,
@@ -61,6 +62,14 @@ async function fetchHealth(): Promise<void> {
     if (Array.isArray(data?.secondarySims)) combined.push(...data.secondarySims);
     else if (Array.isArray(data?.sims)) combined.push(...data.sims);
     sims = combined;
+    navState = {
+      ...navState,
+      sims: combined.map((s) => ({
+        simId: s.simId,
+        maskedId: s.maskedId,
+        status: s.status,
+      })),
+    };
     pushLog(`Health synced: ${summary.ready}/${summary.total} READY`);
   } catch (err) {
     pushLog(`Health fetch failed: ${err instanceof Error ? err.message : 'network error'}`);
@@ -110,6 +119,20 @@ async function runAction(action: TuiActionId): Promise<void> {
       navState = { ...navState, inputBuffer: '' };
       render();
       break;
+    case 'PAIR_SIM': {
+      const selected = getActiveMenuItems(navState)[navState.selectedIndex];
+      if (selected?.simId) {
+        await postAction(`/${encodeURIComponent(selected.simId)}/pair`, `Pair ${selected.label}`, { method: 'code' });
+      }
+      break;
+    }
+    case 'CLEAR_REVIEW_SIM': {
+      const selected = getActiveMenuItems(navState)[navState.selectedIndex];
+      if (selected?.simId) {
+        await postAction(`/${encodeURIComponent(selected.simId)}/cooldown/reset`, `Reset ${selected.label}`);
+      }
+      break;
+    }
     case 'CLEAR_REVIEW':
       promptMode = 'RESET simId';
       navState = { ...navState, inputBuffer: '' };
