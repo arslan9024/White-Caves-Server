@@ -269,7 +269,7 @@ router.put('/:simId', handleUpdateSim);
  */
 const handleFleetPairOrReconnect = async (req: Request, res: Response): Promise<void> => {
   const rawSimId = String(req.params.simId ?? '').trim();
-  const fleetIds = loadPoolAccountsConfig().map((a) => `session-${a.phone.replace(/\D/g, '')}`);
+  const fleetIds = loadPoolAccountsConfig().map((a) => `session-${a.phoneNumber.replace(/\D/g, '')}`);
   const resolved = resolveCanonicalSimId(rawSimId, fleetIds);
   if (rawSimId.includes('***') && !resolved) {
     res.status(400).json({

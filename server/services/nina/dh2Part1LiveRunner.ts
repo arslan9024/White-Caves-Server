@@ -89,7 +89,7 @@ export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1
     const reason = !gstGuard.allowed ? gstGuard.reason : 'Master Schedule off-hours or warm-up active';
     if (lastScheduleBlockReason !== reason) {
       lastScheduleBlockReason = reason;
-      log.info({ reason, nextOpenIso: gstGuard.nextOpenIso }, '[DH2-Part1] Pausing dispatch outside active GST window');
+      log.info(`[DH2-Part1] Pausing dispatch outside active GST window: ${reason} (next open: ${gstGuard.nextOpenIso})`);
     }
     return { action: 'skipped_curfew', reason, todaySentCount: todaySent.length, todayFailedCount: todayFailed.length };
   }
