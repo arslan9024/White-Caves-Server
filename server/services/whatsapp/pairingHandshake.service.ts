@@ -23,8 +23,13 @@ interface PairingClientLike extends ActiveClientHandle, EventEmitter {
   requestPairingCode(phoneNumber: string): Promise<string>;
 }
 
-const HANDSHAKE_TIMEOUT_MS = 45_000;
-const CODE_TTL_MS = 60_000;
+import {
+  PAIRING_AUTH_TIMEOUT_MS,
+  PAIRING_CODE_TTL_MS,
+  PAIRING_HANDSHAKE_TIMEOUT_MS,
+  PAIRING_PUPPETEER_ARGS,
+  PAIRING_PUPPETEER_TIMEOUT_MS,
+} from './pairingHandshake.constants.js';
 
 export class PairingHandshakeService {
   private readonly activeClients = new Map<string, PairingClientLike>();
@@ -56,17 +61,11 @@ export class PairingHandshakeService {
 
     const client = new Client({
       authStrategy: new LocalAuth({ clientId: simId, dataPath: this.authBaseDir }),
-      authTimeoutMs: 120_000,
+      authTimeoutMs: PAIRING_AUTH_TIMEOUT_MS,
       puppeteer: {
         headless: true,
-        timeout: 60_000,
-        args: [
-          '--no-sandbox',
-          '--disable-setuid-sandbox',
-          '--disable-dev-shm-usage',
-          '--disable-background-timer-throttling',
-          '--disable-renderer-backgrounding',
-        ],
+        timeout: PAIRING_PUPPETEER_TIMEOUT_MS,
+        args: [...PAIRING_PUPPETEER_ARGS],
       },
     }) as unknown as PairingClientLike;
 
@@ -95,6 +94,8 @@ export class PairingHandshakeService {
       emitSocket?.('whatsapp:fleet:pairing', result);
       return result;
     } catch (err) {
+      await this.teardownService.teardown(simId, client, false).catch(() => undefined);
+      this.activeClients.delete(simId);
       const mapped = mapPairingError(err);
       if (mapped.status === 429) {
         throw new PairingRateLimitError(mapped.message, mapped.retryAfterSeconds ?? 60);
@@ -117,7 +118,7 @@ export class PairingHandshakeService {
           settled = true;
           reject(new Error(`Pairing handshake timed out for ${simId} (${maskPhoneNumber(digits)})`));
         }
-      }, HANDSHAKE_TIMEOUT_MS);
+      }, PAIRING_HANDSHAKE_TIMEOUT_MS);
 
       const finish = (res: PairingHandshakeResult) => {
         if (settled) return;
@@ -142,7 +143,7 @@ export class PairingHandshakeService {
             method: 'qr',
             code: null,
             qr,
-            expiresAt: new Date(Date.now() + CODE_TTL_MS).toISOString(),
+            expiresAt: new Date(Date.now() + PAIRING_CODE_TTL_MS).toISOString(),
           });
           return;
         }
@@ -154,7 +155,7 @@ export class PairingHandshakeService {
             method: 'code',
             code,
             qr: null,
-            expiresAt: new Date(Date.now() + CODE_TTL_MS).toISOString(),
+            expiresAt: new Date(Date.now() + PAIRING_CODE_TTL_MS).toISOString(),
           };
           emitSocket?.('whatsapp:fleet:pairing', payload);
           finish(payload);
