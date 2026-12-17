@@ -1,0 +1,65 @@
+/**
+ * fleetPairing.service.ts — 8-Digit Pairing & Active Pairing State Tracker.
+ * Manages `activePairingSimIds`, `masterPairingCode`, and HTTP 429 cooldown enforcement.
+ * AEG-042 (<350 lines) | AEG-046 (OOP service)
+ */
+
+export interface PairingRequestResult {
+  simId: string;
+  accepted: boolean;
+  statusCode: 200 | 429;
+  pairingCode: string | null;
+  retryAfterSec: number;
+}
+
+export class FleetPairingService {
+  private readonly activePairingSimIds = new Set<string>();
+  private readonly cooldownUntilMs = new Map<string, number>();
+  private masterPairingCode: string | null = null;
+
+  constructor(private readonly cooldownMs = 30_000) {}
+
+  getActivePairingSimIds(): string[] {
+    return Array.from(this.activePairingSimIds);
+  }
+
+  getMasterPairingCode(): string | null {
+    return this.masterPairingCode;
+  }
+
+  async requestPairing(
+    simId: string,
+    generateCode: (simId: string) => Promise<string | null>,
+    nowMs = Date.now(),
+  ): Promise<PairingRequestResult> {
+    const until = this.cooldownUntilMs.get(simId) ?? 0;
+    if (until > nowMs) {
+      return {
+        simId,
+        accepted: false,
+        statusCode: 429,
+        pairingCode: null,
+        retryAfterSec: Math.ceil((until - nowMs) / 1000),
+      };
+    }
+
+    this.activePairingSimIds.add(simId);
+    this.cooldownUntilMs.set(simId, nowMs + this.cooldownMs);
+
+    try {
+      const code = await generateCode(simId);
+      if (simId === 'session-master' || simId.endsWith('0056')) {
+        this.masterPairingCode = code;
+      }
+      return {
+        simId,
+        accepted: true,
+        statusCode: 200,
+        pairingCode: code,
+        retryAfterSec: 0,
+      };
+    } finally {
+      this.activePairingSimIds.delete(simId);
+    }
+  }
+}
