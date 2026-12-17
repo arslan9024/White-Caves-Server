@@ -18,6 +18,8 @@ export interface QueuedOffHoursInbound {
   readonly maskedFrom: string;
   readonly receivedAt: string;
   readonly preview: string;
+  readonly from?: string;
+  readonly replyMessage?: string;
 }
 
 export interface MasterScheduleStatusSnapshot extends MasterScheduleEvaluation {
@@ -30,6 +32,7 @@ export class MasterScheduleGuardService {
   private wasWorkAllowed: boolean | null = null;
   private warmUpUntilMs = 0;
   private readonly offHoursInboundQueue: QueuedOffHoursInbound[] = [];
+  private readonly transitionListeners = new Set<() => void>();
 
   constructor(
     private readonly getConfig: () => MasterScheduleConfig = () => loadMasterScheduleConfigFromEnv(),
@@ -44,6 +47,9 @@ export class MasterScheduleGuardService {
     if (this.wasWorkAllowed === false && evaluation.isWorkAllowed) {
       const delayMs = computeWakeUpWarmUpDelayMs(this.randomFn, this.getConfig());
       this.warmUpUntilMs = nowMs + delayMs;
+      for (const listener of this.transitionListeners) {
+        listener();
+      }
     } else if (!evaluation.isWorkAllowed) {
       this.warmUpUntilMs = 0;
     }
@@ -64,7 +70,11 @@ export class MasterScheduleGuardService {
    * During off-hours (!isWorkAllowed), returns false and silently queues the
    * masked inbound event for follow-up when ACTIVE_WORK resumes.
    */
-  public shouldAutoReplyInbound(from: string, bodyPreview = ''): boolean {
+  public shouldAutoReplyInbound(
+    from: string,
+    bodyPreview = '',
+    replyMessage?: string,
+  ): boolean {
     const evaluation = this.evaluate();
     if (!evaluation.isWorkAllowed) {
       const maskedFrom = maskPhoneLast4(from);
@@ -72,6 +82,8 @@ export class MasterScheduleGuardService {
         maskedFrom,
         receivedAt: new Date(this.nowFn()).toISOString(),
         preview: bodyPreview.slice(0, 60),
+        from,
+        replyMessage,
       });
       if (this.offHoursInboundQueue.length > 500) {
         this.offHoursInboundQueue.shift();
@@ -79,6 +91,21 @@ export class MasterScheduleGuardService {
       return false;
     }
     return this.nowFn() >= this.warmUpUntilMs;
+  }
+
+  public shiftOffHoursInboundQueue(): QueuedOffHoursInbound | undefined {
+    return this.offHoursInboundQueue.shift();
+  }
+
+  public requeueOffHoursInboundFront(item: QueuedOffHoursInbound): void {
+    this.offHoursInboundQueue.unshift(item);
+  }
+
+  public onTransitionToActiveWork(listener: () => void): () => void {
+    this.transitionListeners.add(listener);
+    return () => {
+      this.transitionListeners.delete(listener);
+    };
   }
 
   public drainOffHoursInboundQueue(): QueuedOffHoursInbound[] {

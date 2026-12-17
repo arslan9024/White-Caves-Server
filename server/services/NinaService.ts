@@ -12,6 +12,8 @@
 
 import { getWhatsAppEngine } from './whatsapp/WhatsAppEngine.js';
 import { masterScheduleGuard } from './whatsapp/masterScheduleGuard.service.js';
+import { OffHoursQueueDrainService } from './whatsapp/offHoursQueueDrain.service.js';
+import { fleetTelemetryBroadcaster } from './whatsapp/fleet/fleetTelemetryBroadcaster.service.js';
 import { prisma } from '../database.js';
 
 export interface NinaMessagePayload {
@@ -300,7 +302,8 @@ export class NinaService {
         from: msg.from,
       });
 
-      if (!masterScheduleGuard.shouldAutoReplyInbound(String(msg.from ?? ''), String(msg.body ?? ''))) {
+      const replyToQueue = result.action === 'bot_reply' ? result.replyMessage : undefined;
+      if (!masterScheduleGuard.shouldAutoReplyInbound(String(msg.from ?? ''), String(msg.body ?? ''), replyToQueue)) {
         console.log('[Nina] Off-hours/break active — inbound analyzed & queued silently, auto-reply suppressed.');
         return;
       }
@@ -314,6 +317,16 @@ export class NinaService {
         }
       }
     });
+    const drainService = new OffHoursQueueDrainService(masterScheduleGuard, {
+      isConnected: () => client.isConnected(),
+      sendReply: async (to, message) => {
+        await client.sendMessage(to, message);
+      },
+      onQueueUpdated: () => {
+        fleetTelemetryBroadcaster.emitFleetHealth([], true);
+      },
+    });
+    drainService.startMonitor();
     console.log('[Nina] Automated WhatsApp NLP listener attached to WhatsAppEngine (nina-md-primary)');
   }
 }
