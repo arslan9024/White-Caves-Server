@@ -15,6 +15,7 @@ import { pairingHandshakeService } from '../services/whatsapp/pairingHandshake.s
 import { mapPairingError, validatePairingPayload } from '../services/whatsapp/pairingPayload.fp.js';
 import { getSocketServer } from '../services/socketServer.js';
 import { fleetTelemetryBroadcaster } from '../services/whatsapp/fleet/fleetTelemetryBroadcaster.service.js';
+import { fleetStateBroadcaster } from '../services/whatsapp/fleetStateBroadcaster.service.js';
 import { fleetSimCrudService } from '../services/whatsapp/fleet/fleetSimCrud.service.js';
 import { FleetReconnectQueueService } from '../services/whatsapp/fleet/fleetReconnectQueue.service.js';
 import { FleetPairingService } from '../services/whatsapp/fleet/fleetPairing.service.js';
@@ -59,6 +60,15 @@ const fleetReconnectQueueService = new FleetReconnectQueueService({
     return (updated?.status ?? 'DISCONNECTED') as 'READY' | 'SYNCING' | 'NEEDS_PAIRING' | 'UNDER_REVIEW' | 'RECOVERING' | 'DISCONNECTED';
   },
   emitFleetUpdate: () => { fleetTelemetryBroadcaster.emitFleetHealth(buildCurrentFleetEntries(), true); },
+});
+
+/**
+ * GET /api/whatsapp/fleet/snapshot
+ * Returns the canonical, deduplicated, master-first FleetSnapshotDTO with monotonic seq.
+ */
+router.get('/snapshot', (_req: Request, res: Response) => {
+  const snapshot = fleetStateBroadcaster.getSnapshot();
+  res.status(200).json({ success: true, data: snapshot });
 });
 
 /**
