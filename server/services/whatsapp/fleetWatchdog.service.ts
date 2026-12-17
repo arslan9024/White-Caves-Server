@@ -6,12 +6,14 @@
  * AEG-042 (<350 lines) | AEG-046 (Stateful *.service.ts)
  */
 
-import { buildStaggeredBootSchedule } from './fleetResilience.fp.js';
+import { buildStaggeredBootSchedule, computeProbationQuota } from './fleetResilience.fp.js';
+import { maskPhoneForLogs } from './pairingHelpers.fp.js';
+import { SessionVaultService } from './sessionVault.service.js';
 import {
   runActiveHeartbeatProbe,
   type HeartbeatProbeTarget,
 } from './fleetHeartbeatProbe.fp.js';
-import { restoreFromThreeGenVault } from './sessionVaultIntegrity.fp.js';
+import { restoreWithThreeGenFallback } from './sessionVaultIntegrity.fp.js';
 
 export const RECOVERY_RAMP_MS = 5 * 60_000;
 export const QUIET_HOURS_UPTIME_THRESHOLD_MS = 18 * 3_600_000;
@@ -42,6 +44,26 @@ export class FleetWatchdogService {
   private readonly consecutiveStrikes = new Map<string, number>();
   private readonly degradedSims = new Set<string>();
   private readonly recoveryRampUntilMs = new Map<string, number>();
+
+  constructor(private readonly vaultService = new SessionVaultService()) {}
+
+  public getVaultStatusReport(sims: readonly WatchdogSimRecord[]) {
+    return sims.map((sim) => {
+      const probation = computeProbationQuota(sim.pairedAtIso);
+      const snapshots = this.vaultService.listSnapshots(sim.simId);
+      const latest = snapshots[0] ?? null;
+      return {
+        simId: sim.simId,
+        maskedPhone: maskPhoneForLogs(sim.phone),
+        status: sim.status,
+        healthScore: sim.healthScore,
+        probationMode: probation.mode,
+        probationEndsAtIso: probation.endsAtIso,
+        hasVaultBackup: latest !== null,
+        lastVaultBackupIso: latest?.createdAtIso ?? null,
+      };
+    });
+  }
 
   public getStaggeredBootQueue(sims: readonly WatchdogSimRecord[], intervalMs = 12_000) {
     const bootable = sims
@@ -130,7 +152,12 @@ export class FleetWatchdogService {
     // Tier 3: SHA-256 3-generation vault restore + relaunch
     if (options.authRoot && options.backupRoot) {
       const targetDir = `${options.authRoot}/${simId}`;
-      const restored = restoreFromThreeGenVault(simId, options.backupRoot, targetDir);
+      const restored = restoreWithThreeGenFallback({
+        simId,
+        backupsRoot: options.backupRoot,
+        quarantineRoot: `${options.backupRoot}/.wwebjs_auth_quarantine`,
+        targetSessionDir: targetDir,
+      });
       if (restored.ok && client.relaunch && (await client.relaunch())) {
         this.markRecovered(simId, options.nowMs);
         return 'RECOVERED_TIER_3';
