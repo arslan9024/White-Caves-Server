@@ -50,8 +50,9 @@ export class PairingHandshakeService {
     method: PairingMethod;
     forceFreshPair: boolean;
     emitSocket?: (event: string, payload: unknown) => void;
+    onPairedReady?: (simId: string) => Promise<void> | void;
   }): Promise<PairingHandshakeResult> {
-    const { simId, digits, method, forceFreshPair, emitSocket } = params;
+    const { simId, digits, method, forceFreshPair, emitSocket, onPairedReady } = params;
     const existing = this.activeClients.get(simId) ?? null;
     await this.teardownService.teardown(simId, existing, forceFreshPair);
     this.activeClients.delete(simId);
@@ -71,7 +72,10 @@ export class PairingHandshakeService {
 
     this.activeClients.set(simId, client);
 
+    let handoffStarted = false;
     const onAuthenticatedOrReady = () => {
+      if (handoffStarted) return;
+      handoffStarted = true;
       verifyAuthBackupSnapshot(`session-${simId}`);
       const readyPayload: PairingHandshakeResult = {
         simId,
@@ -83,6 +87,19 @@ export class PairingHandshakeService {
       };
       this.cachedResults.set(simId, readyPayload);
       emitSocket?.('whatsapp:fleet:pairing', readyPayload);
+
+      // Release temporary Chromium LocalAuth lock before handing off to lindaMultiSimPool
+      void this.teardownService
+        .teardown(simId, client, false)
+        .catch(() => undefined)
+        .finally(() => {
+          if (this.activeClients.get(simId) === client) {
+            this.activeClients.delete(simId);
+          }
+          if (onPairedReady) {
+            void Promise.resolve(onPairedReady(simId)).catch(() => undefined);
+          }
+        });
     };
 
     client.on('authenticated', onAuthenticatedOrReady);

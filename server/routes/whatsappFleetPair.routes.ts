@@ -14,6 +14,8 @@ import { fleetTelemetryBroadcaster } from '../services/whatsapp/fleet/fleetTelem
 import type { FleetReconnectQueueService } from '../services/whatsapp/fleet/fleetReconnectQueue.service.js';
 import { FleetPairingService } from '../services/whatsapp/fleet/fleetPairing.service.js';
 import { buildFleetViewModel } from '../services/whatsapp/fleet/fleetViewModel.fp.js';
+import { fleetBootSemaphore } from '../services/whatsapp/fleetBootSemaphore.service.js';
+import { lindaMultiSimPool } from '../services/whatsapp/LindaMultiSimPoolService.js';
 import { maskPhoneLast4 } from '../services/whatsapp/fleet/fleetTelemetryPayload.fp.js';
 import { buildCurrentFleetEntries } from './whatsappFleetControl.fp.js';
 
@@ -72,6 +74,17 @@ const handleFleetPairOrReconnect = async (req: Request, res: Response): Promise<
         forceFreshPair,
         emitSocket: (event, payload) => {
           (io as unknown as { emit?: (ev: string, data: unknown) => void })?.emit?.(event, payload);
+        },
+        onPairedReady: async (pairedSimId) => {
+          const pool = lindaMultiSimPool as unknown as {
+            clearSimErrorCooldown?: (id: string) => void;
+            reconnectSim?: (id: string) => Promise<{ status?: string }>;
+          };
+          pool.clearSimErrorCooldown?.(pairedSimId);
+          if (pool.reconnectSim) {
+            await fleetBootSemaphore.acquireAndLaunch(pairedSimId, () => pool.reconnectSim!(pairedSimId));
+          }
+          fleetTelemetryBroadcaster.emitFleetHealth(buildCurrentFleetEntries(), true);
         },
       });
       return handshake.code ?? null;
