@@ -10,6 +10,7 @@ import { lindaMultiSimPool } from '../LindaMultiSimPoolService.js';
 import { sessionVaultService } from './sessionVault.service.js';
 import { verifyAuthBackupSnapshot } from './authBackupVerifier.fp.js';
 import { cleanSessionLocks } from './simProcessGuard.fp.js';
+import { resolveCanonicalSessionId } from './sessionIdCodec.fp.js';
 
 function normalizeDigits(phone: string): string {
   return phone.replace(/\D/g, '');
@@ -35,8 +36,8 @@ export class SimReconnectFlowService {
     simId: string,
     forceNewPairing: boolean,
   ): Promise<SimReconnectResult> {
-    const digits = normalizeDigits(simId);
-    const sessionId = simId.startsWith('session-') ? simId : `session-${digits}`;
+    const sessionId = resolveCanonicalSessionId(simId);
+    const digits = normalizeDigits(sessionId);
     const sessionDir = path.resolve(LINDA_SESSIONS_PATH, sessionId);
 
     const pool = lindaMultiSimPool as unknown as {

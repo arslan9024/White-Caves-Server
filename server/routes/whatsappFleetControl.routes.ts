@@ -11,6 +11,10 @@ import { loadPoolAccountsConfig } from '../services/whatsapp/lindaPoolAccountsCo
 import { sessionVaultService } from '../services/whatsapp/recovery/sessionVault.service.js';
 import { verifyAuthBackupSnapshot } from '../services/whatsapp/recovery/authBackupVerifier.fp.js';
 import { simReconnectFlowService } from '../services/whatsapp/recovery/simReconnectFlow.service.js';
+import {
+  resolveCanonicalSessionId,
+  SessionIdValidationError,
+} from '../services/whatsapp/recovery/sessionIdCodec.fp.js';
 import { pairingHandshakeService } from '../services/whatsapp/pairingHandshake.service.js';
 import { mapPairingError, validatePairingPayload } from '../services/whatsapp/pairingPayload.fp.js';
 import { resolveCanonicalSimId } from '../services/whatsapp/sessionIdCodec.fp.js';
@@ -150,23 +154,39 @@ router.post('/:simId/vault/verify', (req: Request, res: Response) => {
  * from Force Fresh QR (forceNewPairing: true).
  */
 router.post('/:simId/reconnect', async (req: Request, res: Response) => {
-  const simId = String(req.params.simId ?? '').trim();
-  if (!simId) {
-    res.status(400).json({ success: false, error: 'simId is required' });
+  const rawSimId = String(req.params.simId ?? '').trim();
+  if (!rawSimId) {
+    res.status(400).json({ ok: false, success: false, code: 'INVALID_SESSION_ID', message: 'simId is required' });
     return;
   }
 
-  if (isSimUnderReview(simId)) {
+  let canonicalSessionId: string;
+  try {
+    canonicalSessionId = resolveCanonicalSessionId(rawSimId);
+  } catch (err) {
+    if (err instanceof SessionIdValidationError) {
+      res.status(400).json({
+        ok: false,
+        success: false,
+        code: 'INVALID_SESSION_ID',
+        message: err.message,
+      });
+      return;
+    }
+    throw err;
+  }
+
+  if (isSimUnderReview(canonicalSessionId)) {
     res.status(409).json({
       success: false,
       code: 'SIM_UNDER_REVIEW',
-      error: `SIM ${maskPhoneLast4(simId)} is UNDER_REVIEW and locked`,
+      error: `SIM ${maskPhoneLast4(canonicalSessionId)} is UNDER_REVIEW and locked`,
     });
     return;
   }
 
   const forceNewPairing = Boolean(req.body?.forceNewPairing);
-  const result = await simReconnectFlowService.reconnectFromVault(simId, forceNewPairing);
+  const result = await simReconnectFlowService.reconnectFromVault(canonicalSessionId, forceNewPairing);
   const entries = buildCurrentFleetEntries();
   const snapshot = fleetTelemetryBroadcaster.emitFleetHealth(entries, true);
 
@@ -186,7 +206,7 @@ router.post('/:simId/reconnect', async (req: Request, res: Response) => {
   res.status(200).json({
     success: true,
     data: {
-      simId: maskPhoneLast4(simId),
+      simId: maskPhoneLast4(canonicalSessionId),
       mode: forceNewPairing ? 'FORCE_FRESH_QR' : 'FALLBACK_PAIRING',
       status: 'PAIRING',
       locksCleaned: result.locksCleaned,

@@ -1,4 +1,5 @@
 import path from 'node:path';
+import type { CanonicalSessionId } from './sessionIdCodec.fp.js';
 
 export type SnapshotTier = 'latest' | 'previous' | 'golden';
 export type RecoveryTier =
@@ -78,8 +79,12 @@ export function maskSessionId(sessionId: string): string {
 /**
  * Builds canonical vault and quarantine paths for a given sessionId.
  */
-export function buildVaultPaths(vaultRoot: string, quarantineRoot: string, sessionId: string): VaultPaths {
-  if (!validateSessionId(sessionId)) {
+export function buildVaultPaths(
+  vaultRoot: string,
+  quarantineRoot: string,
+  sessionId: CanonicalSessionId | string,
+): VaultPaths {
+  if (!sessionId || sessionId === 'session-' || !validateSessionId(sessionId)) {
     throw new Error(`Invalid sessionId format: ${sessionId}`);
   }
   const sessionVaultDir = path.join(vaultRoot, sessionId);
