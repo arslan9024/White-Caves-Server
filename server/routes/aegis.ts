@@ -297,4 +297,25 @@ router.get('/funnel-scoreboard', async (_req: Request, res: Response) => { try {
 
 router.use('/ontology', ontologyRouter);
 
+router.get('/agents', async (_req: Request, res: Response) => {
+  const { agentCommandRouterService } = await import('../services/ai/agentCommandRouter.service.js');
+  const agents = agentCommandRouterService.listAgents();
+  res.status(200).json({ ok: true, count: agents.length, agents });
+});
+
+router.post('/chat', async (req: Request, res: Response) => {
+  const body = (req.body ?? {}) as { agentSlug?: string; message?: string; confirmed?: boolean };
+  if (!body.message || typeof body.message !== 'string' || !body.message.trim()) {
+    res.status(400).json({ ok: false, error: 'message is required' });
+    return;
+  }
+  const { agentCommandRouterService } = await import('../services/ai/agentCommandRouter.service.js');
+  const result = agentCommandRouterService.routeChat({
+    agentSlug: body.agentSlug,
+    message: body.message,
+    confirmed: Boolean(body.confirmed),
+  });
+  res.status(200).json(result);
+});
+
 export default router;
