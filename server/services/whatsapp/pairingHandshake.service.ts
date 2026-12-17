@@ -58,7 +58,13 @@ export class PairingHandshakeService {
       authStrategy: new LocalAuth({ clientId: simId, dataPath: this.authBaseDir }),
       puppeteer: {
         headless: true,
-        args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
+        args: [
+          '--no-sandbox',
+          '--disable-setuid-sandbox',
+          '--disable-dev-shm-usage',
+          '--disable-background-timer-throttling',
+          '--disable-renderer-backgrounding',
+        ],
       },
     }) as unknown as PairingClientLike;
 

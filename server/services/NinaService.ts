@@ -11,6 +11,7 @@
  */
 
 import { getWhatsAppEngine } from './whatsapp/WhatsAppEngine.js';
+import { masterScheduleGuard } from './whatsapp/masterScheduleGuard.service.js';
 import { prisma } from '../database.js';
 
 export interface NinaMessagePayload {
@@ -292,6 +293,11 @@ export class NinaService {
     const client = getWhatsAppEngine('nina-md-primary');
     client.on('message', async (msg: any) => {
       if (msg.isFromMe || !msg.body) return;
+
+      if (!masterScheduleGuard.shouldAutoReplyInbound(String(msg.from ?? ''), String(msg.body ?? ''))) {
+        console.log('[Nina] Off-hours/break active — inbound message logged silently, auto-reply suppressed.');
+        return;
+      }
 
       console.log(`[Nina] Processing inbound WhatsApp message from ${msg.from}...`);
       const result = await this.process({

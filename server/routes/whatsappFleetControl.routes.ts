@@ -20,6 +20,7 @@ import { fleetSimCrudService } from '../services/whatsapp/fleet/fleetSimCrud.ser
 import { FleetReconnectQueueService } from '../services/whatsapp/fleet/fleetReconnectQueue.service.js';
 import { FleetPairingService } from '../services/whatsapp/fleet/fleetPairing.service.js';
 import { buildFleetViewModel } from '../services/whatsapp/fleet/fleetViewModel.fp.js';
+import { masterScheduleGuard } from '../services/whatsapp/masterScheduleGuard.service.js';
 import { isSimBlockedFromAutoReconnect } from '../services/whatsapp/fleet/fleetReviewGuard.fp.js';
 import {
   isSimUnderReview,
@@ -78,8 +79,7 @@ router.get('/snapshot', (_req: Request, res: Response) => {
 router.get('/health', (_req: Request, res: Response) => {
   const entries = buildCurrentFleetEntries();
   const snapshot = fleetTelemetryBroadcaster.emitFleetHealth(entries, true);
-  const viewModel = buildFleetViewModel(entries);
-  res.status(200).json({ success: true, data: { ...snapshot, ...viewModel } });
+  res.status(200).json({ success: true, data: { ...snapshot, ...buildFleetViewModel(entries), masterSchedule: masterScheduleGuard.getScheduleStatusSnapshot() } });
 });
 
 /**
