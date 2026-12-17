@@ -166,7 +166,12 @@ export class SocketServer {
         cors: {
           origin: process.env.CORS_ORIGINS
             ? process.env.CORS_ORIGINS.split(',')
-            : ['http://localhost:5000'],
+            : [
+                'http://localhost:5173',
+                'http://127.0.0.1:5173',
+                'http://localhost:3001',
+                'http://localhost:5000',
+              ],
           credentials: true,
         },
         // Use both polling + WebSocket so the client can upgrade after first handshake

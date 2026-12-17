@@ -7,8 +7,12 @@
     "node_modules",
     "modules/**",
     ".linda-sessions/**",
+    ".wwebjs_auth/**",
+    ".wwebjs_auth_backups/**",
     "sessions/**",
     "data/**",
+    "logs/**",
+    "*.log",
     "**/*.test.ts",
     "**/*.spec.ts"
   ],
