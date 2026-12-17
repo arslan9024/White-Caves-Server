@@ -77,8 +77,17 @@ async function postAction(endpoint: string, label: string, body?: Record<string,
       headers: { 'Content-Type': 'application/json' },
       body: body ? JSON.stringify(body) : undefined,
     });
-    const json = (await res.json()) as { success?: boolean; error?: string; code?: string };
-    pushLog(json.success ? `${label} OK` : `${label} ERR: ${json.error ?? json.code ?? res.status}`);
+    const json = (await res.json()) as {
+      success?: boolean;
+      error?: string;
+      message?: string;
+      code?: string;
+    };
+    pushLog(
+      json.success
+        ? `${label} OK`
+        : `${label} ERR: ${json.message ?? json.error ?? json.code ?? res.status}`,
+    );
   } catch (err) {
     pushLog(`${label} failed: ${err instanceof Error ? err.message : 'error'}`);
   }
