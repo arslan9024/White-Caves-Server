@@ -56,9 +56,37 @@ export class VaultSnapshotRestoreService {
 
   /**
    * Lists up to 3-generation vault snapshots for a canonical session ID, newest first.
+   * Supports both legacy `manifest.json` (`generations`) and v6.0 `vault.manifest.json` (`latest` / `previous`).
    */
   public listGenerations(canonicalSessionId: string): VaultSnapshotMetadata[] {
     const sessionVaultDir = path.join(this.vaultBaseDir, canonicalSessionId);
+    const v6ManifestPath = path.join(sessionVaultDir, 'vault.manifest.json');
+    if (fs.existsSync(v6ManifestPath)) {
+      try {
+        const raw = JSON.parse(fs.readFileSync(v6ManifestPath, 'utf8'));
+        const results: VaultSnapshotMetadata[] = [];
+        if (raw?.latest?.sha256) {
+          results.push({
+            generation: 2,
+            filePath: path.join(sessionVaultDir, 'latest.tar.gz'),
+            sha256: String(raw.latest.sha256),
+            createdAt: String(raw.latest.createdAt ?? new Date().toISOString()),
+          });
+        }
+        if (raw?.previous?.sha256) {
+          results.push({
+            generation: 1,
+            filePath: path.join(sessionVaultDir, 'previous.tar.gz'),
+            sha256: String(raw.previous.sha256),
+            createdAt: String(raw.previous.createdAt ?? new Date().toISOString()),
+          });
+        }
+        if (results.length > 0) return results;
+      } catch {
+        // Fall through to legacy manifest.json
+      }
+    }
+
     const manifestPath = path.join(sessionVaultDir, 'manifest.json');
     if (!fs.existsSync(manifestPath)) return [];
 
