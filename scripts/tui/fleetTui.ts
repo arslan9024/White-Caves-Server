@@ -122,6 +122,23 @@ async function runAction(action: TuiActionId): Promise<void> {
     case 'PAIR_SIM': {
       const selected = getActiveMenuItems(navState)[navState.selectedIndex];
       if (selected?.simId) {
+        const recoverEndpoint =
+          selected.simId === 'session-master'
+            ? '/master/recover'
+            : `/${encodeURIComponent(selected.simId)}/recover`;
+        pushLog(`Checking saved session for ${selected.label} before pairing...`);
+        render();
+        try {
+          const recRes = await fetch(`${BASE_URL}${recoverEndpoint}`, { method: 'POST' });
+          const recJson = (await recRes.json()) as { success?: boolean; data?: { status?: string } };
+          if (recJson.success && recJson.data?.status === 'READY') {
+            pushLog(`${selected.label} recovered from saved session!`);
+            await fetchHealth();
+            break;
+          }
+        } catch {
+          // Fall through to 8-digit pairing
+        }
         await postAction(`/${encodeURIComponent(selected.simId)}/pair`, `Pair ${selected.label}`, { method: 'code' });
       }
       break;
