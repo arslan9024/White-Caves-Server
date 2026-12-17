@@ -21,6 +21,7 @@ import { NINA_HUNTER_FLEET } from './ninaHunterFleetConfig.js';
 import { normalizePhoneDigits } from '../whatsapp/LindaMultiSimPoolService.js';
 import { sessionRecoveryService } from '../whatsapp/recovery/sessionRecovery.service.js';
 import { isFridayPrayerPause } from '../whatsapp/anti-ban/index.js';
+import { masterScheduleGuard } from '../whatsapp/masterScheduleGuard.service.js';
 import { isPhoneSuppressed, suppressPhoneOptOut } from '../whatsapp/dh2OutreachGovernanceService.js';
 import { recordDeliveryLog } from '../whatsapp/dh2CampaignSequencesService.js';
 import { upsertDailyCampaignSummaryRow } from '../campaign/campaignResultsSheetSync.js';
@@ -79,6 +80,10 @@ export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1
   const isRunning = deps.isPart1Running ? deps.isPart1Running() : defaultIsPart1Running();
   if (!isRunning) {
     return { action: 'skipped_paused', reason: 'Part 1 status is not running', todaySentCount: todaySent.length, todayFailedCount: todayFailed.length };
+  }
+
+  if (!masterScheduleGuard.canSendOutbound()) {
+    return { action: 'skipped_curfew', reason: 'Master Schedule off-hours or warm-up active', todaySentCount: todaySent.length, todayFailedCount: todayFailed.length };
   }
 
   if (isFridayPrayerPause(now)) {

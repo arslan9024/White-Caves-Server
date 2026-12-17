@@ -51,10 +51,18 @@ export interface TuiFleetSummary {
 export type TuiOutputTab = 'FLEET' | 'LOGS';
 export type TuiInputMode = 'KEYPAD' | 'COMMAND' | 'PROMPT';
 
+export interface TuiMasterSchedule {
+  scheduleState: string;
+  isWorkAllowed: boolean;
+  nextTransitionAtGst: string;
+  queuedOffHoursInboundCount: number;
+}
+
 export interface TuiRenderModel {
   navState: KeypadNavState;
   summary: TuiFleetSummary;
   masterStatus: string;
+  masterSchedule?: TuiMasterSchedule | null;
   sims: readonly TuiSimRow[];
   logs: readonly string[];
   promptMode: string | null;
@@ -153,6 +161,13 @@ export function renderLeftPanelLines(
   return lines;
 }
 
+export function formatMasterScheduleLine(schedule?: TuiMasterSchedule | null): string | null {
+  if (!schedule) return null;
+  const stateColor = schedule.isWorkAllowed ? ANSI.emerald : ANSI.amber;
+  const workTag = schedule.isWorkAllowed ? 'WORK_ALLOWED' : 'OFF_HOURS';
+  return ` Schedule: ${stateColor}${schedule.scheduleState}${ANSI.reset} (${workTag}) | Next: ${ANSI.cyan}${schedule.nextTransitionAtGst}${ANSI.reset} | Queued: ${ANSI.bold}${schedule.queuedOffHoursInboundCount}${ANSI.reset}`;
+}
+
 export function renderRightPanelLines(
   model: TuiRenderModel,
   rightWidth: number,
@@ -176,6 +191,10 @@ export function renderRightPanelLines(
 
   const stats = ` Total:${summary.total} ${ANSI.emerald}Ready:${summary.ready}${ANSI.reset} ${ANSI.amber}Sync:${summary.syncing} Rev:${summary.underReview}${ANSI.reset} ${ANSI.cyan}Pair:${summary.needsPairing}${ANSI.reset} ${ANSI.crimson}Disc:${summary.disconnected}${ANSI.reset} | View:${ANSI.bold}${tab}${ANSI.reset}`;
   lines.push(`${ANSI.slate}│${ANSI.reset}${padVisible(stats, inner)}${ANSI.slate}│${ANSI.reset}`);
+  const scheduleLine = formatMasterScheduleLine(model.masterSchedule);
+  if (scheduleLine) {
+    lines.push(`${ANSI.slate}│${ANSI.reset}${padVisible(scheduleLine, inner)}${ANSI.slate}│${ANSI.reset}`);
+  }
   lines.push(`${ANSI.slate}├${'─'.repeat(inner)}┤${ANSI.reset}`);
 
   if (tab === 'FLEET') {

@@ -40,4 +40,31 @@ describe('MasterScheduleGuardService', () => {
     expect(guard.canSendOutbound()).toBe(true);
     expect(guard.getScheduleStatusSnapshot().isWarmingUp).toBe(false);
   });
+
+  it('defers outbound during DAY_BREAK and drains queued inbound in FIFO order at 15:00 GST', () => {
+    let nowMs = Date.parse('2026-12-17T14:00:00+04:00');
+    const guard = new MasterScheduleGuardService(
+      () => ({
+        ...DEFAULT_MASTER_SCHEDULE_CONFIG,
+        dayBreakStartMinutes: 13 * 60 + 30,
+        dayBreakEndMinutes: 15 * 60,
+      }),
+      () => nowMs,
+      () => 0,
+    );
+
+    expect(guard.canSendOutbound()).toBe(false);
+    expect(guard.shouldAutoReplyInbound('971501111111@c.us', 'First')).toBe(false);
+    expect(guard.shouldAutoReplyInbound('971502222222@c.us', 'Second')).toBe(false);
+    expect(guard.getScheduleStatusSnapshot().scheduleState).toBe('DAY_BREAK');
+    expect(guard.getScheduleStatusSnapshot().queuedOffHoursInboundCount).toBe(2);
+
+    nowMs = Date.parse('2026-12-17T15:00:00+04:00');
+    expect(guard.canSendOutbound()).toBe(false);
+    nowMs += 30_000;
+    expect(guard.canSendOutbound()).toBe(true);
+    const drained = guard.drainOffHoursInboundQueue();
+    expect(drained.map((d) => d.preview)).toEqual(['First', 'Second']);
+    expect(guard.getScheduleStatusSnapshot().queuedOffHoursInboundCount).toBe(0);
+  });
 });

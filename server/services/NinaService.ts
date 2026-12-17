@@ -294,16 +294,16 @@ export class NinaService {
     client.on('message', async (msg: any) => {
       if (msg.isFromMe || !msg.body) return;
 
-      if (!masterScheduleGuard.shouldAutoReplyInbound(String(msg.from ?? ''), String(msg.body ?? ''))) {
-        console.log('[Nina] Off-hours/break active — inbound message logged silently, auto-reply suppressed.');
-        return;
-      }
-
       console.log(`[Nina] Processing inbound WhatsApp message from ${msg.from}...`);
       const result = await this.process({
         message: msg.body,
         from: msg.from,
       });
+
+      if (!masterScheduleGuard.shouldAutoReplyInbound(String(msg.from ?? ''), String(msg.body ?? ''))) {
+        console.log('[Nina] Off-hours/break active — inbound analyzed & queued silently, auto-reply suppressed.');
+        return;
+      }
 
       if (result.action === 'bot_reply' && result.replyMessage && client.isConnected()) {
         try {

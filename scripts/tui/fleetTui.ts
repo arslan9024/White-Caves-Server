@@ -39,6 +39,12 @@ const commandHistory: string[] = [];
 let historyIndex = -1;
 let summary: TuiFleetSummary = { total: 0, ready: 0, syncing: 0, needsPairing: 0, underReview: 0, disconnected: 0 };
 let masterStatus = 'UNKNOWN';
+let masterSchedule: {
+  scheduleState: string;
+  isWorkAllowed: boolean;
+  nextTransitionAtGst: string;
+  queuedOffHoursInboundCount: number;
+} | null = null;
 let sims: TuiSimRow[] = [];
 const logs: string[] = [`TUI initialized. Connecting to :${SERVER_PORT}...`];
 
@@ -54,6 +60,7 @@ function render(): void {
     navState,
     summary,
     masterStatus,
+    masterSchedule,
     sims,
     logs,
     promptMode,
@@ -75,6 +82,7 @@ async function fetchHealth(): Promise<void> {
       data?: {
         summary?: TuiFleetSummary;
         masterAccount?: { status?: string } | null;
+        masterSchedule?: typeof masterSchedule;
         secondarySims?: TuiSimRow[];
         sims?: TuiSimRow[];
       };
@@ -82,6 +90,7 @@ async function fetchHealth(): Promise<void> {
     const data = json.data;
     if (data?.summary) summary = data.summary;
     masterStatus = data?.masterAccount?.status ?? 'DISCONNECTED';
+    masterSchedule = data?.masterSchedule ?? null;
     const combined: TuiSimRow[] = [];
     if (data?.masterAccount) combined.push(data.masterAccount as TuiSimRow);
     if (Array.isArray(data?.secondarySims)) combined.push(...data.secondarySims);

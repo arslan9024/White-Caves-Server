@@ -73,4 +73,29 @@ describe('tuiKeypadNav.fp & tuiLayout.fp (Wave 2)', () => {
     expect(output).toContain('KEYPAD: HOME');
     expect(output).toContain('WHITE CAVES SERVER');
   });
+
+  it('renders masterSchedule telemetry fields in the Fleet panel', () => {
+    const output = renderSplitScreen(
+      {
+        navState: createInitialKeypadState(),
+        summary: { total: 1, ready: 1, syncing: 0, needsPairing: 0, underReview: 0, disconnected: 0 },
+        masterStatus: 'READY',
+        masterSchedule: {
+          scheduleState: 'DAY_BREAK',
+          isWorkAllowed: false,
+          nextTransitionAtGst: '15:00 GST',
+          queuedOffHoursInboundCount: 4,
+        },
+        sims: [{ simId: '+971501230056', role: 'MASTER', status: 'READY' }],
+        logs: [],
+        promptMode: null,
+      },
+      120,
+    );
+    expect(output).toContain('DAY_BREAK');
+    expect(output).toContain('OFF_HOURS');
+    expect(output).toContain('15:00 GST');
+    expect(output).toContain('Queued:');
+    expect(output).toContain('4');
+  });
 });
