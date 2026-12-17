@@ -1,6 +1,6 @@
 /**
- * chromiumLockHygiene.fp.ts — Pure path builders & scoped Chromium lockfile cleanup.
- * Cleans only stale lockfiles inside the target `.wwebjs_auth/<sessionId>` directory.
+ * chromiumLockHygiene.fp.ts — Scoped Chromium lockfile cleanup, dead-PID checks,
+ * Windows EPERM/EBUSY retries, LevelDB LOCK removal, and cache/Crashpad trimming.
  * AEG-042 (<350 lines) | AEG-046 (Pure FP / scoped IO)
  */
 
@@ -16,9 +16,22 @@ export const CHROMIUM_LOCK_FILES = [
   'DevToolsActivePort',
 ] as const;
 
+export const TRANSIENT_CACHE_DIRS = [
+  'Cache',
+  'Code Cache',
+  'GPUCache',
+  'Crashpad',
+  'DawnCache',
+  'ShaderCache',
+] as const;
+
+const RETRYABLE_FS_CODES = new Set(['EPERM', 'EBUSY', 'EACCES']);
+
 export interface ScopedLockCleanupResult {
   sessionDir: string;
   removedLocks: string[];
+  trimmedCaches: string[];
+  skippedActivePid: number | null;
   errors: string[];
 }
 
@@ -27,26 +40,123 @@ export function buildSessionLockPaths(authRoot: string, sessionId: string): stri
   return CHROMIUM_LOCK_FILES.map((file) => path.join(sessionDir, file));
 }
 
+export function isPidAlive(pid: number): boolean {
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (err: unknown) {
+    const code = (err as NodeJS.ErrnoException)?.code;
+    return code === 'EPERM';
+  }
+}
+
+export async function readScopedLockPid(sessionDir: string): Promise<number | null> {
+  const lockPath = path.join(sessionDir, 'SingletonLock');
+  try {
+    const target = await fs.readlink(lockPath);
+    const match = target.match(/-(\d+)$/);
+    if (match) return Number(match[1]);
+  } catch {
+    // Not a symlink or missing; try reading plain text PID if present
+  }
+  try {
+    const raw = await fs.readFile(lockPath, 'utf8');
+    const parsed = Number(raw.trim());
+    return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+async function unlinkWithRetry(
+  filePath: string,
+  maxRetries = 3,
+  delayMs = 150,
+): Promise<boolean> {
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      await fs.unlink(filePath);
+      return true;
+    } catch (err: unknown) {
+      const code = (err as NodeJS.ErrnoException)?.code;
+      if (code === 'ENOENT') return false;
+      if (code && RETRYABLE_FS_CODES.has(code) && attempt < maxRetries) {
+        await new Promise((r) => setTimeout(r, delayMs * (attempt + 1)));
+        continue;
+      }
+      throw err;
+    }
+  }
+  return false;
+}
+
+async function findLevelDbLocks(dir: string, out: string[], depth = 0): Promise<void> {
+  if (depth > 4) return;
+  let entries;
+  try {
+    entries = await fs.readdir(dir, { withFileTypes: true });
+  } catch {
+    return;
+  }
+  for (const entry of entries) {
+    const full = path.join(dir, entry.name);
+    if (entry.isFile() && entry.name === 'LOCK') {
+      out.push(full);
+    } else if (entry.isDirectory() && !TRANSIENT_CACHE_DIRS.includes(entry.name as never)) {
+      await findLevelDbLocks(full, out, depth + 1);
+    }
+  }
+}
+
 export async function cleanScopedSessionLocks(
   authRoot: string,
   sessionId: string,
+  options: { trimCaches?: boolean; pidAliveCheck?: (pid: number) => boolean } = {},
 ): Promise<ScopedLockCleanupResult> {
   const sessionDir = toSessionDir(authRoot, sessionId);
   const removedLocks: string[] = [];
+  const trimmedCaches: string[] = [];
   const errors: string[] = [];
+  const checkPid = options.pidAliveCheck ?? isPidAlive;
+
+  const activePid = await readScopedLockPid(sessionDir);
+  if (activePid !== null && checkPid(activePid)) {
+    return { sessionDir, removedLocks, trimmedCaches, skippedActivePid: activePid, errors };
+  }
 
   for (const lockName of CHROMIUM_LOCK_FILES) {
     const lockPath = path.join(sessionDir, lockName);
     try {
-      await fs.unlink(lockPath);
-      removedLocks.push(lockName);
+      if (await unlinkWithRetry(lockPath)) removedLocks.push(lockName);
     } catch (err: unknown) {
-      const code = (err as NodeJS.ErrnoException)?.code;
-      if (code !== 'ENOENT') {
-        errors.push(`unlink(${lockName}): ${(err as Error).message}`);
+      errors.push(`unlink(${lockName}): ${(err as Error).message}`);
+    }
+  }
+
+  const levelDbLocks: string[] = [];
+  await findLevelDbLocks(sessionDir, levelDbLocks);
+  for (const lockPath of levelDbLocks) {
+    try {
+      if (await unlinkWithRetry(lockPath)) {
+        removedLocks.push(path.relative(sessionDir, lockPath).split(path.sep).join('/'));
+      }
+    } catch (err: unknown) {
+      errors.push(`unlink(${path.basename(lockPath)}): ${(err as Error).message}`);
+    }
+  }
+
+  if (options.trimCaches) {
+    for (const cacheName of TRANSIENT_CACHE_DIRS) {
+      const cachePath = path.join(sessionDir, 'Default', cacheName);
+      try {
+        await fs.rm(cachePath, { recursive: true, force: true });
+        trimmedCaches.push(cacheName);
+      } catch (err: unknown) {
+        errors.push(`trim(${cacheName}): ${(err as Error).message}`);
       }
     }
   }
 
-  return { sessionDir, removedLocks, errors };
+  return { sessionDir, removedLocks, trimmedCaches, skippedActivePid: null, errors };
 }

@@ -1,39 +1,47 @@
-// server/services/whatsapp/fleetWatchdog.service.ts (< 350 lines | AEG-042, AEG-043-P & AEG-046)
-import { buildStaggeredBootSchedule, computeProbationQuota } from './fleetResilience.fp';
-import { maskPhoneForLogs } from './pairingHelpers.fp';
-import { SessionTeardownService } from './sessionTeardown.service';
-import { SessionVaultService } from './sessionVault.service';
+/**
+ * fleetWatchdog.service.ts — 2-strike consecutive probe failure rule, immediate
+ * DEGRADED outbound pause, tiered escalation (Tier 1 soft reload -> Tier 2 clean
+ * recycle -> Tier 3 SHA-256 vault restore -> Tier 4 NEEDS_PAIRING), quiet-hours
+ * rolling recycle (>18h uptime), and 5-minute post-recovery dispatch ramp.
+ * AEG-042 (<350 lines) | AEG-046 (Stateful *.service.ts)
+ */
+
+import { buildStaggeredBootSchedule } from './fleetResilience.fp.js';
+import {
+  runActiveHeartbeatProbe,
+  type HeartbeatProbeTarget,
+} from './fleetHeartbeatProbe.fp.js';
+import { restoreFromThreeGenVault } from './sessionVaultIntegrity.fp.js';
+
+export const RECOVERY_RAMP_MS = 5 * 60_000;
+export const QUIET_HOURS_UPTIME_THRESHOLD_MS = 18 * 3_600_000;
 
 export interface WatchdogSimRecord {
   readonly simId: string;
   readonly phone: string;
-  readonly status: 'READY' | 'PROBATION' | 'UNDER_REVIEW' | 'NEEDS_REPAIR';
+  readonly status: 'READY' | 'PROBATION' | 'UNDER_REVIEW' | 'NEEDS_REPAIR' | 'DEGRADED' | 'NEEDS_PAIRING';
   readonly healthScore: number;
   readonly pairedAtIso: string;
 }
 
-export interface WatchdogClientPort {
-  getState(): Promise<string | null>;
+export interface WatchdogClientPort extends HeartbeatProbeTarget {
   reloadPage?(): Promise<void>;
   destroy(): Promise<void>;
+  relaunch?(): Promise<boolean>;
 }
 
-export interface VaultStatusItem {
-  readonly simId: string;
-  readonly maskedPhone: string;
-  readonly status: WatchdogSimRecord['status'];
-  readonly healthScore: number;
-  readonly probationMode: 'PROBATION_2X_STRICT' | 'STANDARD';
-  readonly probationEndsAtIso: string;
-  readonly hasVaultBackup: boolean;
-  readonly lastVaultBackupIso: string | null;
-}
+export type WatchdogOutcome =
+  | 'HEALTHY'
+  | 'STRIKE_1_WARNING'
+  | 'RECOVERED_TIER_1'
+  | 'RECOVERED_TIER_2'
+  | 'RECOVERED_TIER_3'
+  | 'NEEDS_PAIRING';
 
 export class FleetWatchdogService {
-  constructor(
-    private readonly vaultService = new SessionVaultService(),
-    private readonly teardownService = new SessionTeardownService()
-  ) {}
+  private readonly consecutiveStrikes = new Map<string, number>();
+  private readonly degradedSims = new Set<string>();
+  private readonly recoveryRampUntilMs = new Map<string, number>();
 
   public getStaggeredBootQueue(sims: readonly WatchdogSimRecord[], intervalMs = 12_000) {
     const bootable = sims
@@ -42,49 +50,96 @@ export class FleetWatchdogService {
     return buildStaggeredBootSchedule(bootable, intervalMs);
   }
 
+  public isDispatchPaused(simId: string): boolean {
+    return this.degradedSims.has(simId);
+  }
+
+  public getDispatchRampMultiplier(simId: string, nowMs = Date.now()): number {
+    if (this.degradedSims.has(simId)) return 0;
+    const until = this.recoveryRampUntilMs.get(simId);
+    if (!until || nowMs >= until) return 1;
+    const elapsed = RECOVERY_RAMP_MS - (until - nowMs);
+    return Math.max(0.2, Math.min(1, elapsed / RECOVERY_RAMP_MS));
+  }
+
+  public shouldQuietHoursRecycle(
+    uptimeMs: number,
+    localHour: number,
+    quietStartHour = 2,
+    quietEndHour = 5,
+  ): boolean {
+    return (
+      uptimeMs >= QUIET_HOURS_UPTIME_THRESHOLD_MS &&
+      localHour >= quietStartHour &&
+      localHour < quietEndHour
+    );
+  }
+
+  private markRecovered(simId: string, nowMs = Date.now()): void {
+    this.consecutiveStrikes.set(simId, 0);
+    this.degradedSims.delete(simId);
+    this.recoveryRampUntilMs.set(simId, nowMs + RECOVERY_RAMP_MS);
+  }
+
   public async probeAndRecover(
     simId: string,
-    client: WatchdogClientPort
-  ): Promise<'HEALTHY' | 'RECOVERED_TIER_1' | 'RECOVERED_TIER_2' | 'NEEDS_REPAIR'> {
-    try {
-      const state = await client.getState();
-      if (state === 'CONNECTED') return 'HEALTHY';
-    } catch {
-      // Fall through to tiered recovery
+    client: WatchdogClientPort,
+    options: { authRoot?: string; backupRoot?: string; nowMs?: number } = {},
+  ): Promise<WatchdogOutcome> {
+    const probe = await runActiveHeartbeatProbe(client);
+    if (probe.healthy) {
+      this.consecutiveStrikes.set(simId, 0);
+      this.degradedSims.delete(simId);
+      return 'HEALTHY';
     }
 
-    // Tier 1: page reload
+    const strikes = (this.consecutiveStrikes.get(simId) ?? 0) + 1;
+    this.consecutiveStrikes.set(simId, strikes);
+    if (strikes < 2) {
+      return 'STRIKE_1_WARNING';
+    }
+
+    // 2-strike rule triggered: immediately pause outbound dispatch
+    this.degradedSims.add(simId);
+
+    // Tier 1: soft page reload
     if (client.reloadPage) {
       try {
         await client.reloadPage();
-        const state = await client.getState();
-        if (state === 'CONNECTED') return 'RECOVERED_TIER_1';
+        const afterT1 = await runActiveHeartbeatProbe(client);
+        if (afterT1.healthy) {
+          this.markRecovered(simId, options.nowMs);
+          return 'RECOVERED_TIER_1';
+        }
       } catch {
         // Escalate to Tier 2
       }
     }
 
-    // Tier 2: teardown + vault restore
-    await this.teardownService.teardown(simId, client);
-    const restored = await this.vaultService.restoreIfNeeded(simId);
-    return restored ? 'RECOVERED_TIER_2' : 'NEEDS_REPAIR';
-  }
+    // Tier 2: clean destroy + relaunch
+    try {
+      await client.destroy();
+      if (client.relaunch && (await client.relaunch())) {
+        this.markRecovered(simId, options.nowMs);
+        return 'RECOVERED_TIER_2';
+      }
+    } catch {
+      // Escalate to Tier 3
+    }
 
-  public getVaultStatusReport(sims: readonly WatchdogSimRecord[]): readonly VaultStatusItem[] {
-    return sims.map((sim) => {
-      const probation = computeProbationQuota(sim.pairedAtIso);
-      const snapshots = this.vaultService.listSnapshots(sim.simId);
-      const latest = snapshots[0] ?? null;
-      return {
-        simId: sim.simId,
-        maskedPhone: maskPhoneForLogs(sim.phone),
-        status: sim.status,
-        healthScore: sim.healthScore,
-        probationMode: probation.mode,
-        probationEndsAtIso: probation.endsAtIso,
-        hasVaultBackup: latest !== null,
-        lastVaultBackupIso: latest?.createdAtIso ?? null,
-      };
-    });
+    // Tier 3: SHA-256 3-generation vault restore + relaunch
+    if (options.authRoot && options.backupRoot) {
+      const targetDir = `${options.authRoot}/${simId}`;
+      const restored = restoreFromThreeGenVault(simId, options.backupRoot, targetDir);
+      if (restored.ok && client.relaunch && (await client.relaunch())) {
+        this.markRecovered(simId, options.nowMs);
+        return 'RECOVERED_TIER_3';
+      }
+    }
+
+    // Tier 4: NEEDS_PAIRING
+    return 'NEEDS_PAIRING';
   }
 }
+
+export const fleetWatchdogService = new FleetWatchdogService();
