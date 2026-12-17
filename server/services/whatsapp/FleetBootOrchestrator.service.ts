@@ -19,6 +19,7 @@ import {
   verifyAndRestoreSessionVault,
 } from './sessionRecovery.fp.js';
 import { writeSnapshotSha256Atomic } from './sessionVaultIntegrity.fp.js';
+import { fleetBootSemaphore } from './fleetBootSemaphore.service.js';
 
 const log = createLogger('FleetBootOrchestrator');
 
@@ -139,7 +140,17 @@ export class FleetBootOrchestratorService {
     for (let attempt = 1; attempt <= maxRetries; attempt++) {
       this.emitProgress(sim, 'RECONNECTING', attempt);
       try {
-        const outcome = await this.deps.connectSim(sim);
+        const launchRes = await fleetBootSemaphore.acquireAndLaunch(sim.simId, () =>
+          this.deps.connectSim(sim),
+        );
+        if (launchRes.circuitBroken) {
+          this.emitProgress(sim, 'NEEDS_PAIRING', attempt, 'Auth expired — circuit broken');
+          return 'NEEDS_PAIRING';
+        }
+        if (!launchRes.ok) {
+          throw new Error(launchRes.error ?? 'Semaphore boot launch failed');
+        }
+        const outcome = launchRes.value;
         if (outcome === 'READY') {
           this.persistSessionSnapshot(sim.simId);
           this.emitProgress(sim, 'READY', attempt);
@@ -176,6 +187,7 @@ export class FleetBootOrchestratorService {
     }
 
     this.isBooting = true;
+    fleetBootSemaphore.registerShutdownHooks();
     const sleep = this.deps.sleep ?? defaultSleep;
     const staggerMs = this.deps.staggerDelayMs ?? DEFAULT_STAGGER_DELAY_MS;
     let ready = 0;

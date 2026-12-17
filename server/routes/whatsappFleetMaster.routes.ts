@@ -14,6 +14,7 @@ import { FleetSessionQuarantineService } from '../services/whatsapp/fleet/fleetS
 import { buildFleetViewModel } from '../services/whatsapp/fleet/fleetViewModel.fp.js';
 import { buildCurrentFleetEntries } from './whatsappFleetControl.fp.js';
 import { sessionVaultService } from '../services/whatsapp/recovery/sessionVault.service.js';
+import { fleetBootSemaphore } from '../services/whatsapp/fleetBootSemaphore.service.js';
 import {
   classifyMasterRecoveryError,
   MASTER_RECOVERY_TIMEOUT_MS,
@@ -49,7 +50,10 @@ const masterRecoveryService = new FleetMasterRecoveryService({
     }
     pool.clearSimErrorCooldown(simId);
     if (pool.reconnectSim) {
-      const res = await withRecoveryTimeout(pool.reconnectSim(simId), MASTER_RECOVERY_TIMEOUT_MS);
+      const launchRes = await fleetBootSemaphore.acquireAndLaunch(simId, () =>
+        withRecoveryTimeout(pool.reconnectSim!(simId), MASTER_RECOVERY_TIMEOUT_MS),
+      );
+      const res = launchRes.ok ? launchRes.value : undefined;
       if (res?.status === 'READY') return 'READY';
       if (res?.status === 'AUTH_FAILURE' || res?.status === 'LOGGED_OUT') return 'NEEDS_PAIRING';
       return 'FAILED';

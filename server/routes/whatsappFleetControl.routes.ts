@@ -32,9 +32,9 @@ import {
   resolveFleetSessionId,
 } from './whatsappFleetControl.fp.js';
 import { purgeStaleChromiumLocks } from '../services/whatsapp/sessionRecovery.fp.js';
+import { fleetBootSemaphore } from '../services/whatsapp/fleetBootSemaphore.service.js';
 import whatsappFleetMasterRouter from './whatsappFleetMaster.routes.js';
 import whatsappFleetSimsRouter from './whatsappFleetSims.routes.js';
-
 const router = Router();
 router.use('/master', whatsappFleetMasterRouter);
 router.use('/sims', whatsappFleetSimsRouter);
@@ -54,7 +54,7 @@ const fleetReconnectQueueService = new FleetReconnectQueueService({
     const phoneOrId = matched?.phoneNumber ?? simId;
     purgeStaleChromiumLocks(path.resolve(LINDA_SESSIONS_PATH, matched?.sessionId || resolveFleetSessionId(phoneOrId)));
     lindaMultiSimPool.clearSimErrorCooldown(phoneOrId);
-    await lindaMultiSimPool.connectAccount(phoneOrId);
+    await fleetBootSemaphore.acquireAndLaunch(phoneOrId, () => lindaMultiSimPool.connectAccount(phoneOrId));
     const updated = buildCurrentFleetEntries().find((e) => e.simId === simId);
     return (updated?.status ?? 'DISCONNECTED') as 'READY' | 'SYNCING' | 'NEEDS_PAIRING' | 'UNDER_REVIEW' | 'RECOVERING' | 'DISCONNECTED';
   },
@@ -96,7 +96,6 @@ router.post('/:simId/cooldown/reset', (req: Request, res: Response) => {
   lindaMultiSimPool.clearSimErrorCooldown(simId);
   const entries = buildCurrentFleetEntries();
   const snapshot = fleetTelemetryBroadcaster.emitFleetHealth(entries, true);
-
   res.status(200).json({
     success: true,
     data: {
