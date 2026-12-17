@@ -7,7 +7,7 @@
 import path from 'node:path';
 
 export const MASTER_SESSION_ID = 'session-master' as const;
-const VALID_SESSION_ID_RE = /^(session-master|session-[0-9]{7,15}|sim-[1-9][0-9]?)$/;
+const VALID_SESSION_ID_RE = /^(session-master|session-[0-9]{7,15}|session-[a-z0-9_-]{4,40}|sim-[1-9][0-9]?)$/;
 
 /**
  * Validates canonical WhatsApp sessionId values (`session-master`, `session-<digits>`, `sim-<n>`).
