@@ -2,6 +2,7 @@ import { WhatsAppEngineStatus, type WhatsAppChatSummary, type WhatsAppMessage } 
 import { formatChatId, normalizeIncomingMessage } from './whatsAppMessageHelpers.js';
 import { isIsolatedWorkerMode, callWorkerRpc, type WorkerEngineSnapshot } from '../worker/lindaWorkerBridge.js';
 import { getSocketServer } from '../../socketServer.js';
+import { fleetStateBroadcaster } from '../fleetStateBroadcaster.service.js';
 import { campaignTelemetryCollector } from '../campaignTelemetryCollector.service.js';
 import { isDncOptOutKeyword } from '../campaignGuardrails.fp.js';
 
@@ -124,6 +125,7 @@ export function setStatusHelper(engine: any, newStatus: WhatsAppEngineStatus): v
           isConnected: isConn,
           timestamp: Date.now(),
         });
+        fleetStateBroadcaster.broadcastSnapshot(`status:${newStatus}`);
       } catch (err: any) {
         console.warn(`[WhatsAppEngine:${engine.config.clientId}] Socket broadcast omitted:`, err);
       }

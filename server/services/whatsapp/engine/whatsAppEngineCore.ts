@@ -237,6 +237,11 @@ export class WhatsAppEngine extends EventEmitter implements WhatsAppEngineCore {
       onCode: (code: string) => {
         this.pairingArtifact = createPairingCodeArtifact(code);
         this.emit('code', code);
+        try {
+          fleetStateBroadcaster.broadcastSnapshot('pairing_code');
+        } catch {
+          // Best-effort live fleet broadcast
+        }
       },
       onAuthenticated: () => {
         this.clientAuthenticated = true;

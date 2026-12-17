@@ -7,6 +7,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { fleetStateBroadcaster } from './fleetStateBroadcaster.service.js';
 import {
   isMasterSimEntry,
   purgeStaleChromiumLocks,
@@ -250,6 +251,11 @@ export class FleetAutoHealWatchdog {
     const result = await this.deps.reconnectSim(simId, Boolean(backup));
     if (result.status === 'NEEDS_PAIRING') {
       st.dailyPairingCount += 1;
+      try {
+        fleetStateBroadcaster.broadcastSnapshot('watchdog_needs_pairing');
+      } catch {
+        // Best-effort live fleet broadcast
+      }
     }
     this.deps.onLog?.(
       `[FleetAutoHealWatchdog] Auto-heal ${maskPhoneLast4(simId)} -> ${result.status} (backup=${Boolean(backup)})`,
