@@ -316,10 +316,7 @@ const handleFleetPairOrReconnect = async (req: Request, res: Response): Promise<
       success: true,
       simId: maskPhoneLast4(simId),
       code: pairingResult.pairingCode,
-      data: {
-        ...pairingResult,
-        ...viewModel,
-      },
+      data: { ...pairingResult, ...viewModel },
     });
   } catch (err) {
     const mapped = mapPairingError(err);
@@ -333,17 +330,11 @@ const handleFleetPairOrReconnect = async (req: Request, res: Response): Promise<
 };
 
 router.post('/:simId/pair', handleFleetPairOrReconnect);
-
-/**
- * POST /api/whatsapp/fleet/reconnect-all
- * Delegates to FleetReconnectQueueService.reconnectAllDisconnected() (filtering out UNDER_REVIEW).
- */
 router.post('/reconnect-all', async (_req: Request, res: Response) => {
   const queueResult = await fleetReconnectQueueService.reconnectAllDisconnected();
   const entries = buildCurrentFleetEntries();
   const snapshot = fleetTelemetryBroadcaster.emitFleetHealth(entries, true);
   const viewModel = buildFleetViewModel(entries);
-
   res.status(200).json({
     success: true,
     data: {

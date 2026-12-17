@@ -6,6 +6,7 @@ import { fleetCircuitBreaker } from './simCircuitBreaker.js';
 import { fleetErrorRing } from './fleetErrorRingBuffer.js';
 import { PairingHandshakeGuard } from './pairingHandshakeGuard.js';
 import { persistAuthBackupSnapshot } from './pairingReadyBackup.js';
+import { fleetStateBroadcaster } from '../fleetStateBroadcaster.service.js';
 import { classifyPairingFailure } from './pairingFailureClassifier.fp.js';
 import {
   createQrArtifact,
@@ -150,6 +151,11 @@ export class WhatsAppEngine extends EventEmitter implements WhatsAppEngineCore {
       console.warn(`[WhatsAppEngine:${this.config.clientId}] Auth backup snapshot skipped:`, err);
     }
     this.emit('ready');
+    try {
+      fleetStateBroadcaster.broadcastSnapshot();
+    } catch {
+      // Best-effort live fleet broadcast
+    }
   }
 
   public isHardwareConnected(): boolean {

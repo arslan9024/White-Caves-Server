@@ -7,6 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { LINDA_SESSIONS_PATH } from '../config/env.js';
+import { resolveSessionRoots } from '../services/whatsapp/sessionPaths.fp.js';
 import { lindaMultiSimPool, normalizePhoneDigits } from '../services/whatsapp/LindaMultiSimPoolService.js';
 import { loadPoolAccountsConfig } from '../services/whatsapp/lindaPoolAccountsConfig.js';
 import { sessionVaultService } from '../services/whatsapp/recovery/sessionVault.service.js';
@@ -60,7 +61,7 @@ export function buildCurrentFleetEntries(): FleetSimHealthEntry[] {
       recoveryThreshold: probState.recoveryThreshold,
       nextEligibleAtMs: probState.nextEligibleAtMs,
       vaultStatus: inspectSimVaultStatus(
-        path.resolve(LINDA_SESSIONS_PATH, '..', '.wwebjs_auth_backups'),
+        resolveSessionRoots(path.resolve(LINDA_SESSIONS_PATH, '..')).backupRoot,
         path.resolve(LINDA_SESSIONS_PATH, '..', QUARANTINE_DIR_NAME),
         acc.sessionId || `session-${digits}`,
       ),

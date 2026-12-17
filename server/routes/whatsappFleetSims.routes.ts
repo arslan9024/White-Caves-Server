@@ -9,6 +9,7 @@ import { Router, type Request, type Response } from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import { LINDA_SESSIONS_PATH } from '../config/env.js';
+import { resolveSessionRoots } from '../services/whatsapp/sessionPaths.fp.js';
 import { getSocketServer } from '../services/socketServer.js';
 import { fleetTelemetryBroadcaster } from '../services/whatsapp/fleet/fleetTelemetryBroadcaster.service.js';
 import { maskPhoneLast4 } from '../services/whatsapp/fleet/fleetTelemetryPayload.fp.js';
@@ -29,7 +30,7 @@ export interface DiskSimRuntimeRecord {
 export const diskFleetRegistry = new Map<string, DiskSimRuntimeRecord>();
 
 const router = Router();
-const backupsRoot = path.resolve(process.cwd(), '.wwebjs_auth_backups');
+const backupsRoot = resolveSessionRoots().backupRoot;
 
 function emitFleetUpdate(): void {
   fleetTelemetryBroadcaster.emitFleetHealth(buildCurrentFleetEntries(), true);

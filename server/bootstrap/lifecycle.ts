@@ -23,6 +23,7 @@ import { RealtimeService } from '../websocket/realtimeService.js';
 import path from 'node:path';
 import { LINDA_SESSIONS_PATH } from '../config/env.js';
 import { FleetBootOrchestratorService } from '../services/whatsapp/FleetBootOrchestrator.service.js';
+import { resolveSessionRoots } from '../services/whatsapp/sessionPaths.fp.js';
 import { lindaMultiSimPool } from '../services/whatsapp/LindaMultiSimPoolService.js';
 import { getSocketServer } from '../services/socketServer.js';
 import { buildCurrentFleetEntries } from '../routes/whatsappFleetControl.fp.js';
@@ -147,7 +148,7 @@ export function startApplication(app: Express, runtime: ServerRuntime): void {
       runtime.httpServer = s as typeof runtime.httpServer;
       const fleetBoot = new FleetBootOrchestratorService({
         authDir: LINDA_SESSIONS_PATH,
-        backupDir: path.resolve(process.cwd(), '.wwebjs_auth_backups'),
+        backupDir: resolveSessionRoots().backupRoot,
         listActiveSims: async () =>
           buildCurrentFleetEntries().map((e) => ({
             simId: e.simId,

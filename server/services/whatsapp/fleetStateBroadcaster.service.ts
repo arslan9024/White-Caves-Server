@@ -10,6 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { LINDA_SESSIONS_PATH } from '../../config/env.js';
+import { resolveSessionRoots } from './sessionPaths.fp.js';
 import { getSocketServer } from '../socketServer.js';
 import { lindaMultiSimPool, normalizePhoneDigits } from './LindaMultiSimPoolService.js';
 import { loadPoolAccountsConfig } from './lindaPoolAccountsConfig.js';
@@ -34,7 +35,7 @@ export class FleetStateBroadcasterService {
   public collectSources(): RawFleetSimSource[] {
     const liveAccounts = lindaMultiSimPool.listPoolAccounts();
     const configured = loadPoolAccountsConfig();
-    const backupRoot = path.resolve(LINDA_SESSIONS_PATH, '..', '.wwebjs_auth_backups');
+    const backupRoot = resolveSessionRoots(path.resolve(LINDA_SESSIONS_PATH, '..')).backupRoot;
     const quarantineRoot = path.resolve(LINDA_SESSIONS_PATH, '..', QUARANTINE_DIR_NAME);
 
     const sources: RawFleetSimSource[] = configured.map((acc) => {
