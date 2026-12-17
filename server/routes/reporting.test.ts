@@ -1026,6 +1026,10 @@ describe('Reporting / Dashboard Routes — /api/dashboard', () => {
       };
 
       (mockPrisma as any).offer = {
+        groupBy: vi.fn().mockResolvedValue([
+          { status: 'pending', _count: { _all: 3 } },
+          { status: 'accepted', _count: { _all: 1 } },
+        ]),
         count: vi.fn().mockResolvedValueOnce(3).mockResolvedValueOnce(1),
       };
 
@@ -1107,6 +1111,7 @@ describe('Reporting / Dashboard Routes — /api/dashboard', () => {
       };
 
       (mockPrisma as any).offer = {
+        groupBy: vi.fn().mockResolvedValue([]),
         count: vi.fn().mockResolvedValueOnce(1).mockResolvedValueOnce(0),
       };
 
@@ -1149,6 +1154,7 @@ describe('Reporting / Dashboard Routes — /api/dashboard', () => {
           .mockResolvedValueOnce(0),
       };
       (mockPrisma as any).offer = {
+        groupBy: vi.fn().mockResolvedValue([]),
         count: vi.fn().mockResolvedValueOnce(0).mockResolvedValueOnce(0),
       };
       (mockPrisma as any).pDCSchedule = {
@@ -1175,6 +1181,7 @@ describe('Reporting / Dashboard Routes — /api/dashboard', () => {
         count: vi.fn().mockResolvedValue(0),
       };
       (mockPrisma as any).offer = {
+        groupBy: vi.fn().mockResolvedValue([]),
         count: vi.fn().mockResolvedValue(0),
       };
       (mockPrisma as any).pDCSchedule = {
@@ -1224,6 +1231,7 @@ describe('Reporting / Dashboard Routes — /api/dashboard', () => {
         count: vi.fn().mockResolvedValue(0),
       };
       (mockPrisma as any).offer = {
+        groupBy: vi.fn().mockResolvedValue([]),
         count: vi.fn().mockResolvedValue(0),
       };
 
@@ -1253,6 +1261,7 @@ describe('Reporting / Dashboard Routes — /api/dashboard', () => {
         count: vi.fn().mockResolvedValue(0),
       };
       (mockPrisma as any).offer = {
+        groupBy: vi.fn().mockResolvedValue([]),
         count: vi.fn().mockResolvedValue(0),
       };
 
@@ -1275,6 +1284,7 @@ describe('Reporting / Dashboard Routes — /api/dashboard', () => {
         count: vi.fn().mockResolvedValue(0),
       };
       (mockPrisma as any).offer = {
+        groupBy: vi.fn().mockResolvedValue([]),
         count: vi.fn().mockResolvedValue(0),
       };
 
@@ -1297,6 +1307,7 @@ describe('Reporting / Dashboard Routes — /api/dashboard', () => {
         count: vi.fn().mockResolvedValue(0),
       };
       (mockPrisma as any).offer = {
+        groupBy: vi.fn().mockResolvedValue([]),
         count: vi.fn().mockResolvedValue(0),
       };
 
@@ -1332,6 +1343,7 @@ describe('Reporting / Dashboard Routes — /api/dashboard', () => {
       };
 
       (mockPrisma as any).offer = {
+        groupBy: vi.fn().mockResolvedValue([]),
         count: vi.fn().mockResolvedValue(1),
       };
 

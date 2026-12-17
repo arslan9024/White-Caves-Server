@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { broadcastMessageCore, sendMessageCore } from './whatsAppOutboundCore.js';
 
 const mockBridge = vi.hoisted(() => ({
@@ -16,7 +16,13 @@ vi.mock('./recipientValidator.fp.js', () => mockValidator);
 describe('whatsAppOutboundCore', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-17T08:00:00.000Z')); // 12:00 GST (outside NIGHT_QUIET_HOURS)
     mockBridge.isIsolatedWorkerMode.mockReturnValue(false);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it('blocks cold outreach from primary master SIM +971505760056', async () => {
