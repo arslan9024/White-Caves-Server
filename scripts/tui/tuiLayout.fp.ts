@@ -48,6 +48,9 @@ export interface TuiFleetSummary {
   disconnected: number;
 }
 
+export type TuiOutputTab = 'FLEET' | 'LOGS';
+export type TuiInputMode = 'KEYPAD' | 'COMMAND' | 'PROMPT';
+
 export interface TuiRenderModel {
   navState: KeypadNavState;
   summary: TuiFleetSummary;
@@ -55,6 +58,11 @@ export interface TuiRenderModel {
   sims: readonly TuiSimRow[];
   logs: readonly string[];
   promptMode: string | null;
+  serverPort?: number;
+  serverOnline?: boolean;
+  outputTab?: TuiOutputTab;
+  scrollOffset?: number;
+  inputMode?: TuiInputMode;
 }
 
 export function computeSplitDimensions(columns = 120): SplitDimensions {
@@ -102,6 +110,7 @@ export function renderLeftPanelLines(
   navState: KeypadNavState,
   leftWidth: number,
   promptMode: string | null,
+  inputMode: TuiInputMode = 'KEYPAD',
 ): string[] {
   const inner = Math.max(16, leftWidth - 2);
   const items = getActiveMenuItems(navState);
@@ -127,9 +136,17 @@ export function renderLeftPanelLines(
   });
 
   lines.push(`${ANSI.slate}├${'─'.repeat(inner)}┤${ANSI.reset}`);
-  const inputLabel = promptMode
-    ? ` ${ANSI.cyan}${promptMode}: ${navState.inputBuffer}_${ANSI.reset}`
-    : ` ${ANSI.dim}Cmd: ${navState.inputBuffer || '1-9, 0 Back, 00 Home'}${ANSI.reset}`;
+  const modeTag = promptMode
+    ? `${ANSI.cyan}PROMPT (${promptMode})${ANSI.reset}`
+    : inputMode === 'COMMAND'
+      ? `${ANSI.amber}CMD/API${ANSI.reset}`
+      : `${ANSI.emerald}KEYPAD${ANSI.reset}`;
+  lines.push(
+    `${ANSI.slate}│${ANSI.reset}${padVisible(` INPUT [${modeTag}]`, inner)}${ANSI.slate}│${ANSI.reset}`,
+  );
+  const inputLabel = promptMode || inputMode === 'COMMAND'
+    ? ` ${ANSI.cyan}> ${navState.inputBuffer}_${ANSI.reset}`
+    : ` ${ANSI.dim}${navState.inputBuffer || ':cmd  /api  [Tab]View  [/]Scroll'}${ANSI.reset}`;
   lines.push(`${ANSI.slate}│${ANSI.reset}${padVisible(inputLabel, inner)}${ANSI.slate}│${ANSI.reset}`);
   lines.push(`${ANSI.crimson}└${'─'.repeat(inner)}┘${ANSI.reset}`);
 
@@ -142,29 +159,48 @@ export function renderRightPanelLines(
 ): string[] {
   const inner = Math.max(36, rightWidth - 2);
   const { summary, masterStatus, sims, logs } = model;
+  const port = model.serverPort ?? 5000;
+  const onlineTag =
+    model.serverOnline === undefined
+      ? ''
+      : model.serverOnline
+        ? ` | ${ANSI.emerald}ONLINE :${port}${ANSI.reset}`
+        : ` | ${ANSI.crimson}OFFLINE :${port}${ANSI.reset}`;
+  const tab = model.outputTab ?? 'FLEET';
+  const scroll = Math.max(0, model.scrollOffset ?? 0);
   const lines: string[] = [];
 
   lines.push(`${ANSI.slate}┌${'─'.repeat(inner)}┐${ANSI.reset}`);
-  const header = ` ${ANSI.crimson}${ANSI.bold}WHITE CAVES WHATSAPP FLEET${ANSI.reset} | Master: ${colorForStatus(masterStatus)}${masterStatus}${ANSI.reset}`;
+  const header = ` ${ANSI.crimson}${ANSI.bold}WHITE CAVES SERVER${ANSI.reset}${onlineTag} | Master: ${colorForStatus(masterStatus)}${masterStatus}${ANSI.reset}`;
   lines.push(`${ANSI.slate}│${ANSI.reset}${padVisible(header, inner)}${ANSI.slate}│${ANSI.reset}`);
 
-  const stats = ` Total:${summary.total} ${ANSI.emerald}Ready:${summary.ready}${ANSI.reset} ${ANSI.amber}Sync:${summary.syncing} Rev:${summary.underReview}${ANSI.reset} ${ANSI.cyan}Pair:${summary.needsPairing}${ANSI.reset} ${ANSI.crimson}Disc:${summary.disconnected}${ANSI.reset}`;
+  const stats = ` Total:${summary.total} ${ANSI.emerald}Ready:${summary.ready}${ANSI.reset} ${ANSI.amber}Sync:${summary.syncing} Rev:${summary.underReview}${ANSI.reset} ${ANSI.cyan}Pair:${summary.needsPairing}${ANSI.reset} ${ANSI.crimson}Disc:${summary.disconnected}${ANSI.reset} | View:${ANSI.bold}${tab}${ANSI.reset}`;
   lines.push(`${ANSI.slate}│${ANSI.reset}${padVisible(stats, inner)}${ANSI.slate}│${ANSI.reset}`);
   lines.push(`${ANSI.slate}├${'─'.repeat(inner)}┤${ANSI.reset}`);
 
-  sims.slice(0, 8).forEach((sim) => {
-    const masked = maskE164Phone(sim.maskedPhone ?? sim.simId);
-    const roleTag = sim.role?.toUpperCase() === 'MASTER' ? '[MASTER]' : '[WORKER]';
-    const pairTag = sim.pairingCode ? ` Code:${ANSI.cyan}${sim.pairingCode}${ANSI.reset}` : '';
-    const revTag = sim.reviewGuardReason ? ` ${ANSI.amber}(${sim.reviewGuardReason})${ANSI.reset}` : '';
-    const row = ` ${roleTag} ${masked} -> ${colorForStatus(sim.status)}${sim.status}${ANSI.reset}${pairTag}${revTag}`;
-    lines.push(`${ANSI.slate}│${ANSI.reset}${padVisible(row, inner)}${ANSI.slate}│${ANSI.reset}`);
-  });
+  if (tab === 'FLEET') {
+    sims.slice(0, 8).forEach((sim) => {
+      const masked = maskE164Phone(sim.maskedPhone ?? sim.simId);
+      const roleTag = sim.role?.toUpperCase() === 'MASTER' ? '[MASTER]' : '[WORKER]';
+      const pairTag = sim.pairingCode ? ` Code:${ANSI.cyan}${sim.pairingCode}${ANSI.reset}` : '';
+      const revTag = sim.reviewGuardReason ? ` ${ANSI.amber}(${sim.reviewGuardReason})${ANSI.reset}` : '';
+      const row = ` ${roleTag} ${masked} -> ${colorForStatus(sim.status)}${sim.status}${ANSI.reset}${pairTag}${revTag}`;
+      lines.push(`${ANSI.slate}│${ANSI.reset}${padVisible(row, inner)}${ANSI.slate}│${ANSI.reset}`);
+    });
+    lines.push(`${ANSI.slate}├${'─'.repeat(inner)}┤${ANSI.reset}`);
+  }
 
-  lines.push(`${ANSI.slate}├${'─'.repeat(inner)}┤${ANSI.reset}`);
-  logs.slice(-6).forEach((log) => {
-    lines.push(`${ANSI.slate}│${ANSI.reset}${padVisible(` ${ANSI.dim}${log}${ANSI.reset}`, inner)}${ANSI.slate}│${ANSI.reset}`);
-  });
+  const maxLogRows = tab === 'LOGS' ? 16 : 6;
+  const endIdx = Math.max(0, logs.length - scroll);
+  const startIdx = Math.max(0, endIdx - maxLogRows);
+  const visibleLogs = logs.slice(startIdx, endIdx);
+  if (visibleLogs.length === 0) {
+    lines.push(`${ANSI.slate}│${ANSI.reset}${padVisible(` ${ANSI.dim}(No output yet)${ANSI.reset}`, inner)}${ANSI.slate}│${ANSI.reset}`);
+  } else {
+    visibleLogs.forEach((log) => {
+      lines.push(`${ANSI.slate}│${ANSI.reset}${padVisible(` ${ANSI.dim}${log}${ANSI.reset}`, inner)}${ANSI.slate}│${ANSI.reset}`);
+    });
+  }
   lines.push(`${ANSI.slate}└${'─'.repeat(inner)}┘${ANSI.reset}`);
 
   return lines;
@@ -172,7 +208,12 @@ export function renderRightPanelLines(
 
 export function renderSplitScreen(model: TuiRenderModel, columns = 120): string {
   const { leftWidth, rightWidth } = computeSplitDimensions(columns);
-  const leftLines = renderLeftPanelLines(model.navState, leftWidth, model.promptMode);
+  const leftLines = renderLeftPanelLines(
+    model.navState,
+    leftWidth,
+    model.promptMode,
+    model.inputMode ?? 'KEYPAD',
+  );
   const rightLines = renderRightPanelLines(model, rightWidth);
   const maxRows = Math.max(leftLines.length, rightLines.length);
 

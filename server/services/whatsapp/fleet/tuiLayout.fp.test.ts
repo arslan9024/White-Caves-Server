@@ -71,6 +71,6 @@ describe('tuiKeypadNav.fp & tuiLayout.fp (Wave 2)', () => {
     expect(output).toContain('***6136');
     expect(output).not.toContain('971501230056');
     expect(output).toContain('KEYPAD: HOME');
-    expect(output).toContain('WHITE CAVES WHATSAPP FLEET');
+    expect(output).toContain('WHITE CAVES SERVER');
   });
 });

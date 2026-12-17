@@ -18,27 +18,51 @@ import {
 import {
   renderSplitScreen,
   type TuiFleetSummary,
+  type TuiInputMode,
+  type TuiOutputTab,
   type TuiRenderModel,
   type TuiSimRow,
 } from './tuiLayout.fp.js';
+import { maskSensitiveTelemetry } from './tuiCommands.fp.js';
 
-const BASE_URL = process.env.FLEET_API_URL ?? 'http://127.0.0.1:5000/api/whatsapp/fleet';
+const SERVER_PORT = Number(process.env.PORT ?? 5000);
+const SERVER_URL = process.env.SERVER_URL ?? `http://127.0.0.1:${SERVER_PORT}`;
+const BASE_URL = process.env.FLEET_API_URL ?? `${SERVER_URL}/api/whatsapp/fleet`;
 
 let navState: KeypadNavState = createInitialKeypadState();
 let promptMode: string | null = null;
+let inputMode: TuiInputMode = 'KEYPAD';
+let outputTab: TuiOutputTab = 'FLEET';
+let scrollOffset = 0;
+let serverOnline = false;
+const commandHistory: string[] = [];
+let historyIndex = -1;
 let summary: TuiFleetSummary = { total: 0, ready: 0, syncing: 0, needsPairing: 0, underReview: 0, disconnected: 0 };
 let masterStatus = 'UNKNOWN';
 let sims: TuiSimRow[] = [];
-const logs: string[] = ['TUI initialized. Connecting to :5000...'];
+const logs: string[] = [`TUI initialized. Connecting to :${SERVER_PORT}...`];
 
 function pushLog(msg: string): void {
   const ts = new Date().toISOString().slice(11, 19);
   logs.push(`[${ts}] ${msg}`);
-  if (logs.length > 40) logs.shift();
+  if (logs.length > 80) logs.shift();
+  scrollOffset = 0;
 }
 
 function render(): void {
-  const model: TuiRenderModel = { navState, summary, masterStatus, sims, logs, promptMode };
+  const model: TuiRenderModel = {
+    navState,
+    summary,
+    masterStatus,
+    sims,
+    logs,
+    promptMode,
+    serverPort: SERVER_PORT,
+    serverOnline,
+    outputTab,
+    scrollOffset,
+    inputMode: promptMode ? 'PROMPT' : inputMode,
+  };
   const cols = process.stdout.columns ?? 120;
   process.stdout.write('\x1b[2J\x1b[H' + renderSplitScreen(model, cols) + '\n');
 }
@@ -46,6 +70,7 @@ function render(): void {
 async function fetchHealth(): Promise<void> {
   try {
     const res = await fetch(`${BASE_URL}/health`);
+    serverOnline = res.ok;
     const json = (await res.json()) as {
       data?: {
         summary?: TuiFleetSummary;
@@ -72,6 +97,7 @@ async function fetchHealth(): Promise<void> {
     };
     pushLog(`Health synced: ${summary.ready}/${summary.total} READY`);
   } catch (err) {
+    serverOnline = false;
     pushLog(`Health fetch failed: ${err instanceof Error ? err.message : 'network error'}`);
   }
   render();
@@ -174,10 +200,30 @@ async function runAction(action: TuiActionId): Promise<void> {
   }
 }
 
+async function queryServerEndpoint(endpointPath: string): Promise<void> {
+  const normalized = endpointPath.startsWith('/') ? endpointPath : `/${endpointPath}`;
+  pushLog(`GET ${normalized}...`);
+  outputTab = 'LOGS';
+  render();
+  try {
+    const res = await fetch(`${SERVER_URL}${normalized}`);
+    serverOnline = true;
+    const raw = await res.json().catch(() => ({ status: res.status }));
+    const masked = maskSensitiveTelemetry(raw);
+    const compact = JSON.stringify(masked);
+    pushLog(`HTTP ${res.status} ${normalized}: ${compact.slice(0, 140)}`);
+  } catch (err) {
+    serverOnline = false;
+    pushLog(`GET ${normalized} failed: ${err instanceof Error ? err.message : 'network error'}`);
+  }
+  render();
+}
+
 async function submitPromptInput(raw: string): Promise<void> {
   const val = raw.trim();
   const mode = promptMode;
   promptMode = null;
+  inputMode = 'KEYPAD';
   navState = { ...navState, inputBuffer: '' };
   if (!val) {
     render();
@@ -187,9 +233,32 @@ async function submitPromptInput(raw: string): Promise<void> {
     await postAction(`/${encodeURIComponent(val)}/pair`, `Pair ${val}`, { method: 'code' });
   } else if (mode === 'RESET simId') {
     await postAction(`/${encodeURIComponent(val)}/cooldown/reset`, `Reset ${val}`);
-  } else if (val.startsWith('pair ')) {
-    const id = val.slice(5).trim();
-    if (id) await postAction(`/${encodeURIComponent(id)}/pair`, `Pair ${id}`, { method: 'code' });
+  } else {
+    commandHistory.unshift(val);
+    if (commandHistory.length > 20) commandHistory.pop();
+    historyIndex = -1;
+    if (val === 'q' || val === 'quit') cleanupAndExit(0);
+    else if (val === 'clear') {
+      logs.length = 0;
+      pushLog('Output cleared.');
+      render();
+    } else if (val === 'help') {
+      outputTab = 'LOGS';
+      pushLog('Commands: /api/... | health | aegis | pair <id> | reset <id> | clear | q');
+      render();
+    } else if (val === 'health') await queryServerEndpoint('/api/health');
+    else if (val === 'aegis') await queryServerEndpoint('/api/aegis/health');
+    else if (val.startsWith('/')) await queryServerEndpoint(val);
+    else if (val.startsWith('pair ')) {
+      const id = val.slice(5).trim();
+      if (id) await postAction(`/${encodeURIComponent(id)}/pair`, `Pair ${id}`, { method: 'code' });
+    } else if (val.startsWith('reset ')) {
+      const id = val.slice(6).trim();
+      if (id) await postAction(`/${encodeURIComponent(id)}/cooldown/reset`, `Reset ${id}`);
+    } else {
+      pushLog(`Unknown command: ${val} (type 'help')`);
+      render();
+    }
   }
 }
 
@@ -207,20 +276,52 @@ function start(): void {
   process.stdin.on('keypress', (str: string, key: readline.Key) => {
     if (key.ctrl && key.name === 'c') cleanupAndExit(0);
 
-    if (promptMode) {
+    if (promptMode || inputMode === 'COMMAND') {
       if (key.name === 'return') {
         void submitPromptInput(navState.inputBuffer);
       } else if (key.name === 'escape') {
         promptMode = null;
+        inputMode = 'KEYPAD';
+        historyIndex = -1;
         navState = { ...navState, inputBuffer: '' };
         render();
       } else if (key.name === 'backspace') {
         navState = { ...navState, inputBuffer: navState.inputBuffer.slice(0, -1) };
         render();
-      } else if (str && /^[\w\-+ ]$/.test(str)) {
+      } else if (key.name === 'up' && inputMode === 'COMMAND' && commandHistory.length > 0) {
+        historyIndex = Math.min(commandHistory.length - 1, historyIndex + 1);
+        navState = { ...navState, inputBuffer: commandHistory[historyIndex] ?? '' };
+        render();
+      } else if (key.name === 'down' && inputMode === 'COMMAND') {
+        historyIndex = Math.max(-1, historyIndex - 1);
+        navState = { ...navState, inputBuffer: historyIndex >= 0 ? (commandHistory[historyIndex] ?? '') : '' };
+        render();
+      } else if (str && /^[\w\-+/.,: ]$/.test(str)) {
         navState = { ...navState, inputBuffer: navState.inputBuffer + str };
         render();
       }
+      return;
+    }
+
+    if (key.name === 'tab') {
+      outputTab = outputTab === 'FLEET' ? 'LOGS' : 'FLEET';
+      render();
+      return;
+    }
+    if (key.name === 'pageup' || str === '[') {
+      scrollOffset = Math.min(Math.max(0, logs.length - 1), scrollOffset + 3);
+      render();
+      return;
+    }
+    if (key.name === 'pagedown' || str === ']') {
+      scrollOffset = Math.max(0, scrollOffset - 3);
+      render();
+      return;
+    }
+    if (str === ':' || str === '/') {
+      inputMode = 'COMMAND';
+      navState = { ...navState, inputBuffer: str === '/' ? '/' : '' };
+      render();
       return;
     }
 
