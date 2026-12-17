@@ -13,6 +13,7 @@ import { verifyAuthBackupSnapshot } from '../services/whatsapp/recovery/authBack
 import { simReconnectFlowService } from '../services/whatsapp/recovery/simReconnectFlow.service.js';
 import { pairingHandshakeService } from '../services/whatsapp/pairingHandshake.service.js';
 import { mapPairingError, validatePairingPayload } from '../services/whatsapp/pairingPayload.fp.js';
+import { resolveCanonicalSimId } from '../services/whatsapp/sessionIdCodec.fp.js';
 import { getSocketServer } from '../services/socketServer.js';
 import { fleetTelemetryBroadcaster } from '../services/whatsapp/fleet/fleetTelemetryBroadcaster.service.js';
 import { fleetStateBroadcaster } from '../services/whatsapp/fleetStateBroadcaster.service.js';
@@ -267,10 +268,29 @@ router.put('/:simId', handleUpdateSim);
  * returns { simId, status, method, code, qr, expiresAt } directly and emits via Socket.io.
  */
 const handleFleetPairOrReconnect = async (req: Request, res: Response): Promise<void> => {
-  const simId = String(req.params.simId ?? '').trim();
+  const rawSimId = String(req.params.simId ?? '').trim();
+  const fleetIds = loadPoolAccountsConfig().map((a) => `session-${a.phone.replace(/\D/g, '')}`);
+  const resolved = resolveCanonicalSimId(rawSimId, fleetIds);
+  if (rawSimId.includes('***') && !resolved) {
+    res.status(400).json({
+      success: false,
+      error: 'Unresolvable masked SIM identifier',
+      code: 'INVALID_MASKED_SIM_ID',
+    });
+    return;
+  }
+  const simId =
+    rawSimId === '***0056' || rawSimId === 'master' ? 'session-master' : (resolved ?? rawSimId);
+  const rawBodyPhone = typeof req.body?.phone === 'string' ? req.body.phone.trim() : '';
+  const resolvedPhone =
+    rawBodyPhone ||
+    (simId === 'session-master' || simId.endsWith('0056')
+      ? (process.env.WHATSAPP_MASTER_PHONE || process.env.LINDA_MASTER_PHONE || '971505760056')
+      : undefined);
+
   const validation = validatePairingPayload({
     simId,
-    phone: typeof req.body?.phone === 'string' ? req.body.phone : undefined,
+    phone: resolvedPhone,
     method: typeof req.body?.method === 'string' ? req.body.method : 'code',
     forceFreshPair: Boolean(req.body?.forceFreshPair),
   });

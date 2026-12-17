@@ -38,6 +38,38 @@ export function normalizeSessionId(raw: string): string {
 }
 
 /**
+ * Resolves masked or alias SIM IDs (`***0056`, `session-***0056`, `master`, `session-master`)
+ * into a canonical `session-<digits>` ID. Returns `null` if a masked `***` ID cannot be resolved.
+ */
+export function resolveCanonicalSimId(
+  rawId: string,
+  fleetSimIds: readonly string[] = [],
+  masterDigits = '971505760056'
+): string | null {
+  const trimmed = String(rawId ?? '').trim();
+  if (!trimmed) return null;
+
+  const lower = trimmed.toLowerCase();
+  if (
+    lower === 'master' ||
+    lower === MASTER_SESSION_ID ||
+    lower === '***0056' ||
+    lower === 'session-***0056'
+  ) {
+    return `session-${masterDigits}`;
+  }
+
+  if (trimmed.includes('***')) {
+    const suffix = trimmed.replace(/^session-/i, '').replace(/^\*+/, '');
+    if (!suffix) return null;
+    const match = fleetSimIds.find((id) => id.endsWith(suffix));
+    return match ?? null;
+  }
+
+  return isValidSessionId(trimmed) ? trimmed : null;
+}
+
+/**
  * Maps canonical `sessionId` to `LocalAuth` `clientId` (e.g. `session-master` -> `master`).
  */
 export function toClientId(sessionId: string): string {

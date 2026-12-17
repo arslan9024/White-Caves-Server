@@ -1,0 +1,64 @@
+/**
+ * scheduleGuard.fp.ts — Pure FP minute-level Asia/Dubai (GST, UTC+4) schedule guard.
+ * AEG-042 (<350 lines) | AEG-046 (Pure FP)
+ */
+
+export interface ScheduleGuardResult {
+  readonly allowed: boolean;
+  readonly reason: string;
+  readonly nextOpenIso: string;
+  readonly sleepMs: number;
+}
+
+const GST_OFFSET_MS = 4 * 60 * 60 * 1000;
+const ACTIVE_START_MIN = 8 * 60; // 08:00 GST
+const ACTIVE_END_MIN = 20 * 60; // 20:00 GST
+const DAY_BREAK_START_MIN = 13 * 60 + 30; // 13:30 GST
+const DAY_BREAK_END_MIN = 15 * 60; // 15:00 GST
+
+export function evaluateGstScheduleGuard(
+  nowMs: number = Date.now(),
+  enableDayBreak = false
+): ScheduleGuardResult {
+  const gstDate = new Date(nowMs + GST_OFFSET_MS);
+  const minuteOfDay = gstDate.getUTCHours() * 60 + gstDate.getUTCMinutes();
+  const secOffsetMs = gstDate.getUTCSeconds() * 1000 + gstDate.getUTCMilliseconds();
+
+  if (enableDayBreak && minuteOfDay >= DAY_BREAK_START_MIN && minuteOfDay < DAY_BREAK_END_MIN) {
+    const sleepMs = Math.max(1_000, (DAY_BREAK_END_MIN - minuteOfDay) * 60_000 - secOffsetMs);
+    return {
+      allowed: false,
+      reason: 'Day break rest window (13:30–15:00 GST)',
+      nextOpenIso: new Date(nowMs + sleepMs).toISOString(),
+      sleepMs,
+    };
+  }
+
+  if (minuteOfDay < ACTIVE_START_MIN) {
+    const sleepMs = Math.max(1_000, (ACTIVE_START_MIN - minuteOfDay) * 60_000 - secOffsetMs);
+    return {
+      allowed: false,
+      reason: 'Outside active GST window (08:00–20:00 GST)',
+      nextOpenIso: new Date(nowMs + sleepMs).toISOString(),
+      sleepMs,
+    };
+  }
+
+  if (minuteOfDay >= ACTIVE_END_MIN) {
+    const minutesUntilNextOpen = 24 * 60 - minuteOfDay + ACTIVE_START_MIN;
+    const sleepMs = Math.max(1_000, minutesUntilNextOpen * 60_000 - secOffsetMs);
+    return {
+      allowed: false,
+      reason: 'Outside active GST window (08:00–20:00 GST)',
+      nextOpenIso: new Date(nowMs + sleepMs).toISOString(),
+      sleepMs,
+    };
+  }
+
+  return {
+    allowed: true,
+    reason: 'Active GST duty window (08:00–20:00 GST)',
+    nextOpenIso: new Date(nowMs).toISOString(),
+    sleepMs: 0,
+  };
+}

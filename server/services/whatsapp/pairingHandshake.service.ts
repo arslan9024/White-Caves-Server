@@ -23,7 +23,7 @@ interface PairingClientLike extends ActiveClientHandle, EventEmitter {
   requestPairingCode(phoneNumber: string): Promise<string>;
 }
 
-const HANDSHAKE_TIMEOUT_MS = 15_000;
+const HANDSHAKE_TIMEOUT_MS = 45_000;
 const CODE_TTL_MS = 60_000;
 
 export class PairingHandshakeService {
@@ -56,8 +56,10 @@ export class PairingHandshakeService {
 
     const client = new Client({
       authStrategy: new LocalAuth({ clientId: simId, dataPath: this.authBaseDir }),
+      authTimeoutMs: 120_000,
       puppeteer: {
         headless: true,
+        timeout: 60_000,
         args: [
           '--no-sandbox',
           '--disable-setuid-sandbox',

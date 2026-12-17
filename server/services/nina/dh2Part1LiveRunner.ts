@@ -60,7 +60,9 @@ import {
 } from './dh2Part1LiveRunner.types.js';
 export { getTodayGstDate, loadSentLedger, saveSentLedger, type Dh2SentEntry, type Dh2SentLedger };
 export type { Part1RunnerDeps, Part1TickResult };
+import { evaluateGstScheduleGuard } from '../whatsapp/scheduleGuard.fp.js';
 const log = createLogger('Dh2Part1LiveRunner');
+let lastScheduleBlockReason: string | null = null;
 
 const invalidRecipientPhones = new Set<string>();
 
@@ -82,9 +84,16 @@ export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1
     return { action: 'skipped_paused', reason: 'Part 1 status is not running', todaySentCount: todaySent.length, todayFailedCount: todayFailed.length };
   }
 
-  if (!masterScheduleGuard.canSendOutbound()) {
-    return { action: 'skipped_curfew', reason: 'Master Schedule off-hours or warm-up active', todaySentCount: todaySent.length, todayFailedCount: todayFailed.length };
+  const gstGuard = evaluateGstScheduleGuard(now.getTime());
+  if (!gstGuard.allowed || !masterScheduleGuard.canSendOutbound()) {
+    const reason = !gstGuard.allowed ? gstGuard.reason : 'Master Schedule off-hours or warm-up active';
+    if (lastScheduleBlockReason !== reason) {
+      lastScheduleBlockReason = reason;
+      log.info({ reason, nextOpenIso: gstGuard.nextOpenIso }, '[DH2-Part1] Pausing dispatch outside active GST window');
+    }
+    return { action: 'skipped_curfew', reason, todaySentCount: todaySent.length, todayFailedCount: todayFailed.length };
   }
+  lastScheduleBlockReason = null;
 
   if (isFridayPrayerPause(now)) {
     return { action: 'skipped_curfew', reason: 'Friday prayer pause (12:00–14:30 GST)', todaySentCount: todaySent.length, todayFailedCount: todayFailed.length };
