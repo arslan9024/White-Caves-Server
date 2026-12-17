@@ -11,7 +11,13 @@ import { promisify } from 'node:util';
 
 const execFileAsync = promisify(execFile);
 
-const LOCK_FILES = ['SingletonLock', 'SingletonSocket', 'SingletonCookie'] as const;
+const LOCK_FILES = [
+  'SingletonLock',
+  'SingletonSocket',
+  'SingletonCookie',
+  'lockfile',
+  'DevToolsActivePort',
+] as const;
 const RETRY_DELAYS_MS = [120, 250, 500] as const;
 
 export interface HygieneCleanupResult {
@@ -32,21 +38,22 @@ export function resolveSimSessionDir(authRoot: string, simId: string): string {
 
 export async function findOrphanedSimPids(sessionDir: string): Promise<number[]> {
   const normalized = path.normalize(sessionDir).toLowerCase();
+  const folderName = path.basename(sessionDir).toLowerCase();
   try {
     if (process.platform === 'win32') {
-      const { stdout } = await execFileAsync('wmic', [
-        'process',
-        'where',
-        "name='chrome.exe' or name='chromium.exe'",
-        'get',
-        'ProcessId,CommandLine',
-        '/FORMAT:CSV',
-      ]);
+      const psCmd = `Get-CimInstance Win32_Process -Filter "Name='chrome.exe' OR Name='chromium.exe'" | Select-Object ProcessId,CommandLine | ConvertTo-Json -Compress`;
+      const { stdout } = await execFileAsync('powershell.exe', ['-NoProfile', '-Command', psCmd]);
+      const raw = stdout.trim();
+      if (!raw) return [];
+      const parsed = JSON.parse(raw) as
+        | { ProcessId?: number; CommandLine?: string }
+        | Array<{ ProcessId?: number; CommandLine?: string }>;
+      const list = Array.isArray(parsed) ? parsed : [parsed];
       const pids: number[] = [];
-      for (const line of stdout.split(/\r?\n/)) {
-        if (!line.toLowerCase().includes(normalized)) continue;
-        const parts = line.trim().split(',');
-        const pid = Number(parts[parts.length - 1]);
+      for (const proc of list) {
+        const cmd = (proc.CommandLine ?? '').toLowerCase();
+        if (!cmd.includes(normalized) && !cmd.includes(folderName)) continue;
+        const pid = Number(proc.ProcessId);
         if (Number.isInteger(pid) && pid > 0) pids.push(pid);
       }
       return pids;
@@ -80,25 +87,11 @@ async function removeLockWithBackoff(filePath: string): Promise<boolean> {
   return false;
 }
 
-export async function cleanupSimChromiumHygiene(
-  simId: string,
-  authRoot = path.resolve(process.cwd(), '.wwebjs_auth'),
-): Promise<HygieneCleanupResult> {
-  const sessionDir = resolveSimSessionDir(authRoot, simId);
-  const killedPids: number[] = [];
+export async function cleanSessionLockFiles(
+  sessionDir: string,
+): Promise<{ removedLocks: string[]; errors: string[] }> {
   const removedLocks: string[] = [];
   const errors: string[] = [];
-
-  const pids = await findOrphanedSimPids(sessionDir);
-  for (const pid of pids) {
-    try {
-      process.kill(pid, 'SIGKILL');
-      killedPids.push(pid);
-    } catch (err: unknown) {
-      errors.push(`kill(${pid}): ${(err as Error).message}`);
-    }
-  }
-
   for (const lockName of LOCK_FILES) {
     const lockPath = path.join(sessionDir, lockName);
     try {
@@ -108,6 +101,37 @@ export async function cleanupSimChromiumHygiene(
       errors.push(`unlink(${lockName}): ${(err as Error).message}`);
     }
   }
+  return { removedLocks, errors };
+}
 
-  return { simId, killedPids, removedLocks, errors };
+async function killPid(pid: number): Promise<void> {
+  if (process.platform === 'win32') {
+    await execFileAsync('taskkill', ['/F', '/PID', String(pid)]);
+    return;
+  }
+  process.kill(pid, 'SIGKILL');
+}
+
+export async function cleanupSimChromiumHygiene(
+  simId: string,
+  authRoot = path.resolve(process.cwd(), '.wwebjs_auth'),
+): Promise<HygieneCleanupResult> {
+  const sessionDir = resolveSimSessionDir(authRoot, simId);
+  const killedPids: number[] = [];
+  const errors: string[] = [];
+
+  const pids = await findOrphanedSimPids(sessionDir);
+  for (const pid of pids) {
+    try {
+      await killPid(pid);
+      killedPids.push(pid);
+    } catch (err: unknown) {
+      errors.push(`kill(${pid}): ${(err as Error).message}`);
+    }
+  }
+
+  const lockRes = await cleanSessionLockFiles(sessionDir);
+  errors.push(...lockRes.errors);
+
+  return { simId, killedPids, removedLocks: lockRes.removedLocks, errors };
 }

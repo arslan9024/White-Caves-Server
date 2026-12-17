@@ -5,18 +5,28 @@
  * AEG-042 (<350 lines) | AEG-046 (Pure FP)
  */
 
-export type TuiScreenId = 'HOME' | 'FLEET' | 'PAIRING' | 'REVIEW' | 'HEALTH';
+export type TuiScreenId =
+  | 'HOME'
+  | 'FLEET'
+  | 'PAIRING'
+  | 'CAMPAIGNS'
+  | 'HYGIENE'
+  | 'BACKUPS';
 
 export type TuiActionId =
   | 'NAV_FLEET'
   | 'NAV_PAIRING'
-  | 'NAV_REVIEW'
-  | 'NAV_HEALTH'
+  | 'NAV_CAMPAIGNS'
+  | 'NAV_HYGIENE'
+  | 'NAV_BACKUPS'
   | 'RECOVER_MASTER'
   | 'RECONNECT_ALL'
   | 'REFRESH_HEALTH'
   | 'PAIR_PROMPT'
   | 'CLEAR_REVIEW'
+  | 'CLEAR_OUTPUT'
+  | 'AEGIS_HEALTH'
+  | 'CHROMIUM_HYGIENE'
   | 'BACK'
   | 'HOME'
   | 'QUIT';
@@ -39,16 +49,18 @@ export const DOUBLE_ZERO_WINDOW_MS = 350;
 
 export const KEYPAD_MENUS: Record<TuiScreenId, readonly KeypadMenuItem[]> = {
   HOME: [
-    { key: '1', label: 'Fleet Actions', action: 'NAV_FLEET', targetScreen: 'FLEET' },
-    { key: '2', label: 'SIM Pairing (8-Digit)', action: 'NAV_PAIRING', targetScreen: 'PAIRING' },
-    { key: '3', label: 'Review & Quarantine', action: 'NAV_REVIEW', targetScreen: 'REVIEW' },
-    { key: '4', label: 'Server Health', action: 'NAV_HEALTH', targetScreen: 'HEALTH' },
-    { key: '5', label: 'Recover Master Now', action: 'RECOVER_MASTER' },
-    { key: '6', label: 'Reconnect All', action: 'RECONNECT_ALL' },
-    { key: 'q', label: 'Quit Console', action: 'QUIT' },
+    { key: '1', label: 'Fleet Control', action: 'NAV_FLEET', targetScreen: 'FLEET' },
+    { key: '2', label: '8-Digit Pairing', action: 'NAV_PAIRING', targetScreen: 'PAIRING' },
+    { key: '3', label: 'Campaigns & Dispatch', action: 'NAV_CAMPAIGNS', targetScreen: 'CAMPAIGNS' },
+    { key: '4', label: 'Server & Chromium Hygiene', action: 'NAV_HYGIENE', targetScreen: 'HYGIENE' },
+    { key: '5', label: 'Backups & Quarantine', action: 'NAV_BACKUPS', targetScreen: 'BACKUPS' },
+    { key: '6', label: 'Refresh Health', action: 'REFRESH_HEALTH' },
+    { key: '7', label: 'Clear Output', action: 'CLEAR_OUTPUT' },
+    { key: '8', label: 'Aegis Health', action: 'AEGIS_HEALTH' },
+    { key: '9', label: 'Quit', action: 'QUIT' },
   ],
   FLEET: [
-    { key: '1', label: 'Recover Master SIM', action: 'RECOVER_MASTER' },
+    { key: '1', label: 'Recover Master Now', action: 'RECOVER_MASTER' },
     { key: '2', label: 'Reconnect All Disconnected', action: 'RECONNECT_ALL' },
     { key: '3', label: 'Refresh Fleet Health', action: 'REFRESH_HEALTH' },
     { key: '0', label: 'Back', action: 'BACK' },
@@ -60,14 +72,20 @@ export const KEYPAD_MENUS: Record<TuiScreenId, readonly KeypadMenuItem[]> = {
     { key: '0', label: 'Back', action: 'BACK' },
     { key: '00', label: 'Home', action: 'HOME' },
   ],
-  REVIEW: [
-    { key: '1', label: 'Clear Review / Probation', action: 'CLEAR_REVIEW' },
-    { key: '2', label: 'Refresh Review Guard', action: 'REFRESH_HEALTH' },
+  CAMPAIGNS: [
+    { key: '1', label: 'Refresh Dispatch Health', action: 'REFRESH_HEALTH' },
     { key: '0', label: 'Back', action: 'BACK' },
     { key: '00', label: 'Home', action: 'HOME' },
   ],
-  HEALTH: [
-    { key: '1', label: 'Refresh Health Snapshot', action: 'REFRESH_HEALTH' },
+  HYGIENE: [
+    { key: '1', label: 'Run Chromium Hygiene', action: 'CHROMIUM_HYGIENE' },
+    { key: '2', label: 'Aegis Health Check', action: 'AEGIS_HEALTH' },
+    { key: '0', label: 'Back', action: 'BACK' },
+    { key: '00', label: 'Home', action: 'HOME' },
+  ],
+  BACKUPS: [
+    { key: '1', label: 'Clear Review / Probation', action: 'CLEAR_REVIEW' },
+    { key: '2', label: 'Refresh Quarantine State', action: 'REFRESH_HEALTH' },
     { key: '0', label: 'Back', action: 'BACK' },
     { key: '00', label: 'Home', action: 'HOME' },
   ],

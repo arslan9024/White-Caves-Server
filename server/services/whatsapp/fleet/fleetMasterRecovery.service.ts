@@ -5,7 +5,12 @@
  * AEG-042 (<350 lines) | AEG-046 (OOP service)
  */
 
-import { cleanupSimChromiumHygiene } from './fleetChromiumHygiene.fp.js';
+import path from 'node:path';
+import {
+  cleanSessionLockFiles,
+  cleanupSimChromiumHygiene,
+  resolveSimSessionDir,
+} from './fleetChromiumHygiene.fp.js';
 import { FleetSessionQuarantineService } from './fleetSessionQuarantine.service.js';
 
 export interface MasterRecoveryDeps {
@@ -21,6 +26,7 @@ export interface MasterRecoveryOutcome {
   status: 'READY' | 'NEEDS_PAIRING' | 'FAILED';
   restoredFromSnapshot: boolean;
   quarantined: boolean;
+  lastErrorDetail?: string;
 }
 
 const MASTER_AUTH_TIMEOUT_MS = 120_000;
@@ -36,12 +42,23 @@ export class FleetMasterRecoveryService {
   }
 
   async recoverMaster(): Promise<MasterRecoveryOutcome> {
-    await cleanupSimChromiumHygiene(this.masterSimId, this.deps.authRoot);
+    const authRoot = this.deps.authRoot ?? path.resolve(process.cwd(), '.wwebjs_auth');
+    await cleanupSimChromiumHygiene(this.masterSimId, authRoot);
     const restoredFromSnapshot = await this.deps.restoreLatestSnapshot(this.masterSimId);
+    if (restoredFromSnapshot) {
+      await cleanSessionLockFiles(resolveSimSessionDir(authRoot, this.masterSimId));
+    }
 
-    const bootStatus = await this.deps.bootSim(this.masterSimId, {
-      authTimeoutMs: MASTER_AUTH_TIMEOUT_MS,
-    });
+    let bootStatus: 'READY' | 'NEEDS_PAIRING' | 'FAILED';
+    let lastErrorDetail: string | undefined;
+    try {
+      bootStatus = await this.deps.bootSim(this.masterSimId, {
+        authTimeoutMs: MASTER_AUTH_TIMEOUT_MS,
+      });
+    } catch (err: unknown) {
+      bootStatus = 'FAILED';
+      lastErrorDetail = err instanceof Error ? err.message.slice(0, 200) : String(err ?? 'Unknown error');
+    }
 
     if (bootStatus === 'NEEDS_PAIRING' || bootStatus === 'FAILED') {
       const q = await this.quarantineService.quarantineExpiredSession(
@@ -53,6 +70,7 @@ export class FleetMasterRecoveryService {
         status: 'NEEDS_PAIRING',
         restoredFromSnapshot,
         quarantined: q.quarantined,
+        ...(lastErrorDetail ? { lastErrorDetail } : {}),
       };
     }
 

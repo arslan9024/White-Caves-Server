@@ -106,6 +106,17 @@ async function runAction(action: TuiActionId): Promise<void> {
       navState = { ...navState, inputBuffer: '' };
       render();
       break;
+    case 'CLEAR_OUTPUT':
+      logs.length = 0;
+      pushLog('Output cleared.');
+      render();
+      break;
+    case 'CHROMIUM_HYGIENE':
+      await postAction('/master/recover', 'Chromium Hygiene + Recover');
+      break;
+    case 'AEGIS_HEALTH':
+      await fetchHealth();
+      break;
     case 'QUIT':
       cleanupAndExit(0);
       break;
