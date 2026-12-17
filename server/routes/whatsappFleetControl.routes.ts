@@ -137,7 +137,7 @@ router.post('/:simId/vault/verify', (req: Request, res: Response) => {
 
   res.status(200).json({
     success: true,
-    data: formatVaultVerifyResponse(simId, generationsAvailable, issues, latestVerifiedAt, backup.exists),
+    data: formatVaultVerifyResponse(sessionId, generationsAvailable, issues, latestVerifiedAt, backup.exists),
   });
 });
 

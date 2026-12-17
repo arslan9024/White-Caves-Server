@@ -206,6 +206,17 @@ export class SessionVaultService {
 
   public getVaultStatus(sessionId: string): VaultManifest & { hasGolden: boolean; hasLatest: boolean; hasPrevious: boolean } {
     const paths = buildVaultPaths(this.vaultRoot, this.quarantineRoot, sessionId);
+    if (fs.existsSync(paths.sessionVaultDir)) {
+      for (const entry of fs.readdirSync(paths.sessionVaultDir)) {
+        if (entry.endsWith('.tar.gz.tmp')) {
+          try {
+            fs.rmSync(path.join(paths.sessionVaultDir, entry), { force: true });
+          } catch {
+            // ignore locked temp file
+          }
+        }
+      }
+    }
     const manifest = this.readManifest(paths.manifestJson, sessionId);
     return {
       ...manifest,

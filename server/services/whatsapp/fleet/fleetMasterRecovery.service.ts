@@ -6,6 +6,8 @@
  */
 
 import path from 'node:path';
+import { LINDA_SESSIONS_PATH } from '../../../config/env.js';
+import { resolveFleetSessionId } from '../../../routes/whatsappFleetControl.fp.js';
 import {
   cleanSessionLockFiles,
   cleanupSimChromiumHygiene,
@@ -36,13 +38,13 @@ export class FleetMasterRecoveryService {
   private readonly quarantineService: FleetSessionQuarantineService;
 
   constructor(private readonly deps: MasterRecoveryDeps) {
-    this.masterSimId = deps.masterSimId ?? 'session-master';
+    this.masterSimId = resolveFleetSessionId(deps.masterSimId ?? 'session-master');
     this.quarantineService =
       deps.quarantineService ?? new FleetSessionQuarantineService(deps.authRoot);
   }
 
   async recoverMaster(): Promise<MasterRecoveryOutcome> {
-    const authRoot = this.deps.authRoot ?? path.resolve(process.cwd(), '.wwebjs_auth');
+    const authRoot = this.deps.authRoot ?? LINDA_SESSIONS_PATH;
     await cleanupSimChromiumHygiene(this.masterSimId, authRoot);
     const restoredFromSnapshot = await this.deps.restoreLatestSnapshot(this.masterSimId);
     if (restoredFromSnapshot) {

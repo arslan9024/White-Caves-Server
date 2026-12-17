@@ -23,16 +23,16 @@ vi.mock('../services/whatsapp/lindaPoolAccountsConfig.js', () => ({
 import { resolveFleetSessionId } from './whatsappFleetControl.fp.js';
 
 describe('resolveFleetSessionId', () => {
-  it('resolves session-master and master to session-master', () => {
-    expect(resolveFleetSessionId('session-master')).toBe('session-master');
-    expect(resolveFleetSessionId('master')).toBe('session-master');
+  it('resolves session-master and master to canonical master session key', () => {
+    expect(resolveFleetSessionId('session-master')).toBe('session-971505760056');
+    expect(resolveFleetSessionId('master')).toBe('session-971505760056');
   });
 
-  it('resolves masked and unmasked primary master suffixes to session-master', () => {
-    expect(resolveFleetSessionId('***0056')).toBe('session-master');
-    expect(resolveFleetSessionId('0056')).toBe('session-master');
-    expect(resolveFleetSessionId('971505760056')).toBe('session-master');
-    expect(resolveFleetSessionId('+971505760056')).toBe('session-master');
+  it('resolves masked and unmasked primary master suffixes to canonical master session key', () => {
+    expect(resolveFleetSessionId('***0056')).toBe('session-971505760056');
+    expect(resolveFleetSessionId('0056')).toBe('session-971505760056');
+    expect(resolveFleetSessionId('971505760056')).toBe('session-971505760056');
+    expect(resolveFleetSessionId('+971505760056')).toBe('session-971505760056');
   });
 
   it('preserves secondary SIM session IDs and formats secondary digits', () => {

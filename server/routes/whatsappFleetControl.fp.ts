@@ -23,18 +23,18 @@ import { deduplicateFleetSims } from '../services/whatsapp/fleet/fleetDeduplicat
 
 export function resolveFleetSessionId(simId: string): string {
   const trimmed = simId.trim();
+  const masterAcc = loadPoolAccountsConfig().find(
+    (acc) => acc.sessionId === 'session-master' || normalizePhoneDigits(acc.phoneNumber) === '971505760056',
+  );
+  const masterDigits = normalizePhoneDigits(masterAcc?.phoneNumber ?? '971505760056');
+  const canonicalMasterSessionId = `session-${masterDigits}`;
+
   if (trimmed === 'session-master' || trimmed === 'master') {
-    return 'session-master';
+    return canonicalMasterSessionId;
   }
   const digits = normalizePhoneDigits(trimmed);
-  if (digits) {
-    const masterAcc = loadPoolAccountsConfig().find(
-      (acc) => acc.sessionId === 'session-master' || normalizePhoneDigits(acc.phoneNumber) === '971505760056',
-    );
-    const masterDigits = normalizePhoneDigits(masterAcc?.phoneNumber ?? '971505760056');
-    if (digits === masterDigits || (digits.length === 4 && masterDigits.endsWith(digits))) {
-      return 'session-master';
-    }
+  if (digits && (digits === masterDigits || (digits.length === 4 && masterDigits.endsWith(digits)))) {
+    return canonicalMasterSessionId;
   }
   return trimmed.startsWith('session-') ? trimmed : `session-${digits}`;
 }
