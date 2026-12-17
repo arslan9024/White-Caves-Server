@@ -4,8 +4,8 @@
     "area": "DAMAC_HILLS_2",
     "areaName": "DAMAC Hills 2 (Akoya)",
     "totalUniqueOwnersCount": 7945,
-    "contactedCount": 301,
-    "pendingCount": 7644,
+    "contactedCount": 302,
+    "pendingCount": 7643,
     "status": "paused",
     "sources": {
       "googleContactsCount": 100,
@@ -18,7 +18,7 @@
         "name": "Part 1: Initial Greeting & Availability Inquiry",
         "targetStage": "STAGE_0_DISCOVERY -> STAGE_1_AVAILABILITY_CHECK",
         "totalUnits": 7945,
-        "completedUnits": 301,
+        "completedUnits": 302,
         "status": "running"
       },
       {
@@ -38,6 +38,6 @@
         "status": "paused"
       }
     ],
-    "lastUpdated": "2026-12-17T13:28:15.093Z"
+    "lastUpdated": "2026-12-17T13:45:01.788Z"
   }
 ]
