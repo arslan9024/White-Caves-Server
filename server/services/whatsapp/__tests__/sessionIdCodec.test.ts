@@ -1,0 +1,42 @@
+import { describe, expect, it } from 'vitest';
+import path from 'node:path';
+import {
+  isValidSessionId,
+  maskSessionIdForLog,
+  normalizeSessionId,
+  toClientId,
+  toSessionDir,
+} from '../sessionIdCodec.fp.js';
+
+describe('sessionIdCodec.fp', () => {
+  it('accepts session-master and numeric phone session IDs', () => {
+    expect(isValidSessionId('session-master')).toBe(true);
+    expect(isValidSessionId('session-971505760056')).toBe(true);
+    expect(isValidSessionId('sim-1')).toBe(true);
+  });
+
+  it('rejects truncated or invalid inputs such as ses', () => {
+    expect(isValidSessionId('ses')).toBe(false);
+    expect(() => normalizeSessionId('ses')).toThrow(/Invalid sessionId format/);
+    expect(() => normalizeSessionId('')).toThrow(/Invalid sessionId format/);
+  });
+
+  it('normalizes master and phone digits without truncation', () => {
+    expect(normalizeSessionId('master')).toBe('session-master');
+    expect(normalizeSessionId('session-master')).toBe('session-master');
+    expect(normalizeSessionId('971505760056')).toBe('session-971505760056');
+    expect(toClientId('session-master')).toBe('master');
+    expect(toClientId('session-971505760056')).toBe('971505760056');
+  });
+
+  it('resolves .wwebjs_auth directory paths cleanly', () => {
+    const root = path.join('/tmp', '.wwebjs_auth');
+    expect(toSessionDir(root, 'session-master')).toBe(path.join(root, 'session-master'));
+    expect(toSessionDir(root, '971505760056')).toBe(path.join(root, 'session-971505760056'));
+  });
+
+  it('masks phone digits for AEG-043-P logging', () => {
+    expect(maskSessionIdForLog('session-971505760056')).toBe('***0056');
+    expect(maskSessionIdForLog('session-master')).toBe('session-master');
+  });
+});

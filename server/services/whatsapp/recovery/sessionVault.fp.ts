@@ -54,7 +54,7 @@ export interface VaultManifest {
   latest?: SnapshotMeta;
 }
 
-const VALID_SESSION_ID_RE = /^(session-[0-9]{7,15}|sim-[1-9][0-9]?)$/;
+const VALID_SESSION_ID_RE = /^(session-master|session-[0-9]{7,15}|sim-[1-9][0-9]?)$/;
 
 /**
  * Validates sessionId to prevent path traversal attacks.
