@@ -42,6 +42,9 @@ function emitRecoveryProgress(sessionId: string, tier: RecoveryTier, status: str
   });
 }
 
+import { resolveCanonicalIdentity } from '../sessionIdentityCodec.fp.js';
+import { windowsChromeReaper } from '../windowsChromeReaper.service.js';
+
 function isExplicitLogoutError(err?: string): boolean {
   if (!err) return false;
   return /LOGOUT|UNPAIRED|logged out/i.test(err);
@@ -116,7 +119,9 @@ export class SessionRecoveryService {
 
       if (vaultStatus.hasLatest) {
         try {
-          emitRecoveryProgress(sessionId, 'TIER_2_RESTORE_LATEST', 'Restoring latest snapshot');
+          emitRecoveryProgress(sessionId, 'TIER_2_RESTORE_LATEST', 'Reaping locks & restoring latest snapshot');
+          const { canonicalFolderName } = resolveCanonicalIdentity(sessionId);
+          await windowsChromeReaper.reapAndUnlock(canonicalFolderName);
           await sessionVaultService.restoreSnapshot(sessionId, sessionDir, 'latest');
           await initFn();
           emitRecoveryProgress(sessionId, 'TIER_2_RESTORE_LATEST', 'Recovered from latest snapshot');

@@ -11,6 +11,9 @@ import {
   sortBootCandidatesMasterFirst,
   type BootCandidate,
 } from './fleetBootPolicy.fp.js';
+import { activeClientRegistry } from './activeClientRegistry.service.js';
+import { resolveCanonicalIdentity } from './sessionIdentityCodec.fp.js';
+import { windowsChromeReaper } from './windowsChromeReaper.service.js';
 
 export const BOOT_LAUNCH_TIMEOUT_MS = 60_000;
 export const PINNED_WEB_VERSION_CACHE_PATH = path.resolve(process.cwd(), '.wwebjs_cache');
@@ -88,30 +91,38 @@ export class FleetBootSemaphoreService {
       return { simId, ok: false, error: 'AUTH_EXPIRED', circuitBroken: true };
     }
 
-    while (this.activeCount >= this.maxConcurrent) {
-      await new Promise((r) => setTimeout(r, 100));
-    }
-
-    this.activeCount += 1;
-    let timer: NodeJS.Timeout | undefined;
-    try {
-      const value = await Promise.race([
-        launcher(),
-        new Promise<never>((_, reject) => {
-          timer = setTimeout(() => reject(new Error(`BOOT_TIMEOUT_${timeoutMs}ms`)), timeoutMs);
-        }),
-      ]);
-      return { simId, ok: true, value };
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : String(err);
-      if (message.includes('AUTH_EXPIRED')) {
-        this.authExpiredSims.add(simId);
+    const { canonicalSimKey, canonicalFolderName } = resolveCanonicalIdentity(simId);
+    return activeClientRegistry.coalesceBoot(canonicalSimKey, async () => {
+      while (this.activeCount >= this.maxConcurrent) {
+        await new Promise((r) => setTimeout(r, 100));
       }
-      return { simId, ok: false, error: message };
-    } finally {
-      if (timer) clearTimeout(timer);
-      this.activeCount = Math.max(0, this.activeCount - 1);
-    }
+
+      this.activeCount += 1;
+      let timer: NodeJS.Timeout | undefined;
+      try {
+        await windowsChromeReaper.reapAndUnlock(canonicalFolderName);
+        const value = await Promise.race([
+          launcher(),
+          new Promise<never>((_, reject) => {
+            timer = setTimeout(() => reject(new Error(`BOOT_TIMEOUT_${timeoutMs}ms`)), timeoutMs);
+          }),
+        ]);
+        return { simId: canonicalSimKey, ok: true, value };
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : String(err);
+        if (message.includes('AUTH_EXPIRED')) {
+          this.authExpiredSims.add(canonicalSimKey);
+        }
+        if (/browser is already running|BROWSER_LOCK_CONTENTION/i.test(message)) {
+          await windowsChromeReaper.reapAndUnlock(canonicalFolderName);
+          return { simId: canonicalSimKey, ok: false, error: 'BROWSER_LOCK_CONTENTION' };
+        }
+        return { simId: canonicalSimKey, ok: false, error: message };
+      } finally {
+        if (timer) clearTimeout(timer);
+        this.activeCount = Math.max(0, this.activeCount - 1);
+      }
+    });
   }
 
   public async bootSerialQueue<T extends BootCandidate, R>(
