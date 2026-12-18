@@ -9,63 +9,18 @@ import { asyncHandler, AppError } from '../../middleware/errorHandler.js';
 import type { AuthRequest } from '../../middleware/auth.js';
 import { prisma } from '../../database.js';
 import { sanitizeString } from '../../utils/sanitize.js';
-import { RouteRequest, db, resolveProfileCompletion } from './authCommon.js';
-import { isRoleConfirmed } from './selfServiceRolePolicy.js';
-import { resolveUserRolesPayload } from '../../utils/ssoRolesAndRedirect.fp.js';
+import { RouteRequest } from './authCommon.js';
+import { profileQueryService } from '../../services/auth/profileQuery.service.js';
 
 export const getProfileHandler = asyncHandler(async (req: RouteRequest, res: Response) => {
   const userId = req.user?.id;
   if (!userId) throw new AppError('Not authenticated', 401);
 
-  const isValidObjectId = /^[a-fA-F0-9]{24}$/.test(userId);
-  const whereClause = isValidObjectId
-    ? { id: userId }
-    : req.user?.email
-      ? { email: req.user.email }
-      : null;
-
-  if (!whereClause) throw new AppError('User not found', 404);
-
-  const user = await prisma.user.findUnique({
-    where: whereClause,
-    select: {
-      id: true,
-      email: true,
-      name: true,
-      role: true,
-      phone: true,
-      department: true,
-      photoUrl: true,
-      status: true,
-      createdAt: true,
-      passwordHash: true,
-      _count: {
-        select: {
-          leadsAssigned: true,
-          commissions: true,
-          properties: true,
-        },
-      },
-    },
-  });
-
-  if (!user) throw new AppError('User not found', 404);
-
-  const { passwordHash, ...safeUser } = user;
+  const data = await profileQueryService.getProfileByUserIdOrEmail(userId, req.user?.email);
 
   res.status(200).json({
     success: true,
-    data: {
-      ...safeUser,
-      ...resolveUserRolesPayload(user.role),
-      isRoleConfirmed: isRoleConfirmed(user.role),
-      hasPassword: Boolean(passwordHash),
-      ...resolveProfileCompletion(user),
-      twoFactorEnabled: Boolean(
-        (user as Record<string, unknown>).twoFactorEnabled ??
-          (user as Record<string, unknown>).totpEnabled
-      ),
-    },
+    data,
   });
 });
 
