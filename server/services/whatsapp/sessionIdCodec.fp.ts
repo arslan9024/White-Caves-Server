@@ -7,7 +7,18 @@
 import path from 'node:path';
 
 export const MASTER_SESSION_ID = 'session-master' as const;
+const DEFAULT_MASTER_DIGITS = '971505760056';
 const VALID_SESSION_ID_RE = /^(session-master|session-[0-9]{7,15}|session-[a-z0-9_-]{4,40}|sim-[1-9][0-9]?)$/;
+
+export function getCanonicalMasterDigits(): string {
+  const raw = (
+    process.env.WHATSAPP_MASTER_PHONE ||
+    process.env.LINDA_MASTER_PHONE ||
+    process.env.MASTER_WA_PHONE ||
+    DEFAULT_MASTER_DIGITS
+  ).replace(/\D/g, '');
+  return raw.length >= 7 && raw.length <= 15 ? raw : DEFAULT_MASTER_DIGITS;
+}
 
 /**
  * Validates canonical WhatsApp sessionId values (`session-master`, `session-<digits>`, `sim-<n>`).
@@ -17,15 +28,17 @@ export function isValidSessionId(sessionId: string): boolean {
 }
 
 /**
- * Normalizes raw SIM/session identifiers into canonical `sessionId` without slicing.
+ * Normalizes raw SIM/session identifiers into canonical `session-<digits>` without slicing.
+ * Maps `master` / `session-master` canonically to `session-<masterE164Digits>`.
  */
-export function normalizeSessionId(raw: string): string {
+export function normalizeSessionId(raw: string, masterDigits = getCanonicalMasterDigits()): string {
   const trimmed = raw.trim();
   if (!trimmed) {
     throw new Error('Invalid sessionId format: empty');
   }
-  if (trimmed === 'master' || trimmed === MASTER_SESSION_ID) {
-    return MASTER_SESSION_ID;
+  const lower = trimmed.toLowerCase();
+  if (lower === 'master' || lower === MASTER_SESSION_ID || lower === '***0056' || lower === 'session-***0056') {
+    return `session-${masterDigits}`;
   }
   if (isValidSessionId(trimmed)) {
     return trimmed;

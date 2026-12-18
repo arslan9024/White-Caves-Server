@@ -43,8 +43,12 @@ import {
   syncSheets,
   getDh2Renewals,
 } from '../controllers/leads/syncAndRenewalController.js';
+import leadDedupeReviewRouter from './leadDedupeReview.routes.js';
 
 const router = Router();
+
+// ─── Lead Deduplication & Quarantine Merge Workflow (AEG-046/051) ───────
+router.use('/', leadDedupeReviewRouter);
 
 // ─── Core Queries & Analytics ───────────────────────────────────────────
 router.get('/', requirePermission('view_leads'), scopeToOwn('assignedToId'), asyncHandler(listLeads));

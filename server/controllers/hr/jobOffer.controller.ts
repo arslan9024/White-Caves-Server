@@ -62,7 +62,7 @@ export class JobOfferController {
 
   public getById = async (req: Request, res: Response): Promise<void> => {
     try {
-      const offer = await this.offerService.getOfferById(req.params.id);
+      const offer = await this.offerService.getOfferById(String(req.params.id));
       if (!offer) {
         res.status(404).json({ success: false, error: 'Job offer not found' });
         return;
@@ -107,7 +107,7 @@ export class JobOfferController {
 
   public update = async (req: Request, res: Response): Promise<void> => {
     try {
-      const updated = await this.offerService.updateDraft(req.params.id, req.body ?? {});
+      const updated = await this.offerService.updateDraft(String(req.params.id), req.body ?? {});
       res.status(200).json({ success: true, data: updated });
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Failed to update job offer';
@@ -122,7 +122,7 @@ export class JobOfferController {
         res.status(400).json({ success: false, error: 'action is required' });
         return;
       }
-      const result = await this.offerService.transitionOffer(req.params.id, action, req.user?.id);
+      const result = await this.offerService.transitionOffer(String(req.params.id), action, req.user?.id);
       res.status(200).json({ success: true, data: result });
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Failed to transition job offer';
@@ -132,7 +132,7 @@ export class JobOfferController {
 
   public downloadPdf = async (req: Request, res: Response): Promise<void> => {
     try {
-      const record = await this.offerService.getOfferById(req.params.id);
+      const record = await this.offerService.getOfferById(String(req.params.id));
       if (!record) {
         res.status(404).json({ success: false, error: 'Job offer not found' });
         return;

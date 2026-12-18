@@ -34,6 +34,8 @@ export interface FleetBootSimEntry extends FleetSimSortable {
   simId: string;
   phoneNumber: string;
   isActive?: boolean;
+  underReview?: boolean;
+  status?: string;
 }
 
 export interface FleetBootProgressEvent {
@@ -199,7 +201,9 @@ export class FleetBootOrchestratorService {
     let needsPairing = 0;
 
     try {
-      const activeSims = (await this.deps.listActiveSims()).filter((s) => s.isActive !== false);
+      const activeSims = (await this.deps.listActiveSims()).filter(
+        (s) => s.isActive !== false && !s.underReview && s.status !== 'UNDER_REVIEW',
+      );
       const ordered = sortFleetSimsMasterFirst(activeSims);
       log.info(`Starting Master-First fleet auto-reconnect for ${ordered.length} SIM(s)`);
 

@@ -82,7 +82,7 @@ export class PairingHandshakeService {
     const onAuthenticatedOrReady = () => {
       if (handoffStarted) return;
       handoffStarted = true;
-      verifyAuthBackupSnapshot(`session-${simId}`);
+      verifyAuthBackupSnapshot(simId.startsWith('session-') ? simId : `session-${simId}`);
       const readyPayload: PairingHandshakeResult = {
         simId,
         status: 'READY',

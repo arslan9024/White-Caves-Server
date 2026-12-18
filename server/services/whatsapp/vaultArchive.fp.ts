@@ -26,6 +26,22 @@ export interface VaultWarmupResult {
 
 const ARCHIVE_FILENAME = 'latest.tar.gz';
 const CHECKSUM_FILENAME = 'latest.sha256';
+const MANIFEST_FILENAME = 'vault.manifest.json';
+
+const TAR_EXCLUDES = [
+  '--exclude=Singleton*',
+  '--exclude=LOCK',
+  '--exclude=Cache',
+  '--exclude=Cache/*',
+] as const;
+
+export interface VaultManifest {
+  readonly sessionId: string;
+  readonly archive: string;
+  readonly sha256: string;
+  readonly sizeBytes: number;
+  readonly capturedAtIso: string;
+}
 
 function computeSha256(filePath: string): string {
   const hash = crypto.createHash('sha256');
@@ -77,19 +93,36 @@ export function captureAtomicVaultSnapshot(sourceDir: string, vaultDir: string):
   fs.mkdirSync(vaultDir, { recursive: true });
   const tmpArchive = path.join(vaultDir, `${ARCHIVE_FILENAME}.tmp`);
   const tmpChecksum = path.join(vaultDir, `${CHECKSUM_FILENAME}.tmp`);
+  const tmpManifest = path.join(vaultDir, `${MANIFEST_FILENAME}.tmp`);
   const finalArchive = path.join(vaultDir, ARCHIVE_FILENAME);
   const finalChecksum = path.join(vaultDir, CHECKSUM_FILENAME);
+  const finalManifest = path.join(vaultDir, MANIFEST_FILENAME);
 
-  execFileSync('tar', ['-czf', tmpArchive, '-C', path.dirname(sourceDir), path.basename(sourceDir)], {
-    stdio: 'ignore',
-    timeout: 30_000,
-  });
+  execFileSync(
+    'tar',
+    [...TAR_EXCLUDES, '-czf', tmpArchive, '-C', path.dirname(sourceDir), path.basename(sourceDir)],
+    {
+      stdio: 'ignore',
+      timeout: 30_000,
+    },
+  );
 
   const digest = computeSha256(tmpArchive);
+  const sizeBytes = fs.statSync(tmpArchive).size;
+  const manifest: VaultManifest = {
+    sessionId: path.basename(sourceDir),
+    archive: ARCHIVE_FILENAME,
+    sha256: digest,
+    sizeBytes,
+    capturedAtIso: new Date().toISOString(),
+  };
+
   fs.writeFileSync(tmpChecksum, `${digest}  ${ARCHIVE_FILENAME}\n`, 'utf8');
+  fs.writeFileSync(tmpManifest, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
 
   fs.renameSync(tmpArchive, finalArchive);
   fs.renameSync(tmpChecksum, finalChecksum);
+  fs.renameSync(tmpManifest, finalManifest);
 }
 
 export function resolveVaultOrWarmupSeed(

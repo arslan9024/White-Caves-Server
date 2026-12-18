@@ -4,11 +4,17 @@
  * AEG-043-P (masked identifiers)
  */
 
+import path from 'node:path';
 import { Router, type Request, type Response } from 'express';
 import { loadPoolAccountsConfig } from '../services/whatsapp/lindaPoolAccountsConfig.js';
 import { pairingHandshakeService } from '../services/whatsapp/pairingHandshake.service.js';
 import { mapPairingError, validatePairingPayload } from '../services/whatsapp/pairingPayload.fp.js';
-import { resolveCanonicalSimId } from '../services/whatsapp/sessionIdCodec.fp.js';
+import {
+  getCanonicalMasterDigits,
+  resolveCanonicalSimId,
+  toSessionDir,
+} from '../services/whatsapp/sessionIdCodec.fp.js';
+import { captureAtomicVaultSnapshot } from '../services/whatsapp/vaultArchive.fp.js';
 import { getSocketServer } from '../services/socketServer.js';
 import { fleetTelemetryBroadcaster } from '../services/whatsapp/fleet/fleetTelemetryBroadcaster.service.js';
 import type { FleetReconnectQueueService } from '../services/whatsapp/fleet/fleetReconnectQueue.service.js';
@@ -38,13 +44,13 @@ const handleFleetPairOrReconnect = async (req: Request, res: Response): Promise<
     });
     return;
   }
-  const simId =
-    rawSimId === '***0056' || rawSimId === 'master' ? 'session-master' : (resolved ?? rawSimId);
+  const masterDigits = getCanonicalMasterDigits();
+  const simId = resolved ?? rawSimId;
   const rawBodyPhone = typeof req.body?.phone === 'string' ? req.body.phone.trim() : '';
   const resolvedPhone =
     rawBodyPhone ||
-    (simId === 'session-master' || simId.endsWith('0056')
-      ? (process.env.WHATSAPP_MASTER_PHONE || process.env.LINDA_MASTER_PHONE || '971505760056')
+    (simId === `session-${masterDigits}` || simId === 'session-master' || simId.endsWith('0056')
+      ? masterDigits
       : undefined);
 
   const validation = validatePairingPayload({
@@ -76,14 +82,28 @@ const handleFleetPairOrReconnect = async (req: Request, res: Response): Promise<
           (io as unknown as { emit?: (ev: string, data: unknown) => void })?.emit?.(event, payload);
         },
         onPairedReady: async (pairedSimId) => {
-          const pool = lindaMultiSimPool as unknown as {
-            clearSimErrorCooldown?: (id: string) => void;
-            reconnectSim?: (id: string) => Promise<{ status?: string }>;
-          };
-          pool.clearSimErrorCooldown?.(pairedSimId);
-          if (pool.reconnectSim) {
-            await fleetBootSemaphore.acquireAndLaunch(pairedSimId, () => pool.reconnectSim!(pairedSimId));
+          const canonicalId = resolveCanonicalSimId(pairedSimId, fleetIds, masterDigits) ?? pairedSimId;
+          lindaMultiSimPool.clearSimErrorCooldown(canonicalId);
+          await fleetBootSemaphore.acquireAndLaunch(canonicalId, () =>
+            lindaMultiSimPool.connectAccount(canonicalId),
+          );
+          try {
+            const authRoot = path.resolve(process.cwd(), process.env.LINDA_SESSIONS_PATH || '.wwebjs_auth');
+            const vaultRoot = path.resolve(process.cwd(), process.env.LINDA_VAULT_PATH || '.linda-vault');
+            const sourceDir = toSessionDir(authRoot, canonicalId);
+            const vaultDir = path.join(vaultRoot, path.basename(sourceDir));
+            captureAtomicVaultSnapshot(sourceDir, vaultDir);
+          } catch {
+            // Non-fatal: vault snapshot failure must not block READY promotion
           }
+          (io as unknown as { emit?: (ev: string, data: unknown) => void })?.emit?.(
+            'whatsapp:fleet:update',
+            {
+              sessionId: maskPhoneLast4(canonicalId),
+              state: 'READY',
+              timestamp: new Date().toISOString(),
+            },
+          );
           fleetTelemetryBroadcaster.emitFleetHealth(buildCurrentFleetEntries(), true);
         },
       });

@@ -21,17 +21,17 @@ describe('sessionIdCodec.fp', () => {
     expect(() => normalizeSessionId('')).toThrow(/Invalid sessionId format/);
   });
 
-  it('normalizes master and phone digits without truncation', () => {
-    expect(normalizeSessionId('master')).toBe('session-master');
-    expect(normalizeSessionId('session-master')).toBe('session-master');
+  it('normalizes master and phone digits canonically without truncation', () => {
+    expect(normalizeSessionId('master')).toBe('session-971505760056');
+    expect(normalizeSessionId('session-master')).toBe('session-971505760056');
     expect(normalizeSessionId('971505760056')).toBe('session-971505760056');
-    expect(toClientId('session-master')).toBe('master');
-    expect(toClientId('session-971505760056')).toBe('971505760056');
+    expect(toClientId('session-master')).toBe('971505760056');
+    expect(toClientId('971505760056')).toBe('971505760056');
   });
 
-  it('resolves .wwebjs_auth directory paths cleanly', () => {
+  it('resolves .wwebjs_auth directory paths canonically (never session-master)', () => {
     const root = path.join('/tmp', '.wwebjs_auth');
-    expect(toSessionDir(root, 'session-master')).toBe(path.join(root, 'session-master'));
+    expect(toSessionDir(root, 'session-master')).toBe(path.join(root, 'session-971505760056'));
     expect(toSessionDir(root, '971505760056')).toBe(path.join(root, 'session-971505760056'));
   });
 
