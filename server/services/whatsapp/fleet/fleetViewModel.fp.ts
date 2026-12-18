@@ -6,6 +6,10 @@
  */
 
 import type { FleetSimHealthEntry, FleetSimStatus } from './fleetTelemetryPayload.fp.js';
+import {
+  resolveFleetDispatchStatus,
+  type FleetDispatchMode,
+} from './fleetDispatchMode.fp.js';
 
 export type FleetBadgeTone = 'emerald' | 'sky' | 'amber' | 'rose' | 'indigo' | 'slate';
 
@@ -23,6 +27,9 @@ export interface FleetSimViewModel extends FleetSimHealthEntry {
   retryAfterSeconds: number | null;
   syncProgress: number | null;
   pairingCode?: string | null;
+  dispatchMode: FleetDispatchMode;
+  nextDispatchWindowIso: string;
+  nextDispatchWindowLabel: string;
 }
 
 export interface FleetSummaryViewModel {
@@ -153,6 +160,11 @@ export function buildFleetViewModel(
     const master = isPrimaryMasterSim(entry);
     const pres = deriveSimPresentation(entry.status);
     const isLocked = entry.status === 'UNDER_REVIEW';
+    const dispatch = resolveFleetDispatchStatus(
+      entry.status === 'READY',
+      isLocked,
+      new Date(nowMs),
+    );
     return {
       ...entry,
       isPrimaryMaster: master,
@@ -166,6 +178,9 @@ export function buildFleetViewModel(
       retryAfterSeconds: computeRetryAfterSeconds(entry.cooldownUntil, nowMs),
       syncProgress: typeof entry.syncProgress === 'number' ? entry.syncProgress : null,
       pairingCode: entry.pairingCode ?? null,
+      dispatchMode: dispatch.mode,
+      nextDispatchWindowIso: dispatch.nextDispatchWindowIso,
+      nextDispatchWindowLabel: dispatch.nextDispatchWindowLabel,
     };
   });
 

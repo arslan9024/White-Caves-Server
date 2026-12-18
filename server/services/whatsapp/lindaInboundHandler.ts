@@ -11,6 +11,8 @@ import {
 import { OutboundIdempotencyGuard } from '../nina/leadToDealPipeline.js';
 import { InboundMessageDeduplicator } from './inboundDeduplicator.js';
 import { buildUnifiedLeadContext } from '../nina/predictive/crossChannelContext.service.js';
+import { evaluateLindaOutreachSchedule } from './campaigns/lindaOutreachScheduleGuard.fp.js';
+import { offHoursInboundQueueService } from './offHoursInboundQueue.service.js';
 
 const logger = createLogger('LindaInboundHandler');
 const inboundReplyIdempotencyGuard = new OutboundIdempotencyGuard();
@@ -145,12 +147,13 @@ export async function handleInboundWhatsAppMessage(
       const { classifyInboundLandlordReply } = await import('./dh2InboundReplyClassifier.js');
       const classified = classifyInboundLandlordReply(body);
       const phoneDigits = String(senderPhone || fromPhone || '').replace(/\D/g, '');
+      const scheduleDecision = evaluateLindaOutreachSchedule();
       const ninaDecision = evaluateNinaConversationRules({
         phoneDigits,
         step: 'DISCOVERY',
         alreadySentThisMessage: inboundReplyIdempotencyGuard.hasSent(phoneDigits, 'identity_query'),
         isDncSuppressed: false,
-        withinQuietHours: false,
+        withinQuietHours: !scheduleDecision.allowed,
         isAuthorizedSender: isPrimaryMasterAccount(account),
         inboundText: body,
       });
@@ -204,7 +207,25 @@ export async function handleInboundWhatsAppMessage(
       }
 
       // Handle IDENTITY_QUERY: reply strictly with locked identity text without leaking extra details
+      // During Asia/Dubai GST curfew, queue the reply for the next 08:00 / 15:00 GST window instead of sending at night.
       if (classified.category === 'IDENTITY_QUERY' && classified.autoReplyText) {
+        if (!scheduleDecision.allowed) {
+          const queued = offHoursInboundQueueService.enqueue({
+            simId: account.id,
+            recipientJid: fromPhone,
+            inboundBody: body,
+            replyText: classified.autoReplyText,
+            category: classified.category,
+            messageId,
+          });
+          return {
+            handledByIdentityClassifier: true,
+            queuedForNextWindow: true,
+            scheduledForIso: queued.item.scheduledForIso,
+            category: classified.category,
+          };
+        }
+
         logger.info(`[DH2 Identity Query] Landlord asked who this is. Sending locked identity reply.`);
         const engine = (this ?? lindaMultiSimPool)?.getEngineForAccount?.(account);
         if (
