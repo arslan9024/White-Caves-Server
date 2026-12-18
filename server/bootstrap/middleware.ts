@@ -112,7 +112,15 @@ export function configureMiddleware(app: Express, runtime: ServerRuntime): void 
   app.use(compression());
 
   // Static files for uploads
-  app.use('/uploads', express.static(path.join(process.cwd(), 'server', 'public', 'uploads')));
+  app.use(
+    '/uploads',
+    express.static(path.join(process.cwd(), 'server', 'public', 'uploads'), {
+      maxAge: '7d',
+      setHeaders: (res) => {
+        res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+      },
+    })
+  );
 
   // Request logging
   app.use((req: Request, res: Response, next: NextFunction) => {
