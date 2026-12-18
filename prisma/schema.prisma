@@ -1894,6 +1894,8 @@ model Job {
   experience_years Int?
   status           String   @default("open") // open, closed, on_hold
   source           String? // linkedin, internal, job_board
+  employment_type  String? // full_time, part_time, contract
+  legacyJobPostingId String?
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 
@@ -1914,6 +1916,7 @@ model Candidate {
   last_name    String?
   location     String?
   linkedin_url String?
+  rera_brn     String?
   resume_url   String?
   resume_text  String?
   source       String? // linkedin, indeed, manual_upload, etc.
@@ -1947,6 +1950,8 @@ model Application {
   status       String   @default("applied") // applied, screening, interview, offer, hired, rejected
   applied_at   DateTime @default(now())
   notes        String?
+  cover_letter String?
+  legacyJobApplicationId String?
 
   // WhatsApp Integration
   whatsapp_sent    Boolean   @default(false)
@@ -3358,6 +3363,79 @@ model Stakeholder {
   @@index([propertyId])
   @@index([dealId])
 }
+
+// ─── FLOOR 3 HR: EMPLOYMENT JOB OFFER ENGINE ────────────────────────────
+
+enum JobOfferStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  SENT
+  ACCEPTED
+  DECLINED
+  EXPIRED
+  WITHDRAWN
+}
+
+enum RemunerationModel {
+  COMMISSION_ONLY
+  BASIC_PLUS_COMMISSION
+}
+
+enum CommissionMode {
+  PROGRESSIVE
+  FLAT
+}
+
+model JobOffer {
+  id                      String            @id @default(auto()) @map("_id") @db.ObjectId
+  offerCode               String            @unique
+  candidateId             String?
+  applicationId           String?
+  applicantFullName       String
+  applicantEmail          String
+  applicantPhone          String
+  applicantVisaType       String?
+  applicantVisaExpiry     DateTime?
+  companyName             String            @default("White Caves Real Estate LLC")
+  officeLocation          String            @default("Office D-72, El Shaye - 4 Building, Deira, Dubai, UAE")
+  positionTitle           String
+  jobRole                 String
+  hiringDepartmentCode    String            @default("DEPT-05")
+  hiringDivisionCode      String            @default("DIV-05-2")
+  recruitingDivisionCode  String            @default("DIV-03-1")
+  workLocation            String            @default("Dubai, UAE")
+  remunerationModel       RemunerationModel @default(COMMISSION_ONLY)
+  basicSalaryAed          Float?
+  commissionMode          CommissionMode    @default(PROGRESSIVE)
+  commissionSlabs         Json
+  commissionRuleId        String?           @db.ObjectId
+  workSupport             Json
+  probationMonths         Int               @default(6)
+  sponsorshipReviewMonths Int               @default(12)
+  annualLeaveRule         Json
+  proposedJoiningDate     DateTime
+  workingSchedule         Json
+  postProbationRewards    String[]
+  reviewCriteria          String[]
+  status                  JobOfferStatus    @default(DRAFT)
+  customNotes             String?
+  generatedTaskCodes      String[]
+  createdByUserId         String?
+  approvedByUserId        String?
+  approvedAt              DateTime?
+  sentAt                  DateTime?
+  respondedAt             DateTime?
+  createdAt               DateTime          @default(now())
+  updatedAt               DateTime          @updatedAt
+
+  @@index([status])
+  @@index([applicantEmail])
+  @@index([createdAt])
+  @@index([candidateId])
+  @@index([hiringDepartmentCode])
+}
+
 
 
 

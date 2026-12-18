@@ -18,6 +18,8 @@ export const SENSITIVE_AEG043_FIELDS = [
   'landlordPhone',
   'landlordEmail',
   'landlordName',
+  'applicantPhone',
+  'applicantEmail',
 ] as const;
 
 export function maskSensitiveValue(value: unknown): string {
@@ -29,6 +31,17 @@ export function maskSensitiveValue(value: unknown): string {
 
 export function maskPhoneContact(value: unknown): string {
   return maskSensitiveValue(value);
+}
+
+export function maskEmailContact(value: unknown): string {
+  if (value === null || value === undefined) return '[MASKED]';
+  const str = String(value).trim();
+  const atIndex = str.indexOf('@');
+  if (atIndex <= 0) return maskSensitiveValue(str);
+  const local = str.slice(0, atIndex);
+  const domain = str.slice(atIndex);
+  const visible = local.length <= 2 ? local.slice(0, 1) : local.slice(0, 2);
+  return `${visible}***${domain}`;
 }
 
 export function sanitizePublicPayload<T>(payload: T, depth = 0): T {

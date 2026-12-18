@@ -82,6 +82,7 @@ import v1DocumentsRoutes from './v1Documents.js';
 import v1TasksRoutes from './v1Tasks.js';
 import v1AiAssistantsRoutes from './v1AiAssistants.js';
 import jobApplicationsRoutes from './jobApplications.js';
+import hrOffersRoutes from './hrOffers.routes.js';
 import contractsRoutes from './contracts.js';
 import appointmentsRoutes from './appointments.js';
 import mortgageRoutes from './mortgage.js';
@@ -329,6 +330,9 @@ export function mountDomainRoutes(app: Express): void {
 
   // Job Applications API
   app.use('/api/job-applications', jobApplicationsRoutes);
+
+  // Floor 3 HR Job Offer Engine API (AEG-042 / AEG-051)
+  app.use('/api/hr/offers', authMiddleware, hrOffersRoutes);
 
   // Appointments API — full CRUD via appointments router
   app.use('/api/appointments', authMiddleware, appointmentsRoutes);

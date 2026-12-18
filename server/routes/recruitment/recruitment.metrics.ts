@@ -227,10 +227,10 @@ export function buildOnboardingChecklist(candidate: any, job: any, startDate: an
     'Candidate';
   return {
     candidate_name: fullName,
-    company_name: 'White Caves Real Estate',
+    company_name: 'White Caves Real Estate LLC',
     job_title: job.title,
     start_date: startDate,
-    buddy_name: 'Sarah Johnson',
+    buddy_name: 'Assigned Floor 3 HR Buddy',
     training_modules: [
       'HR Orientation',
       'CRM Access Setup',

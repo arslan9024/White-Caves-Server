@@ -7,6 +7,7 @@
 import { PrismaClient } from '@prisma/client';
 import { CandidateScoringService } from '../../services/CandidateScoringService.js';
 import MessageTemplateService from '../../services/MessageTemplateService.js';
+import { maskEmailContact, maskPhoneContact } from '../../middleware/privacySanitizer.fp.js';
 
 const defaultAuditLogger = (eventType: any, payload: any) => {
   console.log(`[RecruitmentAudit] ${eventType}`, payload);
@@ -44,6 +45,19 @@ export function __resetRecruitmentTestDeps() {
 
 export function logRecruitmentAudit(req: any, eventType: any, payload: Record<string, any> = {}) {
   try {
+    const maskedPayload = { ...payload };
+    if (typeof maskedPayload.email === 'string') {
+      maskedPayload.email = maskEmailContact(maskedPayload.email);
+    }
+    if (typeof maskedPayload.applicantEmail === 'string') {
+      maskedPayload.applicantEmail = maskEmailContact(maskedPayload.applicantEmail);
+    }
+    if (typeof maskedPayload.phone === 'string') {
+      maskedPayload.phone = maskPhoneContact(maskedPayload.phone);
+    }
+    if (typeof maskedPayload.applicantPhone === 'string') {
+      maskedPayload.applicantPhone = maskPhoneContact(maskedPayload.applicantPhone);
+    }
     ctx.auditLogger(eventType, {
       at: new Date().toISOString(),
       actor_role:
@@ -51,7 +65,7 @@ export function logRecruitmentAudit(req: any, eventType: any, payload: Record<st
       actor_id: req.user?.id || req.headers['x-user-id'] || null,
       route: req.originalUrl,
       method: req.method,
-      ...payload,
+      ...maskedPayload,
     });
   } catch (auditError: any) {
     console.warn('Recruitment audit logging failed:', auditError.message);
