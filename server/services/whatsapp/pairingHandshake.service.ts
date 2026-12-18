@@ -2,6 +2,7 @@
 import { EventEmitter } from 'node:events';
 import { verifyAuthBackupSnapshot } from './recovery/authBackupVerifier.fp.js';
 import { SessionTeardownService, type ActiveClientHandle } from './sessionTeardown.service.js';
+import { toClientId } from './sessionIdCodec.fp.js';
 import {
   mapPairingError,
   maskPhoneNumber,
@@ -60,8 +61,13 @@ export class PairingHandshakeService {
     const wwjs = await import('whatsapp-web.js');
     const { Client, LocalAuth } = (wwjs as unknown as { default?: typeof wwjs }).default ?? wwjs;
 
+    const rawClientId = toClientId(simId);
+    const clientId = /^[a-zA-Z0-9_-]+$/.test(rawClientId)
+      ? rawClientId
+      : digits.replace(/\D/g, '') || 'master';
+
     const client = new Client({
-      authStrategy: new LocalAuth({ clientId: simId, dataPath: this.authBaseDir }),
+      authStrategy: new LocalAuth({ clientId, dataPath: this.authBaseDir }),
       authTimeoutMs: PAIRING_AUTH_TIMEOUT_MS,
       puppeteer: {
         headless: true,
