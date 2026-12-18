@@ -173,6 +173,7 @@ export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1
         reason: jidGate.reason ?? 'invalid_uae_mobile_format',
         timestampIso: new Date().toISOString(),
       });
+      saveSentLedger(ledger, sentLogPath);
       continue;
     }
     const cleanTo = jidGate.normalizedDigits;

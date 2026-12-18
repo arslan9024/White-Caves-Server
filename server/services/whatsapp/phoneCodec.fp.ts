@@ -4,36 +4,16 @@
  * Zero I/O imports.
  */
 
-export const UAE_COUNTRY_CODE = '971';
+import { DEFAULT_COUNTRY_CODE, toE164Digits } from '../../../shared/phone/index.js';
+
+export const UAE_COUNTRY_CODE = DEFAULT_COUNTRY_CODE;
 
 /**
  * Normalizes a raw phone string into E.164 digits without leading '+'.
- * Handles UAE local formats (05X... -> 9715X..., 00971... -> 971...).
+ * Delegates to canonical shared/phone/phoneNormalizer.fp.ts.
  */
 export function normalizePhoneToE164Digits(rawPhone: string): string {
-  const trimmed = String(rawPhone || '').trim();
-  if (!trimmed) return '';
-
-  // Strip everything except digits
-  let digits = trimmed.replace(/\D/g, '');
-  if (!digits) return '';
-
-  // Strip international 00 prefix
-  if (digits.startsWith('00')) {
-    digits = digits.slice(2);
-  }
-
-  // UAE local mobile/landline: 05XXXXXXXX or 04XXXXXXX -> 9715XXXXXXXX
-  if (digits.startsWith('0') && digits.length >= 9 && digits.length <= 10) {
-    digits = `${UAE_COUNTRY_CODE}${digits.slice(1)}`;
-  }
-
-  // Bare 9-digit UAE mobile starting with 5: 5XXXXXXXX -> 9715XXXXXXXX
-  if (digits.length === 9 && digits.startsWith('5')) {
-    digits = `${UAE_COUNTRY_CODE}${digits}`;
-  }
-
-  return digits;
+  return toE164Digits(rawPhone) ?? '';
 }
 
 /**

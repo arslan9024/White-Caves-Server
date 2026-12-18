@@ -133,23 +133,14 @@ export const encodeView = (raw: string | number | null | undefined): number =>
 export const encodeResponseStatus = (raw: string | number | null | undefined): number =>
   encodeFromIndex(raw, RESPONSE_INDEX, RESPONSE_STATUS_CODES);
 
+import { toE164 } from '../phone/phoneNormalizer.fp.js';
+
 /**
  * Normalizes UAE / international phone numbers to E.164 (+971...).
- * Returns null if input has fewer than 7 digits.
+ * Delegates to canonical shared/phone/phoneNormalizer.fp.ts.
  */
 export function normalizePhoneE164(raw: string | null | undefined, defaultCountryCode = '971'): string | null {
-  if (!raw) return null;
-  const digits = String(raw).replace(/[^\d+]/g, '');
-  if (!digits) return null;
-  if (digits.startsWith('+')) {
-    return digits.length >= 8 ? digits : null;
-  }
-  const stripped = digits.replace(/^0+/, '');
-  if (stripped.length < 7) return null;
-  if (stripped.startsWith(defaultCountryCode) && stripped.length >= 11) {
-    return `+${stripped}`;
-  }
-  return `+${defaultCountryCode}${stripped}`;
+  return toE164(raw, defaultCountryCode);
 }
 
 export interface RawPropertyRecord {

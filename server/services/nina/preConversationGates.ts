@@ -16,12 +16,12 @@ import { createLogger } from '../../utils/logger.js';
 import { isFridayPrayerPause } from '../whatsapp/anti-ban/index.js';
 import { isPhoneSuppressed } from '../whatsapp/dh2OutreachGovernanceService.js';
 import {
-  guessBestUaeMobileDigits,
+  classifyPhoneTarget,
   isLidJid,
-  maskJidForLog,
-  parseNinaTarget,
-  toWhatsappNetJid,
-} from './ninaJidCodec.fp.js';
+  maskPhoneForLog as maskJidForLog,
+  toWhatsAppJid,
+} from '../../../shared/phone/index.js';
+import { guessBestUaeMobileDigits } from './ninaJidCodec.fp.js';
 import { ninaIdentityResolver } from './ninaIdentityResolver.service.js';
 import {
   inspectLiveFleetHistoryBeforeSend,
@@ -119,12 +119,16 @@ export async function validateAndNormalizeUaeJid(
     targetPhone = resolved;
   }
 
-  const parsed = parseNinaTarget(targetPhone);
-  if (parsed.kind === 'INVALID' || parsed.kind === 'GROUP_JID' || !parsed.rawDigits) {
-    return recordGateBlock('validateAndNormalizeUaeJid', targetPhone, 'invalid_uae_mobile_format');
+  const validated = classifyPhoneTarget(targetPhone);
+  if (!validated.isWhatsappCallable || !validated.digits) {
+    const reason =
+      validated.classification === 'UAE_LANDLINE'
+        ? 'uae_landline_not_mobile'
+        : 'invalid_uae_mobile_format';
+    return recordGateBlock('validateAndNormalizeUaeJid', targetPhone, reason);
   }
-  const digits = parsed.rawDigits;
-  const jid = toWhatsappNetJid(digits);
+  const digits = validated.digits;
+  const jid = validated.whatsappNetJid ?? toWhatsAppJid(digits, '@s.whatsapp.net') ?? `${digits}@s.whatsapp.net`;
   if (onWhatsAppCheck) {
     const registered = await onWhatsAppCheck(jid).catch(() => true);
     if (!registered) {
