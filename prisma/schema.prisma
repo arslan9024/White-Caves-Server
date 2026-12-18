@@ -3420,6 +3420,8 @@ model JobOffer {
   reviewCriteria          String[]
   status                  JobOfferStatus    @default(DRAFT)
   customNotes             String?
+  acceptanceToken         String?           @unique
+  acceptanceTokenExpiresAt DateTime?
   generatedTaskCodes      String[]
   createdByUserId         String?
   approvedByUserId        String?

@@ -186,7 +186,7 @@ export function calculateProgressiveSlabPayout(
 
   for (let i = 0; i < slabs.length; i += 1) {
     const tier = slabs[i];
-    const lowerBound = i === 0 ? 0 : slabs[i - 1].maxAed ?? tier.minAed - 1;
+    const lowerBound = i === 0 ? 0 : (slabs[i - 1].maxAed ?? tier.minAed - 1);
     if (validGross <= lowerBound) break;
 
     const upperBound = tier.maxAed === null ? validGross : Math.min(validGross, tier.maxAed);
@@ -209,7 +209,8 @@ export function calculateProgressiveSlabPayout(
   }
 
   const houseShareAed = roundAed(validGross - totalAgentPayout);
-  const effectiveAgentPercent = validGross > 0 ? roundAed((totalAgentPayout / validGross) * 100) : 0;
+  const effectiveAgentPercent =
+    validGross > 0 ? roundAed((totalAgentPayout / validGross) * 100) : 0;
 
   return {
     grossGciAed: validGross,

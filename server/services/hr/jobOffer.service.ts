@@ -39,6 +39,7 @@ import {
   resolveTransitionTarget,
 } from './offerLifecycle.fp.js';
 import { stripForbiddenBrands } from './offerLetterTemplate.fp.js';
+import { computeTokenExpiry, generateAcceptanceToken } from './offerToken.fp.js';
 import { OnboardingTaskService } from './onboardingTask.service.js';
 
 export class JobOfferService {
@@ -257,7 +258,11 @@ export class JobOfferService {
           approvedByUserId: actorUserId ?? null,
           approvedAt: now,
         }),
-        ...(check.targetStatus === 'SENT' && { sentAt: now }),
+        ...(check.targetStatus === 'SENT' && {
+          sentAt: now,
+          acceptanceToken: existing.acceptanceToken ?? generateAcceptanceToken(),
+          acceptanceTokenExpiresAt: computeTokenExpiry(now),
+        }),
         ...(['ACCEPTED', 'DECLINED'].includes(check.targetStatus) && { respondedAt: now }),
         generatedTaskCodes,
       },

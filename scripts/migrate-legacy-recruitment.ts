@@ -6,7 +6,7 @@
  * Never deletes legacy collections.
  */
 
-import prisma from '../server/db.js';
+import { db as prisma } from '../server/db.js';
 
 const APPLY = process.argv.includes('--apply');
 

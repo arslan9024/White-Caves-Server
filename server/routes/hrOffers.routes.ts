@@ -4,7 +4,7 @@
  */
 
 import express from 'express';
-import prisma from '../db.js';
+import { db as prisma } from '../db.js';
 import { JobOfferController } from '../controllers/hr/jobOffer.controller.js';
 import { JobOfferService } from '../services/hr/jobOffer.service.js';
 import { requireHrOfferAccess } from './hrOffers.access.js';
