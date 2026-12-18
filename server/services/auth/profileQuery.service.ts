@@ -45,7 +45,7 @@ export class ProfileQueryService {
     const [leadsAssigned, commissions, properties] = await Promise.all([
       prisma.lead?.count ? prisma.lead.count({ where: { assignedToId: user.id } }) : Promise.resolve(0),
       prisma.commission?.count ? prisma.commission.count({ where: { agentId: user.id } }) : Promise.resolve(0),
-      prisma.property?.count ? prisma.property.count({ where: { agentId: user.id } }) : Promise.resolve(0),
+      prisma.property?.count ? prisma.property.count({ where: { userId: user.id } }) : Promise.resolve(0),
     ]);
 
     const counts: ProfileCounts = { leadsAssigned, commissions, properties };
