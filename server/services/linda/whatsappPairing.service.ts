@@ -8,6 +8,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { exec } from 'node:child_process';
 import { promisify } from 'node:util';
+import { createScopedAbortError } from '../whatsapp/abortReason.fp';
 import pkg from 'whatsapp-web.js';
 import type { Client as WhatsAppClient } from 'whatsapp-web.js';
 
@@ -122,7 +123,7 @@ export class WhatsAppPairingService {
 
     const prevController = this.activeAbortControllers.get(phone);
     if (prevController && !prevController.signal.aborted) {
-      prevController.abort(new Error('SUPERSEDED_BY_NEW_PAIRING'));
+      prevController.abort(createScopedAbortError('SUPERSEDED_BY_NEW_PAIRING', sessionId));
     }
     this.activeAbortControllers.delete(phone);
 

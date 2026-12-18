@@ -1457,6 +1457,8 @@ model LindaBroadcastCampaign {
   @@index([scheduledAt])
   @@index([createdAt])
   @@index([createdById])
+  @@index([status, scheduledAt])
+  @@index([status, createdAt])
 }
 
 // ─── WHATSAPP CONSENT (W24-005) ─────────────────────────────────────────

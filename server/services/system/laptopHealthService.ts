@@ -92,6 +92,13 @@ export function detectTunnelState(req?: Request): {
   };
 }
 
+const HEALTH_COUNT_CACHE_TTL_MS = 10_000;
+let cachedHealthCounts: {
+  expiresAt: number;
+  activeAvailableUnits: number;
+  campaignQueueCount: number;
+} | null = null;
+
 export async function getLaptopHealthSnapshot(req?: Request): Promise<LaptopHealthSnapshot> {
   const dbStart = Date.now();
   let dbStatus: 'CONNECTED' | 'DEGRADED' = 'CONNECTED';
@@ -100,24 +107,35 @@ export async function getLaptopHealthSnapshot(req?: Request): Promise<LaptopHeal
 
   try {
     await prisma.property.findFirst({ select: { id: true } });
-    try {
-      activeAvailableUnits = await prisma.property.count({
-        where: { status: { in: ['Available', 'AVAILABLE', 'available'] } },
-      });
-    } catch {
-      activeAvailableUnits = 0;
-    }
-    try {
-      const db = prisma as unknown as {
-        lindaBroadcastCampaign?: { count: (args?: unknown) => Promise<number> };
-      };
-      if (db.lindaBroadcastCampaign?.count) {
-        campaignQueueCount = await db.lindaBroadcastCampaign.count({
-          where: { status: { in: ['active', 'queued', 'scheduled', 'running'] } },
+    const now = Date.now();
+    if (cachedHealthCounts && cachedHealthCounts.expiresAt > now) {
+      activeAvailableUnits = cachedHealthCounts.activeAvailableUnits;
+      campaignQueueCount = cachedHealthCounts.campaignQueueCount;
+    } else {
+      try {
+        activeAvailableUnits = await prisma.property.count({
+          where: { status: { in: ['Available', 'AVAILABLE', 'available'] } },
         });
+      } catch {
+        activeAvailableUnits = 0;
       }
-    } catch {
-      campaignQueueCount = 0;
+      try {
+        const db = prisma as unknown as {
+          lindaBroadcastCampaign?: { count: (args?: unknown) => Promise<number> };
+        };
+        if (db.lindaBroadcastCampaign?.count) {
+          campaignQueueCount = await db.lindaBroadcastCampaign.count({
+            where: { status: { in: ['active', 'queued', 'scheduled', 'running'] } },
+          });
+        }
+      } catch {
+        campaignQueueCount = 0;
+      }
+      cachedHealthCounts = {
+        expiresAt: now + HEALTH_COUNT_CACHE_TTL_MS,
+        activeAvailableUnits,
+        campaignQueueCount,
+      };
     }
   } catch {
     dbStatus = 'DEGRADED';
