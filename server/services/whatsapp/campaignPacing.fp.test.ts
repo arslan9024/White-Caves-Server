@@ -1,64 +1,29 @@
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
-  CONSECUTIVE_ZERO_REPLY_LIMIT,
-  evaluateCampaignPacing,
-  getDailyWarmUpCap,
-  getMasterCloserPostReviewDailyCap,
-  recordInboundReply,
-  recordOutboundSend,
+  compute429BackoffMs,
+  computeHumanJitterMs,
+  computeHumanSendIntervalMs,
+  computeRateLimitBackoffMs,
+  isWithinDubaiBusinessHours,
 } from './campaignPacing.fp.js';
 
 describe('campaignPacing.fp', () => {
-  it('ramps daily send caps by session age', () => {
-    expect(getDailyWarmUpCap(0)).toBe(15);
-    expect(getDailyWarmUpCap(1)).toBe(15);
-    expect(getDailyWarmUpCap(2)).toBe(30);
-    expect(getDailyWarmUpCap(3)).toBe(60);
-    expect(getDailyWarmUpCap(5)).toBe(120);
-    expect(getDailyWarmUpCap(7)).toBe(250);
+  it('evaluates Dubai business hours (09:00-20:30 GST)', () => {
+    // 10:00 UTC = 14:00 GST (within business hours)
+    expect(isWithinDubaiBusinessHours(new Date('2026-12-18T10:00:00Z'))).toBe(true);
+    // 22:00 UTC = 02:00 GST (outside business hours)
+    expect(isWithinDubaiBusinessHours(new Date('2026-12-18T22:00:00Z'))).toBe(false);
   });
 
-  it('blocks sends when daily warm-up cap is reached', () => {
-    const decision = evaluateCampaignPacing({
-      sessionAgeDays: 1,
-      sentToday: 15,
-      consecutiveZeroReplies: 2,
-    });
-    expect(decision.allowed).toBe(false);
-    expect(decision.autoPaused).toBe(false);
-    expect(decision.reason).toBe('DAILY_WARMUP_CAP_REACHED');
-    expect(decision.remainingToday).toBe(0);
+  it('computes bounded human jitter intervals', () => {
+    expect(computeHumanJitterMs(18000, 45000, 0)).toBe(18000);
+    expect(computeHumanJitterMs(18000, 45000, 1)).toBe(45000);
+    expect(computeHumanSendIntervalMs(18000, 45000, () => 0.5)).toBe(31500);
   });
 
-  it('auto-pauses when 40 consecutive messages receive 0 replies', () => {
-    const decision = evaluateCampaignPacing({
-      sessionAgeDays: 10,
-      sentToday: 40,
-      consecutiveZeroReplies: CONSECUTIVE_ZERO_REPLY_LIMIT,
-    });
-    expect(decision.allowed).toBe(false);
-    expect(decision.autoPaused).toBe(true);
-    expect(decision.reason).toBe('CONSECUTIVE_ZERO_REPLY_PAUSE');
-  });
-
-  it('resets consecutiveZeroReplies on inbound reply', () => {
-    let state = { sessionAgeDays: 4, sentToday: 0, consecutiveZeroReplies: 39 };
-    state = recordOutboundSend(state);
-    expect(state.consecutiveZeroReplies).toBe(40);
-    expect(evaluateCampaignPacing(state).autoPaused).toBe(true);
-
-    state = recordInboundReply(state);
-    expect(state.consecutiveZeroReplies).toBe(0);
-    expect(evaluateCampaignPacing(state).allowed).toBe(true);
-  });
-
-  it('enforces 7-day post-review warm-up caps for Master Closer (+971563616136)', () => {
-    expect(getMasterCloserPostReviewDailyCap(1)).toBe(2);
-    expect(getMasterCloserPostReviewDailyCap(2)).toBe(3);
-    expect(getMasterCloserPostReviewDailyCap(3)).toBe(5);
-    expect(getMasterCloserPostReviewDailyCap(4)).toBe(5);
-    expect(getMasterCloserPostReviewDailyCap(5)).toBe(10);
-    expect(getMasterCloserPostReviewDailyCap(7)).toBe(10);
-    expect(getMasterCloserPostReviewDailyCap(8)).toBe(250);
+  it('computes capped exponential backoff for 429 rate limits', () => {
+    expect(compute429BackoffMs(0, 30000, 900000)).toBe(30000);
+    expect(computeRateLimitBackoffMs(1, 30000, 900000)).toBe(30000);
+    expect(computeRateLimitBackoffMs(10, 30000, 900000)).toBe(900000);
   });
 });

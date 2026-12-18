@@ -5,64 +5,6 @@
 
 import crypto from 'crypto';
 
-// ─── PHONE NUMBER NORMALIZATION ─────────────────────────────────────────
-
-/**
- * Normalize phone number to E.164 format for WhatsApp Cloud API
- * Handles UAE (+971), common local formats, and international numbers.
- *
- * @param phone — raw phone string from DB or user input
- * @param defaultCountryCode — default country code if missing (default: '971' for UAE)
- * @returns E.164 number without + prefix (as WhatsApp API expects), or null if invalid
- *
- * Examples:
- *   '0501234567'     → '971501234567'
- *   '+971501234567'  → '971501234567'
- *   '00971501234567' → '971501234567'
- *   '971501234567'   → '971501234567'
- *   '+44 7700 900000'→ '447700900000'
- *   ''               → null
- */
-export function normalizePhone(
-  phone: string | null | undefined,
-  defaultCountryCode = '971',
-): string | null {
-  if (!phone) return null;
-
-  // Strip all non-digit characters except leading +
-  let cleaned = phone.replace(/[^\d+]/g, '');
-
-  // Remove leading + if present
-  if (cleaned.startsWith('+')) {
-    cleaned = cleaned.substring(1);
-  }
-
-  // Remove leading 00 (international dialing prefix)
-  if (cleaned.startsWith('00')) {
-    cleaned = cleaned.substring(2);
-  }
-
-  // UAE local numbers starting with 0 (e.g. 050, 055, 056, 058, 04, 02)
-  if (cleaned.startsWith('0') && cleaned.length >= 9 && cleaned.length <= 10) {
-    cleaned = defaultCountryCode + cleaned.substring(1);
-  }
-
-  // Validate: should be 7-15 digits (E.164 spec)
-  if (cleaned.length < 7 || cleaned.length > 15) return null;
-
-  // Should start with a valid country code digit (1-9)
-  if (cleaned.startsWith('0')) return null;
-
-  return cleaned;
-}
-
-/**
- * Check if a phone number looks valid for WhatsApp
- */
-export function isValidWhatsAppNumber(phone: string | null | undefined): boolean {
-  return normalizePhone(phone) !== null;
-}
-
 // ─── WEBHOOK SIGNATURE VERIFICATION ─────────────────────────────────────
 
 /**

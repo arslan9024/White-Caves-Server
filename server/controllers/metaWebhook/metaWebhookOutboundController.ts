@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { prisma } from '../../database.js';
+import { toE164Digits } from '../../../shared/phone/index.js';
 import {
-  normalizePhone,
   rateLimiter,
   renderTemplate,
 } from '../../services/whatsapp/whatsappUtils.js';
@@ -32,7 +32,7 @@ export const sendMessageHandler = async (req: Request, res: Response) => {
 
     let targetConvId = conversationId;
     if (!targetConvId) {
-      const normalizedTo = normalizePhone(to) || to;
+      const normalizedTo = toE164Digits(to) || to;
       const conv = await prisma.nadiaConversation.findFirst({
         where: { customerPhone: normalizedTo },
         orderBy: { createdAt: 'desc' },
@@ -101,7 +101,7 @@ export const sendTemplateHandler = async (req: Request, res: Response) => {
 
     let targetConvId = conversationId;
     if (!targetConvId) {
-      const normalizedTo = normalizePhone(to) || to;
+      const normalizedTo = toE164Digits(to) || to;
       const conv = await prisma.nadiaConversation.findFirst({
         where: { customerPhone: normalizedTo },
         orderBy: { createdAt: 'desc' },
@@ -191,7 +191,7 @@ export const sendImageHandler = async (req: Request, res: Response) => {
 
     let targetConvId = conversationId;
     if (!targetConvId) {
-      const normalizedTo = normalizePhone(to) || to;
+      const normalizedTo = toE164Digits(to) || to;
       const conv = await prisma.nadiaConversation.findFirst({
         where: { customerPhone: normalizedTo },
         orderBy: { createdAt: 'desc' },

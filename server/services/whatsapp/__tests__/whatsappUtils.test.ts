@@ -5,14 +5,19 @@
 
 import { describe, it, expect } from 'vitest';
 import {
-  normalizePhone,
-  isValidWhatsAppNumber,
+  toE164Digits as normalizePhone,
+  classifyPhoneTarget,
+} from '../../../../shared/phone/index.js';
+import {
   verifyWebhookSignature,
   rateLimiter,
   WHATSAPP_TEMPLATES,
   getTemplateParams,
   renderTemplate,
 } from '../whatsappUtils.js';
+
+const isValidWhatsAppNumber = (phone: string | null | undefined) =>
+  classifyPhoneTarget(phone).isWhatsappCallable;
 
 describe('normalizePhone', () => {
   it('normalizes UAE local number with 0 prefix', () => {

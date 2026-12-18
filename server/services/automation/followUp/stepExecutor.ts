@@ -2,7 +2,8 @@ import { prisma } from '../../../database.js';
 import { logger } from '../../../utils/logger.js';
 import { resolveTemplate } from '../cadenceTemplates.js';
 import { createMetaAPIClient } from '../../whatsapp/metaAPI.js';
-import { normalizePhone, rateLimiter } from '../../whatsapp/whatsappUtils.js';
+import { toE164Digits } from '../../../../shared/phone/index.js';
+import { rateLimiter } from '../../whatsapp/whatsappUtils.js';
 import { completeSequence, cancelSequence, pauseSequence } from './lifecycle.js';
 import type { ProcessBatchResult, StepExecutionResult } from './types.js';
 
@@ -157,7 +158,7 @@ export async function executeStep(
           message = 'No phone number on lead';
           break;
         }
-        const normalizedPhone = normalizePhone(lead.phone);
+        const normalizedPhone = toE164Digits(lead.phone);
         if (!normalizedPhone) {
           status = 'skipped';
           message = `Invalid phone number: ${lead.phone}`;

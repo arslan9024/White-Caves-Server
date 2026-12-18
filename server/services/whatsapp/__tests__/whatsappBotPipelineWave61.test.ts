@@ -61,10 +61,10 @@ vi.mock('../../socketServer.js', () => ({
   }),
 }));
 
+import { toE164Digits as normalizePhone } from '../../../../shared/phone/index.js';
 import {
   renderTemplate,
   getTemplateParams,
-  normalizePhone,
 } from '../whatsappUtils.js';
 import {
   processHandoffTriggers,

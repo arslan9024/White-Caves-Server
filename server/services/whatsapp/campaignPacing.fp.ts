@@ -1,129 +1,46 @@
 /**
- * campaignPacing.fp.ts — Pure FP (AEG-046)
- * Warm-Up & Reply-Ratio Guard for WhatsApp outreach sessions.
- * - Daily send-cap ramping for fresh WhatsApp sessions.
- * - Auto-pause if 40 consecutive outbound messages receive 0 replies.
- * Zero I/O imports.
+ * campaignPacing.fp.ts
+ * Pure FP Dubai business-hour guard, human-jitter, and 429 rate-limit backoff helpers.
+ * Extracted from uaeJidNormalizer.fp.ts so phone/JID logic lives solely in shared/phone/.
+ * Governance: AEG-042 (< 350 lines), AEG-046 (Pure FP, zero I/O).
  */
 
-export const CONSECUTIVE_ZERO_REPLY_LIMIT = 40;
-export const MASTER_CLOSER_PHONE = '+971563616136';
+export function isWithinDubaiBusinessHours(now: Date = new Date()): boolean {
+  const dubaiParts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Dubai',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(now);
 
-/**
- * 7-day post-review warm-up profile for Master Closer (+971563616136):
- * - Days 1-2: 2-3/day (Day 1 = 2, Day 2 = 3)
- * - Days 3-4: 5/day
- * - Days 5-7: 10/day
- * - Day 8+: matures to DEFAULT_WARMUP_RAMP.matureCap
- */
-export function getMasterCloserPostReviewDailyCap(postReviewDay: number): number {
-  const day = Math.max(1, Math.floor(postReviewDay));
-  if (day === 1) return 2;
-  if (day === 2) return 3;
-  if (day <= 4) return 5;
-  if (day <= 7) return 10;
-  return DEFAULT_WARMUP_RAMP.matureCap;
+  const hour = Number(dubaiParts.find((p) => p.type === 'hour')?.value ?? '0');
+  const minute = Number(dubaiParts.find((p) => p.type === 'minute')?.value ?? '0');
+  const totalMinutes = hour * 60 + minute;
+  return totalMinutes >= 9 * 60 && totalMinutes <= 20 * 60 + 30;
 }
 
-export interface WarmUpRampSchedule {
-  readonly day1Cap: number;
-  readonly day2Cap: number;
-  readonly day3Cap: number;
-  readonly day4To6Cap: number;
-  readonly matureCap: number;
+export const isWithinDubaiCampaignHours = isWithinDubaiBusinessHours;
+
+export function computeHumanJitterMs(minMs = 18000, maxMs = 45000, rand = Math.random()): number {
+  const clamped = Math.max(0, Math.min(1, rand));
+  return Math.round(minMs + clamped * (maxMs - minMs));
 }
 
-export const DEFAULT_WARMUP_RAMP: WarmUpRampSchedule = {
-  day1Cap: 15,
-  day2Cap: 30,
-  day3Cap: 60,
-  day4To6Cap: 120,
-  matureCap: 250,
-};
-
-export interface SessionPacingState {
-  readonly sessionAgeDays: number;
-  readonly sentToday: number;
-  readonly consecutiveZeroReplies: number;
-}
-
-export interface PacingDecision {
-  readonly allowed: boolean;
-  readonly dailyCap: number;
-  readonly remainingToday: number;
-  readonly autoPaused: boolean;
-  readonly reason: 'OK' | 'DAILY_WARMUP_CAP_REACHED' | 'CONSECUTIVE_ZERO_REPLY_PAUSE';
-}
-
-/**
- * Computes the daily send cap for a WhatsApp session based on its age in days.
- */
-export function getDailyWarmUpCap(
-  sessionAgeDays: number,
-  schedule: WarmUpRampSchedule = DEFAULT_WARMUP_RAMP
+export function computeHumanSendIntervalMs(
+  minMs = 18000,
+  maxMs = 45000,
+  randOrFn: number | (() => number) = Math.random
 ): number {
-  const age = Math.max(0, Math.floor(sessionAgeDays));
-  if (age <= 1) return schedule.day1Cap;
-  if (age === 2) return schedule.day2Cap;
-  if (age === 3) return schedule.day3Cap;
-  if (age <= 6) return schedule.day4To6Cap;
-  return schedule.matureCap;
+  const r = typeof randOrFn === 'function' ? randOrFn() : randOrFn;
+  return computeHumanJitterMs(minMs, maxMs, r);
 }
 
-/**
- * Evaluates whether a session may send another campaign message, enforcing
- * both the daily warm-up cap and the 40-consecutive-zero-reply auto-pause.
- */
-export function evaluateCampaignPacing(
-  state: SessionPacingState,
-  schedule: WarmUpRampSchedule = DEFAULT_WARMUP_RAMP
-): PacingDecision {
-  const dailyCap = getDailyWarmUpCap(state.sessionAgeDays, schedule);
-  const remainingToday = Math.max(0, dailyCap - Math.max(0, state.sentToday));
-
-  if (state.consecutiveZeroReplies >= CONSECUTIVE_ZERO_REPLY_LIMIT) {
-    return {
-      allowed: false,
-      dailyCap,
-      remainingToday,
-      autoPaused: true,
-      reason: 'CONSECUTIVE_ZERO_REPLY_PAUSE',
-    };
-  }
-
-  if (remainingToday <= 0) {
-    return {
-      allowed: false,
-      dailyCap,
-      remainingToday: 0,
-      autoPaused: false,
-      reason: 'DAILY_WARMUP_CAP_REACHED',
-    };
-  }
-
-  return {
-    allowed: true,
-    dailyCap,
-    remainingToday,
-    autoPaused: false,
-    reason: 'OK',
-  };
+export function compute429BackoffMs(attempt: number, baseMs = 30000, capMs = 900000): number {
+  const exp = Math.min(attempt, 6);
+  return Math.min(capMs, baseMs * Math.pow(2, exp));
 }
 
-/**
- * Pure state transition when an outbound message is sent or an inbound reply arrives.
- */
-export function recordOutboundSend(state: SessionPacingState): SessionPacingState {
-  return {
-    ...state,
-    sentToday: state.sentToday + 1,
-    consecutiveZeroReplies: state.consecutiveZeroReplies + 1,
-  };
-}
-
-export function recordInboundReply(state: SessionPacingState): SessionPacingState {
-  return {
-    ...state,
-    consecutiveZeroReplies: 0,
-  };
+export function computeRateLimitBackoffMs(attempt: number, baseMs = 30000, capMs = 900000): number {
+  const exp = Math.min(Math.max(0, attempt - 1), 6);
+  return Math.min(capMs, baseMs * Math.pow(2, exp));
 }

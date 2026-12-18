@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import { prisma } from '../../database.js';
-import { normalizePhone } from '../../services/whatsapp/whatsappUtils.js';
+import { toE164 } from '../../../shared/phone/index.js';
 import { setWhatsAppConsent } from '../../services/whatsapp/consentManager.js';
 import { classifyWhatsAppIntent } from '../../services/nadia/whatsappAssistant.js';
 import { getSocketServer } from '../../services/socketServer.js';
@@ -21,7 +21,7 @@ export async function handleIncomingMessage(
 ): Promise<void> {
   try {
     const msg = message as any;
-    const customerPhone = normalizePhone(msg.from) || msg.from;
+    const customerPhone = toE164(msg.from) || msg.from;
     if (!customerPhone) {
       log.warn('[Meta Webhook] Ignoring inbound message with missing sender phone');
       return;

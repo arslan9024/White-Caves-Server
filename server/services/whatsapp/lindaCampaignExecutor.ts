@@ -26,12 +26,12 @@ import {
 import { waitUntilConnectedHelper } from './engine/whatsAppEngineLifecycle.js';
 import { emitLogOutput, emitStatsCampaign } from '../../websocket/telemetry/telemetryNamespace.js';
 import { campaignTelemetryCollector } from './campaignTelemetryCollector.service.js';
+import { classifyPhoneTarget } from '../../../shared/phone/index.js';
 import {
   computeHumanSendIntervalMs,
   computeRateLimitBackoffMs,
   isWithinDubaiCampaignHours,
-  normalizeUaeMobileNumber,
-} from './uaeJidNormalizer.fp.js';
+} from './campaignPacing.fp.js';
 import { lindaCampaignGuard } from './lindaCampaignGuard.service.js';
 import { lindaCampaignOutbox, type LindaCampaignOutboxService } from './lindaCampaignOutbox.service.js';
 import { jidValidationCache } from './jidValidationCache.js';
@@ -111,9 +111,9 @@ export async function executeLindaOutreachHelper(pool: any, input: {
     for (let i = 0; i < input.recipients.length; i++) {
       if (shutdownPaused) break;
       const target = input.recipients[i];
-      const uaeNorm = normalizeUaeMobileNumber(target.phone);
-      const cleanTo = uaeNorm.normalizedDigits || normalizePhoneToE164Digits(target.phone) || normalizePhoneDigits(target.phone);
-      const jid = uaeNorm.jid || formatPhoneToJid(cleanTo);
+      const classified = classifyPhoneTarget(target.phone);
+      const cleanTo = classified.digits || normalizePhoneToE164Digits(target.phone) || normalizePhoneDigits(target.phone);
+      const jid = classified.whatsappNetJid || formatPhoneToJid(cleanTo);
       if (completedPhones.has(cleanTo) || !outbox.canDispatch(campaignId, cleanTo)) continue;
       outbox.enqueue(campaignId, cleanTo);
       const delayMs = input.skipSendDelay || i === 0 ? 0 : Math.max(computeAdaptiveJitterDelayMs(), computeHumanSendIntervalMs());
@@ -188,10 +188,10 @@ export async function executeLindaOutreachHelper(pool: any, input: {
         emitLogOutput('WARN', 'DH2 Campaign Queue', `Hunter SIM ${selectedSim} not ready for ${cleanTo}`, { campaignId, selectedSim });
         continue;
       }
-      if (!uaeNorm.valid || !isValidWhatsAppDigits(cleanTo)) {
-        outbox.transition(campaignId, cleanTo, 'PERMANENT_FAIL', uaeNorm.reason || `Invalid phone digits: ${target.phone}`);
-        plan.push({ to: cleanTo, assignedSim: selectedSim, delayMs, message, campaignId, isImranIsolated, status: 'skipped_invalid_jid', error: uaeNorm.reason || `Invalid phone digits: ${target.phone}` });
-        campaignTelemetryCollector.recordFailure(campaignId, uaeNorm.reason || `Invalid phone digits`, true);
+      if (!classified.isWhatsappCallable || !isValidWhatsAppDigits(cleanTo)) {
+        outbox.transition(campaignId, cleanTo, 'PERMANENT_FAIL', classified.rejectionReason || `Invalid phone digits: ${target.phone}`);
+        plan.push({ to: cleanTo, assignedSim: selectedSim, delayMs, message, campaignId, isImranIsolated, status: 'skipped_invalid_jid', error: classified.rejectionReason || `Invalid phone digits: ${target.phone}` });
+        campaignTelemetryCollector.recordFailure(campaignId, classified.rejectionReason || `Invalid phone digits`, true);
         continue;
       }
       const cadence = input.skipSendDelay || i === 0 ? { delayMs: 0, isMicroBreak: false } : computeCadenceGapMs({ consecutiveSent: consecutiveSentCount });

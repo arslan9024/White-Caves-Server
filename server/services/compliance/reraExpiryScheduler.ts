@@ -114,11 +114,12 @@ export async function checkBRNExpirations(): Promise<ExpiryCheckResult> {
       if (agent.phone) {
         try {
           const { createMetaAPIClient } = await import('../whatsapp/metaAPI.js');
-          const { normalizePhone, WHATSAPP_TEMPLATES, getTemplateParams } = await import(
+          const { toE164Digits } = await import('../../../shared/phone/index.js');
+          const { WHATSAPP_TEMPLATES, getTemplateParams } = await import(
             '../whatsapp/whatsappUtils.js'
           );
 
-          const phone = normalizePhone(agent.phone);
+          const phone = toE164Digits(agent.phone);
           const metaConfig = {
             accessToken: process.env.META_ACCESS_TOKEN || '',
             businessAccountId: process.env.META_BUSINESS_ACCOUNT_ID || '',
