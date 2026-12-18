@@ -12,8 +12,9 @@ import { fleetTelemetryBroadcaster } from '../services/whatsapp/fleet/fleetTelem
 import { FleetMasterRecoveryService } from '../services/whatsapp/fleet/fleetMasterRecovery.service.js';
 import { FleetSessionQuarantineService } from '../services/whatsapp/fleet/fleetSessionQuarantine.service.js';
 import { buildFleetViewModel } from '../services/whatsapp/fleet/fleetViewModel.fp.js';
-import { buildCurrentFleetEntries } from './whatsappFleetControl.fp.js';
+import { buildCurrentFleetEntries, resolveFleetSessionId } from './whatsappFleetControl.fp.js';
 import { sessionVaultService } from '../services/whatsapp/recovery/sessionVault.service.js';
+import { validateSessionDirIntegrity } from '../services/whatsapp/sessionRecovery.fp.js';
 import { fleetBootSemaphore } from '../services/whatsapp/fleetBootSemaphore.service.js';
 import {
   classifyMasterRecoveryError,
@@ -30,12 +31,29 @@ const quarantineService = new FleetSessionQuarantineService(LINDA_SESSIONS_PATH,
 });
 
 const masterRecoveryService = new FleetMasterRecoveryService({
-  masterSimId: 'session-master',
+  masterSimId: resolveFleetSessionId('session-master'),
   authRoot: LINDA_SESSIONS_PATH,
   quarantineService,
   restoreLatestSnapshot: async (simId: string) => {
-    const vault = sessionVaultService.getVaultStatus(simId);
-    return Boolean(vault.latest ?? vault.golden);
+    const canonicalId = resolveFleetSessionId(simId);
+    const sessionDir = path.join(LINDA_SESSIONS_PATH, canonicalId);
+    const integrity = validateSessionDirIntegrity(sessionDir);
+    if (integrity.valid) {
+      return false;
+    }
+    const vault = sessionVaultService.getVaultStatus(canonicalId);
+    const tiers = (['latest', 'previous', 'golden'] as const).filter((tier) =>
+      tier === 'latest' ? vault.hasLatest : tier === 'previous' ? vault.hasPrevious : vault.hasGolden,
+    );
+    for (const tier of tiers) {
+      try {
+        await sessionVaultService.restoreSnapshot(canonicalId, sessionDir, tier);
+        return true;
+      } catch {
+        // Try next verified tier
+      }
+    }
+    return false;
   },
   bootSim: async (simId: string) => {
     const pool = lindaMultiSimPool as unknown as {
