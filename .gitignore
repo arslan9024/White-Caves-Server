@@ -193,3 +193,5 @@ server-dev.log
 # Local WhatsApp session & vault backups (never commit)
 .wwebjs_auth_backups/
 .linda-vault/
+
+data/campaign-workspace/backups/
