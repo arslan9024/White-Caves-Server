@@ -155,7 +155,7 @@ export class WhatsAppPairingService {
 
   private createFreshClient(sessionId: string, userDataDir: string): WhatsAppClient {
     return new Client({
-      authStrategy: new LocalAuth({ clientId: sessionId }),
+      authStrategy: new LocalAuth({ clientId: sessionId, dataPath: path.dirname(userDataDir) }),
       puppeteer: {
         headless: true,
         args: buildCleanChromiumArgs(userDataDir),

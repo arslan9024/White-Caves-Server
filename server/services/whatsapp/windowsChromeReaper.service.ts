@@ -53,7 +53,7 @@ export class WindowsChromeReaperService {
     }
     const psScript =
       `Get-CimInstance Win32_Process -Filter "Name = 'chrome.exe'" | ` +
-      `Where-Object { $_.CommandLine -like '*\\.linda-sessions\\${safeFolder}*' } | ` +
+      `Where-Object { $_.CommandLine -like '*\\.linda-sessions\\${safeFolder}*' -or $_.CommandLine -like '*\\.wwebjs_auth\\${safeFolder}*' } | ` +
       `Select-Object -ExpandProperty ProcessId`;
 
     try {

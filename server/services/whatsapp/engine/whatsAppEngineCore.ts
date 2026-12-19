@@ -26,8 +26,10 @@ import {
   type WhatsAppEngineStats,
   type WhatsAppChatSummary,
   type WhatsAppBroadcastResult,
+  type WhatsAppEngineCore,
   WhatsAppEngineStatus,
 } from './whatsAppEngineTypes.js';
+export type { WhatsAppEngineCore };
 import {
   normalizeIncomingMessage,
   formatChatId,
@@ -44,22 +46,6 @@ import {
   registerWorkerEngineProxy,
   type WorkerEngineSnapshot,
 } from '../worker/lindaWorkerBridge.js';
-
-export interface WhatsAppEngineCore extends EventEmitter {
-  isHardwareConnected(): boolean;
-  initialize(): Promise<void>;
-  requestPairingCode(phoneNumber: string): Promise<string>;
-  sendMessage(phoneNumber: string, message: string): Promise<string>;
-  broadcastMessage(phoneNumbers: string[], message: string): Promise<WhatsAppBroadcastResult[]>;
-  getMessageQueue(): WhatsAppMessage[];
-  getConversations(): Promise<WhatsAppChatSummary[]>;
-  getConversationHistory(phoneNumber: string, limit?: number): Promise<WhatsAppMessage[]>;
-  getQRCode(): string | null;
-  disconnect(): Promise<void>;
-  getStatus(): WhatsAppEngineStatus;
-  isConnected(): boolean;
-  getStats(): WhatsAppEngineStats;
-}
 
 /**
  * Generic WhatsApp Engine Client with WebSocket push telemetry

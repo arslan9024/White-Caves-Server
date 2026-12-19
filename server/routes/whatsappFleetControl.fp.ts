@@ -98,6 +98,17 @@ export async function resolveControlMutationProtection(params: {
   return validateControlMutationProtection(params);
 }
 
+export interface SanitizedPoolAccountDTO {
+  readonly id: string;
+  readonly simIndex?: number;
+  readonly sessionId: string;
+  readonly displayName: string;
+  readonly role: string;
+  readonly simTier: string;
+  readonly hourlyLimit: number;
+  readonly maskedMsisdn: string;
+}
+
 export function sanitizePoolAccountAeg043p<
   T extends {
     id: string;
@@ -109,18 +120,23 @@ export function sanitizePoolAccountAeg043p<
     simTier: string;
     hourlyLimit: number;
   },
->(account: T): Omit<T, 'phoneNumber'> & { maskedMsisdn: string } {
-  const { phoneNumber, ...rest } = account;
-  const maskedMsisdn = maskPhoneLast4(phoneNumber ?? account.sessionId ?? account.id);
+>(account: T): SanitizedPoolAccountDTO {
+  const maskedMsisdn = maskPhoneLast4(account.phoneNumber ?? account.sessionId ?? account.id);
   const safeSessionId =
     /^session-\d{7,15}$/.test(account.sessionId)
       ? account.simIndex !== undefined
         ? `session-sim-${account.simIndex}`
         : `session-${maskedMsisdn}`
       : account.sessionId;
+  // AEG-051: Fail-closed allowlist DTO projection (never spread raw account objects)
   return {
-    ...rest,
+    id: account.id,
+    ...(account.simIndex !== undefined ? { simIndex: account.simIndex } : {}),
     sessionId: safeSessionId,
+    displayName: account.displayName,
+    role: account.role,
+    simTier: account.simTier,
+    hourlyLimit: account.hourlyLimit,
     maskedMsisdn,
   };
 }

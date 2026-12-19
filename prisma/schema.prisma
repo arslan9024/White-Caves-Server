@@ -456,8 +456,10 @@ model Lead {
   commissions       Commission[]
   viewings          Viewing[]
   viewingAppointments ViewingAppointment[]
-  offers            Offer[]
-  followUpSequences FollowUpSequence[]
+  offers              Offer[]
+  followUpSequences   FollowUpSequence[]
+  nadiaConversation   NadiaConversation?
+  tasks               TaskNodeRecord[]
 
   @@index([status])
   @@index([source])
@@ -627,6 +629,7 @@ model NadiaConversation {
 
   // P0-017: CRM lead linkage (unique: one lead per conversation)
   leadId           String?   @unique @db.ObjectId
+  lead             Lead?     @relation(fields: [leadId], references: [id])
   convertedAt      DateTime? // when convert-to-lead was triggered
   convertedByPhone String? // agent phone who triggered conversion
 
@@ -1523,21 +1526,24 @@ model WhatsAppConsent {
 }
 
 model WhatsAppFleetSim {
-  id              String    @id @default(auto()) @map("_id") @db.ObjectId
-  simId           String    @unique
-  phoneE164       String    @unique
+  id              String           @id @default(auto()) @map("_id") @db.ObjectId
+  simId           String           @unique
+  phoneE164       String           @unique
   label           String?
-  role            String    @default("hunter") // master | hunter | probation
-  tier            String    @default("FLEET_HUNTERS") // PRIMARY_MASTER | PROBATION_2X_STRICT | FLEET_HUNTERS
-  status          String    @default("DISCONNECTED")
-  dailyQuota      Int       @default(20)
-  sentToday       Int       @default(0)
+  role            String           @default("hunter") // master | hunter | probation
+  roleTier        FleetSimRoleTier @default(HUNTER)
+  tier            String           @default("FLEET_HUNTERS") // PRIMARY_MASTER | PROBATION_2X_STRICT | FLEET_HUNTERS
+  status          String           @default("DISCONNECTED")
+  dailyQuota      Int              @default(20)
+  sentToday       Int              @default(0)
   lastConnectedAt DateTime?
   lastBackupAt    DateTime?
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  policy          FleetSimPolicy?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
 
   @@index([role, status])
+  @@index([roleTier, status])
 }
 
 enum FleetSimRoleTier {
@@ -1571,6 +1577,7 @@ model FleetSimPolicy {
   snapshotUpdatedAt DateTime?
   approvedByUserId  String?
   approvedAt        DateTime?
+  sim               WhatsAppFleetSim?      @relation(fields: [simId], references: [simId])
   createdAt         DateTime               @default(now())
   updatedAt         DateTime               @updatedAt
 
@@ -2675,6 +2682,8 @@ model TaskNodeRecord {
   property           Property?                @relation(fields: [propertyId], references: [id])
   contractId         String?                  @db.ObjectId
   contract           TenancyContract?         @relation(fields: [contractId], references: [id])
+  leadId             String?                  @db.ObjectId
+  lead               Lead?                    @relation(fields: [leadId], references: [id])
   meritLedgerEntries MeritLeaderboardLedger[]
   createdAt          DateTime                 @default(now())
   updatedAt          DateTime                 @updatedAt
@@ -2684,6 +2693,7 @@ model TaskNodeRecord {
   @@index([userId])
   @@index([propertyId])
   @@index([contractId])
+  @@index([leadId])
   @@index([departmentCode])
   @@index([supervisorCode])
 }

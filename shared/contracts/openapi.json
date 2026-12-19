@@ -532,10 +532,138 @@
         },
         "security": [{ "Bearer": [] }]
       }
+    },
+    "/whatsapp/fleet/snapshot": {
+      "get": {
+        "summary": "Get Canonical WhatsApp Fleet Snapshot",
+        "tags": ["WhatsAppFleet"],
+        "operationId": "getWhatsAppFleetSnapshot",
+        "responses": {
+          "200": {
+            "description": "Authoritative fleet snapshot (INTERNAL, AEG-043-P masked)",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/FleetSnapshotDTO" }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "RBAC rejection (owner/admin required)" }
+        },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/whatsapp/fleet/health": {
+      "get": {
+        "summary": "Get WhatsApp Fleet Health Telemetry",
+        "tags": ["WhatsAppFleet"],
+        "operationId": "getWhatsAppFleetHealth",
+        "responses": {
+          "200": { "description": "Fleet health summary" },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "RBAC rejection" }
+        },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/whatsapp/fleet/master/recover": {
+      "post": {
+        "summary": "Trigger 5-Layer Primary Master Recovery",
+        "tags": ["WhatsAppFleet"],
+        "operationId": "recoverWhatsAppMaster",
+        "responses": {
+          "200": { "description": "Recovery initiated or completed" },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "RBAC rejection" }
+        },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/whatsapp/fleet/sims": {
+      "post": {
+        "summary": "Register Dynamic Fleet SIM",
+        "tags": ["WhatsAppFleet"],
+        "operationId": "registerWhatsAppFleetSim",
+        "responses": {
+          "201": { "description": "SIM registered" },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "RBAC rejection" }
+        },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/whatsapp/fleet/{simId}/pair": {
+      "post": {
+        "summary": "Request 8-Digit Pairing Code for SIM",
+        "tags": ["WhatsAppFleet"],
+        "operationId": "pairWhatsAppFleetSim",
+        "parameters": [
+          { "name": "simId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Pairing code generated" },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "RBAC rejection" }
+        },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/whatsapp/fleet/{simId}/reconnect": {
+      "post": {
+        "summary": "Reconnect Specific Fleet SIM",
+        "tags": ["WhatsAppFleet"],
+        "operationId": "reconnectWhatsAppFleetSim",
+        "parameters": [
+          { "name": "simId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Reconnect queued" },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "RBAC rejection" }
+        },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/whatsapp/fleet/roles": {
+      "get": {
+        "summary": "List Fleet SIM Role Policies",
+        "tags": ["WhatsAppFleet"],
+        "operationId": "listWhatsAppFleetRoles",
+        "responses": {
+          "200": { "description": "Fleet role policies" },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "RBAC rejection" }
+        },
+        "security": [{ "Bearer": [] }]
+      }
     }
   },
   "components": {
     "schemas": {
+      "WhatsAppFleetSimDTO": {
+        "type": "object",
+        "properties": {
+          "simId": { "type": "string" },
+          "maskedPhone": { "type": "string" },
+          "role": { "type": "string" },
+          "roleTier": { "type": "string", "enum": ["SOVEREIGN_MASTER", "MASTER_HELPER", "SERVANT", "HUNTER"] },
+          "status": { "type": "string" },
+          "dailyQuota": { "type": "integer" },
+          "sentToday": { "type": "integer" }
+        }
+      },
+      "FleetSnapshotDTO": {
+        "type": "object",
+        "properties": {
+          "seq": { "type": "integer" },
+          "readyCount": { "type": "integer" },
+          "totalSims": { "type": "integer" },
+          "sims": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/WhatsAppFleetSimDTO" }
+          }
+        }
+      },
       "ConversationMessage": {
         "type": "object",
         "properties": {

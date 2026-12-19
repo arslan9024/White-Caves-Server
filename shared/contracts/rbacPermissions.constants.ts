@@ -44,3 +44,21 @@ export const RBAC_PERMISSIONS = {
 } as const;
 
 export type RbacPermission = (typeof RBAC_PERMISSIONS)[keyof typeof RBAC_PERMISSIONS];
+
+export const ORGANOGRAM_TIERS = {
+  LEVEL_0_ZOE: 'LEVEL_0_ZOE',
+  LEVEL_1_DIRECTOR: 'LEVEL_1_DIRECTOR',
+  LEVEL_2_MANAGER: 'LEVEL_2_MANAGER',
+  LEVEL_3_AMGR: 'LEVEL_3_AMGR',
+  LEVEL_4_SUPERVISOR: 'LEVEL_4_SUPERVISOR',
+} as const;
+
+export type OrganogramTier = (typeof ORGANOGRAM_TIERS)[keyof typeof ORGANOGRAM_TIERS];
+
+export const ORGANOGRAM_SLOT_STATUS = {
+  ACTIVE: 'ACTIVE',
+  VACANT: 'VACANT',
+} as const;
+
+export type OrganogramSlotStatus =
+  (typeof ORGANOGRAM_SLOT_STATUS)[keyof typeof ORGANOGRAM_SLOT_STATUS];

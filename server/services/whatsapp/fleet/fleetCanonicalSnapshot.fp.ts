@@ -12,9 +12,7 @@ import path from 'node:path';
 import { CANONICAL_AUTH_ROOT_DIR, CANONICAL_BACKUPS_ROOT_DIR } from './fleetRoles.constants.js';
 import { isReservedUnderReviewDigits, resolveCanonicalSimPaths } from './fleetCanonicalIndex.fp.js';
 import { fleetRolePolicyService } from './fleetRolePolicy.service.js';
-
-const SNAPSHOT_LOCK_NAMES = ['SingletonLock', 'SingletonCookie', 'SingletonSocket', 'DevToolsActivePort', 'LOCK'] as const;
-const TAR_EXCLUDE_ARGS = ['--exclude=Singleton*', '--exclude=LOCK', '--exclude=Cache', '--exclude=Code Cache', '--exclude=GPUCache'] as const;
+import { SNAPSHOT_LOCK_NAMES, TAR_EXCLUDE_ARGS } from './fleetCanonicalSnapshot.constants.js';
 
 export interface CreateCanonicalSnapshotParams {
   readonly simIndex: number | string;

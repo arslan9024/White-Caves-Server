@@ -152,7 +152,8 @@ export class FleetWatchdogService {
 
     // Tier 3: SHA-256 3-generation vault restore + relaunch
     if (options.authRoot && options.backupRoot) {
-      const targetDir = `${options.authRoot}/${simId}`;
+      const folderName = simId.startsWith('session-') ? simId : `session-${simId}`;
+      const targetDir = `${options.authRoot}/${folderName}`;
       const restored = restoreWithThreeGenFallback({
         simId,
         backupsRoot: options.backupRoot,

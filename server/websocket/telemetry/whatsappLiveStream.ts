@@ -1,4 +1,5 @@
 import type { Server as SocketIOServer } from 'socket.io';
+import { maskPhoneLast4 } from '../../services/whatsapp/fleet/fleetTelemetryPayload.fp.js';
 
 export interface WhatsAppLiveMessageEvent {
   id: string;
@@ -19,10 +20,11 @@ export class WhatsAppLiveStream {
 
   public emitIncomingMessage(event: WhatsAppLiveMessageEvent): void {
     this.io.to(`wa:chat:${event.from}`).emit('wa:message_received', event);
+    // AEG-043-P: Mask sender JID/phone and redact message body in global activity stream
     this.io.emit('wa:global_activity', {
       type: 'INCOMING_MESSAGE',
-      from: event.from,
-      preview: event.body.slice(0, 40),
+      from: maskPhoneLast4(event.from),
+      preview: '[REDACTED]',
       timestamp: event.timestamp,
     });
   }

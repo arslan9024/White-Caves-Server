@@ -40,8 +40,13 @@ import whatsappFleetMasterRouter from './whatsappFleetMaster.routes.js';
 import whatsappFleetSimsRouter from './whatsappFleetSims.routes.js';
 import { createWhatsAppFleetRolesRouter } from './whatsappFleetRoles.routes.js';
 import { createWhatsappFleetPairRouter } from './whatsappFleetPair.routes.js';
+import { requireRole } from '../middleware/auth.js';
+import { requireClassification } from '../middleware/classificationGuard.js';
 
 const router = Router();
+// AEG-044 & AEG-051: Enforce INTERNAL classification & owner/admin RBAC BEFORE all sub-routers
+router.use(requireClassification('INTERNAL'));
+router.use(requireRole('owner', 'admin'));
 router.use('/master', whatsappFleetMasterRouter);
 router.use('/sims', whatsappFleetSimsRouter);
 // Mount Fleet Roles & Presets router BEFORE /:simId parameterized routes

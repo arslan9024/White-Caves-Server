@@ -6,7 +6,7 @@
 
 export const CANONICAL_PORTS = {
   server: 5000,
-  frontend: 3000,
+  frontend: 5173,
   web: 3001,
   studio: 5555,
 } as const;
@@ -17,10 +17,12 @@ export const API_ENDPOINTS = {
   leads: '/api/leads',
   viewings: '/api/viewings',
   portalsXml: '/api/feeds/portals.xml',
+  whatsappFleet: '/api/whatsapp/fleet',
 } as const;
 
 export const FRONTEND_ROUTES = {
   serverStatus: '/server-status',
+  whatsappFleet: '/server-status/whatsapp-fleet',
   aiams: '/dashboard/aiams',
 } as const;
 

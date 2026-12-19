@@ -121,7 +121,7 @@ export async function initializeWhatsAppClient(
         '--no-first-run',
         '--no-default-browser-check',
         '--disable-infobars',
-        '--no-zygote',
+        ...(process.platform !== 'win32' ? ['--no-zygote'] : []),
         '--disable-gpu',
         '--disable-extensions',
         '--disable-breakpad',
