@@ -33,7 +33,6 @@ import {
   type PreSendDecision,
 } from './ninaPreSendHistoryGate.js';
 import { fleetRolePolicyService } from '../whatsapp/fleet/fleetRolePolicy.service.js';
-import { canSimExecuteFeature } from '../whatsapp/fleet/fleetRolePermissions.fp.js';
 
 export interface CampaignScheduleDay {
   dayIndex: number;
@@ -84,11 +83,9 @@ export class NinaCampaignAntiBanScheduler {
   ): Promise<FullCampaignSchedulePlan> {
     await fleetRolePolicyService.ensureBootstrapped();
     const isFleetAccEligible = (acc: HunterAccount): boolean => {
-      if (acc.underReview || fleetRolePolicyService.isSimUnderReviewSync(acc.digits)) return false;
-      const p =
-        fleetRolePolicyService.getPolicyBySimSync(acc.digits) ??
-        fleetRolePolicyService.getPolicyBySimSync(acc.id);
-      return !p || canSimExecuteFeature(p, 'COLD_LEAD_OUTREACH').allowed;
+      if (acc.underReview) return false;
+      const key = fleetRolePolicyService.getPolicyBySimSync(acc.digits) ? acc.digits : acc.id;
+      return fleetRolePolicyService.evaluateCampaignDispatchGateSync(key, 'COLD_LEAD_OUTREACH').allowed;
     };
     const eligibleFleet = NINA_HUNTER_FLEET.filter(isFleetAccEligible);
     const totalOwners = owners.length;

@@ -5,7 +5,7 @@
  * AEG-042 (<350 lines) | AEG-043-P (masked) | AEG-046 (pure FP)
  */
 
-import type { FleetSimHealthEntry, FleetSimStatus } from './fleetTelemetryPayload.fp.js';
+import { maskPhoneLast4, type FleetSimHealthEntry, type FleetSimStatus } from './fleetTelemetryPayload.fp.js';
 import {
   resolveFleetDispatchStatus,
   type FleetDispatchMode,
@@ -165,8 +165,29 @@ export function buildFleetViewModel(
       isLocked,
       new Date(nowMs),
     );
+    const {
+      phoneE164: _dropPhoneE164,
+      phoneNumber: _dropPhoneNumber,
+      phone: _dropPhone,
+      msisdn: _dropMsisdn,
+      ...safeEntry
+    } = entry as FleetSimHealthEntry & {
+      phoneE164?: unknown;
+      phoneNumber?: unknown;
+      phone?: unknown;
+      msisdn?: unknown;
+      role?: string;
+      tier?: string;
+      syncProgress?: number | null;
+      pairingCode?: string | null;
+    };
+    const safeMaskedPhone = maskPhoneLast4(safeEntry.maskedPhone || safeEntry.simId);
+    const safeSimId =
+      /^sim-(0|[1-9]\d*)$/.test(safeEntry.simId) ? safeEntry.simId : maskPhoneLast4(safeEntry.simId);
     return {
-      ...entry,
+      ...safeEntry,
+      simId: safeSimId,
+      maskedPhone: safeMaskedPhone,
       isPrimaryMaster: master,
       label: pres.label,
       badge: pres.badge,

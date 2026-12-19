@@ -19,7 +19,11 @@
  * Standard: AEGIS Single Purpose File Law (< 350 lines, AEG-042).
  */
 
-import { isReservedUnderReviewDigits } from '../whatsapp/fleet/fleetCanonicalIndex.fp.js';
+import { isReservedUnderReviewDigits, normalizeMsisdnDigits } from '../whatsapp/fleet/fleetCanonicalIndex.fp.js';
+import {
+  DUPLICATE_SIM03_REPLACEMENT_PHONE,
+  DUPLICATE_SIM03_REPLACEMENT_SESSION,
+} from '../whatsapp/fleet/fleetRoles.constants.js';
 
 export interface HunterAccount {
   id: string;
@@ -52,10 +56,10 @@ export const NINA_HUNTER_FLEET: HunterAccount[] = [
   },
   {
     id: 'sim-03-hunter',
-    phoneNumber: '+971505760056',
-    digits: '971505760056',
+    phoneNumber: DUPLICATE_SIM03_REPLACEMENT_PHONE,
+    digits: normalizeMsisdnDigits(DUPLICATE_SIM03_REPLACEMENT_PHONE),
     displayName: 'Hunter SIM 03 — DH2 Discovery',
-    sessionName: 'session-971505760056',
+    sessionName: DUPLICATE_SIM03_REPLACEMENT_SESSION,
     isPrimaryMaster: false,
     sessionSizeKB: 101338,
     hourlyCap: 18,

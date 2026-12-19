@@ -62,7 +62,6 @@ export { getTodayGstDate, loadSentLedger, saveSentLedger, type Dh2SentEntry, typ
 export type { Part1RunnerDeps, Part1TickResult };
 import { evaluateGstScheduleGuard } from '../whatsapp/scheduleGuard.fp.js';
 import { fleetRolePolicyService } from '../whatsapp/fleet/fleetRolePolicy.service.js';
-import { canSimExecuteFeature } from '../whatsapp/fleet/fleetRolePermissions.fp.js';
 const log = createLogger('Dh2Part1LiveRunner');
 let lastScheduleBlockReason: string | null = null;
 
@@ -123,7 +122,7 @@ export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1
   const drafts = loadPart1Drafts(deps.draftsPath);
   const getEngine = deps.getConnectedEngine || defaultGetConnectedEngine;
   await fleetRolePolicyService.ensureBootstrapped();
-  const canSimRunPart1 = (sim: string): boolean => !fleetRolePolicyService.isSimUnderReviewSync(sim) && (!(fleetRolePolicyService.getPolicyBySimSync(sim)) || canSimExecuteFeature(fleetRolePolicyService.getPolicyBySimSync(sim), 'COLD_LEAD_OUTREACH').allowed);
+  const canSimRunPart1 = (sim: string): boolean => fleetRolePolicyService.evaluateCampaignDispatchGateSync(sim, 'COLD_LEAD_OUTREACH').allowed;
   const isRecovering =
     deps.isSessionRecovering ||
     ((simPhone: string) => sessionRecoveryService.isSessionRecovering(normalizePhoneDigits(simPhone)));

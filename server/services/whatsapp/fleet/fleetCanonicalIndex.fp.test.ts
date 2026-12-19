@@ -141,6 +141,9 @@ describe('M1: Canonical sim-0..N Codec, AEG-043-P Masking, Deduplication & Migra
       expect(isValidSessionId('sim-0')).toBe(true);
       expect(isValidSessionId('session-sim-0')).toBe(true);
       expect(isValidSessionId('session-sim-12')).toBe(true);
+      expect(isValidSessionId('session-sim-00')).toBe(false);
+      expect(isValidSessionId('session-sim-01')).toBe(false);
+      expect(isValidSessionId('sim-01')).toBe(false);
       expect(isValidSessionId('session-session-sim-0')).toBe(false);
 
       expect(normalizeSessionId('sim-0')).toBe('session-sim-0');
@@ -148,9 +151,11 @@ describe('M1: Canonical sim-0..N Codec, AEG-043-P Masking, Deduplication & Migra
       expect(toClientId('sim-0')).toBe('sim-0');
       expect(toClientId('session-sim-0')).toBe('sim-0');
       expect(toSessionDir('/tmp/.wwebjs_auth', 'sim-0')).toBe(path.join('/tmp/.wwebjs_auth', 'session-sim-0'));
+      expect(() => normalizeSessionId('session-sim-01')).toThrowError(/Invalid sessionId format/);
       expect(() => normalizeSessionId('session-session-sim-0')).toThrowError(/DOUBLE_PREFIX_FORBIDDEN/);
 
       expect(resolveCanonicalSimId('sim-0', ['session-sim-0'])).toBe('session-sim-0');
+      expect(resolveCanonicalSimId('session-sim-01', ['session-sim-1'])).toBeNull();
       expect(resolveCanonicalSimId('master', ['session-sim-0'])).toBe('session-sim-0');
       expect(resolveCanonicalSimId('***0056', ['session-sim-0'])).toBe('session-sim-0');
       expect(resolveCanonicalSimId('971505760056', ['session-sim-0'])).toBe('session-sim-0');
@@ -240,14 +245,27 @@ describe('M1: Canonical sim-0..N Codec, AEG-043-P Masking, Deduplication & Migra
       expect(firstRun.retiredDirs).toEqual(['session-session-971589969886']);
       expect(fs.existsSync(path.join(authRoot, 'session-session-971589969886'))).toBe(false);
 
-      // Idempotent second run moves nothing
-      const secondRun = executeCanonicalSessionMigration({
+      // Idempotent second run (both with and without existingPolicies) moves nothing and creates no duplicate/phantom SIM
+      const legacyArg = [
+        { id: 'sim-01-master', phoneNumber: '+971505760056', role: 'master' as const },
+        { id: 'sim-03-hunter', phoneNumber: '+971505760056', role: 'servant' as const },
+        { id: 'sim-04-hunter', phoneNumber: '+971589969886', role: 'servant' as const },
+      ];
+      const secondRunWithExisting = executeCanonicalSessionMigration({
         authRoot,
+        legacyAccounts: legacyArg,
         existingPolicies: firstRun.plan.policies,
       });
-      expect(secondRun.movedDirs).toEqual([]);
-      expect(secondRun.retiredDirs).toEqual([]);
-      expect(secondRun.plan.policies).toHaveLength(firstRun.plan.policies.length);
+      expect(secondRunWithExisting.movedDirs).toEqual([]);
+      expect(secondRunWithExisting.retiredDirs).toEqual([]);
+      expect(secondRunWithExisting.plan.policies).toHaveLength(firstRun.plan.policies.length);
+
+      const secondRunWithoutExisting = executeCanonicalSessionMigration({
+        authRoot,
+        legacyAccounts: legacyArg,
+      });
+      expect(secondRunWithoutExisting.movedDirs).toEqual([]);
+      expect(secondRunWithoutExisting.plan.policies).toHaveLength(firstRun.plan.policies.length);
     });
 
     it('plans deduplicated sequential sim-1..N indices deterministically', () => {
@@ -301,8 +319,10 @@ describe('M1: Canonical sim-0..N Codec, AEG-043-P Masking, Deduplication & Migra
       expect(afterDeleteSim11.some((a) => a.id === 'sim-11')).toBe(false);
     });
 
-    it('preserves NINA_HUNTER_FLEET length 7 while filtering UNDER_REVIEW and duplicate master in getActiveDeduplicatedHunterAccounts', () => {
+    it('preserves NINA_HUNTER_FLEET length 7 with zero duplicate +971505760056 while filtering UNDER_REVIEW in getActiveDeduplicatedHunterAccounts', () => {
       expect(NINA_HUNTER_FLEET).toHaveLength(7);
+      expect(NINA_HUNTER_FLEET.filter((a) => a.phoneNumber === PRIMARY_MASTER_PHONE)).toHaveLength(1);
+      expect(NINA_HUNTER_FLEET.find((a) => a.id === 'sim-03-hunter')?.phoneNumber).toBe('+971505110636');
       const active = getActiveDeduplicatedHunterAccounts();
       expect(active.some((a) => a.digits === '971563616136')).toBe(false);
       expect(active.filter((a) => a.digits === SOVEREIGN_MASTER_DIGITS)).toHaveLength(1);

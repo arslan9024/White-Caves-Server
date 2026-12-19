@@ -55,12 +55,17 @@ export interface VaultManifest {
   latest?: SnapshotMeta;
 }
 
-const VALID_SESSION_ID_RE = /^(session-master|session-[0-9]{7,15}|sim-[1-9][0-9]?)$/;
+const VALID_SESSION_ID_RE =
+  /^(session-master|session-[0-9]{7,15}|(?:session-)?sim-(?:0|[1-9]\d*))$/;
 
 /**
- * Validates sessionId to prevent path traversal attacks.
+ * Validates sessionId (`session-master`, `session-<digits>`, `sim-0..N`, `session-sim-0..N`)
+ * while rejecting `session-session-*` double-prefixing and path traversal attacks.
  */
 export function validateSessionId(sessionId: string): boolean {
+  if (typeof sessionId !== 'string' || /^session-session-/i.test(sessionId.trim())) {
+    return false;
+  }
   return VALID_SESSION_ID_RE.test(sessionId);
 }
 

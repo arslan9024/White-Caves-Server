@@ -25,7 +25,7 @@ import {
 } from './dh2SequenceTemplatesAndAudit.js';
 import { appendCampaignOutboundRow } from '../campaign/campaignResultsSheetSync.js';
 import { fleetRolePolicyService } from './fleet/fleetRolePolicy.service.js';
-import { canSimExecuteFeature, resolveNinaFeatureForCampaign } from './fleet/fleetRolePermissions.fp.js';
+import { resolveNinaFeatureForCampaign } from './fleet/fleetRolePermissions.fp.js';
 
 export {
   CAMPAIGN_SEQUENCE_LIBRARY,
@@ -108,11 +108,8 @@ export async function launchWarmSequenceCampaign(input: {
   // Dynamic Active Campaign Lines filtered by Nina Fleet Role Policy (never fall back to PRIMARY_MASTER_PHONE on cold blasts)
   await fleetRolePolicyService.ensureBootstrapped();
   const ninaFeature = resolveNinaFeatureForCampaign({ sequenceKey: input.sequenceKey });
-  const isAccountPolicyAllowed = (sim: string): boolean => {
-    if (!sim || fleetRolePolicyService.isSimUnderReviewSync(sim)) return false;
-    const p = fleetRolePolicyService.getPolicyBySimSync(sim);
-    return !p || canSimExecuteFeature(p, ninaFeature).allowed;
-  };
+  const isAccountPolicyAllowed = (sim: string): boolean =>
+    Boolean(sim) && fleetRolePolicyService.evaluateCampaignDispatchGateSync(sim, ninaFeature).allowed;
   const allAccounts = lindaMultiSimPool.listPoolAccounts().filter((a: any) => isAccountPolicyAllowed(a.phoneNumber || a.id) && (!isColdDiscovery || a.role !== 'master'));
   const connectedLines = allAccounts.filter((a: any) => {
     const eng = lindaMultiSimPool.getEngineForAccount(a);

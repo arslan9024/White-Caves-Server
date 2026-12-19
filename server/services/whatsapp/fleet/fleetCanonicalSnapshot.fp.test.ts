@@ -1,5 +1,5 @@
 import express from 'express';
-import { EventEmitter } from 'node:events';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -29,13 +29,14 @@ const localAuthCalls: Array<{ clientId: string; dataPath: string }> = [];
 const mockClientOptions: Array<Record<string, unknown>> = [];
 let mockInitializeImpl: () => Promise<void> = async () => {};
 
-vi.mock('whatsapp-web.js', () => {
+vi.mock('whatsapp-web.js', async () => {
+  const { EventEmitter: NodeEventEmitter } = await import('node:events');
   class MockLocalAuth {
     constructor(opts: { clientId: string; dataPath: string }) {
       localAuthCalls.push(opts);
     }
   }
-  class MockClient extends EventEmitter {
+  class MockClient extends NodeEventEmitter {
     constructor(opts: Record<string, unknown>) {
       super();
       mockClientOptions.push(opts);
@@ -302,5 +303,52 @@ describe('M3: Single-Attempt Pairing, Atomic .sha256 Snapshots, Quarantine & UND
     const directRes = await fleetSimCrudService.deleteSim('sim-0', { authRoot, backupsRoot, configPath });
     expect(directRes.statusCode).toBe(403);
     expect(directRes.code).toBe('SOVEREIGN_MASTER_LOCKED');
+  });
+
+  it('quarantines corrupt tar.gz with matching sha256, skips UNDER_REVIEW even when flag omitted, and avoids sim-11 collision in sync addSim', () => {
+    const { authRoot, backupsRoot, configPath } = makeTmpRoots();
+    const corruptBytes = Buffer.from('CORRUPT_ARCHIVE_BYTES');
+    const corruptSha = createHash('sha256').update(corruptBytes).digest('hex');
+    fs.writeFileSync(path.join(backupsRoot, 'sim-7.tar.gz'), corruptBytes);
+    fs.writeFileSync(path.join(backupsRoot, 'sim-7.tar.gz.sha256'), `${corruptSha}  sim-7.tar.gz\n`);
+
+    const restoreCorrupt = verifyAndRestoreCanonicalSimSnapshot({ simIndex: 7, authRoot, backupsRoot, nowMs: 1700000999 });
+    expect(restoreCorrupt.status).toBe('QUARANTINED');
+    expect(restoreCorrupt.reason).toBe('CORRUPT_ARCHIVE_EXTRACTION_FAILED');
+    expect(fs.existsSync(path.join(backupsRoot, '.quarantine', 'sim-7-1700000999.tar.gz'))).toBe(true);
+
+    // Defense-in-depth: sim-11 is UNDER_REVIEW in policy store even if isUnderReview is omitted
+    const reviewDir = path.join(authRoot, 'session-sim-11');
+    fs.mkdirSync(reviewDir, { recursive: true });
+    fs.writeFileSync(path.join(reviewDir, 'creds.json'), '{}');
+    const snapOmitted = createCanonicalSimSnapshot({ simIndex: 11, authRoot, backupsRoot });
+    expect(snapOmitted.skipped).toBe(true);
+    expect(snapOmitted.reason).toBe('UNDER_REVIEW_READ_ONLY');
+
+    // Sync addSim avoids sim-11 collision even when sim-10 exists in config
+    fs.writeFileSync(
+      configPath,
+      JSON.stringify({
+        accounts: [
+          {
+            id: 'sim-10',
+            simIndex: 10,
+            phoneNumber: '+971501111110',
+            sessionId: 'session-sim-10',
+            displayName: 'Hunter 10',
+            role: 'servant',
+            simTier: 'HUNTER_OUTREACH',
+            hourlyLimit: 18,
+          },
+        ],
+      }),
+    );
+    const syncAdded = fleetSimCrudService.addSim(
+      { phoneNumber: '+971501111112', label: 'Sync Hunter' },
+      { authRoot, backupsRoot, configPath },
+    );
+    expect(syncAdded.ok).toBe(true);
+    expect(syncAdded.data?.simIndex).toBe(12);
+    expect(syncAdded.data?.id).toBe('sim-12');
   });
 });

@@ -171,47 +171,47 @@ export class FleetBootOrchestratorService {
       log.info(`[${masked}] Cleaned ${lockRes.removed.length} stale lock(s)`);
     }
 
-    if (simIndex !== null) {
-      this.emitProgress(sim, 'RESTORING_VAULT', 1);
-      const vaultRes = verifyAndRestoreCanonicalSimSnapshot({
-        simIndex,
-        authRoot: this.deps.authDir,
-        backupsRoot: this.deps.backupDir,
-        isUnderReview: false,
-        onRecoveryEvent: (ev) => {
-          if (ev.tier === 'FAILED') {
-            fleetTelemetryBroadcaster.emitSessionRecovery({
-              simId: sim.phoneNumber || ev.simId,
-              tier: 'FAILED',
-              detail: ev.detail,
-            });
-            const gen = fleetTelemetryBroadcaster.nextPairingGeneration(ev.simId);
-            this.deps.emitSocketEvent?.(
-              'whatsapp:session:recovery',
-              buildSessionRecoveryEvent({
+    // Single-attempt restore + boot (TURING-HARDWARE-FAILFAST-020: zero retry loops)
+    try {
+      if (simIndex !== null) {
+        this.emitProgress(sim, 'RESTORING_VAULT', 1);
+        const vaultRes = verifyAndRestoreCanonicalSimSnapshot({
+          simIndex,
+          authRoot: this.deps.authDir,
+          backupsRoot: this.deps.backupDir,
+          isUnderReview: false,
+          onRecoveryEvent: (ev) => {
+            if (ev.tier === 'FAILED') {
+              fleetTelemetryBroadcaster.emitSessionRecovery({
                 simId: sim.phoneNumber || ev.simId,
                 tier: 'FAILED',
-                pairingGeneration: gen,
                 detail: ev.detail,
-              }),
-            );
-          }
-        },
-      });
+              });
+              const gen = fleetTelemetryBroadcaster.nextPairingGeneration(ev.simId);
+              this.deps.emitSocketEvent?.(
+                'whatsapp:session:recovery',
+                buildSessionRecoveryEvent({
+                  simId: sim.phoneNumber || ev.simId,
+                  tier: 'FAILED',
+                  pairingGeneration: gen,
+                  detail: ev.detail,
+                }),
+              );
+            }
+          },
+        });
 
-      if (vaultRes.status === 'QUARANTINED') {
-        log.warn(`[${masked}] Snapshot quarantined (${vaultRes.reason}); failing fast to NEEDS_PAIRING`);
-        this.emitProgress(sim, 'NEEDS_PAIRING', 1, 'SHA256_MISMATCH_QUARANTINED');
-        return 'NEEDS_PAIRING';
+        if (vaultRes.status === 'QUARANTINED') {
+          log.warn(`[${masked}] Snapshot quarantined (${vaultRes.reason}); failing fast to NEEDS_PAIRING`);
+          this.emitProgress(sim, 'NEEDS_PAIRING', 1, vaultRes.reason ?? 'SHA256_MISMATCH_QUARANTINED');
+          return 'NEEDS_PAIRING';
+        }
+        if (vaultRes.restored) {
+          log.info(`[${masked}] Restored canonical snapshot ${vaultRes.simId}.tar.gz`);
+        }
       }
-      if (vaultRes.restored) {
-        log.info(`[${masked}] Restored canonical snapshot ${vaultRes.simId}.tar.gz`);
-      }
-    }
 
-    // Single-attempt boot (TURING-HARDWARE-FAILFAST-020: zero retry loops)
-    this.emitProgress(sim, 'RECONNECTING', 1);
-    try {
+      this.emitProgress(sim, 'RECONNECTING', 1);
       const launchRes = await fleetBootSemaphore.acquireAndLaunch(sim.simId, () =>
         this.deps.connectSim(sim),
       );

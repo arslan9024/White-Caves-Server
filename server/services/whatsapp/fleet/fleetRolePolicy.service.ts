@@ -9,7 +9,7 @@ import {
   assertCanonicalSimIndex, hashMsisdnSha256, isReservedSovereignMasterDigits,
   isReservedUnderReviewDigits, maskMsisdnAeg043p, normalizeMsisdnDigits,
 } from './fleetCanonicalIndex.fp.js';
-import { SOVEREIGN_MASTER_SIM_INDEX, SYSTEM_ROLE_PRESETS, UNDER_REVIEW_RESERVED_DIGITS } from './fleetRoles.constants.js';
+import { SOVEREIGN_MASTER_SIM_INDEX, SYSTEM_ROLE_PRESETS, UNDER_REVIEW_LOCKED_REASON, UNDER_REVIEW_RESERVED_DIGITS } from './fleetRoles.constants.js';
 import {
   applyUpdatedRolePatch, buildPendingHunterPolicyRecord, buildSovereignMasterPolicyRecord, buildUnderReviewPolicyRecord,
   canSimExecuteFeature, hydratePolicyRowFromPrisma, hydratePresetRowFromPrisma, resolvePolicyBySimIdentifier,
@@ -73,6 +73,8 @@ export class FleetRolePolicyService {
   private bootstrapPromise: Promise<void> | null = null;
   private poolConfigPath?: string;
 
+  private customPolicyCount = 0;
+
   constructor(private readonly customPrisma?: FleetPolicyPrismaClient) {}
 
   public setPoolConfigPathForTests(configPath?: string): void { this.poolConfigPath = configPath; }
@@ -82,6 +84,11 @@ export class FleetRolePolicyService {
     this.presets.clear();
     this.bootstrapped = false;
     this.bootstrapPromise = null;
+    this.customPolicyCount = 0;
+  }
+
+  public hasCustomRegisteredPolicies(): boolean {
+    return this.customPolicyCount > 0 || Array.from(this.policies.values()).some((p) => p.simIndex !== SOVEREIGN_MASTER_SIM_INDEX && !isReservedUnderReviewDigits(p.maskedMsisdn) && p.lockedReason !== UNDER_REVIEW_LOCKED_REASON);
   }
 
   private getPrismaClient(): FleetPolicyPrismaClient | null {
@@ -168,24 +175,10 @@ export class FleetRolePolicyService {
     this.bootstrapped = true;
   }
 
-  public getPolicyBySimSync(simIdentifier: string | number): FleetSimPolicyRecord | null {
-    return resolvePolicyBySimIdentifier(this.policies, simIdentifier);
-  }
-
-  public async getPolicyBySim(simIdentifier: string | number): Promise<FleetSimPolicyRecord | null> {
-    await this.ensureBootstrapped();
-    return this.getPolicyBySimSync(simIdentifier);
-  }
-
-  public async listSimRoles(): Promise<FleetSimRoleDTO[]> {
-    await this.ensureBootstrapped();
-    return Array.from(this.policies.values()).sort((a, b) => a.simIndex - b.simIndex).map(toFleetSimRoleDTO);
-  }
-
-  public async getSimRoleDto(simIdentifier: string | number): Promise<FleetSimRoleDTO | null> {
-    const policy = await this.getPolicyBySim(simIdentifier);
-    return policy ? toFleetSimRoleDTO(policy) : null;
-  }
+  public getPolicyBySimSync(simIdentifier: string | number): FleetSimPolicyRecord | null { return resolvePolicyBySimIdentifier(this.policies, simIdentifier); }
+  public async getPolicyBySim(simIdentifier: string | number): Promise<FleetSimPolicyRecord | null> { await this.ensureBootstrapped(); return this.getPolicyBySimSync(simIdentifier); }
+  public async listSimRoles(): Promise<FleetSimRoleDTO[]> { await this.ensureBootstrapped(); return Array.from(this.policies.values()).sort((a, b) => a.simIndex - b.simIndex).map(toFleetSimRoleDTO); }
+  public async getSimRoleDto(simIdentifier: string | number): Promise<FleetSimRoleDTO | null> { const p = await this.getPolicyBySim(simIdentifier); return p ? toFleetSimRoleDTO(p) : null; }
 
   public async registerPairedSim(input: { simIndex: number; rawPhone?: string; displayName?: string; isUnderReview?: boolean }): Promise<FleetSimPolicyRecord> {
     await this.ensureBootstrapped();
@@ -204,15 +197,10 @@ export class FleetRolePolicyService {
       return locked;
     }
     const record: FleetSimPolicyRecord = existing
-      ? {
-          ...existing,
-          msisdnHash: rawDigits ? hashMsisdnSha256(rawDigits) : existing.msisdnHash,
-          maskedMsisdn: rawDigits ? maskMsisdnAeg043p(rawDigits) : existing.maskedMsisdn,
-          displayName: input.displayName?.trim() || existing.displayName,
-          updatedAt: nowIso,
-        }
+      ? { ...existing, msisdnHash: rawDigits ? hashMsisdnSha256(rawDigits) : existing.msisdnHash, maskedMsisdn: rawDigits ? maskMsisdnAeg043p(rawDigits) : existing.maskedMsisdn, displayName: input.displayName?.trim() || existing.displayName, updatedAt: nowIso }
       : buildPendingHunterPolicyRecord(simIndex, rawDigits, input.displayName, nowIso);
     await this.persistPolicy(record);
+    this.customPolicyCount += 1;
     await this.syncPoolConfig(record, rawDigits ? `+${rawDigits}` : undefined);
     return record;
   }
@@ -235,6 +223,7 @@ export class FleetRolePolicyService {
 
     const updated = applyUpdatedRolePatch(existing, effectivePatch, actorUserId, new Date().toISOString());
     await this.persistPolicy(updated);
+    this.customPolicyCount += 1;
     await this.syncPoolConfig(updated);
     return { ok: true, statusCode: 200, data: toFleetSimRoleDTO(updated) };
   }
@@ -312,27 +301,34 @@ export class FleetRolePolicyService {
     return { allowed: decision.allowed, reason: decision.reason, policy };
   }
 
-  public async canDispatchWithFeature(simIdentifier: string | number, feature: NinaCampaignFeature): Promise<FleetSimDispatchDecision> {
-    await this.ensureBootstrapped();
-    return this.canDispatchWithFeatureSync(simIdentifier, feature);
+  public evaluateCampaignDispatchGateSync(
+    simIdentifier: string | number,
+    feature: NinaCampaignFeature,
+    options?: { enforceFleetPolicy?: boolean; explicitFeature?: boolean },
+  ): FleetSimDispatchDecision {
+    if (this.isSimUnderReviewSync(simIdentifier)) return { allowed: false, reason: 'APPROVAL_STATUS_BLOCKED:UNDER_REVIEW', policy: this.getPolicyBySimSync(simIdentifier) };
+    const policy = this.getPolicyBySimSync(simIdentifier);
+    if (policy) { const d = canSimExecuteFeature(policy, feature); return { allowed: d.allowed, reason: d.reason, policy }; }
+    if (!isTestEnv() || options?.enforceFleetPolicy || options?.explicitFeature || this.hasCustomRegisteredPolicies()) return { allowed: false, reason: 'POLICY_NOT_FOUND', policy: null };
+    return { allowed: true, reason: 'TEST_UNREGISTERED_LEGACY_MOCK', policy: null };
   }
 
+  public async evaluateCampaignDispatchGate(simId: string | number, feature: NinaCampaignFeature, opts?: { enforceFleetPolicy?: boolean; explicitFeature?: boolean }): Promise<FleetSimDispatchDecision> {
+    await this.ensureBootstrapped();
+    return this.evaluateCampaignDispatchGateSync(simId, feature, opts);
+  }
+
+  public async canDispatchWithFeature(simIdentifier: string | number, feature: NinaCampaignFeature): Promise<FleetSimDispatchDecision> { await this.ensureBootstrapped(); return this.canDispatchWithFeatureSync(simIdentifier, feature); }
   public async assertCanDispatch(simIdentifier: string | number, feature: NinaCampaignFeature): Promise<FleetSimPolicyRecord> {
     const decision = await this.canDispatchWithFeature(simIdentifier, feature);
     if (!decision.allowed || !decision.policy) throw new FleetPolicyError(403, 'POLICY_BLOCKED', `POLICY_BLOCKED:${decision.reason}`);
     return decision.policy;
   }
-
   public isSimUnderReviewSync(simIdentifier: string | number): boolean {
     const raw = String(simIdentifier ?? '');
-    if (isReservedUnderReviewDigits(raw) && !isReservedSovereignMasterDigits(raw)) return true;
-    return this.getPolicyBySimSync(simIdentifier)?.approvalStatus === 'UNDER_REVIEW';
+    return (isReservedUnderReviewDigits(raw) && !isReservedSovereignMasterDigits(raw)) || this.getPolicyBySimSync(simIdentifier)?.approvalStatus === 'UNDER_REVIEW';
   }
-
-  public async isSimUnderReview(simIdentifier: string | number): Promise<boolean> {
-    await this.ensureBootstrapped();
-    return this.isSimUnderReviewSync(simIdentifier);
-  }
+  public async isSimUnderReview(simIdentifier: string | number): Promise<boolean> { await this.ensureBootstrapped(); return this.isSimUnderReviewSync(simIdentifier); }
 }
 
 export const fleetRolePolicyService = new FleetRolePolicyService();

@@ -3,9 +3,10 @@
  * AEG-042 (<350 lines) | AEG-043-P (Masked MSISDNs) | AEG-046 (OOP/FP)
  *
  * Gathers live engine states, pool config, FleetRolePolicyService metadata,
- * .wwebjs_auth disk profiles, and .wwebjs_auth_backups SHA-256 vault metadata,
- * builds a canonical AEG-043-P masked FleetSnapshotDTO with monotonic seq,
- * and broadcasts `whatsapp:fleet:snapshot` over Socket.IO.
+ * canonical .wwebjs_auth/session-sim-<N> disk profiles, and
+ * .wwebjs_auth_backups/sim-<N>.tar.gz + .sha256 / .quarantine metadata
+ * (falling back to LINDA_SESSIONS_PATH only for unmigrated legacy IDs),
+ * builds an AEG-043-P masked FleetSnapshotDTO, and broadcasts `whatsapp:fleet:snapshot`.
  */
 
 import fs from 'node:fs';
@@ -17,9 +18,17 @@ import { lindaMultiSimPool, normalizePhoneDigits } from './LindaMultiSimPoolServ
 import { loadPoolAccountsConfig } from './lindaPoolAccountsConfig.js';
 import { sessionVaultService } from './recovery/sessionVault.service.js';
 import { fleetProbationService } from './fleet/fleetProbation.service.js';
-import { maskMsisdnAeg043p, parseCanonicalSimIndex } from './fleet/fleetCanonicalIndex.fp.js';
+import {
+  maskMsisdnAeg043p,
+  parseCanonicalSimIndex,
+  resolveCanonicalSimPaths,
+} from './fleet/fleetCanonicalIndex.fp.js';
+import { parseSha256DigestFile } from './fleet/fleetCanonicalSnapshot.fp.js';
 import { fleetRolePolicyService } from './fleet/fleetRolePolicy.service.js';
 import {
+  CANONICAL_AUTH_ROOT_DIR,
+  CANONICAL_BACKUPS_ROOT_DIR,
+  CANONICAL_SESSION_ID_REGEX,
   SOVEREIGN_MASTER_DIGITS,
   SOVEREIGN_MASTER_SIM_INDEX,
 } from './fleet/fleetRoles.constants.js';
@@ -28,6 +37,7 @@ import { inspectSimVaultStatus, QUARANTINE_DIR_NAME } from './sessionVaultIntegr
 import {
   buildFleetSnapshot,
   type FleetSnapshotDTO,
+  type FleetSimVaultDTO,
   type RawFleetSimSource,
 } from './fleetSnapshotBuilder.fp.js';
 
@@ -48,6 +58,81 @@ function emitSocketSnapshot(snapshot: FleetSnapshotDTO): void {
   }
 }
 
+function safeGetVaultStatus(sessionId: string) {
+  try {
+    return sessionVaultService.getVaultStatus(sessionId);
+  } catch {
+    return { hasGolden: false, hasPrevious: false, hasLatest: false, golden: null, previous: null, latest: null };
+  }
+}
+
+function readCanonicalBackupTelemetry(
+  simIndex: number,
+  authRoot: string,
+  backupsRoot: string,
+  policySha256: string | null,
+  policyUpdatedAt: string | null,
+): { hasDiskProfile: boolean; hasSingletonLock: boolean; vault: Partial<FleetSimVaultDTO> } {
+  const paths = resolveCanonicalSimPaths({ simIndexOrId: simIndex, authRoot, backupsRoot });
+  const hasDiskProfile = fs.existsSync(paths.authDir);
+  const hasSingletonLock = hasDiskProfile && fs.existsSync(path.join(paths.authDir, 'SingletonLock'));
+  const archiveExists = fs.existsSync(paths.archivePath);
+  let diskSha256: string | null = null;
+  if (fs.existsSync(paths.sha256Path)) {
+    try {
+      diskSha256 = parseSha256DigestFile(fs.readFileSync(paths.sha256Path, 'utf8'));
+    } catch {
+      diskSha256 = null;
+    }
+  }
+  let archiveCreatedAt: string | null = policyUpdatedAt;
+  if (archiveExists) {
+    try {
+      archiveCreatedAt = fs.statSync(paths.archivePath).mtime.toISOString();
+    } catch {
+      // keep policyUpdatedAt
+    }
+  }
+
+  let quarantined = false;
+  let quarantineReason: string | null = null;
+  if (fs.existsSync(paths.quarantineDir)) {
+    try {
+      const qFiles = fs
+        .readdirSync(paths.quarantineDir)
+        .filter((f) => f.startsWith(`${paths.simId}-`) && f.endsWith('.quarantine.json'))
+        .sort();
+      if (qFiles.length > 0) {
+        quarantined = true;
+        const latestMetaPath = path.join(paths.quarantineDir, qFiles[qFiles.length - 1]);
+        const meta = JSON.parse(fs.readFileSync(latestMetaPath, 'utf8')) as { reason?: string };
+        quarantineReason = meta.reason ?? 'QUARANTINED';
+      }
+    } catch {
+      // ignore quarantine read errors
+    }
+  }
+
+  const latestSha256 = diskSha256 ?? policySha256;
+  const hasLatest = (archiveExists && Boolean(diskSha256)) || Boolean(policySha256);
+  const emptyGen = { exists: false, sha256: null, createdAt: null };
+  return {
+    hasDiskProfile,
+    hasSingletonLock,
+    vault: {
+      hasGolden: false,
+      hasPrevious: false,
+      hasLatest,
+      checksumValid: Boolean(latestSha256),
+      quarantined,
+      quarantineReason,
+      golden: { ...emptyGen },
+      previous: { ...emptyGen },
+      latest: { exists: hasLatest, sha256: latestSha256, createdAt: hasLatest ? archiveCreatedAt : null },
+    },
+  };
+}
+
 export class FleetStateBroadcasterService {
   private seq = 0;
   private lastSnapshot: FleetSnapshotDTO | null = null;
@@ -59,15 +144,15 @@ export class FleetStateBroadcasterService {
   public collectSources(): RawFleetSimSource[] {
     const liveAccounts = lindaMultiSimPool.listPoolAccounts();
     const configured = loadPoolAccountsConfig();
-    const backupRoot = resolveSessionRoots(path.resolve(LINDA_SESSIONS_PATH, '..')).backupRoot;
-    const quarantineRoot = path.resolve(LINDA_SESSIONS_PATH, '..', QUARANTINE_DIR_NAME);
+    const authRoot = path.resolve(process.cwd(), process.env.WWEBJS_AUTH_ROOT || CANONICAL_AUTH_ROOT_DIR);
+    const backupsRoot = path.resolve(process.cwd(), process.env.WWEBJS_BACKUPS_ROOT || CANONICAL_BACKUPS_ROOT_DIR);
+    const legacyBackupRoot = resolveSessionRoots(path.resolve(LINDA_SESSIONS_PATH, '..')).backupRoot;
+    const legacyQuarantineRoot = path.resolve(LINDA_SESSIONS_PATH, '..', QUARANTINE_DIR_NAME);
 
-    const sources: RawFleetSimSource[] = configured.map((acc) => {
+    return configured.map((acc) => {
       const digits = normalizePhoneDigits(acc.phoneNumber);
       const policy =
-        (acc.simIndex !== undefined
-          ? fleetRolePolicyService.getPolicyBySimSync(acc.simIndex)
-          : null) ??
+        (acc.simIndex !== undefined ? fleetRolePolicyService.getPolicyBySimSync(acc.simIndex) : null) ??
         fleetRolePolicyService.getPolicyBySimSync(acc.id) ??
         fleetRolePolicyService.getPolicyBySimSync(acc.phoneNumber) ??
         fleetRolePolicyService.getPolicyBySimSync(acc.sessionId);
@@ -102,13 +187,50 @@ export class FleetStateBroadcasterService {
         status === 'UNDER_REVIEW' ? 'UNDER_REVIEW' : 'STANDARD',
       );
 
-      const sessionDir = path.resolve(LINDA_SESSIONS_PATH, sessionId);
-      const hasDiskProfile = fs.existsSync(sessionDir);
-      const hasSingletonLock =
-        hasDiskProfile && fs.existsSync(path.join(sessionDir, 'SingletonLock'));
+      let hasDiskProfile = false;
+      let hasSingletonLock = false;
+      let vaultPayload: Partial<FleetSimVaultDTO>;
 
-      const vault = sessionVaultService.getVaultStatus(sessionId);
-      const integrity = inspectSimVaultStatus(backupRoot, quarantineRoot, sessionId);
+      if (simIndex !== undefined && CANONICAL_SESSION_ID_REGEX.test(sessionId)) {
+        const canonicalInfo = readCanonicalBackupTelemetry(
+          simIndex,
+          authRoot,
+          backupsRoot,
+          policy?.snapshotSha256 ?? null,
+          policy?.snapshotUpdatedAt ?? null,
+        );
+        hasDiskProfile = canonicalInfo.hasDiskProfile;
+        hasSingletonLock = canonicalInfo.hasSingletonLock;
+        vaultPayload = canonicalInfo.vault;
+      } else {
+        const sessionDir = path.resolve(LINDA_SESSIONS_PATH, sessionId);
+        hasDiskProfile = fs.existsSync(sessionDir);
+        hasSingletonLock = hasDiskProfile && fs.existsSync(path.join(sessionDir, 'SingletonLock'));
+        const legacyVault = safeGetVaultStatus(sessionId);
+        const integrity = inspectSimVaultStatus(legacyBackupRoot, legacyQuarantineRoot, sessionId);
+        vaultPayload = {
+          hasGolden: legacyVault.hasGolden,
+          hasPrevious: legacyVault.hasPrevious,
+          hasLatest: legacyVault.hasLatest,
+          checksumValid: Boolean(legacyVault.latest?.sha256 || legacyVault.golden?.sha256),
+          quarantined: Boolean((integrity as { quarantined?: boolean })?.quarantined),
+          golden: {
+            exists: legacyVault.hasGolden,
+            sha256: legacyVault.golden?.sha256 ?? null,
+            createdAt: legacyVault.golden?.createdAt ?? null,
+          },
+          previous: {
+            exists: legacyVault.hasPrevious,
+            sha256: legacyVault.previous?.sha256 ?? null,
+            createdAt: legacyVault.previous?.createdAt ?? null,
+          },
+          latest: {
+            exists: legacyVault.hasLatest,
+            sha256: legacyVault.latest?.sha256 ?? null,
+            createdAt: legacyVault.latest?.createdAt ?? null,
+          },
+        };
+      }
 
       return {
         simIndex,
@@ -131,32 +253,9 @@ export class FleetStateBroadcasterService {
         cooldownUntil: inCooldown ? new Date(Date.now() + 5 * 60_000).toISOString() : null,
         hasDiskProfile,
         hasSingletonLock,
-        vault: {
-          hasGolden: vault.hasGolden,
-          hasPrevious: vault.hasPrevious,
-          hasLatest: vault.hasLatest,
-          checksumValid: Boolean(vault.latest?.sha256 || vault.golden?.sha256),
-          quarantined: Boolean((integrity as { quarantined?: boolean })?.quarantined),
-          golden: {
-            exists: vault.hasGolden,
-            sha256: vault.golden?.sha256 ?? null,
-            createdAt: vault.golden?.createdAt ?? null,
-          },
-          previous: {
-            exists: vault.hasPrevious,
-            sha256: vault.previous?.sha256 ?? null,
-            createdAt: vault.previous?.createdAt ?? null,
-          },
-          latest: {
-            exists: vault.hasLatest,
-            sha256: vault.latest?.sha256 ?? null,
-            createdAt: vault.latest?.createdAt ?? null,
-          },
-        },
+        vault: vaultPayload,
       };
     });
-
-    return sources;
   }
 
   public getSnapshot(): FleetSnapshotDTO {

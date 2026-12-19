@@ -7,7 +7,6 @@ import {
 import { simRateGovernor } from './simRateGovernor.service';
 import type { SimAccountTier } from './antiBanPacing.fp';
 import { fleetRolePolicyService } from './fleet/fleetRolePolicy.service';
-import { canSimExecuteFeature } from './fleet/fleetRolePermissions.fp';
 import type { NinaCampaignFeature } from './fleet/fleetRoles.types';
 
 export interface Dh2SimSlot {
@@ -37,18 +36,13 @@ export class Dh2CampaignDispatcherService {
     sim: Dh2SimSlot,
     options?: { ninaFeature?: NinaCampaignFeature; enforceFleetPolicy?: boolean }
   ): boolean {
-    const identifier = sim.phoneNumber ?? sim.simId;
-    if (fleetRolePolicyService.isSimUnderReviewSync(identifier) || fleetRolePolicyService.isSimUnderReviewSync(sim.simId)) {
-      return false;
-    }
-    const policy =
-      fleetRolePolicyService.getPolicyBySimSync(sim.simId) ??
-      (sim.phoneNumber ? fleetRolePolicyService.getPolicyBySimSync(sim.phoneNumber) : null);
     const feature: NinaCampaignFeature = options?.ninaFeature ?? 'COLD_LEAD_OUTREACH';
-    if (options?.enforceFleetPolicy || options?.ninaFeature) {
-      return canSimExecuteFeature(policy, feature).allowed;
-    }
-    return !policy || canSimExecuteFeature(policy, feature).allowed;
+    const gateOpts = { enforceFleetPolicy: options?.enforceFleetPolicy, explicitFeature: Boolean(options?.ninaFeature) };
+    if (fleetRolePolicyService.isSimUnderReviewSync(sim.simId)) return false;
+    const targetId = fleetRolePolicyService.getPolicyBySimSync(sim.simId)
+      ? sim.simId
+      : (sim.phoneNumber ?? sim.simId);
+    return fleetRolePolicyService.evaluateCampaignDispatchGateSync(targetId, feature, gateOpts).allowed;
   }
 
   public selectEligibleSim(

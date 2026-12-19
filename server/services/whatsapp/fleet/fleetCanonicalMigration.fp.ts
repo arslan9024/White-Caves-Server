@@ -8,39 +8,25 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  formatCanonicalSessionId,
-  formatCanonicalSimId,
-  hashMsisdnSha256,
-  isDoublePrefixedSessionId,
-  isReservedSovereignMasterDigits,
-  isReservedUnderReviewDigits,
-  maskMsisdnAeg043p,
-  normalizeMsisdnDigits,
-  parseCanonicalSimIndex,
+  formatCanonicalSessionId, formatCanonicalSimId, hashMsisdnSha256,
+  isDoublePrefixedSessionId, isReservedSovereignMasterDigits, isReservedUnderReviewDigits,
+  maskMsisdnAeg043p, normalizeMsisdnDigits, parseCanonicalSimIndex,
 } from './fleetCanonicalIndex.fp.js';
 import {
-  ALL_FALSE_NINA_FEATURES,
-  ALL_TRUE_NINA_FEATURES,
-  DEFAULT_FEATURES_BY_TIER,
-  RETIRED_DOUBLE_PREFIX_DIR,
-  SOVEREIGN_MASTER_DIGITS,
-  SOVEREIGN_MASTER_DISPLAY_NAME,
-  SOVEREIGN_MASTER_LOCKED_REASON,
-  SOVEREIGN_MASTER_SIM_INDEX,
-  UNDER_REVIEW_LOCKED_REASON,
+  ALL_FALSE_NINA_FEATURES, ALL_TRUE_NINA_FEATURES, DEFAULT_FEATURES_BY_TIER,
+  RETIRED_DOUBLE_PREFIX_DIR, SOVEREIGN_MASTER_DIGITS, SOVEREIGN_MASTER_DISPLAY_NAME,
+  SOVEREIGN_MASTER_LOCKED_REASON, SOVEREIGN_MASTER_SIM_INDEX, UNDER_REVIEW_LOCKED_REASON,
 } from './fleetRoles.constants.js';
 import type {
-  FleetSimPolicyRecord,
-  LegacyMigrationAccountInput,
-  LegacyMigrationExecutionResult,
-  LegacyMigrationFsAdapter,
-  LegacyMigrationPlan,
-  LegacyMigrationPlanItem,
+  FleetSimPolicyRecord, LegacyMigrationAccountInput, LegacyMigrationExecutionResult,
+  LegacyMigrationFsAdapter, LegacyMigrationPlan, LegacyMigrationPlanItem,
 } from './fleetRoles.types.js';
 
 export interface PlanCanonicalMigrationInput {
   readonly authRoot: string;
+  readonly backupsRoot?: string;
   readonly dirEntries?: readonly string[];
+  readonly backupFiles?: readonly string[];
   readonly legacyAccounts?: readonly LegacyMigrationAccountInput[];
   readonly existingPolicies?: readonly FleetSimPolicyRecord[];
   readonly nowIso?: string;
@@ -80,6 +66,11 @@ function extractDirDigits(dirName: string): string {
   return /^\d{7,15}$/.test(body) ? body : '';
 }
 
+function parseBackupSimIndex(fileName: string): number | null {
+  const m = fileName.match(/^sim-(0|[1-9]\d*)\.tar\.gz$/);
+  return m ? Number(m[1]) : null;
+}
+
 function collectCandidates(input: PlanCanonicalMigrationInput): {
   candidates: CandidateIdentity[];
   retiredDoublePrefixed: string[];
@@ -87,6 +78,12 @@ function collectCandidates(input: PlanCanonicalMigrationInput): {
   const retiredDoublePrefixed: string[] = [];
   const byKey = new Map<string, CandidateIdentity>();
   const existingDirs = new Set(input.dirEntries ?? []);
+  const policyByIdx = new Map<number, FleetSimPolicyRecord>();
+  const policyByHash = new Map<string, FleetSimPolicyRecord>();
+  for (const p of input.existingPolicies ?? []) {
+    policyByIdx.set(p.simIndex, p);
+    policyByHash.set(p.msisdnHash, p);
+  }
 
   const upsert = (c: CandidateIdentity): void => {
     const prev = byKey.get(c.dedupKey);
@@ -113,23 +110,21 @@ function collectCandidates(input: PlanCanonicalMigrationInput): {
     const digits = isMaster && !rawDigits ? SOVEREIGN_MASTER_DIGITS : rawDigits;
     const isUnderReview =
       Boolean(acc.underReview) || acc.status?.toUpperCase() === 'UNDER_REVIEW' || isReservedUnderReviewDigits(digits);
+    const matchedPolicy = digits ? policyByHash.get(hashMsisdnSha256(digits)) : undefined;
+    const policyDir = matchedPolicy && existingDirs.has(matchedPolicy.sessionId) ? matchedPolicy.sessionId : null;
     const candidateDir =
-      acc.sessionId && existingDirs.has(acc.sessionId)
-        ? acc.sessionId
-        : digits && existingDirs.has(`session-${digits}`)
-          ? `session-${digits}`
-          : isMaster && existingDirs.has('session-master')
-            ? 'session-master'
-            : null;
-    const dedupKey = isMaster ? `digits:${SOVEREIGN_MASTER_DIGITS}` : digits ? `digits:${digits}` : `id:${acc.id ?? 'unknown'}`;
+      acc.sessionId && existingDirs.has(acc.sessionId) ? acc.sessionId
+        : digits && existingDirs.has(`session-${digits}`) ? `session-${digits}`
+          : isMaster && existingDirs.has('session-master') ? 'session-master'
+            : isMaster && existingDirs.has('session-sim-0') ? 'session-sim-0' : policyDir;
+    const dedupKey = isMaster ? `digits:${SOVEREIGN_MASTER_DIGITS}`
+      : matchedPolicy ? `sim:${matchedPolicy.simIndex}`
+        : digits ? `digits:${digits}` : `id:${acc.id ?? 'unknown'}`;
     upsert({
-      dedupKey,
-      digits,
-      sourceDirName: candidateDir,
+      dedupKey, digits, sourceDirName: candidateDir,
       displayName: acc.displayName?.trim() || (isMaster ? SOVEREIGN_MASTER_DISPLAY_NAME : `WhatsApp SIM ${maskMsisdnAeg043p(digits)}`),
-      isMaster,
-      isUnderReview,
-      existingSimIndex: isMaster ? SOVEREIGN_MASTER_SIM_INDEX : parseCanonicalSimIndex(acc.id),
+      isMaster, isUnderReview,
+      existingSimIndex: isMaster ? SOVEREIGN_MASTER_SIM_INDEX : (matchedPolicy?.simIndex ?? parseCanonicalSimIndex(acc.id)),
     });
   }
 
@@ -143,47 +138,64 @@ function collectCandidates(input: PlanCanonicalMigrationInput): {
     const dirDigits = extractDirDigits(dirName);
     const isMaster = isMasterAlias(dirName) || canonicalIdx === SOVEREIGN_MASTER_SIM_INDEX;
     const digits = isMaster && !dirDigits ? SOVEREIGN_MASTER_DIGITS : dirDigits;
-    const dedupKey = isMaster ? `digits:${SOVEREIGN_MASTER_DIGITS}` : digits ? `digits:${digits}` : `sim:${canonicalIdx ?? dirName}`;
+    const matchedPolicy = canonicalIdx !== null ? policyByIdx.get(canonicalIdx) : undefined;
+    const dedupKey = isMaster ? `digits:${SOVEREIGN_MASTER_DIGITS}`
+      : canonicalIdx !== null ? `sim:${canonicalIdx}`
+        : digits ? `digits:${digits}` : `dir:${dirName}`;
     upsert({
-      dedupKey,
-      digits,
-      sourceDirName: dirName,
-      displayName: isMaster ? SOVEREIGN_MASTER_DISPLAY_NAME : `WhatsApp SIM ${maskMsisdnAeg043p(digits || dirName)}`,
+      dedupKey, digits, sourceDirName: dirName,
+      displayName: matchedPolicy?.displayName ?? (isMaster ? SOVEREIGN_MASTER_DISPLAY_NAME : `WhatsApp SIM ${maskMsisdnAeg043p(digits || dirName)}`),
       isMaster,
-      isUnderReview: isReservedUnderReviewDigits(digits),
-      existingSimIndex: canonicalIdx,
+      isUnderReview: isReservedUnderReviewDigits(digits) || matchedPolicy?.approvalStatus === 'UNDER_REVIEW',
+      existingSimIndex: canonicalIdx ?? matchedPolicy?.simIndex ?? null,
     });
   }
 
-  return { candidates: Array.from(byKey.values()), retiredDoublePrefixed };
+  for (const fileName of input.backupFiles ?? []) {
+    const bIdx = parseBackupSimIndex(fileName);
+    if (bIdx === null || bIdx === SOVEREIGN_MASTER_SIM_INDEX) continue;
+    const key = `sim:${bIdx}`;
+    if (!byKey.has(key) && !policyByIdx.has(bIdx)) {
+      upsert({
+        dedupKey: key, digits: '', sourceDirName: null, displayName: `WhatsApp SIM sim-${bIdx}`,
+        isMaster: false, isUnderReview: false, existingSimIndex: bIdx,
+      });
+    }
+  }
+
+  // Pair unlinked canonical sim-<N> entries (when existingPolicies was omitted) with unlinked legacyAccounts
+  const list = Array.from(byKey.values());
+  const unlinkedCanonical = list
+    .filter((c) => !c.isMaster && !c.isUnderReview && c.existingSimIndex !== null && !c.digits && !policyByIdx.has(c.existingSimIndex))
+    .sort((a, b) => (a.existingSimIndex ?? 0) - (b.existingSimIndex ?? 0));
+  const unlinkedAccounts = list.filter((c) => !c.isMaster && !c.isUnderReview && c.sourceDirName === null && c.existingSimIndex === null && Boolean(c.digits));
+  const absorbed = new Set<CandidateIdentity>();
+  for (let i = 0; i < Math.min(unlinkedCanonical.length, unlinkedAccounts.length); i += 1) {
+    unlinkedCanonical[i]!.digits = unlinkedAccounts[i]!.digits;
+    unlinkedCanonical[i]!.displayName = unlinkedAccounts[i]!.displayName;
+    absorbed.add(unlinkedAccounts[i]!);
+  }
+  return { candidates: list.filter((c) => !absorbed.has(c)), retiredDoublePrefixed };
 }
 
 function buildPolicy(
-  candidate: CandidateIdentity,
-  simIndex: number,
-  simId: string,
-  sessionId: string,
-  msisdnHash: string,
-  maskedMsisdn: string,
-  existing: FleetSimPolicyRecord | undefined,
-  nowIso: string,
+  c: CandidateIdentity, simIndex: number, simId: string, sessionId: string,
+  msisdnHash: string, maskedMsisdn: string, existing: FleetSimPolicyRecord | undefined, nowIso: string,
 ): FleetSimPolicyRecord {
   const base = {
     simIndex, simId, sessionId, msisdnHash,
-    maskedMsisdn: candidate.isMaster ? maskMsisdnAeg043p(SOVEREIGN_MASTER_DIGITS) : maskedMsisdn,
-    displayName: candidate.isMaster ? candidate.displayName || SOVEREIGN_MASTER_DISPLAY_NAME : candidate.displayName,
-    snapshotSha256: existing?.snapshotSha256 ?? null,
-    snapshotUpdatedAt: existing?.snapshotUpdatedAt ?? null,
-    updatedAt: nowIso,
+    maskedMsisdn: c.isMaster ? maskMsisdnAeg043p(SOVEREIGN_MASTER_DIGITS) : maskedMsisdn,
+    displayName: c.isMaster ? c.displayName || SOVEREIGN_MASTER_DISPLAY_NAME : c.displayName,
+    snapshotSha256: existing?.snapshotSha256 ?? null, snapshotUpdatedAt: existing?.snapshotUpdatedAt ?? null, updatedAt: nowIso,
   };
-  if (candidate.isMaster) {
+  if (c.isMaster) {
     return {
       ...base, simIndex: SOVEREIGN_MASTER_SIM_INDEX, roleTier: 'SOVEREIGN_MASTER', approvalStatus: 'APPROVED',
       features: { ...ALL_TRUE_NINA_FEATURES }, isLocked: true, lockedReason: SOVEREIGN_MASTER_LOCKED_REASON,
       approvedByUserId: existing?.approvedByUserId ?? 'SYSTEM_BOOTSTRAP', approvedAt: existing?.approvedAt ?? nowIso,
     };
   }
-  if (candidate.isUnderReview) {
+  if (c.isUnderReview) {
     return {
       ...base, roleTier: existing?.roleTier ?? 'HUNTER', approvalStatus: 'UNDER_REVIEW',
       features: { ...ALL_FALSE_NINA_FEATURES }, isLocked: true, lockedReason: UNDER_REVIEW_LOCKED_REASON,
@@ -214,6 +226,7 @@ export function planCanonicalSessionMigration(input: PlanCanonicalMigrationInput
   const items: LegacyMigrationPlanItem[] = [];
   const policies: FleetSimPolicyRecord[] = [];
   const preservedUnderReview: string[] = [];
+  const emittedIndices = new Set<number>();
 
   for (const badDir of retiredDoublePrefixed) {
     if (isReservedUnderReviewDigits(normalizeMsisdnDigits(badDir))) {
@@ -249,11 +262,13 @@ export function planCanonicalSessionMigration(input: PlanCanonicalMigrationInput
     const existing = existingByHash.get(rawHash) ?? (c.existingSimIndex !== null ? existingByIdx.get(c.existingSimIndex) : undefined);
     const simIndex = c.isMaster
       ? SOVEREIGN_MASTER_SIM_INDEX
-      : existing
-        ? existing.simIndex
+      : existing ? existing.simIndex
         : c.existingSimIndex !== null && !usedIndices.has(c.existingSimIndex)
           ? (usedIndices.add(c.existingSimIndex), c.existingSimIndex)
           : alloc();
+
+    if (emittedIndices.has(simIndex)) continue;
+    emittedIndices.add(simIndex);
 
     const simId = formatCanonicalSimId(simIndex);
     const sessionId = formatCanonicalSessionId(simIndex);
@@ -265,11 +280,8 @@ export function planCanonicalSessionMigration(input: PlanCanonicalMigrationInput
     const isUnderReview = c.isUnderReview || policy.approvalStatus === 'UNDER_REVIEW';
     const fsAction: LegacyMigrationPlanItem['fsAction'] = isUnderReview
       ? (preservedUnderReview.push(c.sourceDirName ?? simId), 'SKIP_UNDER_REVIEW')
-      : existingDirs.has(sessionId) || c.sourceDirName === sessionId
-        ? 'SKIP_EXISTS'
-        : c.sourceDirName && existingDirs.has(c.sourceDirName)
-          ? 'MOVE_DIR'
-          : 'NO_SOURCE_DIR';
+      : existingDirs.has(sessionId) || c.sourceDirName === sessionId ? 'SKIP_EXISTS'
+        : c.sourceDirName && existingDirs.has(c.sourceDirName) ? 'MOVE_DIR' : 'NO_SOURCE_DIR';
 
     items.push({
       simIndex, simId, sessionId, sourceDirName: c.sourceDirName, targetDirName: sessionId,
@@ -278,26 +290,24 @@ export function planCanonicalSessionMigration(input: PlanCanonicalMigrationInput
       fsAction, policy,
     });
   }
-
   return { items, policies, retiredDoublePrefixed, preservedUnderReview };
 }
 
 export function executeCanonicalSessionMigration(input: ExecuteCanonicalMigrationInput): LegacyMigrationExecutionResult {
   const fsAdapter = input.fsAdapter ?? DEFAULT_FS_ADAPTER;
   const dirEntries = input.dirEntries ?? (fsAdapter.existsSync(input.authRoot)
-    ? fsAdapter.readdirSync(input.authRoot).filter((name) => fsAdapter.isDirectorySync(path.join(input.authRoot, name)))
-    : []);
+    ? fsAdapter.readdirSync(input.authRoot).filter((name) => fsAdapter.isDirectorySync(path.join(input.authRoot, name))) : []);
+  const backupFiles = input.backupFiles ?? (input.backupsRoot && fsAdapter.existsSync(input.backupsRoot)
+    ? fsAdapter.readdirSync(input.backupsRoot) : []);
 
-  const plan = planCanonicalSessionMigration({ ...input, dirEntries });
+  const plan = planCanonicalSessionMigration({ ...input, dirEntries, backupFiles });
   const movedDirs: string[] = [];
   const retiredDirs: string[] = [];
   const skippedDirs: string[] = [];
 
   if (input.dryRun) {
     for (const item of plan.items) {
-      if (item.fsAction === 'SKIP_EXISTS' || item.fsAction === 'SKIP_UNDER_REVIEW') {
-        skippedDirs.push(item.sourceDirName ?? item.targetDirName ?? '');
-      }
+      if (item.fsAction === 'SKIP_EXISTS' || item.fsAction === 'SKIP_UNDER_REVIEW') skippedDirs.push(item.sourceDirName ?? item.targetDirName ?? '');
     }
     return { dryRun: true, plan, movedDirs, retiredDirs, skippedDirs };
   }
@@ -326,6 +336,5 @@ export function executeCanonicalSessionMigration(input: ExecuteCanonicalMigratio
       skippedDirs.push(item.sourceDirName ?? item.targetDirName ?? '');
     }
   }
-
   return { dryRun: false, plan, movedDirs, retiredDirs, skippedDirs };
 }

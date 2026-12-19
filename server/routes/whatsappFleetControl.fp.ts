@@ -83,6 +83,48 @@ export function isUnderReviewControlTarget(simIdOrPhone: string): boolean {
   return fleetRolePolicyService.isSimUnderReviewSync(trimmed);
 }
 
+export async function isUnderReviewControlTargetAsync(simIdOrPhone: string): Promise<boolean> {
+  await fleetRolePolicyService.ensureBootstrapped();
+  return isUnderReviewControlTarget(simIdOrPhone);
+}
+
+export async function resolveControlMutationProtection(params: {
+  readonly simId: string;
+  readonly role?: unknown;
+  readonly phoneNumber?: unknown;
+  readonly confirmPrimaryMasterChange?: boolean;
+}): Promise<FleetControlProtectionResult> {
+  await fleetRolePolicyService.ensureBootstrapped();
+  return validateControlMutationProtection(params);
+}
+
+export function sanitizePoolAccountAeg043p<
+  T extends {
+    id: string;
+    simIndex?: number;
+    phoneNumber?: string;
+    sessionId: string;
+    displayName: string;
+    role: string;
+    simTier: string;
+    hourlyLimit: number;
+  },
+>(account: T): Omit<T, 'phoneNumber'> & { maskedMsisdn: string } {
+  const { phoneNumber, ...rest } = account;
+  const maskedMsisdn = maskPhoneLast4(phoneNumber ?? account.sessionId ?? account.id);
+  const safeSessionId =
+    /^session-\d{7,15}$/.test(account.sessionId)
+      ? account.simIndex !== undefined
+        ? `session-sim-${account.simIndex}`
+        : `session-${maskedMsisdn}`
+      : account.sessionId;
+  return {
+    ...rest,
+    sessionId: safeSessionId,
+    maskedMsisdn,
+  };
+}
+
 export function validateControlMutationProtection(params: {
   readonly simId: string;
   readonly role?: unknown;
@@ -119,6 +161,21 @@ export function validateControlMutationProtection(params: {
   return { ok: true };
 }
 
+function safeGetVaultStatus(sessionId: string) {
+  try {
+    return sessionVaultService.getVaultStatus(sessionId);
+  } catch {
+    return {
+      hasGolden: false,
+      hasPrevious: false,
+      hasLatest: false,
+      golden: null,
+      previous: null,
+      latest: null,
+    };
+  }
+}
+
 export function buildCurrentFleetEntries(): FleetSimHealthEntry[] {
   const curfew = isWithinGstCurfew();
   const liveAccounts = lindaMultiSimPool.listPoolAccounts();
@@ -129,7 +186,7 @@ export function buildCurrentFleetEntries(): FleetSimHealthEntry[] {
       fleetRolePolicyService.getPolicyBySimSync(acc.id) ??
       fleetRolePolicyService.getPolicyBySimSync(acc.phoneNumber);
     const sessionId = policy?.sessionId || acc.sessionId || `session-${digits}`;
-    const vault = sessionVaultService.getVaultStatus(sessionId);
+    const vault = safeGetVaultStatus(sessionId);
     const generationCount = [vault.hasGolden, vault.hasPrevious, vault.hasLatest].filter(Boolean).length;
     const inCooldown = lindaMultiSimPool.isSimInCooldown(acc.phoneNumber);
     const live = liveAccounts.find(
@@ -189,7 +246,8 @@ export function buildCurrentFleetEntries(): FleetSimHealthEntry[] {
       },
     };
   });
-  return deduplicateFleetSims(entries as unknown as FleetSimHealthEntry[]) as FleetSimHealthEntry[];
+  const deduped = deduplicateFleetSims(entries as unknown as Array<FleetSimHealthEntry & { phoneE164?: string }>);
+  return deduped.map(({ phoneE164: _dropPhoneE164, ...safe }) => safe as FleetSimHealthEntry);
 }
 
 export function inspectVaultGenerations(vault: {

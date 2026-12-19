@@ -49,7 +49,9 @@ export function sanitizeRoleFeaturesForTier(params: {
   requestedFeatures?: Partial<NinaFeaturePermissions>;
   existingPolicy?: Pick<FleetSimPolicyRecord, 'roleTier' | 'features'>; explicitAdminToggle?: boolean;
 }): NinaFeaturePermissions {
-  if (params.simIndex === SOVEREIGN_MASTER_SIM_INDEX || params.roleTier === 'SOVEREIGN_MASTER') return { ...ALL_TRUE_NINA_FEATURES };
+  if (params.simIndex === SOVEREIGN_MASTER_SIM_INDEX) {
+    return { ...ALL_TRUE_NINA_FEATURES };
+  }
   if (params.approvalStatus === 'UNDER_REVIEW') return { ...ALL_FALSE_NINA_FEATURES };
   const sameTier = params.existingPolicy?.roleTier === params.roleTier ? params.existingPolicy.features : undefined;
   const result: NinaFeaturePermissions = sameTier ? { ...sameTier } : buildDefaultFeaturesForTier(params.roleTier);
@@ -217,7 +219,7 @@ export function resolvePolicyBySimIdentifier(policies: ReadonlyMap<number, Fleet
   if (!raw) return null;
   if (MASTER_ALIASES_LOWER.has(raw.toLowerCase())) return policies.get(SOVEREIGN_MASTER_SIM_INDEX) ?? null;
   const parsedIdx = parseCanonicalSimIndex(raw);
-  const isExplicitSimOrSmallIndex = raw.startsWith('sim-') || raw.startsWith('session-sim-') || (parsedIdx !== null && parsedIdx < 10_000);
+  const isExplicitSimOrSmallIndex = raw.startsWith('sim-') || raw.startsWith('session-sim-') || (parsedIdx !== null && parsedIdx < 1_000_000);
   if (parsedIdx !== null && isExplicitSimOrSmallIndex) return policies.get(parsedIdx) ?? null;
   const digits = normalizeMsisdnDigits(raw);
   if (digits.length >= 7) {

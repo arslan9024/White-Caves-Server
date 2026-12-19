@@ -21,7 +21,8 @@ import {
 export const MASTER_SESSION_ID = 'session-master' as const;
 const DEFAULT_MASTER_DIGITS = SOVEREIGN_MASTER_DIGITS;
 const VALID_SESSION_ID_RE =
-  /^(session-master|session-[0-9]{7,15}|session-sim-(0|[1-9]\d*)|sim-(0|[1-9]\d*)|session-[a-z0-9_-]{4,40})$/;
+  /^(session-master|session-[0-9]{7,15}|session-sim-(0|[1-9]\d*)|sim-(0|[1-9]\d*)|session-(?!sim-)[a-z0-9_-]{4,40})$/;
+const ANY_SIM_PREFIX_RE = /^(?:session-)?sim-/i;
 
 export function getCanonicalMasterDigits(): string {
   const raw = (
@@ -41,6 +42,9 @@ export function isValidSessionId(sessionId: string): boolean {
   if (typeof sessionId !== 'string') return false;
   const trimmed = sessionId.trim();
   if (!trimmed || isDoublePrefixedSessionId(trimmed)) return false;
+  if (ANY_SIM_PREFIX_RE.test(trimmed)) {
+    return CANONICAL_SIM_ID_REGEX.test(trimmed) || CANONICAL_SESSION_ID_REGEX.test(trimmed);
+  }
   return VALID_SESSION_ID_RE.test(trimmed);
 }
 
@@ -61,6 +65,9 @@ export function normalizeSessionId(raw: string, masterDigits: string = getCanoni
   }
   if (CANONICAL_SESSION_ID_REGEX.test(trimmed)) {
     return trimmed;
+  }
+  if (ANY_SIM_PREFIX_RE.test(trimmed)) {
+    throw new Error(`Invalid sessionId format: ${maskSessionIdForLog(trimmed)}`);
   }
   const lower = trimmed.toLowerCase();
   if (lower === 'master' || lower === MASTER_SESSION_ID || lower === '***0056' || lower === 'session-***0056') {
@@ -94,6 +101,9 @@ export function resolveCanonicalSimId(
   }
   if (CANONICAL_SESSION_ID_REGEX.test(trimmed)) {
     return trimmed;
+  }
+  if (ANY_SIM_PREFIX_RE.test(trimmed)) {
+    return null;
   }
 
   const hasCanonicalMaster =

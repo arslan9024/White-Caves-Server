@@ -19,7 +19,6 @@ import {
 } from './dh2PmsCampaignSync.js';
 import { triageIncomingDh2Reply } from './dh2ReplyTriage.js';
 import { fleetRolePolicyService } from './fleet/fleetRolePolicy.service.js';
-import { canSimExecuteFeature } from './fleet/fleetRolePermissions.fp.js';
 import type { NinaCampaignFeature } from './fleet/fleetRoles.types.js';
 
 export {
@@ -214,11 +213,9 @@ export async function runLindaCampaignSchedulerTick(
 
   if (candidates && candidates.length > 0) {
     await fleetRolePolicyService.ensureBootstrapped();
-    const eligibleCandidates = candidates.filter((c) => {
-      if (fleetRolePolicyService.isSimUnderReviewSync(c.simId)) return false;
-      const p = fleetRolePolicyService.getPolicyBySimSync(c.simId);
-      return !p || canSimExecuteFeature(p, 'COLD_LEAD_OUTREACH').allowed;
-    });
+    const eligibleCandidates = candidates.filter((c) =>
+      fleetRolePolicyService.canDispatchWithFeatureSync(c.simId, 'COLD_LEAD_OUTREACH').allowed
+    );
     const { reserveHealthyDispatchSim } = await import('./fleet/fleetDispatchSelector.fp.js');
     const reservation = reserveHealthyDispatchSim(eligibleCandidates, lindaSimReservations);
     if (!reservation.ok) {

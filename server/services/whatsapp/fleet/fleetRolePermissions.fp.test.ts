@@ -85,7 +85,7 @@ describe('M2: Nina Permission Engine (fleetRolePermissions.fp & FleetRolePolicyS
       }
     });
 
-    it('blocks FLEET_ADMIN_OVERRIDE on non-sim-0 and OWNER_CONTACT_UNMASK on HUNTER', () => {
+    it('blocks FLEET_ADMIN_OVERRIDE on non-sim-0 (including SOVEREIGN_MASTER tier) and OWNER_CONTACT_UNMASK on HUNTER', () => {
       const hunter = sanitizeRoleFeaturesForTier({
         simIndex: 3,
         roleTier: 'HUNTER',
@@ -95,6 +95,13 @@ describe('M2: Nina Permission Engine (fleetRolePermissions.fp & FleetRolePolicyS
       });
       expect(hunter.FLEET_ADMIN_OVERRIDE).toBe(false);
       expect(hunter.OWNER_CONTACT_UNMASK).toBe(false);
+
+      const nonZeroMaster = sanitizeRoleFeaturesForTier({
+        simIndex: 2,
+        roleTier: 'SOVEREIGN_MASTER',
+        approvalStatus: 'APPROVED',
+      });
+      expect(nonZeroMaster.FLEET_ADMIN_OVERRIDE).toBe(false);
     });
 
     it('preserves SERVANT OWNER_CONTACT_UNMASK on unrelated partial updates and requires explicitAdminToggle to enable', () => {
@@ -216,6 +223,21 @@ describe('M2: Nina Permission Engine (fleetRolePermissions.fp & FleetRolePolicyS
 
       await expect(svc.assertCanDispatch('sim-2', 'COLD_LEAD_OUTREACH')).rejects.toThrowError(FleetPolicyError);
       await expect(svc.assertCanDispatch('sim-99', 'COLD_LEAD_OUTREACH')).rejects.toThrowError(/POLICY_BLOCKED:POLICY_NOT_FOUND/);
+      expect(svc.evaluateCampaignDispatchGateSync('sim-99', 'COLD_LEAD_OUTREACH')).toMatchObject({ allowed: false, reason: 'POLICY_NOT_FOUND' });
+
+      const prevVitest = process.env.VITEST;
+      const prevEnv = process.env.NODE_ENV;
+      try {
+        delete process.env.VITEST;
+        process.env.NODE_ENV = 'production';
+        const prodSvc = new FleetRolePolicyService();
+        expect(prodSvc.evaluateCampaignDispatchGateSync('sim-99', 'COLD_LEAD_OUTREACH')).toMatchObject({ allowed: false, reason: 'POLICY_NOT_FOUND' });
+      } finally {
+        if (prevVitest === undefined) delete process.env.VITEST;
+        else process.env.VITEST = prevVitest;
+        if (prevEnv === undefined) delete process.env.NODE_ENV;
+        else process.env.NODE_ENV = prevEnv;
+      }
 
       // Promote via Staff Servant + Owner Unmask preset & approve
       const servantPresetRes = await svc.updateSimRole('sim-2', {

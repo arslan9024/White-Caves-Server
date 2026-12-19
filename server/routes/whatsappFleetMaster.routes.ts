@@ -11,6 +11,7 @@ import { lindaMultiSimPool } from '../services/whatsapp/LindaMultiSimPoolService
 import { fleetTelemetryBroadcaster } from '../services/whatsapp/fleet/fleetTelemetryBroadcaster.service.js';
 import { FleetMasterRecoveryService } from '../services/whatsapp/fleet/fleetMasterRecovery.service.js';
 import { FleetSessionQuarantineService } from '../services/whatsapp/fleet/fleetSessionQuarantine.service.js';
+import { maskPhoneLast4 } from '../services/whatsapp/fleet/fleetTelemetryPayload.fp.js';
 import { buildFleetViewModel } from '../services/whatsapp/fleet/fleetViewModel.fp.js';
 import { buildCurrentFleetEntries, resolveFleetSessionId } from './whatsappFleetControl.fp.js';
 import { sessionVaultService } from '../services/whatsapp/recovery/sessionVault.service.js';
@@ -100,6 +101,7 @@ router.post('/recover', async (_req: Request, res: Response) => {
       success: true,
       data: {
         ...result,
+        simId: maskPhoneLast4(result.simId),
         snapshot,
         ...viewModel,
       },

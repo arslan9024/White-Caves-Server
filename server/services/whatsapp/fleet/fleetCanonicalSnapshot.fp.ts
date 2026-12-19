@@ -9,27 +9,12 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import {
-  CANONICAL_AUTH_ROOT_DIR,
-  CANONICAL_BACKUPS_ROOT_DIR,
-} from './fleetRoles.constants.js';
-import { resolveCanonicalSimPaths } from './fleetCanonicalIndex.fp.js';
+import { CANONICAL_AUTH_ROOT_DIR, CANONICAL_BACKUPS_ROOT_DIR } from './fleetRoles.constants.js';
+import { isReservedUnderReviewDigits, resolveCanonicalSimPaths } from './fleetCanonicalIndex.fp.js';
+import { fleetRolePolicyService } from './fleetRolePolicy.service.js';
 
-const SNAPSHOT_LOCK_NAMES = [
-  'SingletonLock',
-  'SingletonCookie',
-  'SingletonSocket',
-  'DevToolsActivePort',
-  'LOCK',
-] as const;
-
-const TAR_EXCLUDE_ARGS = [
-  '--exclude=Singleton*',
-  '--exclude=LOCK',
-  '--exclude=Cache',
-  '--exclude=Code Cache',
-  '--exclude=GPUCache',
-] as const;
+const SNAPSHOT_LOCK_NAMES = ['SingletonLock', 'SingletonCookie', 'SingletonSocket', 'DevToolsActivePort', 'LOCK'] as const;
+const TAR_EXCLUDE_ARGS = ['--exclude=Singleton*', '--exclude=LOCK', '--exclude=Cache', '--exclude=Code Cache', '--exclude=GPUCache'] as const;
 
 export interface CreateCanonicalSnapshotParams {
   readonly simIndex: number | string;
@@ -50,11 +35,7 @@ export interface CreateCanonicalSnapshotResult {
   readonly sha256: string | null;
 }
 
-export type CanonicalRestoreStatus =
-  | 'RESTORED'
-  | 'SKIPPED_UNDER_REVIEW'
-  | 'MISSING_ARCHIVE'
-  | 'QUARANTINED';
+export type CanonicalRestoreStatus = 'RESTORED' | 'SKIPPED_UNDER_REVIEW' | 'MISSING_ARCHIVE' | 'QUARANTINED';
 
 export interface CanonicalRecoveryHookEvent {
   readonly simId: string;
@@ -103,9 +84,7 @@ export function parseSha256DigestFile(content: string): string | null {
 export function stripStaleLocksInSessionDir(sessionDir: string): string[] {
   const removed: string[] = [];
   if (!sessionDir || !fs.existsSync(sessionDir)) return removed;
-
-  const dirs = [sessionDir, path.join(sessionDir, 'Default')];
-  for (const dir of dirs) {
+  for (const dir of [sessionDir, path.join(sessionDir, 'Default')]) {
     if (!fs.existsSync(dir)) continue;
     for (const lockName of SNAPSHOT_LOCK_NAMES) {
       const target = path.join(dir, lockName);
@@ -114,126 +93,67 @@ export function stripStaleLocksInSessionDir(sessionDir: string): string[] {
         fs.rmSync(target, { force: true });
         removed.push(dir === sessionDir ? lockName : `Default/${lockName}`);
       } catch {
-        // Lock not present or already removed
+        // Lock absent
       }
     }
   }
   return removed;
 }
 
-export function validateCanonicalSessionDir(sessionDir: string): {
-  readonly valid: boolean;
-  readonly reason?: string;
-} {
-  if (!sessionDir || !fs.existsSync(sessionDir)) {
-    return { valid: false, reason: 'SESSION_DIR_MISSING' };
-  }
-  let stats: fs.Stats;
+export function validateCanonicalSessionDir(sessionDir: string): { readonly valid: boolean; readonly reason?: string } {
+  if (!sessionDir || !fs.existsSync(sessionDir)) return { valid: false, reason: 'SESSION_DIR_MISSING' };
   try {
-    stats = fs.statSync(sessionDir);
+    if (!fs.statSync(sessionDir).isDirectory()) return { valid: false, reason: 'SESSION_DIR_NOT_DIRECTORY' };
   } catch {
     return { valid: false, reason: 'SESSION_DIR_UNREADABLE' };
-  }
-  if (!stats.isDirectory()) {
-    return { valid: false, reason: 'SESSION_DIR_NOT_DIRECTORY' };
   }
   const entries = fs
     .readdirSync(sessionDir)
     .filter((name) => !SNAPSHOT_LOCK_NAMES.includes(name as (typeof SNAPSHOT_LOCK_NAMES)[number]));
-  if (entries.length === 0) {
-    return { valid: false, reason: 'SESSION_DIR_EMPTY' };
-  }
-  return { valid: true };
+  return entries.length === 0 ? { valid: false, reason: 'SESSION_DIR_EMPTY' } : { valid: true };
 }
 
-export function createCanonicalSimSnapshot(
-  params: CreateCanonicalSnapshotParams,
-): CreateCanonicalSnapshotResult {
+export function createCanonicalSimSnapshot(params: CreateCanonicalSnapshotParams): CreateCanonicalSnapshotResult {
   const authRoot = path.resolve(params.authRoot ?? CANONICAL_AUTH_ROOT_DIR);
   const backupsRoot = path.resolve(params.backupsRoot ?? CANONICAL_BACKUPS_ROOT_DIR);
-  const paths = resolveCanonicalSimPaths({
-    simIndexOrId: params.simIndex,
-    authRoot,
-    backupsRoot,
-  });
+  const paths = resolveCanonicalSimPaths({ simIndexOrId: params.simIndex, authRoot, backupsRoot });
+  const base = {
+    simIndex: paths.simIndex,
+    simId: paths.simId,
+    sessionId: paths.sessionId,
+    archivePath: paths.archivePath,
+    sha256Path: paths.sha256Path,
+  };
 
-  if (params.isUnderReview) {
-    return {
-      ok: false,
-      skipped: true,
-      reason: 'UNDER_REVIEW_READ_ONLY',
-      simIndex: paths.simIndex,
-      simId: paths.simId,
-      sessionId: paths.sessionId,
-      archivePath: paths.archivePath,
-      sha256Path: paths.sha256Path,
-      sha256: null,
-    };
+  if (
+    params.isUnderReview ||
+    isReservedUnderReviewDigits(String(params.simIndex)) ||
+    fleetRolePolicyService.isSimUnderReviewSync(params.simIndex)
+  ) {
+    return { ...base, ok: false, skipped: true, reason: 'UNDER_REVIEW_READ_ONLY', sha256: null };
   }
-
   const integrity = validateCanonicalSessionDir(paths.authDir);
   if (!integrity.valid) {
-    return {
-      ok: false,
-      skipped: false,
-      reason: integrity.reason ?? 'SESSION_DIR_INVALID',
-      simIndex: paths.simIndex,
-      simId: paths.simId,
-      sessionId: paths.sessionId,
-      archivePath: paths.archivePath,
-      sha256Path: paths.sha256Path,
-      sha256: null,
-    };
+    return { ...base, ok: false, skipped: false, reason: integrity.reason ?? 'SESSION_DIR_INVALID', sha256: null };
   }
 
   fs.mkdirSync(path.dirname(paths.archivePath), { recursive: true });
   const archiveTmpPath = `${paths.archivePath}.tmp`;
   const sha256TmpPath = `${paths.sha256Path}.tmp`;
-
   try {
-    execFileSync(
-      'tar',
-      [...TAR_EXCLUDE_ARGS, '-czf', archiveTmpPath, '-C', authRoot, paths.sessionId],
-      { stdio: 'pipe' },
-    );
+    execFileSync('tar', [...TAR_EXCLUDE_ARGS, '-czf', archiveTmpPath, '-C', authRoot, paths.sessionId], { stdio: 'pipe' });
     const sha256 = computeFileSha256(archiveTmpPath);
     fs.writeFileSync(sha256TmpPath, formatSha256Sidecar(sha256, paths.archiveFileName), 'utf8');
     fs.renameSync(archiveTmpPath, paths.archivePath);
     fs.renameSync(sha256TmpPath, paths.sha256Path);
-
-    return {
-      ok: true,
-      skipped: false,
-      reason: 'SNAPSHOT_CREATED',
-      simIndex: paths.simIndex,
-      simId: paths.simId,
-      sessionId: paths.sessionId,
-      archivePath: paths.archivePath,
-      sha256Path: paths.sha256Path,
-      sha256,
-    };
+    return { ...base, ok: true, skipped: false, reason: 'SNAPSHOT_CREATED', sha256 };
   } catch (err) {
     for (const tmp of [archiveTmpPath, sha256TmpPath]) {
       if (fs.existsSync(tmp)) {
-        try {
-          fs.rmSync(tmp, { force: true });
-        } catch {
-          // Best-effort cleanup
-        }
+        try { fs.rmSync(tmp, { force: true }); } catch { /* ignore */ }
       }
     }
-    const reason = err instanceof Error ? err.message : String(err);
-    return {
-      ok: false,
-      skipped: false,
-      reason: `SNAPSHOT_ERROR:${reason}`,
-      simIndex: paths.simIndex,
-      simId: paths.simId,
-      sessionId: paths.sessionId,
-      archivePath: paths.archivePath,
-      sha256Path: paths.sha256Path,
-      sha256: null,
-    };
+    return { ...base, ok: false, skipped: false, reason: `SNAPSHOT_ERROR:${err instanceof Error ? err.message : String(err)}`, sha256: null };
   }
 }
 
@@ -260,13 +180,7 @@ function quarantineMismatchedArchive(params: {
     quarantinedAt: new Date(nowMs).toISOString(),
   };
   fs.writeFileSync(paths.quarantineMetaPath, JSON.stringify(meta, null, 2), 'utf8');
-
-  onRecoveryEvent?.({
-    simId: paths.simId,
-    tier: 'FAILED',
-    detail: 'SHA256_MISMATCH_QUARANTINED',
-  });
-
+  onRecoveryEvent?.({ simId: paths.simId, tier: 'FAILED', detail: 'SHA256_MISMATCH_QUARANTINED' });
   return {
     status: 'QUARANTINED',
     restored: false,
@@ -286,87 +200,40 @@ export function verifyAndRestoreCanonicalSimSnapshot(
   const authRoot = path.resolve(params.authRoot ?? CANONICAL_AUTH_ROOT_DIR);
   const backupsRoot = path.resolve(params.backupsRoot ?? CANONICAL_BACKUPS_ROOT_DIR);
   const nowMs = params.nowMs ?? Date.now();
-  const paths = resolveCanonicalSimPaths({
-    simIndexOrId: params.simIndex,
-    authRoot,
-    backupsRoot,
-    timestamp: nowMs,
-  });
+  const paths = resolveCanonicalSimPaths({ simIndexOrId: params.simIndex, authRoot, backupsRoot, timestamp: nowMs });
 
-  if (params.isUnderReview) {
-    return {
-      status: 'SKIPPED_UNDER_REVIEW',
-      restored: false,
-      simIndex: paths.simIndex,
-      simId: paths.simId,
-      reason: 'UNDER_REVIEW_READ_ONLY',
-    };
+  if (
+    params.isUnderReview ||
+    isReservedUnderReviewDigits(String(params.simIndex)) ||
+    fleetRolePolicyService.isSimUnderReviewSync(params.simIndex)
+  ) {
+    return { status: 'SKIPPED_UNDER_REVIEW', restored: false, simIndex: paths.simIndex, simId: paths.simId, reason: 'UNDER_REVIEW_READ_ONLY' };
   }
-
   if (!fs.existsSync(paths.archivePath)) {
-    return {
-      status: 'MISSING_ARCHIVE',
-      restored: false,
-      simIndex: paths.simIndex,
-      simId: paths.simId,
-      reason: 'MISSING_ARCHIVE',
-    };
+    return { status: 'MISSING_ARCHIVE', restored: false, simIndex: paths.simIndex, simId: paths.simId, reason: 'MISSING_ARCHIVE' };
   }
 
   const actualSha256 = computeFileSha256(paths.archivePath);
   if (!fs.existsSync(paths.sha256Path)) {
-    return quarantineMismatchedArchive({
-      paths,
-      reason: 'MISSING_SHA256_SIDECAR',
-      expectedSha256: null,
-      actualSha256,
-      nowMs,
-      onRecoveryEvent: params.onRecoveryEvent,
-    });
+    return quarantineMismatchedArchive({ paths, reason: 'MISSING_SHA256_SIDECAR', expectedSha256: null, actualSha256, nowMs, onRecoveryEvent: params.onRecoveryEvent });
   }
-
   const expectedSha256 = parseSha256DigestFile(fs.readFileSync(paths.sha256Path, 'utf8'));
   if (!expectedSha256) {
-    return quarantineMismatchedArchive({
-      paths,
-      reason: 'MALFORMED_SHA256_SIDECAR',
-      expectedSha256: null,
-      actualSha256,
-      nowMs,
-      onRecoveryEvent: params.onRecoveryEvent,
-    });
+    return quarantineMismatchedArchive({ paths, reason: 'MALFORMED_SHA256_SIDECAR', expectedSha256: null, actualSha256, nowMs, onRecoveryEvent: params.onRecoveryEvent });
   }
-
   if (expectedSha256 !== actualSha256) {
-    return quarantineMismatchedArchive({
-      paths,
-      reason: 'SHA256_MISMATCH',
-      expectedSha256,
-      actualSha256,
-      nowMs,
-      onRecoveryEvent: params.onRecoveryEvent,
-    });
+    return quarantineMismatchedArchive({ paths, reason: 'SHA256_MISMATCH', expectedSha256, actualSha256, nowMs, onRecoveryEvent: params.onRecoveryEvent });
   }
 
-  fs.mkdirSync(authRoot, { recursive: true });
-  execFileSync('tar', ['-xzf', paths.archivePath, '-C', authRoot], { stdio: 'pipe' });
+  try {
+    fs.mkdirSync(authRoot, { recursive: true });
+    execFileSync('tar', ['-xzf', paths.archivePath, '-C', authRoot], { stdio: 'pipe' });
+  } catch {
+    return quarantineMismatchedArchive({ paths, reason: 'CORRUPT_ARCHIVE_EXTRACTION_FAILED', expectedSha256, actualSha256, nowMs, onRecoveryEvent: params.onRecoveryEvent });
+  }
   const removedLocks = stripStaleLocksInSessionDir(paths.authDir);
-
-  params.onRecoveryEvent?.({
-    simId: paths.simId,
-    tier: 'RECOVERED',
-    detail: 'CANONICAL_SNAPSHOT_RESTORED',
-  });
-
-  return {
-    status: 'RESTORED',
-    restored: true,
-    simIndex: paths.simIndex,
-    simId: paths.simId,
-    authDir: paths.authDir,
-    sha256: actualSha256,
-    removedLocks,
-  };
+  params.onRecoveryEvent?.({ simId: paths.simId, tier: 'RECOVERED', detail: 'CANONICAL_SNAPSHOT_RESTORED' });
+  return { status: 'RESTORED', restored: true, simIndex: paths.simIndex, simId: paths.simId, authDir: paths.authDir, sha256: actualSha256, removedLocks };
 }
 
 export function archiveCanonicalSnapshotToRetired(params: {
@@ -375,27 +242,23 @@ export function archiveCanonicalSnapshotToRetired(params: {
   readonly nowMs?: number;
   readonly isUnderReview?: boolean;
 }): { readonly archived: boolean; readonly retiredArchivePath: string | null } {
-  if (params.isUnderReview) {
+  if (
+    params.isUnderReview ||
+    isReservedUnderReviewDigits(String(params.simIndex)) ||
+    fleetRolePolicyService.isSimUnderReviewSync(params.simIndex)
+  ) {
     return { archived: false, retiredArchivePath: null };
   }
   const backupsRoot = path.resolve(params.backupsRoot ?? CANONICAL_BACKUPS_ROOT_DIR);
   const nowMs = params.nowMs ?? Date.now();
-  const paths = resolveCanonicalSimPaths({
-    simIndexOrId: params.simIndex,
-    backupsRoot,
-    timestamp: nowMs,
-  });
+  const paths = resolveCanonicalSimPaths({ simIndexOrId: params.simIndex, backupsRoot, timestamp: nowMs });
   if (!fs.existsSync(paths.archivePath) && !fs.existsSync(paths.sha256Path)) {
     return { archived: false, retiredArchivePath: null };
   }
   const retiredDir = path.join(backupsRoot, '.retired');
   fs.mkdirSync(retiredDir, { recursive: true });
   const retiredArchivePath = path.join(retiredDir, `${paths.simId}-${nowMs}.tar.gz`);
-  if (fs.existsSync(paths.archivePath)) {
-    fs.renameSync(paths.archivePath, retiredArchivePath);
-  }
-  if (fs.existsSync(paths.sha256Path)) {
-    fs.renameSync(paths.sha256Path, `${retiredArchivePath}.sha256`);
-  }
+  if (fs.existsSync(paths.archivePath)) fs.renameSync(paths.archivePath, retiredArchivePath);
+  if (fs.existsSync(paths.sha256Path)) fs.renameSync(paths.sha256Path, `${retiredArchivePath}.sha256`);
   return { archived: true, retiredArchivePath };
 }

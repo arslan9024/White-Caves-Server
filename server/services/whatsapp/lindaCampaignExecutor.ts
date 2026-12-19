@@ -36,7 +36,6 @@ import { lindaCampaignGuard } from './lindaCampaignGuard.service.js';
 import { lindaCampaignOutbox, type LindaCampaignOutboxService } from './lindaCampaignOutbox.service.js';
 import { jidValidationCache } from './jidValidationCache.js';
 import { fleetRolePolicyService } from './fleet/fleetRolePolicy.service.js';
-import { canSimExecuteFeature } from './fleet/fleetRolePermissions.fp.js';
 import type { NinaCampaignFeature } from './fleet/fleetRoles.types.js';
 
 const log = logger;
@@ -81,12 +80,11 @@ export async function executeLindaOutreachHelper(pool: any, input: {
     }
     await fleetRolePolicyService.ensureBootstrapped();
     const ninaFeature: NinaCampaignFeature = input.ninaFeature ?? 'COLD_LEAD_OUTREACH';
-    const isSimPolicyAllowed = (simIdOrPhone: string): boolean => {
-      if (fleetRolePolicyService.isSimUnderReviewSync(simIdOrPhone)) return false;
-      const p = fleetRolePolicyService.getPolicyBySimSync(simIdOrPhone);
-      if (input.enforceFleetPolicy || input.ninaFeature) return canSimExecuteFeature(p, ninaFeature).allowed;
-      return !p || canSimExecuteFeature(p, ninaFeature).allowed;
-    };
+    const isSimPolicyAllowed = (simIdOrPhone: string): boolean =>
+      fleetRolePolicyService.evaluateCampaignDispatchGateSync(simIdOrPhone, ninaFeature, {
+        enforceFleetPolicy: input.enforceFleetPolicy,
+        explicitFeature: Boolean(input.ninaFeature),
+      }).allowed;
     const { campaignId, isImranIsolated } = resolveCampaignIdMetadata(input.campaignId);
     const checkpointKey = input.checkpointId || campaignId;
     const completedPhones = campaignCheckpoints.get(checkpointKey) ?? new Set<string>();

@@ -6,7 +6,6 @@ import { checkDubaiQuietHours } from '../dubaiQuietHours.fp.js';
 import { checkHumanTakeoverMute } from '../humanTakeoverMute.fp.js';
 import { getLastHumanReplyAtMs } from './whatsAppIncomingHandler.js';
 import { fleetRolePolicyService } from '../fleet/fleetRolePolicy.service.js';
-import { canSimExecuteFeature } from '../fleet/fleetRolePermissions.fp.js';
 import type { NinaCampaignFeature } from '../fleet/fleetRoles.types.js';
 
 export async function sendMessageCore(
@@ -27,22 +26,14 @@ export async function sendMessageCore(
       options.ninaFeature ?? 'COLD_LEAD_OUTREACH'
     );
   } else {
-    if (fleetRolePolicyService.isSimUnderReviewSync(simId)) {
-      throw new Error('POLICY_BLOCKED:APPROVAL_STATUS_BLOCKED:UNDER_REVIEW');
-    }
-    const registeredPolicy = await fleetRolePolicyService.getPolicyBySim(simId);
-    if (registeredPolicy) {
-      if (registeredPolicy.approvalStatus !== 'APPROVED') {
-        throw new Error(`POLICY_BLOCKED:APPROVAL_STATUS_BLOCKED:${registeredPolicy.approvalStatus}`);
-      }
-      if (options?.isColdOutreach || options?.isAutoReply) {
-        const feature: NinaCampaignFeature = options.isColdOutreach
-          ? 'COLD_LEAD_OUTREACH'
-          : 'WARM_NURTURE_FOLLOWUP';
-        const decision = canSimExecuteFeature(registeredPolicy, feature);
-        if (!decision.allowed) {
-          throw new Error(`POLICY_BLOCKED:${decision.reason}`);
-        }
+    const feature: NinaCampaignFeature = options?.isColdOutreach
+      ? 'COLD_LEAD_OUTREACH'
+      : 'WARM_NURTURE_FOLLOWUP';
+    const registered = await fleetRolePolicyService.getPolicyBySim(simId);
+    if (registered || options?.isColdOutreach || options?.isAutoReply) {
+      const gate = fleetRolePolicyService.evaluateCampaignDispatchGateSync(simId, feature);
+      if (!gate.allowed) {
+        throw new Error(`POLICY_BLOCKED:${gate.reason}`);
       }
     }
   }

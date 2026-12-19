@@ -29,9 +29,10 @@ import {
   formatVaultVerifyResponse,
   inspectSessionDirIssues,
   inspectVaultGenerations,
-  isUnderReviewControlTarget,
+  isUnderReviewControlTargetAsync,
+  resolveControlMutationProtection,
   resolveFleetSessionId,
-  validateControlMutationProtection,
+  sanitizePoolAccountAeg043p,
 } from './whatsappFleetControl.fp.js';
 import { purgeStaleChromiumLocks } from '../services/whatsapp/sessionRecovery.fp.js';
 import { fleetBootSemaphore } from '../services/whatsapp/fleetBootSemaphore.service.js';
@@ -98,14 +99,14 @@ router.get('/health', (_req: Request, res: Response) => {
  * Clears rate-limit / circuit-breaker cooldown timers for simId, resets failure counters,
  * emits an immediate fleet:health refresh, and returns 409 Conflict if UNDER_REVIEW (***6136).
  */
-router.post('/:simId/cooldown/reset', (req: Request, res: Response) => {
+router.post('/:simId/cooldown/reset', async (req: Request, res: Response) => {
   const simId = String(req.params.simId ?? '').trim();
   if (!simId) {
     res.status(400).json({ success: false, error: 'simId is required' });
     return;
   }
 
-  if (isUnderReviewControlTarget(simId)) {
+  if (await isUnderReviewControlTargetAsync(simId)) {
     res.status(409).json({
       success: false,
       code: 'SIM_UNDER_REVIEW',
@@ -181,7 +182,10 @@ router.post('/:simId/reconnect', async (req: Request, res: Response) => {
     throw err;
   }
 
-  if (isUnderReviewControlTarget(rawSimId) || isUnderReviewControlTarget(canonicalSessionId)) {
+  if (
+    (await isUnderReviewControlTargetAsync(rawSimId)) ||
+    (await isUnderReviewControlTargetAsync(canonicalSessionId))
+  ) {
     res.status(409).json({
       success: false,
       code: 'SIM_UNDER_REVIEW',
@@ -244,7 +248,7 @@ router.post('/', (req: Request, res: Response) => {
 
   res.status(201).json({
     success: true,
-    data: result.data,
+    data: result.data ? sanitizePoolAccountAeg043p(result.data) : undefined,
   });
 });
 
@@ -260,7 +264,7 @@ const handleUpdateSim = async (req: Request, res: Response) => {
     return;
   }
 
-  const guard = validateControlMutationProtection({
+  const guard = await resolveControlMutationProtection({
     simId,
     role: req.body?.role,
     phoneNumber: req.body?.phoneNumber,
@@ -294,7 +298,7 @@ const handleUpdateSim = async (req: Request, res: Response) => {
 
   res.status(200).json({
     success: true,
-    data: result.data,
+    data: result.data ? sanitizePoolAccountAeg043p(result.data) : undefined,
     teardownPerformed: Boolean(result.teardownPerformed),
   });
 };
