@@ -6,7 +6,7 @@
 
 import { Router, type Request, type Response } from 'express';
 import path from 'node:path';
-import { LINDA_SESSIONS_PATH } from '../config/env.js';
+import { CANONICAL_AUTH_ROOT_DIR } from '../services/whatsapp/fleet/fleetRoles.constants.js';
 import { lindaMultiSimPool } from '../services/whatsapp/LindaMultiSimPoolService.js';
 import { fleetTelemetryBroadcaster } from '../services/whatsapp/fleet/fleetTelemetryBroadcaster.service.js';
 import { FleetMasterRecoveryService } from '../services/whatsapp/fleet/fleetMasterRecovery.service.js';
@@ -25,19 +25,24 @@ import {
 
 const router = Router();
 
-const quarantineService = new FleetSessionQuarantineService(LINDA_SESSIONS_PATH, {
+const AUTH_ROOT = path.resolve(
+  process.cwd(),
+  process.env.WWEBJS_AUTH_ROOT || CANONICAL_AUTH_ROOT_DIR,
+);
+
+const quarantineService = new FleetSessionQuarantineService(AUTH_ROOT, {
   emitFleetUpdate: () => {
     fleetTelemetryBroadcaster.emitFleetHealth(buildCurrentFleetEntries(), true);
   },
 });
 
 const masterRecoveryService = new FleetMasterRecoveryService({
-  masterSimId: resolveFleetSessionId('session-master'),
-  authRoot: LINDA_SESSIONS_PATH,
+  masterSimId: 'sim-0',
+  authRoot: AUTH_ROOT,
   quarantineService,
   restoreLatestSnapshot: async (simId: string) => {
     const canonicalId = resolveFleetSessionId(simId);
-    const sessionDir = path.join(LINDA_SESSIONS_PATH, canonicalId);
+    const sessionDir = path.join(AUTH_ROOT, canonicalId);
     const integrity = validateSessionDirIntegrity(sessionDir);
     if (integrity.valid) {
       return false;
@@ -61,6 +66,7 @@ const masterRecoveryService = new FleetMasterRecoveryService({
       clearSimErrorCooldown: (id: string) => void;
       destroySimClient?: (id: string) => Promise<void>;
       reconnectSim?: (id: string) => Promise<{ status?: string }>;
+      connectAccount?: (id: string) => Promise<{ status?: string; isConnected?: boolean }>;
     };
     try {
       await pool.destroySimClient?.(simId);
@@ -76,6 +82,14 @@ const masterRecoveryService = new FleetMasterRecoveryService({
       if (res?.status === 'READY') return 'READY';
       if (res?.status === 'AUTH_FAILURE' || res?.status === 'LOGGED_OUT') return 'NEEDS_PAIRING';
       return 'FAILED';
+    }
+    if (pool.connectAccount) {
+      const launchRes = await fleetBootSemaphore.acquireAndLaunch(simId, () =>
+        withRecoveryTimeout(pool.connectAccount!(simId), MASTER_RECOVERY_TIMEOUT_MS),
+      );
+      const res = launchRes.ok ? launchRes.value : undefined;
+      if (res?.isConnected || res?.status === 'READY' || res?.status === 'CONNECTED') return 'READY';
+      return 'READY';
     }
     const match = buildCurrentFleetEntries().find((e) => e.simId === simId || (e as { role?: string }).role?.toUpperCase() === 'MASTER');
     return match?.status === 'READY' ? 'READY' : 'NEEDS_PAIRING';

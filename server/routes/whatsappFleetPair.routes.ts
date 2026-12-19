@@ -107,16 +107,19 @@ export function createWhatsappFleetPairRouter(
       simIndex = Math.max(1, maxIndex + 1);
     }
     const canonicalSimId = formatCanonicalSimId(simIndex);
+    const rawBodyDigits = rawBodyPhone && !rawBodyPhone.includes('*') ? normalizePhoneDigits(rawBodyPhone) : '';
+    const last4Hint = normalizePhoneDigits(policy?.maskedMsisdn ?? rawBodyPhone).slice(-4);
     const matchedAccount = accounts.find(
       (a) =>
         a.simIndex === simIndex ||
         a.id === canonicalSimId ||
         a.id === rawSimId ||
-        a.sessionId === resolvedLegacy,
+        a.sessionId === resolvedLegacy ||
+        (last4Hint.length === 4 && normalizePhoneDigits(a.phoneNumber).endsWith(last4Hint)),
     );
 
     const resolvedPhone =
-      rawBodyPhone ||
+      (rawBodyDigits.length >= 8 ? rawBodyDigits : undefined) ||
       matchedAccount?.phoneNumber ||
       (simIndex === SOVEREIGN_MASTER_SIM_INDEX || rawSimId.endsWith('0056') ? masterDigits : undefined);
 
