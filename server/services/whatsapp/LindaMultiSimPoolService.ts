@@ -15,6 +15,7 @@ import {
   routeInboundTenantViewingInquiry,
 } from './dh2LandlordReplyVaultSync.js';
 import {
+  isPrimaryMasterAccount,
   loadPoolAccountsConfig,
   normalizePhoneDigits,
   type PoolAccountConfig,
@@ -41,6 +42,18 @@ import {
   markSimErrorCooldown as markCooldownEntry,
   selectBestConnectedEngine,
 } from './lindaPoolCooldown.fp.js';
+import {
+  formatCanonicalSimId,
+  isReservedUnderReviewDigits,
+  maskMsisdnAeg043p,
+  parseCanonicalSimIndex,
+} from './fleet/fleetCanonicalIndex.fp.js';
+import { fleetRolePolicyService } from './fleet/fleetRolePolicy.service.js';
+import {
+  CANONICAL_AUTH_ROOT_DIR,
+  SOVEREIGN_MASTER_SIM_INDEX,
+} from './fleet/fleetRoles.constants.js';
+import { isSimUnderReview } from './fleet/fleetTelemetryPayload.fp.js';
 import { LINDA_SESSIONS_PATH, LINDA_HEADLESS } from '../../config/env.js';
 import { createLogger } from '../../utils/logger.js';
 
@@ -66,17 +79,68 @@ class LindaMultiSimPoolService {
   constructor() {
     this.accounts = loadPoolAccountsConfig();
     this.switcher = new MultiAccountSwitcherManager(
-      this.accounts.map((a) => ({ id: a.id, name: a.displayName, phone: a.phoneNumber, status: 'DISCONNECTED' }))
+      this.accounts.map((a) => ({ id: a.id, name: a.displayName, phone: a.phoneNumber, status: 'DISCONNECTED' })),
     );
     this.rotator = new MultiSimAccountRotator({ maxHourlySends: 18 });
     this.connectionManager = new LindaPoolConnectionManager(
       (idOrPhone) => this.findAccount(idOrPhone),
-      (account) => this.getEngineForAccount(account)
+      (account) => this.getEngineForAccount(account),
     );
   }
 
   public findAccount(idOrPhone: string): PoolAccountConfig | undefined {
-    return findPoolAccount(this.accounts, idOrPhone);
+    const direct = findPoolAccount(this.accounts, idOrPhone);
+    if (direct) return direct;
+
+    const simIdx = parseCanonicalSimIndex(idOrPhone);
+    if (simIdx !== null) {
+      const byIdx = this.accounts.find(
+        (a) =>
+          a.simIndex === simIdx ||
+          parseCanonicalSimIndex(a.id) === simIdx ||
+          parseCanonicalSimIndex(a.sessionId) === simIdx ||
+          (simIdx === SOVEREIGN_MASTER_SIM_INDEX && isPrimaryMasterAccount(a)),
+      );
+      if (byIdx) return byIdx;
+    }
+
+    const trimmed = String(idOrPhone ?? '').trim();
+    if (trimmed.startsWith('***')) {
+      const suffix = trimmed.slice(3);
+      return this.accounts.find((a) => normalizePhoneDigits(a.phoneNumber).endsWith(suffix));
+    }
+    return undefined;
+  }
+
+  public upsertPoolAccount(account: PoolAccountConfig): void {
+    const idx = this.accounts.findIndex(
+      (a) =>
+        a.id === account.id ||
+        (account.simIndex !== undefined && a.simIndex === account.simIndex) ||
+        normalizePhoneDigits(a.phoneNumber) === normalizePhoneDigits(account.phoneNumber),
+    );
+    if (idx >= 0) {
+      this.accounts[idx] = account;
+    } else {
+      this.accounts.push(account);
+    }
+  }
+
+  public removePoolAccount(simIdOrIndex: string | number): void {
+    const parsedIdx = parseCanonicalSimIndex(simIdOrIndex);
+    if (parsedIdx === SOVEREIGN_MASTER_SIM_INDEX) return;
+    const raw = String(simIdOrIndex ?? '').trim();
+    for (let i = this.accounts.length - 1; i >= 0; i--) {
+      const acc = this.accounts[i];
+      if (isPrimaryMasterAccount(acc) || acc.simIndex === SOVEREIGN_MASTER_SIM_INDEX) continue;
+      if (
+        (parsedIdx !== null && acc.simIndex === parsedIdx) ||
+        acc.id === raw ||
+        acc.sessionId === raw
+      ) {
+        this.accounts.splice(i, 1);
+      }
+    }
   }
 
   public getHunterPoolAccounts(): PoolAccountConfig[] {
@@ -93,7 +157,17 @@ class LindaMultiSimPoolService {
     displayName?: string;
     hourlyLimit?: number;
   }): PoolAccountConfig {
-    return addPoolAccount(this.accounts, input);
+    const added = addPoolAccount(this.accounts, input);
+    const maxIndex = this.accounts.reduce((max, a) => (typeof a.simIndex === 'number' && a.simIndex > max ? a.simIndex : max), 0);
+    const simIndex = added.simIndex ?? (isPrimaryMasterAccount(added) ? 0 : Math.max(1, maxIndex + 1));
+    void fleetRolePolicyService
+      .registerPairedSim({
+        simIndex,
+        rawPhone: normalizePhoneDigits(added.phoneNumber),
+        displayName: added.displayName,
+      })
+      .catch(() => undefined);
+    return added;
   }
 
   public isSimInCooldown(phoneOrDigits: string, nowMs = Date.now()): boolean {
@@ -120,32 +194,71 @@ class LindaMultiSimPoolService {
     });
   }
 
-  public getEngineForAccount(account: PoolAccountConfig): WhatsAppEngine {
+  private resolveEngineIdentity(account: PoolAccountConfig): {
+    clientId: string;
+    sessionPath: string;
+    digits: string;
+    isUnderReview: boolean;
+  } {
     const digits = normalizePhoneDigits(account.phoneNumber);
-    const engine = getWhatsAppEngine(digits, {
+    const isUnderReview =
+      isReservedUnderReviewDigits(digits) ||
+      isSimUnderReview(digits) ||
+      fleetRolePolicyService.isSimUnderReviewSync(digits || account.id);
+
+    const simIndex =
+      account.simIndex ??
+      parseCanonicalSimIndex(account.id) ??
+      parseCanonicalSimIndex(account.sessionId) ??
+      (isPrimaryMasterAccount(account) ? SOVEREIGN_MASTER_SIM_INDEX : null) ??
+      fleetRolePolicyService.getPolicyBySimSync(digits || account.id)?.simIndex ??
+      null;
+
+    if (simIndex !== null) {
+      return {
+        clientId: formatCanonicalSimId(simIndex),
+        sessionPath: process.env.WWEBJS_AUTH_ROOT || CANONICAL_AUTH_ROOT_DIR,
+        digits,
+        isUnderReview,
+      };
+    }
+
+    return {
+      clientId: digits || account.id,
       sessionPath: process.env.LINDA_SESSIONS_PATH || LINDA_SESSIONS_PATH || './.linda-sessions',
+      digits,
+      isUnderReview,
+    };
+  }
+
+  public getEngineForAccount(account: PoolAccountConfig): WhatsAppEngine {
+    const { clientId, sessionPath, digits, isUnderReview } = this.resolveEngineIdentity(account);
+    const engine = getWhatsAppEngine(clientId, {
+      sessionPath,
       headless: process.env.LINDA_HEADLESS !== 'false' && LINDA_HEADLESS,
-      autoRestart: true,
+      autoRestart: !isUnderReview,
+      ...(isUnderReview ? { maxReconnectAttempts: 0 } : {}),
     });
-    if (!this.attachedInbound.has(digits)) {
-      this.attachedInbound.add(digits);
+    const listenerKey = clientId || digits;
+    if (!this.attachedInbound.has(listenerKey)) {
+      this.attachedInbound.add(listenerKey);
       engine.on('message_sent', () => {
-        simFleetOrchestrator.markSent(digits);
+        simFleetOrchestrator.markSent(digits || clientId);
       });
       engine.on('message_ack', () => {
-        simFleetOrchestrator.markAck(digits);
+        simFleetOrchestrator.markAck(digits || clientId);
       });
       engine.on('message_error', (err: unknown) => {
         const msg = err instanceof Error ? err.message : String(err ?? 'SEND_ERROR');
-        simFleetOrchestrator.markFailure(digits, msg);
+        simFleetOrchestrator.markFailure(digits || clientId, msg);
       });
       engine.on('message', (msg: { id?: string; from?: string; body?: string; isFromMe?: boolean; isStatus?: boolean; senderPhone?: string }) => {
-        if (!isProcessableLeadMessage({ from: msg.from, isStatus: msg.isStatus, fromMe: msg.isFromMe })) {
+        if (!isProcessableLeadMessage({ from: msg.from, isStatus: msg.isStatus, fromMe: msg.fromMe })) {
           return;
         }
         if (msg.from && msg.body) {
           void this.handleInboundWhatsAppMessage(account, msg.from, msg.body, msg.senderPhone, msg.id).catch((err: unknown) =>
-            log.warn('Inbound WhatsApp routing error', err)
+            log.warn('Inbound WhatsApp routing error', err),
           );
         }
       });
@@ -161,7 +274,7 @@ class LindaMultiSimPoolService {
     from: string,
     body: string,
     senderPhone?: string,
-    msgId?: string
+    msgId?: string,
   ) {
     if (!isProcessableLeadMessage({ from })) {
       return;
@@ -179,7 +292,7 @@ class LindaMultiSimPoolService {
       const lastLoggedAt = this.coachingLogCooldownMap.get(dedupeKey) || 0;
       if (nowMs - lastLoggedAt >= this.coachingLogCooldownMs) {
         this.coachingLogCooldownMap.set(dedupeKey, nowMs);
-        log.warn(`[Nina Coaching] ${coaching.action} for ${from}: ${coaching.silentPrompt ?? coaching.reason}`);
+        log.warn(`[Nina Coaching] ${coaching.action} for ${maskMsisdnAeg043p(from)}: ${coaching.silentPrompt ?? coaching.reason}`);
       }
     }
     return handleInboundWhatsAppMessage.call(this, account, from, body, senderPhone, msgId);
@@ -195,7 +308,7 @@ class LindaMultiSimPoolService {
 
   public switchActiveAccount(idOrPhone: string) {
     const account = this.findAccount(idOrPhone);
-    if (!account) throw new Error(`WhatsApp account "${idOrPhone}" not found in 10-SIM pool`);
+    if (!account) throw new Error(`WhatsApp account "${maskMsisdnAeg043p(idOrPhone)}" not found in SIM pool`);
     return this.switcher.switchAccount(account.id);
   }
 

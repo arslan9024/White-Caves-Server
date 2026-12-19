@@ -1,20 +1,32 @@
 /**
- * whatsappFleetPair.routes.ts — Pairing and reconnect-all routes for WhatsApp SIM Fleet.
- * Extracted from whatsappFleetControl.routes.ts for AEG-042 (<350 lines).
- * AEG-043-P (masked identifiers)
+ * whatsappFleetPair.routes.ts — Single-attempt pairing and reconnect-all routes
+ * for WhatsApp SIM Fleet using canonical `sim-0..N` and `.tar.gz`/`.sha256` snapshots.
+ * AEG-042 (<350 lines) | AEG-043-P (masked identifiers) | TURING-HARDWARE-FAILFAST-020
  */
 
 import path from 'node:path';
 import { Router, type Request, type Response } from 'express';
-import { loadPoolAccountsConfig } from '../services/whatsapp/lindaPoolAccountsConfig.js';
+import { loadPoolAccountsConfig, normalizePhoneDigits } from '../services/whatsapp/lindaPoolAccountsConfig.js';
 import { pairingHandshakeService } from '../services/whatsapp/pairingHandshake.service.js';
 import { mapPairingError, validatePairingPayload } from '../services/whatsapp/pairingPayload.fp.js';
 import {
   getCanonicalMasterDigits,
   resolveCanonicalSimId,
-  toSessionDir,
 } from '../services/whatsapp/sessionIdCodec.fp.js';
-import { captureAtomicVaultSnapshot } from '../services/whatsapp/vaultArchive.fp.js';
+import {
+  formatCanonicalSimId,
+  isDoublePrefixedSessionId,
+  isReservedUnderReviewDigits,
+  maskMsisdnAeg043p,
+  parseCanonicalSimIndex,
+} from '../services/whatsapp/fleet/fleetCanonicalIndex.fp.js';
+import { persistCanonicalReadySnapshot } from '../services/whatsapp/engine/pairingReadyBackup.js';
+import { fleetRolePolicyService } from '../services/whatsapp/fleet/fleetRolePolicy.service.js';
+import {
+  CANONICAL_AUTH_ROOT_DIR,
+  CANONICAL_BACKUPS_ROOT_DIR,
+  SOVEREIGN_MASTER_SIM_INDEX,
+} from '../services/whatsapp/fleet/fleetRoles.constants.js';
 import { getSocketServer } from '../services/socketServer.js';
 import { fleetTelemetryBroadcaster } from '../services/whatsapp/fleet/fleetTelemetryBroadcaster.service.js';
 import type { FleetReconnectQueueService } from '../services/whatsapp/fleet/fleetReconnectQueue.service.js';
@@ -22,140 +34,198 @@ import { FleetPairingService } from '../services/whatsapp/fleet/fleetPairing.ser
 import { buildFleetViewModel } from '../services/whatsapp/fleet/fleetViewModel.fp.js';
 import { fleetBootSemaphore } from '../services/whatsapp/fleetBootSemaphore.service.js';
 import { lindaMultiSimPool } from '../services/whatsapp/LindaMultiSimPoolService.js';
-import { maskPhoneLast4 } from '../services/whatsapp/fleet/fleetTelemetryPayload.fp.js';
+import { isSimUnderReview } from '../services/whatsapp/fleet/fleetTelemetryPayload.fp.js';
 import { buildCurrentFleetEntries } from './whatsappFleetControl.fp.js';
 
 const fleetPairingService = new FleetPairingService();
 
+export interface WhatsappFleetPairRouterOptions {
+  authRoot?: string;
+  backupsRoot?: string;
+}
+
 export function createWhatsappFleetPairRouter(
   fleetReconnectQueueService: FleetReconnectQueueService,
+  opts?: WhatsappFleetPairRouterOptions,
 ): Router {
   const router = Router();
+  const authRoot = path.resolve(
+    opts?.authRoot ?? process.env.WWEBJS_AUTH_ROOT ?? CANONICAL_AUTH_ROOT_DIR,
+  );
+  const backupsRoot = path.resolve(
+    opts?.backupsRoot ?? process.env.WWEBJS_BACKUPS_ROOT ?? CANONICAL_BACKUPS_ROOT_DIR,
+  );
 
-const handleFleetPairOrReconnect = async (req: Request, res: Response): Promise<void> => {
-  const rawSimId = String(req.params.simId ?? '').trim();
-  const fleetIds = loadPoolAccountsConfig().map((a) => `session-${a.phoneNumber.replace(/\D/g, '')}`);
-  const resolved = resolveCanonicalSimId(rawSimId, fleetIds);
-  if (rawSimId.includes('***') && !resolved) {
-    res.status(400).json({
-      success: false,
-      error: 'Unresolvable masked SIM identifier',
-      code: 'INVALID_MASKED_SIM_ID',
-    });
-    return;
-  }
-  const masterDigits = getCanonicalMasterDigits();
-  const simId = resolved ?? rawSimId;
-  const rawBodyPhone = typeof req.body?.phone === 'string' ? req.body.phone.trim() : '';
-  const resolvedPhone =
-    rawBodyPhone ||
-    (simId === `session-${masterDigits}` || simId === 'session-master' || simId.endsWith('0056')
-      ? masterDigits
-      : undefined);
-
-  const validation = validatePairingPayload({
-    simId,
-    phone: resolvedPhone,
-    method: typeof req.body?.method === 'string' ? req.body.method : 'code',
-    forceFreshPair: Boolean(req.body?.forceFreshPair),
-  });
-
-  if (!validation.ok) {
-    res.status(validation.error.status).json({
-      success: false,
-      error: validation.error.message,
-      code: validation.error.code,
-    });
-    return;
-  }
-
-  const { digits, method, forceFreshPair } = validation.value;
-  try {
-    const io = getSocketServer()?.getIO();
-    const pairingResult = await fleetPairingService.requestPairing(simId, async () => {
-      const handshake = await pairingHandshakeService.startHandshake({
-        simId,
-        digits,
-        method,
-        forceFreshPair,
-        emitSocket: (event, payload) => {
-          (io as unknown as { emit?: (ev: string, data: unknown) => void })?.emit?.(event, payload);
-        },
-        onPairedReady: async (pairedSimId) => {
-          const canonicalId = resolveCanonicalSimId(pairedSimId, fleetIds, masterDigits) ?? pairedSimId;
-          lindaMultiSimPool.clearSimErrorCooldown(canonicalId);
-          await fleetBootSemaphore.acquireAndLaunch(canonicalId, () =>
-            lindaMultiSimPool.connectAccount(canonicalId),
-          );
-          try {
-            const authRoot = path.resolve(process.cwd(), process.env.LINDA_SESSIONS_PATH || '.wwebjs_auth');
-            const vaultRoot = path.resolve(process.cwd(), process.env.LINDA_VAULT_PATH || '.linda-vault');
-            const sourceDir = toSessionDir(authRoot, canonicalId);
-            const vaultDir = path.join(vaultRoot, path.basename(sourceDir));
-            captureAtomicVaultSnapshot(sourceDir, vaultDir);
-          } catch {
-            // Non-fatal: vault snapshot failure must not block READY promotion
-          }
-          (io as unknown as { emit?: (ev: string, data: unknown) => void })?.emit?.(
-            'whatsapp:fleet:update',
-            {
-              sessionId: maskPhoneLast4(canonicalId),
-              state: 'READY',
-              timestamp: new Date().toISOString(),
-            },
-          );
-          fleetTelemetryBroadcaster.emitFleetHealth(buildCurrentFleetEntries(), true);
-        },
-      });
-      return handshake.code ?? null;
-    });
-
-    if (!pairingResult.accepted) {
-      res.status(pairingResult.statusCode).json({
+  const handleFleetPairOrReconnect = async (req: Request, res: Response): Promise<void> => {
+    const rawSimId = String(req.params.simId ?? '').trim();
+    if (!rawSimId || isDoublePrefixedSessionId(rawSimId)) {
+      res.status(400).json({
         success: false,
-        error: `Pairing cooldown active. Retry after ${pairingResult.retryAfterSec}s`,
-        code: 'PAIRING_COOLDOWN',
-        retryAfterSeconds: pairingResult.retryAfterSec,
+        error: 'Invalid or double-prefixed SIM identifier',
+        code: isDoublePrefixedSessionId(rawSimId) ? 'DOUBLE_PREFIX_FORBIDDEN' : 'INVALID_SIM_ID',
       });
       return;
     }
 
+    const accounts = loadPoolAccountsConfig();
+    const fleetIds = accounts.map((a) => a.sessionId || `session-${normalizePhoneDigits(a.phoneNumber)}`);
+    const masterDigits = getCanonicalMasterDigits();
+    const policy = await fleetRolePolicyService.getPolicyBySim(rawSimId);
+    const resolvedLegacy = resolveCanonicalSimId(rawSimId, fleetIds, masterDigits);
+
+    if (rawSimId.includes('***') && !policy && !resolvedLegacy) {
+      res.status(400).json({
+        success: false,
+        error: 'Unresolvable masked SIM identifier',
+        code: 'INVALID_MASKED_SIM_ID',
+      });
+      return;
+    }
+
+    const rawBodyPhone = typeof req.body?.phone === 'string' ? req.body.phone.trim() : '';
+    const isUnderReview =
+      (await fleetRolePolicyService.isSimUnderReview(rawSimId)) ||
+      (rawBodyPhone ? await fleetRolePolicyService.isSimUnderReview(rawBodyPhone) : false) ||
+      isReservedUnderReviewDigits(rawSimId) ||
+      isReservedUnderReviewDigits(rawBodyPhone) ||
+      isSimUnderReview(rawSimId) ||
+      isSimUnderReview(rawBodyPhone);
+
+    if (isUnderReview) {
+      res.status(409).json({
+        success: false,
+        error: `SIM ${maskMsisdnAeg043p(rawBodyPhone || rawSimId)} is UNDER_REVIEW and strictly read-only.`,
+        code: 'SIM_UNDER_REVIEW',
+      });
+      return;
+    }
+
+    let simIndex = policy?.simIndex ?? parseCanonicalSimIndex(rawSimId) ?? parseCanonicalSimIndex(resolvedLegacy ?? '');
+    if (simIndex === null) {
+      const roles = await fleetRolePolicyService.listSimRoles();
+      const maxIndex = roles.reduce((max, r) => (r.simIndex > max ? r.simIndex : max), 0);
+      simIndex = Math.max(1, maxIndex + 1);
+    }
+    const canonicalSimId = formatCanonicalSimId(simIndex);
+    const matchedAccount = accounts.find(
+      (a) =>
+        a.simIndex === simIndex ||
+        a.id === canonicalSimId ||
+        a.id === rawSimId ||
+        a.sessionId === resolvedLegacy,
+    );
+
+    const resolvedPhone =
+      rawBodyPhone ||
+      matchedAccount?.phoneNumber ||
+      (simIndex === SOVEREIGN_MASTER_SIM_INDEX || rawSimId.endsWith('0056') ? masterDigits : undefined);
+
+    const validation = validatePairingPayload({
+      simId: canonicalSimId,
+      phone: resolvedPhone,
+      method: typeof req.body?.method === 'string' ? req.body.method : 'code',
+      forceFreshPair: Boolean(req.body?.forceFreshPair),
+    });
+
+    if (!validation.ok) {
+      res.status(validation.error.status).json({
+        success: false,
+        error: validation.error.message,
+        code: validation.error.code,
+      });
+      return;
+    }
+
+    const { digits, method, forceFreshPair } = validation.value;
+    try {
+      const io = getSocketServer()?.getIO();
+      const pairingResult = await fleetPairingService.requestPairing(canonicalSimId, async () => {
+        const handshake = await pairingHandshakeService.startHandshake({
+          simId: canonicalSimId,
+          digits,
+          method,
+          forceFreshPair,
+          emitSocket: (event, payload) => {
+            (io as unknown as { emit?: (ev: string, data: unknown) => void })?.emit?.(event, payload);
+          },
+          onPairedReady: async (pairedSimId) => {
+            const pairedIndex = parseCanonicalSimIndex(pairedSimId) ?? simIndex;
+            const registered = await fleetRolePolicyService.registerPairedSim({
+              simIndex: pairedIndex,
+              rawPhone: digits,
+            });
+            lindaMultiSimPool.clearSimErrorCooldown(registered.simId);
+            await fleetBootSemaphore.acquireAndLaunch(registered.simId, () =>
+              lindaMultiSimPool.connectAccount(registered.simId),
+            );
+            persistCanonicalReadySnapshot(registered.simId, authRoot, backupsRoot);
+            (io as unknown as { emit?: (ev: string, data: unknown) => void })?.emit?.(
+              'whatsapp:fleet:update',
+              {
+                simIndex: registered.simIndex,
+                simId: registered.simId,
+                sessionId: registered.maskedMsisdn,
+                maskedMsisdn: registered.maskedMsisdn,
+                roleTier: registered.roleTier,
+                approvalStatus: registered.approvalStatus,
+                state: 'READY',
+                timestamp: new Date().toISOString(),
+              },
+            );
+            fleetTelemetryBroadcaster.emitFleetHealth(buildCurrentFleetEntries(), true);
+          },
+        });
+        return handshake.code ?? null;
+      });
+
+      if (!pairingResult.accepted) {
+        res.status(pairingResult.statusCode).json({
+          success: false,
+          error: `Pairing cooldown active. Retry after ${pairingResult.retryAfterSec}s`,
+          code: 'PAIRING_COOLDOWN',
+          retryAfterSeconds: pairingResult.retryAfterSec,
+        });
+        return;
+      }
+
+      const entries = buildCurrentFleetEntries();
+      const viewModel = buildFleetViewModel(entries);
+      res.status(200).json({
+        success: true,
+        simIndex,
+        simId: canonicalSimId,
+        maskedMsisdn: maskMsisdnAeg043p(digits || canonicalSimId),
+        code: pairingResult.pairingCode,
+        data: { ...pairingResult, simIndex, simId: canonicalSimId, ...viewModel },
+      });
+    } catch (err) {
+      const mapped = mapPairingError(err);
+      res.status(mapped.status).json({
+        success: false,
+        error: mapped.message,
+        code: mapped.code,
+        retryAfterSeconds: mapped.retryAfterSeconds,
+      });
+    }
+  };
+
+  router.post('/:simId/pair', handleFleetPairOrReconnect);
+  router.post('/reconnect-all', async (_req: Request, res: Response) => {
+    const queueResult = await fleetReconnectQueueService.reconnectAllDisconnected();
     const entries = buildCurrentFleetEntries();
+    const snapshot = fleetTelemetryBroadcaster.emitFleetHealth(entries, true);
     const viewModel = buildFleetViewModel(entries);
     res.status(200).json({
       success: true,
-      simId: maskPhoneLast4(simId),
-      code: pairingResult.pairingCode,
-      data: { ...pairingResult, ...viewModel },
+      data: {
+        queuedCount: queueResult.processed.length,
+        processed: queueResult.processed,
+        skipped: queueResult.skipped,
+        snapshot,
+        ...viewModel,
+      },
     });
-  } catch (err) {
-    const mapped = mapPairingError(err);
-    res.status(mapped.status).json({
-      success: false,
-      error: mapped.message,
-      code: mapped.code,
-      retryAfterSeconds: mapped.retryAfterSeconds,
-    });
-  }
-};
-
-router.post('/:simId/pair', handleFleetPairOrReconnect);
-router.post('/reconnect-all', async (_req: Request, res: Response) => {
-  const queueResult = await fleetReconnectQueueService.reconnectAllDisconnected();
-  const entries = buildCurrentFleetEntries();
-  const snapshot = fleetTelemetryBroadcaster.emitFleetHealth(entries, true);
-  const viewModel = buildFleetViewModel(entries);
-  res.status(200).json({
-    success: true,
-    data: {
-      queuedCount: queueResult.processed.length,
-      processed: queueResult.processed,
-      skipped: queueResult.skipped,
-      snapshot,
-      ...viewModel,
-    },
   });
-});
 
   return router;
 }

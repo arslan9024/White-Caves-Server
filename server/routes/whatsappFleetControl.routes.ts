@@ -15,40 +15,36 @@ import {
   resolveCanonicalSessionId,
   SessionIdValidationError,
 } from '../services/whatsapp/recovery/sessionIdCodec.fp.js';
-import { pairingHandshakeService } from '../services/whatsapp/pairingHandshake.service.js';
-import { mapPairingError, validatePairingPayload } from '../services/whatsapp/pairingPayload.fp.js';
-import { resolveCanonicalSimId } from '../services/whatsapp/sessionIdCodec.fp.js';
-import { getSocketServer } from '../services/socketServer.js';
 import { fleetTelemetryBroadcaster } from '../services/whatsapp/fleet/fleetTelemetryBroadcaster.service.js';
 import { fleetStateBroadcaster } from '../services/whatsapp/fleetStateBroadcaster.service.js';
 import { fleetSimCrudService } from '../services/whatsapp/fleet/fleetSimCrud.service.js';
 import { FleetReconnectQueueService } from '../services/whatsapp/fleet/fleetReconnectQueue.service.js';
-import { FleetPairingService } from '../services/whatsapp/fleet/fleetPairing.service.js';
 import { buildFleetViewModel } from '../services/whatsapp/fleet/fleetViewModel.fp.js';
 import { masterScheduleGuard } from '../services/whatsapp/masterScheduleGuard.service.js';
 import { offHoursInboundQueueService } from '../services/whatsapp/offHoursInboundQueue.service.js';
 import { isSimBlockedFromAutoReconnect } from '../services/whatsapp/fleet/fleetReviewGuard.fp.js';
-import {
-  isSimUnderReview,
-  maskPhoneLast4,
-} from '../services/whatsapp/fleet/fleetTelemetryPayload.fp.js';
+import { maskPhoneLast4 } from '../services/whatsapp/fleet/fleetTelemetryPayload.fp.js';
 import {
   buildCurrentFleetEntries,
   formatVaultVerifyResponse,
   inspectSessionDirIssues,
   inspectVaultGenerations,
+  isUnderReviewControlTarget,
   resolveFleetSessionId,
+  validateControlMutationProtection,
 } from './whatsappFleetControl.fp.js';
 import { purgeStaleChromiumLocks } from '../services/whatsapp/sessionRecovery.fp.js';
 import { fleetBootSemaphore } from '../services/whatsapp/fleetBootSemaphore.service.js';
 import whatsappFleetMasterRouter from './whatsappFleetMaster.routes.js';
 import whatsappFleetSimsRouter from './whatsappFleetSims.routes.js';
+import { createWhatsAppFleetRolesRouter } from './whatsappFleetRoles.routes.js';
 import { createWhatsappFleetPairRouter } from './whatsappFleetPair.routes.js';
+
 const router = Router();
 router.use('/master', whatsappFleetMasterRouter);
 router.use('/sims', whatsappFleetSimsRouter);
-
-const fleetPairingService = new FleetPairingService();
+// Mount Fleet Roles & Presets router BEFORE /:simId parameterized routes
+router.use('/', createWhatsAppFleetRolesRouter());
 
 const fleetReconnectQueueService = new FleetReconnectQueueService({
   getFleetSims: async () =>
@@ -109,7 +105,7 @@ router.post('/:simId/cooldown/reset', (req: Request, res: Response) => {
     return;
   }
 
-  if (isSimUnderReview(simId)) {
+  if (isUnderReviewControlTarget(simId)) {
     res.status(409).json({
       success: false,
       code: 'SIM_UNDER_REVIEW',
@@ -185,7 +181,7 @@ router.post('/:simId/reconnect', async (req: Request, res: Response) => {
     throw err;
   }
 
-  if (isSimUnderReview(canonicalSessionId)) {
+  if (isUnderReviewControlTarget(rawSimId) || isUnderReviewControlTarget(canonicalSessionId)) {
     res.status(409).json({
       success: false,
       code: 'SIM_UNDER_REVIEW',
@@ -211,7 +207,6 @@ router.post('/:simId/reconnect', async (req: Request, res: Response) => {
     return;
   }
 
-  // 3. Fallback to PAIRING (or explicit Force Fresh QR)
   res.status(200).json({
     success: true,
     data: {
@@ -256,12 +251,27 @@ router.post('/', (req: Request, res: Response) => {
 /**
  * PATCH /api/whatsapp/fleet/:simId (and PUT alias)
  * Updates an existing SIM's phoneNumber, label, role, or pacingProfile.
- * Automatically tears down any active/stuck PAIRING or READY session when phoneNumber changes.
+ * Enforces UNDER_REVIEW (409) and sim-0 SOVEREIGN_MASTER_LOCKED (403) protection.
  */
 const handleUpdateSim = async (req: Request, res: Response) => {
   const simId = String(req.params.simId ?? '').trim();
   if (!simId) {
     res.status(400).json({ success: false, error: 'simId is required' });
+    return;
+  }
+
+  const guard = validateControlMutationProtection({
+    simId,
+    role: req.body?.role,
+    phoneNumber: req.body?.phoneNumber,
+    confirmPrimaryMasterChange: Boolean(req.body?.confirmPrimaryMasterChange),
+  });
+  if (!guard.ok) {
+    res.status(guard.statusCode).json({
+      success: false,
+      code: guard.code,
+      error: guard.error,
+    });
     return;
   }
 

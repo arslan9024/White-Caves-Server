@@ -1,10 +1,33 @@
 import path from 'node:path';
 import qrcode from 'qrcode';
 import { WhatsAppEngineStatus, type WhatsAppEngine } from './WhatsAppEngine.js';
-import { normalizePhoneDigits, type PoolAccountConfig } from './lindaPoolAccountsConfig.js';
+import {
+  isPrimaryMasterAccount,
+  normalizePhoneDigits,
+  type PoolAccountConfig,
+} from './lindaPoolAccountsConfig.js';
 import { sessionRecoveryService } from './recovery/sessionRecovery.service.js';
 import { sessionVaultService } from './recovery/sessionVault.service.js';
-import { verifyAuthBackupSnapshot } from './recovery/authBackupVerifier.fp.js';
+import {
+  formatCanonicalSessionId,
+  isReservedUnderReviewDigits,
+  maskMsisdnAeg043p,
+  parseCanonicalSimIndex,
+  resolveCanonicalAuthDir,
+} from './fleet/fleetCanonicalIndex.fp.js';
+import {
+  createCanonicalSimSnapshot,
+  verifyAndRestoreCanonicalSimSnapshot,
+} from './fleet/fleetCanonicalSnapshot.fp.js';
+import { fleetRolePolicyService } from './fleet/fleetRolePolicy.service.js';
+import {
+  CANONICAL_AUTH_ROOT_DIR,
+  CANONICAL_BACKUPS_ROOT_DIR,
+  SOVEREIGN_MASTER_SIM_INDEX,
+} from './fleet/fleetRoles.constants.js';
+import { fleetTelemetryBroadcaster } from './fleet/fleetTelemetryBroadcaster.service.js';
+import { isSimUnderReview } from './fleet/fleetTelemetryPayload.fp.js';
+import { SimUnderReviewError } from './pairingHandshake.service.js';
 import { LINDA_SESSIONS_PATH } from '../../config/env.js';
 import { createLogger } from '../../utils/logger.js';
 
@@ -13,48 +36,140 @@ const log = createLogger('LindaPoolConnection');
 export type AccountFinder = (idOrPhone: string) => PoolAccountConfig | undefined;
 export type EngineGetter = (account: PoolAccountConfig) => WhatsAppEngine;
 
+function resolveCanonicalPoolSimIndex(account: PoolAccountConfig): number | null {
+  if (typeof account.simIndex === 'number' && Number.isInteger(account.simIndex) && account.simIndex >= 0) {
+    return account.simIndex;
+  }
+  const byId = parseCanonicalSimIndex(account.id);
+  if (byId !== null) return byId;
+  const bySession = parseCanonicalSimIndex(account.sessionId);
+  if (bySession !== null) return bySession;
+  if (isPrimaryMasterAccount(account)) return SOVEREIGN_MASTER_SIM_INDEX;
+  return fleetRolePolicyService.getPolicyBySimSync(account.phoneNumber || account.id)?.simIndex ?? null;
+}
+
+function isAccountUnderReview(account: PoolAccountConfig): boolean {
+  const digits = normalizePhoneDigits(account.phoneNumber);
+  return (
+    isReservedUnderReviewDigits(digits) ||
+    isSimUnderReview(digits) ||
+    fleetRolePolicyService.isSimUnderReviewSync(digits || account.id)
+  );
+}
+
 export class LindaPoolConnectionManager {
   private readonly connectInFlight = new Map<string, Promise<void>>();
   private readonly pairingCooldowns = new Map<string, number>();
 
   constructor(
     private readonly findAccount: AccountFinder,
-    private readonly getEngineForAccount: EngineGetter
+    private readonly getEngineForAccount: EngineGetter,
   ) {}
+
+  private resolveAccountPaths(account: PoolAccountConfig): {
+    simIndex: number | null;
+    sessionId: string;
+    sessionDir: string;
+    authRoot: string;
+    backupsRoot: string;
+  } {
+    const simIndex = resolveCanonicalPoolSimIndex(account);
+    const authRoot = path.resolve(
+      process.cwd(),
+      process.env.WWEBJS_AUTH_ROOT || CANONICAL_AUTH_ROOT_DIR,
+    );
+    const backupsRoot = path.resolve(
+      process.cwd(),
+      process.env.WWEBJS_BACKUPS_ROOT || CANONICAL_BACKUPS_ROOT_DIR,
+    );
+    if (simIndex !== null) {
+      return {
+        simIndex,
+        sessionId: formatCanonicalSessionId(simIndex),
+        sessionDir: resolveCanonicalAuthDir(authRoot, simIndex),
+        authRoot,
+        backupsRoot,
+      };
+    }
+    const digits = normalizePhoneDigits(account.phoneNumber);
+    const sessionId = account.sessionId || `session-${digits}`;
+    return {
+      simIndex: null,
+      sessionId,
+      sessionDir: path.resolve(LINDA_SESSIONS_PATH, `session-${digits}`),
+      authRoot: path.resolve(LINDA_SESSIONS_PATH),
+      backupsRoot,
+    };
+  }
 
   public async connectAccount(idOrPhone: string) {
     const account = this.findAccount(idOrPhone);
-    if (!account) throw new Error(`WhatsApp account "${idOrPhone}" not found in 10-SIM pool`);
+    if (!account) throw new Error(`WhatsApp account "${maskMsisdnAeg043p(idOrPhone)}" not found in SIM pool`);
     const engine = this.getEngineForAccount(account);
+    const maskedPhone = maskMsisdnAeg043p(account.phoneNumber);
+
+    if (isAccountUnderReview(account)) {
+      log.warn(`Skipping connectAccount for UNDER_REVIEW SIM ${maskedPhone}`);
+      return {
+        account: maskedPhone,
+        displayName: account.displayName,
+        simTier: account.simTier,
+        status: WhatsAppEngineStatus.DISCONNECTED,
+        isConnected: false,
+        qrAvailable: false,
+      };
+    }
 
     if (!engine.isConnected() && engine.getStatus() !== WhatsAppEngineStatus.AUTHENTICATING) {
-      const digits = normalizePhoneDigits(account.phoneNumber);
-      const sessionDir = path.resolve(LINDA_SESSIONS_PATH, `session-${digits}`);
-      const sessionId = account.sessionId || `session-${digits}`;
-      const backupCheck = verifyAuthBackupSnapshot(sessionId);
-      if (!backupCheck.exists) {
-        log.warn(`Auth backup snapshot missing for ${sessionId}; boot will rely on live session or QR`);
-      }
+      const { simIndex, sessionId, sessionDir, authRoot, backupsRoot } = this.resolveAccountPaths(account);
+
       if (!this.connectInFlight.has(sessionId)) {
-        const bootPromise = sessionRecoveryService
-          .bootWithVaultRecovery(sessionId, sessionDir, () => engine.initialize())
-          .then(async (res) => {
-            if (!res.ok) {
-              log.error(`Failed initializing ${account.phoneNumber}: ${res.error}`);
+        const bootPromise = (async () => {
+          if (simIndex !== null) {
+            const restoreRes = verifyAndRestoreCanonicalSimSnapshot({
+              simIndex,
+              authRoot,
+              backupsRoot,
+              isUnderReview: false,
+              onRecoveryEvent: (ev) => {
+                if (ev.tier === 'FAILED') {
+                  fleetTelemetryBroadcaster.emitSessionRecovery({
+                    simId: maskedPhone,
+                    tier: 'FAILED',
+                    detail: ev.detail,
+                  });
+                }
+              },
+            });
+            if (restoreRes.status === 'QUARANTINED') {
+              log.warn(`Canonical snapshot quarantined for ${sessionId} (${maskedPhone}); awaiting fresh pairing`);
               return;
             }
-            try {
-              const status = sessionVaultService.getVaultStatus(sessionId);
-              if (!status.hasGolden && engine.isConnected()) {
-                await sessionVaultService.createSnapshot(sessionId, sessionDir, 'golden');
-              }
-              await sessionVaultService.createSnapshot(sessionId, sessionDir, 'latest');
-            } catch (snapErr) {
-              const msg = snapErr instanceof Error ? snapErr.message : String(snapErr);
-              log.warn(`Post-boot snapshot skipped for ${sessionId}: ${msg}`);
+          }
+
+          const res = await sessionRecoveryService.bootWithVaultRecovery(
+            sessionId,
+            sessionDir,
+            () => engine.initialize(),
+          );
+          if (!res.ok) {
+            log.error(`Failed initializing ${maskedPhone}: ${res.error}`);
+            return;
+          }
+
+          if (simIndex !== null && engine.isConnected()) {
+            const snap = createCanonicalSimSnapshot({
+              simIndex,
+              authRoot,
+              backupsRoot,
+              isUnderReview: false,
+            });
+            if (snap.ok && snap.sha256) {
+              await fleetRolePolicyService.updateSnapshotDigest(simIndex, snap.sha256).catch(() => undefined);
             }
-          })
-          .catch((err: unknown) => log.error(`Failed initializing ${account.phoneNumber}:`, err))
+          }
+        })()
+          .catch((err: unknown) => log.error(`Failed initializing ${maskedPhone}:`, err))
           .finally(() => {
             this.connectInFlight.delete(sessionId);
           });
@@ -63,7 +178,7 @@ export class LindaPoolConnectionManager {
     }
 
     return {
-      account: account.phoneNumber,
+      account: maskedPhone,
       displayName: account.displayName,
       simTier: account.simTier,
       status: engine.getStatus(),
@@ -82,6 +197,9 @@ export class LindaPoolConnectionManager {
       qrAvailable: boolean;
     }> = [];
     for (let i = 0; i < accounts.length; i++) {
+      if (isAccountUnderReview(accounts[i])) {
+        continue;
+      }
       results.push(await this.connectAccount(accounts[i].phoneNumber));
       if (staggerMs > 0 && i < accounts.length - 1) {
         await new Promise((resolve) => setTimeout(resolve, staggerMs));
@@ -92,29 +210,42 @@ export class LindaPoolConnectionManager {
 
   public async shutdownAll(accounts: PoolAccountConfig[]) {
     for (const account of accounts) {
+      if (isAccountUnderReview(account)) continue;
       const engine = this.getEngineForAccount(account);
-      if (engine.isConnected()) {
+      const wasConnected = engine.isConnected();
+      if (wasConnected) {
         await engine.disconnect().catch(() => undefined);
       }
-      const digits = normalizePhoneDigits(account.phoneNumber);
-      const sessionDir = path.resolve(LINDA_SESSIONS_PATH, `session-${digits}`);
-      const sessionId = account.sessionId || `session-${digits}`;
-      await sessionVaultService.createSnapshot(sessionId, sessionDir, 'latest').catch((err: unknown) => {
-        const msg = err instanceof Error ? err.message : String(err);
-        log.warn(`Pre-shutdown snapshot skipped for ${sessionId}: ${msg}`);
-      });
+      const { simIndex, sessionId, authRoot, backupsRoot } = this.resolveAccountPaths(account);
+      if (simIndex !== null) {
+        const snap = createCanonicalSimSnapshot({
+          simIndex,
+          authRoot,
+          backupsRoot,
+          isUnderReview: false,
+        });
+        if (snap.ok && snap.sha256) {
+          await fleetRolePolicyService.updateSnapshotDigest(simIndex, snap.sha256).catch(() => undefined);
+        }
+      } else {
+        const digits = normalizePhoneDigits(account.phoneNumber);
+        const legacyDir = path.resolve(LINDA_SESSIONS_PATH, `session-${digits}`);
+        await sessionVaultService.createSnapshot(sessionId, legacyDir, 'latest').catch((err: unknown) => {
+          const msg = err instanceof Error ? err.message : String(err);
+          log.warn(`Pre-shutdown snapshot skipped for ${sessionId}: ${msg}`);
+        });
+      }
     }
     sessionVaultService.pruneQuarantine();
   }
 
   public getVaultHealth(accounts: PoolAccountConfig[]) {
     return accounts.map((account) => {
-      const digits = normalizePhoneDigits(account.phoneNumber);
-      const sessionId = account.sessionId || `session-${digits}`;
+      const { sessionId } = this.resolveAccountPaths(account);
       const engine = this.getEngineForAccount(account);
       return {
         sessionId,
-        phoneNumber: account.phoneNumber,
+        phoneNumber: maskMsisdnAeg043p(account.phoneNumber),
         simTier: account.simTier,
         isConnected: engine.isConnected(),
         status: engine.getStatus(),
@@ -125,19 +256,20 @@ export class LindaPoolConnectionManager {
 
   public async disconnectAccount(idOrPhone: string) {
     const account = this.findAccount(idOrPhone);
-    if (!account) throw new Error(`WhatsApp account "${idOrPhone}" not found in 10-SIM pool`);
+    if (!account) throw new Error(`WhatsApp account "${maskMsisdnAeg043p(idOrPhone)}" not found in SIM pool`);
     await this.getEngineForAccount(account).disconnect();
-    return { account: account.phoneNumber, disconnected: true };
+    return { account: maskMsisdnAeg043p(account.phoneNumber), disconnected: true };
   }
 
   public async getAccountQr(idOrPhone: string) {
     const account = this.findAccount(idOrPhone);
-    if (!account) throw new Error(`WhatsApp account "${idOrPhone}" not found in 10-SIM pool`);
+    if (!account) throw new Error(`WhatsApp account "${maskMsisdnAeg043p(idOrPhone)}" not found in SIM pool`);
     const engine = this.getEngineForAccount(account);
+    const maskedPhone = maskMsisdnAeg043p(account.phoneNumber);
     const rawQr = engine.getQRCode();
     if (!rawQr) {
       return {
-        phoneNumber: account.phoneNumber,
+        phoneNumber: maskedPhone,
         simTier: account.simTier,
         isConnected: engine.isConnected(),
         status: engine.getStatus(),
@@ -150,7 +282,7 @@ export class LindaPoolConnectionManager {
     }
     const qrCode = await qrcode.toDataURL(rawQr, { margin: 2, scale: 6 });
     return {
-      phoneNumber: account.phoneNumber,
+      phoneNumber: maskedPhone,
       simTier: account.simTier,
       isConnected: false,
       status: engine.getStatus(),
@@ -161,18 +293,23 @@ export class LindaPoolConnectionManager {
 
   public async requestAccountPairingCode(idOrPhone: string) {
     const account = this.findAccount(idOrPhone);
-    if (!account) throw new Error(`WhatsApp account "${idOrPhone}" not found in 10-SIM pool`);
+    if (!account) throw new Error(`WhatsApp account "${maskMsisdnAeg043p(idOrPhone)}" not found in SIM pool`);
+    const maskedPhone = maskMsisdnAeg043p(account.phoneNumber);
+    if (isAccountUnderReview(account)) {
+      throw new SimUnderReviewError(maskedPhone);
+    }
+
     const lastReq = this.pairingCooldowns.get(account.phoneNumber) ?? 0;
     const elapsedMs = Date.now() - lastReq;
     if (elapsedMs < 60_000) {
       const waitSec = Math.ceil((60_000 - elapsedMs) / 1000);
-      throw new Error(`Pairing code rate-limited for ${account.phoneNumber}. Retry in ${waitSec}s.`);
+      throw new Error(`Pairing code rate-limited for ${maskedPhone}. Retry in ${waitSec}s.`);
     }
     const engine = this.getEngineForAccount(account);
 
     if (engine.isConnected()) {
       return {
-        phoneNumber: account.phoneNumber,
+        phoneNumber: maskedPhone,
         simTier: account.simTier,
         pairingCode: '',
         instructions: 'Device is already connected and active.',
@@ -192,7 +329,7 @@ export class LindaPoolConnectionManager {
     const pairingCode = await engine.requestPairingCode(normalizePhoneDigits(account.phoneNumber));
     this.pairingCooldowns.set(account.phoneNumber, Date.now());
     return {
-      phoneNumber: account.phoneNumber,
+      phoneNumber: maskedPhone,
       simTier: account.simTier,
       pairingCode,
       instructions: 'Open WhatsApp on phone → Linked Devices → Link with phone number → Enter code',

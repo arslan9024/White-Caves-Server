@@ -1,10 +1,11 @@
 /**
  * fleetStateBroadcaster.service.ts — Authoritative Server-Side Fleet Snapshot Broadcaster
- * AEG-042 (<350 lines) | AEG-046 (OOP/FP)
+ * AEG-042 (<350 lines) | AEG-043-P (Masked MSISDNs) | AEG-046 (OOP/FP)
  *
- * Gathers live engine states, pool config, .wwebjs_auth disk profiles, and
- * .wwebjs_auth_backups SHA-256 vault metadata, builds a canonical FleetSnapshotDTO
- * with monotonic seq, and broadcasts `whatsapp:fleet:snapshot` over Socket.IO.
+ * Gathers live engine states, pool config, FleetRolePolicyService metadata,
+ * .wwebjs_auth disk profiles, and .wwebjs_auth_backups SHA-256 vault metadata,
+ * builds a canonical AEG-043-P masked FleetSnapshotDTO with monotonic seq,
+ * and broadcasts `whatsapp:fleet:snapshot` over Socket.IO.
  */
 
 import fs from 'node:fs';
@@ -16,6 +17,12 @@ import { lindaMultiSimPool, normalizePhoneDigits } from './LindaMultiSimPoolServ
 import { loadPoolAccountsConfig } from './lindaPoolAccountsConfig.js';
 import { sessionVaultService } from './recovery/sessionVault.service.js';
 import { fleetProbationService } from './fleet/fleetProbation.service.js';
+import { maskMsisdnAeg043p, parseCanonicalSimIndex } from './fleet/fleetCanonicalIndex.fp.js';
+import { fleetRolePolicyService } from './fleet/fleetRolePolicy.service.js';
+import {
+  SOVEREIGN_MASTER_DIGITS,
+  SOVEREIGN_MASTER_SIM_INDEX,
+} from './fleet/fleetRoles.constants.js';
 import { resolveEffectiveSimStatus } from './fleet/fleetTelemetryPayload.fp.js';
 import { inspectSimVaultStatus, QUARANTINE_DIR_NAME } from './sessionVaultIntegrity.fp.js';
 import {
@@ -23,6 +30,23 @@ import {
   type FleetSnapshotDTO,
   type RawFleetSimSource,
 } from './fleetSnapshotBuilder.fp.js';
+
+function emitSocketSnapshot(snapshot: FleetSnapshotDTO): void {
+  try {
+    const sock = getSocketServer() as unknown as {
+      emit?: (event: string, payload: unknown) => void;
+      getIO?: () => { emit?: (event: string, payload: unknown) => void } | null;
+    } | null;
+    const io = typeof sock?.getIO === 'function' ? sock.getIO() : null;
+    if (typeof io?.emit === 'function') {
+      io.emit('whatsapp:fleet:snapshot', snapshot);
+    } else if (typeof sock?.emit === 'function') {
+      sock.emit('whatsapp:fleet:snapshot', snapshot);
+    }
+  } catch {
+    // Socket server may not be initialized in unit tests
+  }
+}
 
 export class FleetStateBroadcasterService {
   private seq = 0;
@@ -40,12 +64,39 @@ export class FleetStateBroadcasterService {
 
     const sources: RawFleetSimSource[] = configured.map((acc) => {
       const digits = normalizePhoneDigits(acc.phoneNumber);
-      const isMaster = digits === '971505760056' || acc.sessionId === 'session-master';
-      const sessionId = acc.sessionId || (isMaster ? 'session-master' : `session-${digits}`);
+      const policy =
+        (acc.simIndex !== undefined
+          ? fleetRolePolicyService.getPolicyBySimSync(acc.simIndex)
+          : null) ??
+        fleetRolePolicyService.getPolicyBySimSync(acc.id) ??
+        fleetRolePolicyService.getPolicyBySimSync(acc.phoneNumber) ??
+        fleetRolePolicyService.getPolicyBySimSync(acc.sessionId);
+
+      const isMaster =
+        policy?.simIndex === SOVEREIGN_MASTER_SIM_INDEX ||
+        digits === SOVEREIGN_MASTER_DIGITS ||
+        acc.sessionId === 'session-master' ||
+        acc.sessionId === 'session-sim-0' ||
+        acc.id === 'sim-0';
+
+      const simIndex =
+        policy?.simIndex ??
+        acc.simIndex ??
+        (isMaster ? SOVEREIGN_MASTER_SIM_INDEX : parseCanonicalSimIndex(acc.id) ?? undefined);
+
+      const sessionId =
+        policy?.sessionId ??
+        acc.sessionId ??
+        (simIndex !== undefined ? `session-sim-${simIndex}` : `session-${digits}`);
+
       const live = liveAccounts.find((la) => normalizePhoneDigits(la.phoneNumber) === digits);
       const inCooldown = lindaMultiSimPool.isSimInCooldown(acc.phoneNumber);
       const baseStatus = !inCooldown && live?.isConnected ? 'READY' : 'DISCONNECTED';
-      const status = resolveEffectiveSimStatus(acc.phoneNumber, baseStatus);
+      const status =
+        policy?.approvalStatus === 'UNDER_REVIEW'
+          ? 'UNDER_REVIEW'
+          : resolveEffectiveSimStatus(acc.phoneNumber, baseStatus);
+
       const probState = fleetProbationService.getSimState(
         acc.phoneNumber,
         status === 'UNDER_REVIEW' ? 'UNDER_REVIEW' : 'STANDARD',
@@ -53,16 +104,25 @@ export class FleetStateBroadcasterService {
 
       const sessionDir = path.resolve(LINDA_SESSIONS_PATH, sessionId);
       const hasDiskProfile = fs.existsSync(sessionDir);
-      const hasSingletonLock = hasDiskProfile && fs.existsSync(path.join(sessionDir, 'SingletonLock'));
+      const hasSingletonLock =
+        hasDiskProfile && fs.existsSync(path.join(sessionDir, 'SingletonLock'));
 
       const vault = sessionVaultService.getVaultStatus(sessionId);
       const integrity = inspectSimVaultStatus(backupRoot, quarantineRoot, sessionId);
 
       return {
-        simId: acc.phoneNumber,
+        simIndex,
+        simId: policy?.simId ?? (simIndex !== undefined ? `sim-${simIndex}` : acc.id),
         sessionId,
         phoneNumber: acc.phoneNumber,
+        maskedMsisdn: policy?.maskedMsisdn ?? maskMsisdnAeg043p(acc.phoneNumber),
+        label: policy?.displayName ?? acc.displayName,
         role: isMaster ? 'MASTER' : 'SECONDARY',
+        roleTier: policy?.roleTier ?? (isMaster ? 'SOVEREIGN_MASTER' : 'HUNTER'),
+        approvalStatus:
+          status === 'UNDER_REVIEW'
+            ? 'UNDER_REVIEW'
+            : (policy?.approvalStatus ?? (isMaster ? 'APPROVED' : 'PENDING')),
         status,
         bootStage: status,
         sentToday: probState.sentToday,
@@ -111,14 +171,7 @@ export class FleetStateBroadcasterService {
 
   public broadcastSnapshot(_reason?: string): FleetSnapshotDTO {
     const snapshot = this.getSnapshot();
-    try {
-      const sock = getSocketServer() as unknown as {
-        emit?: (event: string, payload: unknown) => void;
-      } | null;
-      sock?.emit?.('whatsapp:fleet:snapshot', snapshot);
-    } catch {
-      // Socket server may not be initialized in unit tests
-    }
+    emitSocketSnapshot(snapshot);
     return snapshot;
   }
 }

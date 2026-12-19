@@ -1,6 +1,6 @@
 /**
- * whatsappFleetControl.fp.ts — Pure validation, session ID normalization,
- * and masked response formatters for WhatsApp SIM Fleet control routes.
+ * whatsappFleetControl.fp.ts — Pure validation, canonical sim-0..N session ID normalization,
+ * UNDER_REVIEW / sim-0 protection guards, and masked response formatters for WhatsApp SIM Fleet control routes.
  * AEG-042 (<350 lines) | AEG-043-P (masked identifiers) | AEG-046 (OOP/FP)
  */
 
@@ -12,6 +12,7 @@ import { lindaMultiSimPool, normalizePhoneDigits } from '../services/whatsapp/Li
 import { loadPoolAccountsConfig } from '../services/whatsapp/lindaPoolAccountsConfig.js';
 import { sessionVaultService } from '../services/whatsapp/recovery/sessionVault.service.js';
 import {
+  isSimUnderReview,
   maskPhoneLast4,
   resolveEffectiveSimStatus,
   type FleetSimHealthEntry,
@@ -20,13 +21,37 @@ import { fleetProbationService } from '../services/whatsapp/fleet/fleetProbation
 import { computeNextGstWindowOpenMs, isWithinGstCurfew } from '../services/whatsapp/fleet/fleetPacingProbation.fp.js';
 import { inspectSimVaultStatus, QUARANTINE_DIR_NAME } from '../services/whatsapp/sessionVaultIntegrity.fp.js';
 import { deduplicateFleetSims } from '../services/whatsapp/fleet/fleetDeduplicator.fp.js';
+import {
+  isReservedSovereignMasterDigits,
+  isReservedUnderReviewDigits,
+  parseCanonicalSimIndex,
+} from '../services/whatsapp/fleet/fleetCanonicalIndex.fp.js';
+import {
+  CANONICAL_SESSION_ID_REGEX,
+  CANONICAL_SIM_ID_REGEX,
+  MASTER_ALIASES_LOWER,
+  SOVEREIGN_MASTER_DIGITS,
+  SOVEREIGN_MASTER_SIM_INDEX,
+} from '../services/whatsapp/fleet/fleetRoles.constants.js';
+import { fleetRolePolicyService } from '../services/whatsapp/fleet/fleetRolePolicy.service.js';
+
+export type FleetControlProtectionResult =
+  | { readonly ok: true }
+  | { readonly ok: false; readonly statusCode: 403 | 409; readonly code: string; readonly error: string };
 
 export function resolveFleetSessionId(simId: string): string {
   const trimmed = simId.trim();
+  if (CANONICAL_SIM_ID_REGEX.test(trimmed)) {
+    return `session-${trimmed}`;
+  }
+  if (CANONICAL_SESSION_ID_REGEX.test(trimmed)) {
+    return trimmed;
+  }
+
   const masterAcc = loadPoolAccountsConfig().find(
-    (acc) => acc.sessionId === 'session-master' || normalizePhoneDigits(acc.phoneNumber) === '971505760056',
+    (acc) => acc.sessionId === 'session-master' || normalizePhoneDigits(acc.phoneNumber) === SOVEREIGN_MASTER_DIGITS,
   );
-  const masterDigits = normalizePhoneDigits(masterAcc?.phoneNumber ?? '971505760056');
+  const masterDigits = normalizePhoneDigits(masterAcc?.phoneNumber ?? SOVEREIGN_MASTER_DIGITS);
   const canonicalMasterSessionId = `session-${masterDigits}`;
 
   if (trimmed === 'session-master' || trimmed === 'master') {
@@ -39,12 +64,72 @@ export function resolveFleetSessionId(simId: string): string {
   return trimmed.startsWith('session-') ? trimmed : `session-${digits}`;
 }
 
+export function isSovereignMasterControlTarget(simIdOrPhone: string): boolean {
+  const trimmed = String(simIdOrPhone ?? '').trim();
+  if (!trimmed) return false;
+  if (MASTER_ALIASES_LOWER.has(trimmed.toLowerCase())) return true;
+  const parsedIdx = parseCanonicalSimIndex(trimmed);
+  if (parsedIdx === SOVEREIGN_MASTER_SIM_INDEX) return true;
+  if (isReservedSovereignMasterDigits(trimmed)) return true;
+  const digits = normalizePhoneDigits(trimmed);
+  if (digits.length === 4 && SOVEREIGN_MASTER_DIGITS.endsWith(digits)) return true;
+  return fleetRolePolicyService.getPolicyBySimSync(trimmed)?.simIndex === SOVEREIGN_MASTER_SIM_INDEX;
+}
+
+export function isUnderReviewControlTarget(simIdOrPhone: string): boolean {
+  const trimmed = String(simIdOrPhone ?? '').trim();
+  if (!trimmed) return false;
+  if (isSimUnderReview(trimmed) || isReservedUnderReviewDigits(trimmed)) return true;
+  return fleetRolePolicyService.isSimUnderReviewSync(trimmed);
+}
+
+export function validateControlMutationProtection(params: {
+  readonly simId: string;
+  readonly role?: unknown;
+  readonly phoneNumber?: unknown;
+  readonly confirmPrimaryMasterChange?: boolean;
+}): FleetControlProtectionResult {
+  if (isUnderReviewControlTarget(params.simId)) {
+    return {
+      ok: false,
+      statusCode: 409,
+      code: 'SIM_UNDER_REVIEW',
+      error: `SIM ${maskPhoneLast4(params.simId)} is UNDER_REVIEW and locked`,
+    };
+  }
+
+  if (isSovereignMasterControlTarget(params.simId)) {
+    const requestedRole = typeof params.role === 'string' ? params.role.trim().toLowerCase() : undefined;
+    const requestedPhoneDigits =
+      params.phoneNumber !== undefined ? normalizePhoneDigits(String(params.phoneNumber)) : undefined;
+    const isDowngrade = requestedRole !== undefined && requestedRole !== 'master' && requestedRole !== 'sovereign_master';
+    const isPhoneChange =
+      requestedPhoneDigits !== undefined && requestedPhoneDigits !== SOVEREIGN_MASTER_DIGITS;
+
+    if (isDowngrade || isPhoneChange || params.confirmPrimaryMasterChange) {
+      return {
+        ok: false,
+        statusCode: 403,
+        code: 'SOVEREIGN_MASTER_LOCKED',
+        error: 'sim-0 (SOVEREIGN_MASTER) is permanently locked and cannot be downgraded or reassigned.',
+      };
+    }
+  }
+
+  return { ok: true };
+}
+
 export function buildCurrentFleetEntries(): FleetSimHealthEntry[] {
   const curfew = isWithinGstCurfew();
   const liveAccounts = lindaMultiSimPool.listPoolAccounts();
   const entries = loadPoolAccountsConfig().map((acc) => {
     const digits = normalizePhoneDigits(acc.phoneNumber);
-    const vault = sessionVaultService.getVaultStatus(acc.sessionId || `session-${digits}`);
+    const policy =
+      (acc.simIndex !== undefined ? fleetRolePolicyService.getPolicyBySimSync(acc.simIndex) : null) ??
+      fleetRolePolicyService.getPolicyBySimSync(acc.id) ??
+      fleetRolePolicyService.getPolicyBySimSync(acc.phoneNumber);
+    const sessionId = policy?.sessionId || acc.sessionId || `session-${digits}`;
+    const vault = sessionVaultService.getVaultStatus(sessionId);
     const generationCount = [vault.hasGolden, vault.hasPrevious, vault.hasLatest].filter(Boolean).length;
     const inCooldown = lindaMultiSimPool.isSimInCooldown(acc.phoneNumber);
     const live = liveAccounts.find(
@@ -52,10 +137,17 @@ export function buildCurrentFleetEntries(): FleetSimHealthEntry[] {
     );
     const masked = maskPhoneLast4(acc.phoneNumber);
     const baseStatus = !inCooldown && live?.isConnected ? 'READY' : 'DISCONNECTED';
-    const status = resolveEffectiveSimStatus(acc.phoneNumber, baseStatus);
+    const status =
+      policy?.approvalStatus === 'UNDER_REVIEW'
+        ? 'UNDER_REVIEW'
+        : resolveEffectiveSimStatus(acc.phoneNumber, baseStatus);
     const defaultMode = status === 'UNDER_REVIEW' ? 'UNDER_REVIEW' : 'STANDARD';
     const probState = fleetProbationService.getSimState(acc.phoneNumber, defaultMode);
-    const isPrimaryMaster = digits === '971505760056' || acc.sessionId === 'session-master';
+    const isPrimaryMaster =
+      policy?.simIndex === SOVEREIGN_MASTER_SIM_INDEX ||
+      digits === SOVEREIGN_MASTER_DIGITS ||
+      acc.sessionId === 'session-master' ||
+      acc.id === 'sim-0';
     return {
       simId: masked,
       maskedPhone: masked,
@@ -78,7 +170,7 @@ export function buildCurrentFleetEntries(): FleetSimHealthEntry[] {
         const inspected = inspectSimVaultStatus(
           resolveSessionRoots(path.resolve(LINDA_SESSIONS_PATH, '..')).backupRoot,
           path.resolve(LINDA_SESSIONS_PATH, '..', QUARANTINE_DIR_NAME),
-          acc.sessionId || `session-${digits}`,
+          sessionId,
         );
         if (inspected.verifiedSnapshots > 0 || generationCount === 0) {
           return inspected;
@@ -97,7 +189,7 @@ export function buildCurrentFleetEntries(): FleetSimHealthEntry[] {
       },
     };
   });
-  return deduplicateFleetSims(entries as any) as FleetSimHealthEntry[];
+  return deduplicateFleetSims(entries as unknown as FleetSimHealthEntry[]) as FleetSimHealthEntry[];
 }
 
 export function inspectVaultGenerations(vault: {
