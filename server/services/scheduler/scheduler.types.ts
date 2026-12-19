@@ -9,7 +9,8 @@ export type CronJobId =
   | 'lease-expiry-reminders-daily'
   | 'henry-expiry-reminders-daily'
   | 'sitemap-weekly-refresh'
-  | 'nina-style-profile-refresh';
+  | 'nina-style-profile-refresh'
+  | 'off-hours-inbound-drain';
 
 export interface CronJobInfo {
   id: CronJobId;

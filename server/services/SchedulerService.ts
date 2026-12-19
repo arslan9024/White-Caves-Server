@@ -9,21 +9,16 @@ import { runHenryExpiryReminders } from './henry/expiryReminders.js';
 import { learnStyleFromAllConversations } from './cobroke/ninaStyleLearner.service.js';
 import cron from 'node-cron';
 import { registerFleetReconcileJob } from './scheduler/fleetReconcileCron.js';
+import { registerOffHoursInboundDrainJob } from './scheduler/offHoursInboundDrainCron.js';
 export type { CronJobId, CronJobInfo } from './scheduler/scheduler.types.js';
 import type { CronJobId, CronJobInfo } from './scheduler/scheduler.types.js';
 import { generateMonthlyRentInvoices, sendRentReminders, sendLeaseExpiryReminders } from './scheduler/schedulerRentAndLeaseJobs.js';
 export class SchedulerService {
   private jobs = new Map<CronJobId, CronJobInfo>();
-
   private started = false;
 
-  isStarted(): boolean {
-    return this.started;
-  }
-
-  getJob(id: CronJobId): CronJobInfo | undefined {
-    return this.jobs.get(id);
-  }
+  isStarted(): boolean { return this.started; }
+  getJob(id: CronJobId): CronJobInfo | undefined { return this.jobs.get(id); }
 
   start(): void {
     if (this.started) {
@@ -41,6 +36,7 @@ export class SchedulerService {
     this.scheduleTask('nina-style-profile-refresh', 'Nina Style Profile Refresh', '0 */6 * * *', 'Asia/Dubai', async () => ({ ...(await learnStyleFromAllConversations(prisma, { limit: 2000, persist: true })) }));
     this.registerSitemapRefreshJob();
     registerFleetReconcileJob(this.jobs, this.runJob.bind(this));
+    registerOffHoursInboundDrainJob(this.jobs, this.runJob.bind(this));
 
     this.started = true;
     logger.info(
