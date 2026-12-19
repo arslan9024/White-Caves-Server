@@ -1,5 +1,9 @@
 // shared/contracts/dealTypes.ts (AEG-042 <350 lines, AEG-046 Pure Types)
 
+import type { SalesBusinessActivity } from './salesActivity.types';
+
+export type { BusinessActivity, SalesBusinessActivity } from './salesActivity.types';
+
 export type DealPartyRole = 'LANDLORD' | 'TENANT' | 'SELLER' | 'BUYER';
 
 export type SharedDealStage =
@@ -53,6 +57,7 @@ export interface LeasingDeal extends BaseDeal {
 
 export interface SaleDeal extends BaseDeal {
   kind: 'SALE';
+  businessActivity?: SalesBusinessActivity;
   seller: DealPartyRef & { role: 'SELLER' };
   buyer: DealPartyRef & { role: 'BUYER' };
 }

@@ -25,6 +25,21 @@ const upload = multer({ storage: storage });
 
 import { handleValidationErrors } from '../middleware/validation.js';
 
+let cachedDealsRouter: Router | null = null;
+
+// Mount /api/secondary-sales/deals/* lazily so legacy route unit tests with partial logger mocks remain isolated
+router.use('/deals', (req, res, next) => {
+  if (cachedDealsRouter) {
+    return cachedDealsRouter(req, res, next);
+  }
+  import('./secondarySalesDeals.routes.js')
+    .then((mod) => {
+      cachedDealsRouter = mod.default;
+      return cachedDealsRouter(req, res, next);
+    })
+    .catch(next);
+});
+
 // Routes
 router.get('/', getSecondarySalesInventory);
 router.patch(

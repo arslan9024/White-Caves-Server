@@ -26,6 +26,7 @@ export interface ObjectNode {
 export type ActorType =
   | 'HUMAN_STAFF'
   | 'EXTERNAL_HUNTER'
+  | 'EXTERNAL_TRUSTEE'
   | 'AI_EXECUTIVE'
   | 'AI_ENGINEERING_NODE'
   | 'AI_BUSINESS_ASSISTANT'

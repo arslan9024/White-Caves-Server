@@ -4,6 +4,15 @@
  */
 
 import { HUNTER_COMPENSATION_CONFIG } from '../compliance/hunterXpMath.fp.js';
+import {
+  FLOOR_6_SUPERVISORS,
+  normalizeBusinessActivity,
+} from '../../../shared/contracts/salesActivity.constants.js';
+import type {
+  BusinessActivity,
+  FloorSupervisorBinding,
+  SalesBusinessActivity,
+} from '../../../shared/contracts/salesActivity.types.js';
 
 export interface FiveKeyInput {
   dewaPremiseNo: string;
@@ -200,5 +209,34 @@ export function computeCaptainPromotionProgress(
       ? CAPTAIN_COMPENSATION_CONSTANTS.targetSplit
       : CAPTAIN_COMPENSATION_CONSTANTS.actingSplit,
     targetSplit: CAPTAIN_COMPENSATION_CONSTANTS.targetSplit,
+  };
+}
+
+export interface SalesActivityRoutingDecision {
+  readonly resolved: boolean;
+  readonly activity: BusinessActivity | null;
+  readonly binding: FloorSupervisorBinding | null;
+  readonly requiresTrusteeGate: boolean;
+}
+
+export function resolveSalesActivityRouting(
+  rawActivity: BusinessActivity | SalesBusinessActivity | string | null | undefined,
+): SalesActivityRoutingDecision {
+  const normalized = normalizeBusinessActivity(rawActivity);
+  if (!normalized) {
+    return {
+      resolved: false,
+      activity: null,
+      binding: null,
+      requiresTrusteeGate: false,
+    };
+  }
+
+  const binding = FLOOR_6_SUPERVISORS[normalized];
+  return {
+    resolved: true,
+    activity: normalized,
+    binding,
+    requiresTrusteeGate: binding.requiresTrusteeGate,
   };
 }

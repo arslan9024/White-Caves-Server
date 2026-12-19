@@ -4,6 +4,8 @@
  * @compliance AEG-042 (< 350 lines), AEG-043-P (Privacy Masking), AEG-046 (Hybrid OOP/FP)
  */
 
+import { FLOOR_6_SUPERVISORS } from '../contracts/salesActivity.constants';
+
 export const GRAPH_KEYS = {
   i: 'id',
   l: 'level',
@@ -39,7 +41,7 @@ export const TWELVE_SHARED_DEPARTMENTS = [
   { id: 'DEPT_03', floor: 3, name: 'Human Resources, Performance & Recruiting' },
   { id: 'DEPT_04', floor: 4, name: 'Property Management & Tenant Relations' },
   { id: 'DEPT_05', floor: 5, name: 'IT, Software Engineering & AI Systems' },
-  { id: 'DEPT_06', floor: 6, name: 'Sales (Leasing & Buying/Selling)' },
+  { id: 'DEPT_06', floor: 6, name: 'Sales (Leasing & Buying/Selling: Off-Plan Primary | Secondary Resale)' },
   { id: 'DEPT_07', floor: 7, name: 'Property Inventory & Hunter Network' },
   { id: 'DEPT_08', floor: 8, name: 'Corporate Services & Administration' },
   { id: 'DEPT_09', floor: 9, name: 'Research, Analytics & Market Intelligence' },
@@ -47,6 +49,12 @@ export const TWELVE_SHARED_DEPARTMENTS = [
   { id: 'DEPT_11', floor: 11, name: 'Legal, Compliance & Audit' },
   { id: 'DEPT_12', floor: 12, name: 'Executive, Governance & Strategy' },
 ] as const;
+
+export const FLOOR_6_SALES_ACTIVITY_SPLIT = {
+  leasing: FLOOR_6_SUPERVISORS.LEASING,
+  offPlanPrimary: FLOOR_6_SUPERVISORS.OFF_PLAN_PRIMARY,
+  secondaryResale: FLOOR_6_SUPERVISORS.SECONDARY_RESALE,
+} as const;
 
 export function buildWhiteCavesSharedGraph(): WhiteCavesGraphNode[] {
   const deptIds = TWELVE_SHARED_DEPARTMENTS.map(d => d.id);
