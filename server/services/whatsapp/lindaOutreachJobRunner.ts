@@ -316,6 +316,9 @@ export function startLindaPairedSessionAutoReconnect(): void {
         await ensureLindaWorkerRunning().catch((err: any) => {
           log.warn('Isolated WhatsApp worker startup warning:', err instanceof Error ? err.message : err);
         });
+        // Isolated worker owns staggered boot autoRestoreSavedSessions(); avoid dual boot race.
+        log.info('Isolated WhatsApp worker active — delegating staggered boot queue to worker daemon.');
+        return;
       }
       for (let i = 0; i < candidates.length; i++) {
         const acc = candidates[i];

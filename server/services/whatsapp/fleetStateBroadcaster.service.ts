@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { LINDA_SESSIONS_PATH } from '../../config/env.js';
 import { resolveSessionRoots } from './sessionPaths.fp.js';
-import { getSocketServer } from '../socketServer.js';
+import { emitFleetSocketEvent } from './fleet/fleetTelemetryBroadcaster.service.js';
 import { lindaMultiSimPool, normalizePhoneDigits } from './LindaMultiSimPoolService.js';
 import { loadPoolAccountsConfig } from './lindaPoolAccountsConfig.js';
 import { sessionVaultService } from './recovery/sessionVault.service.js';
@@ -42,20 +42,7 @@ import {
 } from './fleetSnapshotBuilder.fp.js';
 
 function emitSocketSnapshot(snapshot: FleetSnapshotDTO): void {
-  try {
-    const sock = getSocketServer() as unknown as {
-      emit?: (event: string, payload: unknown) => void;
-      getIO?: () => { emit?: (event: string, payload: unknown) => void } | null;
-    } | null;
-    const io = typeof sock?.getIO === 'function' ? sock.getIO() : null;
-    if (typeof io?.emit === 'function') {
-      io.emit('whatsapp:fleet:snapshot', snapshot);
-    } else if (typeof sock?.emit === 'function') {
-      sock.emit('whatsapp:fleet:snapshot', snapshot);
-    }
-  } catch {
-    // Socket server may not be initialized in unit tests
-  }
+  emitFleetSocketEvent('whatsapp:fleet:snapshot', snapshot);
 }
 
 function safeGetVaultStatus(sessionId: string) {

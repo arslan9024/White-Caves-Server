@@ -164,6 +164,25 @@ export function persistAuthBackupSnapshot(
   const tmpPath = `${manifestPath}.tmp`;
   fs.writeFileSync(tmpPath, JSON.stringify(manifest, null, 2), 'utf-8');
   fs.renameSync(tmpPath, manifestPath);
+
+  // Rotate 3-generation SHA-256 vault (gen-3 <- gen-2 <- gen-1) for Tier-3 watchdog restore
+  const gen1 = path.join(targetDir, 'gen-1');
+  const gen2 = path.join(targetDir, 'gen-2');
+  const gen3 = path.join(targetDir, 'gen-3');
+  if (fs.existsSync(gen3)) fs.rmSync(gen3, { recursive: true, force: true });
+  if (fs.existsSync(gen2)) fs.renameSync(gen2, gen3);
+  if (fs.existsSync(gen1)) fs.renameSync(gen1, gen2);
+  fs.mkdirSync(gen1, { recursive: true });
+  for (const entry of files) {
+    const src = path.join(targetDir, 'session', entry.relativePath);
+    const dst = path.join(gen1, entry.relativePath);
+    fs.mkdirSync(path.dirname(dst), { recursive: true });
+    fs.copyFileSync(src, dst);
+  }
+  const shaManifestPath = path.join(gen1, 'snapshot.sha256.json');
+  fs.writeFileSync(`${shaManifestPath}.tmp`, JSON.stringify(manifest, null, 2), 'utf-8');
+  fs.renameSync(`${shaManifestPath}.tmp`, shaManifestPath);
+
   return manifest;
 }
 

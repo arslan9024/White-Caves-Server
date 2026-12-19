@@ -17,15 +17,24 @@ import {
 } from './fleetTelemetryPayload.fp.js';
 
 const MIN_EMIT_INTERVAL_MS = 1000; // 1Hz max
+export const FLEET_TELEMETRY_ROOMS = ['crm', 'admin:fleet'] as const;
 
-function emitSocketEvent(event: string, payload: unknown): void {
+export function emitFleetSocketEvent(event: string, payload: unknown): void {
   try {
     const sock = getSocketServer() as unknown as {
       emit?: (ev: string, data: unknown) => void;
-      getIO?: () => { emit?: (ev: string, data: unknown) => void } | null;
+      getIO?: () => {
+        to?: (room: string) => { emit?: (ev: string, data: unknown) => void };
+        emit?: (ev: string, data: unknown) => void;
+      } | null;
     } | null;
     const io = typeof sock?.getIO === 'function' ? sock.getIO() : null;
-    if (typeof io?.emit === 'function') {
+    if (typeof io?.to === 'function') {
+      // AEG-043-P & AEG-044: Scope fleet telemetry to authenticated CRM/admin rooms
+      for (const room of FLEET_TELEMETRY_ROOMS) {
+        io.to(room)?.emit?.(event, payload);
+      }
+    } else if (typeof io?.emit === 'function') {
       io.emit(event, payload);
     } else if (typeof sock?.emit === 'function') {
       sock.emit(event, payload);
@@ -71,8 +80,8 @@ export class FleetTelemetryBroadcaster {
     );
     this.lastSnapshot = snapshot;
 
-    emitSocketEvent('fleet:health', snapshot);
-    emitSocketEvent('whatsapp:fleet:update', snapshot);
+    emitFleetSocketEvent('fleet:health', snapshot);
+    emitFleetSocketEvent('whatsapp:fleet:update', snapshot);
 
     return snapshot;
   }
@@ -93,7 +102,7 @@ export class FleetTelemetryBroadcaster {
       detail: params.detail,
     });
 
-    emitSocketEvent('whatsapp:session:recovery', event);
+    emitFleetSocketEvent('whatsapp:session:recovery', event);
   }
 
   /**
@@ -117,7 +126,7 @@ export class FleetTelemetryBroadcaster {
       maskedMsisdn: safeRole.maskedMsisdn,
       updatedAt: safeRole.updatedAt,
     };
-    emitSocketEvent('whatsapp:fleet:roles:update', payload);
+    emitFleetSocketEvent('whatsapp:fleet:roles:update', payload);
     return payload;
   }
 
@@ -132,7 +141,7 @@ export class FleetTelemetryBroadcaster {
       presets: [...presets],
       updatedAt: new Date().toISOString(),
     };
-    emitSocketEvent('whatsapp:fleet:roles:presets:update', payload);
+    emitFleetSocketEvent('whatsapp:fleet:roles:presets:update', payload);
     return payload;
   }
 }
