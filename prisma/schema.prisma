@@ -166,6 +166,7 @@ model CommissionSplit {
   recipientType String // agent | team_lead | company | referrer
   percentage    Float
   amount        Float
+  hunterXpReward Int       @default(0) // Statutory +500 XP gate reward for hunter/scout attribution
   paidAt        DateTime?
   commission    Commission @relation(fields: [commissionId], references: [id], onDelete: Cascade)
 
@@ -301,6 +302,13 @@ model Property {
   reraPermitExpiryDate DateTime? // Permit expiry date — enforced on publish
   trakheesiPermitNo    String? // Canonical Trakheesi permit number alias
   trakheesiExpiryDate  DateTime? // Canonical Trakheesi permit expiry date
+  trakheesiQrCodeUrl   String? // Mandatory DLD Trakheesi QR code URL for public listings
+  titleDeedNo          String? // Explicit DLD Title Deed number
+  titleDeedVerifiedAt  DateTime? // Timestamp when Title Deed gate was verified
+  hunterId             String?   @db.ObjectId // Grant Ward Hunter role attribution
+  externalScoutId      String? // External scout identifier
+  akoyaPmsSyncStatus   String?   @default("PENDING") // PENDING | SYNCED | CONFLICT
+  businessActivity     String    @default("LEASING") // BUY_SELL_OFF_PLAN | BUY_SELL_SECONDARY | LEASING
   formAStatus          String?   @default("PENDING") // PENDING | SIGNED | EXPIRED
   formAExpiryDate      DateTime? // RERA Form A agency mandate expiry date
 
@@ -424,6 +432,15 @@ model Lead {
   lastRentAmount      Float?
   linkedPropertyId    String?   @db.ObjectId
   campaignTrack       String?   // e.g. DH2_TENANCY_RENEWAL
+  // AEGIS V6.0 Stage 3-4 Leasing Qualification & WhatsApp State
+  temperatureStage           String    @default("ICE_COLD") // ICE_COLD | COLD | WARM | HOT
+  whatsappDeliveryState      String?   // SENT | DELIVERED | READ_BLUE_TICKS
+  tenantQualificationProfile Json?     // { budgetAed, preferredCheques, moveInDate, familySize, nationality, emiratesIdReady }
+  coBrokerFlag               Boolean   @default(false)
+  externalAgentId            String?
+  utmSource                  String?
+  socialLeadAttributionTag   String?
+  businessActivity           String    @default("LEASING") // BUY_SELL_OFF_PLAN | BUY_SELL_SECONDARY | LEASING
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
 
@@ -720,6 +737,10 @@ model Viewing {
   confirmedAt  DateTime? // When the viewing was confirmed
   cancelReason String? // Reason for cancellation
   icsToken     String? // Unique token for .ics calendar download
+  // AEGIS V6.0 Stage 5 Community Gate Pass & Viewing Outcome
+  damacGatePassStatus String? @default("NOT_REQUESTED") // NOT_REQUESTED | REQUESTED | APPROVED | REJECTED
+  gatePassCode        String? // DAMAC Hills 2 security gate pass code
+  viewingOutcome      String? // INTERESTED | OFFER_SUBMITTED | REJECTED | NO_SHOW
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
@@ -780,6 +801,13 @@ model Offer {
   counterHistory  Json? // Array of { amount, terms, by, at } for multi-round negotiation
   notes           String?
   rejectionReason String? // Reason when status = rejected
+  // AEGIS V6.0 Stage 6 Leasing Offer & Dual-Party Approval Gate
+  securityDepositAed      Float?    // Standard 5% unfurnished / 10% furnished
+  proposedCheques         Int?      @default(1) // 1, 2, 4, 6, 12 cheques
+  tenantApprovedAt        DateTime? // Explicit tenant acceptance timestamp
+  landlordApprovedAt      DateTime? // Explicit landlord acceptance timestamp
+  dualPartyApprovalGate   Boolean   @default(false) // Locked true only when both parties approve
+  maintenanceThresholdAed Float?    @default(500) // Standard AED 500 or 1,000 minor maintenance threshold
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
@@ -821,7 +849,10 @@ model Lease {
   ejariExpiryDate       DateTime? // When Ejari registration expires
   // Key handover fields
   keyHandoverDate       DateTime? // Date keys were handed over to tenant
+  keyHandoverSignedAt   DateTime? // Signed handover acknowledgement timestamp
   keyHandoverNotes      String? // Notes from handover inspection
+  dewaActivationNumber  String? // Confirmed tenant DEWA utility activation number
+  moveInHandoverChecklist Json? // Structured move-in inspection checklist
   meterReadings         Json? // { dewa: "...", gas: "...", accessCards: "...", parkingSticker: "..." }
   addendumDocuments     String[] // URLs of addendum PDFs attached to this lease
   // Linked offer that created this lease (for P&L traceability)
@@ -1076,6 +1107,12 @@ model Invoice {
   lineItems        Json? // [{ description, qty, unitPrice, total }]
   invoiceLineItems InvoiceLineItem[]
   pdfUrl           String?
+  // AEGIS V6.0 Stage 8 FTA TRN, Receipt & Zoho Books Sync
+  companyTrnNumber    String? // White Caves Real Estate LLC FTA TRN
+  paymentReceiptId    String? // Sequential payment receipt identifier
+  paymentMethod       String? // BANK_TRANSFER | CHEQUE | CASH
+  paymentReference    String? // Bank transfer ref / cheque number / cash receipt ref
+  zohoBooksSyncStatus String? @default("PENDING") // PENDING | SYNCED | FAILED
   createdAt        DateTime          @default(now())
   updatedAt        DateTime          @updatedAt
 
@@ -3441,3 +3478,73 @@ model JobOffer {
 
 
 
+
+
+// ─── SOCIAL MEDIA POST QUEUE (AEGIS V6.0 Stage 3 Syndication) ───────────
+
+model SocialPostQueue {
+  id                       String    @id @default(auto()) @map("_id") @db.ObjectId
+  propertyId               String    @db.ObjectId
+  platform                 String // INSTAGRAM | FACEBOOK | TIKTOK | WHATSAPP_STATUS
+  campaignManagerId        String?   @db.ObjectId // e.g. Yamina Belkasem (DH2), Dina Colson (The Valley)
+  utmSource                String
+  socialLeadAttributionTag String?
+  caption                  String
+  mediaUrls                String[]
+  status                   String    @default("QUEUED") // QUEUED | SCHEDULED | PUBLISHED | FAILED
+  scheduledAt              DateTime?
+  publishedAt              DateTime?
+  createdAt                DateTime  @default(now())
+  updatedAt                DateTime  @updatedAt
+
+  @@index([propertyId])
+  @@index([platform, status])
+  @@index([campaignManagerId])
+}
+
+// ─── DLD TRUSTEE TRANSFER & SECONDARY SALES PIPELINE (R4) ───────────────
+
+model SecondarySaleDeal {
+  id                         String    @id @default(auto()) @map("_id") @db.ObjectId
+  dealNumber                 String    @unique
+  propertyId                 String?
+  leadId                     String?
+  title                      String
+  location                   String
+  businessActivity           String    @default("SECONDARY_RESALE") // OFF_PLAN_PRIMARY | SECONDARY_RESALE
+  supervisorCode             String    @default("SUP-SM-06")        // SUP-SM-06 | SUP-OP-06
+  supervisorName             String    @default("Victoria Sterling")
+  stage                      String    @default("LEAD_QUALIFIED")   // 8-stage SecondarySaleStage
+  salePriceAed               Float
+  commissionRatePct          Float     @default(2.0)
+  commissionAmountAed        Float     @default(0)
+  vatAmountAed               Float     @default(0)
+  totalCommissionWithVatAed  Float     @default(0)
+  vatInvoiceNumber           String?
+  vatCleared                 Boolean   @default(false)
+  commissionCleared          Boolean   @default(false)
+  hasPowerOfAttorney         Boolean   @default(false)
+  poaAttested                Boolean   @default(false)
+  requiresValuationReport    Boolean   @default(false)
+  contractFActivated         Boolean   @default(false)
+  contractFReference         String?
+  sellerContactJson          Json?
+  buyerContactJson           Json?
+  poaHolderContactJson       Json?
+  checklistDocsJson          Json?
+  proposedAppointmentDate    DateTime?
+  appointmentLockedAt        DateTime?
+  trusteeCenterName          String?
+  trusteeRecipientEmail      String    @default("info@sealra.com")
+  dispatchStatus             String    @default("PENDING") // PENDING | SENT | DEV_LOGGED | FAILED
+  dispatchPacketJson         Json?
+  dispatchedAt               DateTime?
+  supervisorChain            String    @default("MD-01 -> AI Zoe (COO) -> AI Clara (DIR-05) -> MGR-05-3 -> AMGR-05-3-01 -> SUP-SM-06 (Victoria Sterling)")
+  completedAt                DateTime?
+  createdAt                  DateTime  @default(now())
+  updatedAt                  DateTime  @updatedAt
+
+  @@index([businessActivity])
+  @@index([stage])
+  @@index([supervisorCode])
+}

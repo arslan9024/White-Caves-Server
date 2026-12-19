@@ -35,6 +35,20 @@ export type ZohoBooksExportRow = {
   Total: number;
 };
 
+export type PaymentMethodType = 'BANK_TRANSFER' | 'CHEQUE' | 'CASH';
+
+export type PaymentReceiptPayload = {
+  receiptId: string;
+  invoiceNumber: string;
+  companyTrnNumber: string;
+  payerName: string;
+  amountPaidAed: number;
+  vatAmountAed: number;
+  paymentMethod: PaymentMethodType;
+  paymentReference: string;
+  issuedAtIso: string;
+};
+
 const UAE_VAT_RATE = 0.05;
 
 /**
@@ -44,10 +58,10 @@ const UAE_VAT_RATE = 0.05;
 export function calculateVat(
   lineItems: InvoiceLineItem[],
 ): VatInvoiceCalculation {
-  const subtotalAed = lineItems.reduce((sum: any, l: any) => sum + l.amountAed, 0);
+  const subtotalAed = lineItems.reduce((sum, l) => sum + l.amountAed, 0);
   const vatableAmountAed = lineItems
-    .filter((l: any) => l.vatApplicable)
-    .reduce((sum: any, l: any) => sum + l.amountAed, 0);
+    .filter((l) => l.vatApplicable)
+    .reduce((sum, l) => sum + l.amountAed, 0);
   const vatAmountAed = parseFloat((vatableAmountAed * UAE_VAT_RATE).toFixed(2));
   const totalAed = parseFloat((subtotalAed + vatAmountAed).toFixed(2));
 
@@ -89,7 +103,7 @@ export function buildZohoBooksExport(
   dueDate.setDate(dueDate.getDate() + dueDays);
   const dueDateStr = dueDate.toISOString().slice(0, 10);
 
-  return calc.lineItems.map((item: any) => ({
+  return calc.lineItems.map((item) => ({
     InvoiceNumber: invoiceNumber,
     CustomerName: customerName,
     InvoiceDate: invoiceDate,
@@ -103,4 +117,30 @@ export function buildZohoBooksExport(
       ? parseFloat((item.amountAed * 1.05).toFixed(2))
       : item.amountAed,
   }));
+}
+
+/**
+ * Generate sequential FTA Payment Receipt payload bound to a Tax Invoice and Company TRN.
+ */
+export function buildPaymentReceiptPayload(input: {
+  sequence: number;
+  invoiceNumber: string;
+  companyTrnNumber: string;
+  payerName: string;
+  calc: VatInvoiceCalculation;
+  paymentMethod: PaymentMethodType;
+  paymentReference: string;
+  issuedAtIso?: string;
+}): PaymentReceiptPayload {
+  return {
+    receiptId: `WCR-${String(input.sequence).padStart(5, '0')}`,
+    invoiceNumber: input.invoiceNumber,
+    companyTrnNumber: input.companyTrnNumber,
+    payerName: input.payerName,
+    amountPaidAed: input.calc.totalAed,
+    vatAmountAed: input.calc.vatAmountAed,
+    paymentMethod: input.paymentMethod,
+    paymentReference: input.paymentReference,
+    issuedAtIso: input.issuedAtIso ?? new Date().toISOString(),
+  };
 }
