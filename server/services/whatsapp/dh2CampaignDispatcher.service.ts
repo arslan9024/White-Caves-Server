@@ -6,6 +6,9 @@ import {
 } from './campaignDispatch.fp';
 import { simRateGovernor } from './simRateGovernor.service';
 import type { SimAccountTier } from './antiBanPacing.fp';
+import { fleetRolePolicyService } from './fleet/fleetRolePolicy.service';
+import { canSimExecuteFeature } from './fleet/fleetRolePermissions.fp';
+import type { NinaCampaignFeature } from './fleet/fleetRoles.types';
 
 export interface Dh2SimSlot {
   readonly simId: string;
@@ -30,12 +33,34 @@ export interface DispatchBatchResult {
 }
 
 export class Dh2CampaignDispatcherService {
-  public selectEligibleSim(sims: readonly Dh2SimSlot[]): Dh2SimSlot | null {
+  private isSimPolicyEligible(
+    sim: Dh2SimSlot,
+    options?: { ninaFeature?: NinaCampaignFeature; enforceFleetPolicy?: boolean }
+  ): boolean {
+    const identifier = sim.phoneNumber ?? sim.simId;
+    if (fleetRolePolicyService.isSimUnderReviewSync(identifier) || fleetRolePolicyService.isSimUnderReviewSync(sim.simId)) {
+      return false;
+    }
+    const policy =
+      fleetRolePolicyService.getPolicyBySimSync(sim.simId) ??
+      (sim.phoneNumber ? fleetRolePolicyService.getPolicyBySimSync(sim.phoneNumber) : null);
+    const feature: NinaCampaignFeature = options?.ninaFeature ?? 'COLD_LEAD_OUTREACH';
+    if (options?.enforceFleetPolicy || options?.ninaFeature) {
+      return canSimExecuteFeature(policy, feature).allowed;
+    }
+    return !policy || canSimExecuteFeature(policy, feature).allowed;
+  }
+
+  public selectEligibleSim(
+    sims: readonly Dh2SimSlot[],
+    options?: { ninaFeature?: NinaCampaignFeature; enforceFleetPolicy?: boolean }
+  ): Dh2SimSlot | null {
     return (
       sims.find(
         (s) =>
           (s.status === 'READY' || s.status === 'PROBATION') &&
-          s.remainingDailyQuota > 0
+          s.remainingDailyQuota > 0 &&
+          this.isSimPolicyEligible(s, options)
       ) ?? null
     );
   }
@@ -43,9 +68,16 @@ export class Dh2CampaignDispatcherService {
   public async dispatchBatch(
     leads: readonly Dh2LeadItem[],
     sims: readonly Dh2SimSlot[],
-    options: { dryRun: boolean; batchSize: number; nowUtc?: Date },
+    options: {
+      dryRun: boolean;
+      batchSize: number;
+      nowUtc?: Date;
+      ninaFeature?: NinaCampaignFeature;
+      enforceFleetPolicy?: boolean;
+    },
     sendFn: (simId: string, phone: string, text: string) => Promise<{ ack: number }>
   ): Promise<DispatchBatchResult> {
+    await fleetRolePolicyService.ensureBootstrapped();
     if (isWithinDubaiQuietHours(options.nowUtc)) {
       return {
         ok: false,
@@ -61,7 +93,10 @@ export class Dh2CampaignDispatcherService {
     let skippedCount = 0;
 
     for (const lead of batch) {
-      const sim = this.selectEligibleSim(sims);
+      const sim = this.selectEligibleSim(sims, {
+        ninaFeature: options.ninaFeature,
+        enforceFleetPolicy: options.enforceFleetPolicy,
+      });
       if (!sim) {
         skippedCount += 1;
         continue;
@@ -76,6 +111,7 @@ export class Dh2CampaignDispatcherService {
           tier,
           phoneNumber: sim.phoneNumber,
           jid,
+          ...(options.ninaFeature ? { ninaFeature: options.ninaFeature } : {}),
           payload: {
             leadName: lead.leadId,
             cluster: lead.queueName,

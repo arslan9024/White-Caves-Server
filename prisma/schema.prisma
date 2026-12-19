@@ -1540,6 +1540,59 @@ model WhatsAppFleetSim {
   @@index([role, status])
 }
 
+enum FleetSimRoleTier {
+  SOVEREIGN_MASTER
+  MASTER_HELPER
+  SERVANT
+  HUNTER
+}
+
+enum FleetSimApprovalStatus {
+  PENDING
+  APPROVED
+  SUSPENDED
+  UNDER_REVIEW
+}
+
+model FleetSimPolicy {
+  id                String                 @id @default(auto()) @map("_id") @db.ObjectId
+  simIndex          Int                    @unique
+  simId             String                 @unique
+  sessionId         String                 @unique
+  msisdnHash        String                 @unique
+  maskedMsisdn      String
+  displayName       String
+  roleTier          FleetSimRoleTier       @default(HUNTER)
+  approvalStatus    FleetSimApprovalStatus @default(PENDING)
+  features          Json
+  isLocked          Boolean                @default(false)
+  lockedReason      String?
+  snapshotSha256    String?
+  snapshotUpdatedAt DateTime?
+  approvedByUserId  String?
+  approvedAt        DateTime?
+  createdAt         DateTime               @default(now())
+  updatedAt         DateTime               @updatedAt
+
+  @@index([roleTier, approvalStatus])
+  @@index([approvalStatus])
+}
+
+model WhatsAppFleetRolePreset {
+  id              String           @id @default(auto()) @map("_id") @db.ObjectId
+  name            String           @unique
+  slug            String           @unique
+  description     String?
+  roleTier        FleetSimRoleTier
+  features        Json
+  isSystem        Boolean          @default(false)
+  createdByUserId String?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@index([roleTier])
+}
+
 // ─── BROADCAST STATS (W24-006) ──────────────────────────────────────────
 
 model BroadcastStat {

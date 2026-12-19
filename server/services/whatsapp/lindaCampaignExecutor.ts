@@ -35,6 +35,9 @@ import {
 import { lindaCampaignGuard } from './lindaCampaignGuard.service.js';
 import { lindaCampaignOutbox, type LindaCampaignOutboxService } from './lindaCampaignOutbox.service.js';
 import { jidValidationCache } from './jidValidationCache.js';
+import { fleetRolePolicyService } from './fleet/fleetRolePolicy.service.js';
+import { canSimExecuteFeature } from './fleet/fleetRolePermissions.fp.js';
+import type { NinaCampaignFeature } from './fleet/fleetRoles.types.js';
 
 const log = logger;
 const campaignCheckpoints = new Map<string, Set<string>>();
@@ -66,6 +69,8 @@ export async function executeLindaOutreachHelper(pool: any, input: {
     dbOverride?: any;
     outboxOverride?: LindaCampaignOutboxService;
     skipSendDelay?: boolean;
+    ninaFeature?: NinaCampaignFeature;
+    enforceFleetPolicy?: boolean;
   }) {
     if (shutdownPaused) {
       return { total: 0, sent: 0, dryRunCount: 0, dncSuppressedCount: 0, dispatched: 0, scheduled: 0, suppressed: input.recipients.length, failed: 0, activeSimCount: 0, policyViolations: ['SIGTERM_CAMPAIGN_PAUSED'], primaryMasterProtected: PRIMARY_MASTER_PHONE, plan: [] };
@@ -74,12 +79,20 @@ export async function executeLindaOutreachHelper(pool: any, input: {
       log.warn('[CIRCUIT BREAKER] All outreach campaigns are currently paused by MD.');
       return { total: 0, sent: 0, dryRunCount: 0, dncSuppressedCount: 0, dispatched: 0, scheduled: 0, suppressed: input.recipients.length, failed: 0, activeSimCount: 0, policyViolations: ['GLOBAL_OUTREACH_PAUSED'], primaryMasterProtected: PRIMARY_MASTER_PHONE, plan: [] };
     }
+    await fleetRolePolicyService.ensureBootstrapped();
+    const ninaFeature: NinaCampaignFeature = input.ninaFeature ?? 'COLD_LEAD_OUTREACH';
+    const isSimPolicyAllowed = (simIdOrPhone: string): boolean => {
+      if (fleetRolePolicyService.isSimUnderReviewSync(simIdOrPhone)) return false;
+      const p = fleetRolePolicyService.getPolicyBySimSync(simIdOrPhone);
+      if (input.enforceFleetPolicy || input.ninaFeature) return canSimExecuteFeature(p, ninaFeature).allowed;
+      return !p || canSimExecuteFeature(p, ninaFeature).allowed;
+    };
     const { campaignId, isImranIsolated } = resolveCampaignIdMetadata(input.campaignId);
     const checkpointKey = input.checkpointId || campaignId;
     const completedPhones = campaignCheckpoints.get(checkpointKey) ?? new Set<string>();
     campaignCheckpoints.set(checkpointKey, completedPhones);
     const templates = input.templates?.length ? input.templates : DH2_LANDLORD_TEMPLATES;
-    const hunterAccounts = pool.listPoolAccounts().filter((a: any) => !isPrimaryMasterAccount(a));
+    const hunterAccounts = pool.listPoolAccounts().filter((a: any) => !isPrimaryMasterAccount(a) && isSimPolicyAllowed(a.phoneNumber || a.id));
     const connectedHunters = hunterAccounts.filter((a: any) => a.isConnected);
     campaignTelemetryCollector.setWhatsappConnected(connectedHunters.length > 0);
     campaignTelemetryCollector.updatePart(campaignId, {
@@ -138,7 +151,7 @@ export async function executeLindaOutreachHelper(pool: any, input: {
       }
       const now = Date.now();
       const nonMasterHunters = pool.listPoolAccounts()
-        .filter((a: any) => !isPrimaryMasterAccount(a))
+        .filter((a: any) => !isPrimaryMasterAccount(a) && isSimPolicyAllowed(a.phoneNumber || a.id))
         .filter((a: any) => !connectedHunters.length || a.isConnected)
         .filter((a: any) => (pool.simErrorCooldownUntil.get(a.phoneNumber) ?? 0) <= now)
         .filter((a: any) => {
@@ -147,12 +160,16 @@ export async function executeLindaOutreachHelper(pool: any, input: {
         });
       const eligibleHunters = nonMasterHunters.length > 0
         ? nonMasterHunters
-        : pool.listPoolAccounts().filter((a: any) => !connectedHunters.length || a.isConnected);
+        : pool.listPoolAccounts().filter((a: any) => isSimPolicyAllowed(a.phoneNumber || a.id) && (!connectedHunters.length || a.isConnected));
       const selectedSimAccount =
         eligibleHunters.length > 0 ? eligibleHunters[i % eligibleHunters.length] : null;
       const selectedSim = selectedSimAccount ? selectedSimAccount.phoneNumber : null;
       if (!selectedSim || !selectedSimAccount) {
-        plan.push({ to: cleanTo, assignedSim: 'none', delayMs, message, campaignId, isImranIsolated, status: 'rate_capped', error: 'All 9 Hunter SIMs at warmup/hourly anti-ban cap' });
+        plan.push({ to: cleanTo, assignedSim: 'none', delayMs, message, campaignId, isImranIsolated, status: 'rate_capped', error: 'All eligible Hunter SIMs blocked by policy or at warmup/hourly cap' });
+        continue;
+      }
+      if (!isSimPolicyAllowed(selectedSimAccount.phoneNumber || selectedSimAccount.id)) {
+        plan.push({ to: cleanTo, assignedSim: selectedSim, delayMs: 0, message, campaignId, isImranIsolated, status: 'dnc_suppressed', error: 'POLICY_BLOCKED' });
         continue;
       }
       if (isPrimaryMasterAccount(selectedSimAccount)) {

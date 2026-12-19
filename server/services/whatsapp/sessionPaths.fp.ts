@@ -1,11 +1,14 @@
 /**
  * sessionPaths.fp.ts — Single canonical source of truth for WhatsApp session directories.
- * Locks all session, backup, quarantine, and retired paths to `.linda-sessions*`.
+ * Preserves canonical `.wwebjs_auth/session-sim-<N>` and `UNDER_REVIEW` folders in `.wwebjs_auth`,
+ * while migrating legacy stray `.wwebjs_auth/session-*` folders into `.linda-sessions*`.
  * AEG-042 (<350 lines) | AEG-046 (Pure FP)
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { CANONICAL_SESSION_ID_REGEX } from './fleet/fleetRoles.constants.js';
+import { isReservedUnderReviewDigits } from './fleet/fleetCanonicalIndex.fp.js';
 
 export const SESSION_ROOT_DIR = '.linda-sessions';
 export const BACKUP_ROOT_DIR = '.linda-sessions-backups';
@@ -89,8 +92,17 @@ export interface LegacyMigrationResult {
   readonly retiredDuplicates: readonly string[];
 }
 
+function isProtectedWwebjsDir(entryName: string): boolean {
+  if (CANONICAL_SESSION_ID_REGEX.test(entryName)) {
+    return true;
+  }
+  const suffix = entryName.startsWith('session-') ? entryName.slice('session-'.length) : entryName;
+  return isReservedUnderReviewDigits(suffix);
+}
+
 /**
- * Auto-migrates any stray `.wwebjs_auth/session-*` folders into `.linda-sessions/` on boot.
+ * Auto-migrates stray legacy `.wwebjs_auth/session-*` folders into `.linda-sessions/` on boot.
+ * Canonical `.wwebjs_auth/session-sim-<N>` and `UNDER_REVIEW` folders remain authoritative in `.wwebjs_auth`.
  * If the target folder already exists in `.linda-sessions/`, the stray folder is moved to `.linda-sessions-retired/`.
  */
 export function migrateLegacyWwebjsAuthDirs(baseDir: string = process.cwd()): LegacyMigrationResult {
@@ -109,6 +121,9 @@ export function migrateLegacyWwebjsAuthDirs(baseDir: string = process.cwd()): Le
   const entries = fs.readdirSync(legacyAuth, { withFileTypes: true });
   for (const entry of entries) {
     if (!entry.isDirectory() || !entry.name.startsWith('session-')) {
+      continue;
+    }
+    if (isProtectedWwebjsDir(entry.name)) {
       continue;
     }
     const src = path.join(legacyAuth, entry.name);

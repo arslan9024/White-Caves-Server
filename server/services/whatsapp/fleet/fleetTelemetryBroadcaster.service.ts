@@ -1,10 +1,13 @@
 /**
  * fleetTelemetryBroadcaster.service.ts — Throttled (1Hz max) Socket.io broadcaster
- * for `fleet:health` and `whatsapp:session:recovery` events.
+ * for `fleet:health`, `whatsapp:session:recovery`, `whatsapp:fleet:roles:update`,
+ * and `whatsapp:fleet:roles:presets:update` events.
  * AEG-042 (<350 lines) | AEG-043-P (masked payloads)
  */
 
 import { getSocketServer } from '../../socketServer.js';
+import { maskMsisdnAeg043p } from './fleetCanonicalIndex.fp.js';
+import type { FleetSimRoleDTO, WhatsAppFleetRolePresetDTO } from './fleetRoles.types.js';
 import {
   buildFleetHealthSnapshot,
   buildSessionRecoveryEvent,
@@ -14,6 +17,23 @@ import {
 } from './fleetTelemetryPayload.fp.js';
 
 const MIN_EMIT_INTERVAL_MS = 1000; // 1Hz max
+
+function emitSocketEvent(event: string, payload: unknown): void {
+  try {
+    const sock = getSocketServer() as unknown as {
+      emit?: (ev: string, data: unknown) => void;
+      getIO?: () => { emit?: (ev: string, data: unknown) => void } | null;
+    } | null;
+    const io = typeof sock?.getIO === 'function' ? sock.getIO() : null;
+    if (typeof io?.emit === 'function') {
+      io.emit(event, payload);
+    } else if (typeof sock?.emit === 'function') {
+      sock.emit(event, payload);
+    }
+  } catch {
+    // Socket server may not be initialized in unit tests
+  }
+}
 
 export class FleetTelemetryBroadcaster {
   private lastEmitAtMs = 0;
@@ -37,7 +57,7 @@ export class FleetTelemetryBroadcaster {
   public emitFleetHealth(
     entries: FleetSimHealthEntry[],
     force = false,
-    nowMs = Date.now()
+    nowMs = Date.now(),
   ): FleetHealthSnapshot | null {
     if (!force && nowMs - this.lastEmitAtMs < MIN_EMIT_INTERVAL_MS) {
       return null;
@@ -47,19 +67,12 @@ export class FleetTelemetryBroadcaster {
     const snapshot = buildFleetHealthSnapshot(
       entries,
       this.snapshotGeneration,
-      new Date(nowMs).toISOString()
+      new Date(nowMs).toISOString(),
     );
     this.lastSnapshot = snapshot;
 
-    try {
-      const sock = getSocketServer() as unknown as {
-        emit?: (event: string, payload: unknown) => void;
-      } | null;
-      sock?.emit?.('fleet:health', snapshot);
-      sock?.emit?.('whatsapp:fleet:update', snapshot);
-    } catch {
-      // Socket server may not be initialized in unit tests
-    }
+    emitSocketEvent('fleet:health', snapshot);
+    emitSocketEvent('whatsapp:fleet:update', snapshot);
 
     return snapshot;
   }
@@ -80,14 +93,47 @@ export class FleetTelemetryBroadcaster {
       detail: params.detail,
     });
 
-    try {
-      const sock = getSocketServer() as unknown as {
-        emit?: (event: string, payload: unknown) => void;
-      } | null;
-      sock?.emit?.('whatsapp:session:recovery', event);
-    } catch {
-      // Socket server may not be initialized in unit tests
-    }
+    emitSocketEvent('whatsapp:session:recovery', event);
+  }
+
+  /**
+   * Emits an AEG-043-P masked `whatsapp:fleet:roles:update` event.
+   */
+  public emitFleetRoleUpdate(role: FleetSimRoleDTO): {
+    readonly sim: FleetSimRoleDTO;
+    readonly simIndex: number;
+    readonly simId: string;
+    readonly maskedMsisdn: string;
+    readonly updatedAt: string;
+  } {
+    const safeRole: FleetSimRoleDTO = {
+      ...role,
+      maskedMsisdn: maskMsisdnAeg043p(role.maskedMsisdn),
+    };
+    const payload = {
+      sim: safeRole,
+      simIndex: safeRole.simIndex,
+      simId: safeRole.simId,
+      maskedMsisdn: safeRole.maskedMsisdn,
+      updatedAt: safeRole.updatedAt,
+    };
+    emitSocketEvent('whatsapp:fleet:roles:update', payload);
+    return payload;
+  }
+
+  /**
+   * Emits `whatsapp:fleet:roles:presets:update` whenever custom presets are created or deleted.
+   */
+  public emitFleetRolesPresetsUpdate(presets: readonly WhatsAppFleetRolePresetDTO[]): {
+    readonly presets: WhatsAppFleetRolePresetDTO[];
+    readonly updatedAt: string;
+  } {
+    const payload = {
+      presets: [...presets],
+      updatedAt: new Date().toISOString(),
+    };
+    emitSocketEvent('whatsapp:fleet:roles:presets:update', payload);
+    return payload;
   }
 }
 

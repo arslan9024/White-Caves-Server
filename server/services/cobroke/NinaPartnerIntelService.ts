@@ -8,6 +8,7 @@ import type {
 import { lindaMultiSimPool } from '../whatsapp/LindaMultiSimPoolService';
 import { sendEmailTracked } from '../emailService';
 import { appendCampaignOutboundRow } from '../campaign/campaignResultsSheetSync';
+import { fleetRolePolicyService } from '../whatsapp/fleet/fleetRolePolicy.service';
 
 export class NinaPartnerIntelService {
   private prisma: PrismaClient;
@@ -193,10 +194,14 @@ export class NinaPartnerIntelService {
 
     const masterAccount = lindaMultiSimPool.getPrimaryAccount();
     const engine = lindaMultiSimPool.getEngineForAccount(masterAccount);
+    const waPolicyGate = await fleetRolePolicyService.canDispatchWithFeature(
+      simDigits,
+      'WARM_NURTURE_FOLLOWUP'
+    );
 
     // 1. Dispatch WhatsApp messages to leads via Primary Master (+971505760056)
     for (const lead of leads) {
-      if (lead.phoneE164) {
+      if (lead.phoneE164 && waPolicyGate.allowed) {
         whatsappQueued++;
         const cluster = lead.cluster || 'DAMAC Hills 2';
         const unit = lead.unitOrVilla ? ` ${lead.unitOrVilla}` : '';

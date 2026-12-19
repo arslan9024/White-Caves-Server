@@ -32,6 +32,8 @@ import {
   applyStage2Handoff,
   type PreSendDecision,
 } from './ninaPreSendHistoryGate.js';
+import { fleetRolePolicyService } from '../whatsapp/fleet/fleetRolePolicy.service.js';
+import { canSimExecuteFeature } from '../whatsapp/fleet/fleetRolePermissions.fp.js';
 
 export interface CampaignScheduleDay {
   dayIndex: number;
@@ -80,6 +82,15 @@ export class NinaCampaignAntiBanScheduler {
     }>,
     startDateStr = '2026-11-30'
   ): Promise<FullCampaignSchedulePlan> {
+    await fleetRolePolicyService.ensureBootstrapped();
+    const isFleetAccEligible = (acc: HunterAccount): boolean => {
+      if (acc.underReview || fleetRolePolicyService.isSimUnderReviewSync(acc.digits)) return false;
+      const p =
+        fleetRolePolicyService.getPolicyBySimSync(acc.digits) ??
+        fleetRolePolicyService.getPolicyBySimSync(acc.id);
+      return !p || canSimExecuteFeature(p, 'COLD_LEAD_OUTREACH').allowed;
+    };
+    const eligibleFleet = NINA_HUNTER_FLEET.filter(isFleetAccEligible);
     const totalOwners = owners.length;
     const dailyCap = fleetDailyCapacity();
     const daysNeeded = estimatedDaysToComplete(totalOwners);
@@ -110,13 +121,13 @@ export class NinaCampaignAntiBanScheduler {
 
       // Track remaining capacity for this day per account
       const accountRemainingCap = new Map<string, number>();
-      for (const acc of NINA_HUNTER_FLEET) {
+      for (const acc of eligibleFleet) {
         accountRemainingCap.set(acc.id, acc.dailyNewConvLimit);
       }
 
       const dayRecipients: CampaignScheduleDay['recipients'] = [];
       const allocationByAccount: Record<string, number> = {};
-      NINA_HUNTER_FLEET.forEach((a: any) => {
+      eligibleFleet.forEach((a: any) => {
         allocationByAccount[a.phoneNumber] = 0;
       });
 
@@ -127,15 +138,22 @@ export class NinaCampaignAntiBanScheduler {
         const item = decisions[decisionIndex];
         let assignedAcc: HunterAccount | null = null;
 
-        if (item.decision.scenario === 'SCENARIO_A_HISTORIC_THREAD' && item.decision.assignedAccount) {
+        if (
+          item.decision.scenario === 'SCENARIO_A_HISTORIC_THREAD' &&
+          item.decision.assignedAccount &&
+          isFleetAccEligible(item.decision.assignedAccount)
+        ) {
           // Locked to historic account
           assignedAcc = item.decision.assignedAccount;
-        } else if (item.decision.scenario === 'SCENARIO_B_GORAHA_KNOWN') {
+        } else if (
+          item.decision.scenario === 'SCENARIO_B_GORAHA_KNOWN' &&
+          isFleetAccEligible(PRIMARY_MASTER_ACCOUNT)
+        ) {
           // Goraha known contact routed to Primary Master
           assignedAcc = PRIMARY_MASTER_ACCOUNT;
         } else {
           // Scenario C Clean Prospect: find next hunter with remaining quota
-          for (const acc of NINA_HUNTER_FLEET) {
+          for (const acc of eligibleFleet) {
             const rem = accountRemainingCap.get(acc.id) || 0;
             if (rem > 0) {
               assignedAcc = acc;
@@ -150,7 +168,7 @@ export class NinaCampaignAntiBanScheduler {
           const hasAnyQuota = Array.from(accountRemainingCap.values()).some((v: any) => v > 0);
           if (!hasAnyQuota) break;
           // Pick any account with remaining quota
-          const fallbackAcc = NINA_HUNTER_FLEET.find((a: any) => (accountRemainingCap.get(a.id) || 0) > 0);
+          const fallbackAcc = eligibleFleet.find((a: any) => (accountRemainingCap.get(a.id) || 0) > 0);
           if (!fallbackAcc) break;
           assignedAcc = fallbackAcc;
         }

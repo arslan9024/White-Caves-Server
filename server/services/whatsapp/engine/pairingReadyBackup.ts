@@ -1,6 +1,21 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import {
+  isReservedSovereignMasterDigits,
+  isReservedUnderReviewDigits,
+  parseCanonicalSimIndex,
+} from '../fleet/fleetCanonicalIndex.fp.js';
+import {
+  createCanonicalSimSnapshot,
+  type CreateCanonicalSnapshotResult,
+} from '../fleet/fleetCanonicalSnapshot.fp.js';
+import { fleetRolePolicyService } from '../fleet/fleetRolePolicy.service.js';
+import {
+  CANONICAL_AUTH_ROOT_DIR,
+  CANONICAL_BACKUPS_ROOT_DIR,
+  SOVEREIGN_MASTER_SIM_INDEX,
+} from '../fleet/fleetRoles.constants.js';
 
 export interface AuthBackupFileEntry {
   relativePath: string;
@@ -39,15 +54,80 @@ function collectFilesRecursive(dir: string, baseDir: string, out: string[] = [])
   return out.sort();
 }
 
+function resolveCanonicalIndexForReady(simIdentifier: string | number): number | null {
+  const direct = parseCanonicalSimIndex(simIdentifier);
+  if (direct !== null) return direct;
+  const raw = String(simIdentifier ?? '').trim();
+  if (isReservedSovereignMasterDigits(raw)) return SOVEREIGN_MASTER_SIM_INDEX;
+  return fleetRolePolicyService.getPolicyBySimSync(raw)?.simIndex ?? null;
+}
+
+/**
+ * Creates atomic `.tar.gz` + `.tar.gz.sha256` canonical snapshot on READY
+ * and updates `FleetRolePolicyService.updateSnapshotDigest`.
+ * Never mutates disk for `UNDER_REVIEW` SIMs.
+ */
+export function persistCanonicalReadySnapshot(
+  simIdentifier: string | number,
+  authRoot: string = path.resolve(process.cwd(), CANONICAL_AUTH_ROOT_DIR),
+  backupsRoot: string = path.resolve(process.cwd(), CANONICAL_BACKUPS_ROOT_DIR),
+): CreateCanonicalSnapshotResult | null {
+  const raw = String(simIdentifier ?? '').trim();
+  const isUnderReview =
+    isReservedUnderReviewDigits(raw) || fleetRolePolicyService.isSimUnderReviewSync(simIdentifier);
+
+  const simIndex = resolveCanonicalIndexForReady(simIdentifier);
+  if (simIndex === null) {
+    if (isUnderReview) {
+      return {
+        ok: false,
+        skipped: true,
+        reason: 'UNDER_REVIEW_READ_ONLY',
+        simIndex: -1,
+        simId: raw,
+        sessionId: raw,
+        archivePath: '',
+        sha256Path: '',
+        sha256: null,
+      };
+    }
+    return null;
+  }
+
+  const snap = createCanonicalSimSnapshot({
+    simIndex,
+    authRoot,
+    backupsRoot,
+    isUnderReview,
+  });
+
+  if (snap.ok && snap.sha256) {
+    void fleetRolePolicyService.updateSnapshotDigest(simIndex, snap.sha256).catch(() => undefined);
+  }
+  return snap;
+}
+
 /**
  * Persists a checksum-verified snapshot of the LocalAuth session directory
- * into `.wwebjs_auth_backups/<clientId>/` upon READY confirmation.
+ * into `.wwebjs_auth_backups/` upon READY confirmation.
  */
 export function persistAuthBackupSnapshot(
   clientId: string,
   sessionPath: string,
-  backupsRoot = path.resolve(process.cwd(), '.wwebjs_auth_backups')
+  backupsRoot = path.resolve(process.cwd(), CANONICAL_BACKUPS_ROOT_DIR)
 ): AuthBackupManifest | null {
+  if (
+    isReservedUnderReviewDigits(clientId) ||
+    fleetRolePolicyService.isSimUnderReviewSync(clientId)
+  ) {
+    return null;
+  }
+
+  const authRoot = path.basename(sessionPath).startsWith('session-')
+    ? path.dirname(sessionPath)
+    : sessionPath;
+  persistCanonicalReadySnapshot(clientId, authRoot, backupsRoot);
+
   const safeId = clientId.replace(/[^a-zA-Z0-9_-]/g, '_');
   const candidateSessionDir = path.join(sessionPath, `session-${safeId}`);
   const sourceDir = fs.existsSync(candidateSessionDir) ? candidateSessionDir : sessionPath;
@@ -89,7 +169,7 @@ export function persistAuthBackupSnapshot(
 
 export function verifyAuthBackupSnapshot(
   clientId: string,
-  backupsRoot = path.resolve(process.cwd(), '.wwebjs_auth_backups')
+  backupsRoot = path.resolve(process.cwd(), CANONICAL_BACKUPS_ROOT_DIR)
 ): { valid: boolean; manifest: AuthBackupManifest | null; reason?: string } {
   const safeId = clientId.replace(/[^a-zA-Z0-9_-]/g, '_');
   const targetDir = path.join(backupsRoot, safeId);

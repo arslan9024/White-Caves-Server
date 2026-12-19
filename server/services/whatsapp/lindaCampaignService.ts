@@ -18,6 +18,9 @@ import {
   syncDh2PmsAndTenancyContacts,
 } from './dh2PmsCampaignSync.js';
 import { triageIncomingDh2Reply } from './dh2ReplyTriage.js';
+import { fleetRolePolicyService } from './fleet/fleetRolePolicy.service.js';
+import { canSimExecuteFeature } from './fleet/fleetRolePermissions.fp.js';
+import type { NinaCampaignFeature } from './fleet/fleetRoles.types.js';
 
 export {
   buildCompliantDh2BroadcastMessage,
@@ -66,7 +69,14 @@ async function getOrInitLindaForCampaigns() {
   return linda;
 }
 
-export async function dispatchLindaCampaign(campaignId: string) {
+export async function dispatchLindaCampaign(
+  campaignId: string,
+  options?: { simId?: string; ninaFeature?: NinaCampaignFeature }
+) {
+  const simId = options?.simId ?? 'sim-0';
+  const feature: NinaCampaignFeature = options?.ninaFeature ?? 'COLD_LEAD_OUTREACH';
+  await fleetRolePolicyService.assertCanDispatch(simId, feature);
+
   const campaign = await db.lindaBroadcastCampaign.findUnique({ where: { id: campaignId } });
   if (!campaign) throw new Error('Campaign not found');
 
@@ -203,8 +213,14 @@ export async function runLindaCampaignSchedulerTick(
   if (!lindaCampaignGuard.isLaneEligible('linda-campaign-scheduler')) return 'skipped';
 
   if (candidates && candidates.length > 0) {
+    await fleetRolePolicyService.ensureBootstrapped();
+    const eligibleCandidates = candidates.filter((c) => {
+      if (fleetRolePolicyService.isSimUnderReviewSync(c.simId)) return false;
+      const p = fleetRolePolicyService.getPolicyBySimSync(c.simId);
+      return !p || canSimExecuteFeature(p, 'COLD_LEAD_OUTREACH').allowed;
+    });
     const { reserveHealthyDispatchSim } = await import('./fleet/fleetDispatchSelector.fp.js');
-    const reservation = reserveHealthyDispatchSim(candidates, lindaSimReservations);
+    const reservation = reserveHealthyDispatchSim(eligibleCandidates, lindaSimReservations);
     if (!reservation.ok) {
       if (reservation.earliestNextEligibleAtMs !== null) {
         lindaCampaignGuard.setLaneSleepUntil('linda-campaign-scheduler', reservation.earliestNextEligibleAtMs);

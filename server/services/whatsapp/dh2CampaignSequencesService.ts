@@ -24,6 +24,8 @@ import {
   type SequenceStepTemplate,
 } from './dh2SequenceTemplatesAndAudit.js';
 import { appendCampaignOutboundRow } from '../campaign/campaignResultsSheetSync.js';
+import { fleetRolePolicyService } from './fleet/fleetRolePolicy.service.js';
+import { canSimExecuteFeature, resolveNinaFeatureForCampaign } from './fleet/fleetRolePermissions.fp.js';
 
 export {
   CAMPAIGN_SEQUENCE_LIBRARY,
@@ -103,8 +105,15 @@ export async function launchWarmSequenceCampaign(input: {
     }));
   }
 
-  // Dynamic Active Campaign Lines: Include Primary Master (+971505760056) at priority index 0, followed by connected hunters
-  const allAccounts = lindaMultiSimPool.listPoolAccounts();
+  // Dynamic Active Campaign Lines filtered by Nina Fleet Role Policy (never fall back to PRIMARY_MASTER_PHONE on cold blasts)
+  await fleetRolePolicyService.ensureBootstrapped();
+  const ninaFeature = resolveNinaFeatureForCampaign({ sequenceKey: input.sequenceKey });
+  const isAccountPolicyAllowed = (sim: string): boolean => {
+    if (!sim || fleetRolePolicyService.isSimUnderReviewSync(sim)) return false;
+    const p = fleetRolePolicyService.getPolicyBySimSync(sim);
+    return !p || canSimExecuteFeature(p, ninaFeature).allowed;
+  };
+  const allAccounts = lindaMultiSimPool.listPoolAccounts().filter((a: any) => isAccountPolicyAllowed(a.phoneNumber || a.id) && (!isColdDiscovery || a.role !== 'master'));
   const connectedLines = allAccounts.filter((a: any) => {
     const eng = lindaMultiSimPool.getEngineForAccount(a);
     return eng && eng.isConnected();
@@ -119,7 +128,7 @@ export async function launchWarmSequenceCampaign(input: {
     const delayMs = i === 0 ? 0 : computeAntiBanDelayMs();
     const audit = renderSequenceMessage(step1Template, target);
     const assignedSim = isColdDiscovery
-      ? campaignLines[i % campaignLines.length]?.phoneNumber || PRIMARY_MASTER_PHONE
+      ? campaignLines[i % Math.max(1, campaignLines.length)]?.phoneNumber || ''
       : PRIMARY_MASTER_PHONE;
     const simTier = isColdDiscovery ? 'HUNTER_OUTREACH' : 'PRIMARY_MASTER_CLOSER';
 
@@ -165,6 +174,13 @@ export async function launchWarmSequenceCampaign(input: {
         status: 'queued_outside_hours',
         error: fridayPause ? 'Friday prayer pause (12:00–14:30 GST)' : 'Outside Dubai business hours (08:30–21:00 GST)',
       };
+      logs.push(entry);
+      recordDeliveryLog(entry);
+      continue;
+    }
+
+    if (!assignedSim || !isAccountPolicyAllowed(assignedSim)) {
+      const entry: CampaignDeliveryLogEntry = { ...baseLog, status: 'no_connected_sim', error: `POLICY_BLOCKED:SIM ${assignedSim || 'none'} ineligible for ${ninaFeature}` };
       logs.push(entry);
       recordDeliveryLog(entry);
       continue;

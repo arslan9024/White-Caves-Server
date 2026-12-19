@@ -13,6 +13,11 @@
  */
 
 import { assertTaskClearance, type OrgJobRole } from '../rbac/leasingRoleClearanceMatrix.js';
+import {
+  DUPLICATE_SIM03_REPLACEMENT_PHONE,
+  DUPLICATE_SIM03_REPLACEMENT_SESSION,
+  SOVEREIGN_MASTER_PHONE_E164,
+} from './fleet/fleetRoles.constants.js';
 
 export type SimTier = 'PRIMARY_MASTER_CLOSER' | 'HUNTER_OUTREACH';
 
@@ -35,12 +40,12 @@ export interface SimLinePolicyRecord {
   allowedMissions: WhatsAppMessageMission[];
 }
 
-export const PRIMARY_MASTER_PHONE = '+971505760056';
+export const PRIMARY_MASTER_PHONE = SOVEREIGN_MASTER_PHONE_E164;
 
 export const CANONICAL_10_SIM_FLEET: SimLinePolicyRecord[] = [
   {
     id: 'sim-01-master',
-    phoneNumber: '+971505760056',
+    phoneNumber: PRIMARY_MASTER_PHONE,
     sessionId: 'session-971505760056',
     displayName: 'Primary Master Closer — Arslan Malik (MD)',
     tier: 'PRIMARY_MASTER_CLOSER',
@@ -55,7 +60,7 @@ export const CANONICAL_10_SIM_FLEET: SimLinePolicyRecord[] = [
     ],
   },
   { id: 'sim-02-hunter', phoneNumber: '+971503869886', sessionId: 'session-971503869886', displayName: 'Hunter SIM 02 — DH2 Discovery', tier: 'HUNTER_OUTREACH', assignedUserId: 'md-arslan-malik', assignedRole: 'MANAGING_DIRECTOR', hourlyCap: 18, dailyCap: 90, allowedMissions: ['MISSION_1_LANDLORD_AVAILABILITY_OUTREACH'] },
-  { id: 'sim-03-hunter', phoneNumber: '+971505760056', sessionId: 'session-971505760056', displayName: 'Hunter SIM 03 — DH2 Discovery', tier: 'HUNTER_OUTREACH', assignedUserId: 'md-arslan-malik', assignedRole: 'MANAGING_DIRECTOR', hourlyCap: 18, dailyCap: 90, allowedMissions: ['MISSION_1_LANDLORD_AVAILABILITY_OUTREACH'] },
+  { id: 'sim-03-hunter', phoneNumber: DUPLICATE_SIM03_REPLACEMENT_PHONE, sessionId: DUPLICATE_SIM03_REPLACEMENT_SESSION, displayName: 'Hunter SIM 03 — DH2 Discovery', tier: 'HUNTER_OUTREACH', assignedUserId: 'md-arslan-malik', assignedRole: 'MANAGING_DIRECTOR', hourlyCap: 18, dailyCap: 90, allowedMissions: ['MISSION_1_LANDLORD_AVAILABILITY_OUTREACH'] },
   { id: 'sim-04-hunter', phoneNumber: '+971589969886', sessionId: 'session-971589969886', displayName: 'Hunter SIM 04 — DH2 Discovery', tier: 'HUNTER_OUTREACH', assignedUserId: 'md-arslan-malik', assignedRole: 'MANAGING_DIRECTOR', hourlyCap: 18, dailyCap: 90, allowedMissions: ['MISSION_1_LANDLORD_AVAILABILITY_OUTREACH'] },
   { id: 'sim-05-hunter', phoneNumber: '+971553633595', sessionId: 'session-971553633595', displayName: 'Hunter SIM 05 — DH2 Discovery', tier: 'HUNTER_OUTREACH', assignedUserId: 'md-arslan-malik', assignedRole: 'MANAGING_DIRECTOR', hourlyCap: 18, dailyCap: 90, allowedMissions: ['MISSION_1_LANDLORD_AVAILABILITY_OUTREACH'] },
   { id: 'sim-06-hunter', phoneNumber: '+971559156636', sessionId: 'session-971559156636', displayName: 'Hunter SIM 06 — DH2 Discovery', tier: 'HUNTER_OUTREACH', assignedUserId: 'md-arslan-malik', assignedRole: 'MANAGING_DIRECTOR', hourlyCap: 18, dailyCap: 90, allowedMissions: ['MISSION_1_LANDLORD_AVAILABILITY_OUTREACH'] },
@@ -77,9 +82,9 @@ export function getAllSimLines(): SimLinePolicyRecord[] {
 }
 
 export function getHunterOutreachSims(agentUserId?: string): SimLinePolicyRecord[] {
-  const hunters = getAllSimLines().filter((s: any) => s.tier === 'HUNTER_OUTREACH');
+  const hunters = getAllSimLines().filter((s) => s.tier === 'HUNTER_OUTREACH');
   if (!agentUserId) return hunters;
-  return hunters.filter((s: any) => s.assignedUserId === agentUserId);
+  return hunters.filter((s) => s.assignedUserId === agentUserId);
 }
 
 export function getPrimaryMasterCloserSim(): SimLinePolicyRecord {
@@ -99,7 +104,7 @@ export function registerEmployeeHunterSim(input: {
   assertTaskClearance(input.actorRole, 'ADD_HUNTER_WHATSAPP_SIM');
   const normalized = normalizePhone(input.phoneNumber);
   if (normalized.length < 11) throw new Error('Valid international phone number required (e.g. +9715XXXXXXXX)');
-  if (getAllSimLines().some((s: any) => normalizePhone(s.phoneNumber) === normalized)) {
+  if (getAllSimLines().some((s) => normalizePhone(s.phoneNumber) === normalized)) {
     throw new Error(`SIM ${normalized} is already registered in the fleet`);
   }
   const digits = normalized.replace(/\D/g, '');
@@ -131,7 +136,7 @@ export function enforceSimDispatchPolicy(input: {
   actorRole: OrgJobRole;
 }): { allowed: true; sim: SimLinePolicyRecord } {
   const normalized = normalizePhone(input.simPhone);
-  const sim = getAllSimLines().find((s: any) => normalizePhone(s.phoneNumber) === normalized);
+  const sim = getAllSimLines().find((s) => normalizePhone(s.phoneNumber) === normalized);
   if (!sim) throw new Error(`WhatsApp SIM ${input.simPhone} is not registered in the 10-SIM fleet`);
 
   if (input.mission === 'MISSION_1_LANDLORD_AVAILABILITY_OUTREACH') {

@@ -13,6 +13,7 @@ import { InboundMessageDeduplicator } from './inboundDeduplicator.js';
 import { buildUnifiedLeadContext } from '../nina/predictive/crossChannelContext.service.js';
 import { evaluateLindaOutreachSchedule } from './campaigns/lindaOutreachScheduleGuard.fp.js';
 import { offHoursInboundQueueService } from './offHoursInboundQueue.service.js';
+import { fleetRolePolicyService } from './fleet/fleetRolePolicy.service.js';
 
 const logger = createLogger('LindaInboundHandler');
 const inboundReplyIdempotencyGuard = new OutboundIdempotencyGuard();
@@ -77,7 +78,7 @@ export async function handleInboundWhatsAppMessage(
         // STRICT ZERO-UNAPPROVED-SEND GATE: Only auto-reply to partner agents when MD explicitly enables it
         if (brokerIntel.responseReply && process.env.LINDA_COBROKE_AUTOREPLY_ENABLED === 'true') {
           const phoneDigits = String(senderPhone || fromPhone || '').replace(/\D/g, '');
-          if (inboundReplyIdempotencyGuard.markSent(phoneDigits, 'broker_intel_reply')) {
+          if (inboundReplyIdempotencyGuard.markSent(phoneDigits, 'broker_intel_reply') && (await fleetRolePolicyService.canDispatchWithFeature(account.phoneNumber || account.id, 'WARM_NURTURE_FOLLOWUP')).allowed) {
             const engine = (this ?? lindaMultiSimPool).getEngineForAccount(account);
             try {
               await engine.sendMessage(fromPhone, brokerIntel.responseReply);
@@ -231,6 +232,7 @@ export async function handleInboundWhatsAppMessage(
         if (
           engine &&
           ninaDecision.allowOutbound &&
+          (await fleetRolePolicyService.canDispatchWithFeature(account.phoneNumber || account.id, 'WARM_NURTURE_FOLLOWUP')).allowed &&
           inboundReplyIdempotencyGuard.markSent(phoneDigits, 'identity_query')
         ) {
           await engine.sendMessage(fromPhone, classified.autoReplyText).catch((err: any) => {

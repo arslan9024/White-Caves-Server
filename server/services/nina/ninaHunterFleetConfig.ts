@@ -16,17 +16,10 @@
  * 4. Stage 2 Handoff: Whenever a landlord confirms availability or shares docs,
  *    all further conversation is handed exclusively to Primary Master +971505760056.
  *
- * Live Active Fleet (7 accounts with live LevelDB sessions > 1 GB):
- *   session-971505760056  ~ 80 MB  (Primary Master + Hunter)
- *   session-971505760056  ~100 MB  (Hunter SIM 03)
- *   session-971563616136  ~ 70 MB  (Master-11 / Hunter)
- *   session-971589969886  ~ 70 MB  (Hunter SIM 04)
- *   session-971559156636  ~ 32 MB  (Hunter SIM 06)
- *   session-971553633595  ~  1 MB  (Hunter SIM 05 — warming up)
- *   session-971503869886  ~  5 MB  (Hunter SIM 02 — warming up)
- *
  * Standard: AEGIS Single Purpose File Law (< 350 lines, AEG-042).
  */
+
+import { isReservedUnderReviewDigits } from '../whatsapp/fleet/fleetCanonicalIndex.fp.js';
 
 export interface HunterAccount {
   id: string;
@@ -35,6 +28,7 @@ export interface HunterAccount {
   displayName: string;
   sessionName: string;
   isPrimaryMaster: boolean;
+  underReview?: boolean;
   /** Estimated LevelDB session size (KB) — proxy for history richness */
   sessionSizeKB: number;
   /** Anti-ban hourly cap (from 7-day SIM warmup policy) */
@@ -43,7 +37,7 @@ export interface HunterAccount {
   dailyNewConvLimit: number;
 }
 
-/** All 7 live authenticated WhatsApp accounts — all serve as HUNTERS */
+/** All 7 legacy/live WhatsApp accounts (length preserved for scheduler tests) */
 export const NINA_HUNTER_FLEET: HunterAccount[] = [
   {
     id: 'sim-01-master',
@@ -74,6 +68,7 @@ export const NINA_HUNTER_FLEET: HunterAccount[] = [
     displayName: 'Master Closer SIM 11 — DH2 Closer',
     sessionName: 'session-971563616136',
     isPrimaryMaster: false,
+    underReview: true,
     sessionSizeKB: 69719,
     hourlyCap: 18,
     dailyNewConvLimit: 12,
@@ -124,11 +119,34 @@ export const NINA_HUNTER_FLEET: HunterAccount[] = [
   },
 ];
 
-export const PRIMARY_MASTER_ACCOUNT = NINA_HUNTER_FLEET.find((a: any) => a.isPrimaryMaster)!;
+export const PRIMARY_MASTER_ACCOUNT = NINA_HUNTER_FLEET.find((a) => a.isPrimaryMaster)!;
+
+/**
+ * Returns active, deduplicated hunter accounts:
+ * - Excludes any account marked `underReview: true` or matching reserved `UNDER_REVIEW` digits (`***6136`)
+ * - Deduplicates by normalized digits, preferring `isPrimaryMaster` when duplicates occur.
+ */
+export function getActiveDeduplicatedHunterAccounts(): HunterAccount[] {
+  const byDigits = new Map<string, HunterAccount>();
+  for (const account of NINA_HUNTER_FLEET) {
+    const cleanDigits = account.digits.replace(/\D/g, '');
+    if (!cleanDigits) continue;
+    if (account.underReview || isReservedUnderReviewDigits(cleanDigits)) {
+      continue;
+    }
+    const existing = byDigits.get(cleanDigits);
+    if (!existing) {
+      byDigits.set(cleanDigits, account);
+    } else if (account.isPrimaryMaster && !existing.isPrimaryMaster) {
+      byDigits.set(cleanDigits, account);
+    }
+  }
+  return Array.from(byDigits.values());
+}
 
 /** Total fleet daily new-conversation capacity */
 export function fleetDailyCapacity(): number {
-  return NINA_HUNTER_FLEET.reduce((sum: any, a: any) => sum + a.dailyNewConvLimit, 0);
+  return NINA_HUNTER_FLEET.reduce((sum, a) => sum + a.dailyNewConvLimit, 0);
 }
 
 /** Estimated days to cover all owner targets at current fleet capacity */
@@ -142,10 +160,10 @@ export function estimatedDaysToComplete(totalTargets: number): number {
  * Returns a slot-assignment map: accountId → array of owner indices.
  */
 export function distributeTargetsAcrossFleet(
-  totalOwners: number
+  totalOwners: number,
 ): Map<string, number[]> {
   const distribution = new Map<string, number[]>(
-    NINA_HUNTER_FLEET.map((a: any) => [a.id, []])
+    NINA_HUNTER_FLEET.map((a) => [a.id, []]),
   );
 
   let ownerIdx = 0;

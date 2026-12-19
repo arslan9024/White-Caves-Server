@@ -14,6 +14,7 @@ import { isPhoneSuppressed } from '../whatsapp/dh2OutreachGovernanceService.js';
 import { PRIMARY_MASTER_PHONE } from '../whatsapp/leasingSimOutreachFormula.js';
 import { isDubaiBusinessHours, isFridayPrayerPause } from '../whatsapp/anti-ban/index.js';
 import { sanitizeOutboundWhatsAppText } from '../whatsapp/outboundPrivacySanitizer.fp.js';
+import { fleetRolePolicyService } from '../whatsapp/fleet/fleetRolePolicy.service.js';
 
 const log = createLogger('LeasingQueueWorker');
 const defaultDb = prisma as any;
@@ -192,12 +193,23 @@ export async function processDueQueueBatch(limit = 25, dbOverride?: any) {
 
     let account = lindaMultiSimPool.findAccount(senderSimPhone);
     let engine = account ? lindaMultiSimPool.getEngineForAccount(account) : null;
+    const primaryPolicyOk = (await fleetRolePolicyService.canDispatchWithFeature(senderSimPhone, 'WARM_NURTURE_FOLLOWUP')).allowed;
+    if (!primaryPolicyOk) {
+      account = undefined;
+      engine = null;
+    }
 
     if ((!engine || !engine.isConnected()) && !payload.stickySim) {
       type PoolAccount = NonNullable<typeof account>;
       const poolWithList = lindaMultiSimPool as unknown as { getAccounts?: () => PoolAccount[]; listAccounts?: () => PoolAccount[] };
       const allAccounts: PoolAccount[] = poolWithList.getAccounts?.() || poolWithList.listAccounts?.() || [];
-      const connectedAccounts = allAccounts.filter((a: any) => lindaMultiSimPool.getEngineForAccount(a)?.isConnected());
+      const connectedAccounts: PoolAccount[] = [];
+      for (const a of allAccounts) {
+        const simIdOrPhone = (a as any).phoneNumber || (a as any).phone || a.id;
+        if (lindaMultiSimPool.getEngineForAccount(a)?.isConnected() && (await fleetRolePolicyService.canDispatchWithFeature(simIdOrPhone, 'WARM_NURTURE_FOLLOWUP')).allowed) {
+          connectedAccounts.push(a);
+        }
+      }
       const failoverAccount =
         connectedAccounts.find((a: any) => a.phone?.endsWith('6636') || a.phone?.endsWith('9886')) ||
         connectedAccounts[0];
@@ -210,7 +222,8 @@ export async function processDueQueueBatch(limit = 25, dbOverride?: any) {
       }
     }
 
-    if (!engine || !engine.isConnected()) {
+    const activeSimId = (account as any)?.phoneNumber || (account as any)?.phone || (primaryPolicyOk ? senderSimPhone : account?.id);
+    if (!engine || !engine.isConnected() || !activeSimId || !(await fleetRolePolicyService.canDispatchWithFeature(activeSimId, 'WARM_NURTURE_FOLLOWUP')).allowed) {
       deferredOffline++;
       const prev = simBackoffMap.get(senderSimPhone);
       const consecutiveOffline = (prev?.consecutiveOffline || 0) + 1;

@@ -1,14 +1,27 @@
 /**
  * sessionIdCodec.fp.ts — Pure FP codec for WhatsApp sessionId <-> clientId <-> disk path.
- * Preserves full `session-master` and `session-<digits>` identifiers without truncation.
+ * Supports canonical `sim-0..N` / `session-sim-0..N` as well as legacy `session-master` and
+ * `session-<digits>` identifiers, while rejecting `session-session-*` double-prefixing.
  * AEG-042 (<350 lines) | AEG-046 (Pure FP) | AEG-043-P (Privacy masking)
  */
 
 import path from 'node:path';
+import {
+  CANONICAL_SESSION_ID_REGEX,
+  CANONICAL_SIM_ID_REGEX,
+  SOVEREIGN_MASTER_DIGITS,
+  SOVEREIGN_MASTER_SESSION_ID,
+  SOVEREIGN_MASTER_SIM_ID,
+} from './fleet/fleetRoles.constants.js';
+import {
+  isDoublePrefixedSessionId,
+  maskMsisdnAeg043p,
+} from './fleet/fleetCanonicalIndex.fp.js';
 
 export const MASTER_SESSION_ID = 'session-master' as const;
-const DEFAULT_MASTER_DIGITS = '971505760056';
-const VALID_SESSION_ID_RE = /^(session-master|session-[0-9]{7,15}|session-[a-z0-9_-]{4,40}|sim-[1-9][0-9]?)$/;
+const DEFAULT_MASTER_DIGITS = SOVEREIGN_MASTER_DIGITS;
+const VALID_SESSION_ID_RE =
+  /^(session-master|session-[0-9]{7,15}|session-sim-(0|[1-9]\d*)|sim-(0|[1-9]\d*)|session-[a-z0-9_-]{4,40})$/;
 
 export function getCanonicalMasterDigits(): string {
   const raw = (
@@ -21,20 +34,33 @@ export function getCanonicalMasterDigits(): string {
 }
 
 /**
- * Validates canonical WhatsApp sessionId values (`session-master`, `session-<digits>`, `sim-<n>`).
+ * Validates canonical WhatsApp sessionId values (`sim-0..N`, `session-sim-0..N`,
+ * `session-master`, `session-<digits>`), rejecting `session-session-*` double prefixes.
  */
 export function isValidSessionId(sessionId: string): boolean {
-  return typeof sessionId === 'string' && VALID_SESSION_ID_RE.test(sessionId.trim());
+  if (typeof sessionId !== 'string') return false;
+  const trimmed = sessionId.trim();
+  if (!trimmed || isDoublePrefixedSessionId(trimmed)) return false;
+  return VALID_SESSION_ID_RE.test(trimmed);
 }
 
 /**
- * Normalizes raw SIM/session identifiers into canonical `session-<digits>` without slicing.
- * Maps `master` / `session-master` canonically to `session-<masterE164Digits>`.
+ * Normalizes raw SIM/session identifiers into canonical `session-sim-<N>` (for `sim-0..N` inputs)
+ * or `session-<digits>` without truncation. Rejects `session-session-*` double-prefixing.
  */
-export function normalizeSessionId(raw: string, masterDigits = getCanonicalMasterDigits()): string {
-  const trimmed = raw.trim();
+export function normalizeSessionId(raw: string, masterDigits: string = getCanonicalMasterDigits()): string {
+  const trimmed = String(raw ?? '').trim();
   if (!trimmed) {
     throw new Error('Invalid sessionId format: empty');
+  }
+  if (isDoublePrefixedSessionId(trimmed)) {
+    throw new Error('DOUBLE_PREFIX_FORBIDDEN: session-session-* is not allowed');
+  }
+  if (CANONICAL_SIM_ID_REGEX.test(trimmed)) {
+    return `session-${trimmed}`;
+  }
+  if (CANONICAL_SESSION_ID_REGEX.test(trimmed)) {
+    return trimmed;
   }
   const lower = trimmed.toLowerCase();
   if (lower === 'master' || lower === MASTER_SESSION_ID || lower === '***0056' || lower === 'session-***0056') {
@@ -51,17 +77,28 @@ export function normalizeSessionId(raw: string, masterDigits = getCanonicalMaste
 }
 
 /**
- * Resolves masked or alias SIM IDs (`***0056`, `session-***0056`, `master`, `session-master`)
- * into a canonical `session-<digits>` ID. Returns `null` if a masked `***` ID cannot be resolved.
+ * Resolves `sim-0..N`, `session-sim-0..N`, masked, or alias SIM IDs
+ * (`***0056`, `session-***0056`, `master`, `session-master`) into canonical session IDs.
+ * Maps `sim-0` <-> `session-sim-0` <-> `971505760056` / `master` / `***0056`.
  */
 export function resolveCanonicalSimId(
   rawId: string,
   fleetSimIds: readonly string[] = [],
-  masterDigits = '971505760056'
+  masterDigits: string = SOVEREIGN_MASTER_DIGITS,
 ): string | null {
   const trimmed = String(rawId ?? '').trim();
-  if (!trimmed) return null;
+  if (!trimmed || isDoublePrefixedSessionId(trimmed)) return null;
 
+  if (CANONICAL_SIM_ID_REGEX.test(trimmed)) {
+    return `session-${trimmed}`;
+  }
+  if (CANONICAL_SESSION_ID_REGEX.test(trimmed)) {
+    return trimmed;
+  }
+
+  const hasCanonicalMaster =
+    fleetSimIds.includes(SOVEREIGN_MASTER_SESSION_ID) ||
+    fleetSimIds.includes(SOVEREIGN_MASTER_SIM_ID);
   const lower = trimmed.toLowerCase();
   if (
     lower === 'master' ||
@@ -69,7 +106,12 @@ export function resolveCanonicalSimId(
     lower === '***0056' ||
     lower === 'session-***0056'
   ) {
-    return `session-${masterDigits}`;
+    return hasCanonicalMaster ? SOVEREIGN_MASTER_SESSION_ID : `session-${masterDigits}`;
+  }
+
+  const rawDigits = trimmed.replace(/\D/g, '');
+  if (rawDigits === masterDigits && hasCanonicalMaster) {
+    return SOVEREIGN_MASTER_SESSION_ID;
   }
 
   if (trimmed.includes('***')) {
@@ -83,7 +125,8 @@ export function resolveCanonicalSimId(
 }
 
 /**
- * Maps canonical `sessionId` to `LocalAuth` `clientId` (e.g. `session-master` -> `master`).
+ * Maps canonical `sessionId` to `LocalAuth` `clientId`
+ * (`session-sim-0` -> `sim-0`, `sim-0` -> `sim-0`, `session-master` -> `971505760056`).
  */
 export function toClientId(sessionId: string): string {
   const normalized = normalizeSessionId(sessionId);
@@ -91,25 +134,33 @@ export function toClientId(sessionId: string): string {
 }
 
 /**
- * Resolves the `.wwebjs_auth/session-<id>` directory path for a validated `sessionId`.
+ * Resolves `<authRoot>/session-<id>` (e.g. `<authRoot>/session-sim-0`) and rejects double-prefixing.
  */
 export function toSessionDir(authRoot: string, sessionId: string): string {
   const normalized = normalizeSessionId(sessionId);
+  if (isDoublePrefixedSessionId(normalized)) {
+    throw new Error('DOUBLE_PREFIX_FORBIDDEN: session-session-* is not allowed');
+  }
   const folderName = normalized.startsWith('session-') ? normalized : `session-${normalized}`;
   return path.join(authRoot, folderName);
 }
 
 /**
- * AEG-043-P privacy masking for logs (`session-971505760056` -> `***0056`).
+ * AEG-043-P privacy masking for logs (`session-971505760056` -> `***0056`, `session-sim-0` -> `session-sim-0`).
  */
 export function maskSessionIdForLog(sessionId: string): string {
-  const trimmed = sessionId.trim();
-  if (trimmed === MASTER_SESSION_ID || trimmed === 'master') {
-    return MASTER_SESSION_ID;
+  const trimmed = String(sessionId ?? '').trim();
+  if (
+    trimmed === MASTER_SESSION_ID ||
+    trimmed === 'master' ||
+    CANONICAL_SIM_ID_REGEX.test(trimmed) ||
+    CANONICAL_SESSION_ID_REGEX.test(trimmed)
+  ) {
+    return trimmed;
   }
   const digits = trimmed.replace(/\D/g, '');
   if (digits.length >= 4) {
-    return `***${digits.slice(-4)}`;
+    return maskMsisdnAeg043p(digits);
   }
   return trimmed;
 }

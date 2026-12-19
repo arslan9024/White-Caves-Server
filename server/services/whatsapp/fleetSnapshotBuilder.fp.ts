@@ -1,13 +1,26 @@
 /**
  * fleetSnapshotBuilder.fp.ts — Pure Canonical Snapshot & E.164 Deduplication Engine
- * AEG-042 (<350 lines) | AEG-046 (Pure FP)
+ * AEG-042 (<350 lines) | AEG-043-P (Masked MSISDNs) | AEG-046 (Pure FP)
  *
  * Merges DB records, live engine states, .wwebjs_auth disk profiles, and
  * .wwebjs_auth_backups SHA-256 vault metadata into one deduplicated,
  * master-first sorted FleetSnapshotDTO with monotonic sequence IDs (seq).
  */
 
+import {
+  formatCanonicalSessionId,
+  formatCanonicalSimId,
+  isReservedSovereignMasterDigits,
+  isReservedUnderReviewDigits,
+  maskMsisdnAeg043p,
+  parseCanonicalSimIndex,
+} from './fleet/fleetCanonicalIndex.fp.js';
 import { normalizePhoneToE164 } from './fleet/fleetDeduplicator.fp.js';
+import {
+  SOVEREIGN_MASTER_SIM_INDEX,
+  UNDER_REVIEW_RESERVED_DIGITS,
+} from './fleet/fleetRoles.constants.js';
+import type { FleetSimApprovalStatus, FleetSimRoleTier } from './fleet/fleetRoles.types.js';
 
 export type FleetSimStage =
   | 'READY'
@@ -41,13 +54,16 @@ export interface FleetSimVaultDTO {
 }
 
 export interface FleetSimSnapshotDTO {
+  simIndex: number;
   simId: string;
   sessionId: string;
-  phoneE164: string;
+  maskedMsisdn: string;
   displayPhone: string;
   label: string;
   role: 'MASTER' | 'SECONDARY';
   tier: 'PRIMARY_MASTER' | 'SECONDARY_SIM';
+  roleTier: FleetSimRoleTier;
+  approvalStatus: FleetSimApprovalStatus;
   status: FleetSimStage;
   bootStage: string;
   heartbeatAgeSec: number | null;
@@ -84,12 +100,16 @@ export interface FleetSnapshotDTO {
 }
 
 export interface RawFleetSimSource {
+  simIndex?: number;
   simId?: string;
   sessionId?: string;
   phoneNumber?: string;
   phoneE164?: string;
+  maskedMsisdn?: string;
   label?: string;
   role?: string;
+  roleTier?: FleetSimRoleTier;
+  approvalStatus?: FleetSimApprovalStatus;
   status?: string;
   bootStage?: string;
   heartbeatAgeSec?: number | null;
@@ -112,7 +132,10 @@ export interface BuildFleetSnapshotInput {
   bootQueue?: Partial<FleetBootQueueDTO>;
 }
 
-const MASTER_PHONE_DIGITS = '971505760056';
+interface InternalSnapshotCandidate {
+  explicitSimIndex: number | null;
+  dto: FleetSimSnapshotDTO;
+}
 
 const STAGE_PRIORITY: Record<string, number> = {
   READY: 9,
@@ -133,12 +156,24 @@ function normalizeStage(raw?: string): FleetSimStage {
   return 'DISCONNECTED';
 }
 
-function isMasterSource(src: RawFleetSimSource, phoneE164: string): boolean {
-  const digits = phoneE164.replace(/\D/g, '');
+function isMasterSource(src: RawFleetSimSource, digits: string): boolean {
+  const parsedIdx = parseCanonicalSimIndex(src.simIndex ?? src.simId ?? src.sessionId);
   return (
+    parsedIdx === SOVEREIGN_MASTER_SIM_INDEX ||
     src.sessionId === 'session-master' ||
     src.role === 'MASTER' ||
-    digits === MASTER_PHONE_DIGITS
+    src.roleTier === 'SOVEREIGN_MASTER' ||
+    isReservedSovereignMasterDigits(digits)
+  );
+}
+
+function isUnderReviewSource(src: RawFleetSimSource, digits: string, stage: FleetSimStage): boolean {
+  if (stage === 'UNDER_REVIEW' || src.approvalStatus === 'UNDER_REVIEW') return true;
+  if (isReservedUnderReviewDigits(digits)) return true;
+  const maskedDigits = String(src.maskedMsisdn ?? '').replace(/\D/g, '');
+  return Boolean(
+    maskedDigits &&
+      UNDER_REVIEW_RESERVED_DIGITS.some((reserved) => reserved.endsWith(maskedDigits)),
   );
 }
 
@@ -178,71 +213,160 @@ function mergeVault(a: FleetSimVaultDTO, b?: Partial<FleetSimVaultDTO>): FleetSi
   };
 }
 
+function resolveExplicitCanonicalSimIndex(src: RawFleetSimSource): number | null {
+  if (typeof src.simIndex === 'number' && Number.isInteger(src.simIndex) && src.simIndex >= 0) {
+    return src.simIndex;
+  }
+  const candidateId = src.simId ?? src.sessionId;
+  if (
+    typeof candidateId === 'string' &&
+    (/^(?:session-)?sim-(0|[1-9]\d*)$/.test(candidateId.trim()))
+  ) {
+    return parseCanonicalSimIndex(candidateId);
+  }
+  return null;
+}
+
 /**
- * Purely merges, deduplicates by canonical E.164, and sorts master-first.
+ * Purely merges, deduplicates by canonical E.164/simIndex, masks MSISDNs (AEG-043-P),
+ * assigns canonical `sim-0..N` IDs, and sorts master-first.
  */
 export function buildFleetSnapshot(input: BuildFleetSnapshotInput): FleetSnapshotDTO {
-  const byE164 = new Map<string, FleetSimSnapshotDTO>();
+  const byKey = new Map<string, InternalSnapshotCandidate>();
 
   for (const src of input.sources) {
-    const rawPhone = src.phoneE164 || src.phoneNumber || src.simId || '';
-    const phoneE164 = normalizePhoneToE164(rawPhone);
-    if (!phoneE164) continue;
-
+    const rawPhone = src.phoneE164 || src.phoneNumber || '';
+    const phoneE164 = rawPhone
+      ? normalizePhoneToE164(rawPhone)
+      : src.simId && /\d{7,15}/.test(src.simId)
+        ? normalizePhoneToE164(src.simId)
+        : '';
     const digits = phoneE164.replace(/\D/g, '');
-    const master = isMasterSource(src, phoneE164);
-    const status = normalizeStage(src.status);
-    const sessionId = src.sessionId || (master ? 'session-master' : `session-${digits}`);
-    const candidate: FleetSimSnapshotDTO = {
-      simId: src.simId || phoneE164,
-      sessionId,
-      phoneE164,
-      displayPhone: phoneE164,
-      label: src.label || (master ? 'Primary Master' : `SIM ${digits.slice(-4)}`),
-      role: master ? 'MASTER' : 'SECONDARY',
-      tier: master ? 'PRIMARY_MASTER' : 'SECONDARY_SIM',
-      status,
-      bootStage: src.bootStage || status,
-      heartbeatAgeSec: src.heartbeatAgeSec ?? null,
-      ramMb: src.ramMb ?? null,
-      uptimeSec: src.uptimeSec ?? null,
-      sentToday: src.sentToday ?? 0,
-      dailyLimit: src.dailyLimit ?? 40,
-      pacingMode: src.pacingMode ?? 'STANDARD',
-      cooldownUntil: src.cooldownUntil ?? null,
-      pairingCode: src.pairingCode ?? null,
-      hasDiskProfile: Boolean(src.hasDiskProfile),
-      hasSingletonLock: Boolean(src.hasSingletonLock),
-      vault: mergeVault(defaultVault(), src.vault),
+    const explicitSimIndex = resolveExplicitCanonicalSimIndex(src);
+    const dedupKey = phoneE164 || (explicitSimIndex !== null ? `sim-${explicitSimIndex}` : '');
+    if (!dedupKey) continue;
+
+    const master = isMasterSource(src, digits);
+    const rawStatus = normalizeStage(src.status);
+    const underReview = isUnderReviewSource(src, digits, rawStatus);
+    const status: FleetSimStage = underReview ? 'UNDER_REVIEW' : rawStatus;
+    const maskedMsisdn = maskMsisdnAeg043p(src.maskedMsisdn || digits || src.simId || '');
+    const roleTier: FleetSimRoleTier = master
+      ? 'SOVEREIGN_MASTER'
+      : src.roleTier && src.roleTier !== 'SOVEREIGN_MASTER'
+        ? src.roleTier
+        : 'HUNTER';
+    const approvalStatus: FleetSimApprovalStatus = underReview
+      ? 'UNDER_REVIEW'
+      : master
+        ? 'APPROVED'
+        : src.approvalStatus ?? 'PENDING';
+
+    const resolvedIndex = master ? SOVEREIGN_MASTER_SIM_INDEX : explicitSimIndex;
+    const provisionalIndex = resolvedIndex ?? 0;
+    const candidate: InternalSnapshotCandidate = {
+      explicitSimIndex: resolvedIndex,
+      dto: {
+        simIndex: provisionalIndex,
+        simId: formatCanonicalSimId(provisionalIndex),
+        sessionId: formatCanonicalSessionId(provisionalIndex),
+        maskedMsisdn,
+        displayPhone: maskedMsisdn,
+        label: src.label || (master ? 'Primary Master' : `SIM ${maskedMsisdn}`),
+        role: master ? 'MASTER' : 'SECONDARY',
+        tier: master ? 'PRIMARY_MASTER' : 'SECONDARY_SIM',
+        roleTier,
+        approvalStatus,
+        status,
+        bootStage: src.bootStage || status,
+        heartbeatAgeSec: src.heartbeatAgeSec ?? null,
+        ramMb: src.ramMb ?? null,
+        uptimeSec: src.uptimeSec ?? null,
+        sentToday: src.sentToday ?? 0,
+        dailyLimit: src.dailyLimit ?? 40,
+        pacingMode: src.pacingMode ?? 'STANDARD',
+        cooldownUntil: src.cooldownUntil ?? null,
+        pairingCode: src.pairingCode ?? null,
+        hasDiskProfile: Boolean(src.hasDiskProfile),
+        hasSingletonLock: Boolean(src.hasSingletonLock),
+        vault: mergeVault(defaultVault(), src.vault),
+      },
     };
 
-    const existing = byE164.get(phoneE164);
+    const existing = byKey.get(dedupKey);
     if (!existing) {
-      byE164.set(phoneE164, candidate);
+      byKey.set(dedupKey, candidate);
       continue;
     }
 
-    const existingScore = STAGE_PRIORITY[existing.status] ?? 0;
-    const candidateScore = STAGE_PRIORITY[candidate.status] ?? 0;
+    const existingScore = STAGE_PRIORITY[existing.dto.status] ?? 0;
+    const candidateScore = STAGE_PRIORITY[candidate.dto.status] ?? 0;
     const winner = candidateScore > existingScore ? candidate : existing;
     const loser = candidateScore > existingScore ? existing : candidate;
+    const isMergedMaster =
+      winner.dto.role === 'MASTER' || loser.dto.role === 'MASTER';
+    const mergedExplicitIndex = isMergedMaster
+      ? SOVEREIGN_MASTER_SIM_INDEX
+      : winner.explicitSimIndex ?? loser.explicitSimIndex;
 
-    byE164.set(phoneE164, {
-      ...winner,
-      role: winner.role === 'MASTER' || loser.role === 'MASTER' ? 'MASTER' : 'SECONDARY',
-      tier: winner.tier === 'PRIMARY_MASTER' || loser.tier === 'PRIMARY_MASTER' ? 'PRIMARY_MASTER' : 'SECONDARY_SIM',
-      pairingCode: winner.pairingCode ?? loser.pairingCode,
-      hasDiskProfile: winner.hasDiskProfile || loser.hasDiskProfile,
-      hasSingletonLock: winner.hasSingletonLock || loser.hasSingletonLock,
-      vault: mergeVault(loser.vault, winner.vault),
+    byKey.set(dedupKey, {
+      explicitSimIndex: mergedExplicitIndex,
+      dto: {
+        ...winner.dto,
+        role: isMergedMaster ? 'MASTER' : 'SECONDARY',
+        tier: isMergedMaster ? 'PRIMARY_MASTER' : 'SECONDARY_SIM',
+        roleTier: isMergedMaster ? 'SOVEREIGN_MASTER' : winner.dto.roleTier,
+        approvalStatus:
+          winner.dto.approvalStatus === 'UNDER_REVIEW' ||
+          loser.dto.approvalStatus === 'UNDER_REVIEW'
+            ? 'UNDER_REVIEW'
+            : winner.dto.approvalStatus,
+        pairingCode: winner.dto.pairingCode ?? loser.dto.pairingCode,
+        hasDiskProfile: winner.dto.hasDiskProfile || loser.dto.hasDiskProfile,
+        hasSingletonLock: winner.dto.hasSingletonLock || loser.dto.hasSingletonLock,
+        vault: mergeVault(loser.dto.vault, winner.dto.vault),
+      },
     });
   }
 
-  const sims = Array.from(byE164.values()).sort((a, b) => {
-    if (a.role !== b.role) return a.role === 'MASTER' ? -1 : 1;
-    const scoreDiff = (STAGE_PRIORITY[b.status] ?? 0) - (STAGE_PRIORITY[a.status] ?? 0);
+  const sortedCandidates = Array.from(byKey.values()).sort((a, b) => {
+    if (a.dto.role !== b.dto.role) return a.dto.role === 'MASTER' ? -1 : 1;
+    if (a.explicitSimIndex !== null && b.explicitSimIndex !== null) {
+      return a.explicitSimIndex - b.explicitSimIndex;
+    }
+    if (a.explicitSimIndex !== null) return -1;
+    if (b.explicitSimIndex !== null) return 1;
+    const scoreDiff = (STAGE_PRIORITY[b.dto.status] ?? 0) - (STAGE_PRIORITY[a.dto.status] ?? 0);
     if (scoreDiff !== 0) return scoreDiff;
-    return a.phoneE164.localeCompare(b.phoneE164);
+    return a.dto.maskedMsisdn.localeCompare(b.dto.maskedMsisdn);
+  });
+
+  const usedIndices = new Set<number>(
+    sortedCandidates
+      .map((c) => c.explicitSimIndex)
+      .filter((idx): idx is number => idx !== null && idx >= 0),
+  );
+  let nextAutoIndex = 1;
+  const sims: FleetSimSnapshotDTO[] = sortedCandidates.map((entry) => {
+    let simIndex = entry.explicitSimIndex;
+    if (simIndex === null) {
+      if (entry.dto.role === 'MASTER') {
+        simIndex = SOVEREIGN_MASTER_SIM_INDEX;
+      } else {
+        while (usedIndices.has(nextAutoIndex)) {
+          nextAutoIndex += 1;
+        }
+        simIndex = nextAutoIndex;
+        usedIndices.add(simIndex);
+        nextAutoIndex += 1;
+      }
+    }
+    return {
+      ...entry.dto,
+      simIndex,
+      simId: formatCanonicalSimId(simIndex),
+      sessionId: formatCanonicalSessionId(simIndex),
+    };
   });
 
   const master = sims.find((s) => s.role === 'MASTER') ?? null;

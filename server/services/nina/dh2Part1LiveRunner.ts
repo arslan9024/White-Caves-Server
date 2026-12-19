@@ -61,6 +61,8 @@ import {
 export { getTodayGstDate, loadSentLedger, saveSentLedger, type Dh2SentEntry, type Dh2SentLedger };
 export type { Part1RunnerDeps, Part1TickResult };
 import { evaluateGstScheduleGuard } from '../whatsapp/scheduleGuard.fp.js';
+import { fleetRolePolicyService } from '../whatsapp/fleet/fleetRolePolicy.service.js';
+import { canSimExecuteFeature } from '../whatsapp/fleet/fleetRolePermissions.fp.js';
 const log = createLogger('Dh2Part1LiveRunner');
 let lastScheduleBlockReason: string | null = null;
 
@@ -120,11 +122,13 @@ export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1
 
   const drafts = loadPart1Drafts(deps.draftsPath);
   const getEngine = deps.getConnectedEngine || defaultGetConnectedEngine;
+  await fleetRolePolicyService.ensureBootstrapped();
+  const canSimRunPart1 = (sim: string): boolean => !fleetRolePolicyService.isSimUnderReviewSync(sim) && (!(fleetRolePolicyService.getPolicyBySimSync(sim)) || canSimExecuteFeature(fleetRolePolicyService.getPolicyBySimSync(sim), 'COLD_LEAD_OUTREACH').allowed);
   const isRecovering =
     deps.isSessionRecovering ||
     ((simPhone: string) => sessionRecoveryService.isSessionRecovering(normalizePhoneDigits(simPhone)));
   const hasConnectedSim = drafts.some(
-    (d) => !isRecovering(d.senderAccountPhone) && Boolean(getEngine(d.senderAccountPhone))
+    (d) => canSimRunPart1(d.senderAccountPhone) && !isRecovering(d.senderAccountPhone) && Boolean(getEngine(d.senderAccountPhone))
   );
   if (!hasConnectedSim) {
     return {
@@ -214,10 +218,10 @@ export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1
 
     // 2. Respect live-resolved account affinity; for cold leads with no history, round-robin across all healthy connected SIMs
     let targetSenderSim = historyCheck.recommendedSenderSim || draft.senderAccountPhone;
-    let engine = getEngine(targetSenderSim);
+    let engine = canSimRunPart1(targetSenderSim) ? getEngine(targetSenderSim) : null;
     if (!engine && !historyCheck.historicLineFound) {
       const candidates = NINA_HUNTER_FLEET
-        .filter((a: any) => (simSentToday.get(a.digits) || 0) < a.dailyNewConvLimit)
+        .filter((a: any) => canSimRunPart1(a.phoneNumber) && (simSentToday.get(a.digits) || 0) < a.dailyNewConvLimit)
         .sort((a: any, b: any) => (simSentToday.get(a.digits) || 0) - (simSentToday.get(b.digits) || 0));
       for (const cand of candidates) {
         const candEngine = getEngine(cand.phoneNumber);
@@ -228,7 +232,7 @@ export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1
         }
       }
     }
-    if (!engine) continue;
+    if (!engine || !canSimRunPart1(engine.phone || targetSenderSim)) continue;
 
     // Gate 4: checkBusinessWindowAndRateLimit()
     const senderDigits = normalizePhoneDigits(targetSenderSim);

@@ -24,6 +24,9 @@ import {
 } from './campaignMessageSplitter.fp';
 
 import { PrismaSimRateStore } from './prismaSimRateStore';
+import { fleetRolePolicyService } from './fleet/fleetRolePolicy.service';
+import { canSimExecuteFeature, resolveNinaFeatureForCampaign } from './fleet/fleetRolePermissions.fp';
+import type { NinaCampaignFeature } from './fleet/fleetRoles.types';
 
 export interface SimRateStateStore {
   load(simId: string): Promise<SimPacingState | null>;
@@ -105,8 +108,48 @@ export class SimRateGovernorService {
     simId: string,
     tier: SimAccountTier,
     nowDubai: Date = new Date(),
-    options?: { phoneNumber?: string; trafficType?: OutreachTrafficType }
+    options?: {
+      phoneNumber?: string;
+      trafficType?: OutreachTrafficType;
+      ninaFeature?: NinaCampaignFeature;
+    }
   ): Promise<DispatchEligibility> {
+    const simIdentifier = options?.phoneNumber || simId;
+    if (options?.ninaFeature) {
+      const gate = await fleetRolePolicyService.canDispatchWithFeature(
+        simIdentifier,
+        options.ninaFeature
+      );
+      if (!gate.allowed) {
+        return {
+          allowed: false,
+          reason: `POLICY_BLOCKED:${gate.reason}`,
+          canSendColdCampaign: false,
+          retryAfterMs: 0,
+          maskedPhone: maskPhoneNumber(options?.phoneNumber ?? simId),
+        };
+      }
+    } else {
+      await fleetRolePolicyService.ensureBootstrapped();
+      const registered =
+        fleetRolePolicyService.getPolicyBySimSync(simId) ??
+        (options?.phoneNumber ? fleetRolePolicyService.getPolicyBySimSync(options.phoneNumber) : null);
+      if (registered || fleetRolePolicyService.isSimUnderReviewSync(simIdentifier)) {
+        const inferredFeature = resolveNinaFeatureForCampaign({
+          trafficType: options?.trafficType ?? 'COLD_CAMPAIGN',
+        });
+        const decision = canSimExecuteFeature(registered, inferredFeature);
+        if (!decision.allowed) {
+          return {
+            allowed: false,
+            reason: `POLICY_BLOCKED:${decision.reason}`,
+            canSendColdCampaign: false,
+            retryAfterMs: 0,
+            maskedPhone: maskPhoneNumber(options?.phoneNumber ?? simId),
+          };
+        }
+      }
+    }
     const state = await this.getOrInitState(simId, tier, options?.phoneNumber);
     return evaluateSimDispatch(state, options?.trafficType ?? 'COLD_CAMPAIGN', nowDubai);
   }
@@ -177,12 +220,14 @@ export class SimRateGovernorService {
     payload: CampaignOutreachPayload;
     transport: BubbleTransport;
     trafficType?: OutreachTrafficType;
+    ninaFeature?: NinaCampaignFeature;
     nowDubai?: Date;
   }): Promise<ThreeBubbleDispatchResult> {
     const now = params.nowDubai ?? new Date();
     const eligibility = await this.canDispatch(params.simId, params.tier, now, {
       phoneNumber: params.phoneNumber,
       trafficType: params.trafficType ?? 'COLD_CAMPAIGN',
+      ninaFeature: params.ninaFeature,
     });
 
     if (!eligibility.allowed) {

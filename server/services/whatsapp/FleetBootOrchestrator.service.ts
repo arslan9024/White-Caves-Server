@@ -1,25 +1,32 @@
 /**
  * FleetBootOrchestrator.service.ts — Master-First WhatsApp Fleet Auto-Reconnect
- * & Vault Recovery Orchestrator on server startup (:5000).
- * AEG-042 (<350 lines) | AEG-046 (OOP *.service.ts) | AEG-043-P (masked SIM IDs)
+ * & Canonical .tar.gz + .sha256 Vault Recovery Orchestrator on server startup.
+ * AEG-042 (<350 lines) | AEG-046 (OOP *.service.ts) | AEG-043-P | TURING-HARDWARE-FAILFAST-020
  */
 
-import fs from 'node:fs';
-import path from 'node:path';
 import { createLogger } from '../../utils/logger.js';
 import {
   cleanStaleChromiumLocks,
   maskSimPhone,
-  resolveSimSessionDir,
   sortFleetSimsMasterFirst,
   type FleetSimSortable,
 } from './fleetLockHygiene.fp.js';
-import {
-  DEFAULT_STAGGER_DELAY_MS,
-  verifyAndRestoreSessionVault,
-} from './sessionRecovery.fp.js';
-import { writeSnapshotSha256Atomic } from './sessionVaultIntegrity.fp.js';
+import { DEFAULT_STAGGER_DELAY_MS } from './sessionRecovery.fp.js';
 import { fleetBootSemaphore } from './fleetBootSemaphore.service.js';
+import {
+  formatCanonicalSimId,
+  isReservedSovereignMasterDigits,
+  isReservedUnderReviewDigits,
+  parseCanonicalSimIndex,
+} from './fleet/fleetCanonicalIndex.fp.js';
+import {
+  createCanonicalSimSnapshot,
+  verifyAndRestoreCanonicalSimSnapshot,
+} from './fleet/fleetCanonicalSnapshot.fp.js';
+import { fleetRolePolicyService } from './fleet/fleetRolePolicy.service.js';
+import { fleetTelemetryBroadcaster } from './fleet/fleetTelemetryBroadcaster.service.js';
+import { buildSessionRecoveryEvent, isSimUnderReview } from './fleet/fleetTelemetryPayload.fp.js';
+import { SOVEREIGN_MASTER_SIM_INDEX } from './fleet/fleetRoles.constants.js';
 
 const log = createLogger('FleetBootOrchestrator');
 
@@ -94,94 +101,148 @@ export class FleetBootOrchestratorService {
     });
   }
 
+  private isEntryUnderReview(sim: Pick<FleetBootSimEntry, 'simId' | 'phoneNumber' | 'underReview' | 'status'>): boolean {
+    const key = sim.phoneNumber || sim.simId;
+    return Boolean(
+      sim.underReview ||
+        sim.status === 'UNDER_REVIEW' ||
+        isReservedUnderReviewDigits(key) ||
+        isSimUnderReview(key) ||
+        fleetRolePolicyService.isSimUnderReviewSync(key),
+    );
+  }
+
+  private resolveSimIndex(sim: Pick<FleetBootSimEntry, 'simId' | 'phoneNumber' | 'isPrimaryMaster' | 'role'>): number | null {
+    const direct = parseCanonicalSimIndex(sim.simId);
+    if (direct !== null) return direct;
+    const key = sim.phoneNumber || sim.simId;
+    if (
+      sim.isPrimaryMaster ||
+      sim.role?.toUpperCase() === 'MASTER' ||
+      isReservedSovereignMasterDigits(key)
+    ) {
+      return SOVEREIGN_MASTER_SIM_INDEX;
+    }
+    return fleetRolePolicyService.getPolicyBySimSync(key)?.simIndex ?? null;
+  }
+
   /**
-   * Persists a fresh rotated snapshot to `.wwebjs_auth_backups/<simId>/`
-   * with `snapshot.sha256.json` whenever a SIM reaches READY or authenticated.
+   * Persists an atomic `.tar.gz` + `.tar.gz.sha256` canonical snapshot whenever a SIM reaches READY.
    */
   public persistSessionSnapshot(simId: string): boolean {
-    const safeId = simId.replace(/[^a-zA-Z0-9_-]/g, '');
-    const liveDir = resolveSimSessionDir(this.deps.authDir, safeId);
-    const targetBackupDir = path.join(this.deps.backupDir, safeId);
-    if (!fs.existsSync(liveDir)) {
+    if (isReservedUnderReviewDigits(simId) || fleetRolePolicyService.isSimUnderReviewSync(simId)) {
       return false;
     }
-    try {
-      fs.mkdirSync(targetBackupDir, { recursive: true });
-      fs.cpSync(liveDir, targetBackupDir, { recursive: true, force: true });
-      writeSnapshotSha256Atomic(targetBackupDir, safeId);
-      log.info(`[${maskSimPhone(simId)}] Persisted rotated vault snapshot`);
+    const simIndex = this.resolveSimIndex({ simId, phoneNumber: simId });
+    if (simIndex === null) {
+      return false;
+    }
+    const snap = createCanonicalSimSnapshot({
+      simIndex,
+      authRoot: this.deps.authDir,
+      backupsRoot: this.deps.backupDir,
+      isUnderReview: false,
+    });
+    if (snap.ok && snap.sha256) {
+      void fleetRolePolicyService.updateSnapshotDigest(simIndex, snap.sha256).catch(() => undefined);
+      log.info(`[${maskSimPhone(simId)}] Persisted canonical snapshot ${snap.simId}.tar.gz`);
       return true;
-    } catch (err) {
-      log.warn(
-        `[${maskSimPhone(simId)}] Snapshot persist failed: ${err instanceof Error ? err.message : String(err)}`,
-      );
-      return false;
     }
+    if (!snap.skipped) {
+      log.warn(`[${maskSimPhone(simId)}] Canonical snapshot persist skipped: ${snap.reason}`);
+    }
+    return false;
   }
 
   private async bootSingleSim(sim: FleetBootSimEntry): Promise<'READY' | 'NEEDS_PAIRING'> {
     const masked = maskSimPhone(sim.phoneNumber || sim.simId);
-    const maxRetries = this.deps.maxRetries ?? 2;
+
+    if (this.isEntryUnderReview(sim)) {
+      log.info(`[${masked}] Skipping UNDER_REVIEW SIM boot & snapshot restore`);
+      return 'NEEDS_PAIRING';
+    }
+
+    const simIndex = this.resolveSimIndex(sim);
+    const lockTargetId = simIndex !== null ? formatCanonicalSimId(simIndex) : sim.simId;
 
     this.emitProgress(sim, 'CLEANING_LOCKS', 1);
-    const lockRes = cleanStaleChromiumLocks(this.deps.authDir, sim.simId);
+    const lockRes = cleanStaleChromiumLocks(this.deps.authDir, lockTargetId);
     if (lockRes.removed.length > 0) {
       log.info(`[${masked}] Cleaned ${lockRes.removed.length} stale lock(s)`);
     }
 
-    this.emitProgress(sim, 'RESTORING_VAULT', 1);
-    const vaultRes = verifyAndRestoreSessionVault(
-      this.deps.authDir,
-      this.deps.backupDir,
-      sim.simId,
-    );
-    if (vaultRes.restored) {
-      log.info(`[${masked}] Restored session from vault (${vaultRes.reason})`);
-    }
+    if (simIndex !== null) {
+      this.emitProgress(sim, 'RESTORING_VAULT', 1);
+      const vaultRes = verifyAndRestoreCanonicalSimSnapshot({
+        simIndex,
+        authRoot: this.deps.authDir,
+        backupsRoot: this.deps.backupDir,
+        isUnderReview: false,
+        onRecoveryEvent: (ev) => {
+          if (ev.tier === 'FAILED') {
+            fleetTelemetryBroadcaster.emitSessionRecovery({
+              simId: sim.phoneNumber || ev.simId,
+              tier: 'FAILED',
+              detail: ev.detail,
+            });
+            const gen = fleetTelemetryBroadcaster.nextPairingGeneration(ev.simId);
+            this.deps.emitSocketEvent?.(
+              'whatsapp:session:recovery',
+              buildSessionRecoveryEvent({
+                simId: sim.phoneNumber || ev.simId,
+                tier: 'FAILED',
+                pairingGeneration: gen,
+                detail: ev.detail,
+              }),
+            );
+          }
+        },
+      });
 
-    for (let attempt = 1; attempt <= maxRetries; attempt++) {
-      this.emitProgress(sim, 'RECONNECTING', attempt);
-      try {
-        const launchRes = await fleetBootSemaphore.acquireAndLaunch(sim.simId, () =>
-          this.deps.connectSim(sim),
-        );
-        if (launchRes.circuitBroken) {
-          this.emitProgress(sim, 'NEEDS_PAIRING', attempt, 'Auth expired — circuit broken');
-          return 'NEEDS_PAIRING';
-        }
-        if (!launchRes.ok) {
-          throw new Error(launchRes.error ?? 'Semaphore boot launch failed');
-        }
-        const outcome = launchRes.value;
-        if (outcome === 'READY') {
-          this.persistSessionSnapshot(sim.simId);
-          this.emitProgress(sim, 'READY', attempt);
-          return 'READY';
-        }
-        this.emitProgress(sim, 'NEEDS_PAIRING', attempt, 'Session requires pairing');
+      if (vaultRes.status === 'QUARANTINED') {
+        log.warn(`[${masked}] Snapshot quarantined (${vaultRes.reason}); failing fast to NEEDS_PAIRING`);
+        this.emitProgress(sim, 'NEEDS_PAIRING', 1, 'SHA256_MISMATCH_QUARANTINED');
         return 'NEEDS_PAIRING';
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err);
-        const isFailFast = /LOGGED_OUT|429|TOO_MANY_ATTEMPTS|Too many attempts|RATE_LIMIT/i.test(msg);
-        log.warn(`[${masked}] Boot attempt ${attempt}/${maxRetries} error: ${msg}`);
-        if (isFailFast) {
-          this.emitProgress(sim, 'NEEDS_PAIRING', attempt, `Fail-fast (${masked}): ${msg.slice(0, 120)}`);
-          return 'NEEDS_PAIRING';
-        }
-        if (attempt < maxRetries) {
-          cleanStaleChromiumLocks(this.deps.authDir, sim.simId);
-          await (this.deps.sleep ?? defaultSleep)(2_000 * attempt);
-        }
+      }
+      if (vaultRes.restored) {
+        log.info(`[${masked}] Restored canonical snapshot ${vaultRes.simId}.tar.gz`);
       }
     }
 
-    this.emitProgress(sim, 'NEEDS_PAIRING', maxRetries, 'Exhausted auto-reconnect retries');
-    return 'NEEDS_PAIRING';
+    // Single-attempt boot (TURING-HARDWARE-FAILFAST-020: zero retry loops)
+    this.emitProgress(sim, 'RECONNECTING', 1);
+    try {
+      const launchRes = await fleetBootSemaphore.acquireAndLaunch(sim.simId, () =>
+        this.deps.connectSim(sim),
+      );
+      if (launchRes.circuitBroken) {
+        this.emitProgress(sim, 'NEEDS_PAIRING', 1, 'Auth expired — circuit broken');
+        return 'NEEDS_PAIRING';
+      }
+      if (!launchRes.ok) {
+        const errMsg = launchRes.error ?? 'Semaphore boot launch failed';
+        this.emitProgress(sim, 'NEEDS_PAIRING', 1, errMsg.slice(0, 120));
+        return 'NEEDS_PAIRING';
+      }
+      if (launchRes.value === 'READY') {
+        const snapshotId = simIndex !== null ? formatCanonicalSimId(simIndex) : sim.simId;
+        this.persistSessionSnapshot(snapshotId);
+        this.emitProgress(sim, 'READY', 1);
+        return 'READY';
+      }
+      this.emitProgress(sim, 'NEEDS_PAIRING', 1, 'Session requires pairing');
+      return 'NEEDS_PAIRING';
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      log.warn(`[${masked}] Single-attempt boot failed: ${msg}`);
+      this.emitProgress(sim, 'NEEDS_PAIRING', 1, `Fail-fast (${masked}): ${msg.slice(0, 120)}`);
+      return 'NEEDS_PAIRING';
+    }
   }
 
   /**
-   * Automatically boots all active fleet SIMs on server startup:
-   * Primary Master SIM first, then staggered sequential queue (10-15s spacing).
+   * Automatically boots all active non-UNDER_REVIEW fleet SIMs on server startup:
+   * Primary Master SIM first, then staggered sequential queue.
    */
   public async bootAllFleetSimsOnStartup(): Promise<{
     total: number;
@@ -202,10 +263,10 @@ export class FleetBootOrchestratorService {
 
     try {
       const activeSims = (await this.deps.listActiveSims()).filter(
-        (s) => s.isActive !== false && !s.underReview && s.status !== 'UNDER_REVIEW',
+        (s) => s.isActive !== false && !this.isEntryUnderReview(s),
       );
       const ordered = sortFleetSimsMasterFirst(activeSims);
-      log.info(`Starting Master-First fleet auto-reconnect for ${ordered.length} SIM(s)`);
+      log.info(`Starting Master-First single-attempt fleet boot for ${ordered.length} SIM(s)`);
 
       for (let i = 0; i < ordered.length; i++) {
         const sim = ordered[i];
