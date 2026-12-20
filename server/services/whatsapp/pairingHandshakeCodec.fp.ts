@@ -27,6 +27,8 @@ export interface PairingStageEvent {
   readonly pairingCode?: string | null;
   readonly retryAfterSeconds?: number | null;
   readonly error?: string | null;
+  readonly errorCode?: string | null;
+  readonly fallbackToQr?: boolean;
   readonly timestamp: string;
 }
 
@@ -68,6 +70,8 @@ export interface BuildPairingStageOptions {
   readonly pairingCode?: string | null;
   readonly retryAfterSeconds?: number | null;
   readonly error?: string | null;
+  readonly errorCode?: string | null;
+  readonly fallbackToQr?: boolean;
   readonly message?: string;
 }
 
@@ -90,6 +94,8 @@ export function buildPairingStageEvent(
     ...(opts?.pairingCode !== undefined ? { pairingCode: opts.pairingCode } : {}),
     ...(opts?.retryAfterSeconds !== undefined ? { retryAfterSeconds: opts.retryAfterSeconds } : {}),
     ...(opts?.error !== undefined ? { error: opts.error } : {}),
+    ...(opts?.errorCode !== undefined ? { errorCode: opts.errorCode } : {}),
+    ...(opts?.fallbackToQr !== undefined ? { fallbackToQr: opts.fallbackToQr } : {}),
     timestamp,
   };
 }
@@ -105,6 +111,34 @@ export function isMinifiedPairingRejectionError(err: unknown): boolean {
 
 export function sleepMs(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+export function sanitizePairingPhoneDigits(raw: string): string {
+  return String(raw ?? '').replace(/\D+/g, '');
+}
+
+export function isPairingRateLimitOrContextError(err: unknown): boolean {
+  const msg = (err instanceof Error ? err.message : String(err ?? '')).toLowerCase();
+  return (
+    msg.includes('429') ||
+    msg.includes('rate') ||
+    msg.includes('too many') ||
+    msg.includes('execution context was destroyed') ||
+    msg.includes('timed out')
+  );
+}
+
+export function withPairingTimeout<T>(
+  promise: Promise<T>,
+  timeoutMs: number,
+  label: string,
+): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<T>((_, reject) =>
+      setTimeout(() => reject(new Error(`${label} timed out after ${Math.round(timeoutMs / 1000)}s`)), timeoutMs),
+    ),
+  ]);
 }
 
 export async function requestPairingCodeWithRetry(

@@ -13,7 +13,10 @@ import {
 } from './pairingHandshake.constants.js';
 import {
   isMinifiedPairingRejectionError,
+  isPairingRateLimitOrContextError,
   requestPairingCodeWithRetry,
+  sanitizePairingPhoneDigits,
+  withPairingTimeout,
   type BuildPairingStageOptions,
   type PairingSessionStage,
 } from './pairingHandshakeCodec.fp.js';
@@ -91,31 +94,51 @@ export function runSingleAttemptPair(params: {
         return;
       }
       try {
-        emitStage(simId, 'REQUESTING_CODE', digits, emitSocket);
+        const cleanDigits = sanitizePairingPhoneDigits(digits);
+        emitStage(simId, 'REQUESTING_CODE', cleanDigits, emitSocket);
         resetStageTimer(PAIRING_CODE_GEN_TIMEOUT_MS, 'Pairing code generation');
-        const code = await requestPairingCodeWithRetry(
-          (d) => client.requestPairingCode(d),
-          digits,
-          {
-            hydrationDelayMs: PAIRING_HYDRATION_DELAY_MS,
-            retryDelayMs: PAIRING_CODE_RETRY_DELAY_MS,
-            maxAttempts: PAIRING_CODE_MAX_ATTEMPTS,
-          },
+        const code = await withPairingTimeout(
+          requestPairingCodeWithRetry(
+            (d) => client.requestPairingCode(d),
+            cleanDigits,
+            {
+              hydrationDelayMs: PAIRING_HYDRATION_DELAY_MS,
+              retryDelayMs: PAIRING_CODE_RETRY_DELAY_MS,
+              maxAttempts: PAIRING_CODE_MAX_ATTEMPTS,
+            },
+          ),
+          PAIRING_CODE_GEN_TIMEOUT_MS,
+          'Pairing code generation',
         );
-        emitStage(simId, 'CODE_READY', digits, emitSocket, { pairingCode: code });
+        const expiresAt = new Date(Date.now() + PAIRING_CODE_TTL_MS).toISOString();
+        emitStage(simId, 'CODE_READY', cleanDigits, emitSocket, { pairingCode: code });
+        emitSocket?.('whatsapp:pairing:code', {
+          simId,
+          code,
+          maskedPhone: maskMsisdnAeg043p(cleanDigits),
+          expiresAt,
+        });
         const payload: PairingHandshakeResult = {
           simId,
           status: 'CODE_READY',
           method: 'code',
           code,
           qr: null,
-          expiresAt: new Date(Date.now() + PAIRING_CODE_TTL_MS).toISOString(),
+          expiresAt,
         };
         emitSocket?.('whatsapp:fleet:pairing', payload);
         finish(payload);
       } catch (err) {
-        if (isMinifiedPairingRejectionError(err) && qr) {
-          emitStage(simId, 'QR_READY', digits, emitSocket, { qrDataUrl: qr });
+        const errMsg = err instanceof Error ? err.message : String(err ?? 'PAIRING_CODE_FAILED');
+        const isRecoverable = isMinifiedPairingRejectionError(err) || isPairingRateLimitOrContextError(err);
+        if (isRecoverable && qr) {
+          emitStage(simId, 'ERROR', digits, emitSocket, {
+            error: errMsg,
+            errorCode: errMsg.toLowerCase().includes('429') ? 'RATE_LIMIT_429' : 'PAIRING_CODE_TIMEOUT',
+            retryAfterSeconds: 60,
+            fallbackToQr: true,
+          });
+          emitStage(simId, 'QR_READY', digits, emitSocket, { qrDataUrl: qr, fallbackToQr: true });
           const fallbackPayload: PairingHandshakeResult = {
             simId,
             status: 'QR_FALLBACK',
