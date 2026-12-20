@@ -9,6 +9,10 @@ import type {
   OntologyNode,
   RupTriadResponse,
 } from '../../../../shared/contracts/ontologyRelation.contract.js';
+import type {
+  RUPBatchAction,
+  RUPUnitAction,
+} from '../../../../shared/types/cardinality.fp.js';
 
 export interface RupUseCaseSpec {
   id: string;
@@ -221,3 +225,20 @@ export function projectRupTriadForNode(nodeId: string): RupTriadResponse {
 
   return { focusNode, actors, actions, objects, edges };
 }
+
+/** Bind a single-use-case RUPUnitAction (AEG-052). */
+export const projectUseCaseUnitAction: RUPUnitAction<RupUseCaseSpec, RupTriadResponse> = {
+  cardinality: 'SINGLE',
+  name: 'PROJECT_RUP_USE_CASE_TRIAD',
+  execute: (target) => projectRupTriadForNode(target.record.id),
+};
+
+/** Bind a collection-level RUPBatchAction (AEG-052). */
+export const projectUseCaseBatchAction: RUPBatchAction<
+  RupUseCaseSpec,
+  readonly RupTriadResponse[]
+> = {
+  cardinality: 'COLLECTION',
+  name: 'PROJECT_RUP_USE_CASE_BATCH',
+  execute: (collection) => collection.items.map((uc) => projectRupTriadForNode(uc.id)),
+};
