@@ -95,9 +95,9 @@ npm run aegis:compliance   # AEG-001..AEG-046 compliance export
   ```
 
 <!-- AEGIS:METRICS:START -->
-**AEGIS V6.1 Live Telemetry** (generated `2026-12-20T19:17:16.106Z`)
-- **Symbols Indexed:** 16504 across 6895 files
-- **Architecture:** 799 OOP classes | 1607 FP functions | 2439 React components | 143 Prisma models
+**AEGIS V6.1 Live Telemetry** (generated `2026-12-20T21:59:04.830Z`)
+- **Symbols Indexed:** 16525 across 6901 files
+- **Architecture:** 799 OOP classes | 1613 FP functions | 2439 React components | 143 Prisma models
 - **AI Actors:** 266 total (12 Directors, 133 Subagents, 121 Zoe Business Assistants)
 - **RUP Triads:** 488 actions | 0 domain objects | 488 linked symbols
 <!-- AEGIS:METRICS:END -->
