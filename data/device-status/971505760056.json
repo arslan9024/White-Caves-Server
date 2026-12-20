@@ -1,8 +1,8 @@
 {
-  "number": "+971505760056",
-  "deviceLinked": false,
-  "isActive": false,
-  "linkedAt": null,
-  "lastConnected": null,
-  "authMethod": null
+  "phoneNumber": "971505760056",
+  "deviceLinked": true,
+  "status": "READY",
+  "linkedAt": "2026-12-20T20:45:46.619Z",
+  "updatedAt": "2026-12-20T20:55:00.000Z",
+  "sessionId": "session-master"
 }

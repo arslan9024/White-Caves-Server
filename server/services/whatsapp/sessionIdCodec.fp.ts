@@ -179,6 +179,52 @@ export function resolveCanonicalSimId(
 }
 
 /**
+ * Strips any duplicate `session-` prefixes (e.g. `session-session-sim-0` -> `session-sim-0`).
+ */
+export function stripDuplicateSessionPrefix(raw: string): string {
+  let value = String(raw ?? '').trim();
+  while (/^session-session-/i.test(value)) {
+    value = value.replace(/^session-/i, '');
+  }
+  return value;
+}
+
+/**
+ * Canonicalizes `sim-0`, `session-sim-0`, `***0056`, `971505760056`, `master`, or `session-master`
+ * to `'session-master'`. Strips duplicate `session-` prefixes first.
+ */
+export function canonicalizeMasterSessionId(
+  raw: string,
+  masterDigits: string = getCanonicalMasterDigits(),
+): string {
+  const cleaned = stripDuplicateSessionPrefix(raw);
+  const lower = cleaned.toLowerCase();
+  if (
+    lower === 'sim-0' ||
+    lower === 'session-sim-0' ||
+    lower === 'master' ||
+    lower === MASTER_SESSION_ID ||
+    isMasterAlias(cleaned, masterDigits) ||
+    cleaned.replace(/\D/g, '') === masterDigits
+  ) {
+    return MASTER_SESSION_ID;
+  }
+  return cleaned;
+}
+
+/**
+ * Maps any raw session/sim identifier to a LocalAuth `clientId` without double-prefixing
+ * (`session-sim-0` / `sim-0` / `***0056` / `session-master` -> `'master'`, so LocalAuth uses `.wwebjs_auth/session-master`).
+ */
+export function toCanonicalLocalAuthClientId(
+  raw: string,
+  masterDigits: string = getCanonicalMasterDigits(),
+): string {
+  const canonical = canonicalizeMasterSessionId(raw, masterDigits);
+  return canonical.startsWith('session-') ? canonical.slice('session-'.length) : canonical;
+}
+
+/**
  * Maps canonical `sessionId` to `LocalAuth` `clientId`
  * (`session-sim-0` -> `sim-0`, `sim-0` -> `sim-0`, `session-master` -> `971505760056`).
  */

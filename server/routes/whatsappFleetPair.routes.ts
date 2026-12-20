@@ -8,6 +8,7 @@ import path from 'node:path';
 import { Router, type Request, type Response } from 'express';
 import { loadPoolAccountsConfig, normalizePhoneDigits } from '../services/whatsapp/lindaPoolAccountsConfig.js';
 import { pairingHandshakeService } from '../services/whatsapp/pairingHandshake.service.js';
+import { promoteSimReadyState } from '../services/whatsapp/promoteSimReadyState.js';
 import { mapPairingError, validatePairingPayload } from '../services/whatsapp/pairingPayload.fp.js';
 import {
   getCanonicalMasterDigits,
@@ -257,6 +258,15 @@ export function createWhatsappFleetPairRouter(
         ...viewModel,
       },
     });
+  });
+
+  router.post('/:simId/sync-status', async (req, res) => {
+    const rawSimId = String(req.params.simId ?? '').trim();
+    if (!rawSimId) {
+      return res.status(400).json({ success: false, error: 'simId is required' });
+    }
+    const result = await promoteSimReadyState(rawSimId);
+    return res.status(200).json({ success: true, data: result });
   });
 
   return router;

@@ -4,6 +4,7 @@ import { PairingHandshakeGuard } from './pairingHandshakeGuard.js';
 import { maskSessionIdForLog } from '../sessionIdCodec.fp.js';
 import { WhatsAppEngineStatus } from './whatsAppEngineTypes.js';
 import { whatsAppFleetPersistenceService } from '../WhatsAppFleetPersistenceService.js';
+import { promoteSimReadyState } from '../promoteSimReadyState.js';
 
 export interface EngineEventWiringContext {
   clientId: string;
@@ -72,6 +73,7 @@ export function wireWhatsAppEngineEvents(client: any, ctx: EngineEventWiringCont
     console.log(`[WhatsAppEngine:${maskSessionIdForLog(ctx.clientId)}] STATE 3: Client ready and physical hardware link active`);
     ctx.handshakeGuard.clear();
     ctx.onReady();
+    void promoteSimReadyState(ctx.clientId);
   });
 
   client.on('auth_failure', (msg: string) => {

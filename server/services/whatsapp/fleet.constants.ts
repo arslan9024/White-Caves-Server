@@ -1,0 +1,15 @@
+// server/services/whatsapp/fleet.constants.ts
+/**
+ * Single Source of Truth for WhatsApp Fleet constants (AEG-042 / TURING-SSOT-021).
+ */
+export const FLEET_MASTER_SESSION_ID = 'session-master' as const;
+export const FLEET_MASTER_SIM_ALIAS = 'sim-0' as const;
+export const FLEET_MASTER_CLIENT_ID = 'master' as const;
+
+export const FLEET_READY_STATUSES = new Set<string>(['READY', 'ONLINE', 'CONNECTED']);
+
+export const FLEET_AUTH_DIR = '.wwebjs_auth' as const;
+export const FLEET_BACKUP_DIR = '.wwebjs_auth_backups' as const;
+export const FLEET_DEVICE_STATUS_DIR = 'data/device-status' as const;
+
+export const FLEET_SYNC_COOLDOWN_MS = 10_000;
