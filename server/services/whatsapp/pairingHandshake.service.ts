@@ -27,11 +27,21 @@ import {
 } from './pairingPayload.fp.js';
 import {
   PAIRING_AUTH_TIMEOUT_MS,
+  PAIRING_CODE_MAX_ATTEMPTS,
+  PAIRING_CODE_RETRY_DELAY_MS,
   PAIRING_CODE_TTL_MS,
   PAIRING_HANDSHAKE_TIMEOUT_MS,
+  PAIRING_HYDRATION_DELAY_MS,
   PAIRING_PUPPETEER_ARGS,
   PAIRING_PUPPETEER_TIMEOUT_MS,
 } from './pairingHandshake.constants.js';
+import {
+  buildPairingStageEvent,
+  isMinifiedPairingRejectionError,
+  requestPairingCodeWithRetry,
+  type PairingSessionStage,
+  type PairingStageEvent,
+} from './pairingHandshakeCodec.fp.js';
 
 export const PAIRING_SINGLE_ATTEMPT_POLICY = {
   maxAttempts: 1,
@@ -51,7 +61,7 @@ export class SimUnderReviewError extends Error {
 
 export interface PairingHandshakeResult {
   readonly simId: string;
-  readonly status: 'CODE_READY' | 'QR_READY' | 'READY' | 'ERROR';
+  readonly status: 'CODE_READY' | 'QR_READY' | 'QR_FALLBACK' | 'READY' | 'ERROR';
   readonly method: PairingMethod;
   readonly code: string | null;
   readonly qr: string | null;
@@ -67,6 +77,7 @@ interface PairingClientLike extends ActiveClientHandle, EventEmitter {
 export class PairingHandshakeService {
   private readonly activeClients = new Map<string, PairingClientLike>();
   private readonly cachedResults = new Map<string, PairingHandshakeResult>();
+  private readonly stageCache = new Map<string, PairingStageEvent>();
   private readonly teardownService: SessionTeardownService;
 
   constructor(
@@ -78,6 +89,27 @@ export class PairingHandshakeService {
 
   public getCachedResult(simId: string): PairingHandshakeResult | null {
     return this.cachedResults.get(simId) ?? null;
+  }
+
+  public getPairingStatus(simId: string): {
+    result: PairingHandshakeResult | null;
+    stage: PairingStageEvent | null;
+  } {
+    return {
+      result: this.cachedResults.get(simId) ?? null,
+      stage: this.stageCache.get(simId) ?? null,
+    };
+  }
+
+  private emitStage(
+    simId: string,
+    stage: PairingSessionStage,
+    digits: string,
+    emitSocket?: (event: string, payload: unknown) => void,
+  ): void {
+    const evt = buildPairingStageEvent(simId, stage, digits);
+    this.stageCache.set(simId, evt);
+    emitSocket?.('whatsapp:session:stage', evt);
   }
 
   private async resolveCanonicalPairingSim(
@@ -150,11 +182,13 @@ export class PairingHandshakeService {
     }
 
     const { simIndex, canonicalSimId } = await this.resolveCanonicalPairingSim(simId, digits);
+    this.emitStage(canonicalSimId, 'CLEANING_AUTH', digits, emitSocket);
     const existing = this.activeClients.get(canonicalSimId) ?? this.activeClients.get(simId) ?? null;
     await this.teardownService.teardown(canonicalSimId, existing, forceFreshPair);
     await cleanScopedSessionLocks(this.authBaseDir, canonicalSimId).catch(() => undefined);
     this.activeClients.delete(canonicalSimId);
     this.activeClients.delete(simId);
+    this.emitStage(canonicalSimId, 'LAUNCHING_BROWSER', digits, emitSocket);
 
     const wwjs = await import('whatsapp-web.js');
     const { Client, LocalAuth } = (wwjs as unknown as { default?: typeof wwjs }).default ?? wwjs;
@@ -178,6 +212,7 @@ export class PairingHandshakeService {
       if (handoffStarted) return;
       handoffStarted = true;
 
+      this.emitStage(canonicalSimId, 'READY', digits, emitSocket);
       const readyPayload: PairingHandshakeResult = {
         simId: canonicalSimId,
         status: 'READY',
@@ -208,7 +243,10 @@ export class PairingHandshakeService {
         });
     };
 
-    client.on('authenticated', onAuthenticatedOrReady);
+    client.on('authenticated', () => {
+      this.emitStage(canonicalSimId, 'AUTHENTICATED_SYNCING', digits, emitSocket);
+      onAuthenticatedOrReady();
+    });
     client.on('ready', onAuthenticatedOrReady);
 
     try {
@@ -278,6 +316,7 @@ export class PairingHandshakeService {
 
       client.once('qr', async (qr: string) => {
         qrSeen = true;
+        this.emitStage(simId, 'HANDSHAKE_INIT', digits, emitSocket);
         if (method === 'qr') {
           finish({
             simId,
@@ -290,7 +329,17 @@ export class PairingHandshakeService {
           return;
         }
         try {
-          const code = await client.requestPairingCode(digits);
+          this.emitStage(simId, 'REQUESTING_CODE', digits, emitSocket);
+          const code = await requestPairingCodeWithRetry(
+            (d) => client.requestPairingCode(d),
+            digits,
+            {
+              hydrationDelayMs: PAIRING_HYDRATION_DELAY_MS,
+              retryDelayMs: PAIRING_CODE_RETRY_DELAY_MS,
+              maxAttempts: PAIRING_CODE_MAX_ATTEMPTS,
+            },
+          );
+          this.emitStage(simId, 'CODE_READY', digits, emitSocket);
           const payload: PairingHandshakeResult = {
             simId,
             status: 'CODE_READY',
@@ -302,6 +351,20 @@ export class PairingHandshakeService {
           emitSocket?.('whatsapp:fleet:pairing', payload);
           finish(payload);
         } catch (err) {
+          if (isMinifiedPairingRejectionError(err) && qr) {
+            this.emitStage(simId, 'QR_FALLBACK', digits, emitSocket);
+            const fallbackPayload: PairingHandshakeResult = {
+              simId,
+              status: 'QR_FALLBACK',
+              method: 'qr',
+              code: null,
+              qr,
+              expiresAt: new Date(Date.now() + PAIRING_CODE_TTL_MS).toISOString(),
+            };
+            emitSocket?.('whatsapp:fleet:pairing', fallbackPayload);
+            finish(fallbackPayload);
+            return;
+          }
           fail(err);
         }
       });

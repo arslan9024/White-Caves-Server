@@ -121,6 +121,16 @@ export function mapPairingError(err: unknown): PairingErrorPayload {
     };
   }
 
+  const trimmed = message.trim();
+  if (trimmed === 't' || /^t:\s*t$/i.test(trimmed)) {
+    return {
+      status: 502,
+      code: 'WA_PAIRING_CODE_REJECTED',
+      message: 'WhatsApp Web rejected the pairing code request. Please use QR code or retry.',
+      retryAfterSeconds: 30,
+    };
+  }
+
   return {
     status: 500,
     code: 'PAIRING_HANDSHAKE_FAILED',

@@ -142,6 +142,7 @@ export function createWhatsappFleetPairRouter(
     const { digits, method, forceFreshPair } = validation.value;
     try {
       const io = getSocketServer()?.getIO();
+      let handshakeQrFallback: string | null = null;
       const pairingResult = await fleetPairingService.requestPairing(canonicalSimId, async () => {
         const handshake = await pairingHandshakeService.startHandshake({
           simId: canonicalSimId,
@@ -178,6 +179,9 @@ export function createWhatsappFleetPairRouter(
             fleetTelemetryBroadcaster.emitFleetHealth(buildCurrentFleetEntries(), true);
           },
         });
+        if (handshake.status === 'QR_FALLBACK' && handshake.qr) {
+          handshakeQrFallback = handshake.qr;
+        }
         return handshake.code ?? null;
       });
 
@@ -195,6 +199,7 @@ export function createWhatsappFleetPairRouter(
       const viewModel = buildFleetViewModel(entries);
       res.status(200).json({
         success: true,
+        ...(handshakeQrFallback ? { ok: true, mode: 'QR_FALLBACK', qr: handshakeQrFallback } : {}),
         simIndex,
         simId: canonicalSimId,
         maskedMsisdn: maskMsisdnAeg043p(digits || canonicalSimId),
@@ -214,6 +219,17 @@ export function createWhatsappFleetPairRouter(
   };
 
   router.post('/:simId/pair', handleFleetPairOrReconnect);
+  router.get('/sims/:simId/pairing-status', (req: Request, res: Response) => {
+    const rawSimId = String(req.params.simId ?? '').trim();
+    if (!rawSimId || isDoublePrefixedSessionId(rawSimId)) {
+      res.status(400).json({ success: false, error: 'Invalid SIM identifier' });
+      return;
+    }
+    const parsedIndex = parseCanonicalSimIndex(rawSimId);
+    const canonicalSimId = parsedIndex !== null ? formatCanonicalSimId(parsedIndex) : rawSimId;
+    const status = pairingHandshakeService.getPairingStatus(canonicalSimId);
+    res.status(200).json({ success: true, simId: canonicalSimId, ...status });
+  });
   router.post('/reconnect-all', async (_req: Request, res: Response) => {
     const queueResult = await fleetReconnectQueueService.reconnectAllDisconnected();
     const entries = buildCurrentFleetEntries();

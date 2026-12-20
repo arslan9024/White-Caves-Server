@@ -4,6 +4,9 @@ export const PAIRING_HANDSHAKE_TIMEOUT_MS = 90_000;
 export const PAIRING_CODE_TTL_MS = 60_000;
 export const PAIRING_AUTH_TIMEOUT_MS = 120_000;
 export const PAIRING_PUPPETEER_TIMEOUT_MS = 60_000;
+export const PAIRING_HYDRATION_DELAY_MS = 2_000;
+export const PAIRING_CODE_RETRY_DELAY_MS = 2_000;
+export const PAIRING_CODE_MAX_ATTEMPTS = 2;
 
 export const PAIRING_PUPPETEER_ARGS: readonly string[] = [
   '--no-sandbox',
