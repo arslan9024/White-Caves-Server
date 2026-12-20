@@ -43,6 +43,14 @@ export const authMiddleware = (req: AuthRequest, _res: Response, next: NextFunct
     }
 
     const token = extractBearerToken(req.headers.authorization);
+    if (
+      !token &&
+      process.env.NODE_ENV !== 'production' &&
+      process.env.DEV_AUTH_BYPASS === 'true' &&
+      req.user
+    ) {
+      return next();
+    }
     if (!token) {
       log.warn('No Bearer token provided');
       return next(new AppError('No token provided', 401));

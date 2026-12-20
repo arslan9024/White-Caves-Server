@@ -10,6 +10,8 @@ import {
   resolveFleetDispatchStatus,
   type FleetDispatchMode,
 } from './fleetDispatchMode.fp.js';
+import { SimAccountStack } from './simAccountStack.class.js';
+import type { SimAccountStackEntry, SimAccountStatus } from './simAccountStack.types.js';
 
 export type FleetBadgeTone = 'emerald' | 'sky' | 'amber' | 'rose' | 'indigo' | 'slate';
 
@@ -17,6 +19,8 @@ export interface FleetSimViewModel extends FleetSimHealthEntry {
   role?: string;
   tier?: string;
   isPrimaryMaster: boolean;
+  stackPosition: number;
+  stackLabel: string;
   label: string;
   badge: string;
   tone: FleetBadgeTone;
@@ -57,6 +61,7 @@ export interface FleetPairingState {
 export interface FleetViewModel {
   masterAccount: FleetSimViewModel | null;
   secondarySims: FleetSimViewModel[];
+  stackOrder: readonly SimAccountStackEntry[];
   summary: FleetSummaryViewModel;
   availableActions: FleetAvailableActions;
   pairingState: FleetPairingState;
@@ -189,6 +194,8 @@ export function buildFleetViewModel(
       simId: safeSimId,
       maskedPhone: safeMaskedPhone,
       isPrimaryMaster: master,
+      stackPosition: 0,
+      stackLabel: safeMaskedPhone,
       label: pres.label,
       badge: pres.badge,
       tone: pres.tone,
@@ -205,20 +212,49 @@ export function buildFleetViewModel(
     };
   });
 
-  const masterAccount = mapped.find((s) => s.isPrimaryMaster) ?? null;
-  const secondarySims = mapped.filter((s) => !s.isPrimaryMaster);
+  const accountStack = new SimAccountStack();
+  for (const sim of mapped) {
+    const stackStatus: SimAccountStatus =
+      sim.status === 'READY' || sim.status === 'UNDER_REVIEW' || sim.status === 'RATE_LIMITED'
+        ? sim.status
+        : sim.status === 'RECOVERING' || sim.status === 'SYNCING'
+          ? 'AUTHENTICATING'
+          : 'DISCONNECTED';
+    accountStack.push({
+      accountKey: sim.maskedPhone,
+      maskedPhone: sim.maskedPhone,
+      displayName: sim.label,
+      roleTier: sim.isPrimaryMaster ? 'SOVEREIGN_MASTER' : 'HUNTER',
+      status: stackStatus,
+      isPinnedMaster: sim.isPrimaryMaster,
+    });
+  }
+
+  const stackOrder = accountStack.toArray();
+  const posByPhone = new Map(stackOrder.map((s) => [s.accountKey, s.stackPosition]));
+  const enriched = mapped.map((sim) => {
+    const pos = posByPhone.get(sim.maskedPhone) ?? 1;
+    return {
+      ...sim,
+      stackPosition: pos,
+      stackLabel: `#${pos} ${sim.maskedPhone}`,
+    };
+  });
+
+  const masterAccount = enriched.find((s) => s.isPrimaryMaster) ?? null;
+  const secondarySims = enriched.filter((s) => !s.isPrimaryMaster);
 
   const summary: FleetSummaryViewModel = {
-    total: mapped.length,
-    ready: mapped.filter((s) => s.status === 'READY').length,
-    syncing: mapped.filter((s) => s.status === 'SYNCING').length,
-    needsPairing: mapped.filter((s) => s.status === 'NEEDS_PAIRING').length,
-    underReview: mapped.filter((s) => s.status === 'UNDER_REVIEW').length,
-    recovering: mapped.filter((s) => s.status === 'RECOVERING').length,
-    disconnected: mapped.filter((s) => s.status === 'DISCONNECTED').length,
+    total: enriched.length,
+    ready: enriched.filter((s) => s.status === 'READY').length,
+    syncing: enriched.filter((s) => s.status === 'SYNCING').length,
+    needsPairing: enriched.filter((s) => s.status === 'NEEDS_PAIRING').length,
+    underReview: enriched.filter((s) => s.status === 'UNDER_REVIEW').length,
+    recovering: enriched.filter((s) => s.status === 'RECOVERING').length,
+    disconnected: enriched.filter((s) => s.status === 'DISCONNECTED').length,
   };
 
-  const underReviewSims = mapped.filter((s) => s.status === 'UNDER_REVIEW');
+  const underReviewSims = enriched.filter((s) => s.status === 'UNDER_REVIEW');
   const reviewGuardReason =
     underReviewSims.length > 0
       ? `SIM ${underReviewSims.map((s) => s.maskedPhone).join(', ')} UNDER_REVIEW (locked)`
@@ -226,19 +262,20 @@ export function buildFleetViewModel(
 
   const availableActions: FleetAvailableActions = {
     canRecoverMaster: Boolean(masterAccount && masterAccount.status !== 'UNDER_REVIEW'),
-    canReconnectAll: mapped.some((s) => s.canRecover),
+    canReconnectAll: enriched.some((s) => s.canRecover),
     reviewGuardReason,
   };
 
   const pairingState: FleetPairingState = {
     masterNeedsPairing: masterAccount?.status === 'NEEDS_PAIRING',
     masterPairingCode: masterAccount?.pairingCode ?? null,
-    activePairingSimIds: mapped.filter((s) => s.status === 'NEEDS_PAIRING').map((s) => s.simId),
+    activePairingSimIds: enriched.filter((s) => s.status === 'NEEDS_PAIRING').map((s) => s.simId),
   };
 
   return {
     masterAccount,
     secondarySims,
+    stackOrder,
     summary,
     availableActions,
     pairingState,
