@@ -1,5 +1,5 @@
 import path from 'node:path';
-import type { CanonicalSessionId } from './sessionIdCodec.fp.js';
+import { resolveCanonicalSessionId, type CanonicalSessionId } from './sessionIdCodec.fp.js';
 
 export type SnapshotTier = 'latest' | 'previous' | 'golden';
 export type RecoveryTier =
@@ -89,17 +89,18 @@ export function buildVaultPaths(
   quarantineRoot: string,
   sessionId: CanonicalSessionId | string,
 ): VaultPaths {
-  if (!sessionId || sessionId === 'session-' || !validateSessionId(sessionId)) {
+  if (!sessionId || sessionId === 'session-') {
     throw new Error(`Invalid sessionId format: ${sessionId}`);
   }
-  const sessionVaultDir = path.join(vaultRoot, sessionId);
+  const canonicalId = resolveCanonicalSessionId(sessionId);
+  const sessionVaultDir = path.join(vaultRoot, canonicalId);
   return {
     sessionVaultDir,
     goldenTar: path.join(sessionVaultDir, 'golden.tar.gz'),
     previousTar: path.join(sessionVaultDir, 'previous.tar.gz'),
     latestTar: path.join(sessionVaultDir, 'latest.tar.gz'),
     manifestJson: path.join(sessionVaultDir, 'vault.manifest.json'),
-    quarantineDir: path.join(quarantineRoot, `${sessionId}-${Date.now()}`),
+    quarantineDir: path.join(quarantineRoot, `${canonicalId}-${Date.now()}`),
   };
 }
 
