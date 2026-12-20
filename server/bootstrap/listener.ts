@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { createServer } from 'http';
 import logger from '../utils/logger.js';
 import { resolveServicePort } from '../../shared/contracts/networkConfig.fp.js';
+import { setRuntimeSocketReady } from './readinessState.js';
 
 export const PREFERRED_PORT = resolveServicePort(
   'server',
@@ -17,7 +18,8 @@ export const parsePort = (value: string | number): number => {
   return parsed;
 };
 
-export const DEFAULT_BIND_HOST = (process.env.HOST || '').trim() || '0.0.0.0';
+const rawHost = (process.env.HOST || '').trim();
+export const DEFAULT_BIND_HOST = !rawHost || rawHost === 'localhost' ? '0.0.0.0' : rawHost;
 
 export const detectBlockingPidOnPort = (port: number): string | null => {
   try {
@@ -73,6 +75,7 @@ export const listenWithPortFallback = async (
           );
         }
 
+        setRuntimeSocketReady(true, port);
         resolve(port);
       };
 
