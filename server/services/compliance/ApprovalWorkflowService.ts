@@ -238,7 +238,14 @@ class ApprovalWorkflowService {
       await workflow.save();
 
       // Notify initiator
-      await (emailService as any).sendRejectionNotification?.(workflow, rejectionReason, requirementsForResubmission);
+      const typedEmailService = emailService as {
+        sendRejectionNotification?: (
+          wf: unknown,
+          reason: string,
+          requirements?: string[]
+        ) => Promise<void>;
+      };
+      await typedEmailService.sendRejectionNotification?.(workflow, rejectionReason, requirementsForResubmission);
 
       logger.info(`Document rejected in workflow ${workflowId} by ${approverName}`);
 

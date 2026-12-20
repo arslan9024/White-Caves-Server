@@ -77,7 +77,10 @@ export async function notifyApproversHelper(workflowId: any, stageNumber: any) {
 
       // Send notification to each approver
       for (const approver of stage.requiredApprovers) {
-        await (emailService as any).sendApprovalNotification?.(
+        const typedEmailService = emailService as {
+          sendApprovalNotification?: (payload: unknown) => Promise<void>;
+        };
+        await typedEmailService.sendApprovalNotification?.(
           {
             approverName: approver.name,
             approverEmail: approver.email,
