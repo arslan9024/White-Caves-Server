@@ -5,8 +5,10 @@
  */
 
 import { Router, type Request, type Response } from 'express';
+import fs from 'node:fs';
 import path from 'node:path';
 import { CANONICAL_AUTH_ROOT_DIR } from '../services/whatsapp/fleet/fleetRoles.constants.js';
+import { resolveVaultKeyForSim } from '../services/whatsapp/recovery/vaultAliasResolver.fp.js';
 import { lindaMultiSimPool } from '../services/whatsapp/LindaMultiSimPoolService.js';
 import { fleetTelemetryBroadcaster } from '../services/whatsapp/fleet/fleetTelemetryBroadcaster.service.js';
 import { FleetMasterRecoveryService } from '../services/whatsapp/fleet/fleetMasterRecovery.service.js';
@@ -47,13 +49,31 @@ const masterRecoveryService = new FleetMasterRecoveryService({
     if (integrity.valid) {
       return false;
     }
-    const vault = sessionVaultService.getVaultStatus(canonicalId);
+    const backupsRoot = path.resolve(process.cwd(), '.wwebjs_auth_backups');
+    const availableBackupKeys = fs.existsSync(backupsRoot)
+      ? fs
+          .readdirSync(backupsRoot, { withFileTypes: true })
+          .filter((e) => e.isDirectory())
+          .map((e) => e.name)
+      : [];
+    const fleetEntry = buildCurrentFleetEntries().find(
+      (e) => e.simId === simId || (e as { role?: string }).role?.toUpperCase() === 'MASTER',
+    );
+    const aliasMatch = resolveVaultKeyForSim({
+      simId,
+      sessionId: canonicalId,
+      phoneE164: (fleetEntry as { phoneNumber?: string } | undefined)?.phoneNumber,
+      maskedMsisdn: (fleetEntry as { maskedPhone?: string } | undefined)?.maskedPhone,
+      availableBackupKeys,
+    });
+    const vaultKey = aliasMatch.resolvedKey ?? canonicalId;
+    const vault = sessionVaultService.getVaultStatus(vaultKey);
     const tiers = (['latest', 'previous', 'golden'] as const).filter((tier) =>
       tier === 'latest' ? vault.hasLatest : tier === 'previous' ? vault.hasPrevious : vault.hasGolden,
     );
     for (const tier of tiers) {
       try {
-        await sessionVaultService.restoreSnapshot(canonicalId, sessionDir, tier);
+        await sessionVaultService.restoreSnapshot(vaultKey, sessionDir, tier);
         return true;
       } catch {
         // Try next verified tier
