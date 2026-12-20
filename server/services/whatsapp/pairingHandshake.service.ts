@@ -27,21 +27,28 @@ import {
 } from './pairingPayload.fp.js';
 import {
   PAIRING_AUTH_TIMEOUT_MS,
+  PAIRING_BROWSER_LAUNCH_TIMEOUT_MS,
+  PAIRING_CODE_GEN_TIMEOUT_MS,
   PAIRING_CODE_MAX_ATTEMPTS,
   PAIRING_CODE_RETRY_DELAY_MS,
   PAIRING_CODE_TTL_MS,
-  PAIRING_HANDSHAKE_TIMEOUT_MS,
   PAIRING_HYDRATION_DELAY_MS,
   PAIRING_PUPPETEER_ARGS,
   PAIRING_PUPPETEER_TIMEOUT_MS,
+  PAIRING_WA_WEB_LOAD_TIMEOUT_MS,
 } from './pairingHandshake.constants.js';
 import {
   buildPairingStageEvent,
   isMinifiedPairingRejectionError,
   requestPairingCodeWithRetry,
+  type BuildPairingStageOptions,
   type PairingSessionStage,
   type PairingStageEvent,
 } from './pairingHandshakeCodec.fp.js';
+import { pairingSingleFlightService } from './pairingSingleFlight.service.js';
+import { writeAtomicDeviceStatus } from './deviceStatusSync.fp.js';
+import { normalizeSessionId } from './sessionIdCodec.fp.js';
+import { runSingleAttemptPair } from './pairingAttemptRunner.js';
 
 export const PAIRING_SINGLE_ATTEMPT_POLICY = {
   maxAttempts: 1,
@@ -94,22 +101,33 @@ export class PairingHandshakeService {
   public getPairingStatus(simId: string): {
     result: PairingHandshakeResult | null;
     stage: PairingStageEvent | null;
+    stageHistory: readonly PairingStageEvent[];
+    inProgress: boolean;
   } {
     return {
       result: this.cachedResults.get(simId) ?? null,
-      stage: this.stageCache.get(simId) ?? null,
+      stage: this.stageCache.get(simId) ?? pairingSingleFlightService.getLatestStage(simId),
+      stageHistory: pairingSingleFlightService.getStageHistory(simId),
+      inProgress: pairingSingleFlightService.isActive(simId),
     };
   }
 
-  private emitStage(
+  public emitStage(
     simId: string,
     stage: PairingSessionStage,
     digits: string,
     emitSocket?: (event: string, payload: unknown) => void,
-  ): void {
-    const evt = buildPairingStageEvent(simId, stage, digits);
+    opts?: BuildPairingStageOptions,
+  ): PairingStageEvent {
+    const sessionId = opts?.sessionId ?? normalizeSessionId(simId);
+    const evt = buildPairingStageEvent(simId, stage, digits, new Date().toISOString(), {
+      ...opts,
+      sessionId,
+    });
     this.stageCache.set(simId, evt);
+    pairingSingleFlightService.recordStage(simId, evt);
     emitSocket?.('whatsapp:session:stage', evt);
+    return evt;
   }
 
   private async resolveCanonicalPairingSim(
@@ -117,44 +135,26 @@ export class PairingHandshakeService {
     digits: string,
   ): Promise<{ simIndex: number; canonicalSimId: string }> {
     const trimmed = String(simId ?? '').trim();
-    if (isDoublePrefixedSessionId(trimmed)) {
-      toCanonicalLocalAuthClientId(trimmed);
-    }
-
+    if (isDoublePrefixedSessionId(trimmed)) toCanonicalLocalAuthClientId(trimmed);
     const directIndex = parseCanonicalSimIndex(trimmed);
-    if (directIndex !== null) {
-      return { simIndex: directIndex, canonicalSimId: formatCanonicalSimId(directIndex) };
-    }
-
+    if (directIndex !== null) return { simIndex: directIndex, canonicalSimId: formatCanonicalSimId(directIndex) };
     const bySimPolicy = await fleetRolePolicyService.getPolicyBySim(trimmed);
-    if (bySimPolicy) {
-      return { simIndex: bySimPolicy.simIndex, canonicalSimId: bySimPolicy.simId };
-    }
-
+    if (bySimPolicy) return { simIndex: bySimPolicy.simIndex, canonicalSimId: bySimPolicy.simId };
     if (digits) {
       const byDigitsPolicy = await fleetRolePolicyService.getPolicyBySim(digits);
-      if (byDigitsPolicy) {
-        return { simIndex: byDigitsPolicy.simIndex, canonicalSimId: byDigitsPolicy.simId };
-      }
+      if (byDigitsPolicy) return { simIndex: byDigitsPolicy.simIndex, canonicalSimId: byDigitsPolicy.simId };
     }
-
     if (isReservedSovereignMasterDigits(digits) || MASTER_ALIASES_LOWER.has(trimmed.toLowerCase())) {
-      return {
-        simIndex: SOVEREIGN_MASTER_SIM_INDEX,
-        canonicalSimId: formatCanonicalSimId(SOVEREIGN_MASTER_SIM_INDEX),
-      };
+      return { simIndex: SOVEREIGN_MASTER_SIM_INDEX, canonicalSimId: formatCanonicalSimId(SOVEREIGN_MASTER_SIM_INDEX) };
     }
-
     if (digits.length >= 7) {
       const roles = await fleetRolePolicyService.listSimRoles();
       const maxIndex = roles.reduce((max, r) => (r.simIndex > max ? r.simIndex : max), 0);
       const nextIndex = Math.max(1, maxIndex + 1);
       return { simIndex: nextIndex, canonicalSimId: formatCanonicalSimId(nextIndex) };
     }
-
     const validatedClientId = toCanonicalLocalAuthClientId(trimmed);
-    const parsed = parseCanonicalSimIndex(validatedClientId) ?? 1;
-    return { simIndex: parsed, canonicalSimId: validatedClientId };
+    return { simIndex: parseCanonicalSimIndex(validatedClientId) ?? 1, canonicalSimId: validatedClientId };
   }
 
   public async startHandshake(params: {
@@ -182,7 +182,7 @@ export class PairingHandshakeService {
     }
 
     const { simIndex, canonicalSimId } = await this.resolveCanonicalPairingSim(simId, digits);
-    this.emitStage(canonicalSimId, 'CLEANING_AUTH', digits, emitSocket);
+    this.emitStage(canonicalSimId, 'CLEANING_LOCKS', digits, emitSocket);
     const existing = this.activeClients.get(canonicalSimId) ?? this.activeClients.get(simId) ?? null;
     await this.teardownService.teardown(canonicalSimId, existing, forceFreshPair);
     await cleanScopedSessionLocks(this.authBaseDir, canonicalSimId).catch(() => undefined);
@@ -212,7 +212,7 @@ export class PairingHandshakeService {
       if (handoffStarted) return;
       handoffStarted = true;
 
-      this.emitStage(canonicalSimId, 'READY', digits, emitSocket);
+      this.emitStage(canonicalSimId, 'CONNECTED', digits, emitSocket);
       const readyPayload: PairingHandshakeResult = {
         simId: canonicalSimId,
         status: 'READY',
@@ -233,6 +233,13 @@ export class PairingHandshakeService {
           if (this.activeClients.get(canonicalSimId) === client) {
             this.activeClients.delete(canonicalSimId);
           }
+          if (digits) {
+            try {
+              writeAtomicDeviceStatus(digits, normalizeSessionId(canonicalSimId));
+            } catch {
+              // Non-fatal if device-status dir is read-only in tests
+            }
+          }
           await fleetRolePolicyService
             .registerPairedSim({ simIndex, rawPhone: digits })
             .catch(() => undefined);
@@ -250,13 +257,14 @@ export class PairingHandshakeService {
     client.on('ready', onAuthenticatedOrReady);
 
     try {
-      const result = await this.awaitSingleAttemptPair(
+      const result = await runSingleAttemptPair({
         client,
-        canonicalSimId,
+        simId: canonicalSimId,
         digits,
         method,
         emitSocket,
-      );
+        emitStage: (sId, st, d, emit, o) => this.emitStage(sId, st, d, emit, o),
+      });
       this.cachedResults.set(canonicalSimId, result);
       this.cachedResults.set(simId, result);
       emitSocket?.('whatsapp:fleet:pairing', result);
@@ -275,119 +283,17 @@ export class PairingHandshakeService {
         error: mapped.message,
       };
       this.cachedResults.set(canonicalSimId, errorPayload);
+      this.emitStage(canonicalSimId, 'ERROR', digits, emitSocket, {
+        error: mapped.message,
+        retryAfterSeconds: mapped.retryAfterSeconds ?? null,
+        message: mapped.message,
+      });
       emitSocket?.('whatsapp:fleet:pairing', errorPayload);
       if (mapped.status === 429) {
         throw new PairingRateLimitError(mapped.message, mapped.retryAfterSeconds ?? 60);
       }
       throw err;
     }
-  }
-
-  private awaitSingleAttemptPair(
-    client: PairingClientLike,
-    simId: string,
-    digits: string,
-    method: PairingMethod,
-    emitSocket?: (event: string, payload: unknown) => void,
-  ): Promise<PairingHandshakeResult> {
-    return new Promise((resolve, reject) => {
-      let settled = false;
-      let qrSeen = false;
-      const timer = setTimeout(() => {
-        if (!settled) {
-          settled = true;
-          reject(new Error(`Pairing handshake timed out for ${simId} (${maskMsisdnAeg043p(digits)})`));
-        }
-      }, PAIRING_HANDSHAKE_TIMEOUT_MS);
-
-      const finish = (res: PairingHandshakeResult) => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        resolve(res);
-      };
-
-      const fail = (err: unknown) => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        reject(err);
-      };
-
-      client.once('qr', async (qr: string) => {
-        qrSeen = true;
-        this.emitStage(simId, 'HANDSHAKE_INIT', digits, emitSocket);
-        if (method === 'qr') {
-          finish({
-            simId,
-            status: 'QR_READY',
-            method: 'qr',
-            code: null,
-            qr,
-            expiresAt: new Date(Date.now() + PAIRING_CODE_TTL_MS).toISOString(),
-          });
-          return;
-        }
-        try {
-          this.emitStage(simId, 'REQUESTING_CODE', digits, emitSocket);
-          const code = await requestPairingCodeWithRetry(
-            (d) => client.requestPairingCode(d),
-            digits,
-            {
-              hydrationDelayMs: PAIRING_HYDRATION_DELAY_MS,
-              retryDelayMs: PAIRING_CODE_RETRY_DELAY_MS,
-              maxAttempts: PAIRING_CODE_MAX_ATTEMPTS,
-            },
-          );
-          this.emitStage(simId, 'CODE_READY', digits, emitSocket);
-          const payload: PairingHandshakeResult = {
-            simId,
-            status: 'CODE_READY',
-            method: 'code',
-            code,
-            qr: null,
-            expiresAt: new Date(Date.now() + PAIRING_CODE_TTL_MS).toISOString(),
-          };
-          emitSocket?.('whatsapp:fleet:pairing', payload);
-          finish(payload);
-        } catch (err) {
-          if (isMinifiedPairingRejectionError(err) && qr) {
-            this.emitStage(simId, 'QR_FALLBACK', digits, emitSocket);
-            const fallbackPayload: PairingHandshakeResult = {
-              simId,
-              status: 'QR_FALLBACK',
-              method: 'qr',
-              code: null,
-              qr,
-              expiresAt: new Date(Date.now() + PAIRING_CODE_TTL_MS).toISOString(),
-            };
-            emitSocket?.('whatsapp:fleet:pairing', fallbackPayload);
-            finish(fallbackPayload);
-            return;
-          }
-          fail(err);
-        }
-      });
-
-      client.once('ready', () => {
-        finish({
-          simId,
-          status: 'READY',
-          method,
-          code: null,
-          qr: null,
-          expiresAt: null,
-        });
-      });
-
-      client.once('disconnected', (reason: string) => {
-        if (!qrSeen) {
-          fail(new Error(reason || 'DISCONNECTED_BEFORE_QR'));
-        }
-      });
-      client.once('auth_failure', (msg: string) => fail(new Error(msg || 'AUTH_FAILURE')));
-      client.initialize().catch(fail);
-    });
   }
 }
 

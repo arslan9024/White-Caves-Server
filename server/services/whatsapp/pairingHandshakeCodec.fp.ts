@@ -2,46 +2,94 @@
 import { maskMsisdnAeg043p } from './fleet/fleetCanonicalIndex.fp.js';
 
 export type PairingSessionStage =
+  | 'CLEANING_LOCKS'
   | 'CLEANING_AUTH'
   | 'LAUNCHING_BROWSER'
+  | 'LOADING_WA_WEB'
   | 'HANDSHAKE_INIT'
   | 'REQUESTING_CODE'
+  | 'QR_READY'
   | 'CODE_READY'
   | 'QR_FALLBACK'
   | 'AUTHENTICATED_SYNCING'
-  | 'READY';
+  | 'CONNECTED'
+  | 'READY'
+  | 'ERROR';
 
 export interface PairingStageEvent {
   readonly simId: string;
+  readonly sessionId?: string;
   readonly stage: PairingSessionStage;
+  readonly progressPct: number;
   readonly message: string;
   readonly maskedMsisdn?: string;
+  readonly qrDataUrl?: string | null;
+  readonly pairingCode?: string | null;
+  readonly retryAfterSeconds?: number | null;
+  readonly error?: string | null;
   readonly timestamp: string;
 }
 
 const STAGE_MESSAGES: Record<PairingSessionStage, string> = {
+  CLEANING_LOCKS: 'Cleaning stale Chromium session locks...',
   CLEANING_AUTH: 'Cleaning stale session auth...',
   LAUNCHING_BROWSER: 'Launching headless browser...',
+  LOADING_WA_WEB: 'Loading WhatsApp Web...',
   HANDSHAKE_INIT: 'WhatsApp Web loaded, initializing handshake...',
   REQUESTING_CODE: 'Requesting 8-digit pairing code...',
+  QR_READY: 'QR code ready — scan with WhatsApp.',
   CODE_READY: 'Pairing code ready — enter on your phone.',
   QR_FALLBACK: 'Code rejected by WhatsApp Web — switched to QR fallback.',
   AUTHENTICATED_SYNCING: 'Authenticated — syncing session...',
+  CONNECTED: 'WhatsApp session connected.',
   READY: 'WhatsApp session connected and ready.',
+  ERROR: 'WhatsApp pairing failed.',
 };
+
+const STAGE_PROGRESS: Record<PairingSessionStage, number> = {
+  CLEANING_LOCKS: 15,
+  CLEANING_AUTH: 15,
+  LAUNCHING_BROWSER: 30,
+  LOADING_WA_WEB: 50,
+  HANDSHAKE_INIT: 60,
+  REQUESTING_CODE: 70,
+  QR_READY: 85,
+  CODE_READY: 85,
+  QR_FALLBACK: 85,
+  AUTHENTICATED_SYNCING: 92,
+  CONNECTED: 100,
+  READY: 100,
+  ERROR: 0,
+};
+
+export interface BuildPairingStageOptions {
+  readonly sessionId?: string;
+  readonly qrDataUrl?: string | null;
+  readonly pairingCode?: string | null;
+  readonly retryAfterSeconds?: number | null;
+  readonly error?: string | null;
+  readonly message?: string;
+}
 
 export function buildPairingStageEvent(
   simId: string,
   stage: PairingSessionStage,
   rawPhone?: string,
-  timestamp: string = '',
+  timestamp: string = new Date().toISOString(),
+  opts?: BuildPairingStageOptions,
 ): PairingStageEvent {
   const maskedMsisdn = rawPhone ? maskMsisdnAeg043p(rawPhone) : undefined;
   return {
     simId,
+    ...(opts?.sessionId ? { sessionId: opts.sessionId } : {}),
     stage,
-    message: STAGE_MESSAGES[stage],
+    progressPct: STAGE_PROGRESS[stage],
+    message: opts?.message ?? STAGE_MESSAGES[stage],
     ...(maskedMsisdn ? { maskedMsisdn } : {}),
+    ...(opts?.qrDataUrl !== undefined ? { qrDataUrl: opts.qrDataUrl } : {}),
+    ...(opts?.pairingCode !== undefined ? { pairingCode: opts.pairingCode } : {}),
+    ...(opts?.retryAfterSeconds !== undefined ? { retryAfterSeconds: opts.retryAfterSeconds } : {}),
+    ...(opts?.error !== undefined ? { error: opts.error } : {}),
     timestamp,
   };
 }

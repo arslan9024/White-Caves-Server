@@ -36,6 +36,7 @@ import { fleetBootSemaphore } from '../services/whatsapp/fleetBootSemaphore.serv
 import { lindaMultiSimPool } from '../services/whatsapp/LindaMultiSimPoolService.js';
 import { isSimUnderReview } from '../services/whatsapp/fleet/fleetTelemetryPayload.fp.js';
 import { buildCurrentFleetEntries } from './whatsappFleetControl.fp.js';
+import { pairingSingleFlightService } from '../services/whatsapp/pairingSingleFlight.service.js';
 
 const fleetPairingService = new FleetPairingService();
 
@@ -140,32 +141,56 @@ export function createWhatsappFleetPairRouter(
     }
 
     const { digits, method, forceFreshPair } = validation.value;
-    try {
-      const io = getSocketServer()?.getIO();
-      let handshakeQrFallback: string | null = null;
-      const pairingResult = await fleetPairingService.requestPairing(canonicalSimId, async () => {
-        const handshake = await pairingHandshakeService.startHandshake({
-          simId: canonicalSimId,
-          digits,
-          method,
-          forceFreshPair,
-          emitSocket: (event, payload) => {
-            (io as unknown as { emit?: (ev: string, data: unknown) => void })?.emit?.(event, payload);
-          },
-          onPairedReady: async (pairedSimId) => {
-            const pairedIndex = parseCanonicalSimIndex(pairedSimId) ?? simIndex;
-            const registered = await fleetRolePolicyService.registerPairedSim({
-              simIndex: pairedIndex,
-              rawPhone: digits,
-            });
-            lindaMultiSimPool.clearSimErrorCooldown(registered.simId);
-            await fleetBootSemaphore.acquireAndLaunch(registered.simId, () =>
-              lindaMultiSimPool.connectAccount(registered.simId),
-            );
-            persistCanonicalReadySnapshot(registered.simId, authRoot, backupsRoot);
-            (io as unknown as { emit?: (ev: string, data: unknown) => void })?.emit?.(
-              'whatsapp:fleet:update',
-              {
+    const io = getSocketServer()?.getIO();
+    const emitSocket = (event: string, payload: unknown) => {
+      (io as unknown as { emit?: (ev: string, data: unknown) => void })?.emit?.(event, payload);
+    };
+
+    // Single-flight mutex: attach to existing active job instead of launching a second Chromium instance
+    if (pairingSingleFlightService.isActive(canonicalSimId)) {
+      const currentStatus = pairingHandshakeService.getPairingStatus(canonicalSimId);
+      res.status(202).json({
+        success: true,
+        accepted: true,
+        inProgress: true,
+        simIndex,
+        simId: canonicalSimId,
+        maskedMsisdn: maskMsisdnAeg043p(digits || canonicalSimId),
+        stage: currentStatus.stage,
+        stageHistory: currentStatus.stageHistory,
+        result: currentStatus.result,
+      });
+      return;
+    }
+
+    const initialStage = pairingHandshakeService.emitStage(
+      canonicalSimId,
+      'CLEANING_LOCKS',
+      digits,
+      emitSocket,
+    );
+
+    const jobPromise = (async () => {
+      try {
+        await fleetPairingService.requestPairing(canonicalSimId, async () => {
+          const handshake = await pairingHandshakeService.startHandshake({
+            simId: canonicalSimId,
+            digits,
+            method,
+            forceFreshPair,
+            emitSocket,
+            onPairedReady: async (pairedSimId) => {
+              const pairedIndex = parseCanonicalSimIndex(pairedSimId) ?? simIndex;
+              const registered = await fleetRolePolicyService.registerPairedSim({
+                simIndex: pairedIndex,
+                rawPhone: digits,
+              });
+              lindaMultiSimPool.clearSimErrorCooldown(registered.simId);
+              await fleetBootSemaphore.acquireAndLaunch(registered.simId, () =>
+                lindaMultiSimPool.connectAccount(registered.simId),
+              );
+              persistCanonicalReadySnapshot(registered.simId, authRoot, backupsRoot);
+              emitSocket('whatsapp:fleet:update', {
                 simIndex: registered.simIndex,
                 simId: registered.simId,
                 sessionId: registered.maskedMsisdn,
@@ -174,48 +199,35 @@ export function createWhatsappFleetPairRouter(
                 approvalStatus: registered.approvalStatus,
                 state: 'READY',
                 timestamp: new Date().toISOString(),
-              },
-            );
-            fleetTelemetryBroadcaster.emitFleetHealth(buildCurrentFleetEntries(), true);
-          },
+              });
+              fleetTelemetryBroadcaster.emitFleetHealth(buildCurrentFleetEntries(), true);
+            },
+          });
+          return handshake.code ?? null;
         });
-        if (handshake.status === 'QR_FALLBACK' && handshake.qr) {
-          handshakeQrFallback = handshake.qr;
-        }
-        return handshake.code ?? null;
-      });
-
-      if (!pairingResult.accepted) {
-        res.status(pairingResult.statusCode).json({
-          success: false,
-          error: `Pairing cooldown active. Retry after ${pairingResult.retryAfterSec}s`,
-          code: 'PAIRING_COOLDOWN',
-          retryAfterSeconds: pairingResult.retryAfterSec,
+      } catch (err) {
+        console.error(`[whatsappFleetPair] Async pair failed for ${canonicalSimId}:`, err);
+        const mapped = mapPairingError(err);
+        pairingHandshakeService.emitStage(canonicalSimId, 'ERROR', digits, emitSocket, {
+          error: mapped.message,
+          retryAfterSeconds: mapped.retryAfterSeconds ?? null,
+          message: mapped.message,
         });
-        return;
       }
+    })();
 
-      const entries = buildCurrentFleetEntries();
-      const viewModel = buildFleetViewModel(entries);
-      res.status(200).json({
-        success: true,
-        ...(handshakeQrFallback ? { ok: true, mode: 'QR_FALLBACK', qr: handshakeQrFallback } : {}),
-        simIndex,
-        simId: canonicalSimId,
-        maskedMsisdn: maskMsisdnAeg043p(digits || canonicalSimId),
-        code: pairingResult.pairingCode,
-        data: { ...pairingResult, simIndex, simId: canonicalSimId, ...viewModel },
-      });
-    } catch (err) {
-      console.error(`[whatsappFleetPair] Pair failed for ${canonicalSimId}:`, err);
-      const mapped = mapPairingError(err);
-      res.status(mapped.status).json({
-        success: false,
-        error: mapped.message,
-        code: mapped.code,
-        retryAfterSeconds: mapped.retryAfterSeconds,
-      });
-    }
+    pairingSingleFlightService.registerJob(canonicalSimId, jobPromise);
+
+    res.status(202).json({
+      success: true,
+      accepted: true,
+      inProgress: true,
+      simIndex,
+      simId: canonicalSimId,
+      maskedMsisdn: maskMsisdnAeg043p(digits || canonicalSimId),
+      stage: initialStage,
+      stageHistory: pairingSingleFlightService.getStageHistory(canonicalSimId),
+    });
   };
 
   router.post('/:simId/pair', handleFleetPairOrReconnect);

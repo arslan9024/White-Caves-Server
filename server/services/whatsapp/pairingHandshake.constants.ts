@@ -1,6 +1,10 @@
 // server/services/whatsapp/pairingHandshake.constants.ts (< 350 lines | AEG-042 & AEG-046)
 
 export const PAIRING_HANDSHAKE_TIMEOUT_MS = 90_000;
+export const PAIRING_BROWSER_LAUNCH_TIMEOUT_MS = 20_000;
+export const PAIRING_WA_WEB_LOAD_TIMEOUT_MS = 25_000;
+export const PAIRING_CODE_GEN_TIMEOUT_MS = 15_000;
+export const PAIRING_STAGE_HISTORY_LIMIT = 10;
 export const PAIRING_CODE_TTL_MS = 60_000;
 export const PAIRING_AUTH_TIMEOUT_MS = 120_000;
 export const PAIRING_PUPPETEER_TIMEOUT_MS = 60_000;

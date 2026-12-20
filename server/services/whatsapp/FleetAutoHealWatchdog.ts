@@ -71,16 +71,31 @@ const PROBE_TIMEOUT_MS = 5_000;
 export class FleetAutoHealWatchdog {
   private readonly state = new Map<string, SimAttemptState>();
   private readonly consecutiveProbeFailures = new Map<string, number>();
+  private readonly pausedSessions = new Set<string>();
   private isProbing = false;
   private timer: NodeJS.Timeout | null = null;
 
   constructor(private readonly deps: WatchdogDeps) {}
 
+  public pauseSession(sessionId: string): void {
+    this.pausedSessions.add(sessionId);
+  }
+
+  public resumeSession(sessionId: string): void {
+    this.pausedSessions.delete(sessionId);
+  }
+
+  public isSessionPaused(sessionId: string): boolean {
+    return this.pausedSessions.has(sessionId);
+  }
+
   public async probeFleetWithMutex(): Promise<void> {
     if (this.isProbing || !this.deps.probeSimHeartbeat) return;
     this.isProbing = true;
     try {
-      const entries = this.deps.getFleetEntries();
+      const entries = this.deps
+        .getFleetEntries()
+        .filter((e) => !this.pausedSessions.has(e.simId));
       const probes = entries.map((e) => ({
         simId: e.simId,
         getState: async () => ((await this.deps.probeSimHeartbeat!(e.simId)) ? 'CONNECTED' : 'DISCONNECTED'),
