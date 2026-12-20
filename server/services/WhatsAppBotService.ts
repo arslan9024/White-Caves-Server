@@ -154,6 +154,8 @@ class WhatsAppBotService {
     const lowerBody = (messageBody || '').toLowerCase().trim();
     let reply: string;
 
+    const contactPhone = process.env.COMPANY_PUBLIC_PHONE ?? 'our main desk';
+    const companyDomain = process.env.COMPANY_PUBLIC_DOMAIN ?? 'our website';
     if (
       lowerBody.includes('property') ||
       lowerBody.includes('villa') ||
@@ -165,10 +167,9 @@ class WhatsAppBotService {
       lowerBody.includes('cost') ||
       lowerBody.includes('budget')
     ) {
-      reply =
-        'We have properties across all price ranges in Dubai. Please call +971 56 361 6136 or visit whitecaves.ae for current listings and pricing.';
+      reply = `We have properties across all price ranges in Dubai. Please call ${contactPhone} or visit ${companyDomain} for current listings and pricing.`;
     } else {
-      reply = `Hello! 👋 Welcome to White Caves Real Estate. How can we help you today? Type "property" to explore listings or call +971 56 361 6136.`;
+      reply = `Hello! 👋 Welcome to White Caves Real Estate. How can we help you today? Type "property" to explore listings or call ${contactPhone}.`;
     }
 
     await this.sendMessage(senderPhone, reply);

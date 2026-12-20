@@ -148,7 +148,7 @@ router.post('/recover', async (_req: Request, res: Response) => {
     const masterEntry = buildCurrentFleetEntries().find(
       (e) => (e as { role?: string }).role?.toUpperCase() === 'MASTER',
     );
-    const structured = classifyMasterRecoveryError(err, masterEntry?.simId ?? '0056');
+    const structured = classifyMasterRecoveryError(err, masterEntry?.simId ?? 'master');
     res.status(structured.httpStatus).json({
       ok: false,
       success: false,

@@ -127,7 +127,11 @@ export function createWhatsappFleetPairRouter(
     const resolvedPhone =
       (rawBodyDigits.length >= 8 ? rawBodyDigits : undefined) ||
       matchedAccount?.phoneNumber ||
-      (simIndex === SOVEREIGN_MASTER_SIM_INDEX || rawSimId.endsWith('0056') ? masterDigits : undefined);
+      (simIndex === SOVEREIGN_MASTER_SIM_INDEX ||
+      rawSimId === 'session-master' ||
+      (masterDigits.length >= 4 && rawSimId.endsWith(masterDigits.slice(-4)))
+        ? masterDigits
+        : undefined);
 
     const validation = validatePairingPayload({
       simId: canonicalSimId,
