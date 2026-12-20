@@ -22,10 +22,17 @@ export async function promoteSimReadyState(rawId: string): Promise<PromoteSimRea
   const simId = isMaster ? 'sim-0' : sessionId;
   const updatedAt = new Date().toISOString();
 
-  if (isMaster) {
-    const masterDigits = getCanonicalMasterDigits();
-    const statusPath = path.resolve(process.cwd(), 'data', 'device-status', `${masterDigits}.json`);
-    try {
+  let previousDiskContent: string | null = null;
+  let diskMutated = false;
+  let dbMutated = false;
+  const masterDigits = isMaster ? getCanonicalMasterDigits() : '';
+  const statusPath = isMaster
+    ? path.resolve(process.cwd(), 'data', 'device-status', `${masterDigits}.json`)
+    : '';
+
+  try {
+    if (isMaster && statusPath) {
+      previousDiskContent = await fs.readFile(statusPath, 'utf8').catch(() => null);
       await fs.mkdir(path.dirname(statusPath), { recursive: true });
       await fs.writeFile(
         statusPath,
@@ -42,52 +49,96 @@ export async function promoteSimReadyState(rawId: string): Promise<PromoteSimRea
         ) + '\n',
         'utf8',
       );
-    } catch (err) {
-      console.warn(
-        `[promoteSimReadyState] Failed to write device-status for ${maskSessionIdForLog(sessionId)}:`,
-        err instanceof Error ? err.message : String(err),
-      );
+      diskMutated = true;
     }
-  }
 
-  await whatsAppFleetPersistenceService
-    .recordLifecycleEvent({
+    await whatsAppFleetPersistenceService.recordLifecycleEvent({
       sessionId,
       simId,
       eventType: 'READY',
       state: 'READY',
       reason: undefined,
       metadata: { source: 'promoteSimReadyState', deviceLinked: true },
-    })
-    .catch(() => undefined);
+    });
+    dbMutated = true;
 
-  const payload = {
-    simId,
-    sessionId,
-    status: 'READY' as const,
-    stage: 'READY' as const,
-    deviceLinked: true,
-    lastError: null,
-    updatedAt,
-  };
-
-  emitFleetSocketEvent('whatsapp:fleet:update', payload);
-  emitFleetSocketEvent('whatsapp:session:stage', payload);
-
-  try {
     const sessionDir = path.resolve(process.cwd(), '.wwebjs_auth', sessionId);
     const backupsRoot = path.resolve(process.cwd(), '.wwebjs_auth_backups');
-    snapshotSessionVault(sessionDir, backupsRoot, isMaster ? 'master' : simId);
-  } catch {
-    // Non-fatal if auth dir is not yet populated
-  }
+    const authExists = await fs
+      .access(sessionDir)
+      .then(() => true)
+      .catch(() => false);
+    if (authExists) {
+      snapshotSessionVault(sessionDir, backupsRoot, isMaster ? 'master' : simId);
+    }
 
-  return {
-    ok: true,
-    status: 'READY',
-    simId,
-    sessionId,
-    deviceLinked: true,
-    updatedAt,
-  };
+    const payload = {
+      simId,
+      sessionId,
+      status: 'READY' as const,
+      stage: 'READY' as const,
+      deviceLinked: true,
+      lastError: null,
+      updatedAt,
+    };
+
+    emitFleetSocketEvent('whatsapp:fleet:update', payload);
+    emitFleetSocketEvent('whatsapp:session:stage', payload);
+
+    return {
+      ok: true,
+      status: 'READY',
+      simId,
+      sessionId,
+      deviceLinked: true,
+      updatedAt,
+    };
+  } catch (err) {
+    const errorMsg = err instanceof Error ? err.message : String(err);
+    console.warn(
+      `[promoteSimReadyState] Atomic promotion failed for ${maskSessionIdForLog(sessionId)}, rolling back:`,
+      errorMsg,
+    );
+
+    if (diskMutated && statusPath) {
+      if (previousDiskContent !== null) {
+        await fs.writeFile(statusPath, previousDiskContent, 'utf8').catch(() => undefined);
+      } else {
+        await fs.unlink(statusPath).catch(() => undefined);
+      }
+    }
+
+    if (dbMutated) {
+      await whatsAppFleetPersistenceService
+        .recordLifecycleEvent({
+          sessionId,
+          simId,
+          eventType: 'DISCONNECTED',
+          state: 'FAILED_PROMOTION',
+          reason: errorMsg,
+          metadata: { source: 'promoteSimReadyState:rollback', deviceLinked: false },
+        })
+        .catch(() => undefined);
+    }
+
+    emitFleetSocketEvent('whatsapp:session:stage', {
+      simId,
+      sessionId,
+      status: 'FAILED_PROMOTION',
+      stage: 'FAILED_PROMOTION',
+      deviceLinked: false,
+      lastError: errorMsg,
+      updatedAt,
+    });
+
+    return {
+      ok: false,
+      status: 'FAILED_PROMOTION',
+      simId,
+      sessionId,
+      deviceLinked: false,
+      updatedAt,
+      error: errorMsg,
+    } as unknown as PromoteSimReadyResult;
+  }
 }

@@ -6,6 +6,10 @@
 import { Router, type Request, type Response } from 'express';
 import path from 'node:path';
 import { LINDA_SESSIONS_PATH } from '../config/env.js';
+import {
+  evaluateThreeWaySimTruth,
+  probeLiveSocketStateWithTimeout,
+} from '../services/whatsapp/fleet/fleetTruthProbe.fp.js';
 import { lindaMultiSimPool } from '../services/whatsapp/LindaMultiSimPoolService.js';
 import { loadPoolAccountsConfig } from '../services/whatsapp/lindaPoolAccountsConfig.js';
 import { sessionVaultService } from '../services/whatsapp/recovery/sessionVault.service.js';
@@ -87,14 +91,29 @@ router.get('/snapshot', (_req: Request, res: Response) => {
  * GET /api/whatsapp/fleet/health
  * Returns the latest masked fleet health snapshot & authoritative fleetViewModel.
  */
-router.get('/health', (_req: Request, res: Response) => {
+router.get('/health', async (_req: Request, res: Response) => {
   const entries = buildCurrentFleetEntries();
   const snapshot = fleetTelemetryBroadcaster.emitFleetHealth(entries, true);
+  const masterEntry = entries.find((e) => e.simId === 'sim-0');
+  let threeWayVerified = false;
+  if (masterEntry) {
+    const client = (lindaMultiSimPool as unknown as { getClient?: (id: string) => { getState: () => Promise<string | null> } | undefined }).getClient?.('session-master');
+    const liveState = await probeLiveSocketStateWithTimeout(
+      client ? () => client.getState() : null,
+    );
+    const truth = evaluateThreeWaySimTruth(
+      { deviceLinked: masterEntry.status === 'READY', status: masterEntry.status },
+      { status: masterEntry.status },
+      liveState,
+    );
+    threeWayVerified = truth.isTrulyReady;
+  }
   res.status(200).json({
     success: true,
     data: {
       ...snapshot,
       ...buildFleetViewModel(entries),
+      threeWayVerified,
       masterSchedule: masterScheduleGuard.getScheduleStatusSnapshot(),
       queuedInboundReplies: offHoursInboundQueueService.getQueuedCount(),
     },

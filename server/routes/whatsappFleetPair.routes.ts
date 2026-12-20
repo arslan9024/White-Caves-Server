@@ -9,6 +9,10 @@ import { Router, type Request, type Response } from 'express';
 import { loadPoolAccountsConfig, normalizePhoneDigits } from '../services/whatsapp/lindaPoolAccountsConfig.js';
 import { pairingHandshakeService } from '../services/whatsapp/pairingHandshake.service.js';
 import { promoteSimReadyState } from '../services/whatsapp/promoteSimReadyState.js';
+import {
+  evaluateThreeWaySimTruth,
+  probeLiveSocketStateWithTimeout,
+} from '../services/whatsapp/fleet/fleetTruthProbe.fp.js';
 import { mapPairingError, validatePairingPayload } from '../services/whatsapp/pairingPayload.fp.js';
 import {
   getCanonicalMasterDigits,
@@ -266,7 +270,16 @@ export function createWhatsappFleetPairRouter(
       return res.status(400).json({ success: false, error: 'simId is required' });
     }
     const result = await promoteSimReadyState(rawSimId);
-    return res.status(200).json({ success: true, data: result });
+    const client = (lindaMultiSimPool as unknown as { getClient?: (id: string) => { getState: () => Promise<string | null> } | undefined }).getClient?.(result.sessionId);
+    const liveState = await probeLiveSocketStateWithTimeout(
+      client ? () => client.getState() : null,
+    );
+    const threeWayTruth = evaluateThreeWaySimTruth(
+      { deviceLinked: result.deviceLinked, status: result.status },
+      { status: result.status },
+      liveState,
+    );
+    return res.status(200).json({ success: true, data: { ...result, threeWayTruth } });
   });
 
   return router;
