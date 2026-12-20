@@ -5,12 +5,20 @@
 #>
 param(
   [string]$TunnelId = "1c455631-5076-4685-aa69-64fed903b346",
-  [int]$Port = 5000,
-  [string]$HealthUrl = "http://127.0.0.1:5000/api/aegis/health"
+  [int]$Port = 0,
+  [string]$HealthUrl = ""
 )
 
 $ErrorActionPreference = "Continue"
 $ServerRoot = Split-Path -Parent $PSScriptRoot
+if ($Port -le 0) {
+  $manifestPath = Join-Path $ServerRoot "ports.manifest.json"
+  $manifest = Get-Content $manifestPath -Raw | ConvertFrom-Json
+  $Port = [int]$manifest.ports.server
+}
+if ([string]::IsNullOrWhiteSpace($HealthUrl)) {
+  $HealthUrl = "http://127.0.0.1:$Port/api/aegis/health"
+}
 
 function Test-PortInUse([int]$CheckPort) {
   $conn = Get-NetTCPConnection -LocalPort $CheckPort -State Listen -ErrorAction SilentlyContinue

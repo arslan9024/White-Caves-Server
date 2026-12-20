@@ -3,8 +3,13 @@
  * Launches White-Caves-Server (:5000) and Cloudflare Tunnel (1c455631-5076-4685-aa69-64fed903b346)
  * with exponential backoff restarts and single-instance port safety.
  */
+const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+
+const portsManifestPath = path.resolve(__dirname, '..', 'ports.manifest.json');
+const portsManifest = JSON.parse(fs.readFileSync(portsManifestPath, 'utf8'));
+const serverPort = String(portsManifest.ports.server);
 
 try {
   const frontendDir = path.resolve(__dirname, '..', '..', 'White-Caves-Frontend');
@@ -37,7 +42,7 @@ module.exports = {
       env: {
         NODE_ENV: 'production',
         HOST: '0.0.0.0',
-        PORT: '5000',
+        PORT: serverPort,
         CF_TUNNEL_ACTIVE: 'true',
         PUBLIC_SERVER_URL: 'https://api.whitecaves.com',
       },
