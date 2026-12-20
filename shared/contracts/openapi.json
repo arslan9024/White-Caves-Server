@@ -665,6 +665,24 @@
         "security": [{ "Bearer": [] }]
       }
     },
+    "/api/ai/agents/dispatch": {
+      "post": {
+        "summary": "Dispatch Zoe Agent Task",
+        "tags": ["AI"],
+        "operationId": "dispatchZoeAgentTaskApi",
+        "responses": { "200": { "description": "Task dispatched" } },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/api/ai/agents/telemetry": {
+      "get": {
+        "summary": "Get Zoe Agent Telemetry",
+        "tags": ["AI"],
+        "operationId": "getZoeAgentTelemetryApi",
+        "responses": { "200": { "description": "Agent telemetry" } },
+        "security": [{ "Bearer": [] }]
+      }
+    },
     "/api/aurora/monitoring/health": {
       "get": {
         "summary": "Get Aurora Technical Health Telemetry",

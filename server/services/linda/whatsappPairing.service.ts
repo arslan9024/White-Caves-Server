@@ -208,7 +208,7 @@ export class WhatsAppPairingService {
       click: (sel: string) => Promise<void>;
       waitForSelector: (sel: string, opts?: { timeout?: number }) => Promise<unknown>;
       type: (sel: string, text: string) => Promise<void>;
-      $eval: <R>(sel: string, fn: (el: Element) => R) => Promise<R>;
+      $: (sel: string) => Promise<{ evaluate: <R>(fn: (el: Element) => R) => Promise<R> } | null>;
     } }).pupPage;
 
     if (!page) {
@@ -225,9 +225,9 @@ export class WhatsAppPairingService {
 
     const codeSel = '[data-link-code]';
     await page.waitForSelector(codeSel, { timeout: 15_000 });
-    const codeHandle = await page.$(codeSel);
+    const codeHandle = await page.$(codeSel).catch(() => null);
     const rawCode = codeHandle
-      ? await codeHandle.evaluate((el) => el.getAttribute('data-link-code') || el.textContent || '')
+      ? await codeHandle.evaluate((el: Element) => el.getAttribute('data-link-code') || el.textContent || '').catch(() => '')
       : '';
     return formatPairingCodeDisplay(rawCode);
   }
