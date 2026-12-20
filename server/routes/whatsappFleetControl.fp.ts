@@ -27,14 +27,19 @@ import {
   parseCanonicalSimIndex,
 } from '../services/whatsapp/fleet/fleetCanonicalIndex.fp.js';
 import {
-  CANONICAL_SESSION_ID_REGEX,
-  CANONICAL_SIM_ID_REGEX,
   MASTER_ALIASES_LOWER,
   SOVEREIGN_MASTER_DIGITS,
   SOVEREIGN_MASTER_SIM_ID,
   SOVEREIGN_MASTER_SIM_INDEX,
 } from '../services/whatsapp/fleet/fleetRoles.constants.js';
 import { fleetRolePolicyService } from '../services/whatsapp/fleet/fleetRolePolicy.service.js';
+import { normalizeCanonicalSimSession } from '../services/whatsapp/sessionIdCodec.fp.js';
+
+const DEFAULT_COOLDOWN_FALLBACK_MS = 5 * 60_000;
+const REQUIRED_DEFAULT_SUBDIRS: ReadonlyArray<readonly [subdir: string, issueCode: string]> = [
+  ['IndexedDB', 'MISSING_INDEXED_DB'],
+  ['Local Storage', 'MISSING_LOCAL_STORAGE'],
+];
 
 export type FleetControlProtectionResult =
   | { readonly ok: true }
@@ -42,11 +47,9 @@ export type FleetControlProtectionResult =
 
 export function resolveFleetSessionId(simId: string): string {
   const trimmed = simId.trim();
-  if (CANONICAL_SIM_ID_REGEX.test(trimmed)) {
-    return `session-${trimmed}`;
-  }
-  if (CANONICAL_SESSION_ID_REGEX.test(trimmed)) {
-    return trimmed;
+  const canonicalSim = normalizeCanonicalSimSession(trimmed);
+  if (canonicalSim) {
+    return canonicalSim;
   }
 
   const masterAcc = loadPoolAccountsConfig().find(
@@ -193,77 +196,85 @@ function safeGetVaultStatus(sessionId: string) {
   }
 }
 
-export function buildCurrentFleetEntries(): FleetSimHealthEntry[] {
-  const curfew = isWithinGstCurfew();
-  const liveAccounts = lindaMultiSimPool.listPoolAccounts();
-  const entries = loadPoolAccountsConfig().map((acc) => {
-    const digits = normalizePhoneDigits(acc.phoneNumber);
-    const policy =
-      (acc.simIndex !== undefined ? fleetRolePolicyService.getPolicyBySimSync(acc.simIndex) : null) ??
-      fleetRolePolicyService.getPolicyBySimSync(acc.id) ??
-      fleetRolePolicyService.getPolicyBySimSync(acc.phoneNumber);
-    const sessionId = policy?.sessionId || acc.sessionId || `session-${digits}`;
-    const vault = safeGetVaultStatus(sessionId);
-    const generationCount = [vault.hasGolden, vault.hasPrevious, vault.hasLatest].filter(Boolean).length;
-    const inCooldown = lindaMultiSimPool.isSimInCooldown(acc.phoneNumber);
-    const live = liveAccounts.find(
-      (la) => normalizePhoneDigits(la.phoneNumber) === digits,
-    );
-    const masked = maskPhoneLast4(acc.phoneNumber);
-    const baseStatus = !inCooldown && live?.isConnected ? 'READY' : 'DISCONNECTED';
-    const status =
-      policy?.approvalStatus === 'UNDER_REVIEW'
-        ? 'UNDER_REVIEW'
-        : resolveEffectiveSimStatus(acc.phoneNumber, baseStatus);
-    const defaultMode = status === 'UNDER_REVIEW' ? 'UNDER_REVIEW' : 'STANDARD';
-    const probState = fleetProbationService.getSimState(acc.phoneNumber, defaultMode);
-    const isPrimaryMaster =
-      policy?.simIndex === SOVEREIGN_MASTER_SIM_INDEX ||
-      digits === SOVEREIGN_MASTER_DIGITS ||
-      acc.sessionId === 'session-master' ||
-      acc.id === SOVEREIGN_MASTER_SIM_ID;
-    return {
-      simId: masked,
-      maskedPhone: masked,
-      phoneE164: `+${digits}`,
-      ...(isPrimaryMaster ? { role: 'MASTER', tier: 'PRIMARY_MASTER' } : {}),
-      status,
-      cooldownUntil: inCooldown ? new Date(Date.now() + 5 * 60_000).toISOString() : null,
-      dailyOutboundCount: probState.sentToday,
-      consecutiveErrors: 0,
-      healthScore: inCooldown ? 70 : 100,
-      curfewActive: curfew.curfewActive,
-      curfewWindowGst: curfew.curfewWindowGst,
-      sentToday: probState.sentToday,
-      dailyLimit: probState.dailyLimit,
-      pacingMode: probState.pacingMode,
-      consecutiveCleanSends: probState.consecutiveCleanSends,
-      recoveryThreshold: probState.recoveryThreshold,
-      nextEligibleAtMs: curfew.curfewActive ? computeNextGstWindowOpenMs() : probState.nextEligibleAtMs,
-      vaultStatus: (() => {
-        const inspected = inspectSimVaultStatus(
-          resolveSessionRoots(path.resolve(LINDA_SESSIONS_PATH, '..')).backupRoot,
-          path.resolve(LINDA_SESSIONS_PATH, '..', QUARANTINE_DIR_NAME),
-          sessionId,
-        );
-        if (inspected.verifiedSnapshots > 0 || generationCount === 0) {
-          return inspected;
-        }
-        const latestIso = vault.latest?.createdAt ?? vault.golden?.createdAt ?? null;
-        return {
+function buildSingleFleetEntry(
+  acc: ReturnType<typeof loadPoolAccountsConfig>[number],
+  liveAccounts: ReturnType<typeof lindaMultiSimPool.listPoolAccounts>,
+  curfew: ReturnType<typeof isWithinGstCurfew>,
+  backupRoot: string,
+  quarantineRoot: string,
+): FleetSimHealthEntry & { phoneE164?: string } {
+  const digits = normalizePhoneDigits(acc.phoneNumber);
+  const policy =
+    (acc.simIndex !== undefined ? fleetRolePolicyService.getPolicyBySimSync(acc.simIndex) : null) ??
+    fleetRolePolicyService.getPolicyBySimSync(acc.id) ??
+    fleetRolePolicyService.getPolicyBySimSync(acc.phoneNumber);
+  const sessionId = policy?.sessionId || acc.sessionId || `session-${digits}`;
+  const vault = safeGetVaultStatus(sessionId);
+  const generationCount = [vault.hasGolden, vault.hasPrevious, vault.hasLatest].filter(Boolean).length;
+  const inCooldown = lindaMultiSimPool.isSimInCooldown(acc.phoneNumber);
+  const live = liveAccounts.find((la) => normalizePhoneDigits(la.phoneNumber) === digits);
+  const masked = maskPhoneLast4(acc.phoneNumber);
+  const baseStatus = !inCooldown && live?.isConnected ? 'READY' : 'DISCONNECTED';
+  const status =
+    policy?.approvalStatus === 'UNDER_REVIEW'
+      ? 'UNDER_REVIEW'
+      : resolveEffectiveSimStatus(acc.phoneNumber, baseStatus);
+  const probState = fleetProbationService.getSimState(
+    acc.phoneNumber,
+    status === 'UNDER_REVIEW' ? 'UNDER_REVIEW' : 'STANDARD',
+  );
+  const isPrimaryMaster =
+    policy?.simIndex === SOVEREIGN_MASTER_SIM_INDEX ||
+    digits === SOVEREIGN_MASTER_DIGITS ||
+    acc.sessionId === 'session-master' ||
+    acc.id === SOVEREIGN_MASTER_SIM_ID;
+  const inspected = inspectSimVaultStatus(backupRoot, quarantineRoot, sessionId);
+  const latestIso = vault.latest?.createdAt ?? vault.golden?.createdAt ?? null;
+  const vaultStatus =
+    inspected.verifiedSnapshots > 0 || generationCount === 0
+      ? inspected
+      : {
           verifiedSnapshots: generationCount,
           quarantinedCount: inspected.quarantinedCount,
           lastVerifiedAtMs: latestIso ? Date.parse(latestIso) : null,
         };
-      })(),
-      vault: {
-        lastSnapshotAt: vault.latest?.createdAt ?? vault.golden?.createdAt ?? null,
-        generationCount,
-        checksumValid: Boolean(vault.latest?.sha256 || vault.golden?.sha256),
-      },
-    };
-  });
-  const deduped = deduplicateFleetSims(entries as unknown as Array<FleetSimHealthEntry & { phoneE164?: string }>);
+
+  return {
+    simId: masked,
+    maskedPhone: masked,
+    phoneE164: `+${digits}`,
+    ...(isPrimaryMaster ? { role: 'MASTER', tier: 'PRIMARY_MASTER' } : {}),
+    status,
+    cooldownUntil: inCooldown ? new Date(Date.now() + DEFAULT_COOLDOWN_FALLBACK_MS).toISOString() : null,
+    dailyOutboundCount: probState.sentToday,
+    consecutiveErrors: 0,
+    healthScore: inCooldown ? 70 : 100,
+    curfewActive: curfew.curfewActive,
+    curfewWindowGst: curfew.curfewWindowGst,
+    sentToday: probState.sentToday,
+    dailyLimit: probState.dailyLimit,
+    pacingMode: probState.pacingMode,
+    consecutiveCleanSends: probState.consecutiveCleanSends,
+    recoveryThreshold: probState.recoveryThreshold,
+    nextEligibleAtMs: curfew.curfewActive ? computeNextGstWindowOpenMs() : probState.nextEligibleAtMs,
+    vaultStatus,
+    vault: {
+      lastSnapshotAt: latestIso,
+      generationCount,
+      checksumValid: Boolean(vault.latest?.sha256 || vault.golden?.sha256),
+    },
+  };
+}
+
+export function buildCurrentFleetEntries(): FleetSimHealthEntry[] {
+  const curfew = isWithinGstCurfew();
+  const liveAccounts = lindaMultiSimPool.listPoolAccounts();
+  const backupRoot = resolveSessionRoots(path.resolve(LINDA_SESSIONS_PATH, '..')).backupRoot;
+  const quarantineRoot = path.resolve(LINDA_SESSIONS_PATH, '..', QUARANTINE_DIR_NAME);
+  const entries = loadPoolAccountsConfig().map((acc) =>
+    buildSingleFleetEntry(acc, liveAccounts, curfew, backupRoot, quarantineRoot),
+  );
+  const deduped = deduplicateFleetSims(entries);
   return deduped.map(({ phoneE164: _dropPhoneE164, ...safe }) => safe as FleetSimHealthEntry);
 }
 
@@ -292,8 +303,9 @@ export function inspectSessionDirIssues(
   const sessionDir = path.resolve(LINDA_SESSIONS_PATH, sessionId);
   if (fs.existsSync(sessionDir)) {
     const defaultDir = path.join(sessionDir, 'Default');
-    if (!fs.existsSync(path.join(defaultDir, 'IndexedDB'))) issues.push('MISSING_INDEXED_DB');
-    if (!fs.existsSync(path.join(defaultDir, 'Local Storage'))) issues.push('MISSING_LOCAL_STORAGE');
+    for (const [subdir, issueCode] of REQUIRED_DEFAULT_SUBDIRS) {
+      if (!fs.existsSync(path.join(defaultDir, subdir))) issues.push(issueCode);
+    }
     if (fs.existsSync(path.join(sessionDir, 'SingletonLock'))) {
       issues.push('SINGLETON_LOCK_CONTAMINATION');
     }

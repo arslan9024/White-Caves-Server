@@ -34,6 +34,34 @@ export function getCanonicalMasterDigits(): string {
   return raw.length >= 7 && raw.length <= 15 ? raw : DEFAULT_MASTER_DIGITS;
 }
 
+export type SessionIdNormalizationResult =
+  | { readonly ok: true; readonly sessionId: string }
+  | { readonly ok: false; readonly code: string; readonly error: string };
+
+/**
+ * Dynamically checks whether a raw identifier is a master alias (`master`, `session-master`,
+ * `***<last4>`, or `session-***<last4>`) for the given master digits.
+ */
+export function isMasterAlias(value: string, masterDigits: string = getCanonicalMasterDigits()): boolean {
+  const lower = value.trim().toLowerCase();
+  if (lower === 'master' || lower === MASTER_SESSION_ID) return true;
+  const last4 = masterDigits.slice(-4);
+  return Boolean(last4) && (lower === `***${last4}` || lower === `session-***${last4}`);
+}
+
+/**
+ * Normalizes canonical `sim-0..N` or `session-sim-0..N` identifiers; returns `null` otherwise.
+ */
+export function normalizeCanonicalSimSession(trimmed: string): string | null {
+  if (CANONICAL_SIM_ID_REGEX.test(trimmed)) {
+    return `session-${trimmed}`;
+  }
+  if (CANONICAL_SESSION_ID_REGEX.test(trimmed)) {
+    return trimmed;
+  }
+  return null;
+}
+
 /**
  * Validates canonical WhatsApp sessionId values (`sim-0..N`, `session-sim-0..N`,
  * `session-master`, `session-<digits>`), rejecting `session-session-*` double prefixes.
@@ -43,9 +71,56 @@ export function isValidSessionId(sessionId: string): boolean {
   const trimmed = sessionId.trim();
   if (!trimmed || isDoublePrefixedSessionId(trimmed)) return false;
   if (ANY_SIM_PREFIX_RE.test(trimmed)) {
-    return CANONICAL_SIM_ID_REGEX.test(trimmed) || CANONICAL_SESSION_ID_REGEX.test(trimmed);
+    return normalizeCanonicalSimSession(trimmed) !== null;
   }
   return VALID_SESSION_ID_RE.test(trimmed);
+}
+
+/**
+ * Pure, non-throwing normalization of raw SIM/session identifiers into canonical `session-sim-<N>`
+ * or `session-<digits>` with typed status output (TURING-RETURN-STATUS-022).
+ */
+export function tryNormalizeSessionId(
+  raw: string,
+  masterDigits: string = getCanonicalMasterDigits(),
+): SessionIdNormalizationResult {
+  const trimmed = String(raw ?? '').trim();
+  if (!trimmed) {
+    return { ok: false, code: 'EMPTY_SESSION_ID', error: 'Invalid sessionId format: empty' };
+  }
+  if (isDoublePrefixedSessionId(trimmed)) {
+    return {
+      ok: false,
+      code: 'DOUBLE_PREFIX_FORBIDDEN',
+      error: 'DOUBLE_PREFIX_FORBIDDEN: session-session-* is not allowed',
+    };
+  }
+  const canonicalSim = normalizeCanonicalSimSession(trimmed);
+  if (canonicalSim) {
+    return { ok: true, sessionId: canonicalSim };
+  }
+  if (ANY_SIM_PREFIX_RE.test(trimmed)) {
+    return {
+      ok: false,
+      code: 'INVALID_SESSION_ID',
+      error: `Invalid sessionId format: ${maskSessionIdForLog(trimmed)}`,
+    };
+  }
+  if (isMasterAlias(trimmed, masterDigits)) {
+    return { ok: true, sessionId: `session-${masterDigits}` };
+  }
+  if (isValidSessionId(trimmed)) {
+    return { ok: true, sessionId: trimmed };
+  }
+  const digits = trimmed.replace(/\D/g, '');
+  if (digits.length >= 7 && digits.length <= 15) {
+    return { ok: true, sessionId: `session-${digits}` };
+  }
+  return {
+    ok: false,
+    code: 'INVALID_SESSION_ID',
+    error: `Invalid sessionId format: ${maskSessionIdForLog(trimmed)}`,
+  };
 }
 
 /**
@@ -53,34 +128,11 @@ export function isValidSessionId(sessionId: string): boolean {
  * or `session-<digits>` without truncation. Rejects `session-session-*` double-prefixing.
  */
 export function normalizeSessionId(raw: string, masterDigits: string = getCanonicalMasterDigits()): string {
-  const trimmed = String(raw ?? '').trim();
-  if (!trimmed) {
-    throw new Error('Invalid sessionId format: empty');
+  const result = tryNormalizeSessionId(raw, masterDigits);
+  if (!result.ok) {
+    throw new Error(result.error);
   }
-  if (isDoublePrefixedSessionId(trimmed)) {
-    throw new Error('DOUBLE_PREFIX_FORBIDDEN: session-session-* is not allowed');
-  }
-  if (CANONICAL_SIM_ID_REGEX.test(trimmed)) {
-    return `session-${trimmed}`;
-  }
-  if (CANONICAL_SESSION_ID_REGEX.test(trimmed)) {
-    return trimmed;
-  }
-  if (ANY_SIM_PREFIX_RE.test(trimmed)) {
-    throw new Error(`Invalid sessionId format: ${maskSessionIdForLog(trimmed)}`);
-  }
-  const lower = trimmed.toLowerCase();
-  if (lower === 'master' || lower === MASTER_SESSION_ID || lower === '***0056' || lower === 'session-***0056') {
-    return `session-${masterDigits}`;
-  }
-  if (isValidSessionId(trimmed)) {
-    return trimmed;
-  }
-  const digits = trimmed.replace(/\D/g, '');
-  if (digits.length >= 7 && digits.length <= 15) {
-    return `session-${digits}`;
-  }
-  throw new Error(`Invalid sessionId format: ${maskSessionIdForLog(trimmed)}`);
+  return result.sessionId;
 }
 
 /**
@@ -96,11 +148,9 @@ export function resolveCanonicalSimId(
   const trimmed = String(rawId ?? '').trim();
   if (!trimmed || isDoublePrefixedSessionId(trimmed)) return null;
 
-  if (CANONICAL_SIM_ID_REGEX.test(trimmed)) {
-    return `session-${trimmed}`;
-  }
-  if (CANONICAL_SESSION_ID_REGEX.test(trimmed)) {
-    return trimmed;
+  const canonicalSim = normalizeCanonicalSimSession(trimmed);
+  if (canonicalSim) {
+    return canonicalSim;
   }
   if (ANY_SIM_PREFIX_RE.test(trimmed)) {
     return null;
@@ -109,13 +159,7 @@ export function resolveCanonicalSimId(
   const hasCanonicalMaster =
     fleetSimIds.includes(SOVEREIGN_MASTER_SESSION_ID) ||
     fleetSimIds.includes(SOVEREIGN_MASTER_SIM_ID);
-  const lower = trimmed.toLowerCase();
-  if (
-    lower === 'master' ||
-    lower === MASTER_SESSION_ID ||
-    lower === '***0056' ||
-    lower === 'session-***0056'
-  ) {
+  if (isMasterAlias(trimmed, masterDigits)) {
     return hasCanonicalMaster ? SOVEREIGN_MASTER_SESSION_ID : `session-${masterDigits}`;
   }
 

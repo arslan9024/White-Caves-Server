@@ -4,10 +4,14 @@
  * AEG-042 (<350 lines, pure FP) | AEG-043-P (masked IDs only)
  */
 
-export const PROTECTED_FLEET_SUFFIXES: ReadonlySet<string> = new Set(['0056', '6136']);
+import { SOVEREIGN_MASTER_DIGITS } from './fleet/fleetRoles.constants.js';
+
+const SUFFIX_LEN = 4;
+const MASTER_SUFFIX = SOVEREIGN_MASTER_DIGITS.slice(-SUFFIX_LEN);
+
+export const PROTECTED_FLEET_SUFFIXES: ReadonlySet<string> = new Set([MASTER_SUFFIX, '6136']);
 export const PROTECTED_ROLE_TIERS: ReadonlySet<string> = new Set(['SOVEREIGN_MASTER']);
 export const SESSION_DIR_PREFIX = 'session-';
-const SUFFIX_LEN = 4;
 
 export interface ProtectedPolicySnapshot {
   simId: string;
@@ -29,24 +33,30 @@ const stripSessionPrefix = (value: string): string => {
   return norm.startsWith(SESSION_DIR_PREFIX) ? norm.slice(SESSION_DIR_PREFIX.length) : norm;
 };
 
-const hasProtectedSuffix = (value?: string | null): boolean => {
+const hasProtectedSuffix = (
+  value?: string | null,
+  protectedSuffixes: ReadonlySet<string> = PROTECTED_FLEET_SUFFIXES,
+): boolean => {
   if (!value) return false;
   const digits = value.replace(/\D/g, '');
-  if (digits.length < SUFFIX_LEN) return false;
-  return PROTECTED_FLEET_SUFFIXES.has(digits.slice(-SUFFIX_LEN));
+  return digits.length >= SUFFIX_LEN && protectedSuffixes.has(digits.slice(-SUFFIX_LEN));
 };
 
-export const isPolicyProtected = (policy: ProtectedPolicySnapshot): boolean =>
+export const isPolicyProtected = (
+  policy: ProtectedPolicySnapshot,
+  protectedSuffixes: ReadonlySet<string> = PROTECTED_FLEET_SUFFIXES,
+): boolean =>
   policy.isLocked ||
   PROTECTED_ROLE_TIERS.has(policy.roleTier) ||
-  hasProtectedSuffix(policy.maskedMsisdn);
+  hasProtectedSuffix(policy.maskedMsisdn, protectedSuffixes);
 
 export const buildProtectedTargetSet = (
   policies: readonly ProtectedPolicySnapshot[],
+  protectedSuffixes: ReadonlySet<string> = PROTECTED_FLEET_SUFFIXES,
 ): ReadonlySet<string> => {
   const protectedIds = new Set<string>();
   for (const policy of policies) {
-    if (!isPolicyProtected(policy)) continue;
+    if (!isPolicyProtected(policy, protectedSuffixes)) continue;
     for (const raw of [policy.simId, policy.sessionId, policy.maskedMsisdn]) {
       if (!raw) continue;
       protectedIds.add(normalizeId(raw));
@@ -59,11 +69,12 @@ export const buildProtectedTargetSet = (
 export const checkProtectedFleetTarget = (
   targetId: string,
   policies: readonly ProtectedPolicySnapshot[],
+  protectedSuffixes: ReadonlySet<string> = PROTECTED_FLEET_SUFFIXES,
 ): GateCheckResult => {
-  if (hasProtectedSuffix(targetId)) {
+  if (hasProtectedSuffix(targetId, protectedSuffixes)) {
     return { protected: true, reason: 'PROTECTED_MSISDN_SUFFIX' };
   }
-  const protectedIds = buildProtectedTargetSet(policies);
+  const protectedIds = buildProtectedTargetSet(policies, protectedSuffixes);
   const norm = normalizeId(targetId);
   const stripped = stripSessionPrefix(targetId);
   if (protectedIds.has(norm) || protectedIds.has(stripped)) {
