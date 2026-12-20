@@ -98,7 +98,12 @@ export function loadPoolAccountsConfig(configPath: string = getDefaultConfigPath
             hourlyLimit: Number(a.hourlyLimit || (isMaster ? 25 : 18)),
           };
         });
-        return deduplicatePoolAccountsByPhone(mapped);
+        const deduped = deduplicatePoolAccountsByPhone(mapped);
+        if (deduped.length < mapped.length) {
+          log.warn(`Auto-healing ${mapped.length - deduped.length} duplicate SIM entry(ies) in ${path.basename(configPath)}`);
+          savePoolAccountsConfig(deduped, configPath);
+        }
+        return deduped;
       }
     }
   } catch (err: unknown) {
