@@ -1,7 +1,11 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
-  "entry": ["server/index.ts", "server/routes/**/*.ts"],
-  "project": ["server/**/*.ts"],
-  "ignore": ["**/*.test.ts", "server/services/whatsapp/linda-core/imported/**"],
-  "ignoreDependencies": ["@types/*"]
+  "entry": [
+    "src/server.ts",
+    "src/index.ts",
+    "prisma/seed.ts",
+    "src/routes/**/*.ts"
+  ],
+  "project": ["src/**/*.ts"],
+  "ignore": ["**/*.test.ts", "**/*.spec.ts", "dist/**"]
 }

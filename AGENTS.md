@@ -9,3 +9,11 @@
 - **AEG-047 (Atomic Typecheck-First Gate)**: Verify DTOs/contracts before writing; run `npm run typecheck` after every single `.ts`/`.tsx` file change; split `*.types.ts` first on `>= 350`-line files; zero `@ts-ignore`/`@ts-nocheck`/unsafe `any`.
 - **AEG-051 (3-Tier Need-to-Know & Fail-Closed Allowlist Law)**: Every API endpoint/SSR loader declares `PUBLIC | INTERNAL | CONFIDENTIAL`, emits `X-Data-Classification`, and projects responses through fail-closed `*.fp.ts` allowlist DTOs. React Contexts (`AEG-003`/`AEG-041`) never gate restricted data.
 - **AEG-052 (Entity vs. Collection Cardinality & RUP Action Binding)**: Strictly distinguish single `Entity<T>` (1 DB row / singular naming) from `EntityCollection<T>` (`readonly T[]` / `Map<ID, T>` / plural naming). Unit `RUPAction` operates on 1 actor/object; batch `RUPAction` operates on a collection via pure `*.fp.ts` transforms without N+1 DB calls.
+
+<!-- AEGIS:METRICS:START -->
+**AEGIS V6.1 Live Telemetry** (generated `2026-12-20T14:14:08.884Z`)
+- **Symbols Indexed:** 16558 across 6897 files
+- **Architecture:** 798 OOP classes | 1637 FP functions | 2439 React components | 143 Prisma models
+- **AI Actors:** 266 total (12 Directors, 133 Subagents, 121 Zoe Business Assistants)
+- **RUP Triads:** 492 actions | 0 domain objects | 0 linked symbols
+<!-- AEGIS:METRICS:END -->
