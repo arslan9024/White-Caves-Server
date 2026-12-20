@@ -15,6 +15,9 @@
     ".wwebjs_auth_quarantine/**",
     "sessions/**",
     "data/**",
+    "docs/**",
+    ".agents/**",
+    "scripts/**",
     "logs/**",
     "*.log",
     "server/**/*.test.ts",
@@ -26,5 +29,5 @@
     "restart": "node -e \"process.stdout.write('\\x1Bc')\""
   },
   "signal": "SIGTERM",
-  "delay": 500
+  "delay": 1500
 }

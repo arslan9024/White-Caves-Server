@@ -91,8 +91,8 @@ export class SocketServer {
           allowedHeaders: ['Authorization', 'Content-Type', 'X-Requested-With'],
         },
         transports: ['polling', 'websocket'],
-        pingTimeout: 60_000,
-        pingInterval: 25_000,
+        pingTimeout: 20_000,
+        pingInterval: 10_000,
       });
     } catch {
       this.io = createNoopIo();
