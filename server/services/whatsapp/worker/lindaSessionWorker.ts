@@ -1,16 +1,13 @@
 import '../../../config/env.js';
-import fs from 'node:fs';
-import path from 'node:path';
 import http, { type IncomingMessage, type ServerResponse } from 'node:http';
 import { getWhatsAppEngine } from '../WhatsAppEngine.js';
 import { shutdownAllWhatsAppEngines, getAllWhatsAppEngines } from '../engine/whatsAppEngineRegistry.js';
 import type { WhatsAppEngine } from '../engine/whatsAppEngineCore.js';
-import { LINDA_SESSIONS_PATH } from '../../../config/env.js';
 import type { WhatsAppEngineConfig } from '../engine/whatsAppEngineTypes.js';
-import { sanitizeSessionLocks } from '../engine/localAuthLockSanitizer.js';
 import { getLindaWorkerPort, type WorkerEngineSnapshot } from './lindaWorkerBridge.js';
 import { masterInboxBridge } from '../masterInboxBridge.service.js';
 import { extractRpcAction, formatUnknownRpcActionError } from './lindaWorkerRpc.fp.js';
+import { autoRestoreSavedSessions } from './lindaWorkerAutoRestore.js';
 
 process.env.LINDA_WORKER_PROCESS = '1';
 
@@ -258,91 +255,8 @@ process.on('unhandledRejection', (err: any) => {
   console.error('[LindaSessionWorker] unhandledRejection:', err);
 });
 
-function isPidAlive(pid: number): boolean {
-  if (!Number.isInteger(pid) || pid <= 0) return false;
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-async function initializeWithBackoff(
-  clientId: string,
-  maxAttempts = 3,
-  baseDelayMs = 2000
-): Promise<void> {
-  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
-    if (shuttingDown) return;
-    try {
-      const engine = getWhatsAppEngine(clientId);
-      wireEngineEvents(engine);
-      await engine.initialize();
-      console.log(`[LindaSessionWorker] Auto-restored session: ${clientId}`);
-      return;
-    } catch (err: unknown) {
-      if (attempt >= maxAttempts) {
-        console.error(`[LindaSessionWorker] Failed to auto-restore ${clientId} after ${maxAttempts} attempts:`, err);
-        return;
-      }
-      const backoffMs = baseDelayMs * Math.pow(2, attempt - 1);
-      console.warn(`[LindaSessionWorker] Boot attempt ${attempt} failed for ${clientId}; retrying in ${backoffMs}ms...`);
-      await new Promise((r) => setTimeout(r, backoffMs));
-    }
-  }
-}
-
-async function autoRestoreSavedSessions(): Promise<void> {
-  const roots = [LINDA_SESSIONS_PATH, path.resolve(process.cwd(), '.wwebjs_auth')];
-  const staggerMs = Math.max(0, Number(process.env.LINDA_BOOT_STAGGER_MS ?? 12000));
-  const discovered = new Map<string, string>();
-
-  for (const root of roots) {
-    if (!fs.existsSync(root)) continue;
-    for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
-      if (!entry.isDirectory() || !entry.name.startsWith('session-')) continue;
-      const clientId = entry.name.slice('session-'.length);
-      if (!clientId || discovered.has(clientId)) continue;
-      const sessionDir = path.join(root, entry.name);
-      if (!fs.existsSync(path.join(sessionDir, 'Default'))) continue;
-      discovered.set(clientId, sessionDir);
-    }
-  }
-
-  if (discovered.size === 0) {
-    console.log('[LindaSessionWorker] No persisted LocalAuth sessions found for boot auto-restore.');
-    return;
-  }
-
-  console.log(`[LindaSessionWorker] Auto-restoring ${discovered.size} persisted LocalAuth session(s) with ${staggerMs}ms stagger...`);
-  let index = 0;
-  for (const [clientId, sessionDir] of discovered) {
-    if (shuttingDown) break;
-    const pidFile = path.join(sessionDir, 'session.pid');
-    if (fs.existsSync(pidFile)) {
-      const pid = Number(fs.readFileSync(pidFile, 'utf8').trim());
-      if (isPidAlive(pid) && pid !== process.pid) {
-        console.warn(`[LindaSessionWorker] Skipping ${clientId}: active PID ${pid} still alive.`);
-        continue;
-      }
-    }
-    const cleaned = sanitizeSessionLocks(sessionDir).filter((r) => r.deleted);
-    if (cleaned.length > 0) {
-      console.log(
-        `[LindaSessionWorker] Cleaned ${cleaned.length} stale lockfile(s) for ${clientId}: ${cleaned.map((c) => c.file).join(', ')}`
-      );
-    }
-    await initializeWithBackoff(clientId);
-    index += 1;
-    if (index < discovered.size && staggerMs > 0 && !shuttingDown) {
-      await new Promise((r) => setTimeout(r, staggerMs));
-    }
-  }
-}
-
 const port = getLindaWorkerPort();
 server.listen(port, '127.0.0.1', () => {
   console.log(`[LindaSessionWorker] Isolated WhatsApp session daemon listening on 127.0.0.1:${port} (PID ${process.pid})`);
-  void autoRestoreSavedSessions();
+  void autoRestoreSavedSessions({ isShuttingDown: () => shuttingDown, wireEngineEvents });
 });

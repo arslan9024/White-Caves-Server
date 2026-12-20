@@ -15,6 +15,7 @@ import { masterScheduleGuard } from './whatsapp/masterScheduleGuard.service.js';
 import { OffHoursQueueDrainService } from './whatsapp/offHoursQueueDrain.service.js';
 import { fleetTelemetryBroadcaster } from './whatsapp/fleet/fleetTelemetryBroadcaster.service.js';
 import { fleetRolePolicyService } from './whatsapp/fleet/fleetRolePolicy.service.js';
+import { SOVEREIGN_MASTER_SIM_ID } from './whatsapp/fleet/fleetRoles.constants.js';
 import { prisma } from '../database.js';
 
 export interface NinaMessagePayload {
@@ -311,7 +312,7 @@ export class NinaService {
 
       if (result.action === 'bot_reply' && result.replyMessage && client.isConnected()) {
         const simId = (client as unknown as { config?: { clientId?: string } }).config?.clientId;
-        const gateSim = simId && simId !== 'nina-md-primary' ? simId : 'sim-0';
+        const gateSim = simId && simId !== 'nina-md-primary' ? simId : SOVEREIGN_MASTER_SIM_ID;
         if (!(await fleetRolePolicyService.canDispatchWithFeature(gateSim, 'WARM_NURTURE_FOLLOWUP')).allowed) return;
         try {
           await client.sendMessage(msg.from, result.replyMessage);
@@ -325,7 +326,10 @@ export class NinaService {
       isConnected: () => client.isConnected(),
       sendReply: async (to, message) => {
         const simId = (client as unknown as { config?: { clientId?: string } }).config?.clientId;
-        await fleetRolePolicyService.assertCanDispatch(simId && simId !== 'nina-md-primary' ? simId : 'sim-0', 'WARM_NURTURE_FOLLOWUP');
+        await fleetRolePolicyService.assertCanDispatch(
+          simId && simId !== 'nina-md-primary' ? simId : SOVEREIGN_MASTER_SIM_ID,
+          'WARM_NURTURE_FOLLOWUP',
+        );
         await client.sendMessage(to, message);
       },
       onQueueUpdated: () => {

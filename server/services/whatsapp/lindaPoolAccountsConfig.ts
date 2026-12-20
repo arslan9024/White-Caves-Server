@@ -11,6 +11,7 @@ import { deduplicatePoolAccountsByPhone } from './lindaPoolAccountsConfig.fp.js'
 import { parseCanonicalSimIndex } from './fleet/fleetCanonicalIndex.fp.js';
 import {
   SOVEREIGN_MASTER_PHONE_E164,
+  SOVEREIGN_MASTER_SIM_ID,
   SOVEREIGN_MASTER_SIM_INDEX,
 } from './fleet/fleetRoles.constants.js';
 import type { FleetSimPolicyRecord, FleetSimRoleTier } from './fleet/fleetRoles.types.js';
@@ -61,7 +62,7 @@ export function savePoolAccountsConfig(
     const deduped = deduplicatePoolAccountsByPhone(accounts);
     const payload = {
       accounts: deduped,
-      masterAccount: deduped.find((a) => a.role === 'master')?.id || 'sim-01-master',
+      masterAccount: deduped.find((a) => a.role === 'master')?.id || SOVEREIGN_MASTER_SIM_ID,
       totalAccounts: deduped.length,
       policy: 'Multi-Role White Caves WhatsApp Pool (Master / Employee / Servant / Hunter)',
       lastUpdated: new Date().toISOString(),

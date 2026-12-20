@@ -109,10 +109,10 @@ export const kycQueryMethods = {
   
   async getKYCStats() {
     const [statusStats, riskStats, pendingCount, alertStats] = await Promise.all([
-      (KYCProfile as unknown as Record<string, (...args: unknown[]) => Promise<unknown>>).getStatsByStatus(),
-      (KYCProfile as unknown as Record<string, (...args: unknown[]) => Promise<unknown>>).getStatsByRiskCategory(),
+      (KYCProfile as unknown as Record<string, (...args: unknown[]) => Promise<Array<{ _id: string; count: number }>>>).getStatsByStatus(),
+      (KYCProfile as unknown as Record<string, (...args: unknown[]) => Promise<Array<{ _id: string; count: number }>>>).getStatsByRiskCategory(),
       KYCProfile.countDocuments({ kycStatus: { $in: ['pending', 'documents_required', 'under_review'] } }),
-      (AMLAlert as unknown as Record<string, (...args: unknown[]) => Promise<unknown>>).getAlertStats()
+      (AMLAlert as unknown as Record<string, (...args: unknown[]) => Promise<Array<{ _id: string; count: number }>>>).getAlertStats()
     ]);
     
     return {

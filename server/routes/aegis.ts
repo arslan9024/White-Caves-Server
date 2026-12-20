@@ -24,6 +24,7 @@ import { lindaMultiSimPool } from '../services/whatsapp/LindaMultiSimPoolService
 import { getOldConversationAuditStats } from '../services/nina/oldConversationAuditService.js';
 import { getGateTelemetryStats } from '../services/nina/preConversationGates.js';
 import { getLaptopHealthSnapshot } from '../services/system/laptopHealthService.js';
+import { getRuntimeReadiness } from '../bootstrap/readinessState.js';
 import { DEPARTMENTS_12 } from './aegis.constants.js';
 
 const router = Router();
@@ -139,10 +140,29 @@ const HEALTH_CACHE_TTL_MS = 10_000;
 let healthCache: { expiresAt: number; body: Record<string, unknown> } | null = null;
 
 router.get('/health', async (req: Request, res: Response) => {
+  const readiness = getRuntimeReadiness();
+  if (!readiness.socketReady) {
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(503).json({
+      status: 'starting',
+      socketReady: false,
+      port: readiness.port,
+      uptimeSec: Math.floor(process.uptime()),
+    });
+  }
+
   const now = Date.now();
   if (healthCache && healthCache.expiresAt > now) {
+    const liveUptimeSec = Math.floor(process.uptime());
     res.setHeader('Cache-Control', 'no-store');
-    return res.status(200).json(healthCache.body);
+    return res.status(200).json({
+      ...healthCache.body,
+      status: 'ready',
+      socketReady: true,
+      port: readiness.port,
+      uptimeSec: liveUptimeSec,
+      uptimeSeconds: liveUptimeSec,
+    });
   }
 
   const snapshot = await getLaptopHealthSnapshot(req);
@@ -155,8 +175,9 @@ router.get('/health', async (req: Request, res: Response) => {
   }
 
   const body: Record<string, unknown> = {
-    status: 'PASS',
-    port: Number(process.env.PORT || 5000),
+    status: 'ready',
+    socketReady: true,
+    port: readiness.port,
     uptimeSec: snapshot.uptimeSeconds,
     dbConnected: snapshot.database.status === 'CONNECTED',
     tunnelStatus: snapshot.tunnel?.viaCloudflared ? 'connected' : 'local',

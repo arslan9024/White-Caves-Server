@@ -17,7 +17,7 @@ export const parsePort = (value: string | number): number => {
   return parsed;
 };
 
-export const DEFAULT_BIND_HOST = process.env.HOST || '0.0.0.0';
+export const DEFAULT_BIND_HOST = (process.env.HOST || '').trim() || '0.0.0.0';
 
 export const detectBlockingPidOnPort = (port: number): string | null => {
   try {

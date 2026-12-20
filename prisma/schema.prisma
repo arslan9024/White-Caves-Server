@@ -3679,3 +3679,47 @@ model SecondarySaleDeal {
   @@index([stage])
   @@index([supervisorCode])
 }
+
+// ============================================================================
+// AEG-052: UNIFIED EMPLOYEE ENTITY & TRACK CARDINALITY
+// ============================================================================
+
+enum WorkforceType {
+  HUMAN
+  AI
+}
+
+enum AgentTrack {
+  EXECUTIVE_COUNCIL
+  TRACK_1_ENGINEERING
+  TRACK_2_ZOE_BUSINESS
+}
+
+enum RoleTier {
+  EXECUTIVE
+  DIRECTOR
+  MANAGER
+  ASSISTANT_MANAGER
+  SUPERVISOR
+}
+
+enum SlotStatus {
+  ACTIVE
+  VACANT
+}
+
+model Employee {
+  id             String        @id @default(auto()) @map("_id") @db.ObjectId
+  code           String        @unique
+  name           String
+  workforceType  WorkforceType
+  track          AgentTrack?
+  departmentCode String
+  roleTier       RoleTier
+  status         SlotStatus    @default(ACTIVE)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([workforceType, track, status])
+  @@index([departmentCode, roleTier])
+}

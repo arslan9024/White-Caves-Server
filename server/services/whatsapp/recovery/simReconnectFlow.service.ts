@@ -16,6 +16,9 @@ import {
   CANONICAL_BACKUPS_ROOT_DIR,
   SOVEREIGN_MASTER_SIM_INDEX,
 } from '../fleet/fleetRoles.constants.js';
+import { isReservedUnderReviewDigits } from '../fleet/fleetCanonicalIndex.fp.js';
+import { fleetRolePolicyService } from '../fleet/fleetRolePolicy.service.js';
+import { isSimUnderReview } from '../fleet/fleetTelemetryPayload.fp.js';
 import { sessionVaultService } from './sessionVault.service.js';
 import { verifyAuthBackupSnapshot } from './authBackupVerifier.fp.js';
 import { cleanSessionLocks } from './simProcessGuard.fp.js';
@@ -67,6 +70,21 @@ export class SimReconnectFlowService {
     const resolvedPhone = account?.phoneNumber ?? configured?.phoneNumber ?? null;
     const digits = normalizeDigits(resolvedPhone ?? sessionId);
     const maskedSim = maskLast4(resolvedPhone ?? bareSimId);
+
+    if (
+      isReservedUnderReviewDigits(resolvedPhone ?? simId) ||
+      isSimUnderReview(resolvedPhone ?? simId) ||
+      fleetRolePolicyService.isSimUnderReviewSync(resolvedPhone ?? bareSimId)
+    ) {
+      return {
+        simId: maskedSim,
+        mode: 'NEEDS_PAIRING',
+        status: 'DISCONNECTED',
+        locksCleaned: 0,
+        restoredFromVault: false,
+      };
+    }
+
     const authRoot = path.resolve(
       process.cwd(),
       process.env.WWEBJS_AUTH_ROOT || CANONICAL_AUTH_ROOT_DIR,
@@ -75,7 +93,14 @@ export class SimReconnectFlowService {
       process.cwd(),
       process.env.WWEBJS_BACKUPS_ROOT || CANONICAL_BACKUPS_ROOT_DIR,
     );
+    const canonicalSimIdx =
+      configured?.simIndex ??
+      account?.simIndex ??
+      (isMasterAlias ? SOVEREIGN_MASTER_SIM_INDEX : null);
+    const canonicalAuthSessionId =
+      canonicalSimIdx !== null ? `session-sim-${canonicalSimIdx}` : sessionId;
     const canonicalSessionDir = path.resolve(authRoot, sessionId);
+    const canonicalAuthSessionDir = path.resolve(authRoot, canonicalAuthSessionId);
     const legacySessionDir = path.resolve(LINDA_SESSIONS_PATH, sessionId);
 
     const pool = lindaMultiSimPool as unknown as {
@@ -89,7 +114,10 @@ export class SimReconnectFlowService {
 
     const locksCleaned =
       cleanSessionLocks(canonicalSessionDir) +
-      (legacySessionDir !== canonicalSessionDir ? cleanSessionLocks(legacySessionDir) : 0);
+      (canonicalAuthSessionDir !== canonicalSessionDir ? cleanSessionLocks(canonicalAuthSessionDir) : 0) +
+      (legacySessionDir !== canonicalSessionDir && legacySessionDir !== canonicalAuthSessionDir
+        ? cleanSessionLocks(legacySessionDir)
+        : 0);
 
     const availableBackupKeys = fs.existsSync(backupsRoot) ? fs.readdirSync(backupsRoot) : [];
     const aliasHit = resolveVaultKeyForSim({
@@ -103,7 +131,12 @@ export class SimReconnectFlowService {
     const vault = sessionVaultService.getVaultStatus(vaultLookupId);
     const phoneVault = digits ? sessionVaultService.getVaultStatus(`session-${digits}`) : null;
     const backup = verifyAuthBackupSnapshot(vaultLookupId);
-    const canonicalTarExists = fs.existsSync(path.join(backupsRoot, `${simId}.tar.gz`));
+    const canonicalTarExists =
+      fs.existsSync(path.join(backupsRoot, `${bareSimId}.tar.gz`)) ||
+      (canonicalSimIdx !== null && fs.existsSync(path.join(backupsRoot, `sim-${canonicalSimIdx}.tar.gz`)));
+    const hasCanonicalAuthDefault =
+      fs.existsSync(path.join(canonicalAuthSessionDir, 'Default')) ||
+      fs.existsSync(path.join(canonicalSessionDir, 'Default'));
     const hasValidSnapshot = Boolean(
       vault.hasLatest ||
         vault.hasPrevious ||
@@ -113,6 +146,7 @@ export class SimReconnectFlowService {
         phoneVault?.hasGolden ||
         backup.exists ||
         canonicalTarExists ||
+        hasCanonicalAuthDefault ||
         aliasHit.resolvedKey,
     );
 
@@ -136,7 +170,14 @@ export class SimReconnectFlowService {
 
     const live = lindaMultiSimPool
       .listPoolAccounts()
-      .find((la) => normalizeDigits(la.phoneNumber) === digits);
+      .find(
+        (la) =>
+          (digits && normalizeDigits(la.phoneNumber) === digits) ||
+          la.id === simId ||
+          la.id === bareSimId ||
+          la.sessionId === sessionId ||
+          la.sessionId === canonicalAuthSessionId,
+      );
 
     try {
       fleetStateBroadcaster.broadcastSnapshot('reconnect');

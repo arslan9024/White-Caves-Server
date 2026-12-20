@@ -95,7 +95,7 @@ class CampaignScheduler {
       logger.info(`Scheduling campaign "${name}" (${campaignId}) with cron: "${cronExpression}"`);
       
       // Create cron task
-      const task = (cron.schedule as unknown as Record<string, any>)(cronExpression, async () => {
+      const task = ((cron.schedule as unknown) as (...args: unknown[]) => any)(cronExpression, async () => {
         await this._executeCampaignIfReady(campaign);
       }, {
         scheduled: true,
@@ -229,7 +229,7 @@ class CampaignScheduler {
       logger.info('Scheduling daily limit reset at midnight UTC');
       
       // Run at 00:00 UTC every day
-      const resetTask = (cron.schedule as unknown as Record<string, any>)('0 0 * * *', async () => {
+      const resetTask = ((cron.schedule as unknown) as (...args: unknown[]) => any)('0 0 * * *', async () => {
         try {
           logger.info('Running daily limit reset...');
           const result = await campaignRateLimiter.resetDaily();

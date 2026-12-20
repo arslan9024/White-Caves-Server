@@ -1,18 +1,23 @@
 {
-  "watch": ["server", "prisma"],
-  "ext": "ts,js,json",
+  "watch": ["server", "shared", "prisma/schema.prisma"],
+  "ext": "ts,json,prisma",
   "ignore": [
     "dist",
     "coverage",
-    "node_modules",
+    "node_modules/**",
     "modules/**",
     ".linda-sessions*/**",
+    ".wwebjs_auth/**",
     ".wwebjs_auth*/**",
+    ".wwebjs_cache/**",
     ".wwebjs_cache*/**",
+    ".wwebjs_auth_backups/**",
+    ".wwebjs_auth_quarantine/**",
     "sessions/**",
     "data/**",
     "logs/**",
     "*.log",
+    "server/**/*.test.ts",
     "**/*.test.ts",
     "**/*.spec.ts"
   ],
@@ -21,5 +26,5 @@
     "restart": "node -e \"process.stdout.write('\\x1Bc')\""
   },
   "signal": "SIGTERM",
-  "delay": "1000"
+  "delay": 500
 }

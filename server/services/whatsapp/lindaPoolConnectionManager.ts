@@ -30,6 +30,7 @@ import { isSimUnderReview } from './fleet/fleetTelemetryPayload.fp.js';
 import { SimUnderReviewError } from './pairingHandshake.service.js';
 import { LINDA_SESSIONS_PATH } from '../../config/env.js';
 import { createLogger } from '../../utils/logger.js';
+import { waitForEngineSettlement } from './lindaPoolSettlement.js';
 
 const log = createLogger('LindaPoolConnection');
 
@@ -105,7 +106,6 @@ export class LindaPoolConnectionManager {
   public async connectAccount(idOrPhone: string) {
     const account = this.findAccount(idOrPhone);
     if (!account) throw new Error(`WhatsApp account "${maskMsisdnAeg043p(idOrPhone)}" not found in SIM pool`);
-    const engine = this.getEngineForAccount(account);
     const maskedPhone = maskMsisdnAeg043p(account.phoneNumber);
 
     if (isAccountUnderReview(account)) {
@@ -120,9 +120,10 @@ export class LindaPoolConnectionManager {
       };
     }
 
-    if (!engine.isConnected() && engine.getStatus() !== WhatsAppEngineStatus.AUTHENTICATING) {
-      const { simIndex, sessionId, sessionDir, authRoot, backupsRoot } = this.resolveAccountPaths(account);
+    const engine = this.getEngineForAccount(account);
+    const { simIndex, sessionId, sessionDir, authRoot, backupsRoot } = this.resolveAccountPaths(account);
 
+    if (!engine.isConnected() && engine.getStatus() !== WhatsAppEngineStatus.AUTHENTICATING) {
       if (!this.connectInFlight.has(sessionId)) {
         const bootPromise = (async () => {
           if (simIndex !== null) {
@@ -157,13 +158,16 @@ export class LindaPoolConnectionManager {
             return;
           }
 
+          if (
+            !engine.isConnected() &&
+            engine.getStatus() === WhatsAppEngineStatus.AUTHENTICATING &&
+            !engine.getQRCode()
+          ) {
+            await waitForEngineSettlement(engine);
+          }
+
           if (simIndex !== null && engine.isConnected()) {
-            const snap = createCanonicalSimSnapshot({
-              simIndex,
-              authRoot,
-              backupsRoot,
-              isUnderReview: false,
-            });
+            const snap = createCanonicalSimSnapshot({ simIndex, authRoot, backupsRoot, isUnderReview: false });
             if (snap.ok && snap.sha256) {
               await fleetRolePolicyService.updateSnapshotDigest(simIndex, snap.sha256).catch(() => undefined);
             }
@@ -175,6 +179,17 @@ export class LindaPoolConnectionManager {
           });
         this.connectInFlight.set(sessionId, bootPromise);
       }
+    }
+
+    const pending = this.connectInFlight.get(sessionId);
+    if (pending) {
+      await pending;
+    } else if (
+      !engine.isConnected() &&
+      engine.getStatus() === WhatsAppEngineStatus.AUTHENTICATING &&
+      !engine.getQRCode()
+    ) {
+      await waitForEngineSettlement(engine);
     }
 
     return {
@@ -295,25 +310,15 @@ export class LindaPoolConnectionManager {
     const account = this.findAccount(idOrPhone);
     if (!account) throw new Error(`WhatsApp account "${maskMsisdnAeg043p(idOrPhone)}" not found in SIM pool`);
     const maskedPhone = maskMsisdnAeg043p(account.phoneNumber);
-    if (isAccountUnderReview(account)) {
-      throw new SimUnderReviewError(maskedPhone);
-    }
-
+    if (isAccountUnderReview(account)) throw new SimUnderReviewError(maskedPhone);
     const lastReq = this.pairingCooldowns.get(account.phoneNumber) ?? 0;
     const elapsedMs = Date.now() - lastReq;
     if (elapsedMs < 60_000) {
-      const waitSec = Math.ceil((60_000 - elapsedMs) / 1000);
-      throw new Error(`Pairing code rate-limited for ${maskedPhone}. Retry in ${waitSec}s.`);
+      throw new Error(`Pairing code rate-limited for ${maskedPhone}. Retry in ${Math.ceil((60_000 - elapsedMs) / 1000)}s.`);
     }
     const engine = this.getEngineForAccount(account);
-
     if (engine.isConnected()) {
-      return {
-        phoneNumber: maskedPhone,
-        simTier: account.simTier,
-        pairingCode: '',
-        instructions: 'Device is already connected and active.',
-      };
+      return { phoneNumber: maskedPhone, simTier: account.simTier, pairingCode: '', instructions: 'Device is already connected and active.' };
     }
 
     const status = engine.getStatus();

@@ -46,7 +46,7 @@ export async function runDh2Part7ImranSync(options: {
   const limit = options.limit ?? 50;
   const speedPreset: Dh2SpeedPreset = options.speedPreset && options.speedPreset in DH2_SPEED_PRESETS ? options.speedPreset : 'balanced';
   const delayConfig = DH2_SPEED_PRESETS[speedPreset];
-  const intelService = new NinaPartnerIntelService(prisma as unknown as Record<string, any>);
+  const intelService = new NinaPartnerIntelService(prisma);
 
   let recipients: Array<{
     phone: string;
@@ -176,8 +176,6 @@ export async function runDh2Part7ImranSync(options: {
   });
 
   // Ensure all queued Part 7 leads can be dispatched within 1 hour
-  const fastMinDelayMs = Math.min(delayConfig.minDelayMs ?? 15_000, 15_000);
-  const fastMaxDelayMs = Math.min(delayConfig.maxDelayMs ?? 25_000, 25_000);
 
   const dispatchResult =
     recipients.length > 0
@@ -186,9 +184,7 @@ export async function runDh2Part7ImranSync(options: {
           dryRun,
           overrideQuietHours: Boolean(options.overrideQuietHours),
           campaignId: DH2_PART7_CAMPAIGN_ID,
-          minDelayMs: fastMinDelayMs,
-          maxDelayMs: fastMaxDelayMs,
-        } as unknown as Record<string, any>)
+        })
       : { dispatched: 0, sent: 0 };
 
   const blocker =

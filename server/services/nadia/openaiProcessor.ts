@@ -186,7 +186,7 @@ export async function processChatWithOpenAI(messages: ChatMessage[]): Promise<st
 
   // Check if tool was called
   if (responseMessage.tool_calls) {
-    messages.push(responseMessage); // Add assistant's tool call message
+    messages.push(responseMessage as unknown as ChatMessage); // Add assistant's tool call message
 
     for (const toolCall of responseMessage.tool_calls) {
       if (toolCall.function.name === 'query_properties') {
@@ -234,8 +234,8 @@ export async function processChatWithOpenAI(messages: ChatMessage[]): Promise<st
     }
 
     const secondData = (await secondResponse.json()) as OpenAIChatResponse;
-    return secondData.choices[0].message.content;
+    return secondData.choices[0].message.content ?? '';
   }
 
-  return responseMessage.content;
+  return responseMessage.content ?? '';
 }

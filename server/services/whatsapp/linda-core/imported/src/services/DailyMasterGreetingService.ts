@@ -158,7 +158,7 @@ export class DailyMasterGreetingService {
 
     this.logBot(`⏰ Scheduling Daily Master Greetings [Cron: "${this.cronSchedule}", Timezone: "${this.timezone}"]`, 'info');
 
-    this.task = (cron.schedule as unknown as Record<string, any>)(
+    this.task = ((cron.schedule as unknown) as (...args: unknown[]) => any)(
       this.cronSchedule,
       async () => {
         try {

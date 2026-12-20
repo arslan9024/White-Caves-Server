@@ -37,6 +37,13 @@ import {
 import { sanitizeDeep } from '../utils/sanitize.js';
 import logger, { requestLogPath } from '../utils/logger.js';
 import type { ServerRuntime } from './runtime.js';
+const DB_INIT_EXEMPT_HEALTH_PATHS = new Set([
+  '/api/health',
+  '/api/v1/health',
+  '/api/aegis/health',
+  '/api/v1/aegis/health',
+]);
+
 export function configureMiddleware(app: Express, runtime: ServerRuntime): void {
   const allowedCorsOrigins = buildAllowedCorsOrigins(CORS_ORIGINS, process.env.NODE_ENV);
   // Request ID — must be first so every log/response includes correlation ID
@@ -46,7 +53,7 @@ export function configureMiddleware(app: Express, runtime: ServerRuntime): void 
   app.use(piiLogScrubber);
 
   app.use(async (req: Request, _res: Response, next: NextFunction) => {
-    if (runtime.dbInitPromise && req.path !== '/api/health' && req.path !== '/api/v1/health') {
+    if (runtime.dbInitPromise && !DB_INIT_EXEMPT_HEALTH_PATHS.has(req.path)) {
       try {
         await runtime.dbInitPromise;
       } catch {

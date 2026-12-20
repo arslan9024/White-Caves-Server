@@ -4,7 +4,7 @@
  * Single Purpose: Verify AEGIS telemetry endpoints and Customer CRUD routes
  */
 
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import express from 'express';
 import request from 'supertest';
 
@@ -26,6 +26,7 @@ vi.mock('../utils/logger.js', () => ({
 
 import aegisRouter from './aegis.js';
 import v1CustomersRouter from './v1Customers.js';
+import { setRuntimeSocketReady } from '../bootstrap/readinessState.js';
 
 function createTestApp() {
   const app = express();
@@ -38,11 +39,32 @@ function createTestApp() {
 describe('AEGIS Routes — /api/aegis', () => {
   const app = createTestApp();
 
+  beforeEach(() => {
+    setRuntimeSocketReady(true, 5000);
+  });
+
   it('GET /api/aegis/health returns health status and 12 departments', async () => {
     const res = await request(app).get('/api/aegis/health');
     expect(res.status).toBe(200);
-    expect(res.body.status).toBe('PASS');
+    expect(res.body.status).toBe('ready');
+    expect(res.body.socketReady).toBe(true);
+    expect(res.body.port).toBe(5000);
+    expect(typeof res.body.uptimeSec).toBe('number');
     expect(res.body.zeroBacklogGate).toBe('VERIFIED');
+  });
+
+  it('GET /api/aegis/health returns 503 starting when socket is not ready', async () => {
+    const warmRes = await request(app).get('/api/aegis/health');
+    expect(warmRes.status).toBe(200);
+
+    setRuntimeSocketReady(false);
+    const res = await request(app).get('/api/aegis/health');
+    expect(res.status).toBe(503);
+    expect(res.headers['cache-control']).toBe('no-store');
+    expect(res.body.status).toBe('starting');
+    expect(res.body.socketReady).toBe(false);
+    expect(res.body.port).toBe(5000);
+    expect(typeof res.body.uptimeSec).toBe('number');
   });
 
   it('GET /api/aegis/telemetry returns system metrics and telemetry payload', async () => {

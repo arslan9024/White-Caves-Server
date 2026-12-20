@@ -31,6 +31,7 @@ import {
   CANONICAL_SIM_ID_REGEX,
   MASTER_ALIASES_LOWER,
   SOVEREIGN_MASTER_DIGITS,
+  SOVEREIGN_MASTER_SIM_ID,
   SOVEREIGN_MASTER_SIM_INDEX,
 } from '../services/whatsapp/fleet/fleetRoles.constants.js';
 import { fleetRolePolicyService } from '../services/whatsapp/fleet/fleetRolePolicy.service.js';
@@ -220,7 +221,7 @@ export function buildCurrentFleetEntries(): FleetSimHealthEntry[] {
       policy?.simIndex === SOVEREIGN_MASTER_SIM_INDEX ||
       digits === SOVEREIGN_MASTER_DIGITS ||
       acc.sessionId === 'session-master' ||
-      acc.id === 'sim-0';
+      acc.id === SOVEREIGN_MASTER_SIM_ID;
     return {
       simId: masked,
       maskedPhone: masked,

@@ -16,6 +16,8 @@ import { simFleetOrchestrator } from './fleet/simFleetOrchestrator.service.js';
 import type { WhatsAppEngine } from './WhatsAppEngine.js';
 import type { PoolAccountLiveStatus } from './lindaPoolTypes.js';
 import { LINDA_SESSIONS_PATH } from '../../config/env.js';
+import { parseCanonicalSimIndex, resolveCanonicalAuthDir } from './fleet/fleetCanonicalIndex.fp.js';
+import { CANONICAL_AUTH_ROOT_DIR, SOVEREIGN_MASTER_SIM_INDEX } from './fleet/fleetRoles.constants.js';
 
 export type EngineLookup = (account: PoolAccountConfig) => WhatsAppEngine;
 
@@ -30,12 +32,25 @@ export function listPoolAccountsStatus(
     process.cwd(),
     process.env.LINDA_SESSIONS_PATH || LINDA_SESSIONS_PATH || './.linda-sessions'
   );
+  const authRoot = path.resolve(
+    process.cwd(),
+    process.env.WWEBJS_AUTH_ROOT || CANONICAL_AUTH_ROOT_DIR
+  );
   return accounts.map((account) => {
     const digits = normalizePhoneDigits(account.phoneNumber);
     const engine = getEngine(account);
     const stats = engine.getStats();
     const hourlySent = rotator.getHourlyCount(account.phoneNumber);
-    const sessionDirExists = fs.existsSync(path.join(sessionsBase, `session-${digits}`));
+    const simIndex =
+      account.simIndex ??
+      parseCanonicalSimIndex(account.id) ??
+      parseCanonicalSimIndex(account.sessionId) ??
+      (isPrimaryMasterAccount(account) ? SOVEREIGN_MASTER_SIM_INDEX : null);
+    const canonicalDirExists =
+      simIndex !== null && fs.existsSync(resolveCanonicalAuthDir(authRoot, simIndex));
+    const legacyDirExists =
+      Boolean(digits) && fs.existsSync(path.join(sessionsBase, `session-${digits}`));
+    const sessionDirExists = canonicalDirExists || legacyDirExists;
     const lastSentMs = (stats as { lastMessageTimestamp?: number }).lastMessageTimestamp;
     const cooldownRemainingMs = computeSimRemainingCooldownMs(lastSentMs, DEFAULT_SIM_COOLDOWN_MS);
     const cadence = computeCadenceGapMs({ consecutiveSent: hourlySent });

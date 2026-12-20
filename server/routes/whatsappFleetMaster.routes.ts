@@ -7,7 +7,10 @@
 import { Router, type Request, type Response } from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
-import { CANONICAL_AUTH_ROOT_DIR } from '../services/whatsapp/fleet/fleetRoles.constants.js';
+import {
+  CANONICAL_AUTH_ROOT_DIR,
+  SOVEREIGN_MASTER_SIM_ID,
+} from '../services/whatsapp/fleet/fleetRoles.constants.js';
 import { resolveVaultKeyForSim } from '../services/whatsapp/recovery/vaultAliasResolver.fp.js';
 import { lindaMultiSimPool } from '../services/whatsapp/LindaMultiSimPoolService.js';
 import { fleetTelemetryBroadcaster } from '../services/whatsapp/fleet/fleetTelemetryBroadcaster.service.js';
@@ -39,7 +42,7 @@ const quarantineService = new FleetSessionQuarantineService(AUTH_ROOT, {
 });
 
 const masterRecoveryService = new FleetMasterRecoveryService({
-  masterSimId: 'sim-0',
+  masterSimId: SOVEREIGN_MASTER_SIM_ID,
   authRoot: AUTH_ROOT,
   quarantineService,
   restoreLatestSnapshot: async (simId: string) => {
@@ -107,9 +110,10 @@ const masterRecoveryService = new FleetMasterRecoveryService({
       const launchRes = await fleetBootSemaphore.acquireAndLaunch(simId, () =>
         withRecoveryTimeout(pool.connectAccount!(simId), MASTER_RECOVERY_TIMEOUT_MS),
       );
-      const res = launchRes.ok ? launchRes.value : undefined;
+      if (!launchRes.ok) return 'FAILED';
+      const res = launchRes.value;
       if (res?.isConnected || res?.status === 'READY' || res?.status === 'CONNECTED') return 'READY';
-      return 'READY';
+      return 'NEEDS_PAIRING';
     }
     const match = buildCurrentFleetEntries().find((e) => e.simId === simId || (e as { role?: string }).role?.toUpperCase() === 'MASTER');
     return match?.status === 'READY' ? 'READY' : 'NEEDS_PAIRING';
