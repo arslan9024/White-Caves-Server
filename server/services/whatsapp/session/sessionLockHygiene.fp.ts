@@ -9,6 +9,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { maskSessionIdForLog } from './masterSessionResolver.fp.js';
+import { isPidAlive } from '../chromiumLockHygiene.fp.js';
+export { isPidAlive };
 
 export const CHROMIUM_LOCK_ARTIFACTS = [
   'SingletonLock',
@@ -21,19 +23,6 @@ export interface LockCleanupResult {
   maskedId: string;
   removed: string[];
   skippedActivePid: boolean;
-}
-
-/**
- * Checks whether a numeric PID is currently alive in the OS process table.
- */
-export function isPidAlive(pid: number): boolean {
-  if (!Number.isInteger(pid) || pid <= 0) return false;
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 /**

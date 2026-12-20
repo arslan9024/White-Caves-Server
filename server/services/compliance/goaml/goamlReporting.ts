@@ -229,7 +229,7 @@ module.exports = {
     try {
       const registration = await GoAMLRegistration.findById(registrationId)
         .populate('complianceOfficerId', 'firstName lastName email phone')
-        .lean();
+        .lean<any>();
 
       if (!registration) {
         throw new Error('Registration not found');
@@ -287,7 +287,7 @@ module.exports = {
     try {
       const registration = await GoAMLRegistration.findById(registrationId)
         .select('str_filings companyName')
-        .lean();
+        .lean<any>();
 
       if (!registration) {
         throw new Error('Registration not found');

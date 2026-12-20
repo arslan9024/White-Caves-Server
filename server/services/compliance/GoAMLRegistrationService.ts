@@ -64,7 +64,7 @@ class GoAMLRegistrationService {
         companyPhone,
         companyEmail,
         complianceOfficerId,
-        complianceOfficerName: complianceOfficer.firstName + ' ' + complianceOfficer.lastName,
+        complianceOfficerName: `${(complianceOfficer as any).firstName ?? ''} ${(complianceOfficer as any).lastName ?? ''}`.trim(),
         complianceOfficerEmail: complianceOfficer.email,
         businessActivities: businessActivities || ['Real Estate Services'],
         estimatedAnnualTransactionValue: estimatedAnnualTransactionValue || 0,

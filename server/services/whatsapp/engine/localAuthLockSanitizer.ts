@@ -64,17 +64,9 @@ export function sanitizeSessionLocks(sessionDir: string): SanitizeResult[] {
   return results;
 }
 
-const WRITER_LOCK_FILE = '.linda-writer.pid';
+import { isPidAlive } from '../chromiumLockHygiene.fp.js';
 
-function isPidAlive(pid: number): boolean {
-  if (!Number.isInteger(pid) || pid <= 0) return false;
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (err: any) {
-    return err?.code === 'EPERM';
-  }
-}
+const WRITER_LOCK_FILE = '.linda-writer.pid';
 
 /**
  * Acquire an exclusive single-writer PID lock for a `session-*` directory.

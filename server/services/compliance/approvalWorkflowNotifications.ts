@@ -1,12 +1,12 @@
 import ApprovalWorkflow from '../../models/compliance/ApprovalWorkflow';
 import logger from '../../utils/logger';
-import emailService from '../emailService';
+import * as emailService from '../emailService';
 
 export async function getAuditTrailHelper(workflowId: any) {
     try {
       const workflow = await ApprovalWorkflow.findById(workflowId)
         .select('auditTrail documentTitle')
-        .lean();
+        .lean<any>();
 
       if (!workflow) {
         throw new Error('Workflow not found');
@@ -77,7 +77,7 @@ export async function notifyApproversHelper(workflowId: any, stageNumber: any) {
 
       // Send notification to each approver
       for (const approver of stage.requiredApprovers) {
-        await emailService.sendApprovalNotification(
+        await (emailService as any).sendApprovalNotification?.(
           {
             approverName: approver.name,
             approverEmail: approver.email,

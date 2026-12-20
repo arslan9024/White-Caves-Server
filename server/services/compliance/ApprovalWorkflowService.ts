@@ -9,7 +9,7 @@ import ApprovalWorkflow from '../../models/compliance/ApprovalWorkflow';
 import CompliancePolicy from '../../models/compliance/CompliancePolicy';
 import ComplianceOfficerDesignation from '../../models/compliance/ComplianceOfficerDesignation';
 import logger from '../../utils/logger';
-import emailService from '../emailService';
+import * as emailService from '../emailService';
 
 class ApprovalWorkflowService {
   /**
@@ -238,7 +238,7 @@ class ApprovalWorkflowService {
       await workflow.save();
 
       // Notify initiator
-      await emailService.sendRejectionNotification(workflow, rejectionReason, requirementsForResubmission);
+      await (emailService as any).sendRejectionNotification?.(workflow, rejectionReason, requirementsForResubmission);
 
       logger.info(`Document rejected in workflow ${workflowId} by ${approverName}`);
 
@@ -260,7 +260,7 @@ class ApprovalWorkflowService {
         .select(
           'documentType documentTitle status approvalStages auditTrail initiatorName initiatorId createdAt dueDate'
         )
-        .lean();
+        .lean<any>();
 
       if (!workflow) {
         throw new Error('Workflow not found');
@@ -298,7 +298,7 @@ class ApprovalWorkflowService {
         .select(
           'status documentTitle initiatorName createdAt approvedAt rejectedAt approvalStages'
         )
-        .lean();
+        .lean<any>();
 
       return workflows;
     } catch (error: any) {

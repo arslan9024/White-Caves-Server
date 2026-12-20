@@ -300,4 +300,4 @@ GoAMLRegistrationSchema.pre('save', function(next: any) {
   next();
 });
 
-export default mongoose.model('GoAMLRegistration', GoAMLRegistrationSchema);
+export default mongoose.model<any>('GoAMLRegistration', GoAMLRegistrationSchema);

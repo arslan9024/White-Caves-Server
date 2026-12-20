@@ -16,16 +16,7 @@ import { fleetRolePolicyService } from '../fleet/fleetRolePolicy.service.js';
 import { CANONICAL_AUTH_ROOT_DIR } from '../fleet/fleetRoles.constants.js';
 import { isSimUnderReview } from '../fleet/fleetTelemetryPayload.fp.js';
 import { loadPoolAccountsConfig } from '../lindaPoolAccountsConfig.js';
-
-function isPidAlive(pid: number): boolean {
-  if (!Number.isInteger(pid) || pid <= 0) return false;
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch {
-    return false;
-  }
-}
+import { isPidAlive } from '../chromiumLockHygiene.fp.js';
 
 export function isWorkerSessionUnderReview(clientId: string): boolean {
   if (!clientId) return false;

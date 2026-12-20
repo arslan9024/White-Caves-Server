@@ -235,4 +235,4 @@ ApprovalWorkflowSchema.pre('save', function(next: any) {
   next();
 });
 
-export default mongoose.model('ApprovalWorkflow', ApprovalWorkflowSchema);
+export default mongoose.model<any>('ApprovalWorkflow', ApprovalWorkflowSchema);
