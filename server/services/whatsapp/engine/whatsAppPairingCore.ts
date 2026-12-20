@@ -1,4 +1,5 @@
 import { sanitizePhoneNumber } from './whatsAppMessageHelpers.js';
+import { maskSessionIdForLog } from '../sessionIdCodec.fp.js';
 import { isIsolatedWorkerMode, callWorkerRpc } from '../worker/lindaWorkerBridge.js';
 
 export async function requestPairingCodeCore(engine: any, phoneNumber: string): Promise<string> {
@@ -58,6 +59,6 @@ export async function requestPairingCodeCore(engine: any, phoneNumber: string): 
   if (!code || typeof code !== 'string') {
     throw new Error(`WhatsApp did not return a valid pairing code for +${sanitizedNumber}`);
   }
-  console.log(`[WhatsAppEngine:${engine.config.clientId}] PAIRING CODE (+${sanitizedNumber}): ${code}`);
+  console.log(`[WhatsAppEngine:${maskSessionIdForLog(engine.config.clientId)}] PAIRING CODE (${maskSessionIdForLog(sanitizedNumber)}): ${code}`);
   return code;
 }

@@ -5,7 +5,7 @@ import { lindaCoBrokeResponder } from '../services/cobroke/LindaCoBrokeResponder
 import { ninaPartnerIntelService } from '../services/cobroke/NinaPartnerIntelService.js';
 
 const router = Router();
-const prisma = new PrismaClient();
+import { prisma } from '../database.js';
 
 /**
  * POST /api/cobroke/sync-google-contacts

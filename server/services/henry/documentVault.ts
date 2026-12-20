@@ -1,13 +1,13 @@
 import { createHmac } from 'node:crypto';
 import { prisma } from '../../database.js';
-import { EncryptionService, EncryptedMessage } from '../../security/encryption.service.js';
+import { getEncryptionService, type EncryptedMessage } from '../../security/encryption.service.js';
 import { AppError } from '../../middleware/errorHandler.js';
 import { createLogger } from '../../utils/logger.js';
 import { supportedDocumentTypes, isGenericDocumentType } from '../../shared/henryDocumentRegistry.js';
 import { validateGenericDocument } from './genericDocumentValidation.js';
 
 const log = createLogger('HenryVault');
-const encryption = new EncryptionService();
+const encryption = getEncryptionService();
 // AES hex encoding + base64 must fit MongoDB's 16 MB document limit.
 export const maxSourceBytes = 4 * 1024 * 1024;
 export const documentTypes = supportedDocumentTypes;

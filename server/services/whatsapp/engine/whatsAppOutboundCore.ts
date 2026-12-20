@@ -1,4 +1,5 @@
 import type { WhatsAppBroadcastResult } from './whatsAppEngineTypes.js';
+import { maskSessionIdForLog } from '../sessionIdCodec.fp.js';
 import { formatChatId } from './whatsAppMessageHelpers.js';
 import { isIsolatedWorkerMode, callWorkerRpc } from '../worker/lindaWorkerBridge.js';
 import { validateWhatsAppRecipient } from './recipientValidator.fp.js';
@@ -83,7 +84,7 @@ export async function sendMessageCore(
     const messageId: string = sent?.id?.id ?? `msg_${Date.now()}_${Math.random().toString(36).slice(2)}`;
     engine.messagesSent += 1;
     engine.emit('message_sent', { to: phoneNumber, message, messageId, timestamp: new Date() });
-    console.log(`[WhatsAppEngine:${engine.config.clientId}] → to ${phoneNumber}: ${message.substring(0, 60)}`);
+    console.log(`[WhatsAppEngine:${maskSessionIdForLog(engine.config.clientId)}] → to ${maskSessionIdForLog(phoneNumber)}: ${message.substring(0, 60)}`);
     return messageId;
   } catch (err: unknown) {
     engine.emit('message_error', err);

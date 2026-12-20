@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { createServer } from 'http';
 import logger from '../utils/logger.js';
 import { resolveServicePort } from '../../shared/contracts/networkConfig.fp.js';
@@ -18,6 +19,38 @@ export const parsePort = (value: string | number): number => {
 
 export const DEFAULT_BIND_HOST = process.env.HOST || '0.0.0.0';
 
+export const detectBlockingPidOnPort = (port: number): string | null => {
+  try {
+    if (process.platform === 'win32') {
+      const out = execFileSync('netstat', ['-ano', '-p', 'TCP'], {
+        encoding: 'utf8',
+        timeout: 1500,
+        stdio: ['ignore', 'pipe', 'ignore'],
+      });
+      const token = `:${port}`;
+      for (const line of out.split(/\r?\n/)) {
+        if (!line.includes('LISTENING') || !line.includes(token)) continue;
+        const parts = line.trim().split(/\s+/);
+        const localAddr = parts[1] ?? '';
+        const pid = parts[parts.length - 1] ?? '';
+        if (localAddr.endsWith(token) && /^\d+$/.test(pid) && pid !== '0') {
+          return pid;
+        }
+      }
+      return null;
+    }
+    const out = execFileSync('lsof', ['-ti', `tcp:${port}`, '-sTCP:LISTEN'], {
+      encoding: 'utf8',
+      timeout: 1500,
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+    const firstPid = out.split(/\r?\n/)[0]?.trim();
+    return firstPid && /^\d+$/.test(firstPid) ? firstPid : null;
+  } catch {
+    return null;
+  }
+};
+
 export const listenWithPortFallback = async (
   server: ReturnType<typeof createServer>,
   preferredPort: number,
@@ -28,7 +61,7 @@ export const listenWithPortFallback = async (
   let attempts = 0;
   let suppressedRetryLogs = 0;
 
-  return new Promise<number>((resolve: any, reject: any) => {
+  return new Promise<number>((resolve, reject) => {
     const tryListen = (port: number): void => {
       const onListening = (): void => {
         server.off('error', onError);
@@ -63,6 +96,16 @@ export const listenWithPortFallback = async (
           }
           tryListen(nextPort);
           return;
+        }
+
+        if (error.code === 'EADDRINUSE') {
+          const blockingPid = detectBlockingPidOnPort(port);
+          const pidHint = blockingPid
+            ? `Blocking PID: ${blockingPid} (stop it with: Stop-Process -Id ${blockingPid} -Force)`
+            : 'Run `netstat -ano | findstr :' + port + '` to inspect the blocking process';
+          logger.error(
+            `Canonical port :${port} is already in use — failing fast to prevent split-brain routing. ${pidHint}`
+          );
         }
 
         reject(error);

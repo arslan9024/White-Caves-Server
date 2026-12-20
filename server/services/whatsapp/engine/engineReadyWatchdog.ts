@@ -3,6 +3,8 @@
  * whatsapp-web.js sometimes never fires 'ready' (slow chat sync / WA Web updates),
  * which leaves the engine stuck in AUTHENTICATING. This promotes it to READY.
  */
+import { maskSessionIdForLog } from '../sessionIdCodec.fp.js';
+
 export interface ReadyWatchdogOptions {
   clientId: string;
   getClient: () => any;
@@ -28,7 +30,7 @@ export function startReadyWatchdog(opts: ReadyWatchdogOptions): () => void {
       const state = await client.getState?.().catch(() => null);
       if (stopped || opts.isReady()) return stop();
       if (client.info?.wid || state === 'CONNECTED') {
-        console.log(`[WhatsAppEngine:${opts.clientId}] Watchdog promoted AUTHENTICATING -> READY (state=${state ?? 'wid'})`);
+        console.log(`[WhatsAppEngine:${maskSessionIdForLog(opts.clientId)}] Watchdog promoted AUTHENTICATING -> READY (state=${state ?? 'wid'})`);
         stop();
         opts.onReady();
         return;
@@ -38,7 +40,7 @@ export function startReadyWatchdog(opts: ReadyWatchdogOptions): () => void {
     }
     if (stopped) return;
     if (Date.now() - startedAt >= timeoutMs) {
-      console.warn(`[WhatsAppEngine:${opts.clientId}] Watchdog timeout after ${timeoutMs / 1000}s in AUTHENTICATING — restarting client`);
+      console.warn(`[WhatsAppEngine:${maskSessionIdForLog(opts.clientId)}] Watchdog timeout after ${timeoutMs / 1000}s in AUTHENTICATING — restarting client`);
       stop();
       opts.onTimeout();
     }

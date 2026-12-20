@@ -5,7 +5,7 @@
  */
 
 import { PrismaClient } from '@prisma/client';
-const prisma = new PrismaClient();
+import { prisma } from '../../database.js';
 import { createLogger } from '../../utils/logger.js';
 import {
   aggregateFunnelMetrics,

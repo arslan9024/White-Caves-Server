@@ -20,14 +20,18 @@ export interface KeyPair {
 const ALGORITHM = 'aes-256-gcm';
 const KEY_LENGTH = 32; // 256 bits
 const IV_LENGTH = 16; // 128 bits
-const TAG_LENGTH = 16; // 128 bits
+let encryptionServiceInitialized = false;
+let encryptionServiceSingleton: EncryptionService | null = null;
 
 export class EncryptionService {
   private userKeys: Map<string, KeyPair[]> = new Map();
   private conversationKeys: Map<string, string> = new Map(); // conversationId -> symmetric key
 
   constructor() {
-    logger.info('Encryption service initialized');
+    if (!encryptionServiceInitialized) {
+      encryptionServiceInitialized = true;
+      logger.info('Encryption service initialized');
+    }
   }
 
   /**
@@ -229,16 +233,9 @@ export class EncryptionService {
     }
   }
 
-  /**
-   * Generate hash of data
-   */
   public hashData(data: string, algorithm: string = 'sha256'): string {
     return crypto.createHash(algorithm).update(data).digest('hex');
   }
-
-  /**
-   * Generate secure random token
-   */
   public generateSecureToken(length: number = 32): string {
     return crypto.randomBytes(length).toString('hex');
   }
@@ -257,17 +254,10 @@ export class EncryptionService {
     };
   }
 
-  /**
-   * Encrypt file with stream cipher
-   */
-  public encryptFile(filePath: string, outputPath: string, key: string): void {
+  public encryptFile(filePath: string, outputPath: string, _key: string): void {
     logger.info(`Encrypting file: ${filePath} to ${outputPath}`);
   }
-
-  /**
-   * Decrypt file with stream cipher
-   */
-  public decryptFile(filePath: string, outputPath: string, key: string): void {
+  public decryptFile(filePath: string, outputPath: string, _key: string): void {
     logger.info(`Decrypting file: ${filePath} to ${outputPath}`);
   }
 
@@ -342,6 +332,13 @@ export class EncryptionService {
 
     logger.info('Encryption service cleanup completed');
   }
+}
+
+export function getEncryptionService(): EncryptionService {
+  if (!encryptionServiceSingleton) {
+    encryptionServiceSingleton = new EncryptionService();
+  }
+  return encryptionServiceSingleton;
 }
 
 export default EncryptionService;

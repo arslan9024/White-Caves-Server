@@ -4,7 +4,7 @@ import { InterviewSlotsHelper } from './interview/interviewSlots.js';
 import { InterviewMessagingHelper } from './interview/interviewMessaging.js';
 import { InterviewActionsHelper } from './interview/interviewActions.js';
 
-const prisma = new PrismaClient();
+import { prisma } from '../database.js';
 
 export class InterviewSchedulingService extends InterviewSlotsHelper {
   static async createInterviewSession(candidateId: any, jobId: any, interviewerIds: any, slotOptions: any) {

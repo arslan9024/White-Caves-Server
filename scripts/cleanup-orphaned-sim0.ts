@@ -1,0 +1,121 @@
+/**
+ * ============================================================================
+ * AEGIS V6.0 — ORPHANED `sim-0` QUARANTINE & CLEANUP SCRIPT
+ * ============================================================================
+ * Run dry-run first:  npx tsx scripts/cleanup-orphaned-sim0.ts
+ * Execute cleanup:    npx tsx scripts/cleanup-orphaned-sim0.ts --apply
+ *
+ * Rules Enforced:
+ *  - AEG-042   : Strictly < 350 lines, 12-Way separation (constants + fp + runner)
+ *  - AEG-043-P : Never logs full MSISDNs (masks all phone numbers to ***XXXX)
+ *  - Guardrail : Never touches SIM ***6136 (UNDER_REVIEW) or Master ***0056
+ *  - Safety    : Quarantines orphaned .wwebjs_auth dirs instead of hard rmSync
+ * ============================================================================
+ */
+
+import fs from 'node:fs';
+import path from 'node:path';
+import dotenv from 'dotenv';
+import { PrismaClient } from '@prisma/client';
+import { QUARANTINE_DIR_NAME } from '../server/services/whatsapp/sessionVaultIntegrity.fp.js';
+import {
+  APPLY_FLAG,
+  AUTH_BASE_DIR_NAME,
+  SECRETS_ENV_RELATIVE_PATH,
+} from './cleanupOrphanedSim0.constants.js';
+import {
+  isOrphanedAuthDirName,
+  isOrphanedSessionRecord,
+  isProtectedSessionRecord,
+  maskPhone,
+} from './cleanupOrphanedSim0.fp.js';
+
+if (!process.env.DATABASE_URL) {
+  dotenv.config({ path: path.resolve(process.cwd(), SECRETS_ENV_RELATIVE_PATH) });
+}
+
+async function run(): Promise<void> {
+  const apply = process.argv.includes(APPLY_FLAG);
+  const prisma = new PrismaClient();
+  const authBaseDir = path.resolve(process.cwd(), AUTH_BASE_DIR_NAME);
+  const quarantineDir = path.resolve(process.cwd(), QUARANTINE_DIR_NAME);
+
+  console.log(`[sim0-cleanup] Mode: ${apply ? 'APPLY (LIVE)' : 'DRY-RUN (READ-ONLY)'}`);
+
+  try {
+    const sessions = await prisma.whatsAppFleetSession.findMany({
+      select: {
+        id: true,
+        simId: true,
+        sessionId: true,
+        state: true,
+        authDirPath: true,
+        sim: {
+          select: {
+            simId: true,
+            phoneE164: true,
+          },
+        },
+      },
+    });
+
+    const protectedSessionIds = new Set(
+      sessions
+        .filter(isProtectedSessionRecord)
+        .map((s) => s.sessionId.trim().toLowerCase()),
+    );
+
+    const orphaned = sessions.filter(isOrphanedSessionRecord);
+    console.log(
+      `[sim0-cleanup] Scanned ${sessions.length} DB session(s); found ${orphaned.length} orphaned.`,
+    );
+
+    for (const record of orphaned) {
+      const masked = maskPhone(record.sim?.phoneE164);
+      console.log(
+        `  -> Target DB Record: id=${record.id} simId="${record.simId}" sessionId="${record.sessionId}" phone=${masked} state=${record.state}`,
+      );
+
+      if (apply) {
+        const deletedEvents = await prisma.whatsAppSessionEventLog.deleteMany({
+          where: { sessionId: record.sessionId },
+        });
+        await prisma.whatsAppFleetSession.delete({ where: { id: record.id } });
+        console.log(
+          `     [DELETED] Removed DB record ${record.id} and ${deletedEvents.count} event log(s)`,
+        );
+      }
+    }
+
+    let orphanedDirCount = 0;
+    if (fs.existsSync(authBaseDir)) {
+      const entries = fs.readdirSync(authBaseDir, { withFileTypes: true });
+      for (const entry of entries) {
+        if (!entry.isDirectory()) continue;
+        if (!isOrphanedAuthDirName(entry.name, protectedSessionIds)) continue;
+
+        orphanedDirCount += 1;
+        const sourcePath = path.join(authBaseDir, entry.name);
+        const targetPath = path.join(quarantineDir, `${entry.name}-${Date.now()}`);
+        console.log(`  -> Target Auth Dir: ${entry.name} -> ${QUARANTINE_DIR_NAME}/`);
+
+        if (apply) {
+          fs.mkdirSync(quarantineDir, { recursive: true });
+          fs.renameSync(sourcePath, targetPath);
+          console.log(`     [QUARANTINED] Moved ${entry.name} to ${path.basename(targetPath)}`);
+        }
+      }
+    }
+
+    if (!apply && (orphaned.length > 0 || orphanedDirCount > 0)) {
+      console.log(`\n[sim0-cleanup] Re-run with \`${APPLY_FLAG}\` to execute cleanup.`);
+    }
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
+run().catch((err: unknown) => {
+  console.error('[sim0-cleanup] Fatal error:', err instanceof Error ? err.message : String(err));
+  process.exit(1);
+});

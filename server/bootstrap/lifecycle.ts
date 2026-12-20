@@ -39,7 +39,8 @@ import { PREFERRED_PORT, parsePort, listenWithPortFallback } from './listener.js
 const startServer = async (app: Express, runtime: ServerRuntime) => {
   // Bind HTTP + Socket.io port immediately so Vite proxy never hits ECONNREFUSED during DB TLS warmup
   const preferredPort = parsePort(PREFERRED_PORT);
-  const allowPortFallback = process.env.NODE_ENV === 'development' && !process.env.API_PORT;
+  // Enforce canonical port (:5000 per ports.manifest.json) — fail fast unless explicitly opted in
+  const allowPortFallback = process.env.ALLOW_PORT_FALLBACK === 'true';
 
   const httpServer = createServer(app);
   const socketServer = createSocketServer(httpServer);
@@ -238,6 +239,7 @@ export function startApplication(app: Express, runtime: ServerRuntime): void {
       runtime.httpServer.close(() => {
         logger.info('HTTP server closed — no new connections');
       });
+      runtime.httpServer.closeAllConnections?.();
     }
     // 2. Preserve isolated WhatsApp session daemon across nodemon restarts, or
     // cleanly flush Chromium IndexedDB/LocalStorage via client.destroy() in-process.

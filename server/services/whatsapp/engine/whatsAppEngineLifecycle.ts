@@ -6,6 +6,7 @@ import { fleetStateBroadcaster } from '../fleetStateBroadcaster.service.js';
 import { campaignTelemetryCollector } from '../campaignTelemetryCollector.service.js';
 import { isDncOptOutKeyword } from '../campaignGuardrails.fp.js';
 import { whatsAppFleetPersistenceService } from '../WhatsAppFleetPersistenceService.js';
+import { maskSessionIdForLog } from '../sessionIdCodec.fp.js';
 
 export async function getConversationsHelper(engine: any): Promise<WhatsAppChatSummary[]> {
     if (isIsolatedWorkerMode()) {
@@ -100,7 +101,7 @@ export async function disconnectHelper(engine: any): Promise<void> {
         ]);
       }
     } catch (err: any) {
-      console.warn(`[WhatsAppEngine:${engine.config.clientId}] Error during destroy:`, err);
+      console.warn(`[WhatsAppEngine:${maskSessionIdForLog(engine.config.clientId)}] Error during destroy:`, err);
     }
     engine.setStatus(WhatsAppEngineStatus.DISCONNECTED);
     engine.sessionActive = false;
@@ -115,11 +116,11 @@ export async function disconnectHelper(engine: any): Promise<void> {
       authDirPath: engine.config?.sessionPath ?? '',
       reason: 'manual',
     }).catch(() => undefined);
-    console.log(`[WhatsAppEngine:${engine.config.clientId}] Client disconnected`);
+    console.log(`[WhatsAppEngine:${maskSessionIdForLog(engine.config.clientId)}] Client disconnected`);
   }
 export function setStatusHelper(engine: any, newStatus: WhatsAppEngineStatus): void {
     if (engine.status !== newStatus) {
-      console.log(`[WhatsAppEngine:${engine.config.clientId}] Status: ${engine.status} → ${newStatus}`);
+      console.log(`[WhatsAppEngine:${maskSessionIdForLog(engine.config.clientId)}] Status: ${engine.status} → ${newStatus}`);
       engine.status = newStatus;
       engine.emit('status_changed', newStatus);
 
@@ -160,7 +161,7 @@ export function setStatusHelper(engine: any, newStatus: WhatsAppEngineStatus): v
         });
         fleetStateBroadcaster.broadcastSnapshot(`status:${newStatus}`);
       } catch (err: any) {
-        console.warn(`[WhatsAppEngine:${engine.config.clientId}] Socket broadcast omitted:`, err);
+        console.warn(`[WhatsAppEngine:${maskSessionIdForLog(engine.config.clientId)}] Socket broadcast omitted:`, err);
       }
     }
   }

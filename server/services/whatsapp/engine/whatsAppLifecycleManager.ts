@@ -6,6 +6,7 @@ import {
   acquireSessionWriterLock,
   sanitizeSessionLocks,
 } from './localAuthLockSanitizer.js';
+import { isValidSessionId, maskSessionIdForLog } from '../sessionIdCodec.fp.js';
 
 export interface WhatsAppInitOptions {
   clientId: string;
@@ -59,8 +60,12 @@ export async function initializeWhatsAppClient(
   setupListeners: (client: any) => void,
   onClientCreated?: (client: any) => void
 ): Promise<any> {
+  const maskedClientId = maskSessionIdForLog(config.clientId);
+  if (!isValidSessionId(config.clientId)) {
+    throw new Error(`[WhatsAppEngine:${maskedClientId}] Invalid session ID — refusing to spawn Puppeteer`);
+  }
   setStatus('AUTHENTICATING' as WhatsAppEngineStatus);
-  console.log(`[WhatsAppEngine] Initializing WhatsApp LocalAuth client for ${config.clientId}...`);
+  console.log(`[WhatsAppEngine] Initializing WhatsApp LocalAuth client for ${maskedClientId}...`);
   console.log(`[WhatsAppEngine] Session path: ${config.sessionPath}`);
 
   const wwjs = await import('whatsapp-web.js');
@@ -80,13 +85,13 @@ export async function initializeWhatsAppClient(
     const cleaned = lockResults.filter((r: any) => r.deleted);
     if (cleaned.length > 0) {
       console.log(
-        `[WhatsAppEngine:${config.clientId}] Cleaned stale lock files: ${cleaned.map((c: any) => c.file).join(', ')}`
+        `[WhatsAppEngine:${maskedClientId}] Cleaned stale lock files: ${cleaned.map((c: any) => c.file).join(', ')}`
       );
     }
     const activeLocks = lockResults.filter((r: any) => r.existed && !r.deleted && r.error);
     if (activeLocks.length > 0) {
       console.warn(
-        `[WhatsAppEngine:${config.clientId}] Active Chromium lock detected (${activeLocks.map((l: any) => l.file).join(', ')}), waiting 750ms before retry...`
+        `[WhatsAppEngine:${maskedClientId}] Active Chromium lock detected (${activeLocks.map((l: any) => l.file).join(', ')}), waiting 750ms before retry...`
       );
       await new Promise((resolve: any) => setTimeout(resolve, 750));
       sanitizeSessionLocks(sessionDir);
@@ -162,11 +167,11 @@ export async function initializeWhatsAppClient(
 
   // Attach Puppeteer page crash & browser disconnect listeners for immediate fault visibility
   client.pupPage?.on?.('crash', () => {
-    console.error(`[WhatsAppEngine:${config.clientId}] Puppeteer page crashed — triggering disconnected`);
+    console.error(`[WhatsAppEngine:${maskedClientId}] Puppeteer page crashed — triggering disconnected`);
     client.emit?.('disconnected', 'PUPPETEER_PAGE_CRASH');
   });
   client.pupBrowser?.on?.('disconnected', () => {
-    console.warn(`[WhatsAppEngine:${config.clientId}] Puppeteer browser disconnected`);
+    console.warn(`[WhatsAppEngine:${maskedClientId}] Puppeteer browser disconnected`);
   });
 
   return client;

@@ -14,6 +14,7 @@ import {
   type PairingArtifactState,
 } from './pairingQrAndCodeTracker.fp.js';
 import { wireWhatsAppEngineEvents } from './whatsAppEngineEventWiring.js';
+import { maskSessionIdForLog } from '../sessionIdCodec.fp.js';
 import {
   LINDA_SESSIONS_PATH,
   LINDA_HEADLESS,
@@ -134,7 +135,7 @@ export class WhatsAppEngine extends EventEmitter implements WhatsAppEngineCore {
     try {
       persistAuthBackupSnapshot(this.config.clientId, this.config.sessionPath);
     } catch (err) {
-      console.warn(`[WhatsAppEngine:${this.config.clientId}] Auth backup snapshot skipped:`, err);
+      console.warn(`[WhatsAppEngine:${maskSessionIdForLog(this.config.clientId)}] Auth backup snapshot skipped:`, err);
     }
     this.emit('ready');
     try {
@@ -191,7 +192,7 @@ export class WhatsAppEngine extends EventEmitter implements WhatsAppEngineCore {
       } catch (error: any) {
         this.clientAuthenticated = false;
         this.setStatus(WhatsAppEngineStatus.ERROR);
-        console.error(`[WhatsAppEngine] Initialization failed for ${this.config.clientId}:`, error);
+        console.error(`[WhatsAppEngine] Initialization failed for ${maskSessionIdForLog(this.config.clientId)}:`, error);
         this.emit('error', error);
         if (this.config.autoRestart && !this.isShuttingDown && this.reconnectAttempts < this.config.maxReconnectAttempts) {
           void this.attemptReconnect();
@@ -319,11 +320,11 @@ export class WhatsAppEngine extends EventEmitter implements WhatsAppEngineCore {
         const errMsg = err instanceof Error ? err.message : String(err);
         fleetCircuitBreaker.recordFailure(this.config.clientId);
         fleetErrorRing.record(this.config.clientId, errMsg);
-        console.error(`[WhatsAppEngine:${this.config.clientId}] Reconnection failed:`, errMsg);
+        console.error(`[WhatsAppEngine:${maskSessionIdForLog(this.config.clientId)}] Reconnection failed:`, errMsg);
         const classified = classifyPairingFailure(errMsg);
         if (classified.shouldHaltReconnect) {
           console.warn(
-            `[WhatsAppEngine:${this.config.clientId}] ${classified.kind} detected — halting reconnect loop (fail-fast).`
+            `[WhatsAppEngine:${maskSessionIdForLog(this.config.clientId)}] ${classified.kind} detected — halting reconnect loop (fail-fast).`
           );
           this.setStatus(classified.targetStatus);
           return;

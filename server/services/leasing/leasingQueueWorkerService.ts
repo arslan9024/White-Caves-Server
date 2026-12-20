@@ -159,6 +159,7 @@ export async function processDueQueueBatch(limit = 25, dbOverride?: any) {
   const failedIds: string[] = [];
   const suppressedIds: string[] = [];
   const offlineSimCounts = new Map<string, number>();
+  const backoffUpdatedSims = new Set<string>();
 
   for (const item of items) {
     const payload = (item.payload || {}) as Record<string, any>;
@@ -235,6 +236,7 @@ export async function processDueQueueBatch(limit = 25, dbOverride?: any) {
         consecutiveOffline,
         nextRetryAt: nowMs + delayMs,
       });
+      backoffUpdatedSims.add(senderSimPhone);
       offlineSimCounts.set(senderSimPhone, (offlineSimCounts.get(senderSimPhone) || 0) + 1);
       continue;
     }
@@ -273,6 +275,7 @@ export async function processDueQueueBatch(limit = 25, dbOverride?: any) {
   }
 
   for (const [simPhone, count] of offlineSimCounts.entries()) {
+    if (!backoffUpdatedSims.has(simPhone)) continue;
     const entry = simBackoffMap.get(simPhone);
     const waitSec = entry ? Math.max(0, Math.round((entry.nextRetryAt - nowMs) / 1000)) : 60;
     log.warn(`SIM ${maskSimPhone(simPhone)} offline — deferred ${count} item(s), next check in ${waitSec}s.`);

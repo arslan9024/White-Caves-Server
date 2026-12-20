@@ -96,9 +96,16 @@ function isUniqueConstraintError(err: unknown): boolean {
 export class WhatsAppFleetPersistenceService {
   private readonly injectedClient: FleetPersistencePrismaLike | null | undefined;
   private readonly heartbeatCache = new Map<string, HeartbeatCacheEntry>();
+  private writeQueue: Promise<unknown> = Promise.resolve();
 
   constructor(prismaClient?: FleetPersistencePrismaLike | null) {
     this.injectedClient = prismaClient;
+  }
+
+  private enqueueWrite<T>(task: () => Promise<T>): Promise<T> {
+    const run = this.writeQueue.then(task, task);
+    this.writeQueue = run.then(() => undefined, () => undefined);
+    return run;
   }
 
   private getClient(): FleetPersistencePrismaLike | null {
@@ -132,25 +139,27 @@ export class WhatsAppFleetPersistenceService {
     updateData: Record<string, unknown>,
     createData: Record<string, unknown>,
   ): Promise<FleetSessionRecord> {
-    const cleanUpdate = { ...updateData };
-    if (!keys.authDirPath) delete cleanUpdate.authDirPath;
-    const applyUpdate = (rec: FleetSessionRecord) =>
-      client.whatsAppFleetSession.update({
-        where: rec.id ? { id: rec.id } : { sessionId: rec.sessionId },
-        data: cleanUpdate,
-      });
+    return this.enqueueWrite(async () => {
+      const cleanUpdate = { ...updateData };
+      if (!keys.authDirPath) delete cleanUpdate.authDirPath;
+      const applyUpdate = (rec: FleetSessionRecord) =>
+        client.whatsAppFleetSession.update({
+          where: rec.id ? { id: rec.id } : { sessionId: rec.sessionId },
+          data: cleanUpdate,
+        });
 
-    const existing = await this.findSessionByKeys(client, keys.sessionId, keys.simId);
-    if (existing) return applyUpdate(existing);
+      const existing = await this.findSessionByKeys(client, keys.sessionId, keys.simId);
+      if (existing) return applyUpdate(existing);
 
-    try {
-      return await client.whatsAppFleetSession.create({ data: createData });
-    } catch (err) {
-      if (!isUniqueConstraintError(err)) throw err;
-      const raced = await this.findSessionByKeys(client, keys.sessionId, keys.simId);
-      if (!raced) throw err;
-      return applyUpdate(raced);
-    }
+      try {
+        return await client.whatsAppFleetSession.create({ data: createData });
+      } catch (err) {
+        if (!isUniqueConstraintError(err)) throw err;
+        const raced = await this.findSessionByKeys(client, keys.sessionId, keys.simId);
+        if (!raced) throw err;
+        return applyUpdate(raced);
+      }
+    });
   }
 
   public async hydrateSessionMetadata(sessionId: string): Promise<HydratedFleetSession | null> {

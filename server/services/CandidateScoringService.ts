@@ -5,7 +5,7 @@ import { WhatsAppMessage, WhatsAppContact } from '../lib/database.js';
 import { SCORE_THRESHOLDS, SCREENING_STATUS } from '../constants/ScoreLevels.js';
 import { normalizeCandidateScore } from './recruitmentRecordMapper.js';
 
-const prisma = new PrismaClient();
+import { prisma } from '../database.js';
 import { calculateSkillsScore, calculateExperienceScore, calculateEducationScore, calculateCulturalFitScore, calculateLocationMatchScore, determineScreeningStatus, generateFeedback } from './candidateScoring/scoringFactors.js';
 
 /**

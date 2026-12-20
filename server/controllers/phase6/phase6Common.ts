@@ -6,14 +6,14 @@ import { Request, Response, NextFunction } from 'express';
 import MessageQueueService from '../../queue/queue.service.js';
 import AnalyticsService from '../../analytics/analytics.service.js';
 import NotificationService from '../../notifications/notification.service.js';
-import EncryptionService from '../../security/encryption.service.js';
+import { getEncryptionService } from '../../security/encryption.service.js';
 import PresenceAndSyncService from '../../presence/presence.service.js';
 
 // Service singletons
 export const queueService = new MessageQueueService();
 export const analyticsService = new AnalyticsService();
 export const notificationService = new NotificationService();
-export const encryptionService = new EncryptionService();
+export const encryptionService = getEncryptionService();
 export const presenceService = new PresenceAndSyncService();
 
 /**

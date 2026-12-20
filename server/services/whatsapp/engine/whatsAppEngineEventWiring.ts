@@ -1,6 +1,7 @@
 import { startReadyWatchdog } from './engineReadyWatchdog.js';
 import { classifyPairingFailure } from './pairingFailureClassifier.fp.js';
 import { PairingHandshakeGuard } from './pairingHandshakeGuard.js';
+import { maskSessionIdForLog } from '../sessionIdCodec.fp.js';
 import { WhatsAppEngineStatus } from './whatsAppEngineTypes.js';
 import { whatsAppFleetPersistenceService } from '../WhatsAppFleetPersistenceService.js';
 
@@ -36,17 +37,17 @@ export function wireWhatsAppEngineEvents(client: any, ctx: EngineEventWiringCont
     if (ctx.isSessionActive() || ctx.isClientAuthenticated() || ctx.handshakeGuard.isInGraceWindow()) {
       return;
     }
-    console.log(`[WhatsAppEngine:${ctx.clientId}] STATE 1: QR Code generated — scan to authenticate`);
+    console.log(`[WhatsAppEngine:${maskSessionIdForLog(ctx.clientId)}] STATE 1: QR Code generated — scan to authenticate`);
     ctx.onQr(qr);
   });
 
   client.on('code', (code: string) => {
-    console.log(`[WhatsAppEngine:${ctx.clientId}] PAIRING CODE issued`);
+    console.log(`[WhatsAppEngine:${maskSessionIdForLog(ctx.clientId)}] PAIRING CODE issued`);
     ctx.onCode(code);
   });
 
   client.on('authenticated', () => {
-    console.log(`[WhatsAppEngine:${ctx.clientId}] STATE 2: Physical device authenticated — holding handshake grace lock`);
+    console.log(`[WhatsAppEngine:${maskSessionIdForLog(ctx.clientId)}] STATE 2: Physical device authenticated — holding handshake grace lock`);
     ctx.handshakeGuard.markAuthenticated();
     ctx.onAuthenticated();
 
@@ -68,13 +69,13 @@ export function wireWhatsAppEngineEvents(client: any, ctx: EngineEventWiringCont
 
   client.on('ready', () => {
     if (ctx.isSessionActive()) return;
-    console.log(`[WhatsAppEngine:${ctx.clientId}] STATE 3: Client ready and physical hardware link active`);
+    console.log(`[WhatsAppEngine:${maskSessionIdForLog(ctx.clientId)}] STATE 3: Client ready and physical hardware link active`);
     ctx.handshakeGuard.clear();
     ctx.onReady();
   });
 
   client.on('auth_failure', (msg: string) => {
-    console.error(`[WhatsAppEngine:${ctx.clientId}] EXCEPTION: Auth failure:`, msg);
+    console.error(`[WhatsAppEngine:${maskSessionIdForLog(ctx.clientId)}] EXCEPTION: Auth failure:`, msg);
     ctx.stopWatchdog();
     ctx.handshakeGuard.clear();
     const classified = classifyPairingFailure(msg);
@@ -90,7 +91,7 @@ export function wireWhatsAppEngineEvents(client: any, ctx: EngineEventWiringCont
     if (!classified.shouldHaltReconnect && ctx.isAutoRestart() && !ctx.isShuttingDown()) {
       ctx.onAttemptReconnect();
     } else if (classified.shouldHaltReconnect) {
-      console.warn(`[WhatsAppEngine:${ctx.clientId}] Fail-fast (${classified.kind}) — halting reconnect loop`);
+      console.warn(`[WhatsAppEngine:${maskSessionIdForLog(ctx.clientId)}] Fail-fast (${classified.kind}) — halting reconnect loop`);
     }
   });
 
@@ -99,12 +100,12 @@ export function wireWhatsAppEngineEvents(client: any, ctx: EngineEventWiringCont
     const isTerminal = classified.kind === 'LOGOUT_401' || classified.kind === 'BANNED' || classified.kind === 'RATE_LIMIT';
     if (ctx.handshakeGuard.shouldDeferTeardown(isTerminal)) {
       console.warn(
-        `[WhatsAppEngine:${ctx.clientId}] Transient disconnect during AUTHENTICATED grace window (${ctx.handshakeGuard.getRemainingGraceMs()}ms left) — deferring teardown`
+        `[WhatsAppEngine:${maskSessionIdForLog(ctx.clientId)}] Transient disconnect during AUTHENTICATED grace window (${ctx.handshakeGuard.getRemainingGraceMs()}ms left) — deferring teardown`
       );
       return;
     }
 
-    console.log(`[WhatsAppEngine:${ctx.clientId}] EXCEPTION: Disconnected from hardware:`, reason);
+    console.log(`[WhatsAppEngine:${maskSessionIdForLog(ctx.clientId)}] EXCEPTION: Disconnected from hardware:`, reason);
     ctx.stopWatchdog();
     ctx.handshakeGuard.clear();
     ctx.onDisconnected(reason, classified.targetStatus, classified.shouldHaltReconnect);
@@ -119,7 +120,7 @@ export function wireWhatsAppEngineEvents(client: any, ctx: EngineEventWiringCont
     if (!classified.shouldHaltReconnect && ctx.isAutoRestart() && !ctx.isShuttingDown()) {
       ctx.onAttemptReconnect();
     } else if (classified.shouldHaltReconnect) {
-      console.warn(`[WhatsAppEngine:${ctx.clientId}] Fail-fast (${classified.kind}) — halting reconnect loop`);
+      console.warn(`[WhatsAppEngine:${maskSessionIdForLog(ctx.clientId)}] Fail-fast (${classified.kind}) — halting reconnect loop`);
     }
   });
 
@@ -127,5 +128,5 @@ export function wireWhatsAppEngineEvents(client: any, ctx: EngineEventWiringCont
     await ctx.onMessage(message);
   });
 
-  console.log(`[WhatsAppEngine:${ctx.clientId}] Hardware event listeners registered`);
+  console.log(`[WhatsAppEngine:${maskSessionIdForLog(ctx.clientId)}] Hardware event listeners registered`);
 }

@@ -3,7 +3,7 @@ import { PrismaClient, type SanctumNodeStatus } from '@prisma/client';
 import { sanctumExecutor } from '../services/sanctum/sanctumExecutor.service.js';
 
 const router = Router();
-const prisma = new PrismaClient();
+import { prisma } from '../database.js';
 
 /**
  * GET /api/sanctum/tree

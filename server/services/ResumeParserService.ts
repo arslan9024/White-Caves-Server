@@ -4,7 +4,8 @@ import { PrismaClient } from '@prisma/client';
 import mammoth from 'mammoth';
 import WordExtractor from 'word-extractor';
 
-const prisma: any = new PrismaClient();
+import { prisma as prismaClient } from '../database.js';
+const prisma: any = prismaClient;
 
 // Lazy-load pdf-parse only when needed (due to compatibility issues)
 let pdfParse: any = null;

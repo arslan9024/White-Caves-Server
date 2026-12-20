@@ -1,4 +1,5 @@
 import { normalizeIncomingMessage } from './whatsAppMessageHelpers.js';
+import { maskSessionIdForLog } from '../sessionIdCodec.fp.js';
 import { getSocketServer } from '../../socketServer.js';
 import { promoteIceColdLeadOnReply } from './leadTierPromotion.js';
 
@@ -40,8 +41,8 @@ export async function handleIncomingMessageCore(engine: any, message: unknown): 
     } else {
       void promoteIceColdLeadOnReply(wrapped.senderPhone || wrapped.from);
     }
-    console.log(`[WhatsAppEngine:${engine.config.clientId}] ← from ${wrapped.from}: ${wrapped.body.substring(0, 60)}`);
+    console.log(`[WhatsAppEngine:${maskSessionIdForLog(engine.config.clientId)}] ← from ${maskSessionIdForLog(wrapped.from)}: ${wrapped.body.substring(0, 60)}`);
   } catch (error: any) {
-    console.error(`[WhatsAppEngine:${engine.config.clientId}] Error handling incoming message:`, error);
+    console.error(`[WhatsAppEngine:${maskSessionIdForLog(engine.config.clientId)}] Error handling incoming message:`, error);
   }
 }
