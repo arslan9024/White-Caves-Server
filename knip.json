@@ -1,11 +1,10 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
   "entry": [
-    "src/server.ts",
-    "src/index.ts",
+    "server/index.ts",
     "prisma/seed.ts",
-    "src/routes/**/*.ts"
+    "server/routes/**/*.ts"
   ],
-  "project": ["src/**/*.ts"],
+  "project": ["server/**/*.ts", "src/**/*.ts"],
   "ignore": ["**/*.test.ts", "**/*.spec.ts", "dist/**"]
 }
