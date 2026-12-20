@@ -119,7 +119,7 @@ export function validateReportingLink(
   if (child.level >= 2 && child.departmentId !== parent.departmentId) {
     return {
       valid: false,
-      reason: `Cross-department reporting violation: child (${child.departmentId}) != parent (${parent.departmentId})`,
+      reason: `Cross-department reporting violation: child (${child.departmentId}) !== parent (${parent.departmentId})`,
     };
   }
 

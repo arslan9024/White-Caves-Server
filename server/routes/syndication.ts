@@ -34,10 +34,12 @@ router.get(
     const properties = await prisma.property.findMany({
       take: 500,
     });
+    const nowDate = new Date();
     const { validListings } = validatePortalFeedListings(
-      properties as unknown as Parameters<typeof validatePortalFeedListings>[0]
+      properties as unknown as Parameters<typeof validatePortalFeedListings>[0],
+      nowDate
     );
-    const xml = generatePortalXmlFeed(validListings as unknown as Parameters<typeof generatePortalXmlFeed>[0]);
+    const xml = generatePortalXmlFeed(validListings as unknown as Parameters<typeof generatePortalXmlFeed>[0], nowDate);
     portalXmlCache = { xml, expiresAt: now + PORTAL_XML_TTL_MS };
     res.header('Content-Type', 'application/xml; charset=utf-8');
     res.header('X-Cache', 'MISS');

@@ -13,7 +13,7 @@ export function generateAcceptanceToken(): string {
 }
 
 export function computeTokenExpiry(
-  now = new Date(),
+  now: Date = new Date(0),
   ttlDays = DEFAULT_ACCEPTANCE_TOKEN_TTL_DAYS
 ): Date {
   return new Date(now.getTime() + ttlDays * 24 * 60 * 60 * 1000);
@@ -21,7 +21,7 @@ export function computeTokenExpiry(
 
 export function isAcceptanceTokenValid(
   expiresAt: Date | null | undefined,
-  now = new Date()
+  now: Date = new Date(0)
 ): boolean {
   if (!expiresAt) return false;
   return expiresAt.getTime() > now.getTime();

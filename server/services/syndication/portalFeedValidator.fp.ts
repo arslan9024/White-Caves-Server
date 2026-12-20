@@ -40,7 +40,7 @@ function toTimestamp(value: Date | string | null | undefined): number | null {
  */
 export function hasValidTrakheesiPermit(
   listing: PortalListingCandidate,
-  now = new Date()
+  now: Date = new Date(0)
 ): boolean {
   const permit = String(listing.trakheesiPermitNo || '').trim();
   if (!permit) return false;
@@ -55,7 +55,7 @@ export function hasValidTrakheesiPermit(
  */
 export function validatePortalFeedListings<T extends PortalListingCandidate>(
   listings: readonly T[],
-  now = new Date()
+  now: Date = new Date(0)
 ): PortalFeedValidationResult<T> {
   const nowMs = now.getTime();
   const warningCutoffMs = nowMs + EXPIRY_WARNING_DAYS * MS_PER_DAY;

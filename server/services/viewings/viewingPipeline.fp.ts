@@ -14,7 +14,7 @@ const MIN_ADVANCE_MS = 60 * 60 * 1000;
 
 export function validateViewingSlotDubai(
   slotIso: string,
-  nowUtc: Date = new Date()
+  nowUtc: Date = new Date(0)
 ): { valid: boolean; reason?: string } {
   const slotMs = Date.parse(slotIso);
   if (Number.isNaN(slotMs)) {

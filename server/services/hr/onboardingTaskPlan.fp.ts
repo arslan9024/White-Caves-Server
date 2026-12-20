@@ -16,14 +16,14 @@ import type { JobOfferPayload, OnboardingTaskSpec } from './jobOffer.types.js';
 
 function addDaysIso(baseIso: string, days: number): string {
   const d = new Date(baseIso);
-  if (Number.isNaN(d.getTime())) return new Date().toISOString();
+  if (Number.isNaN(d.getTime())) return new Date(0).toISOString();
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString();
 }
 
 function addMonthsIso(baseIso: string, months: number): string {
   const d = new Date(baseIso);
-  if (Number.isNaN(d.getTime())) return new Date().toISOString();
+  if (Number.isNaN(d.getTime())) return new Date(0).toISOString();
   d.setUTCMonth(d.getUTCMonth() + months);
   return d.toISOString();
 }

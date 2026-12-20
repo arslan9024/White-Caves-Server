@@ -26,7 +26,7 @@ export function createHrOffersPublicRouter(offerService?: JobOfferService): expr
       }
 
       const record = await prisma.jobOffer.findUnique({ where: { acceptanceToken: token } });
-      if (!record || !isAcceptanceTokenValid(record.acceptanceTokenExpiresAt)) {
+      if (!record || !isAcceptanceTokenValid(record.acceptanceTokenExpiresAt, new Date())) {
         res.status(404).json({ success: false, error: 'Offer link is invalid or has expired.' });
         return;
       }
@@ -52,7 +52,7 @@ export function createHrOffersPublicRouter(offerService?: JobOfferService): expr
       }
 
       const record = await prisma.jobOffer.findUnique({ where: { acceptanceToken: token } });
-      if (!record || !isAcceptanceTokenValid(record.acceptanceTokenExpiresAt)) {
+      if (!record || !isAcceptanceTokenValid(record.acceptanceTokenExpiresAt, new Date())) {
         res.status(404).json({ success: false, error: 'Offer link is invalid or has expired.' });
         return;
       }

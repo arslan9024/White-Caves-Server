@@ -25,15 +25,19 @@ export class InterviewMessagingHelper {
       // Get or create WhatsApp contact
       const phone = this.formatPhoneForWhatsApp(candidate.whatsapp_phone || candidate.phone);
 
-      let contact = await (WhatsAppContact as any).findOne({ phoneNumber: phone });
+      const contactModel = WhatsAppContact as unknown as {
+        findOne(query: { phoneNumber: string }): Promise<{ waId: string; save(): Promise<unknown> } | null>;
+      };
+      let contact = await contactModel.findOne({ phoneNumber: phone });
       if (!contact) {
-        contact = new WhatsAppContact({
+        const createdContact = new WhatsAppContact({
           phoneNumber: phone,
           waId: `${phone.replace('+', '')}@c.us`,
           name: candidate.first_name || candidate.name,
           conversationStatus: 'active',
-        });
-        await contact.save();
+        }) as unknown as { waId: string; save(): Promise<unknown> };
+        await createdContact.save();
+        contact = createdContact;
       }
 
       // Store message in database

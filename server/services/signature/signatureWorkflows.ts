@@ -4,6 +4,11 @@ import SignatureAudit from '../../models/SignatureAudit.js';
 import Contract from '../../models/Contract.js';
 import crypto from 'crypto';
 
+interface DeviceDetectorContext {
+  detectPlatform(userAgent: string): string;
+  detectBrowser(userAgent: string): string;
+}
+
 export const signatureWorkflows = {
   async createSignatureRequest(signatureData: any) {
     try {
@@ -149,8 +154,9 @@ export const signatureWorkflows = {
 
       // Extract device info
       const userAgent = signatureData.deviceInfo?.userAgent || 'Unknown';
-      const platform = (this as any).detectPlatform(userAgent);
-      const browser = (this as any).detectBrowser(userAgent);
+      const detector = this as unknown as DeviceDetectorContext;
+      const platform = detector.detectPlatform(userAgent);
+      const browser = detector.detectBrowser(userAgent);
 
       // Update signature
       signature.signatureData = {

@@ -20,7 +20,7 @@ export interface FormAMandateStatus {
 }
 
 export function evaluateFormAMandate(input: FormAMandateInput): FormAMandateStatus {
-  const nowMs = (input.now ?? new Date()).getTime();
+  const nowMs = (input.now ?? new Date(0)).getTime();
   const expiresMs = input.expiresAtIso ? new Date(input.expiresAtIso).getTime() : NaN;
   const daysRemaining = Number.isFinite(expiresMs)
     ? Math.max(0, Math.ceil((expiresMs - nowMs) / 86_400_000))

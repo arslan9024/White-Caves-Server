@@ -43,7 +43,7 @@ export type ListingForFeed = {
  */
 export function isEligibleForFeed(
   listing: ListingForFeed,
-  asOf?: Date,
+  asOf: Date = new Date(0),
 ): boolean {
   if (listing.status !== 'AVAILABLE') return false;
   const gate = evaluateTrakheesiPermit(
@@ -53,7 +53,7 @@ export function isEligibleForFeed(
       trakheesiPermitNo: listing.trakheesiPermit,
       trakheesiExpiryDate: listing.trakheesiExpiresAt,
     },
-    asOf ?? new Date(),
+    asOf,
   );
   return gate.allowed;
 }
@@ -125,7 +125,7 @@ ${photos}
  */
 export function generatePortalXmlFeed(
   listings: ListingForFeed[],
-  asOf?: Date,
+  asOf: Date = new Date(0),
 ): string {
   const excludedIds: string[] = [];
   const eligible = listings.filter((l) => {
@@ -139,7 +139,7 @@ export function generatePortalXmlFeed(
   const propertyNodes = eligible.map(buildPropertyNode).join('\n');
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<list last-update="${(asOf ?? new Date()).toISOString()}" version="2.0">
+<list last-update="${asOf.toISOString()}" version="2.0">
 ${propertyNodes}
 </list>`;
 }

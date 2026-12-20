@@ -89,7 +89,7 @@ export function mergeOwnerAndUnitsGraph(
   sheetRows: readonly Record<string, string>[],
   contactRows: readonly Record<string, string>[],
   existingFleetJids: ReadonlySet<string>,
-  nowIso: string = new Date().toISOString(),
+  nowIso: string = new Date(0).toISOString(),
 ): Dh2GraphSyncPlan {
   const contactByPhone = new Map<string, Record<string, string>>();
   for (const row of contactRows) {

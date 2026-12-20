@@ -104,7 +104,7 @@ export function isValidTrakheesiPermitFormat(permitNo: string | null | undefined
  */
 export function evaluateListingPublishGuard(
   candidate: ListingPublishCandidate,
-  now: Date = new Date()
+  now: Date = new Date(0)
 ): ListingPublishDecision {
   const normalizedStatus = normalizeListingStatus(candidate.status, candidate.statusCode);
   const permitNo = resolveTrakheesiPermitNo(candidate);
@@ -218,14 +218,14 @@ export function evaluateListingPublishGuard(
 
 export function canPublishListing(
   candidate: ListingPublishCandidate,
-  now: Date = new Date()
+  now: Date = new Date(0)
 ): boolean {
   return evaluateListingPublishGuard(candidate, now).allowed;
 }
 
 export function filterPublishableListings<T extends ListingPublishCandidate>(
   listings: readonly T[],
-  now: Date = new Date()
+  now: Date = new Date(0)
 ): T[] {
   return listings.filter((item) => evaluateListingPublishGuard(item, now).allowed);
 }

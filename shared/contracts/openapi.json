@@ -102,6 +102,17 @@
         }
       }
     },
+    "/api/aegis/feature-bridge/{id}": {
+      "patch": {
+        "summary": "Update AEG-112 Feature Bridge ticket triage status (QUEUED -> IN_PROGRESS -> SHIPPED)",
+        "tags": ["AEGIS"],
+        "responses": {
+          "200": { "description": "Updated feature bridge ticket" },
+          "400": { "description": "Invalid ticket id or status" },
+          "404": { "description": "Ticket not found" }
+        }
+      }
+    },
     "/chatbot/conversations/{conversationId}/history": {
       "get": {
         "summary": "Get Conversation History",

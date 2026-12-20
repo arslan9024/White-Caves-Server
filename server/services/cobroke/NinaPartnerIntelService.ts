@@ -108,8 +108,9 @@ export class NinaPartnerIntelService {
         const leadTypeMarker = `lead_type:${leadTypeTag}`;
 
         if (existingLead) {
-          const existingTags: string[] = Array.isArray((existingLead as any).tags)
-            ? (existingLead as any).tags
+          const rawTags = (existingLead as unknown as { tags?: unknown }).tags;
+          const existingTags: string[] = Array.isArray(rawTags)
+            ? rawTags.filter((t): t is string => typeof t === 'string')
             : [];
           const mergedTags = Array.from(new Set([...existingTags, leadTypeTag, leadTypeMarker]));
           if (typeof this.prisma.lead.update === 'function') {

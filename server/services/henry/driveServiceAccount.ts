@@ -5,8 +5,17 @@ import { AppError } from '../../middleware/errorHandler.js';
 import { prisma } from '../../database.js';
 import { createLogger } from '../../utils/logger.js';
 
+interface PropertyUpdateClient {
+  property: {
+    update(args: {
+      where: { id: string };
+      data: { description: string; images?: string[] };
+    }): Promise<{ id: string }>;
+  };
+}
+
 const log = createLogger('HenryDriveServiceAccount');
-const db = prisma as any;
+const db = prisma as unknown as PropertyUpdateClient;
 
 const FOLDER_MIME = 'application/vnd.google-apps.folder';
 const IMAGE_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);

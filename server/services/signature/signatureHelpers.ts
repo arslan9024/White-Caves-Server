@@ -4,6 +4,16 @@ import SignatureToken from '../../models/SignatureToken.js';
 import SignatureAudit from '../../models/SignatureAudit.js';
 import Contract from '../../models/Contract.js';
 
+interface SignatureServiceContext {
+  createAuditLog(
+    contractId: unknown,
+    actor: string,
+    action: string,
+    details: Record<string, unknown>
+  ): Promise<unknown>;
+  createSignatureRequest(data: Record<string, unknown>): Promise<unknown>;
+}
+
 export const signatureHelpers = {
   async resendSigningRequest(signatureId: any) {
     try {
@@ -22,7 +32,7 @@ export const signatureHelpers = {
       await signature.save();
 
       // Create audit log
-      await (this as any).createAuditLog(signature.contractId, 'system', 'request_resent', {
+      await (this as unknown as SignatureServiceContext).createAuditLog(signature.contractId, 'system', 'request_resent', {
         signatureId,
         expiresAt: newExpiresAt,
       });
@@ -56,7 +66,7 @@ export const signatureHelpers = {
       }
 
       // Create audit log
-      await (this as any).createAuditLog(signature.contractId, 'system', 'request_cancelled', {
+      await (this as unknown as SignatureServiceContext).createAuditLog(signature.contractId, 'system', 'request_cancelled', {
         signatureId,
       });
 
@@ -86,7 +96,7 @@ export const signatureHelpers = {
         expired: signatures.filter((s: any) => s.status === 'expired').length,
         cancelled: signatures.filter((s: any) => s.status === 'cancelled').length,
         averageSigningTime: this.calculateAverageSigningTime(signatures),
-        lastActivity: (auditLogs[0] as any)?.timestamp || null,
+        lastActivity: (auditLogs[0] as unknown as { timestamp?: Date } | undefined)?.timestamp || null,
         auditLogCount: auditLogs.length,
       };
 
@@ -132,7 +142,7 @@ export const signatureHelpers = {
       const requests: any[] = [];
 
       for (const signer of signerList) {
-        const request = await (this as any).createSignatureRequest({
+        const request = await (this as unknown as SignatureServiceContext).createSignatureRequest({
           contractId,
           signerEmail: signer.email,
           signerRole: signer.role,
@@ -143,7 +153,7 @@ export const signatureHelpers = {
       }
 
       // Create audit log
-      await (this as any).createAuditLog(contractId, 'system', 'batch_requests_created', {
+      await (this as unknown as SignatureServiceContext).createAuditLog(contractId, 'system', 'batch_requests_created', {
         count: requests.length,
       });
 

@@ -1,8 +1,14 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  appendFeatureBridgeTicket,
   buildZoeFeatureTicket,
   routeBottleneckToAegisDirector,
+  updateFeatureBridgeTicketStatus,
   validateFeatureTicketInput,
+  validateFeatureTicketStatusInput,
 } from './featureBridge.fp.js';
 
 describe('featureBridge.fp (AEG-112)', () => {
@@ -34,6 +40,37 @@ describe('featureBridge.fp (AEG-112)', () => {
       expect(ticket.departmentCode).toBe('DEPT-02');
       expect(ticket.targetAegisDirectorId).toBe('aegis-dir-07');
       expect(ticket.status).toBe('QUEUED');
+    }
+  });
+
+  it('validates and transitions ticket status across QUEUED -> IN_PROGRESS -> SHIPPED', () => {
+    expect(validateFeatureTicketStatusInput({ status: 'INVALID' }).ok).toBe(false);
+    expect(validateFeatureTicketStatusInput({ status: 'in_progress' })).toEqual({
+      ok: true,
+      status: 'IN_PROGRESS',
+    });
+
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aegis-bridge-'));
+    const queuePath = path.join(tmpDir, 'featureBridgeQueue.jsonl');
+    try {
+      const created = appendFeatureBridgeTicket(
+        {
+          submittedByZoeId: 'zoe-01',
+          departmentCode: 'DEPT-02',
+          bottleneckSummary: 'WhatsApp SIM pairing takes too long',
+          revenueImpactAed: 15000,
+        },
+        '2026-12-20T12:00:00.000Z',
+        queuePath,
+      );
+      const inProgress = updateFeatureBridgeTicketStatus(created.id, 'IN_PROGRESS', queuePath);
+      expect(inProgress?.status).toBe('IN_PROGRESS');
+
+      const shipped = updateFeatureBridgeTicketStatus(created.id, 'SHIPPED', queuePath);
+      expect(shipped?.status).toBe('SHIPPED');
+      expect(updateFeatureBridgeTicketStatus('BRIDGE-MISSING', 'SHIPPED', queuePath)).toBeNull();
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
     }
   });
 });

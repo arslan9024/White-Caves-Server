@@ -64,7 +64,12 @@ export function buildAvailabilityNotes(details?: AvailabilityDetailsInput): stri
 }
 
 export function parseDashboardLayout(rawLayout?: string | null): Record<string, unknown> {
-  return JSON.parse(rawLayout || '{}') as Record<string, unknown>;
+  if (!rawLayout) return {};
+  try {
+    return JSON.parse(rawLayout) as Record<string, unknown>;
+  } catch {
+    return {};
+  }
 }
 
 export function buildUpdatedLayoutJson(

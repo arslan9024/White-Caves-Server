@@ -6,7 +6,17 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import type { SubmitFeatureTicketInput, ZoeFeatureTicket } from './featureBridge.types.js';
+import type {
+  FeatureTicketStatus,
+  SubmitFeatureTicketInput,
+  ZoeFeatureTicket,
+} from './featureBridge.types.js';
+
+const VALID_TICKET_STATUSES: ReadonlySet<FeatureTicketStatus> = new Set([
+  'QUEUED',
+  'IN_PROGRESS',
+  'SHIPPED',
+]);
 
 const DOMAIN_DIRECTOR_ROUTES: ReadonlyArray<{ readonly pattern: RegExp; readonly directorId: string }> = [
   { pattern: /\b(prisma|db|database|sql|api|whatsapp|rera|dld|ejari|pdc)\b/i, directorId: 'aegis-dir-07' },
@@ -98,4 +108,46 @@ export function appendFeatureBridgeTicket(
   fs.mkdirSync(path.dirname(queuePath), { recursive: true });
   fs.appendFileSync(queuePath, `${JSON.stringify(ticket)}\n`, 'utf8');
   return ticket;
+}
+
+export function validateFeatureTicketStatusInput(
+  raw: Record<string, unknown> | null | undefined,
+): { readonly ok: true; readonly status: FeatureTicketStatus } | { readonly ok: false; readonly error: string } {
+  if (!raw || typeof raw !== 'object') {
+    return { ok: false, error: 'Request body must be a JSON object.' };
+  }
+  const status = String(raw.status ?? '').trim().toUpperCase() as FeatureTicketStatus;
+  if (!VALID_TICKET_STATUSES.has(status)) {
+    return { ok: false, error: 'status must be one of QUEUED, IN_PROGRESS, or SHIPPED.' };
+  }
+  return { ok: true, status };
+}
+
+export function updateFeatureBridgeTicketStatus(
+  ticketId: string,
+  nextStatus: FeatureTicketStatus,
+  queuePath = resolveFeatureBridgeQueuePath(),
+): ZoeFeatureTicket | null {
+  if (!fs.existsSync(queuePath)) return null;
+  const lines = fs.readFileSync(queuePath, 'utf8').split(/\r?\n/).filter(Boolean);
+  let updated: ZoeFeatureTicket | null = null;
+  const nextLines = lines.map((line) => {
+    let parsed: ZoeFeatureTicket;
+    try {
+      parsed = JSON.parse(line) as ZoeFeatureTicket;
+    } catch (err) {
+      throw new Error(
+        `[AEG-112] Malformed featureBridgeQueue.jsonl entry: ${err instanceof Error ? err.message : String(err)}`,
+      );
+    }
+    if (parsed.id === ticketId) {
+      updated = { ...parsed, status: nextStatus };
+      return JSON.stringify(updated);
+    }
+    return line;
+  });
+
+  if (!updated) return null;
+  fs.writeFileSync(queuePath, `${nextLines.join('\n')}\n`, 'utf8');
+  return updated;
 }

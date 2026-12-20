@@ -143,7 +143,7 @@ export function buildTrusteeDispatchPacket(
     };
   }
 
-  const generatedAtIso = input.generatedAtIso ?? new Date().toISOString();
+  const generatedAtIso = input.generatedAtIso ?? new Date(0).toISOString();
   const trusteeSupervisor = FLOOR_6_SUPERVISORS.SECONDARY_RESALE;
   const centerName =
     typeof input.trusteeCenterName === 'string' && input.trusteeCenterName.trim().length > 0

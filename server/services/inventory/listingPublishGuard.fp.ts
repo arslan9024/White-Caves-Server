@@ -21,7 +21,7 @@ export interface PublishGuardResult {
 
 export function evaluateListingPublishGuard(
   unit: PublishGuardInput,
-  now: Date = new Date(),
+  now: Date = new Date(0),
 ): PublishGuardResult {
   const reasons: string[] = [];
 

@@ -2,6 +2,19 @@ import fs from 'fs/promises';
 import path from 'path';
 import { logger } from '../../utils/logger.js';
 
+interface PlanEntry {
+  id: string;
+  filename: string;
+  filepath: string;
+  preview: string;
+  wordCount?: number;
+  metadata: {
+    title?: string;
+    status?: string;
+    tags?: string[];
+  };
+}
+
 export async function listPlansHelper(svc: any, filter: Record<string, any> = {}) {
     try {
       const plans = Array.from(svc.plansIndex.values());
@@ -82,7 +95,7 @@ export async function searchPlansHelper(svc: any, query: any) {
       const queryLower = query.toLowerCase();
       const queryTerms = queryLower.split(/\s+/).filter(Boolean);
 
-      for (const plan of plans as any[]) {
+      for (const plan of plans as unknown as PlanEntry[]) {
         let score = 0;
         let content = '';
         try {
@@ -194,7 +207,7 @@ export async function getPlanStatsHelper(svc: any, ) {
         averageWords: 0,
       };
 
-      for (const plan of plans as any[]) {
+      for (const plan of plans as unknown as PlanEntry[]) {
         // Count by status
         const status = plan.metadata.status || 'draft';
         stats.byStatus[status] = (stats.byStatus[status] || 0) + 1;

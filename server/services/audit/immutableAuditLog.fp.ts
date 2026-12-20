@@ -71,7 +71,7 @@ export function createImmutableAuditEntry(params: {
     targetId: params.targetId,
     before: maskAuditPayload(params.before),
     after: maskAuditPayload(params.after),
-    timestamp: params.timestamp || new Date().toISOString(),
+    timestamp: params.timestamp || new Date(0).toISOString(),
     immutable: true as const,
   });
 }

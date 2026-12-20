@@ -69,14 +69,14 @@ export function createInitialCampaignPart(params: {
     retryCount: 0,
     blockedReason: null,
     failureReason: null,
-    updatedAt: params.now ?? new Date().toISOString(),
+    updatedAt: params.now ?? new Date(0).toISOString(),
   };
 }
 
 export function transitionCampaignPart(
   ctx: CampaignPartContext,
   action: CampaignPartAction,
-  now = new Date().toISOString()
+  now: string = new Date(0).toISOString()
 ): TransitionResult {
   const fail = (error: string): TransitionResult => ({
     ok: false,

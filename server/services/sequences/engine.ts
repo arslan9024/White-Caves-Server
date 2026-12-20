@@ -66,13 +66,15 @@ export async function enqueueSequence(
       sequenceId,
       actionType: step.actionType,
       scheduledAt,
-      payload: step.payload as any,
+      payload: step.payload as unknown as Record<string, string>,
       status: 'pending',
     };
   });
 
   await prisma.followUpQueue.createMany({
-    data: queueEntries as any,
+    data: queueEntries as unknown as NonNullable<
+      Parameters<typeof prisma.followUpQueue.createMany>[0]
+    >['data'],
   });
 
   logger.info(`[Sequences] Enqueued ${queueEntries.length} steps for ${sequenceId} on ${entityId}`);
@@ -117,7 +119,7 @@ export async function processSequenceQueue() {
       }
 
       // 2. Execute Action
-      const payload = item.payload as any;
+      const payload = (item.payload ?? {}) as unknown as { template?: string; title?: string };
       if (item.actionType === 'whatsapp') {
         // Mock WhatsApp dispatch
         logger.info(
@@ -134,7 +136,7 @@ export async function processSequenceQueue() {
           data: {
             type: 'system',
             action: 'task_created',
-            description: payload.title,
+            description: payload.title ?? '',
             leadId: item.entityType === 'lead' ? item.entityId : undefined,
           },
         });
