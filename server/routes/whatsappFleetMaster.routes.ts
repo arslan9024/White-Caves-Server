@@ -159,4 +159,17 @@ router.post('/recover', async (_req: Request, res: Response) => {
   }
 });
 
+if (process.env.NODE_ENV !== 'test') {
+  const bootTimer = setTimeout(() => {
+    void withRecoveryTimeout(masterRecoveryService.recoverMaster(), MASTER_RECOVERY_TIMEOUT_MS)
+      .then(() => {
+        fleetTelemetryBroadcaster.emitFleetHealth(buildCurrentFleetEntries(), true);
+      })
+      .catch(() => {
+        // Non-fatal on boot; manual recover endpoint remains available
+      });
+  }, 5000);
+  bootTimer.unref?.();
+}
+
 export default router;
