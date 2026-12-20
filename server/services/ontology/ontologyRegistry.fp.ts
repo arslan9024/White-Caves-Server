@@ -45,12 +45,12 @@ export function filterOntologyActions(filters: {
   });
 }
 
-export function getOntologySummary(): OntologySummary {
+export function getOntologySummary(nowIso = '1970-01-01T00:00:00.000Z'): OntologySummary {
   return {
     objectCount: OBJECT_NODES.length,
     actorCount: ACTOR_NODES.length,
     actionCount: ACTION_NODES.length,
     healthParity: 'SYNCED',
-    updatedAt: new Date().toISOString(),
+    updatedAt: nowIso,
   };
 }

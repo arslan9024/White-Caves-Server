@@ -145,16 +145,31 @@ router.post('/:simId/vault/verify', (req: Request, res: Response) => {
   }
 
   const sessionId = resolveFleetSessionId(simId);
-  const vault = sessionVaultService.getVaultStatus(sessionId);
-  const backup = verifyAuthBackupSnapshot(sessionId);
+  let vault = sessionVaultService.getVaultStatus(sessionId);
+  let resolvedVaultSessionId = sessionId;
+  if (!vault.hasLatest && !vault.hasPrevious && !vault.hasGolden) {
+    const matched = loadPoolAccountsConfig().find(
+      (a) => a.id === simId || a.sessionId === sessionId || maskPhoneLast4(a.phoneNumber) === simId,
+    );
+    const phoneDigits = matched?.phoneNumber ? matched.phoneNumber.replace(/\D/g, '') : '';
+    if (phoneDigits) {
+      const phoneSessionId = `session-${phoneDigits}`;
+      const phoneVault = sessionVaultService.getVaultStatus(phoneSessionId);
+      if (phoneVault.hasLatest || phoneVault.hasPrevious || phoneVault.hasGolden) {
+        vault = phoneVault;
+        resolvedVaultSessionId = phoneSessionId;
+      }
+    }
+  }
+  const backup = verifyAuthBackupSnapshot(resolvedVaultSessionId);
 
   const generationsAvailable = inspectVaultGenerations(vault);
-  const issues = inspectSessionDirIssues(sessionId, generationsAvailable, backup.exists);
+  const issues = inspectSessionDirIssues(resolvedVaultSessionId, generationsAvailable, backup.exists);
   const latestVerifiedAt = vault.latest?.createdAt ?? vault.golden?.createdAt ?? null;
 
   res.status(200).json({
     success: true,
-    data: formatVaultVerifyResponse(sessionId, generationsAvailable, issues, latestVerifiedAt, backup.exists),
+    data: formatVaultVerifyResponse(resolvedVaultSessionId, generationsAvailable, issues, latestVerifiedAt, backup.exists),
   });
 });
 

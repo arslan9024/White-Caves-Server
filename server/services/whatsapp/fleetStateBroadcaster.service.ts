@@ -199,6 +199,41 @@ export class FleetStateBroadcasterService {
         hasDiskProfile = canonicalInfo.hasDiskProfile;
         hasSingletonLock = canonicalInfo.hasSingletonLock;
         vaultPayload = canonicalInfo.vault;
+
+        // Fallback to phone-keyed .linda-vault/session-<digits> when canonical .wwebjs_auth_backups/sim-<N> has no archive yet
+        const phoneSessionId = digits ? `session-${digits}` : null;
+        if (!vaultPayload.hasLatest && phoneSessionId) {
+          const phoneVault = safeGetVaultStatus(phoneSessionId);
+          if (phoneVault.hasLatest || phoneVault.hasPrevious || phoneVault.hasGolden) {
+            vaultPayload = {
+              ...vaultPayload,
+              hasGolden: phoneVault.hasGolden,
+              hasPrevious: phoneVault.hasPrevious,
+              hasLatest: phoneVault.hasLatest,
+              checksumValid: Boolean(phoneVault.latest?.sha256 || phoneVault.golden?.sha256),
+              golden: {
+                exists: phoneVault.hasGolden,
+                sha256: phoneVault.golden?.sha256 ?? null,
+                createdAt: phoneVault.golden?.createdAt ?? null,
+              },
+              previous: {
+                exists: phoneVault.hasPrevious,
+                sha256: phoneVault.previous?.sha256 ?? null,
+                createdAt: phoneVault.previous?.createdAt ?? null,
+              },
+              latest: {
+                exists: phoneVault.hasLatest,
+                sha256: phoneVault.latest?.sha256 ?? null,
+                createdAt: phoneVault.latest?.createdAt ?? null,
+              },
+            };
+          }
+          if (!hasDiskProfile) {
+            const phoneAuthDir = path.join(authRoot, phoneSessionId);
+            const phoneLindaDir = path.resolve(LINDA_SESSIONS_PATH, phoneSessionId);
+            hasDiskProfile = fs.existsSync(phoneAuthDir) || fs.existsSync(phoneLindaDir);
+          }
+        }
       } else {
         const sessionDir = path.resolve(LINDA_SESSIONS_PATH, sessionId);
         hasDiskProfile = fs.existsSync(sessionDir);

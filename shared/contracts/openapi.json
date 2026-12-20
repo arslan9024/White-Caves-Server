@@ -85,6 +85,23 @@
         ]
       }
     },
+    "/api/aegis/feature-bridge": {
+      "get": {
+        "summary": "List AEG-112 Zoe -> AEGIS Feature Bridge tickets",
+        "tags": ["AEGIS"],
+        "responses": {
+          "200": { "description": "Queued and active feature bridge tickets" }
+        }
+      },
+      "post": {
+        "summary": "Submit an AEG-112 Zoe -> AEGIS Feature Bridge bottleneck ticket",
+        "tags": ["AEGIS"],
+        "responses": {
+          "201": { "description": "Created and auto-routed feature bridge ticket" },
+          "400": { "description": "Validation error" }
+        }
+      }
+    },
     "/chatbot/conversations/{conversationId}/history": {
       "get": {
         "summary": "Get Conversation History",
