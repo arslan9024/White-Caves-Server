@@ -18,6 +18,7 @@ import { executeLindaOutreachHelper } from '../../services/whatsapp/lindaCampaig
 import { isWithinDubaiQuietHours } from '../../services/whatsapp/campaignGuardrails.fp.js';
 import { campaignTelemetryCollector } from '../../services/whatsapp/campaignTelemetryCollector.service.js';
 import { runDh2Part7ImranSync, DH2_PART7_CAMPAIGN_ID } from '../../services/whatsapp/dh2Part7ImranSync.service.js';
+import { requeueDh2Part1TransientFailures } from '../../services/whatsapp/dh2TransientRequeue.service.js';
 import { getLearnedStyleProfile, learnStyleFromAllConversations } from '../../services/cobroke/ninaStyleLearner.service.js';
 import {
   InMemoryLeadLifecycleStore,
@@ -202,6 +203,41 @@ router.post(
 
     res.status(200).json({
       success: true,
+      data: result,
+    });
+  })
+);
+
+// ─── POST /api/campaigns/dh2/part1/requeue-transient — Controlled transient re-queue ─
+router.post(
+  '/dh2/part1/requeue-transient',
+  requirePermission('manage_marketing'),
+  asyncHandler(async (req: Request, res: Response) => {
+    const {
+      dryRun = false,
+      batchSize = 20,
+      attempt = 0,
+      overrideQuietHours = true,
+      minConnectedSims = 2,
+    } = (req.body || {}) as {
+      dryRun?: boolean;
+      batchSize?: number;
+      attempt?: number;
+      overrideQuietHours?: boolean;
+      minConnectedSims?: number;
+    };
+
+    const result = await requeueDh2Part1TransientFailures({
+      dryRun: Boolean(dryRun),
+      batchSize: Number(batchSize),
+      attempt: Number(attempt),
+      overrideQuietHours: Boolean(overrideQuietHours),
+      minConnectedSims: Number(minConnectedSims),
+    });
+
+    const httpStatus = result.status === 'BLOCKED_INSUFFICIENT_SIMS' ? 409 : 200;
+    res.status(httpStatus).json({
+      success: result.status !== 'BLOCKED_INSUFFICIENT_SIMS',
       data: result,
     });
   })
