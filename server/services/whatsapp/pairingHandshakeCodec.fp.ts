@@ -34,6 +34,7 @@ export function buildPairingStageEvent(
   simId: string,
   stage: PairingSessionStage,
   rawPhone?: string,
+  timestamp: string = '',
 ): PairingStageEvent {
   const maskedMsisdn = rawPhone ? maskMsisdnAeg043p(rawPhone) : undefined;
   return {
@@ -41,7 +42,7 @@ export function buildPairingStageEvent(
     stage,
     message: STAGE_MESSAGES[stage],
     ...(maskedMsisdn ? { maskedMsisdn } : {}),
-    timestamp: new Date().toISOString(),
+    timestamp,
   };
 }
 
