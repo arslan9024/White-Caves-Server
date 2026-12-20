@@ -21,7 +21,7 @@ import {
 export { classifyWarmContact };
 
 const log = createLogger('Dh2WarmContacts');
-const defaultDb = prisma as any;
+const defaultDb = prisma as unknown as Record<string, any>;
 
 export type WarmContactCategory = 'LANDLORD_RETENTION_RENEWAL' | 'TENANT_FOLLOWUP';
 export type WarmContactUrgency =

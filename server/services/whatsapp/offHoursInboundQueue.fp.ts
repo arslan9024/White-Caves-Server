@@ -43,7 +43,7 @@ export function maskRecipientPhone(raw: string): string {
 export function buildOffHoursQueuedReply(
   input: BuildOffHoursReplyInput,
 ): QueuedOffHoursReply {
-  const now = input.now ?? new Date();
+  const now = input.now ?? new Date(Date.now());
   const decision = evaluateLindaOutreachSchedule(now);
   const maskedRecipient = maskRecipientPhone(input.recipientJid);
   const dedupeKey = input.messageId
@@ -83,7 +83,7 @@ export function enqueueOffHoursReplyPure(
  */
 export function partitionDueOffHoursReplies(
   queue: readonly QueuedOffHoursReply[],
-  now: Date = new Date(),
+  now: Date = new Date(Date.now()),
 ): {
   readonly due: readonly QueuedOffHoursReply[];
   readonly pending: readonly QueuedOffHoursReply[];

@@ -28,7 +28,7 @@ export class OutreachSafetyController {
         const raw = JSON.parse(fs.readFileSync(this.stateFile, 'utf8'));
         return raw;
       }
-    } catch (_: any) {}
+    } catch (_: any) { /* intentionally ignored */ }
     return { paused: false, pausedAt: null, reason: null };
   }
 

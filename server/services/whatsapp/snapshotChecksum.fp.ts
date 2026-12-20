@@ -67,7 +67,7 @@ export function generateSnapshotManifest(snapshotDir: string): SnapshotChecksumM
 
   return {
     version: 1,
-    createdAt: new Date().toISOString(),
+    createdAt: new Date(Date.now()).toISOString(),
     files,
   };
 }

@@ -3,8 +3,8 @@
  * Record creation logic for Customer Due Diligence
  */
 
-const logger = require('../../../config/logger');
-const { assessRiskLevel, getRiskFactors } = require('./cddRiskAssessment');
+import logger from '../../../config/logger';
+import { assessRiskLevel, getRiskFactors } from './cddRiskAssessment';
 
 /**
  * Create a new CDD record for a customer

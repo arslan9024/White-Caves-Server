@@ -6,7 +6,7 @@
  * that leave zombie Chromium processes behind.
  */
 
-import { execSync } from 'child_process';
+import { execFileSync } from 'child_process';
 import path from 'path';
 
 interface ReapResult {
@@ -25,8 +25,9 @@ function findZombieChromiumPids(sessionMarker: string): { pid: number; cmdLine: 
 
   try {
     // wmic is available on all supported Windows versions
-    const raw = execSync(
-      'wmic process where "name=\'chrome.exe\'" get ProcessId,CommandLine /FORMAT:CSV',
+    const raw = execFileSync(
+      'wmic',
+      ['process', 'where', "name='chrome.exe'", 'get', 'ProcessId,CommandLine', '/FORMAT:CSV'],
       { encoding: 'utf-8', timeout: 10_000 },
     );
 

@@ -249,7 +249,7 @@ PropertyOwnershipSchema.methods.updateValuation = async function (newValue: any,
 // Validate total ownership percentage doesn't exceed 100%
 PropertyOwnershipSchema.pre('save', async function (next: any) {
   if (this.isNew || this.isModified('ownershipPercentage')) {
-    const totalOwnership = await (this.constructor as any)
+    const totalOwnership = await (this.constructor as unknown as Record<string, any>)
       .findByProperty(this.propertyId)
       .then((docs: any) => docs.reduce((sum: any, doc: any) => sum + doc.ownershipPercentage, 0));
 

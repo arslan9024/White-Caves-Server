@@ -236,7 +236,7 @@ const toIso = (val: Date | string | null | undefined, fallback: string): string 
   !val ? fallback : val instanceof Date ? val.toISOString() : String(val);
 
 export function hydratePolicyRowFromPrisma(row: PrismaPolicyRowLike): FleetSimPolicyRecord {
-  const nowIso = new Date().toISOString();
+  const nowIso = new Date(Date.now()).toISOString();
   return {
     simIndex: row.simIndex, simId: row.simId, sessionId: row.sessionId, msisdnHash: row.msisdnHash,
     maskedMsisdn: maskMsisdnAeg043p(row.maskedMsisdn), displayName: row.displayName, roleTier: row.roleTier, approvalStatus: row.approvalStatus,
@@ -248,7 +248,7 @@ export function hydratePolicyRowFromPrisma(row: PrismaPolicyRowLike): FleetSimPo
 }
 
 export function hydratePresetRowFromPrisma(row: PrismaPresetRowLike): WhatsAppFleetRolePresetDTO {
-  const nowIso = new Date().toISOString();
+  const nowIso = new Date(Date.now()).toISOString();
   const tier = row.roleTier === 'SOVEREIGN_MASTER' ? 'HUNTER' : row.roleTier;
   return {
     id: row.id, name: row.name, slug: row.slug, description: row.description ?? null, roleTier: tier,

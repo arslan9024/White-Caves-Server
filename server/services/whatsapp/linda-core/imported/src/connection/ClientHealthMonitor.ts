@@ -485,7 +485,7 @@ class ClientHealthMonitor {
         totalClients: this.clients.size,
         healthyCount: 0,
         unhealthyCount: 0,
-        clients: [] as any[]
+        clients: [] as unknown as Record<string, any>[]
       };
       
       for (const [clientId, healthData] of this.clients) {

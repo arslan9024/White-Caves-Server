@@ -298,7 +298,7 @@ CommunicationLogSchema.statics.getDeliveryStats = async function (filter: Record
 };
 
 CommunicationLogSchema.statics.getBulkStatus = async function (bulkId: any) {
-  return (this as any).getDeliveryStats({ bulkId });
+  return (this as unknown as Record<string, any>).getDeliveryStats({ bulkId });
 };
 
 CommunicationLogSchema.statics.getQueuedMessages = function (limit = 50, now = new Date()) {

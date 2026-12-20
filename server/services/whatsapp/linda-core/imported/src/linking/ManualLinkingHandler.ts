@@ -172,7 +172,7 @@ export class ManualLinkingHandler {
     } catch {
       const oldClient = this.accountClients.get(phoneNumber);
       if (oldClient) {
-        try { await oldClient.destroy(); } catch {}
+        try { await oldClient.destroy(); } catch { /* intentionally ignored */ }
         this.accountClients.delete(phoneNumber);
       }
     }

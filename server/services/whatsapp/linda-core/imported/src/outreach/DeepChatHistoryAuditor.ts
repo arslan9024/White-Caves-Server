@@ -52,14 +52,14 @@ export async function auditClientChat(client: any, digits: any) {
       const targetJids = [cUsJid, lidJid].filter(Boolean);
 
       const storeResult = await client.pupPage.evaluate(async (jids: any) => {
-        if (!(window as any).Store || !(window as any).Store.Chat) return null;
+        if (!(window as unknown as Record<string, any>).Store || !(window as unknown as Record<string, any>).Store.Chat) return null;
 
         for (const jid of jids) {
-          let chat = (window as any).Store.Chat.get(jid);
-          if (!chat && (window as any).Store.Chat.find) {
+          let chat = (window as unknown as Record<string, any>).Store.Chat.get(jid);
+          if (!chat && (window as unknown as Record<string, any>).Store.Chat.find) {
             try {
-              chat = await (window as any).Store.Chat.find(jid);
-            } catch (_: any) {}
+              chat = await (window as unknown as Record<string, any>).Store.Chat.find(jid);
+            } catch (_: any) { /* intentionally ignored */ }
           }
 
           if (!chat || chat.isGroup) continue;
@@ -68,7 +68,7 @@ export async function auditClientChat(client: any, digits: any) {
           if ((!chat.msgs || chat.msgs.models.length === 0) && typeof chat.loadEarlierMsgs === 'function') {
             try {
               await chat.loadEarlierMsgs();
-            } catch (_: any) {}
+            } catch (_: any) { /* intentionally ignored */ }
           }
 
           const msgs = chat.msgs?.models || [];

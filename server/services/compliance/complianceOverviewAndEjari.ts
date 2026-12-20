@@ -2,7 +2,7 @@ import { prisma } from '../../database.js';
 import logger from '../../utils/logger.js';
 import type { ComplianceOverview } from './complianceService.js';
 
-const db = prisma as any;
+const db = prisma as unknown as Record<string, any>;
 
 // ─── Compliance Overview ─────────────────────────────────────────────────
 

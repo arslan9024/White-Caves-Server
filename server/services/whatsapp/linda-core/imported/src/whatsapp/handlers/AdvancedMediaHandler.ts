@@ -21,7 +21,7 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import * as loggerModule from '../../integrations/google/utils/logger.js';
-const logger = (loggerModule as any)?.logger || (loggerModule as any)?.default || loggerModule;
+const logger = (loggerModule as unknown as Record<string, any>)?.logger || (loggerModule as unknown as Record<string, any>)?.default || loggerModule;
 
 
 class AdvancedMediaHandler {

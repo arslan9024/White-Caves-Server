@@ -42,7 +42,7 @@ function formatNextWindowGstLabel(nextWindowIso: string): string {
 export function resolveFleetDispatchMode(
   isReady: boolean,
   isUnderReview: boolean,
-  nowDubaiGst: Date = new Date(),
+  nowDubaiGst: Date = new Date(Date.now()),
 ): FleetDispatchMode {
   if (isUnderReview) return 'UNDER_REVIEW';
   if (!isReady) return 'OFFLINE';
@@ -56,7 +56,7 @@ export function resolveFleetDispatchMode(
 export function resolveFleetDispatchStatus(
   isReady: boolean,
   isUnderReview: boolean,
-  nowDubaiGst: Date = new Date(),
+  nowDubaiGst: Date = new Date(Date.now()),
 ): FleetDispatchStatus {
   const decision: ScheduleGuardDecision = evaluateLindaOutreachSchedule(nowDubaiGst);
   const mode = resolveFleetDispatchMode(isReady, isUnderReview, nowDubaiGst);

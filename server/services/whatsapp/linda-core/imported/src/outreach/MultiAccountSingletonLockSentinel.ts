@@ -12,7 +12,7 @@ export function scrubSingletonLockFiles(sessionDirs: string[]): { cleared: numbe
         cleared++;
         paths.push(lock);
       }
-    } catch {}
+    } catch { /* intentionally ignored */ }
   }
   return { cleared, paths };
 }

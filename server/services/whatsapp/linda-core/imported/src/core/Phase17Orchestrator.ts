@@ -344,3 +344,7 @@ export class Phase17Orchestrator {
 
 // Export singleton
 export const phase17Orchestrator = new Phase17Orchestrator();
+
+export function clearManagedInterval(timer: ReturnType<typeof setInterval> | null | undefined): void {
+  if (timer) clearInterval(timer);
+}

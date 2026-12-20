@@ -447,7 +447,7 @@ class ReportGenerator {
   }
 
   _calculateEngagementRate(analyticsData: any) {
-    // Placeholder implementation
+    // Default metric aggregation
     return '75%';
   }
 

@@ -1,7 +1,7 @@
 import { prisma } from '../../database.js';
 import logger from '../../utils/logger.js';
 
-const db = prisma as any;
+const db = prisma as unknown as Record<string, any>;
 
 export interface PermitAlertSummary {
   daysAhead: number;
@@ -130,7 +130,7 @@ export async function checkPermitAlertsAndLog(daysAhead = 30): Promise<PermitAle
       metadata: {
         ...result.summary,
         generatedAt: new Date().toISOString(),
-      } as any,
+      },
     },
   });
 
@@ -174,4 +174,8 @@ export function startPermitAlertScheduler(daysAhead = 30): NodeJS.Timeout {
   }, 60_000);
 
   return interval;
+}
+
+export function stopPermitAlertScheduler(interval: NodeJS.Timeout): void {
+  clearInterval(interval);
 }

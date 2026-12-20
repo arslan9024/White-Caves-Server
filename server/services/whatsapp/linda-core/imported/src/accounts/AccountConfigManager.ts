@@ -260,7 +260,7 @@ export class AccountConfigManager {
       }
 
       await this.saveConfig();
-      return { success: true, message: `Account enabled: ${(this.getAccount(accountId) as any)?.displayName}` };
+      return { success: true, message: `Account enabled: ${(this.getAccount(accountId) as unknown as Record<string, any>)?.displayName}` };
     } catch (error: any) {
       return { success: false, error: error.message };
     }
@@ -285,7 +285,7 @@ export class AccountConfigManager {
       }
 
       await this.saveConfig();
-      return { success: true, message: `Account disabled: ${(this.getAccount(accountId) as any)?.displayName}` };
+      return { success: true, message: `Account disabled: ${(this.getAccount(accountId) as unknown as Record<string, any>)?.displayName}` };
     } catch (error: any) {
       return { success: false, error: error.message };
     }
@@ -517,7 +517,7 @@ export class AccountConfigManager {
     }
 
     // Update all accounts: remove primary from others, set on target
-    for (const bot of Object.values(this.config.whatsappBots || {}) as any[]) {
+    for (const bot of Object.values(this.config.whatsappBots || {}) as unknown as Record<string, any>[]) {
       if (bot.id === account.id) {
         bot.role = 'primary';
       } else if (bot.role === 'primary') {

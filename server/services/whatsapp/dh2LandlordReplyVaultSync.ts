@@ -28,7 +28,7 @@ import { GorahaAkoyaPromotionService } from '../../services/GorahaAkoyaPromotion
 import { encodeClusterName, encodeStatusLabel } from '../../shared/metadata/akoyaPmsMetadata.js';
 
 const log = createLogger('Dh2LandlordReplyVaultSync');
-const defaultDb = prisma as any;
+const defaultDb = prisma as unknown as Record<string, any>;
 
 export const DH2_CLUSTERS = [
   'Camelia', 'Albizia', 'Basswood', 'Pacifica', 'Clivia',

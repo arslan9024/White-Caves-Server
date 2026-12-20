@@ -5,10 +5,12 @@
  */
 
 export {};
-const GoAMLRegistration = require('../models/compliance/GoAMLRegistration');
-const ComplianceOfficerDesignation = require('../models/compliance/ComplianceOfficerDesignation');
-const logger = require('../../config/logger');
-const axios = require('axios');
+import GoAMLRegistration from '../models/compliance/GoAMLRegistration';
+import ComplianceOfficerDesignation from '../models/compliance/ComplianceOfficerDesignation';
+import logger from '../../config/logger';
+import axios from 'axios';
+import * as goamlReporting from './goaml/goamlReporting';
+import * as goamlDocuments from './goaml/goamlDocuments';
 
 
 class GoAMLRegistrationService {
@@ -175,8 +177,6 @@ class GoAMLRegistrationService {
    */
 }
 
-const goamlReporting = require('./goaml/goamlReporting');
-const goamlDocuments = require('./goaml/goamlDocuments');
 Object.assign(GoAMLRegistrationService.prototype, goamlReporting, goamlDocuments);
 
 module.exports = new GoAMLRegistrationService();

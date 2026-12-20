@@ -258,7 +258,7 @@ export function buildFleetSnapshot(input: BuildFleetSnapshotInput): FleetSnapsho
 
   return {
     seq: input.seq,
-    generatedAt: input.generatedAt ?? new Date().toISOString(),
+    generatedAt: input.generatedAt ?? new Date(Date.now()).toISOString(),
     totalSims: sims.length,
     readyCount: sims.filter((s) => s.status === 'READY' || s.status === 'CONNECTED').length,
     pairingCount: sims.filter((s) => s.status === 'PAIRING' || s.status === 'NEEDS_PAIRING').length,

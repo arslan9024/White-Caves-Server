@@ -280,7 +280,7 @@ PropertyTenancySchema.virtual('contractDurationMonths').get(function () {
 });
 
 PropertyTenancySchema.virtual('contractDurationYears').get(function () {
-  return (this as any).contractDurationMonths / 12;
+  return (this as unknown as Record<string, any>).contractDurationMonths / 12;
 });
 
 PropertyTenancySchema.virtual('isActive').get(function () {
@@ -317,7 +317,7 @@ PropertyTenancySchema.virtual('totalUnpaidAmount').get(function () {
 
 PropertyTenancySchema.virtual('paymentCompletionPercentage').get(function () {
   if (!this.contractAmount || this.contractAmount === 0) return 0;
-  return ((this as any).totalPaidAmount / this.contractAmount) * 100;
+  return ((this as unknown as Record<string, any>).totalPaidAmount / this.contractAmount) * 100;
 });
 
 /**

@@ -21,7 +21,7 @@ export const kycQueryMethods = {
     };
     profile.nextReviewDate = expiryDate;
     if (!profile.verificationWorkflow) {
-      (profile as any).verificationWorkflow = { currentStep: 'onboarding_complete', completedSteps: [] };
+      (profile as unknown as Record<string, unknown>).verificationWorkflow = { currentStep: 'onboarding_complete', completedSteps: [] };
     }
     profile.verificationWorkflow!.currentStep = 'onboarding_complete';
     profile.verificationWorkflow!.completedSteps.push('compliance_approval', 'onboarding_complete');
@@ -29,7 +29,7 @@ export const kycQueryMethods = {
     
     await profile.save();
     
-    await (ComplianceAudit as any).logAction({
+    await (ComplianceAudit as unknown as Record<string, (...args: unknown[]) => Promise<unknown>>).logAction({
       entityType: 'kyc_profile',
       entityId: customerId,
       action: 'approve',
@@ -64,7 +64,7 @@ export const kycQueryMethods = {
     
     await profile.save();
     
-    await (ComplianceAudit as any).logAction({
+    await (ComplianceAudit as unknown as Record<string, (...args: unknown[]) => Promise<unknown>>).logAction({
       entityType: 'kyc_profile',
       entityId: customerId,
       action: 'reject',
@@ -92,7 +92,7 @@ export const kycQueryMethods = {
     
     await alert.save();
     
-    await (ComplianceAudit as any).logAction({
+    await (ComplianceAudit as unknown as Record<string, (...args: unknown[]) => Promise<unknown>>).logAction({
       entityType: 'aml_alert',
       entityId: alert.alertId,
       action: 'alert_create',
@@ -109,10 +109,10 @@ export const kycQueryMethods = {
   
   async getKYCStats() {
     const [statusStats, riskStats, pendingCount, alertStats] = await Promise.all([
-      (KYCProfile as any).getStatsByStatus(),
-      (KYCProfile as any).getStatsByRiskCategory(),
+      (KYCProfile as unknown as Record<string, (...args: unknown[]) => Promise<unknown>>).getStatsByStatus(),
+      (KYCProfile as unknown as Record<string, (...args: unknown[]) => Promise<unknown>>).getStatsByRiskCategory(),
       KYCProfile.countDocuments({ kycStatus: { $in: ['pending', 'documents_required', 'under_review'] } }),
-      (AMLAlert as any).getAlertStats()
+      (AMLAlert as unknown as Record<string, (...args: unknown[]) => Promise<unknown>>).getAlertStats()
     ]);
     
     return {
@@ -144,10 +144,10 @@ export const kycQueryMethods = {
   },
   
   async getOpenAlerts(options: Record<string, any> = {}) {
-    return (AMLAlert as any).getOpenAlerts(options);
+    return (AMLAlert as unknown as Record<string, (...args: unknown[]) => Promise<unknown>>).getOpenAlerts(options);
   },
   
   async getAuditTrail(entityType: any, entityId: any, options: Record<string, any> = {}) {
-    return (ComplianceAudit as any).getAuditTrail(entityType, entityId, options);
+    return (ComplianceAudit as unknown as Record<string, (...args: unknown[]) => Promise<unknown>>).getAuditTrail(entityType, entityId, options);
   },
 };

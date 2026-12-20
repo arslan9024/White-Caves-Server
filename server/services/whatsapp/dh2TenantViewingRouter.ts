@@ -9,7 +9,7 @@ import { createLogger } from '../../utils/logger.js';
 import { rankAvailableUnitsForTenant } from '../leasing/tenantMatchingViewingService.js';
 
 const log = createLogger('Dh2TenantViewingRouter');
-const defaultDb = prisma as any;
+const defaultDb = prisma as unknown as Record<string, any>;
 
 export const DH2_ALL_CLUSTERS = [
   'Pacifica', 'Camelia', 'Albizia', 'Basswood', 'Clivia', 'Amargo', 'Zinnia', 'Mimosa',

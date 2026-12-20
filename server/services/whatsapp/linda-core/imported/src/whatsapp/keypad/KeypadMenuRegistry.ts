@@ -165,7 +165,7 @@ export function getMenu(menuId: any) {
 export function findOptionByCode(code: any) {
   const clean = String(code || '').trim();
   for (const menu of Object.values(MENUS)) {
-    for (const opt of menu.options as any[]) {
+    for (const opt of menu.options as unknown as Record<string, any>[]) {
       if (opt.code === clean || opt.key === clean) {
         return { menu, option: opt };
       }

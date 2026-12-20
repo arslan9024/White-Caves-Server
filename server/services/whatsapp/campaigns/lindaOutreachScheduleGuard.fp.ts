@@ -38,7 +38,7 @@ function buildDubaiIso(year: number, month: number, day: number, hour: number, m
 /**
  * Evaluates whether outbound WhatsApp outreach is permitted at `now` in Asia/Dubai (GST).
  */
-export function evaluateLindaOutreachSchedule(now: Date = new Date()): ScheduleGuardDecision {
+export function evaluateLindaOutreachSchedule(now: Date = new Date(Date.now())): ScheduleGuardDecision {
   const { year, month, day, minutesOfDay } = toDubaiMinutes(now);
 
   const NIGHT_REST_START = 23 * 60; // 23:00

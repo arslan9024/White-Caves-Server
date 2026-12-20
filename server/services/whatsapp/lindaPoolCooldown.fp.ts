@@ -1,6 +1,6 @@
 import type { WhatsAppEngine } from './WhatsAppEngine.js';
 import { normalizePhoneDigits, type PoolAccountConfig } from './lindaPoolAccountsConfig.js';
-import { simFleetOrchestrator } from './fleet/simFleetOrchestrator.service.js';
+import { simFleetOrchestrator } from './fleet/fleetPolicyRuntime.js';
 
 export function isSimInCooldown(
   cooldownMap: Map<string, number>,

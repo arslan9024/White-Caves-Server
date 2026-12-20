@@ -532,9 +532,9 @@ class CommissionCalculationEngine {
       }
 
       record.status = 'approved';
-      (record as any).approvalInfo = record.approvalInfo || { requiredApproval: false };
-      (record as any).approvalInfo.approvedBy = approvedBy;
-      (record as any).approvalInfo.approvedAt = new Date();
+      (record as unknown as Record<string, any>).approvalInfo = record.approvalInfo || { requiredApproval: false };
+      (record as unknown as Record<string, any>).approvalInfo.approvedBy = approvedBy;
+      (record as unknown as Record<string, any>).approvalInfo.approvedAt = new Date();
       record.updatedAt = new Date();
 
       // Optionally create commission record from approved calculation

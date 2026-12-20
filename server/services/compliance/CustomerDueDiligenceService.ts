@@ -8,30 +8,30 @@
 
 export {};
 
-const CustomerDueDiligence = require('../../models/compliance/CustomerDueDiligence');
-const {
+import CustomerDueDiligence from '../../models/compliance/CustomerDueDiligence';
+import {
   isHighRiskJurisdiction,
   getRiskFactors,
   assessRiskLevel,
   HIGH_RISK_JURISDICTIONS,
-} = require('./cdd/cddRiskAssessment');
-const {
+} from './cdd/cddRiskAssessment';
+import {
   checkOFACList,
   checkUNSanctionsList,
   checkUAEFIUPEPList,
   checkDFSAList,
   checkEUList,
   performPEPScreening,
-} = require('./cdd/cddScreening');
-const {
+} from './cdd/cddScreening';
+import {
   performEnhancedDueDiligence,
   approveCDD,
   rejectCDD,
   getCDDRecord,
   getCDDAuditTrail,
   searchCDDRecords,
-} = require('./cdd/cddWorkflow');
-const { createCDDRecord } = require('./cdd/cddCreation');
+} from './cdd/cddWorkflow';
+import { createCDDRecord } from './cdd/cddCreation';
 
 class CustomerDueDiligenceService {
   /**

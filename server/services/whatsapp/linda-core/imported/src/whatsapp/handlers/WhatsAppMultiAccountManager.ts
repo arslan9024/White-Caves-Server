@@ -17,7 +17,7 @@
  */
 
 import * as loggerModule from '../../integrations/google/utils/logger.js';
-const logger = (loggerModule as any)?.logger || (loggerModule as any)?.default || loggerModule;
+const logger = (loggerModule as unknown as Record<string, any>)?.logger || (loggerModule as unknown as Record<string, any>)?.default || loggerModule;
 import { EventEmitter } from 'events';
 
 class WhatsAppMultiAccountManager extends EventEmitter {

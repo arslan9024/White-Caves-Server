@@ -135,7 +135,7 @@ class EnhancedQRCodeDisplayV2 {
       
       // This is a simple fallback - full rendering would use a QR library
       // For now, use the standard terminal rendering
-      (qrcode.generate as any)(qrData, { small: true }, (code: any) => {
+      (qrcode.generate as unknown as Record<string, any>)(qrData, { small: true }, (code: any) => {
         console.log(code);
       });
     } catch (error: any) {
@@ -148,13 +148,13 @@ class EnhancedQRCodeDisplayV2 {
    */
   renderColoredQR(qrData: any) {
     // Use qrcode library for better rendering
-    (qrcode.generate as any)(qrData, { 
+    (qrcode.generate as unknown as Record<string, any>)(qrData, { 
       small: false,
       type: 'terminal256'
-    } as any, (err: any, code: any) => {
+    } as unknown as Record<string, any>, (err: any, code: any) => {
       if (err) {
         console.log('Color QR rendering failed, falling back to text\n');
-        (qrcode.generate as any)(qrData, { small: true }, (code: any) => {
+        (qrcode.generate as unknown as Record<string, any>)(qrData, { small: true }, (code: any) => {
           console.log(code);
         });
       } else {

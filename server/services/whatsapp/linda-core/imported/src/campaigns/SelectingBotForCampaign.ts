@@ -10,7 +10,7 @@ export async function SelectingBotForCampaign(Iteration: any) {
     console.log("The switch is finding client bot.");
     switch (Iteration) {
       case 0:
-        RegisteredAgentWAClient = (global as any).Lion0;
+        RegisteredAgentWAClient = (global as unknown as Record<string, any>).Lion0;
         break;
       case 1:
         // RegisteredAgentWAClient = global.Lion1;
@@ -42,7 +42,7 @@ export async function SelectingBotForCampaign(Iteration: any) {
       //   break;
 
       default:
-        RegisteredAgentWAClient = (global as any).Lion0;
+        RegisteredAgentWAClient = (global as unknown as Record<string, any>).Lion0;
     }
     return RegisteredAgentWAClient;
   } catch (error: any) {

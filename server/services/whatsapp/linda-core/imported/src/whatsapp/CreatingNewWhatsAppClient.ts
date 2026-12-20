@@ -133,7 +133,7 @@ export async function CreatingNewWhatsAppClient(ClientID: any, retryCount = 0) {
       waitForNavigation: { waitUntil: 'networkidle0', timeout: 90000 },  // Wait for network to be mostly idle
       defaultNavigationTimeout: 120000,  // 60 second timeout for page navigation
       defaultTimeout: 60000
-    } as any);
+    } as unknown as Record<string, any>);
 
     // Add comprehensive error handlers to catch Puppeteer/Protocol errors
     RegisteredAgentWAClient.on('error', (error: any) => {
@@ -172,7 +172,7 @@ export async function CreatingNewWhatsAppClient(ClientID: any, retryCount = 0) {
           const { DeviceFingerprintEmulator } = await import('../anti-ban/DeviceFingerprintEmulator.js');
           await DeviceFingerprintEmulator.apply(RegisteredAgentWAClient.pupPage);
         }
-      } catch (_: any) {}
+      } catch (_: any) { /* intentionally ignored */ }
     });
 
     return RegisteredAgentWAClient;

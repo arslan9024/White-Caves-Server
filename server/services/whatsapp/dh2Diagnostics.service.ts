@@ -98,8 +98,8 @@ export async function diagnoseDh2Parts(parts: Dh2PartNumber[]): Promise<{
     const skippedHistoryEntries = ledgerEntries.filter((e: any) => e.status === 'skipped_history');
     const noWhatsappEntries = ledgerEntries.filter((e: any) => e.status === 'no_whatsapp');
     const dncSuppressedEntries = ledgerEntries.filter((e: any) => e.status === 'dnc_suppressed');
-    const lastSentEntry = sentEntries[sentEntries.length - 1] as any;
-    const lastFailedEntry = failedEntries[failedEntries.length - 1] as any;
+    const lastSentEntry = sentEntries[sentEntries.length - 1] as unknown as Record<string, any>;
+    const lastFailedEntry = failedEntries[failedEntries.length - 1] as unknown as Record<string, any>;
 
     const telemetryKey = campaignTelemetryCollector.resolvePartKey(part);
     const telemetryPart = campaignTelemetryCollector.getSnapshot().parts[telemetryKey];

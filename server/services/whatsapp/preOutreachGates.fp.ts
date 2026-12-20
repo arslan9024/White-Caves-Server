@@ -35,7 +35,7 @@ export function getDubaiGstHour(nowUtc: Date): number {
  */
 export function validateFiveOutreachGates(
   candidate: FiveGateCandidate,
-  nowUtc: Date = new Date(),
+  nowUtc: Date = new Date(Date.now()),
 ): FiveGateVerdict {
   const failedGates: string[] = [];
 

@@ -210,7 +210,12 @@ export function verifyAuthBackupSnapshot(
     return { valid: false, manifest: null, reason: 'manifest.json missing' };
   }
 
-  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8')) as AuthBackupManifest;
+  let manifest: AuthBackupManifest;
+  try {
+    manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8')) as AuthBackupManifest;
+  } catch (err) {
+    return { valid: false, manifest: null, reason: `Invalid manifest.json: ${String(err)}` };
+  }
   const overallHash = crypto.createHash('sha256');
 
   for (const entry of manifest.files) {

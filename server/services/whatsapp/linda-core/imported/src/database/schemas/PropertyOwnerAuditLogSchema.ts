@@ -312,7 +312,7 @@ propertyOwnerAuditLogSchema.pre('replaceOne', function(next: any) {
   next(error);
 });
 
-(propertyOwnerAuditLogSchema as any).pre('findByIdAndUpdate', function(next: any) {
+(propertyOwnerAuditLogSchema as unknown as Record<string, any>).pre('findByIdAndUpdate', function(next: any) {
   const error = new Error('Audit logs cannot be updated after creation');
   next(error);
 });

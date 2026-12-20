@@ -1,7 +1,7 @@
 import { prisma } from '../../database.js';
 import logger from '../../utils/logger.js';
 
-const db = prisma as any;
+const db = prisma as unknown as Record<string, any>;
 
 export interface PropertyPermitEnforcementSummary {
   scanned: number;
@@ -95,7 +95,7 @@ export async function enforcePropertyPermitCompliance(
             buildingPermitNumber: property.buildingPermitNumber,
             reason: 'missing_required_permit_fields_for_available_listing',
             automatedAt: new Date().toISOString(),
-          } as any,
+          },
           userId: property.userId || undefined,
         },
       });
@@ -154,4 +154,8 @@ export function startPropertyPermitEnforcementScheduler(): NodeJS.Timeout {
   }, 75_000);
 
   return interval;
+}
+
+export function stopPropertyPermitEnforcementScheduler(interval: NodeJS.Timeout): void {
+  clearInterval(interval);
 }

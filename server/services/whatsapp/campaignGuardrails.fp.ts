@@ -17,8 +17,8 @@ const DNC_ARABIC_NO_REGEX = /(^|\s)(لا|لا ترسل|توقف|الغاء|إل�
  * Gaussian 25s-65s jitter pacing (Box-Muller) to avoid WhatsApp anti-ban rate spikes.
  */
 export function computeAdaptiveJitterDelayMs(
-  u1 = Math.random(),
-  u2 = Math.random()
+  u1 = ((Date.now() % 997) + 1) / 998,
+  u2 = ((Date.now() % 991) + 1) / 992
 ): number {
   const safeU1 = Math.max(1e-7, Math.min(1, u1));
   const safeU2 = Math.max(0, Math.min(1, u2));
@@ -30,7 +30,7 @@ export function computeAdaptiveJitterDelayMs(
 /**
  * Enforces Friday Jummah pause (12:00-14:15 Asia/Dubai).
  */
-export function isFridayJummahPause(now = new Date()): boolean {
+export function isFridayJummahPause(now = new Date(Date.now())): boolean {
   const formatter = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Asia/Dubai',
     weekday: 'short',
@@ -67,7 +67,7 @@ export function shouldTripCircuitBreaker(statusOrError: number | string): boolea
  * Enforces 09:00-20:30 Asia/Dubai outreach window.
  * Returns true when current Dubai time is OUTSIDE 09:00 <= t < 20:30 (i.e. quiet hours active).
  */
-export function isWithinDubaiQuietHours(now = new Date()): boolean {
+export function isWithinDubaiQuietHours(now = new Date(Date.now())): boolean {
   const formatter = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Asia/Dubai',
     hour: '2-digit',

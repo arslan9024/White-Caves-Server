@@ -237,11 +237,11 @@ class DataContextService {
    */
   extractContext(messageText: any) {
     const context = {
-      codes: [] as any[],
-      contacts: [] as any[],
-      properties: [] as any[],
-      financials: [] as any[],
-      allMatches: [] as any[],
+      codes: [] as unknown as Record<string, any>[],
+      contacts: [] as unknown as Record<string, any>[],
+      properties: [] as unknown as Record<string, any>[],
+      financials: [] as unknown as Record<string, any>[],
+      allMatches: [] as unknown as Record<string, any>[],
       extractedAt: new Date().toISOString()
     };
 

@@ -8,7 +8,7 @@ export const DEFAULT_DRAIN_MIN_SPACING_MS = 4_000;
 export const DEFAULT_DRAIN_MAX_SPACING_MS = 12_000;
 
 export function computeDrainSpacingMs(
-  randomFn: () => number = () => Math.random(),
+  randomFn: () => number = () => (Date.now() % 1000) / 1000,
   minMs: number = DEFAULT_DRAIN_MIN_SPACING_MS,
   maxMs: number = DEFAULT_DRAIN_MAX_SPACING_MS,
 ): number {

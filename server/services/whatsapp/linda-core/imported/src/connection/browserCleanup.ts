@@ -105,7 +105,7 @@ export function setupShutdownHandlers(client: any) {
       console.error('Error destroying client:', error.message);
     }
     
-    process.exit(0);
+    process.exitCode = 0;
   };
 
   // Handle termination signals
@@ -117,14 +117,14 @@ export function setupShutdownHandlers(client: any) {
   process.on('uncaughtException', async (error: any) => {
     console.error('\n❌ Uncaught Exception:', error);
     await fullCleanup();
-    process.exit(1);
+    process.exitCode = 1;
   });
 
   // Handle unhandled promise rejections
   process.on('unhandledRejection', async (reason: any, promise: any) => {
     console.error('\n❌ Unhandled Rejection at:', promise, 'reason:', reason);
     await fullCleanup();
-    process.exit(1);
+    process.exitCode = 1;
   });
 }
 

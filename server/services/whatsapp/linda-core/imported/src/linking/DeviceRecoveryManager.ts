@@ -187,7 +187,7 @@ class DeviceRecoveryManager {
       this.recoveryAttempts.set(accountId, attempts + 1);
 
       // Update session state manager
-      await (sessionStateManager as any).markRecoverySuccess(accountId);
+      await (sessionStateManager as unknown as Record<string, any>).markRecoverySuccess(accountId);
 
       // Update device status
       this.updateDeviceStatus(phoneNumber, {
@@ -209,7 +209,7 @@ class DeviceRecoveryManager {
       this.recoveryAttempts.set(accountId, attempts);
 
       // Update session state manager
-      await (sessionStateManager as any).markRecoveryFailed(accountId, error);
+      await (sessionStateManager as unknown as Record<string, any>).markRecoveryFailed(accountId, error);
 
       console.log(`  ⚠️  Recovery failed (attempt ${attempts}/${maxAttempts}): ${error.message}`);
 
@@ -230,7 +230,7 @@ class DeviceRecoveryManager {
     this.recoveryAttempts.delete(accountId);
     
     // Also reset in SessionStateManager
-    (sessionStateManager as any).resetRecoveryAttempts(accountId);
+    (sessionStateManager as unknown as Record<string, any>).resetRecoveryAttempts(accountId);
     
     return true;
   }
@@ -250,10 +250,10 @@ class DeviceRecoveryManager {
           this.deviceHeartbeats.set(accountId, new Date().toISOString());
 
           // Update session state
-          const status = (sessionStateManager as any).getAccountState(accountId);
+          const status = (sessionStateManager as unknown as Record<string, any>).getAccountState(accountId);
           if (status) {
             status.lastPing = new Date().toISOString();
-            await (sessionStateManager as any).saveAccountState(accountId, status);
+            await (sessionStateManager as unknown as Record<string, any>).saveAccountState(accountId, status);
           }
         }
       } catch (error: any) {
@@ -299,7 +299,7 @@ class DeviceRecoveryManager {
       const status = {
         timestamp: new Date().toISOString(),
         totalDevices: devicesForRecovery.length,
-        devices: [] as any[],
+        devices: [] as unknown as Record<string, any>[],
       };
 
       for (const device of devicesForRecovery) {
@@ -412,3 +412,7 @@ const deviceRecoveryManager = new DeviceRecoveryManager();
 
 export default deviceRecoveryManager;
 export { DeviceRecoveryManager };
+
+export function clearManagedInterval(timer: ReturnType<typeof setInterval> | null | undefined): void {
+  if (timer) clearInterval(timer);
+}

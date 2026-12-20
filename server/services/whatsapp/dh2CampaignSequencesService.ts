@@ -39,7 +39,7 @@ export {
 };
 
 const log = createLogger('Dh2CampaignSequences');
-const defaultDb = prisma as any;
+const defaultDb = prisma as unknown as Record<string, any>;
 const deliveryLogsBuffer: CampaignDeliveryLogEntry[] = [];
 
 export function getRecentDeliveryLogs(limit = 50): CampaignDeliveryLogEntry[] {

@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { CANONICAL_AUTH_ROOT_DIR, CANONICAL_BACKUPS_ROOT_DIR } from './fleetRoles.constants.js';
 import { isReservedUnderReviewDigits, resolveCanonicalSimPaths } from './fleetCanonicalIndex.fp.js';
-import { fleetRolePolicyService } from './fleetRolePolicy.service.js';
+import { fleetRolePolicyService } from './fleetPolicyRuntime.js';
 import { SNAPSHOT_LOCK_NAMES, TAR_EXCLUDE_ARGS } from './fleetCanonicalSnapshot.constants.js';
 
 export interface CreateCanonicalSnapshotParams {

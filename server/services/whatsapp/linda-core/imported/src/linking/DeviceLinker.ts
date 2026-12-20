@@ -211,7 +211,7 @@ export class DeviceLinker {
     } else {
       console.error("❌ Maximum authentication attempts reached.");
       console.error("Please clear sessions and restart the bot.\n");
-      process.exit(1);
+      process.exitCode = 1;
     }
   }
 

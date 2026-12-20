@@ -947,6 +947,165 @@
         "responses": { "200": { "description": "Fleet health summary" } },
         "security": [{ "Bearer": [] }]
       }
+    },
+    "/api/whatsapp/fleet/{id}/pair": {
+      "post": {
+        "summary": "Pair WhatsApp Fleet SIM",
+        "tags": ["WhatsAppFleet"],
+        "operationId": "pairWhatsAppFleetSimApi",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Pairing initiated" } },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/api/whatsapp/master/status": {
+      "get": {
+        "summary": "Get WhatsApp Master Status",
+        "tags": ["Inbox3"],
+        "operationId": "getWhatsAppMasterStatus",
+        "responses": { "200": { "description": "Master status" } },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/api/whatsapp/master/chats": {
+      "get": {
+        "summary": "List WhatsApp Master Chats",
+        "tags": ["Inbox3"],
+        "operationId": "listWhatsAppMasterChats",
+        "responses": { "200": { "description": "Master chats" } },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/api/whatsapp/master/chats/{id}/messages": {
+      "get": {
+        "summary": "List Messages for WhatsApp Chat",
+        "tags": ["Inbox3"],
+        "operationId": "listWhatsAppChatMessages",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Chat messages" } },
+        "security": [{ "Bearer": [] }]
+      },
+      "post": {
+        "summary": "Send Message to WhatsApp Chat",
+        "tags": ["Inbox3"],
+        "operationId": "sendWhatsAppChatMessage",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Message sent" } },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/api/whatsapp/master/send": {
+      "post": {
+        "summary": "Send WhatsApp Master Message",
+        "tags": ["Inbox3"],
+        "operationId": "sendWhatsAppMasterMessage",
+        "responses": { "200": { "description": "Message sent" } },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/api/whatsapp/master/react": {
+      "post": {
+        "summary": "React to WhatsApp Master Message",
+        "tags": ["Inbox3"],
+        "operationId": "reactWhatsAppMasterMessage",
+        "responses": { "200": { "description": "Reaction sent" } },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/api/whatsapp/master/media/{id}": {
+      "get": {
+        "summary": "Fetch WhatsApp Master Media",
+        "tags": ["Inbox3"],
+        "operationId": "getWhatsAppMasterMedia",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Media payload" } },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/api/whatsapp/master/messages/{id}/react": {
+      "post": {
+        "summary": "React to Specific WhatsApp Message",
+        "tags": ["Inbox3"],
+        "operationId": "reactSpecificWhatsAppMessage",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Reaction recorded" } },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/api/whatsapp/master/messages/{id}/forward": {
+      "post": {
+        "summary": "Forward Specific WhatsApp Message",
+        "tags": ["Inbox3"],
+        "operationId": "forwardSpecificWhatsAppMessage",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Message forwarded" } },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/api/inbox3/drafts": {
+      "get": {
+        "summary": "List Inbox3 AI Drafts",
+        "tags": ["Inbox3"],
+        "operationId": "listInbox3Drafts",
+        "responses": { "200": { "description": "AI drafts list" } },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/api/inbox3/drafts/{id}/approve": {
+      "post": {
+        "summary": "Approve Inbox3 AI Draft",
+        "tags": ["Inbox3"],
+        "operationId": "approveInbox3Draft",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Draft approved" } },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/api/inbox3/drafts/{id}/reject": {
+      "post": {
+        "summary": "Reject Inbox3 AI Draft",
+        "tags": ["Inbox3"],
+        "operationId": "rejectInbox3Draft",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Draft rejected" } },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/api/whatsapp/fleet": {
+      "get": {
+        "summary": "WhatsApp Fleet API Base Route",
+        "tags": ["WhatsAppFleet"],
+        "operationId": "getWhatsAppFleetBase",
+        "responses": { "200": { "description": "WhatsApp fleet base" } },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/api/whatsapp/master/media": {
+      "get": {
+        "summary": "WhatsApp Master Media Base Route",
+        "tags": ["Inbox3"],
+        "operationId": "getWhatsAppMasterMediaBase",
+        "responses": { "200": { "description": "WhatsApp master media base" } },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/api/whatsapp/master/messages": {
+      "get": {
+        "summary": "WhatsApp Master Messages Base Route",
+        "tags": ["Inbox3"],
+        "operationId": "getWhatsAppMasterMessagesBase",
+        "responses": { "200": { "description": "WhatsApp master messages base" } },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/api/linda/inbound/route-viewing": {
+      "post": {
+        "summary": "Route Inbound Viewing Request via Linda",
+        "tags": ["Inbox3"],
+        "operationId": "routeLindaInboundViewing",
+        "responses": { "200": { "description": "Viewing routed" } },
+        "security": [{ "Bearer": [] }]
+      }
     }
   },
   "components": {

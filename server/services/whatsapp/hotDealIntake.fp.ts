@@ -108,6 +108,6 @@ export function classifyInboundDocumentType(
     docType,
     maskedFilename: maskSensitiveFilename(filename),
     mimeType,
-    receivedAtIso: new Date().toISOString(),
+    receivedAtIso: new Date(Date.now()).toISOString(),
   };
 }

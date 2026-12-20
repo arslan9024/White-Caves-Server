@@ -42,7 +42,7 @@ export function buildEmulationScript(config: Record<string, any> = {}) {
           get: () => undefined,
           configurable: true,
         });
-      } catch (_: any) {}
+      } catch (_: any) { /* intentionally ignored */ }
 
       // 2. Emulate realistic Hardware & Platform
       try {
@@ -50,7 +50,7 @@ export function buildEmulationScript(config: Record<string, any> = {}) {
         Object.defineProperty(navigator, 'deviceMemory', { get: () => ${cfg.deviceMemory} });
         Object.defineProperty(navigator, 'platform', { get: () => '${cfg.platform}' });
         Object.defineProperty(navigator, 'languages', { get: () => ${JSON.stringify(cfg.languages)} });
-      } catch (_: any) {}
+      } catch (_: any) { /* intentionally ignored */ }
 
       // 3. Emulate Battery API (Level 2 Enhanced)
       try {
@@ -69,7 +69,7 @@ export function buildEmulationScript(config: Record<string, any> = {}) {
         };
 
         navigator.getBattery = () => Promise.resolve(mockBattery);
-      } catch (_: any) {}
+      } catch (_: any) { /* intentionally ignored */ }
 
       // 4. WebGL vendor & renderer consistency
       try {
@@ -81,7 +81,7 @@ export function buildEmulationScript(config: Record<string, any> = {}) {
           if (parameter === 37446) return '${cfg.webglRenderer}';
           return getParameterOrig.apply(this, arguments);
         };
-      } catch (_: any) {}
+      } catch (_: any) { /* intentionally ignored */ }
 
       // 5. Notification permissions default
       try {
@@ -94,7 +94,7 @@ export function buildEmulationScript(config: Record<string, any> = {}) {
             return origQuery.apply(navigator.permissions, [parameters]);
           };
         }
-      } catch (_: any) {}
+      } catch (_: any) { /* intentionally ignored */ }
     })();
   `;
 }

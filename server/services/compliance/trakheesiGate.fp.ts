@@ -30,7 +30,7 @@ const MS_PER_DAY = 86_400_000;
 const TRAKHEESI_WARNING_WINDOW_DAYS = 14;
 const RERA_RENEWAL_WINDOW_DAYS = 90;
 
-export function getDubaiDateKey(date: Date = new Date()): string {
+export function getDubaiDateKey(date: Date = new Date(Date.now())): string {
   return new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Dubai',
     year: 'numeric',
@@ -53,7 +53,7 @@ function toDateOrNull(value?: Date | string | null): Date | null {
 
 export function evaluateTrakheesiPermit(
   listing: TrakheesiListingInput,
-  now: Date = new Date(),
+  now: Date = new Date(Date.now()),
 ): { allowed: boolean; alert: TrakheesiGateAlert | null } {
   const permitNo = listing.trakheesiPermitNo?.trim() || null;
   const title = listing.title?.trim() || listing.id;
@@ -130,7 +130,7 @@ export function evaluateTrakheesiPermit(
 
 export function applyTrakheesiGate<T extends TrakheesiListingInput>(
   listings: T[],
-  now: Date = new Date(),
+  now: Date = new Date(Date.now()),
 ): TrakheesiGateResult<T> {
   const eligible: T[] = [];
   const blocked: T[] = [];

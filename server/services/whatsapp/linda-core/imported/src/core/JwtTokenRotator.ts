@@ -62,7 +62,7 @@ export class JwtTokenRotator {
   /**
    * Verifies an access token
    * @param {string} token
-   * @returns {{ valid: boolean, payload?: Object, error?: string }}
+   * @returns {{ valid: boolean, payload?: Record<string, unknown>, error?: string }}
    */
   verifyAccessToken(token: any) {
     if (!token || this.revokedTokens.has(token)) {

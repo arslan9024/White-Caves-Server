@@ -157,7 +157,7 @@ export function computeDynamicQuotaSpreadMs(params: {
   const multiplier = params.pacingMode === 'PROBATION_2X_STRICT' ? 2 : 1;
   const baseIntervalMs = Math.round((remainingWindowMs / remainingQuota) * multiplier);
 
-  const rawJitter = params.jitterFactor ?? (Math.random() * 2 - 1) * JITTER_RATIO;
+  const rawJitter = params.jitterFactor ?? (((Date.now() % 1000) / 1000) * 2 - 1) * JITTER_RATIO;
   const clampedJitter = Math.max(-JITTER_RATIO, Math.min(JITTER_RATIO, rawJitter));
   const jitteredIntervalMs = Math.max(1_000, Math.round(baseIntervalMs * (1 + clampedJitter)));
   const nextEligibleAtMs = nowMs + jitteredIntervalMs;

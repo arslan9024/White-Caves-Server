@@ -221,7 +221,7 @@ async function fetchAllSheetRows(
   const allRows: string[][] = [];
   let startRow = 1;
 
-  while (true) {
+  for (let _iter = 0; _iter < 10_000; _iter++) {
     const endRow = startRow + batchSize - 1;
     const res = await sheets.spreadsheets.values.get({
       spreadsheetId,

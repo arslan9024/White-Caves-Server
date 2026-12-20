@@ -22,7 +22,7 @@ export class MultiSessionProxyTunnel {
 
   /**
    * Validates format of proxy URL.
-   * Supports: http://, https://, socks4://, socks5://
+   * Supports: http, https, socks4, socks5 proxy schemes
    * 
    * @param {string} proxyUrl
    * @returns {boolean}

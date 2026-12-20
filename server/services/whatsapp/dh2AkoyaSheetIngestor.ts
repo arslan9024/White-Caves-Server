@@ -64,16 +64,24 @@ function loadGorahaServiceAccountKey(): RawKey {
   ];
   for (const p of candidates) {
     if (fs.existsSync(p)) {
-      const parsed = JSON.parse(fs.readFileSync(p, 'utf8')) as RawKey;
-      if (parsed.type === 'service_account' && parsed.client_email && parsed.private_key) {
-        return parsed;
+      try {
+        const parsed = JSON.parse(fs.readFileSync(p, 'utf8')) as RawKey;
+        if (parsed.type === 'service_account' && parsed.client_email && parsed.private_key) {
+          return parsed;
+        }
+      } catch (err) {
+        console.warn(`[dh2AkoyaSheetIngestor] Failed to parse service account key at ${p}:`, err);
       }
     }
   }
   const b64 = process.env.GOOGLE_ACCOUNT_GORAHA_KEYS_BASE64;
   if (b64) {
-    const parsed = JSON.parse(Buffer.from(b64.trim(), 'base64').toString('utf8')) as RawKey;
-    if (parsed.type === 'service_account' && parsed.client_email && parsed.private_key) return parsed;
+    try {
+      const parsed = JSON.parse(Buffer.from(b64.trim(), 'base64').toString('utf8')) as RawKey;
+      if (parsed.type === 'service_account' && parsed.client_email && parsed.private_key) return parsed;
+    } catch (err) {
+      console.warn('[dh2AkoyaSheetIngestor] Failed to parse GOOGLE_ACCOUNT_GORAHA_KEYS_BASE64:', err);
+    }
   }
   throw new Error(`GorahaBot service account key not found in ${CENTRAL_SECRETS_DIR}`);
 }

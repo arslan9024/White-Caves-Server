@@ -77,7 +77,7 @@ export const kycWorkflowMethods = {
     
     await profile.save();
     
-    await (ComplianceAudit as any).logAction({
+    await (ComplianceAudit as unknown as Record<string, (...args: unknown[]) => Promise<unknown>>).logAction({
       entityType: 'kyc_profile',
       entityId: customerId,
       action: 'create',
@@ -167,7 +167,7 @@ export const kycWorkflowMethods = {
     profile.lastActivityAt = new Date();
     await profile.save();
     
-    await (ComplianceAudit as any).logAction({
+    await (ComplianceAudit as unknown as Record<string, (...args: unknown[]) => Promise<unknown>>).logAction({
       entityType: 'kyc_profile',
       entityId: customerId,
       action: 'update',
@@ -215,7 +215,7 @@ export const kycWorkflowMethods = {
     profile.lastActivityAt = new Date();
     await profile.save();
     
-    await (ComplianceAudit as any).logAction({
+    await (ComplianceAudit as unknown as Record<string, (...args: unknown[]) => Promise<unknown>>).logAction({
       entityType: 'document',
       entityId: `${customerId}/${documentType}`,
       action: 'document_verify',

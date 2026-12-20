@@ -228,12 +228,13 @@ const server = http.createServer(async (req: any, res: any) => {
 async function gracefulShutdown(signal: string): Promise<void> {
   if (shuttingDown) return;
   shuttingDown = true;
+  clearInterval(keepAlivePing);
   console.log(`[LindaSessionWorker] ${signal} received — flushing Chromium LocalAuth sessions...`);
   await shutdownAllWhatsAppEngines(8_000);
   for (const client of sseClients) client.end();
   sseClients.clear();
-  server.close(() => process.exit(0));
-  setTimeout(() => process.exit(0), 2_000).unref();
+  process.exitCode = 0;
+  server.close();
 }
 
 const keepAlivePing = setInterval(() => {

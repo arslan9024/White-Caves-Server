@@ -28,7 +28,7 @@ export {
   triageIncomingDh2Reply,
 };
 
-const db = prisma as any;
+const db = prisma as unknown as Record<string, any>;
 const DISPATCHABLE_STATUSES = new Set(['draft', 'scheduled']);
 
 function applyTemplate(

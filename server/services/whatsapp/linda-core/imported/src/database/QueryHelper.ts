@@ -1,3 +1,5 @@
+import { createRequire } from 'node:module';
+const loadModule = createRequire(import.meta.url);
 /**
  * QueryHelper.js
  * PURPOSE: Pre-built queries and helper methods for common database operations
@@ -10,10 +12,10 @@ class QueryHelper {
    * Returns: person + all properties they own, rent, buy, or sell
    */
   static async findPersonWithAllRoles(Person: any, personId: any) {
-    const PropertyOwnership = require('./schemas/PropertyOwnershipSchema.js').default;
-    const PropertyTenancy = require('./schemas/PropertyTenancySchema.js').default;
-    const PropertyBuying = require('./schemas/PropertyBuyingSchema.js').default;
-    const PropertyAgent = require('./schemas/PropertyAgentSchema.js').default;
+    const PropertyOwnership = loadModule('./schemas/PropertyOwnershipSchema.js').default;
+    const PropertyTenancy = loadModule('./schemas/PropertyTenancySchema.js').default;
+    const PropertyBuying = loadModule('./schemas/PropertyBuyingSchema.js').default;
+    const PropertyAgent = loadModule('./schemas/PropertyAgentSchema.js').default;
 
     const person = await Person.findOne({ _id: personId });
     if (!person) return null;
@@ -44,10 +46,10 @@ class QueryHelper {
    * Returns: property + all owners, current tenant, agents, buyers, sellers
    */
   static async findPropertyWithAllPeople(Property: any, propertyId: any) {
-    const PropertyOwnership = require('./schemas/PropertyOwnershipSchema.js').default;
-    const PropertyTenancy = require('./schemas/PropertyTenancySchema.js').default;
-    const PropertyBuying = require('./schemas/PropertyBuyingSchema.js').default;
-    const PropertyAgent = require('./schemas/PropertyAgentSchema.js').default;
+    const PropertyOwnership = loadModule('./schemas/PropertyOwnershipSchema.js').default;
+    const PropertyTenancy = loadModule('./schemas/PropertyTenancySchema.js').default;
+    const PropertyBuying = loadModule('./schemas/PropertyBuyingSchema.js').default;
+    const PropertyAgent = loadModule('./schemas/PropertyAgentSchema.js').default;
 
     const property = await Property.findOne({ _id: propertyId })
       .populate('furnishingStatusId')

@@ -1,3 +1,5 @@
+import { createRequire } from 'node:module';
+const loadModule = createRequire(import.meta.url);
 /**
  * Conversation Intelligence Engine for WhatsApp Integration
  * Analyzes and learns from conversations for improved responses
@@ -17,7 +19,7 @@
  * Phase: 6 M2 Module 1
  */
 
-const loggerModule = require('../../integrations/google/utils/logger.js');
+const loggerModule = loadModule('../../integrations/google/utils/logger.js');
 const logger = loggerModule?.logger || loggerModule?.default || loggerModule;
 
 

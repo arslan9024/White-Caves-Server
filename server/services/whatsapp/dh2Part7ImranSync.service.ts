@@ -46,7 +46,7 @@ export async function runDh2Part7ImranSync(options: {
   const limit = options.limit ?? 50;
   const speedPreset: Dh2SpeedPreset = options.speedPreset && options.speedPreset in DH2_SPEED_PRESETS ? options.speedPreset : 'balanced';
   const delayConfig = DH2_SPEED_PRESETS[speedPreset];
-  const intelService = new NinaPartnerIntelService(prisma as any);
+  const intelService = new NinaPartnerIntelService(prisma as unknown as Record<string, any>);
 
   let recipients: Array<{
     phone: string;
@@ -188,7 +188,7 @@ export async function runDh2Part7ImranSync(options: {
           campaignId: DH2_PART7_CAMPAIGN_ID,
           minDelayMs: fastMinDelayMs,
           maxDelayMs: fastMaxDelayMs,
-        } as any)
+        } as unknown as Record<string, any>)
       : { dispatched: 0, sent: 0 };
 
   const blocker =

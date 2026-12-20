@@ -16,7 +16,7 @@ const DUBAI_OFFSET_MS = 4 * 60 * 60 * 1000;
  * - Daily night window: 22:00 – 08:29
  * - Friday prayer window: 12:00 – 14:29
  */
-export function checkDubaiQuietHours(now: Date = new Date()): QuietHoursCheckResult {
+export function checkDubaiQuietHours(now: Date = new Date(Date.now())): QuietHoursCheckResult {
   const dubaiMs = now.getTime() + DUBAI_OFFSET_MS;
   const dubai = new Date(dubaiMs);
 

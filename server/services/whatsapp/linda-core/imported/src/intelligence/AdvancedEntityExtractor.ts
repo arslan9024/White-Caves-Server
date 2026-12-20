@@ -152,7 +152,7 @@ export class AdvancedEntityExtractor {
       for (const match of matches) {
         const url = match[0];
         try {
-          const urlObj = new URL(url.startsWith('http') ? url : `http://${url}`);
+          const urlObj = new URL(url.startsWith('http') ? url : `https://${url}`);
           results.push({
             value: url,
             domain: urlObj.hostname,

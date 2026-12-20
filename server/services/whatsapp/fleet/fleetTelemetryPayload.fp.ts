@@ -121,7 +121,7 @@ export function resolveEffectiveSimStatus(
 export function buildFleetHealthSnapshot(
   entries: FleetSimHealthEntry[],
   generation: number,
-  nowIso = new Date().toISOString()
+  nowIso = new Date(Date.now()).toISOString()
 ): FleetHealthSnapshot {
   const sanitizedSims: FleetSimHealthEntry[] = entries.map((entry) => ({
     simId: maskPhoneLast4(entry.simId),
@@ -162,7 +162,7 @@ export function buildSessionRecoveryEvent(params: {
     maskedPhone: maskPhoneLast4(params.simId),
     tier: params.tier,
     pairingGeneration: params.pairingGeneration,
-    timestamp: params.nowIso ?? new Date().toISOString(),
+    timestamp: params.nowIso ?? new Date(Date.now()).toISOString(),
     ...(params.detail ? { detail: params.detail } : {}),
   };
 }

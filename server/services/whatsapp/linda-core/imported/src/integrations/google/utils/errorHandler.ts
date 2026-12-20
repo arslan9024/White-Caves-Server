@@ -352,7 +352,7 @@ constructor(options: Record<string, any> = {}) {
    * @returns {Object} Error metrics
    */
   getMetrics() {
-    return JSON.parse(JSON.stringify(this.errorMetrics));
+    return structuredClone(this.errorMetrics);
   }
 
   /**

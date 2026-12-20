@@ -104,7 +104,7 @@ export class OffHoursQueueDrainService {
         await sleep(initialSnap.warmUpRemainingMs);
       }
 
-      while (true) {
+      for (let _iter = 0; _iter < 10_000; _iter++) {
         const snap = this.guard.getScheduleStatusSnapshot();
         if (snap.queuedOffHoursInboundCount === 0) {
           break;

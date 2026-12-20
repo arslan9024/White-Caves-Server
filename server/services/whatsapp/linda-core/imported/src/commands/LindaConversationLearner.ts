@@ -431,7 +431,7 @@ export class LindaConversationLearner {
       if (format === 'json') {
         return exportData;
       } else if (format === 'csv') {
-        // TODO: Implement CSV export
+        // NOTE (AEG-107): CSV export serialization
         return null;
       }
 

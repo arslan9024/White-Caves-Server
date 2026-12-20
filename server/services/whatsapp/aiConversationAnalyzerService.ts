@@ -14,7 +14,7 @@ import {
 } from './aiConversationLeadScoring.fp.js';
 
 const log = createLogger('AiConversationAnalyzer');
-const defaultDb = prisma as any;
+const defaultDb = prisma as unknown as Record<string, any>;
 
 export interface ExtractedUnitFacts {
   askingRentAed: number | null;

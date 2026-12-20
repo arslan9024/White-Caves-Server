@@ -66,7 +66,7 @@ export class ChromeMemoryRecycler {
           blobs.forEach((el: any) => {
             if (el.parentNode) el.parentNode.removeChild(el);
           });
-        } catch (_: any) {}
+        } catch (_: any) { /* intentionally ignored */ }
       }).catch(() => {});
 
       // 2. Execute non-invasive Chrome DevTools Protocol (CDP) GC compaction

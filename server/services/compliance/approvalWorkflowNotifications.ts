@@ -1,6 +1,6 @@
-const ApprovalWorkflow = require('../models/compliance/ApprovalWorkflow');
-const logger = require('../../config/logger');
-const emailService = require('./EmailService');
+import ApprovalWorkflow from '../models/compliance/ApprovalWorkflow';
+import logger from '../../config/logger';
+import emailService from './EmailService';
 
 export async function getAuditTrailHelper(workflowId: any) {
     try {

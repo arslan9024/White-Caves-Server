@@ -86,7 +86,7 @@ constructor({
   /**
    * Create an automated campaign schedule plan respecting working hours and daily target limits
    * @param {Array<{ phone: string, name: string }>} candidates
-   * @returns {{ scheduledDispatches: Array, totalScheduled: number, dailyCapEnforced: boolean, compliantHoursCheck: Object }}
+   * @returns {{ scheduledDispatches: Array, totalScheduled: number, dailyCapEnforced: boolean, compliantHoursCheck: Record<string, unknown> }}
    */
   planCampaignSchedule(candidates: any[] = []) {
     const compliantHoursCheck = this.pacer.isWithinCompliantHours();
@@ -105,7 +105,7 @@ constructor({
    * @param {Object} [options]
    * @param {boolean} [options.enforceQuietHours]
    * @param {Date} [options.now]
-   * @returns {{ status: string, totalDispatched: number, skipped: number, poolStatus: Object, recentLogs: Array }}
+   * @returns {{ status: string, totalDispatched: number, skipped: number, poolStatus: Record<string, unknown>, recentLogs: Array }}
    */
   executeDispatchBatch(candidates: any[] = [], options: Record<string, any> = {}) {
     if (options.enforceQuietHours) {

@@ -89,7 +89,7 @@ async function connectToMongoDB() {
       console.error('   → Check MONGO_*_URI environment variables');
     }
     
-    process.exit(1);
+    process.exitCode = 1;
   }
 }
 

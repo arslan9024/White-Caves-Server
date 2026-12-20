@@ -4,6 +4,8 @@
  * Category: 2️⃣ Domain / Feature (Omnichannel Dominance)
  */
 
+import { CRM_WEBHOOK_API_BASE } from './CrmBidirectionalWebhookRelay.constants.js';
+
 export class CrmBidirectionalWebhookRelay {
   /**
    * Transforms WhatsApp interaction into CRM contact update payload.
@@ -29,7 +31,7 @@ export class CrmBidirectionalWebhookRelay {
         linda_ai_notes: interaction.latestSummary,
         last_contacted_timestamp: new Date().toISOString()
       },
-      syncEndpoint: `/api/v1/crm/${crm.toLowerCase()}/contacts/upsert`,
+      syncEndpoint: `${CRM_WEBHOOK_API_BASE}/${crm.toLowerCase()}/contacts/upsert`,
       httpMethod: 'POST',
       headers: {
         'Content-Type': 'application/json',

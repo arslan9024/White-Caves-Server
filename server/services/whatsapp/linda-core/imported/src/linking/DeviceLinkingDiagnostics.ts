@@ -1,3 +1,5 @@
+import { createRequire } from 'node:module';
+const loadModule = createRequire(import.meta.url);
 /**
  * ====================================================================
  * DEVICE LINKING ERROR RECOVERY & DIAGNOSTICS
@@ -202,7 +204,7 @@ class DeviceLinkingDiagnostics {
   async checkNetworkConnectivity() {
     try {
       // Try to resolve DNS
-      const dns = require('dns').promises;
+      const dns = loadModule('dns').promises;
       await dns.resolve('api.whatsapp.com');
       this.logBot('[Diagnostics] Network: ✅ Connected to WhatsApp APIs', 'success');
       return true;
@@ -231,7 +233,7 @@ class DeviceLinkingDiagnostics {
    * Kill browser process
    */
   killBrowserProcess() {
-    const { spawn } = require('child_process');
+    const { spawn } = loadModule('child_process');
     if (process.platform === 'win32') {
       spawn('taskkill', ['/F', '/IM', 'chrome.exe'], { stdio: 'ignore' });
     }
@@ -243,8 +245,8 @@ class DeviceLinkingDiagnostics {
    * Clear browser cache
    */
   clearBrowserCache() {
-    const fs = require('fs');
-    const path = require('path');
+    const fs = loadModule('fs');
+    const path = loadModule('path');
     try {
       const cachePath = path.join(process.cwd(), '.wwebjs_cache');
       if (fs.existsSync(cachePath)) {
@@ -273,8 +275,8 @@ class DeviceLinkingDiagnostics {
    * Clear session folder
    */
   clearSessionFolder(phoneNumber: any) {
-    const fs = require('fs');
-    const path = require('path');
+    const fs = loadModule('fs');
+    const path = loadModule('path');
     try {
       const sessionPath = path.join(process.cwd(), `.whatsapp-sessions/session-${phoneNumber}`);
       if (fs.existsSync(sessionPath)) {

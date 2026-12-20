@@ -1,6 +1,6 @@
 export {};
-const GoAMLRegistration = require('../../models/compliance/GoAMLRegistration');
-const logger = require('../../../config/logger');
+import GoAMLRegistration from '../../models/compliance/GoAMLRegistration';
+import logger from '../../../config/logger';
 
 module.exports = {
   async uploadSupportingDocuments(registrationId: any, documents: any) {

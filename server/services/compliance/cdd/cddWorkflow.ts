@@ -3,7 +3,7 @@
  * Workflow operations for Customer Due Diligence: EDD, approval, rejection, and queries
  */
 
-const logger = require('../../../config/logger');
+import logger from '../../../config/logger';
 
 /**
  * Perform Enhanced Due Diligence (EDD)

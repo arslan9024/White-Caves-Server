@@ -118,7 +118,7 @@ class AccountHealthMonitor {
       warning: 0,
       unhealthy: 0,
       recovered: 0,
-      results: [] as any[]
+      results: [] as unknown as Record<string, any>[]
     };
 
     console.log(`\n${'═'.repeat(60)}`);
@@ -339,7 +339,7 @@ class AccountHealthMonitor {
     const report: any = {
       timestamp: new Date(),
       totalAccounts: this.accounts.size,
-      accounts: [] as any[],
+      accounts: [] as unknown as Record<string, any>[],
       summary: {
         healthy: 0,
         warning: 0,

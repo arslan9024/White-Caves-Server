@@ -215,7 +215,8 @@ export const methodsPart2 = {
         ? colorize('▶ Answer > ', PANEL_COLORS.input, { bold: true })
         : question;
       try {
-        while (true) {
+        let polling = true;
+  while (polling) {
           const answer = await new Promise<string>((resolve: any, reject: any) => {
             const onClose = () => {
               clearTimeout(timer);

@@ -744,7 +744,7 @@ class PortfolioAnalyticsService {
         default:                   data = await this._rptCustom(config);
       }
 
-      report.data = data as any;
+      report.data = data as unknown as Record<string, any>;
       report.status = 'ready';
       report.expiresAt = new Date(Date.now() + 30 * 864e5 * 1000);
       await report.save();

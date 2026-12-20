@@ -273,7 +273,7 @@ export const methodsPart1 = {
   },
 
   get usePanels() {
-    return process.env.NODE_ENV !== 'test' && (this as any).layout.enabled;
+    return process.env.NODE_ENV !== 'test' && (this as unknown as Record<string, any>).layout.enabled;
   },
 
   inputPanelLines(this: any) {

@@ -10,7 +10,7 @@
  * @since Phase 8 - Browser Lock Auto-Recovery (February 14, 2026)
  */
 
-import { execSync } from 'child_process';
+import { execFileSync } from 'child_process';
 import os from 'os';
 
 class BrowserProcessMonitor {
@@ -174,14 +174,15 @@ constructor(connectionManagers = new Map(), logFunc = null) {
   _pidExists(pid: any) {
     try {
       if (this.platform === 'win32') {
-        const output = execSync(
-          `tasklist /FI "PID eq ${pid}" /NH`,
+        const output = execFileSync(
+          'tasklist',
+          ['/FI', `PID eq ${pid}`, '/NH'],
           { timeout: this.processCheckTimeoutMs, stdio: ['pipe', 'pipe', 'pipe'] }
         ).toString();
         return output.includes(pid.toString());
       } else {
         // Linux/Mac: kill -0 returns 0 if process exists
-        execSync(`kill -0 ${pid}`, { stdio: 'pipe' });
+        execFileSync('kill', ['-0', String(pid)], { stdio: 'pipe' });
         return true;
       }
     } catch (err: any) {

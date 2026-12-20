@@ -10,7 +10,7 @@ export function scrubSingletonLocks(sessions: string[]): number {
         fs.unlinkSync(p);
         cleared++;
       }
-    } catch {}
+    } catch { /* intentionally ignored */ }
   }
   return cleared;
 }

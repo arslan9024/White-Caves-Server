@@ -388,3 +388,7 @@ export default reactionMemoryStore;
  * Export for use in other modules
  */
 export { ReactionMemoryStore };
+
+export function clearManagedInterval(timer: ReturnType<typeof setInterval> | null | undefined): void {
+  if (timer) clearInterval(timer);
+}

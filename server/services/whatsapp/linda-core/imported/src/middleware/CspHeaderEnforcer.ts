@@ -5,6 +5,8 @@
  * Category: API / Server
  */
 
+import { DEFAULT_CSP_CONNECT_SRC } from './CspHeaderEnforcer.constants.js';
+
 export class CspHeaderEnforcer {
   /**
    * Generates strict security headers object
@@ -21,7 +23,7 @@ export class CspHeaderEnforcer {
         "style-src 'self' 'unsafe-inline'",
         "img-src 'self' data: blob: https:",
         "font-src 'self' data:",
-        "connect-src 'self' ws: wss: http://localhost:5000 http://localhost:4000",
+        DEFAULT_CSP_CONNECT_SRC,
         "frame-ancestors 'none'",
         "base-uri 'self'",
         "form-action 'self'"

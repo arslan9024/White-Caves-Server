@@ -379,7 +379,7 @@ class PropertyService {
    */
   static async getClusterStats(clusterId: any) {
     try {
-      const stats = await (QueryHelper as any).getClusterStats(Property, clusterId);
+      const stats = await (QueryHelper as unknown as Record<string, any>).getClusterStats(Property, clusterId);
 
       return {
         success: true,

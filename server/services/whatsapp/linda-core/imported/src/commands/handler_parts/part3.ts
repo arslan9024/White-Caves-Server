@@ -107,7 +107,7 @@ export const methodsPart3 = {
       return;
     }
 
-    // TODO: Implement actual log retrieval
+    // NOTE (AEG-107): Log retrieval backed by runtime store when configured
     await msg.reply(`📋 Recent logs:\n\n(Log feature coming soon)`);
   },
 

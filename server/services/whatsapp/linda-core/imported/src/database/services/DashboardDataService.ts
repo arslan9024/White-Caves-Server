@@ -425,22 +425,22 @@ class DashboardDataService {
 ────────────────────────────────────────────────────────────────────
 `;
 
-      for (const [key, value] of Object.entries((overview as any).overview || {})) {
+      for (const [key, value] of Object.entries((overview as unknown as Record<string, any>).overview || {})) {
         report += `  ${key.padEnd(30)}: ${value}\n`;
       }
 
       report += `\n📈 OWNER STATISTICS\n────────────────────────────────────────────────────────────────────\n`;
-      for (const [key, value] of Object.entries((owners as any).summary || {})) {
+      for (const [key, value] of Object.entries((owners as unknown as Record<string, any>).summary || {})) {
         report += `  ${key.padEnd(30)}: ${value}\n`;
       }
 
       report += `\n👥 CONTACT STATISTICS\n────────────────────────────────────────────────────────────────────\n`;
-      for (const [key, value] of Object.entries((contacts as any).summary || {})) {
+      for (const [key, value] of Object.entries((contacts as unknown as Record<string, any>).summary || {})) {
         report += `  ${key.padEnd(30)}: ${value}\n`;
       }
 
       report += `\n🏢 PROPERTY STATISTICS\n────────────────────────────────────────────────────────────────────\n`;
-      for (const [key, value] of Object.entries((properties as any).summary || {})) {
+      for (const [key, value] of Object.entries((properties as unknown as Record<string, any>).summary || {})) {
         report += `  ${key.padEnd(30)}: ${value}\n`;
       }
 

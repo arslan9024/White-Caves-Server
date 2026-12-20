@@ -46,7 +46,7 @@ export function calculateNoticeDeadline(
   asOfDateStr?: string,
 ): RenewalNoticeResult {
   const expiryDate = new Date(ejariExpiryDateStr);
-  const asOf = asOfDateStr ? new Date(asOfDateStr) : new Date();
+  const asOf = asOfDateStr ? new Date(asOfDateStr) : new Date(Date.now());
 
   const deadlineDate = new Date(expiryDate);
   deadlineDate.setDate(deadlineDate.getDate() - NOTICE_DAYS);

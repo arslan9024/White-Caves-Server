@@ -17,7 +17,7 @@ export function hashTemplateBody(templateBody: string): string {
   return crypto.createHash('sha256').update(templateBody.trim()).digest('hex').slice(0, 12);
 }
 
-export function formatUtcDateBucket(now: Date = new Date()): string {
+export function formatUtcDateBucket(now: Date = new Date(Date.now())): string {
   return now.toISOString().slice(0, 10);
 }
 

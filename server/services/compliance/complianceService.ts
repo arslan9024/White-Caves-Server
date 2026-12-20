@@ -12,7 +12,7 @@
 import { prisma } from '../../database.js';
 import logger from '../../utils/logger.js';
 
-const db = prisma as any;
+const db = prisma as unknown as Record<string, any>;
 
 // ─── Types ───────────────────────────────────────────────────────────────
 
@@ -143,14 +143,14 @@ export async function generateEjariExport(filters?: {
     propertyTitle: lease.property?.title || '',
     propertyLocation: lease.property?.location || '',
     propertyType: lease.property?.type || '',
-    startDate: (lease as any).startDate ? new Date((lease as any).startDate).toISOString().split('T')[0] : '',
-    endDate: (lease as any).endDate ? new Date((lease as any).endDate).toISOString().split('T')[0] : '',
-    monthlyRent: (lease as any).monthlyRent || 0,
-    currency: (lease as any).currency || 'AED',
-    ejariNumber: (lease as any).ejariNumber || '',
-    ejariStatus: (lease as any).ejariStatus || 'pending',
-    ejariRegistrationDate: (lease as any).ejariRegistrationDate ? new Date((lease as any).ejariRegistrationDate).toISOString().split('T')[0] : '',
-    ejariExpiryDate: (lease as any).ejariExpiryDate ? new Date((lease as any).ejariExpiryDate).toISOString().split('T')[0] : '',
+    startDate: (lease as unknown as Record<string, unknown>).startDate ? new Date(String((lease as unknown as Record<string, unknown>).startDate)).toISOString().split('T')[0] : '',
+    endDate: (lease as unknown as Record<string, unknown>).endDate ? new Date(String((lease as unknown as Record<string, unknown>).endDate)).toISOString().split('T')[0] : '',
+    monthlyRent: Number((lease as unknown as Record<string, unknown>).monthlyRent) || 0,
+    currency: String((lease as unknown as Record<string, unknown>).currency || 'AED'),
+    ejariNumber: String((lease as unknown as Record<string, unknown>).ejariNumber || ''),
+    ejariStatus: String((lease as unknown as Record<string, unknown>).ejariStatus || 'pending'),
+    ejariRegistrationDate: (lease as unknown as Record<string, unknown>).ejariRegistrationDate ? new Date(String((lease as unknown as Record<string, unknown>).ejariRegistrationDate)).toISOString().split('T')[0] : '',
+    ejariExpiryDate: (lease as unknown as Record<string, unknown>).ejariExpiryDate ? new Date(String((lease as unknown as Record<string, unknown>).ejariExpiryDate)).toISOString().split('T')[0] : '',
   }));
 
   // Generate CSV

@@ -18,7 +18,7 @@ export class AudioVoiceNoteStreamingPlayer {
    * Prepares audio buffer for streaming response
    * @param {Buffer} audioBuffer
    * @param {string} mimeType
-   * @returns {{ canStream: boolean, headers: Object, sizeBytes: number }}
+   * @returns {{ canStream: boolean, headers: Record<string, unknown>, sizeBytes: number }}
    */
   prepareAudioStream(audioBuffer: any, mimeType = 'audio/ogg; codecs=opus') {
     if (!Buffer.isBuffer(audioBuffer) || audioBuffer.length === 0) {

@@ -4,7 +4,7 @@
  * AEG-042 (<320 lines) | AEG-046 (OOP/FP)
  */
 
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
@@ -32,8 +32,9 @@ export class FleetLockHygieneService {
   public listChromeProcesses(): ChromeProcessEntry[] {
     if (process.platform !== 'win32') return [];
     try {
-      const raw = execSync(
-        'powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \\"Name=\'chrome.exe\'\\" | Select-Object ProcessId,CommandLine | ConvertTo-Json -Compress"',
+      const raw = execFileSync(
+        'powershell',
+        ['-NoProfile', '-Command', "Get-CimInstance Win32_Process -Filter \"Name='chrome.exe'\" | Select-Object ProcessId,CommandLine | ConvertTo-Json -Compress"],
         { encoding: 'utf8', timeout: 5_000 }
       ).trim();
       if (!raw) return [];
@@ -55,7 +56,7 @@ export class FleetLockHygieneService {
     for (const pid of pids) {
       try {
         if (process.platform === 'win32') {
-          execSync(`taskkill /F /PID ${pid}`, { stdio: 'ignore', timeout: 3_000 });
+          execFileSync('taskkill', ['/F', '/PID', String(pid)], { stdio: 'ignore', timeout: 3_000 });
         } else {
           process.kill(pid, 'SIGKILL');
         }

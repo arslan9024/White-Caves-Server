@@ -13,7 +13,7 @@
 import { prisma } from '../../database.js';
 import logger from '../../utils/logger.js';
 
-const db = prisma as any;
+const db = prisma as unknown as Record<string, any>;
 
 // ─── Types ───────────────────────────────────────────────────────────────
 
@@ -291,4 +291,8 @@ export function startRERAExpiryScheduler(): NodeJS.Timeout {
   }, 60_000);
 
   return interval;
+}
+
+export function stopRERAExpiryScheduler(interval: NodeJS.Timeout): void {
+  clearInterval(interval);
 }

@@ -210,7 +210,7 @@ function buildPolicy(
 }
 
 export function planCanonicalSessionMigration(input: PlanCanonicalMigrationInput): LegacyMigrationPlan {
-  const nowIso = input.nowIso ?? new Date().toISOString();
+  const nowIso = input.nowIso ?? new Date(Date.now()).toISOString();
   const existingDirs = new Set(input.dirEntries ?? []);
   const existingByHash = new Map<string, FleetSimPolicyRecord>();
   const existingByIdx = new Map<number, FleetSimPolicyRecord>();

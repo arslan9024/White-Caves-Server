@@ -1,7 +1,7 @@
 export {};
-const GoAMLRegistration = require('../../models/compliance/GoAMLRegistration');
-const logger = require('../../../config/logger');
-const axios = require('axios');
+import GoAMLRegistration from '../../models/compliance/GoAMLRegistration';
+import logger from '../../../config/logger';
+import axios from 'axios';
 
 module.exports = {
   async submitToGoAMLPortal(registrationId: any, portalCredentials: any) {

@@ -4,6 +4,6 @@ export async function emulateTyping(client: any, jid: string, durationMs: number
       await client.sendPresenceAvailable();
     }
     await new Promise((r: any) => setTimeout(r, Math.min(durationMs, 5000)));
-  } catch {}
+  } catch { /* intentionally ignored */ }
 }
 export default emulateTyping;

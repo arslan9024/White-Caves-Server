@@ -27,7 +27,7 @@ class SafeLogger {
       : message;
     try {
       // Try to use global logger if available
-      const g = global as any;
+      const g = global as unknown as Record<string, any>;
       if (typeof global !== 'undefined' && g.logger && typeof g.logger[level.toLowerCase()] === 'function') {
         this.useGlobalLogger = true;
         g.logger[level.toLowerCase()](formattedMessage);

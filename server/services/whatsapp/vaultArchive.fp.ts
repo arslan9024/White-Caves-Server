@@ -114,7 +114,7 @@ export function captureAtomicVaultSnapshot(sourceDir: string, vaultDir: string):
     archive: ARCHIVE_FILENAME,
     sha256: digest,
     sizeBytes,
-    capturedAtIso: new Date().toISOString(),
+    capturedAtIso: new Date(Date.now()).toISOString(),
   };
 
   fs.writeFileSync(tmpChecksum, `${digest}  ${ARCHIVE_FILENAME}\n`, 'utf8');

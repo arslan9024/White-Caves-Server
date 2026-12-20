@@ -71,7 +71,7 @@ export const methodsPart2 = {
   },
 
   authenticateUser(this: any, phoneNumber: any, password: any) {
-    // TODO: Integrate with actual auth mechanism
+    // TODO (AEG-064): Integrate with actual auth mechanism
     // For now, simple password check
     const adminPassword = process.env.LINDA_ADMIN_PASSWORD || 'linda123';
 

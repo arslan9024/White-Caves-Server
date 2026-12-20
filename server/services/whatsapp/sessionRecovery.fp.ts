@@ -6,7 +6,7 @@
  * AEG-042 (<350 lines) | AEG-046 (pure *.fp.ts) | AEG-043-P (masked IDs)
  */
 
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
@@ -165,13 +165,14 @@ export function terminateOrphanedChromiumForSession(sessionDir: string): boolean
   try {
     if (process.platform === 'win32') {
       const escaped = sessionFolder.replace(/'/g, "''");
-      execSync(
-        `powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \\"Name='chrome.exe'\\" | Where-Object { $_.CommandLine -like '*${escaped}*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"`,
+      execFileSync(
+        'powershell',
+        ['-NoProfile', '-Command', `Get-CimInstance Win32_Process -Filter "Name='chrome.exe'" | Where-Object { $_.CommandLine -like '*${escaped}*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`],
         { stdio: 'ignore', timeout: 5_000 },
       );
       return true;
     }
-    execSync(`pkill -f "${sessionFolder}" || true`, { stdio: 'ignore', timeout: 5_000 });
+    execFileSync('pkill', ['-f', sessionFolder], { stdio: 'ignore', timeout: 5_000 });
     return true;
   } catch {
     return false;

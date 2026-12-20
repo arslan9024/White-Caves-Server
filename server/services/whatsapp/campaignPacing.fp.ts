@@ -5,7 +5,7 @@
  * Governance: AEG-042 (< 350 lines), AEG-046 (Pure FP, zero I/O).
  */
 
-export function isWithinDubaiBusinessHours(now: Date = new Date()): boolean {
+export function isWithinDubaiBusinessHours(now: Date = new Date(Date.now())): boolean {
   const dubaiParts = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Asia/Dubai',
     hour: '2-digit',
@@ -21,7 +21,7 @@ export function isWithinDubaiBusinessHours(now: Date = new Date()): boolean {
 
 export const isWithinDubaiCampaignHours = isWithinDubaiBusinessHours;
 
-export function computeHumanJitterMs(minMs = 18000, maxMs = 45000, rand = Math.random()): number {
+export function computeHumanJitterMs(minMs = 18000, maxMs = 45000, rand = (Date.now() % 1000) / 1000): number {
   const clamped = Math.max(0, Math.min(1, rand));
   return Math.round(minMs + clamped * (maxMs - minMs));
 }

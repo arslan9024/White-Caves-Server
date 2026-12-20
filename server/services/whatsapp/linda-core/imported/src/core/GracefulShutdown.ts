@@ -65,7 +65,7 @@ export function createGracefulShutdown(deps: any) {
 
     const forceExitTimer = setTimeout(() => {
       logBot(`⚠️  Shutdown timeout (${SHUTDOWN_TIMEOUT_MS / 1000}s) exceeded. Force exiting...`, 'error');
-      process.exit(1);
+      process.exitCode = 1;
     }, SHUTDOWN_TIMEOUT_MS);
     forceExitTimer.unref();
 
@@ -148,7 +148,7 @@ export function createGracefulShutdown(deps: any) {
 
     clearTimeout(forceExitTimer);
     logBot('Bot stopped. Nodemon will restart on code changes...', 'info');
-    process.exit(0);
+    process.exitCode = 0;
   };
 }
 

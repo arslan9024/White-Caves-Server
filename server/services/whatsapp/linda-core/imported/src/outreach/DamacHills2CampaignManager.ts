@@ -165,7 +165,7 @@ export class DamacHills2CampaignManager {
       if (fs.existsSync(this.quotaFile)) {
         try {
           all = JSON.parse(fs.readFileSync(this.quotaFile, 'utf8')) || {};
-        } catch (_: any) {}
+        } catch (_: any) { /* intentionally ignored */ }
       }
       all[today] = todayQuota;
       fs.writeFileSync(this.quotaFile, JSON.stringify(all, null, 2), 'utf8');
@@ -182,7 +182,7 @@ export class DamacHills2CampaignManager {
       if (fs.existsSync(this.registryFile)) {
         return JSON.parse(fs.readFileSync(this.registryFile, 'utf8')) || {};
       }
-    } catch (_: any) {}
+    } catch (_: any) { /* intentionally ignored */ }
     return {};
   }
 
@@ -268,7 +268,7 @@ export class DamacHills2CampaignManager {
     if (this.warmupScheduler && typeof this.warmupScheduler.recordSend === 'function') {
       try {
         this.warmupScheduler.recordSend(accountPhone);
-      } catch (_: any) {}
+      } catch (_: any) { /* intentionally ignored */ }
     }
     return todayQuota[key];
   }

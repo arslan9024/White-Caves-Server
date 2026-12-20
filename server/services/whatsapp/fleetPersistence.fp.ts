@@ -236,7 +236,7 @@ export function shouldRecordHeartbeat(params: {
 }
 
 export function computeEventLogCutoffDate(
-  now: Date = new Date(),
+  now: Date = new Date(Date.now()),
   retentionDays: number = EVENT_LOG_RETENTION_DAYS,
 ): Date {
   return new Date(now.getTime() - retentionDays * MS_PER_DAY);
@@ -298,7 +298,7 @@ export function buildSessionLifecycleUpdate(params: {
   reconnectAttempts?: number;
   now?: Date;
 }): Record<string, unknown> {
-  const now = params.now ?? new Date();
+  const now = params.now ?? new Date(Date.now());
   const data: Record<string, unknown> = {
     state: params.stateAfter,
     ...(params.authDirPath ? { authDirPath: params.authDirPath } : {}),

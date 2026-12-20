@@ -17,7 +17,7 @@ const analyzer = getConversationAnalyzer();
 /**
  * Global function: Display conversation statistics
  */
-(global as any).displayConversationStats = function() {
+(global as unknown as Record<string, any>).displayConversationStats = function() {
   console.log('\n🔄 Requesting conversation statistics...\n');
   analyzer.displayStats();
 };
@@ -25,21 +25,21 @@ const analyzer = getConversationAnalyzer();
 /**
  * Global function: Clear conversation statistics
  */
-(global as any).clearConversationStats = function() {
+(global as unknown as Record<string, any>).clearConversationStats = function() {
   analyzer.clearStats();
 };
 
 /**
  * Global function: Get raw statistics object
  */
-(global as any).getConversationStats = function() {
+(global as unknown as Record<string, any>).getConversationStats = function() {
   return analyzer.getStats();
 };
 
 /**
  * Global function: Get analyzer instance
  */
-(global as any).getAnalyzer = function() {
+(global as unknown as Record<string, any>).getAnalyzer = function() {
   return analyzer;
 };
 

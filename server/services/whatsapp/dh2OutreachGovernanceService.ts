@@ -12,7 +12,7 @@ import { prisma } from '../../database.js';
 import { createLogger } from '../../utils/logger.js';
 
 const log = createLogger('Dh2OutreachGovernance');
-const defaultDb = prisma as any;
+const defaultDb = prisma as unknown as Record<string, any>;
 
 const OPT_OUT_REGEX =
   /\b(stop|unsubscribe|remove me|do not contact|don't contact|dont contact|not interested|already rented|rented out|rented|sold|wrong number|no thanks|leave me alone|block)\b/i;

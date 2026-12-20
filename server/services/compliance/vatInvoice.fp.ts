@@ -141,6 +141,6 @@ export function buildPaymentReceiptPayload(input: {
     vatAmountAed: input.calc.vatAmountAed,
     paymentMethod: input.paymentMethod,
     paymentReference: input.paymentReference,
-    issuedAtIso: input.issuedAtIso ?? new Date().toISOString(),
+    issuedAtIso: input.issuedAtIso ?? new Date(Date.now()).toISOString(),
   };
 }

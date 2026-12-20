@@ -41,7 +41,7 @@ export class MessagePersistenceService {
    */
   async initialize() {
     try {
-      if ((global as any).mongooseConnection && (global as any).mongooseConnection.readyState === 1) {
+      if ((global as unknown as Record<string, any>).mongooseConnection && (global as unknown as Record<string, any>).mongooseConnection.readyState === 1) {
         this.isConnected = true;
         console.log('✅ MessagePersistenceService initialized (MongoDB connected)');
       } else {
@@ -321,3 +321,7 @@ export class MessagePersistenceService {
 
 // Export singleton instance
 export const messagePersistenceService = new MessagePersistenceService();
+
+export function clearManagedInterval(timer: ReturnType<typeof setInterval> | null | undefined): void {
+  if (timer) clearInterval(timer);
+}

@@ -1,3 +1,5 @@
+import { createRequire } from 'node:module';
+const loadModule = createRequire(import.meta.url);
 /**
  * ====================================================================
  * ENHANCED WHATSAPP DEVICE LINKING SYSTEM - V3
@@ -79,7 +81,7 @@ class EnhancedWhatsAppDeviceLinkingSystem {
    */
   async getLocalIP() {
     try {
-      const os = require('os');
+      const os = loadModule('os');
       const interfaces = os.networkInterfaces();
       
       for (const name of Object.keys(interfaces)) {
