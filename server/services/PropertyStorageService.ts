@@ -14,7 +14,7 @@ import {
   normalizePhoneE164,
   hydratePropertyForCrm,
   hydratePropertyForPublicWeb,
-} from '../shared/codecs/akoyaPmsCodec.fp.js';
+} from '../../shared/contracts/akoyaPmsCodec.fp.js';
 
 export interface IncomingPropertyPayload {
   userId?: string;

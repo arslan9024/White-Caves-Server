@@ -53,7 +53,12 @@ export interface LayoutMeta extends Record<string, unknown> {
 }
 
 export const LAYOUT_CODES: Readonly<Record<number, CodeEntry<LayoutMeta>>> = {
-  0: { code: 0, label: 'UNMAPPED_REVIEW_REQUIRED', slug: 'unmapped', meta: { bedrooms: 0, propertyType: 'UNKNOWN' } },
+  0: {
+    code: 0,
+    label: 'UNMAPPED_REVIEW_REQUIRED',
+    slug: 'unmapped',
+    meta: { bedrooms: 0, propertyType: 'UNKNOWN' },
+  },
   1: { code: 1, label: 'STUDIO', slug: 'studio', meta: { bedrooms: 0, propertyType: 'APARTMENT' } },
   2: { code: 2, label: '1BR', slug: '1br', meta: { bedrooms: 1, propertyType: 'APARTMENT' } },
   3: { code: 3, label: '2BR', slug: '2br', meta: { bedrooms: 2, propertyType: 'APARTMENT' } },
@@ -139,7 +144,10 @@ import { toE164 } from '../phone/phoneNormalizer.fp.js';
  * Normalizes UAE / international phone numbers to E.164 (+971...).
  * Delegates to canonical shared/phone/phoneNormalizer.fp.ts.
  */
-export function normalizePhoneE164(raw: string | null | undefined, defaultCountryCode = '971'): string | null {
+export function normalizePhoneE164(
+  raw: string | null | undefined,
+  defaultCountryCode = '971'
+): string | null {
   return toE164(raw, defaultCountryCode);
 }
 

@@ -14,7 +14,7 @@ import {
   encodeLayout,
   encodeView,
   normalizePhoneE164,
-} from '../server/shared/codecs/akoyaPmsCodec.fp.js';
+} from '../shared/contracts/akoyaPmsCodec.fp.js';
 
 interface MigrationSummary {
   mode: 'DRY_RUN' | 'EXECUTE';

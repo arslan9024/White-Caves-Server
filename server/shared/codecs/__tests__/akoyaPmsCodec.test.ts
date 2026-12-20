@@ -8,7 +8,7 @@ import {
   normalizePhoneE164,
   hydratePropertyForCrm,
   hydratePropertyForPublicWeb,
-} from '../akoyaPmsCodec.fp.js';
+} from '../../../../shared/contracts/akoyaPmsCodec.fp.js';
 
 describe('akoyaPmsCodec.fp (AEG-043)', () => {
   it('encodes known property statuses, projects, layouts, views, and response statuses to integers', () => {
