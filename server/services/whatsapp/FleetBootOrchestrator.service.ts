@@ -27,6 +27,7 @@ import { fleetRolePolicyService } from './fleet/fleetRolePolicy.service.js';
 import { fleetTelemetryBroadcaster } from './fleet/fleetTelemetryBroadcaster.service.js';
 import { buildSessionRecoveryEvent, isSimUnderReview } from './fleet/fleetTelemetryPayload.fp.js';
 import { SOVEREIGN_MASTER_SIM_INDEX } from './fleet/fleetRoles.constants.js';
+import { whatsAppFleetPersistenceService } from './WhatsAppFleetPersistenceService.js';
 
 const log = createLogger('FleetBootOrchestrator');
 
@@ -165,6 +166,12 @@ export class FleetBootOrchestratorService {
     const simIndex = this.resolveSimIndex(sim);
     const lockTargetId = simIndex !== null ? formatCanonicalSimId(simIndex) : sim.simId;
 
+    // Advisory metadata hydration only; disk .wwebjs_auth/.linda-vault remains authoritative
+    const hydrated = await whatsAppFleetPersistenceService.hydrateSessionMetadata(lockTargetId);
+    if (hydrated?.rateLimitedUntil && hydrated.rateLimitedUntil.getTime() > Date.now()) {
+      log.warn(`[${masked}] Advisory persisted rate-limit window active until ${hydrated.rateLimitedUntil.toISOString()}`);
+    }
+
     this.emitProgress(sim, 'CLEANING_LOCKS', 1);
     const lockRes = cleanStaleChromiumLocks(this.deps.authDir, lockTargetId);
     if (lockRes.removed.length > 0) {
@@ -256,6 +263,7 @@ export class FleetBootOrchestratorService {
 
     this.isBooting = true;
     fleetBootSemaphore.registerShutdownHooks();
+    void whatsAppFleetPersistenceService.pruneOldEventLogs().catch(() => undefined);
     const sleep = this.deps.sleep ?? defaultSleep;
     const staggerMs = this.deps.staggerDelayMs ?? DEFAULT_STAGGER_DELAY_MS;
     let ready = 0;

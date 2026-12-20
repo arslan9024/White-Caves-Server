@@ -6,6 +6,7 @@
  */
 
 import { getSocketServer } from '../../socketServer.js';
+import { scrubAdminFleetPayload } from '../../socketAuth.fp.js';
 import { maskMsisdnAeg043p } from './fleetCanonicalIndex.fp.js';
 import type { FleetSimRoleDTO, WhatsAppFleetRolePresetDTO } from './fleetRoles.types.js';
 import {
@@ -21,6 +22,7 @@ export const FLEET_TELEMETRY_ROOMS = ['crm', 'admin:fleet'] as const;
 
 export function emitFleetSocketEvent(event: string, payload: unknown): void {
   try {
+    const safePayload = scrubAdminFleetPayload(payload);
     const sock = getSocketServer() as unknown as {
       emit?: (ev: string, data: unknown) => void;
       getIO?: () => {
@@ -32,12 +34,12 @@ export function emitFleetSocketEvent(event: string, payload: unknown): void {
     if (typeof io?.to === 'function') {
       // AEG-043-P & AEG-044: Scope fleet telemetry to authenticated CRM/admin rooms
       for (const room of FLEET_TELEMETRY_ROOMS) {
-        io.to(room)?.emit?.(event, payload);
+        io.to(room)?.emit?.(event, safePayload);
       }
     } else if (typeof io?.emit === 'function') {
-      io.emit(event, payload);
+      io.emit(event, safePayload);
     } else if (typeof sock?.emit === 'function') {
-      sock.emit(event, payload);
+      sock.emit(event, safePayload);
     }
   } catch {
     // Socket server may not be initialized in unit tests

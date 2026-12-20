@@ -1,185 +1,100 @@
-import type { MetaHandoffPayload, LindaConnectionStatePayload } from './socketPayloads.js';
 /**
  * Socket.io Server — White Caves Real-time Infrastructure
  *
  * Attaches to the Node.js http.Server and provides real-time event
- * broadcasting for:
- *   - WhatsApp Meta API channel  (Nadia / Nina pipeline)
- *   - WhatsApp Linda channel     (whatsapp-web.js LocalAuth)
- *   - CRM notifications
- *   - Lead updates
- *   - Nadia conversation updates
- *   - Agent presence (online / offline)
- *
- * Both WhatsApp channels are kept SEPARATE so that Nadia (Meta Business API)
- * and Linda (whatsapp-web.js LocalAuth) can evolve independently.
- *
- * Usage:
- *   import { createSocketServer, getSocketServer } from './socketServer.js';
- *   const io = createSocketServer(httpServer);          // call once at startup
- *   getSocketServer().emitMetaMessage(payload);          // call anywhere
+ * broadcasting for WhatsApp Meta/Linda channels, CRM notifications,
+ * lead/conversation updates, agent presence, and `admin:fleet` telemetry.
  */
 
 import { createRequire } from 'module';
 import type { Server as HttpServer } from 'http';
-import { verifyJwt } from '../middleware/auth.js';
+import { CORS_ORIGINS } from '../config/env.js';
+import { buildAllowedCorsOrigins, isCorsOriginAllowed } from '../config/cors.js';
 import { createLogger } from '../utils/logger.js';
 import { whatsappPairingService } from './linda/whatsappPairing.service.js';
+import {
+  ADMIN_FLEET_ROOM,
+  CRM_ROOM,
+  evaluateHandshakeAuth,
+  scrubAdminFleetPayload,
+  type SocketJwtClaims,
+} from './socketAuth.fp.js';
+import type {
+  AgentPresencePayload,
+  ConversationUpdatedPayload,
+  CrmNotificationPayload,
+  IoLike,
+  LeadUpdatedPayload,
+  LindaCampaignTelemetryPayload,
+  LindaConnectionStatePayload,
+  LindaHotLeadEscalationPayload,
+  LindaMessagePayload,
+  MetaHandoffPayload,
+  MetaMessagePayload,
+  MetaStatusPayload,
+  SocketLike,
+} from './socketPayloads.js';
+
+export type {
+  AgentPresencePayload,
+  ConversationUpdatedPayload,
+  CrmNotificationPayload,
+  IoLike,
+  LeadUpdatedPayload,
+  LindaCampaignTelemetryPayload,
+  LindaConnectionStatePayload,
+  LindaHotLeadEscalationPayload,
+  LindaMessagePayload,
+  MetaHandoffPayload,
+  MetaMessagePayload,
+  MetaStatusPayload,
+  SocketLike,
+};
 
 const log = createLogger('SocketServer');
 const require = createRequire(import.meta.url);
-
-interface SocketLike {
-  id: string;
-  handshake: {
-    auth?: { token?: string };
-    headers?: { authorization?: string };
-  };
-  data: Record<string, unknown>;
-  join: (room: string) => void;
-  on: (event: string, handler: (...args: unknown[]) => void) => void;
-  emit: (event: string, payload?: unknown) => void;
-}
-
-interface IoLike {
-  to: (room: string) => { emit: (event: string, payload?: unknown) => void };
-  use: (handler: (socket: SocketLike, next: (error?: Error) => void) => void) => void;
-  on: (event: string, handler: (socket: SocketLike) => void) => void;
-  sockets: { sockets: Map<string, unknown> };
-}
 
 function createNoopIo(): IoLike {
   return {
     to: () => ({ emit: () => undefined }),
     use: () => undefined,
     on: () => undefined,
+    close: () => undefined,
     sockets: { sockets: new Map<string, unknown>() },
   };
 }
-
-// ─── Event Payload Types ──────────────────────────────────────────────────────
-
-/** Fired when a message arrives via Meta Business API (Nadia / Nina pipeline) */
-export interface MetaMessagePayload {
-  id: string;
-  conversationId: string;
-  leadId?: string;
-  from: string;
-  content: string;
-  type: string;
-  timestamp: Date;
-  nlp?: { intent?: string; score?: number };
-}
-
-/** Fired when Meta reports a delivery/read/failed status update */
-export interface MetaStatusPayload {
-  messageId: string;
-  dbId?: string;
-  status: string;
-  timestamp: Date;
-  recipientId?: string;
-  errors?: unknown[];
-}
-
-/** Fired when a message arrives via Linda (whatsapp-web.js LocalAuth channel) */
-export interface LindaMessagePayload {
-  id: string;
-  from: string;
-  body: string;
-  timestamp: Date;
-  hasMedia: boolean;
-  type: string;
-}
-
-/** Fired when Vardon / Linda campaign batch progress updates in real time */
-export interface LindaCampaignTelemetryPayload {
-  campaignId?: string;
-  campaignName: string;
-  status: string;
-  totalDispatched: number;
-  skipped: number;
-  dailyTarget: number;
-  poolStatus?: Record<string, unknown>;
-  recentLogs?: Array<Record<string, unknown>>;
-  timestamp: Date | string;
-}
-
-/** Fired when Linda detects a high-intent HOT_LEAD (Seller / Cash Buyer / Owner) */
-export interface LindaHotLeadEscalationPayload {
-  id: string;
-  phone: string;
-  name: string;
-  category: string;
-  project: string;
-  unit?: string;
-  inquiry: string;
-  confidence: number;
-  assignedAgent?: string;
-  timestamp: Date | string;
-}
-
-/** CRM notification pushed to authenticated users */
-export interface CrmNotificationPayload {
-  id: string;
-  type: 'info' | 'success' | 'warning' | 'error';
-  title: string;
-  message: string;
-}
-
-/** Lead record was created or updated */
-export interface LeadUpdatedPayload {
-  leadId: string;
-  status: string;
-  assignedTo?: string;
-  score?: number;
-  updatedBy?: string;
-}
-
-/** Nadia conversation state changed */
-export interface ConversationUpdatedPayload {
-  conversationId: string;
-  status: string;
-  assignedAgentId?: string;
-  intent?: string;
-  leadScore?: number;
-}
-
-/** Agent presence change */
-export interface AgentPresencePayload {
-  agentId: string;
-  email: string;
-  online: boolean;
-  timestamp: Date;
-}
-
-// ─── Socket Server Wrapper ────────────────────────────────────────────────────
 
 export class SocketServer {
   private io: IoLike;
 
   constructor(httpServer: HttpServer) {
+    const allowedOrigins = buildAllowedCorsOrigins(CORS_ORIGINS, process.env.NODE_ENV);
     try {
       const socketIoModule = require('socket.io') as {
         Server: new (server: HttpServer, options: Record<string, unknown>) => IoLike;
       };
       this.io = new socketIoModule.Server(httpServer, {
         cors: {
-          origin: process.env.CORS_ORIGINS
-            ? process.env.CORS_ORIGINS.split(',')
-            : [
-                'http://localhost:5173',
-                'http://127.0.0.1:5173',
-                'http://localhost:3001',
-                'http://localhost:5000',
-              ],
+          origin: (
+            origin: string | undefined,
+            callback: (err: Error | null, allow?: boolean) => void,
+          ) => {
+            if (
+              isCorsOriginAllowed(origin ?? undefined, allowedOrigins, null, process.env.NODE_ENV)
+            ) {
+              callback(null, true);
+              return;
+            }
+            callback(new Error('Socket.io CORS: origin not allowed'));
+          },
           credentials: true,
+          allowedHeaders: ['Authorization', 'Content-Type', 'X-Requested-With'],
         },
-        // Use both polling + WebSocket so the client can upgrade after first handshake
         transports: ['polling', 'websocket'],
         pingTimeout: 60_000,
         pingInterval: 25_000,
       });
-    } catch (error: any) {
+    } catch {
       this.io = createNoopIo();
       log.warn('socket.io package not available; running with no-op realtime server');
     }
@@ -188,52 +103,44 @@ export class SocketServer {
     this.setupConnectionHandlers();
     whatsappPairingService.setSocketEmitter({
       emit: (event, payload) => {
-        this.io.to('crm').emit(event, payload);
+        this.io.to(CRM_ROOM).emit(event, payload);
       },
     });
 
     log.info('Socket.io server initialised');
   }
 
-  // ─── Authentication ───────────────────────────────────────────────────────
-
   private setupAuthentication(): void {
-    this.io.use((socket: SocketLike, next: any) => {
-      const token =
-        (socket.handshake.auth?.token as string | undefined) ||
-        (socket.handshake.headers?.authorization as string | undefined)?.replace('Bearer ', '');
-
-      if (!token) {
-        return next(new Error('Authentication required'));
-      }
-
-      const payload = verifyJwt(token);
-      if (!payload) {
-        return next(new Error('Invalid or expired JWT token'));
-      }
-
-      socket.data.user = payload;
+    this.io.use((socket: SocketLike, next: (error?: Error) => void) => {
+      const auth = evaluateHandshakeAuth(socket.handshake);
+      socket.data.user = auth.user;
+      socket.data.userId = auth.user?.id ?? null;
+      socket.data.role = auth.user?.role ?? null;
+      socket.data.userRole = auth.user?.role ?? null;
+      socket.data.departmentId = auth.user?.departmentId ?? 'default';
+      socket.data.isFleetAdmin = auth.isFleetAdmin;
       next();
     });
   }
 
-  // ─── Connection Handlers ──────────────────────────────────────────────────
-
   private setupConnectionHandlers(): void {
     this.io.on('connection', (socket: SocketLike) => {
-      const user = socket.data.user as { id?: string; email?: string; role?: string } | null;
+      const user = (socket.data.user as SocketJwtClaims | null | undefined) ?? null;
+      const isFleetAdmin = socket.data.isFleetAdmin === true;
 
       if (user?.id) {
-        // Join user-specific and role-specific rooms for targeted broadcasts
         socket.join(`user:${user.id}`);
         socket.join(`notification:${user.id}`);
         if (user.role) {
           socket.join(`role:${user.role}`);
         }
-        // All authenticated CRM users
-        socket.join('crm');
+        socket.join(CRM_ROOM);
 
-        // Replay any active QR / pairing code so newly opened modals render immediately
+        if (isFleetAdmin) {
+          socket.join(ADMIN_FLEET_ROOM);
+        }
+
+        // Replay active QR / pairing codes only for authenticated CRM/admin sockets
         for (const entry of whatsappPairingService.getReplayCache()) {
           if (entry.qr) {
             socket.emit('linda:qr', {
@@ -253,81 +160,93 @@ export class SocketServer {
         }
 
         log.info(
-          `Socket connected: ${user.email} (${user.id}) — rooms: user:${user.id}, role:${user.role}, crm`
+          `Socket connected: ${user.email ?? user.id} (${user.id}) — rooms: user:${user.id}, role:${user.role}, ${CRM_ROOM}${isFleetAdmin ? `, ${ADMIN_FLEET_ROOM}` : ''}`,
         );
 
-        // Emit agent presence to colleagues
-        this.io.to('crm').emit('agent:presence', {
+        this.io.to(CRM_ROOM).emit('agent:presence', {
           agentId: user.id,
           email: user.email ?? '',
           online: true,
           timestamp: new Date(),
         } satisfies AgentPresencePayload);
+
         socket.on('disconnect', () => {
-          if (user?.id) {
-            this.io.to('crm').emit('agent:presence', {
-              agentId: user.id,
-              email: user.email ?? '',
-              online: false,
-              timestamp: new Date(),
-            } satisfies AgentPresencePayload);
-            log.debug(`Socket disconnected: ${user.email}`);
-          }
+          this.io.to(CRM_ROOM).emit('agent:presence', {
+            agentId: user.id,
+            email: user.email ?? '',
+            online: false,
+            timestamp: new Date(),
+          } satisfies AgentPresencePayload);
+          log.debug(`Socket disconnected: ${user.email ?? user.id}`);
         });
       }
 
-      // Client can ping to keep the connection alive from behind proxies
       socket.on('ping', () => {
         socket.emit('pong', { timestamp: new Date() });
       });
     });
   }
 
-  // ─── Meta API Channel Emitters (Nadia / Nina pipeline) ───────────────────
-
-  /** Broadcast to all CRM users: new WhatsApp message via Meta Business API */
-  emitMetaMessage(payload: MetaMessagePayload): void {
-    this.io.to('crm').emit('whatsapp:meta:message', payload);
+  emitToAdminFleet(event: string, payload: unknown): void {
+    const safePayload = scrubAdminFleetPayload(payload);
+    this.io.to(ADMIN_FLEET_ROOM).emit(event, safePayload);
   }
 
-  /** Broadcast to all CRM users: delivery/read status change via Meta API */
+  emit(event: string, payload: unknown): void {
+    this.emitToAdminFleet(event, payload);
+  }
+
+  emitMetaMessage(payload: MetaMessagePayload): void {
+    this.io.to(CRM_ROOM).emit('whatsapp:meta:message', payload);
+  }
+
   emitMetaStatus(payload: MetaStatusPayload): void {
-    this.io.to('crm').emit('whatsapp:meta:status', payload);
+    this.io.to(CRM_ROOM).emit('whatsapp:meta:status', payload);
   }
 
   emitMetaHandoff(payload: MetaHandoffPayload): void {
-    this.io.to('crm').emit('whatsapp:meta:handoff', payload);
+    this.io.to(CRM_ROOM).emit('whatsapp:meta:handoff', payload);
   }
 
-  // ─── Linda Channel Emitters (whatsapp-web.js LocalAuth) ──────────────────
-
-  /** Broadcast to all CRM users: new WhatsApp message via Linda channel */
   emitLindaMessage(payload: LindaMessagePayload): void {
-    this.io.to('crm').emit('whatsapp:linda:message', payload);
+    this.io.to(CRM_ROOM).emit('whatsapp:linda:message', payload);
   }
 
-  /** Broadcast to all CRM users: live Vardon / Linda campaign batch progress */
   emitLindaCampaignTelemetry(payload: LindaCampaignTelemetryPayload): void {
-    this.io.to('crm').emit('whatsapp:linda:campaign', payload);
+    this.io.to(CRM_ROOM).emit('whatsapp:linda:campaign', payload);
   }
 
-  /** Broadcast to all CRM users: real-time HOT_LEAD escalation alert */
   emitLindaHotLead(payload: LindaHotLeadEscalationPayload): void {
-    this.io.to('crm').emit('whatsapp:linda:hot_lead', payload);
+    this.io.to(CRM_ROOM).emit('whatsapp:linda:hot_lead', payload);
   }
 
   emitLindaConnectionState(payload: LindaConnectionStatePayload): void {
-    this.io.to('crm').emit('whatsapp:linda:connection_state', payload);
+    this.io.to(CRM_ROOM).emit('whatsapp:linda:connection_state', payload);
   }
 
-  emitNotification(userId: string, payload: CrmNotificationPayload): void { this.io.to(`notification:${userId}`).emit('notification:new', payload); }
-  emitLeadUpdated(payload: LeadUpdatedPayload): void { this.io.to('crm').emit('lead:updated', payload); }
-  emitConversationUpdated(payload: ConversationUpdatedPayload): void { this.io.to('crm').emit('conversation:updated', payload); }
-  getIO(): IoLike { return this.io; }
-  getConnectedCount(): number { return this.io.sockets.sockets.size; }
+  emitNotification(userId: string, payload: CrmNotificationPayload): void {
+    this.io.to(`notification:${userId}`).emit('notification:new', payload);
+  }
+
+  emitLeadUpdated(payload: LeadUpdatedPayload): void {
+    this.io.to(CRM_ROOM).emit('lead:updated', payload);
+  }
+
+  emitConversationUpdated(payload: ConversationUpdatedPayload): void {
+    this.io.to(CRM_ROOM).emit('conversation:updated', payload);
+  }
+
+  getIO(): IoLike {
+    return this.io;
+  }
+
+  getConnectedCount(): number {
+    return this.io.sockets.sockets.size;
+  }
 }
 
 let _instance: SocketServer | null = null;
+
 export function createSocketServer(httpServer: HttpServer): SocketServer {
   if (_instance) {
     log.warn('createSocketServer called more than once — reusing existing instance');
@@ -336,5 +255,7 @@ export function createSocketServer(httpServer: HttpServer): SocketServer {
   _instance = new SocketServer(httpServer);
   return _instance;
 }
-export function getSocketServer(): SocketServer | null { return _instance; }
 
+export function getSocketServer(): SocketServer | null {
+  return _instance;
+}

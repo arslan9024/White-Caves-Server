@@ -1617,10 +1617,14 @@ enum WhatsAppSessionEventType {
   AUTHENTICATED
   READY
   RATE_LIMIT_DETECTED
+  RATE_LIMIT_429
   DISCONNECTED
+  DISCONNECT
   AUTH_FAILURE
   MANUAL_LOGOUT
   BACKUP_SYNCED
+  VAULT_BACKUP
+  HEARTBEAT_TRANSITION
 }
 
 model WhatsAppFleetSession {
@@ -1637,7 +1641,7 @@ model WhatsAppFleetSession {
   disconnectReason  String?
   rateLimitedUntil  DateTime?
   reconnectAttempts Int                       @default(0)
-  sim               WhatsAppFleetSim          @relation(fields: [simId], references: [simId])
+  sim               WhatsAppFleetSim?         @relation(fields: [simId], references: [simId])
   events            WhatsAppSessionEventLog[]
   createdAt         DateTime                  @default(now())
   updatedAt         DateTime                  @updatedAt
@@ -1660,6 +1664,7 @@ model WhatsAppSessionEventLog {
 
   @@index([sessionId, createdAt])
   @@index([simId, eventType, createdAt])
+  @@index([createdAt])
 }
 
 // ─── BROADCAST STATS (W24-006) ──────────────────────────────────────────

@@ -31,7 +31,8 @@ import { LINDA_SESSIONS_PATH } from '../config/env.js';
 import { FleetBootOrchestratorService } from '../services/whatsapp/FleetBootOrchestrator.service.js';
 import { resolveSessionRoots } from '../services/whatsapp/sessionPaths.fp.js';
 import { lindaMultiSimPool } from '../services/whatsapp/LindaMultiSimPoolService.js';
-import { getSocketServer } from '../services/socketServer.js';
+import type { Server as SocketIOServer } from 'socket.io';
+import { createSocketServer, getSocketServer } from '../services/socketServer.js';
 import { buildCurrentFleetEntries } from '../routes/whatsappFleetControl.fp.js';
 import type { ServerRuntime } from './runtime.js';
 import { PREFERRED_PORT, parsePort, listenWithPortFallback } from './listener.js';
@@ -41,8 +42,11 @@ const startServer = async (app: Express, runtime: ServerRuntime) => {
   const allowPortFallback = process.env.NODE_ENV === 'development' && !process.env.API_PORT;
 
   const httpServer = createServer(app);
-  runtime.realtimeService = new RealtimeService(httpServer);
-  logger.info('RealtimeService initialized');
+  const socketServer = createSocketServer(httpServer);
+  runtime.realtimeService = new RealtimeService(httpServer, {
+    existingIo: socketServer.getIO() as unknown as SocketIOServer,
+  });
+  logger.info('SocketServer & RealtimeService initialized');
 
   const activePort = await listenWithPortFallback(httpServer, preferredPort, {
     enableFallback: allowPortFallback,
@@ -172,10 +176,7 @@ export function startApplication(app: Express, runtime: ServerRuntime): void {
         },
         emitSocketEvent: (event, payload) => {
           try {
-            const sock = getSocketServer() as unknown as {
-              emit?: (ev: string, data: unknown) => void;
-            } | null;
-            sock?.emit?.(event, payload);
+            getSocketServer()?.emitToAdminFleet(event, payload);
           } catch {
             // Socket server optional
           }

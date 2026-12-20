@@ -10,6 +10,7 @@ import { learnStyleFromAllConversations } from './cobroke/ninaStyleLearner.servi
 import cron from 'node-cron';
 import { registerFleetReconcileJob } from './scheduler/fleetReconcileCron.js';
 import { registerOffHoursInboundDrainJob } from './scheduler/offHoursInboundDrainCron.js';
+import { registerFleetLogPruneJob } from './scheduler/fleetLogPruneCron.js';
 export type { CronJobId, CronJobInfo } from './scheduler/scheduler.types.js';
 import type { CronJobId, CronJobInfo } from './scheduler/scheduler.types.js';
 import { generateMonthlyRentInvoices, sendRentReminders, sendLeaseExpiryReminders } from './scheduler/schedulerRentAndLeaseJobs.js';
@@ -37,6 +38,7 @@ export class SchedulerService {
     this.registerSitemapRefreshJob();
     registerFleetReconcileJob(this.jobs, this.runJob.bind(this));
     registerOffHoursInboundDrainJob(this.jobs, this.runJob.bind(this));
+    registerFleetLogPruneJob(this.jobs, this.runJob.bind(this));
 
     this.started = true;
     logger.info(

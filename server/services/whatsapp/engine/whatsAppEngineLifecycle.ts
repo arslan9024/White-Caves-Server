@@ -5,6 +5,7 @@ import { getSocketServer } from '../../socketServer.js';
 import { fleetStateBroadcaster } from '../fleetStateBroadcaster.service.js';
 import { campaignTelemetryCollector } from '../campaignTelemetryCollector.service.js';
 import { isDncOptOutKeyword } from '../campaignGuardrails.fp.js';
+import { whatsAppFleetPersistenceService } from '../WhatsAppFleetPersistenceService.js';
 
 export async function getConversationsHelper(engine: any): Promise<WhatsAppChatSummary[]> {
     if (isIsolatedWorkerMode()) {
@@ -79,6 +80,14 @@ export async function disconnectHelper(engine: any): Promise<void> {
         engine.clientAuthenticated = false;
         engine.qrCode = null;
       }
+      void whatsAppFleetPersistenceService.recordLifecycleEvent({
+        sessionId: engine.config.clientId,
+        simId: engine.config.clientId,
+        eventType: 'DISCONNECT',
+        state: WhatsAppEngineStatus.DISCONNECTED,
+        authDirPath: engine.config?.sessionPath ?? '',
+        reason: 'manual',
+      }).catch(() => undefined);
       return;
     }
     try {
@@ -98,6 +107,14 @@ export async function disconnectHelper(engine: any): Promise<void> {
     engine.clientAuthenticated = false;
     engine.qrCode = null;
     engine.emit('disconnected', 'manual');
+    void whatsAppFleetPersistenceService.recordLifecycleEvent({
+      sessionId: engine.config.clientId,
+      simId: engine.config.clientId,
+      eventType: 'DISCONNECT',
+      state: WhatsAppEngineStatus.DISCONNECTED,
+      authDirPath: engine.config?.sessionPath ?? '',
+      reason: 'manual',
+    }).catch(() => undefined);
     console.log(`[WhatsAppEngine:${engine.config.clientId}] Client disconnected`);
   }
 export function setStatusHelper(engine: any, newStatus: WhatsAppEngineStatus): void {
@@ -105,6 +122,22 @@ export function setStatusHelper(engine: any, newStatus: WhatsAppEngineStatus): v
       console.log(`[WhatsAppEngine:${engine.config.clientId}] Status: ${engine.status} → ${newStatus}`);
       engine.status = newStatus;
       engine.emit('status_changed', newStatus);
+
+      if (
+        newStatus === WhatsAppEngineStatus.AUTHENTICATING ||
+        newStatus === WhatsAppEngineStatus.READY
+      ) {
+        const eventType =
+          newStatus === WhatsAppEngineStatus.AUTHENTICATING ? 'BOOT' : 'READY';
+        void whatsAppFleetPersistenceService.recordLifecycleEvent({
+          sessionId: engine.config.clientId,
+          simId: engine.config.clientId,
+          eventType,
+          state: newStatus,
+          authDirPath: engine.config?.sessionPath ?? '',
+          reconnectAttempts: engine.reconnectAttempts,
+        }).catch(() => undefined);
+      }
 
       // Push real-time connection state change to all CRM frontends
       try {

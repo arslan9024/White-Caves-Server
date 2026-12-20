@@ -16,6 +16,7 @@ import {
   CANONICAL_BACKUPS_ROOT_DIR,
   SOVEREIGN_MASTER_SIM_INDEX,
 } from '../fleet/fleetRoles.constants.js';
+import { whatsAppFleetPersistenceService } from '../WhatsAppFleetPersistenceService.js';
 
 export interface AuthBackupFileEntry {
   relativePath: string;
@@ -182,6 +183,18 @@ export function persistAuthBackupSnapshot(
   const shaManifestPath = path.join(gen1, 'snapshot.sha256.json');
   fs.writeFileSync(`${shaManifestPath}.tmp`, JSON.stringify(manifest, null, 2), 'utf-8');
   fs.renameSync(`${shaManifestPath}.tmp`, shaManifestPath);
+
+  void whatsAppFleetPersistenceService.recordLifecycleEvent({
+    sessionId: clientId,
+    simId: clientId,
+    eventType: 'VAULT_BACKUP',
+    authDirPath: sourceDir,
+    reason: 'ready_backup_snapshot',
+    metadata: {
+      fileCount: manifest.fileCount,
+      overallSha256: manifest.overallSha256,
+    },
+  }).catch(() => undefined);
 
   return manifest;
 }

@@ -26,6 +26,7 @@ import {
   MAX_HEARTBEAT_CONCURRENCY,
   probeFleetHeartbeatsBounded,
 } from './sessionHeartbeat.fp.js';
+import { whatsAppFleetPersistenceService } from './WhatsAppFleetPersistenceService.js';
 
 export interface WatchdogSimEntry {
   simId: string;
@@ -152,6 +153,7 @@ export class FleetAutoHealWatchdog {
           if (!alive) {
             st.lastStatus = 'STALE_HEARTBEAT';
             this.deps.onSimStaleHeartbeat?.(entry.simId);
+            void whatsAppFleetPersistenceService.recordLifecycleEvent({ sessionId: entry.simId, simId: entry.simId, eventType: 'DISCONNECT', state: 'DISCONNECTED', reason: 'stale_heartbeat' });
             this.deps.onLog?.(
               `[FleetAutoHealWatchdog] Heartbeat probe failed for ${maskPhoneLast4(entry.simId)} -> STALE_HEARTBEAT`,
             );
@@ -173,6 +175,7 @@ export class FleetAutoHealWatchdog {
           }
         }
         st.attemptCount = 0;
+        void whatsAppFleetPersistenceService.recordHeartbeat({ sessionId: entry.simId, simId: entry.simId, state: 'READY', nowMs });
         this.saveRotatingSnapshot(entry.simId, nowMs, st);
         continue;
       }
@@ -297,6 +300,7 @@ export class FleetAutoHealWatchdog {
     for (const old of dirs.slice(MAX_RETAINED_SNAPSHOTS)) {
       fs.rmSync(old.full, { recursive: true, force: true });
     }
+    void whatsAppFleetPersistenceService.recordLifecycleEvent({ sessionId: simId, simId, eventType: 'VAULT_BACKUP', authDirPath: sessionDir, reason: 'rotating_snapshot', metadata: { snapName } });
 
     return snapPath;
   }

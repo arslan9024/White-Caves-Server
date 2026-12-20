@@ -31,29 +31,34 @@ export class RealtimeService {
   private lastKPIUpdate: Map<string, UserKPI> = new Map();
   private updateInterval: NodeJS.Timeout | null = null;
 
-  constructor(httpServer: HTTPServer) {
-    // Share the HTTP CORS allowlist (env CORS_ORIGIN + static/tunnel/preview
-    // origins from server/config/cors.ts) instead of a single CLIENT_URL.
-    const allowedOrigins = buildAllowedCorsOrigins(CORS_ORIGINS, process.env.NODE_ENV);
+  constructor(httpServer: HTTPServer, options?: { existingIo?: SocketIOServer }) {
+    if (options?.existingIo) {
+      this.io = options.existingIo;
+    } else {
+      // Share the HTTP CORS allowlist (env CORS_ORIGIN + static/tunnel/preview
+      // origins from server/config/cors.ts) instead of a single CLIENT_URL.
+      const allowedOrigins = buildAllowedCorsOrigins(CORS_ORIGINS, process.env.NODE_ENV);
 
-    this.io = new SocketIOServer(httpServer, {
-      cors: {
-        origin: (origin: any, callback: any) => {
-          if (
-            isCorsOriginAllowed(origin ?? undefined, allowedOrigins, null, process.env.NODE_ENV)
-          ) {
-            callback(null, true);
-            return;
-          }
-          callback(new Error('Socket.io CORS: origin not allowed'));
+      this.io = new SocketIOServer(httpServer, {
+        cors: {
+          origin: (origin: any, callback: any) => {
+            if (
+              isCorsOriginAllowed(origin ?? undefined, allowedOrigins, null, process.env.NODE_ENV)
+            ) {
+              callback(null, true);
+              return;
+            }
+            callback(new Error('Socket.io CORS: origin not allowed'));
+          },
+          credentials: true,
+          allowedHeaders: ['Authorization', 'Content-Type', 'X-Requested-With'],
         },
-        credentials: true,
-        allowedHeaders: ['Authorization', 'Content-Type', 'X-Requested-With'],
-      },
-      transports: ['websocket', 'polling'],
-    });
+        transports: ['websocket', 'polling'],
+      });
 
-    this.setupMiddleware();
+      this.setupMiddleware();
+    }
+
     this.setupConnectionHandlers();
     this.startKPIBroadcast();
   }
@@ -84,9 +89,10 @@ export class RealtimeService {
 
   private setupConnectionHandlers(): void {
     this.io.on('connection', (socket: Socket) => {
+      if (!socket.data?.userId) return;
       const userId = socket.data.userId as string;
-      const userRole = socket.data.userRole as string;
-      const departmentId = socket.data.departmentId as string;
+      const userRole = (socket.data.userRole as string) || (socket.data.role as string) || 'user';
+      const departmentId = (socket.data.departmentId as string) || 'default';
 
       // Join user to their personal room
       socket.join(`user:${userId}`);

@@ -6,6 +6,8 @@ import {
   maskListingId,
   type TrakheesiListingInput,
 } from '../compliance/trakheesiGate.fp.js';
+import { whatsAppFleetPersistenceService } from '../whatsapp/WhatsAppFleetPersistenceService.js';
+import { EVENT_LOG_RETENTION_DAYS } from '../whatsapp/fleetPersistence.fp.js';
 
 export function isWithinDubaiQuietHours(utcDate: Date = new Date()): boolean {
   const dubaiHour = Number(
@@ -70,4 +72,12 @@ export function formatMasterFleetMorningBriefing(summary: FleetMorningSummary): 
     `- HOT negotiations & KYC/DLD docs: ${summary.hotNegotiations}`,
     `- SIMs in probation/vault: ${summary.simsInProbation}`,
   ].join('\n');
+}
+
+export async function runFleetLogMaintenancePrune(
+  now: Date = new Date(),
+  retentionDays: number = EVENT_LOG_RETENTION_DAYS,
+): Promise<{ deletedCount: number; retentionDays: number }> {
+  const deletedCount = await whatsAppFleetPersistenceService.pruneOldEventLogs(now, retentionDays);
+  return { deletedCount, retentionDays };
 }

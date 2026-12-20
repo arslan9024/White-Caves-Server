@@ -10,7 +10,8 @@ export type CronJobId =
   | 'henry-expiry-reminders-daily'
   | 'sitemap-weekly-refresh'
   | 'nina-style-profile-refresh'
-  | 'off-hours-inbound-drain';
+  | 'off-hours-inbound-drain'
+  | 'fleet-event-log-prune';
 
 export interface CronJobInfo {
   id: CronJobId;

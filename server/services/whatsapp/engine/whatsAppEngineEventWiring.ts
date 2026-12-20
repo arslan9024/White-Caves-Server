@@ -2,6 +2,7 @@ import { startReadyWatchdog } from './engineReadyWatchdog.js';
 import { classifyPairingFailure } from './pairingFailureClassifier.fp.js';
 import { PairingHandshakeGuard } from './pairingHandshakeGuard.js';
 import { WhatsAppEngineStatus } from './whatsAppEngineTypes.js';
+import { whatsAppFleetPersistenceService } from '../WhatsAppFleetPersistenceService.js';
 
 export interface EngineEventWiringContext {
   clientId: string;
@@ -78,6 +79,14 @@ export function wireWhatsAppEngineEvents(client: any, ctx: EngineEventWiringCont
     ctx.handshakeGuard.clear();
     const classified = classifyPairingFailure(msg);
     ctx.onAuthFailure(msg, classified.targetStatus, classified.shouldHaltReconnect);
+    void whatsAppFleetPersistenceService.recordLifecycleEvent({
+      sessionId: ctx.clientId,
+      simId: ctx.clientId,
+      eventType: classified.kind === 'RATE_LIMIT' ? 'RATE_LIMIT_429' : 'DISCONNECT',
+      state: classified.kind === 'RATE_LIMIT' ? 'RATE_LIMITED' : classified.targetStatus,
+      reason: msg,
+      metadata: { failureKind: classified.kind, source: 'auth_failure' },
+    }).catch(() => undefined);
     if (!classified.shouldHaltReconnect && ctx.isAutoRestart() && !ctx.isShuttingDown()) {
       ctx.onAttemptReconnect();
     } else if (classified.shouldHaltReconnect) {
@@ -99,6 +108,14 @@ export function wireWhatsAppEngineEvents(client: any, ctx: EngineEventWiringCont
     ctx.stopWatchdog();
     ctx.handshakeGuard.clear();
     ctx.onDisconnected(reason, classified.targetStatus, classified.shouldHaltReconnect);
+    void whatsAppFleetPersistenceService.recordLifecycleEvent({
+      sessionId: ctx.clientId,
+      simId: ctx.clientId,
+      eventType: classified.kind === 'RATE_LIMIT' ? 'RATE_LIMIT_429' : 'DISCONNECT',
+      state: classified.kind === 'RATE_LIMIT' ? 'RATE_LIMITED' : classified.targetStatus,
+      reason,
+      metadata: { failureKind: classified.kind, source: 'disconnected' },
+    }).catch(() => undefined);
     if (!classified.shouldHaltReconnect && ctx.isAutoRestart() && !ctx.isShuttingDown()) {
       ctx.onAttemptReconnect();
     } else if (classified.shouldHaltReconnect) {
