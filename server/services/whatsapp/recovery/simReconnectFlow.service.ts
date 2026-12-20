@@ -4,13 +4,18 @@
  * @governance AEG-042 (< 350 lines), AEG-046 (OOP service), AEG-047 (Strict TypeScript)
  */
 
+import fs from 'node:fs';
 import path from 'node:path';
 import { LINDA_SESSIONS_PATH } from '../../../config/env.js';
 import { lindaMultiSimPool } from '../LindaMultiSimPoolService.js';
+import { WhatsAppEngineStatus } from '../WhatsAppEngine.js';
+import { fleetStateBroadcaster } from '../fleetStateBroadcaster.service.js';
+import { CANONICAL_AUTH_ROOT_DIR, CANONICAL_BACKUPS_ROOT_DIR } from '../fleet/fleetRoles.constants.js';
 import { sessionVaultService } from './sessionVault.service.js';
 import { verifyAuthBackupSnapshot } from './authBackupVerifier.fp.js';
 import { cleanSessionLocks } from './simProcessGuard.fp.js';
 import { resolveCanonicalSessionId } from './sessionIdCodec.fp.js';
+import { resolveVaultKeyForSim } from './vaultAliasResolver.fp.js';
 
 function normalizeDigits(phone: string): string {
   return phone.replace(/\D/g, '');
@@ -36,30 +41,52 @@ export class SimReconnectFlowService {
     simId: string,
     forceNewPairing: boolean,
   ): Promise<SimReconnectResult> {
+    const account = lindaMultiSimPool.findAccount(simId);
     const sessionId = resolveCanonicalSessionId(simId);
-    const digits = normalizeDigits(sessionId);
-    const sessionDir = path.resolve(LINDA_SESSIONS_PATH, sessionId);
+    const digits = normalizeDigits(account?.phoneNumber ?? sessionId);
+    const maskedSim = maskLast4(account?.phoneNumber ?? simId);
+    const authRoot = path.resolve(
+      process.cwd(),
+      process.env.WWEBJS_AUTH_ROOT || CANONICAL_AUTH_ROOT_DIR,
+    );
+    const backupsRoot = path.resolve(
+      process.cwd(),
+      process.env.WWEBJS_BACKUPS_ROOT || CANONICAL_BACKUPS_ROOT_DIR,
+    );
+    const canonicalSessionDir = path.resolve(authRoot, sessionId);
+    const legacySessionDir = path.resolve(LINDA_SESSIONS_PATH, sessionId);
 
     const pool = lindaMultiSimPool as unknown as {
       destroySimClient?: (id: string) => Promise<void>;
     };
     try {
-      await pool.destroySimClient?.(simId);
+      await pool.destroySimClient?.(account?.phoneNumber ?? simId);
     } catch {
       // Best-effort worker teardown before touching session files
     }
 
-    const locksCleaned = cleanSessionLocks(sessionDir);
+    const locksCleaned =
+      cleanSessionLocks(canonicalSessionDir) +
+      (legacySessionDir !== canonicalSessionDir ? cleanSessionLocks(legacySessionDir) : 0);
 
-    const vault = sessionVaultService.getVaultStatus(sessionId);
-    const backup = verifyAuthBackupSnapshot(sessionId);
+    const availableBackupKeys = fs.existsSync(backupsRoot) ? fs.readdirSync(backupsRoot) : [];
+    const aliasHit = resolveVaultKeyForSim({
+      simId,
+      sessionId: account?.sessionId ?? sessionId,
+      phoneE164: account?.phoneNumber ?? null,
+      maskedMsisdn: maskedSim,
+      availableBackupKeys,
+    });
+    const vaultLookupId = aliasHit.resolvedKey ? `session-${aliasHit.resolvedKey.replace(/^session-/, '')}` : sessionId;
+    const vault = sessionVaultService.getVaultStatus(vaultLookupId);
+    const backup = verifyAuthBackupSnapshot(vaultLookupId);
     const hasValidSnapshot = Boolean(
-      vault.hasLatest || vault.hasPrevious || vault.hasGolden || backup.exists,
+      vault.hasLatest || vault.hasPrevious || vault.hasGolden || backup.exists || aliasHit.resolvedKey,
     );
 
     if (forceNewPairing || !hasValidSnapshot) {
       return {
-        simId: maskLast4(simId),
+        simId: maskedSim,
         mode: 'NEEDS_PAIRING',
         status: 'NEEDS_PAIRING',
         locksCleaned,
@@ -67,10 +94,11 @@ export class SimReconnectFlowService {
       };
     }
 
-    lindaMultiSimPool.clearSimErrorCooldown(simId);
+    const connectTarget = account?.phoneNumber ?? simId;
+    lindaMultiSimPool.clearSimErrorCooldown(connectTarget);
 
     await Promise.race([
-      lindaMultiSimPool.connectAccount(simId).catch(() => undefined),
+      lindaMultiSimPool.connectAccount(connectTarget).catch(() => undefined),
       new Promise<void>((resolve) => setTimeout(resolve, CONNECT_WAIT_MS)),
     ]);
 
@@ -78,8 +106,29 @@ export class SimReconnectFlowService {
       .listPoolAccounts()
       .find((la) => normalizeDigits(la.phoneNumber) === digits);
 
+    try {
+      fleetStateBroadcaster.broadcastSnapshot('reconnect');
+    } catch {
+      // Best-effort live broadcast
+    }
+
+    const engineStatus = live?.engineStatus;
+    if (
+      engineStatus === WhatsAppEngineStatus.PAIRING_REQUIRED ||
+      engineStatus === WhatsAppEngineStatus.UNPAIRED ||
+      live?.qrAvailable
+    ) {
+      return {
+        simId: maskedSim,
+        mode: 'NEEDS_PAIRING',
+        status: 'NEEDS_PAIRING',
+        locksCleaned,
+        restoredFromVault: false,
+      };
+    }
+
     return {
-      simId: maskLast4(simId),
+      simId: maskedSim,
       mode: 'RESUME_SAVED_SESSION',
       status: live?.isConnected ? 'READY' : 'AUTHENTICATING',
       locksCleaned,

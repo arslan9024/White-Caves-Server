@@ -206,6 +206,10 @@ export class WhatsAppEngine extends EventEmitter implements WhatsAppEngineCore {
     return this.initPromise;
   }
 
+  private broadcastFleet(reason?: string): void {
+    try { fleetStateBroadcaster.broadcastSnapshot(reason); } catch { /* Best-effort live fleet broadcast */ }
+  }
+
   private setupEventListeners(client: any): void {
     wireWhatsAppEngineEvents(client, {
       clientId: this.config.clientId,
@@ -219,20 +223,19 @@ export class WhatsAppEngine extends EventEmitter implements WhatsAppEngineCore {
         this.clientAuthenticated = false;
         this.qrCode = qr;
         this.pairingArtifact = createQrArtifact(qr);
+        this.setStatus(WhatsAppEngineStatus.PAIRING_REQUIRED);
         this.emit('qr', qr);
+        this.broadcastFleet('qr');
       },
       onCode: (code: string) => {
         this.pairingArtifact = createPairingCodeArtifact(code);
         this.emit('code', code);
-        try {
-          fleetStateBroadcaster.broadcastSnapshot('pairing_code');
-        } catch {
-          // Best-effort live fleet broadcast
-        }
+        this.broadcastFleet('pairing_code');
       },
       onAuthenticated: () => {
         this.clientAuthenticated = true;
         this.emit('authenticated');
+        this.broadcastFleet('authenticated');
       },
       onReady: () => this.markReady(),
       onAuthFailure: (msg, status) => {
@@ -242,6 +245,7 @@ export class WhatsAppEngine extends EventEmitter implements WhatsAppEngineCore {
         this.pairingArtifact = null;
         this.setStatus(status);
         this.emit('auth_failure', msg);
+        this.broadcastFleet('auth_failure');
       },
       onDisconnected: (reason, status) => {
         this.clientAuthenticated = false;
@@ -250,6 +254,7 @@ export class WhatsAppEngine extends EventEmitter implements WhatsAppEngineCore {
         this.pairingArtifact = null;
         this.setStatus(status);
         this.emit('disconnected', reason);
+        this.broadcastFleet('disconnected');
       },
       onMessage: (message: unknown) => this.handleIncomingMessage(message),
       onAttemptReconnect: () => {

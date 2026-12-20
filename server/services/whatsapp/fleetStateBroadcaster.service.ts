@@ -43,6 +43,7 @@ import {
 
 function emitSocketSnapshot(snapshot: FleetSnapshotDTO): void {
   emitFleetSocketEvent('whatsapp:fleet:snapshot', snapshot);
+  emitFleetSocketEvent('whatsapp:fleet:update', snapshot);
 }
 
 function safeGetVaultStatus(sessionId: string) {
@@ -163,7 +164,16 @@ export class FleetStateBroadcasterService {
 
       const live = liveAccounts.find((la) => normalizePhoneDigits(la.phoneNumber) === digits);
       const inCooldown = lindaMultiSimPool.isSimInCooldown(acc.phoneNumber);
-      const baseStatus = !inCooldown && live?.isConnected ? 'READY' : 'DISCONNECTED';
+      const liveEngineStatus = String(live?.engineStatus ?? '').toUpperCase();
+      const baseStatus = !inCooldown && live?.isConnected
+        ? 'READY'
+        : liveEngineStatus === 'PAIRING_REQUIRED' || liveEngineStatus === 'UNPAIRED' || live?.qrAvailable
+          ? 'NEEDS_PAIRING'
+          : liveEngineStatus === 'AUTHENTICATING'
+            ? 'INITIALIZING'
+            : liveEngineStatus === 'RECONNECTING'
+              ? 'RECOVERING'
+              : 'DISCONNECTED';
       const status =
         policy?.approvalStatus === 'UNDER_REVIEW'
           ? 'UNDER_REVIEW'

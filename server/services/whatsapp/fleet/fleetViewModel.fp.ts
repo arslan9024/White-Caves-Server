@@ -214,12 +214,15 @@ export function buildFleetViewModel(
 
   const accountStack = new SimAccountStack();
   for (const sim of mapped) {
+    const statusStr = String(sim.status);
     const stackStatus: SimAccountStatus =
-      sim.status === 'READY' || sim.status === 'UNDER_REVIEW' || sim.status === 'RATE_LIMITED'
+      sim.status === 'READY' || sim.status === 'UNDER_REVIEW'
         ? sim.status
-        : sim.status === 'RECOVERING' || sim.status === 'SYNCING'
-          ? 'AUTHENTICATING'
-          : 'DISCONNECTED';
+        : statusStr === 'RATE_LIMITED'
+          ? 'RATE_LIMITED'
+          : sim.status === 'RECOVERING' || sim.status === 'SYNCING' || sim.status === 'AUTHENTICATING'
+            ? 'AUTHENTICATING'
+            : 'DISCONNECTED';
     accountStack.push({
       accountKey: sim.maskedPhone,
       maskedPhone: sim.maskedPhone,
