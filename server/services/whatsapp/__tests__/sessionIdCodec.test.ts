@@ -3,6 +3,7 @@ import path from 'node:path';
 import {
   isValidSessionId,
   maskSessionIdForLog,
+  normalizeFleetDiskSessionId,
   normalizeSessionId,
   toClientId,
   toSessionDir,
@@ -38,5 +39,12 @@ describe('sessionIdCodec.fp', () => {
   it('masks phone digits for AEG-043-P logging', () => {
     expect(maskSessionIdForLog('session-971505760056')).toBe('***0056');
     expect(maskSessionIdForLog('session-master')).toBe('session-master');
+  });
+
+  it('normalizes raw digits, aliases, and masked IDs via normalizeFleetDiskSessionId', () => {
+    expect(normalizeFleetDiskSessionId('971505760056')).toBe('session-971505760056');
+    expect(normalizeFleetDiskSessionId('session-master')).toBe('session-971505760056');
+    expect(normalizeFleetDiskSessionId('***0056')).toBe('session-971505760056');
+    expect(normalizeFleetDiskSessionId('session-971505760056')).toBe('session-971505760056');
   });
 });

@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { CANONICAL_SESSION_ID_REGEX } from './fleet/fleetRoles.constants.js';
 import { isReservedUnderReviewDigits } from './fleet/fleetCanonicalIndex.fp.js';
+import { normalizeFleetDiskSessionId } from './sessionIdCodec.fp.js';
 
 export const SESSION_ROOT_DIR = '.linda-sessions';
 export const BACKUP_ROOT_DIR = '.linda-sessions-backups';
@@ -44,7 +45,8 @@ export function resolveSessionRoots(baseDir: string = process.cwd()): SessionRoo
  */
 export function resolveSessionFolder(canonicalFolderName: string, baseDir?: string): string {
   const { sessionRoot } = resolveSessionRoots(baseDir);
-  return path.join(sessionRoot, sanitizeFolderName(canonicalFolderName));
+  const normalized = normalizeFleetDiskSessionId(canonicalFolderName);
+  return path.join(sessionRoot, sanitizeFolderName(normalized));
 }
 
 /**
@@ -52,7 +54,8 @@ export function resolveSessionFolder(canonicalFolderName: string, baseDir?: stri
  */
 export function resolveBackupFolder(canonicalFolderName: string, baseDir?: string): string {
   const { backupRoot } = resolveSessionRoots(baseDir);
-  return path.join(backupRoot, sanitizeFolderName(canonicalFolderName));
+  const normalized = normalizeFleetDiskSessionId(canonicalFolderName);
+  return path.join(backupRoot, sanitizeFolderName(normalized));
 }
 
 /**
@@ -64,7 +67,8 @@ export function resolveQuarantineFolder(
   baseDir?: string,
 ): string {
   const { quarantineRoot } = resolveSessionRoots(baseDir);
-  return path.join(quarantineRoot, `${sanitizeFolderName(canonicalFolderName)}-${timestamp}`);
+  const normalized = normalizeFleetDiskSessionId(canonicalFolderName);
+  return path.join(quarantineRoot, `${sanitizeFolderName(normalized)}-${timestamp}`);
 }
 
 /**

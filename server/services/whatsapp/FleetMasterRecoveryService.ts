@@ -6,7 +6,7 @@
  */
 
 import { FleetMasterBrowserLauncher } from './FleetMasterBrowserLauncher.js';
-import { MASTER_SESSION_ID, maskSessionIdForLog, normalizeSessionId } from './sessionIdCodec.fp.js';
+import { MASTER_SESSION_ID, maskSessionIdForLog, normalizeFleetDiskSessionId } from './sessionIdCodec.fp.js';
 import { scrubStaleSessionLocks } from './winLockScrubber.fp.js';
 import {
   captureAtomicVaultSnapshot,
@@ -47,7 +47,7 @@ export class FleetMasterRecoveryService {
   private readonly retryTimers = new Map<string, NodeJS.Timeout>();
 
   constructor(private readonly deps: MasterRecoveryOrchestratorDeps) {
-    this.sessionId = normalizeSessionId(deps.masterSessionId ?? MASTER_SESSION_ID);
+    this.sessionId = normalizeFleetDiskSessionId(deps.masterSessionId ?? MASTER_SESSION_ID);
   }
 
   async recoverMaster(authTimeoutMs = 120_000): Promise<MasterRecoveryOrchestratorResult> {

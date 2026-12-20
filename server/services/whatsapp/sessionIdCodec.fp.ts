@@ -136,6 +136,17 @@ export function normalizeSessionId(raw: string, masterDigits: string = getCanoni
 }
 
 /**
+ * Normalizes any fleet disk session identifier ('session-master', '***0056',
+ * '971505760056', 'session-971505760056') to its canonical disk folder ID ('session-971505760056').
+ */
+export function normalizeFleetDiskSessionId(
+  input: string,
+  masterE164Digits: string = getCanonicalMasterDigits(),
+): string {
+  return normalizeSessionId(input, masterE164Digits);
+}
+
+/**
  * Resolves `sim-0..N`, `session-sim-0..N`, masked, or alias SIM IDs
  * (`***0056`, `session-***0056`, `master`, `session-master`) into canonical session IDs.
  * Maps `sim-0` <-> `session-sim-0` <-> `971505760056` / `master` / `***0056`.
