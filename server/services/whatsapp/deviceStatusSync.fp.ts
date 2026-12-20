@@ -17,18 +17,23 @@ export function writeAtomicDeviceStatus(
   digits: string,
   sessionId: string,
   baseDir: string = path.resolve(process.cwd(), 'data', 'device-status'),
+  linkedAt: string = '',
+  tmpSuffix: string = `${process.pid}`,
 ): string {
   const cleanDigits = digits.replace(/\D/g, '');
   if (!cleanDigits) {
     throw new Error('Cannot write device status without phone digits');
   }
+  if (!linkedAt) {
+    throw new Error('Cannot write device status without deterministic linkedAt timestamp');
+  }
   fs.mkdirSync(baseDir, { recursive: true });
   const targetPath = path.join(baseDir, `${cleanDigits}.json`);
-  const tmpPath = `${targetPath}.${process.pid}.${Date.now()}.tmp`;
+  const tmpPath = `${targetPath}.${tmpSuffix}.tmp`;
   const payload: DeviceStatusRecord = {
     phoneNumber: cleanDigits,
     deviceLinked: true,
-    linkedAt: new Date().toISOString(),
+    linkedAt,
     sessionId,
   };
   fs.writeFileSync(tmpPath, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');

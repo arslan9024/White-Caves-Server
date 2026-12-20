@@ -235,7 +235,13 @@ export class PairingHandshakeService {
           }
           if (digits) {
             try {
-              writeAtomicDeviceStatus(digits, normalizeSessionId(canonicalSimId));
+              writeAtomicDeviceStatus(
+                digits,
+                normalizeSessionId(canonicalSimId),
+                undefined,
+                new Date().toISOString(),
+                `${process.pid}.${Date.now()}`,
+              );
             } catch {
               // Non-fatal if device-status dir is read-only in tests
             }

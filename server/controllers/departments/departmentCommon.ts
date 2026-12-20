@@ -20,16 +20,7 @@ export const DEPARTMENTS: DepartmentMeta[] = [
 
 export const COLORS = ['#3498db', '#2ecc71', '#e74c3c', '#f39c12', '#9b59b6', '#1abc9c'];
 
-export const routeParamToString = (value: string | string[] | undefined): string | null => {
-  if (typeof value === 'string' && value.trim().length > 0) {
-    return value;
-  }
-  if (Array.isArray(value) && value.length > 0 && typeof value[0] === 'string') {
-    const first = value[0].trim();
-    return first.length > 0 ? first : null;
-  }
-  return null;
-};
+export { routeParamToString } from '../shared/routeParams.fp.js';
 
 export interface MonthPeriod {
   label: string;
