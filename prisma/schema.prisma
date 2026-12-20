@@ -1539,6 +1539,7 @@ model WhatsAppFleetSim {
   lastConnectedAt DateTime?
   lastBackupAt    DateTime?
   policy          FleetSimPolicy?
+  session         WhatsAppFleetSession?
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
 
@@ -1598,6 +1599,67 @@ model WhatsAppFleetRolePreset {
   updatedAt       DateTime         @updatedAt
 
   @@index([roleTier])
+}
+
+enum WhatsAppSessionState {
+  INITIALIZING
+  QR_PENDING
+  AUTHENTICATED
+  READY
+  RATE_LIMITED
+  DISCONNECTED
+  AUTH_FAILURE
+}
+
+enum WhatsAppSessionEventType {
+  BOOT
+  QR_ISSUED
+  AUTHENTICATED
+  READY
+  RATE_LIMIT_DETECTED
+  DISCONNECTED
+  AUTH_FAILURE
+  MANUAL_LOGOUT
+  BACKUP_SYNCED
+}
+
+model WhatsAppFleetSession {
+  id                String                    @id @default(auto()) @map("_id") @db.ObjectId
+  simId             String                    @unique
+  sessionId         String                    @unique
+  state             WhatsAppSessionState      @default(DISCONNECTED)
+  authDirPath       String
+  hostNodeId        String?
+  qrIssuedAt        DateTime?
+  pairedAt          DateTime?
+  lastHeartbeatAt   DateTime?
+  disconnectedAt    DateTime?
+  disconnectReason  String?
+  rateLimitedUntil  DateTime?
+  reconnectAttempts Int                       @default(0)
+  sim               WhatsAppFleetSim          @relation(fields: [simId], references: [simId])
+  events            WhatsAppSessionEventLog[]
+  createdAt         DateTime                  @default(now())
+  updatedAt         DateTime                  @updatedAt
+
+  @@index([state, updatedAt])
+  @@index([hostNodeId, state])
+}
+
+model WhatsAppSessionEventLog {
+  id          String                   @id @default(auto()) @map("_id") @db.ObjectId
+  sessionId   String
+  simId       String
+  eventType   WhatsAppSessionEventType
+  stateBefore WhatsAppSessionState?
+  stateAfter  WhatsAppSessionState?
+  reason      String?
+  metadata    Json?
+  session     WhatsAppFleetSession     @relation(fields: [sessionId], references: [sessionId])
+  createdAt   DateTime                 @default(now())
+
+  @@index([sessionId, createdAt])
+  @@index([simId, eventType, createdAt])
 }
 
 // ─── BROADCAST STATS (W24-006) ──────────────────────────────────────────
