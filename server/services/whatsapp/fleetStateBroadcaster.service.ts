@@ -15,6 +15,7 @@ import { LINDA_SESSIONS_PATH } from '../../config/env.js';
 import { resolveSessionRoots } from './sessionPaths.fp.js';
 import { emitFleetSocketEvent } from './fleet/fleetTelemetryBroadcaster.service.js';
 import { lindaMultiSimPool, normalizePhoneDigits } from './LindaMultiSimPoolService.js';
+import { getAllWhatsAppEngines } from './engine/whatsAppEngineRegistry.js';
 import { loadPoolAccountsConfig } from './lindaPoolAccountsConfig.js';
 import { sessionVaultService } from './recovery/sessionVault.service.js';
 import { fleetProbationService } from './fleet/fleetProbation.service.js';
@@ -165,7 +166,25 @@ export class FleetStateBroadcasterService {
       const live = liveAccounts.find((la) => normalizePhoneDigits(la.phoneNumber) === digits);
       const inCooldown = lindaMultiSimPool.isSimInCooldown(acc.phoneNumber);
       const liveEngineStatus = String(live?.engineStatus ?? '').toUpperCase();
-      const baseStatus = !inCooldown && live?.isConnected
+      const registryEngineConnected = (getAllWhatsAppEngines() as unknown as Array<Record<string, unknown>>).some((e) => {
+        const connected =
+          (typeof e.isConnected === 'function' && (e.isConnected as () => boolean)()) ||
+          String(e.status ?? '').toUpperCase() === 'READY' ||
+          String(e.status ?? '').toUpperCase() === 'CONNECTED';
+        if (!connected) return false;
+        const cid = typeof e.getClientId === 'function' ? String((e.getClientId as () => string)()) : String(e.clientId ?? '');
+        if (!cid) return false;
+        if (cid === sessionId || cid === acc.id || (simIndex !== undefined && cid === `sim-${simIndex}`)) return true;
+        if (digits && cid.includes(digits)) return true;
+        return isMaster && (cid === 'master' || cid === 'session-master' || cid === 'sim-0' || cid === 'session-sim-0');
+      });
+      const isLiveConnected = Boolean(
+        live?.isConnected ||
+          liveEngineStatus === 'READY' ||
+          liveEngineStatus === 'CONNECTED' ||
+          registryEngineConnected,
+      );
+      const baseStatus = !inCooldown && isLiveConnected
         ? 'READY'
         : liveEngineStatus === 'PAIRING_REQUIRED' || liveEngineStatus === 'UNPAIRED' || live?.qrAvailable
           ? 'NEEDS_PAIRING'

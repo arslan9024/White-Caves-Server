@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { LINDA_SESSIONS_PATH } from '../../../config/env.js';
 import { lindaMultiSimPool } from '../LindaMultiSimPoolService.js';
+import { loadPoolAccountsConfig } from '../lindaPoolAccountsConfig.js';
 import { WhatsAppEngineStatus } from '../WhatsAppEngine.js';
 import { fleetStateBroadcaster } from '../fleetStateBroadcaster.service.js';
 import { CANONICAL_AUTH_ROOT_DIR, CANONICAL_BACKUPS_ROOT_DIR } from '../fleet/fleetRoles.constants.js';
@@ -41,10 +42,19 @@ export class SimReconnectFlowService {
     simId: string,
     forceNewPairing: boolean,
   ): Promise<SimReconnectResult> {
-    const account = lindaMultiSimPool.findAccount(simId);
     const sessionId = resolveCanonicalSessionId(simId);
-    const digits = normalizeDigits(account?.phoneNumber ?? sessionId);
-    const maskedSim = maskLast4(account?.phoneNumber ?? simId);
+    const configured = loadPoolAccountsConfig().find(
+      (a) =>
+        a.id === simId ||
+        a.sessionId === sessionId ||
+        (a.simIndex !== undefined && `sim-${a.simIndex}` === simId),
+    );
+    const account =
+      lindaMultiSimPool.findAccount(simId) ??
+      (configured?.phoneNumber ? lindaMultiSimPool.findAccount(configured.phoneNumber) : undefined);
+    const resolvedPhone = account?.phoneNumber ?? configured?.phoneNumber ?? null;
+    const digits = normalizeDigits(resolvedPhone ?? sessionId);
+    const maskedSim = maskLast4(resolvedPhone ?? simId);
     const authRoot = path.resolve(
       process.cwd(),
       process.env.WWEBJS_AUTH_ROOT || CANONICAL_AUTH_ROOT_DIR,
@@ -60,7 +70,7 @@ export class SimReconnectFlowService {
       destroySimClient?: (id: string) => Promise<void>;
     };
     try {
-      await pool.destroySimClient?.(account?.phoneNumber ?? simId);
+      await pool.destroySimClient?.(resolvedPhone ?? simId);
     } catch {
       // Best-effort worker teardown before touching session files
     }
@@ -72,16 +82,26 @@ export class SimReconnectFlowService {
     const availableBackupKeys = fs.existsSync(backupsRoot) ? fs.readdirSync(backupsRoot) : [];
     const aliasHit = resolveVaultKeyForSim({
       simId,
-      sessionId: account?.sessionId ?? sessionId,
-      phoneE164: account?.phoneNumber ?? null,
+      sessionId: account?.sessionId ?? configured?.sessionId ?? sessionId,
+      phoneE164: resolvedPhone,
       maskedMsisdn: maskedSim,
       availableBackupKeys,
     });
     const vaultLookupId = aliasHit.resolvedKey ? `session-${aliasHit.resolvedKey.replace(/^session-/, '')}` : sessionId;
     const vault = sessionVaultService.getVaultStatus(vaultLookupId);
+    const phoneVault = digits ? sessionVaultService.getVaultStatus(`session-${digits}`) : null;
     const backup = verifyAuthBackupSnapshot(vaultLookupId);
+    const canonicalTarExists = fs.existsSync(path.join(backupsRoot, `${simId}.tar.gz`));
     const hasValidSnapshot = Boolean(
-      vault.hasLatest || vault.hasPrevious || vault.hasGolden || backup.exists || aliasHit.resolvedKey,
+      vault.hasLatest ||
+        vault.hasPrevious ||
+        vault.hasGolden ||
+        phoneVault?.hasLatest ||
+        phoneVault?.hasPrevious ||
+        phoneVault?.hasGolden ||
+        backup.exists ||
+        canonicalTarExists ||
+        aliasHit.resolvedKey,
     );
 
     if (forceNewPairing || !hasValidSnapshot) {
@@ -94,7 +114,7 @@ export class SimReconnectFlowService {
       };
     }
 
-    const connectTarget = account?.phoneNumber ?? simId;
+    const connectTarget = resolvedPhone ?? simId;
     lindaMultiSimPool.clearSimErrorCooldown(connectTarget);
 
     await Promise.race([
