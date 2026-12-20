@@ -42,11 +42,13 @@ import { createWhatsAppFleetRolesRouter } from './whatsappFleetRoles.routes.js';
 import { createWhatsappFleetPairRouter } from './whatsappFleetPair.routes.js';
 import { requireRole } from '../middleware/auth.js';
 import { requireClassification } from '../middleware/classificationGuard.js';
+import { defaultClassificationHeader } from '../middleware/defaultClassificationHeader.js';
 
 const router = Router();
-// AEG-044 & AEG-051: Enforce INTERNAL classification & owner/admin RBAC BEFORE all sub-routers
-router.use(requireClassification('INTERNAL'));
+// AEG-044 & AEG-051: Emit INTERNAL header, enforce 401/403 RBAC, then verify classification clearance BEFORE all sub-routers
+router.use(defaultClassificationHeader);
 router.use(requireRole('owner', 'admin'));
+router.use(requireClassification('INTERNAL'));
 router.use('/master', whatsappFleetMasterRouter);
 router.use('/sims', whatsappFleetSimsRouter);
 // Mount Fleet Roles & Presets router BEFORE /:simId parameterized routes

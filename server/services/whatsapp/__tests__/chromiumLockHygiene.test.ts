@@ -7,6 +7,7 @@ import {
   CHROMIUM_LOCK_FILES,
   cleanScopedSessionLocks,
 } from '../chromiumLockHygiene.fp.js';
+import { normalizeSessionId } from '../sessionIdCodec.fp.js';
 
 describe('chromiumLockHygiene.fp', () => {
   const tempRoots: string[] = [];
@@ -19,16 +20,17 @@ describe('chromiumLockHygiene.fp', () => {
 
   it('builds scoped lock paths for canonical session IDs', () => {
     const root = path.join('/tmp', '.wwebjs_auth');
+    const canonicalMaster = normalizeSessionId('session-master');
     const paths = buildSessionLockPaths(root, 'session-master');
     expect(paths).toHaveLength(CHROMIUM_LOCK_FILES.length);
-    expect(paths[0]).toBe(path.join(root, 'session-master', 'SingletonLock'));
+    expect(paths[0]).toBe(path.join(root, canonicalMaster, 'SingletonLock'));
   });
 
   it('removes stale Chromium lockfiles in target session dir without touching other files', async () => {
     const authRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'wwebjs-lock-test-'));
     tempRoots.push(authRoot);
 
-    const masterDir = path.join(authRoot, 'session-master');
+    const masterDir = path.join(authRoot, normalizeSessionId('session-master'));
     const otherDir = path.join(authRoot, 'session-971589969886');
     await fs.mkdir(masterDir, { recursive: true });
     await fs.mkdir(otherDir, { recursive: true });
