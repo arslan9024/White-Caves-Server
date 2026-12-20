@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import ts from 'typescript';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = process.cwd();
 const BASELINE_PATH = join(ROOT, 'scripts', 'structure-baseline.json');
 const SOURCE_ROOTS = ['src', 'server', 'api'];
 const SKIP_DIRS = new Set(['node_modules', 'dist', 'build', 'coverage', '.git', '.next']);
