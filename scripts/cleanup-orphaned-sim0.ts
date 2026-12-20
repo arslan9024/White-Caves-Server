@@ -19,6 +19,10 @@ import dotenv from 'dotenv';
 import { PrismaClient } from '@prisma/client';
 import { QUARANTINE_DIR_NAME } from '../server/services/whatsapp/sessionVaultIntegrity.fp.js';
 import {
+  assertNotProtectedFleetTarget,
+  buildProtectedTargetSet,
+} from '../server/services/whatsapp/sovereignMasterGate.fp.js';
+import {
   APPLY_FLAG,
   AUTH_BASE_DIR_NAME,
   SECRETS_ENV_RELATIVE_PATH,
@@ -43,34 +47,53 @@ async function run(): Promise<void> {
   console.log(`[sim0-cleanup] Mode: ${apply ? 'APPLY (LIVE)' : 'DRY-RUN (READ-ONLY)'}`);
 
   try {
-    const sessions = await prisma.whatsAppFleetSession.findMany({
-      select: {
-        id: true,
-        simId: true,
-        sessionId: true,
-        state: true,
-        authDirPath: true,
-        sim: {
-          select: {
-            simId: true,
-            phoneE164: true,
+    const [sessions, policies] = await Promise.all([
+      prisma.whatsAppFleetSession.findMany({
+        select: {
+          id: true,
+          simId: true,
+          sessionId: true,
+          state: true,
+          authDirPath: true,
+          sim: {
+            select: {
+              simId: true,
+              phoneE164: true,
+            },
           },
         },
-      },
-    });
+      }),
+      prisma.fleetSimPolicy.findMany({
+        select: {
+          simId: true,
+          sessionId: true,
+          maskedMsisdn: true,
+          roleTier: true,
+          isLocked: true,
+        },
+      }),
+    ]);
 
-    const protectedSessionIds = new Set(
-      sessions
+    const protectedSessionIds = new Set<string>([
+      ...buildProtectedTargetSet(policies),
+      ...sessions
         .filter(isProtectedSessionRecord)
         .map((s) => s.sessionId.trim().toLowerCase()),
-    );
+    ]);
 
-    const orphaned = sessions.filter(isOrphanedSessionRecord);
+    const orphaned = sessions.filter(
+      (s) =>
+        !protectedSessionIds.has(s.sessionId.trim().toLowerCase()) &&
+        !protectedSessionIds.has(s.simId.trim().toLowerCase()) &&
+        isOrphanedSessionRecord(s),
+    );
     console.log(
-      `[sim0-cleanup] Scanned ${sessions.length} DB session(s); found ${orphaned.length} orphaned.`,
+      `[sim0-cleanup] Scanned ${sessions.length} DB session(s) (${policies.length} policy guard(s)); found ${orphaned.length} orphaned.`,
     );
 
     for (const record of orphaned) {
+      assertNotProtectedFleetTarget(record.sessionId, policies, 'db-delete');
+      assertNotProtectedFleetTarget(record.simId, policies, 'db-delete');
       const masked = maskPhone(record.sim?.phoneE164);
       console.log(
         `  -> Target DB Record: id=${record.id} simId="${record.simId}" sessionId="${record.sessionId}" phone=${masked} state=${record.state}`,
@@ -94,6 +117,7 @@ async function run(): Promise<void> {
         if (!entry.isDirectory()) continue;
         if (!isOrphanedAuthDirName(entry.name, protectedSessionIds)) continue;
 
+        assertNotProtectedFleetTarget(entry.name, policies, 'auth-dir-quarantine');
         orphanedDirCount += 1;
         const sourcePath = path.join(authBaseDir, entry.name);
         const targetPath = path.join(quarantineDir, `${entry.name}-${Date.now()}`);

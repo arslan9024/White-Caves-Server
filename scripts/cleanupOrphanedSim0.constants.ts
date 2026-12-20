@@ -4,8 +4,6 @@
  */
 
 export const INVALID_SESSION_IDS: ReadonlySet<string> = new Set([
-  'sim-0',
-  'sim_0',
   'undefined',
   'null',
   '',

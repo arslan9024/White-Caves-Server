@@ -1,8 +1,6 @@
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '../../database.js';
 import MessageTemplateService from '../MessageTemplateService.js';
 import { WhatsAppMessage } from '../../lib/database.js';
-
-const prisma = new PrismaClient();
 
 export class InterviewActionsHelper {
   [key: string]: any;

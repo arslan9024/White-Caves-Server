@@ -7,12 +7,10 @@
  * across restarts and campaigns.
  */
 
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '../../../database.js';
 import type { PlaybookTemplate } from './winLossPlaybookExtractor.fp.js';
 import type { WeightRecalibrationResult } from './selfEvaluatingGraph.fp.js';
 import { scrubPiiForTraining } from '../privacy/piiScrubber.fp.js';
-
-const prisma = new PrismaClient();
 
 export async function persistPlaybookTemplate(playbook: PlaybookTemplate): Promise<void> {
   const isWin = playbook.outcome === 'WON';

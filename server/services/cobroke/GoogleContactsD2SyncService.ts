@@ -1,4 +1,5 @@
-import { PrismaClient } from '@prisma/client';
+import type { PrismaClient } from '@prisma/client';
+import { prisma as defaultPrisma } from '../../database.js';
 
 export interface RawGoogleContact {
   resourceName?: string;
@@ -19,7 +20,7 @@ export class GoogleContactsD2SyncService {
   private prisma: PrismaClient;
 
   constructor(prismaClient?: PrismaClient) {
-    this.prisma = prismaClient || new PrismaClient();
+    this.prisma = prismaClient ?? defaultPrisma;
   }
 
   /**

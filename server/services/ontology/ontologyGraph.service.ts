@@ -4,6 +4,8 @@
  * @governance AEG-042 (< 350 lines), AEG-046 (OOP for orchestration), AEG-047 (Strict TypeScript)
  */
 
+import type { PrismaClient } from '@prisma/client';
+import { prisma as defaultPrisma } from '../../database.js';
 import type {
   EmployeeWorkforceType,
   RegistryDomain,
@@ -41,6 +43,12 @@ export interface OntologySliceQuery {
 }
 
 export class OntologyGraphService {
+  private readonly prisma: PrismaClient;
+
+  constructor(prismaClient?: PrismaClient) {
+    this.prisma = prismaClient ?? defaultPrisma;
+  }
+
   public getObjectsSlice(query: OntologySliceQuery): PaginatedOntologySlice {
     const parentId = query.parentId ?? null;
     const limit = Math.min(Math.max(1, query.limit ?? 50), 100);
@@ -88,10 +96,8 @@ export class OntologyGraphService {
 
   private async loadHydratedActorsFromPrismaSafe(): Promise<readonly HydratedActorRecord[]> {
     try {
-      const { PrismaClient } = await import('@prisma/client');
-      const prisma = new PrismaClient();
       const [profiles, assignments] = await Promise.all([
-        prisma.employeeProfile.findMany({
+        this.prisma.employeeProfile.findMany({
           where: { personaCode: { not: null } },
           select: {
             userId: true,
@@ -103,7 +109,7 @@ export class OntologyGraphService {
           },
           take: 200,
         }),
-        prisma.roleAssignment.findMany({
+        this.prisma.roleAssignment.findMany({
           where: { isActiveRotation: true },
           select: {
             userId: true,
@@ -115,7 +121,6 @@ export class OntologyGraphService {
           take: 200,
         }),
       ]);
-      await prisma.$disconnect();
 
       const assignmentByUserId = new Map(assignments.map((a) => [a.userId, a]));
       const records: HydratedActorRecord[] = [];

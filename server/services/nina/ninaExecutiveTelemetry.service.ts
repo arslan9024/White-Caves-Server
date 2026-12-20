@@ -1,7 +1,5 @@
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '../../database.js';
 import { sessionRecoveryService } from '../whatsapp/recovery/sessionRecovery.service.js';
-
-const prisma = new PrismaClient();
 
 export interface PlaybookPerformanceSummary {
   id: string;

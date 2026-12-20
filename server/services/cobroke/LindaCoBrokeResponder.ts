@@ -1,4 +1,5 @@
-import { PrismaClient } from '@prisma/client';
+import type { PrismaClient } from '@prisma/client';
+import { prisma as defaultPrisma } from '../../database.js';
 import { ninaCoBrokeClassifier } from './NinaCoBrokeIntentClassifier';
 import {
   matchCoBrokeToInternalInventory,
@@ -21,7 +22,7 @@ export class LindaCoBrokeResponder {
   private prisma: PrismaClient;
 
   constructor(prismaClient?: PrismaClient) {
-    this.prisma = prismaClient || new PrismaClient();
+    this.prisma = prismaClient ?? defaultPrisma;
   }
 
   /**

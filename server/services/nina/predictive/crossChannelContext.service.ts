@@ -1,12 +1,10 @@
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '../../../database.js';
 import {
   stitchCrossChannelMemory,
   type CommunicationChannel,
   type RawChannelEvent,
   type UnifiedLeadTimeline,
 } from './crossChannelMemoryStitcher.fp.js';
-
-const prisma = new PrismaClient();
 
 export interface CrossChannelContextInput {
   leadId: string;

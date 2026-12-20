@@ -1,4 +1,5 @@
-import { PrismaClient } from '@prisma/client';
+import type { PrismaClient } from '@prisma/client';
+import { prisma as defaultPrisma } from '../../database.js';
 import { extractContactsFromText, parseLeadsFromPartnerChat, normalizePhone } from './ninaAgentIntelExtractor.fp.js';
 import { NinaPartnerIntelService, ninaPartnerIntelService } from './NinaPartnerIntelService.js';
 import { lindaCoBrokeResponder } from './LindaCoBrokeResponder.js';
@@ -22,7 +23,7 @@ export class UniversalBrokerIntelInterceptor {
   private intelService: NinaPartnerIntelService;
 
   constructor(prismaClient?: PrismaClient, intelService?: NinaPartnerIntelService) {
-    this.prisma = prismaClient || new PrismaClient();
+    this.prisma = prismaClient ?? defaultPrisma;
     this.intelService = intelService || (prismaClient ? new NinaPartnerIntelService(prismaClient) : ninaPartnerIntelService);
   }
 

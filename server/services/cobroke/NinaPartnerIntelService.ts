@@ -1,4 +1,5 @@
-import { PrismaClient } from '@prisma/client';
+import type { PrismaClient } from '@prisma/client';
+import { prisma as defaultPrisma } from '../../database.js';
 import { parseLeadsFromPartnerChat } from './ninaAgentIntelExtractor.fp';
 import type {
   ExtractedPropertyLead,
@@ -14,7 +15,7 @@ export class NinaPartnerIntelService {
   private prisma: PrismaClient;
 
   constructor(prismaClient?: PrismaClient) {
-    this.prisma = prismaClient || new PrismaClient();
+    this.prisma = prismaClient ?? defaultPrisma;
   }
 
   /**

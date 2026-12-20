@@ -6,6 +6,8 @@
  * @governance AEG-002 (Sovereign Guardrails), AEG-042 (< 350 lines), AEG-043-P (Privacy), AEG-046 (Hybrid OOP/FP)
  */
 
+import type { PrismaClient } from '@prisma/client';
+import { prisma as defaultPrisma } from '../../database.js';
 import {
   demoteActor,
   promoteActor,
@@ -115,9 +117,14 @@ function createInitialMobilityState(): MobilityState {
 }
 
 export class ActorMobilityService {
+  private readonly prisma: PrismaClient;
   private state: MobilityState = createInitialMobilityState();
   private cacheVersion = 0;
   private auditLog: MaskedMobilityAuditEntry[] = [];
+
+  constructor(prismaClient?: PrismaClient) {
+    this.prisma = prismaClient ?? defaultPrisma;
+  }
 
   public getCacheVersion(): number {
     return this.cacheVersion;
@@ -125,19 +132,13 @@ export class ActorMobilityService {
 
   public async getMobilityHistory(employeeId: string): Promise<readonly MaskedMobilityAuditEntry[]> {
     try {
-      const { PrismaClient } = await import('@prisma/client');
-      const prisma = new PrismaClient();
-      try {
-        const rows = await prisma.actorMobilityAudit.findMany({
-          where: { actorId: employeeId },
-          orderBy: { createdAt: 'desc' },
-          take: 200,
-        });
-        if (rows.length > 0) {
-          return rows.map((row) => mapPrismaAuditToMaskedEntry(row));
-        }
-      } finally {
-        await prisma.$disconnect();
+      const rows = await this.prisma.actorMobilityAudit.findMany({
+        where: { actorId: employeeId },
+        orderBy: { createdAt: 'desc' },
+        take: 200,
+      });
+      if (rows.length > 0) {
+        return rows.map((row) => mapPrismaAuditToMaskedEntry(row));
       }
     } catch {
       // Graceful fallback when running without a live Mongo/Prisma connection (e.g. isolated unit tests)
@@ -266,27 +267,21 @@ export class ActorMobilityService {
     auditInput: Parameters<typeof buildActorMobilityAuditCreateInput>[0],
   ): Promise<string | null> {
     try {
-      const { PrismaClient } = await import('@prisma/client');
-      const prisma = new PrismaClient();
-      try {
-        const tierLevel = RANK_TO_TIER_LEVEL[actor.rankTier];
-        const maskedAuditData = buildActorMobilityAuditCreateInput(auditInput);
-        const createdAudit = await prisma.$transaction(async (tx) => {
-          await tx.employeeProfile.updateMany({
-            where: { personaCode: actor.employeeId },
-            data: {
-              tierLevel,
-              department: actor.stationedAtObjectId,
-            },
-          });
-          return tx.actorMobilityAudit.create({
-            data: maskedAuditData,
-          });
+      const tierLevel = RANK_TO_TIER_LEVEL[actor.rankTier];
+      const maskedAuditData = buildActorMobilityAuditCreateInput(auditInput);
+      const createdAudit = await this.prisma.$transaction(async (tx) => {
+        await tx.employeeProfile.updateMany({
+          where: { personaCode: actor.employeeId },
+          data: {
+            tierLevel,
+            department: actor.stationedAtObjectId,
+          },
         });
-        return createdAudit.id;
-      } finally {
-        await prisma.$disconnect();
-      }
+        return tx.actorMobilityAudit.create({
+          data: maskedAuditData,
+        });
+      });
+      return createdAudit.id;
     } catch {
       // Safe fallback when running without a live Mongo/Prisma connection (e.g. unit tests)
       return null;

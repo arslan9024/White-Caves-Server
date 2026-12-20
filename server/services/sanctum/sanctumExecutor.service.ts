@@ -1,4 +1,5 @@
-import { PrismaClient, type Prisma } from '@prisma/client';
+import type { PrismaClient, Prisma } from '@prisma/client';
+import { prisma as defaultPrisma } from '../../database.js';
 import { evaluateAiGuardrail, sanitizeSanctumPayload } from './aiGuardrail.fp.js';
 import { resolveTargetRoute, validateDelegationStep } from './sanctumRouter.fp.js';
 import { tokenGovernor } from './tokenGovernor.service.js';
@@ -26,7 +27,7 @@ export class SanctumExecutorService {
   private readonly prisma: PrismaClient;
 
   constructor(prismaClient?: PrismaClient) {
-    this.prisma = prismaClient ?? new PrismaClient();
+    this.prisma = prismaClient ?? defaultPrisma;
   }
 
   public async dispatchAndExecute(input: DispatchTaskInput) {

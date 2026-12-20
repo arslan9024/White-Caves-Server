@@ -92,6 +92,65 @@ describe('leasingQueueWorkerService', () => {
       expect(res3.deferredOffline).toBe(1);
       expect(findAccountSpy).toHaveBeenCalledTimes(2);
     });
+
+    it('logs monotonic exponential backoff (60s -> 120s -> 240s) with zero intermediate countdown spam', async () => {
+      vi.spyOn(lindaMultiSimPool, 'findAccount').mockReturnValue(undefined);
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const mockDb = {
+        followUpQueue: {
+          findMany: vi.fn(async () => [
+            {
+              id: 'fq-backoff-log-1',
+              entityId: '971501112233',
+              status: 'pending',
+              scheduledAt: new Date(Date.now() - 10_000),
+              payload: {
+                tenantPhone: '+971501112233',
+                senderWhatsApp: '+971505760056',
+                message: 'Viewing reminder',
+              },
+            },
+          ]),
+          updateMany: vi.fn(async () => ({ count: 0 })),
+        },
+        whatsAppConsent: {
+          findUnique: vi.fn(async () => null),
+        },
+      };
+
+      const getBackoffLogs = (): string[] =>
+        warnSpy.mock.calls
+          .map((args) => args.map(String).join(' '))
+          .filter((line) => line.includes('next check in'));
+
+      // 1st offline detection -> 60s backoff logged
+      await processDueQueueBatch(10, mockDb);
+      expect(getBackoffLogs()).toHaveLength(1);
+      expect(getBackoffLogs()[0]).toContain('***0056');
+      expect(getBackoffLogs()[0]).toContain('next check in 60s.');
+
+      // Intermediate tick inside 60s window -> zero countdown spam
+      vi.advanceTimersByTime(30_000);
+      await processDueQueueBatch(10, mockDb);
+      expect(getBackoffLogs()).toHaveLength(1);
+
+      // 2nd offline detection after 60s window expires -> 120s backoff logged
+      vi.advanceTimersByTime(31_000);
+      await processDueQueueBatch(10, mockDb);
+      expect(getBackoffLogs()).toHaveLength(2);
+      expect(getBackoffLogs()[1]).toContain('next check in 120s.');
+
+      // Intermediate tick inside 120s window -> zero countdown spam
+      vi.advanceTimersByTime(60_000);
+      await processDueQueueBatch(10, mockDb);
+      expect(getBackoffLogs()).toHaveLength(2);
+
+      // 3rd offline detection after 120s window expires -> 240s backoff logged
+      vi.advanceTimersByTime(61_000);
+      await processDueQueueBatch(10, mockDb);
+      expect(getBackoffLogs()).toHaveLength(3);
+      expect(getBackoffLogs()[2]).toContain('next check in 240s.');
+    });
   });
 
   describe('dead-lettering and batchUpdateStatus', () => {
