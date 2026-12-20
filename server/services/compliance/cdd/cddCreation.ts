@@ -3,7 +3,7 @@
  * Record creation logic for Customer Due Diligence
  */
 
-import logger from '../../../config/logger';
+import logger from '../../../utils/logger';
 import { assessRiskLevel, getRiskFactors } from './cddRiskAssessment';
 
 /**

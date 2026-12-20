@@ -1,6 +1,6 @@
-import ApprovalWorkflow from '../models/compliance/ApprovalWorkflow';
-import logger from '../../config/logger';
-import emailService from './EmailService';
+import ApprovalWorkflow from '../../models/compliance/ApprovalWorkflow';
+import logger from '../../utils/logger';
+import emailService from '../emailService';
 
 export async function getAuditTrailHelper(workflowId: any) {
     try {

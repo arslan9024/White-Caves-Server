@@ -3,7 +3,7 @@
  * PEP and sanctions list screening utilities for Customer Due Diligence
  */
 
-import logger from '../../../config/logger';
+import logger from '../../../utils/logger';
 
 /**
  * Check OFAC SDN list (simulated)

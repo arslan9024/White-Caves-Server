@@ -1,6 +1,6 @@
 export {};
-import GoAMLRegistration from '../../models/compliance/GoAMLRegistration';
-import logger from '../../../config/logger';
+import GoAMLRegistration from '../../../models/compliance/GoAMLRegistration';
+import logger from '../../../utils/logger';
 
 module.exports = {
   async uploadSupportingDocuments(registrationId: any, documents: any) {

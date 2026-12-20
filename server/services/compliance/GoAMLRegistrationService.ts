@@ -5,9 +5,9 @@
  */
 
 export {};
-import GoAMLRegistration from '../models/compliance/GoAMLRegistration';
-import ComplianceOfficerDesignation from '../models/compliance/ComplianceOfficerDesignation';
-import logger from '../../config/logger';
+import GoAMLRegistration from '../../models/compliance/GoAMLRegistration';
+import ComplianceOfficerDesignation from '../../models/compliance/ComplianceOfficerDesignation';
+import logger from '../../utils/logger';
 import axios from 'axios';
 import * as goamlReporting from './goaml/goamlReporting';
 import * as goamlDocuments from './goaml/goamlDocuments';

@@ -5,11 +5,11 @@ import { getAuditTrailHelper, getPendingApprovalsForUserHelper, notifyApproversH
  * Supports multi-stage approvals, signature tracking, and audit trails
  */
 
-import ApprovalWorkflow from '../models/compliance/ApprovalWorkflow';
-import CompliancePolicy from '../models/compliance/CompliancePolicy';
-import ComplianceOfficerDesignation from '../models/compliance/ComplianceOfficerDesignation';
-import logger from '../../config/logger';
-import emailService from './EmailService';
+import ApprovalWorkflow from '../../models/compliance/ApprovalWorkflow';
+import CompliancePolicy from '../../models/compliance/CompliancePolicy';
+import ComplianceOfficerDesignation from '../../models/compliance/ComplianceOfficerDesignation';
+import logger from '../../utils/logger';
+import emailService from '../emailService';
 
 class ApprovalWorkflowService {
   /**

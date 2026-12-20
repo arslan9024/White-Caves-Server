@@ -3,7 +3,7 @@
  * Risk assessment and jurisdictional risk scoring for Customer Due Diligence
  */
 
-import logger from '../../../config/logger';
+import logger from '../../../utils/logger';
 
 export const HIGH_RISK_JURISDICTIONS = [
   'North Korea',

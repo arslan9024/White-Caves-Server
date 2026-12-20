@@ -3,7 +3,7 @@
  * Workflow operations for Customer Due Diligence: EDD, approval, rejection, and queries
  */
 
-import logger from '../../../config/logger';
+import logger from '../../../utils/logger';
 
 /**
  * Perform Enhanced Due Diligence (EDD)
