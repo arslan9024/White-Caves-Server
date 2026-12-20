@@ -19,7 +19,7 @@ export const SHARED_STAGES: readonly SharedDealStage[] = [
 export function transitionSharedDeal<T extends Deal>(
   deal: T,
   event: DealEvent,
-  now = new Date().toISOString()
+  now = new Date(Date.now()).toISOString()
 ): DealTransitionResult<T> | null {
   const fail = (error: string): DealTransitionResult<T> => ({ ok: false, error, deal });
   const ok = (toStage: SharedDealStage, patch: Partial<T> = {}): DealTransitionResult<T> => ({

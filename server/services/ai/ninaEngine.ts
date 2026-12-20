@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client';
 import { prisma } from '../../database.js';
 import logger from '../../utils/logger.js';
 import { cacheService } from '../CacheService.js';
@@ -93,7 +94,7 @@ export class NinaEngine {
 
     const conv = await prisma.aIConversation.findUnique({ where: { sessionId } });
     if (!conv || !conv.messages) return [];
-    return conv.messages as any as Message[];
+    return conv.messages as unknown as Message[];
   }
 
   static async saveHistory(sessionId: string, assistantId: string, messages: Message[]) {
@@ -101,8 +102,8 @@ export class NinaEngine {
     const recentMessages = messages.slice(-20);
     await prisma.aIConversation.upsert({
       where: { sessionId },
-      update: { messages: recentMessages as any, updatedAt: new Date() },
-      create: { sessionId, assistantId, messages: recentMessages as any },
+      update: { messages: recentMessages as unknown as Prisma.InputJsonValue, updatedAt: new Date() },
+      create: { sessionId, assistantId, messages: recentMessages as unknown as Prisma.InputJsonValue },
     });
   }
 

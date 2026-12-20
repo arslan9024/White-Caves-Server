@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any, security/detect-object-injection */
+import type { Prisma } from '@prisma/client';
 import { prisma } from '../../../database.js';
 import logger from '../../../utils/logger.js';
 import { scoreLead } from '../leadScoringEngine.js';
@@ -175,7 +176,7 @@ export async function applyWhatsAppSignal(
           ...result.breakdown,
           whatsappBonus,
           whatsappSignals,
-        } as any,
+        } as unknown as Prisma.InputJsonValue,
       },
     });
 
@@ -188,7 +189,7 @@ export async function applyWhatsAppSignal(
           tier: boostedTier,
           previousScore: result.newScore,
           previousTier: result.newTier,
-          breakdown: { ...result.breakdown, whatsappBonus } as any,
+          breakdown: { ...result.breakdown, whatsappBonus } as unknown as Prisma.InputJsonValue,
           trigger: 'whatsapp',
         },
       })

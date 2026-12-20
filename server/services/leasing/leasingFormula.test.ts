@@ -246,7 +246,7 @@ describe('White Caves 10-SIM Hunter/Closer, RBAC & 12-Stage Tenancy Formula', ()
 
   it('schedules MD Google Calendar appointments & 90-day RERA renewal milestones', async () => {
     const insert = vi.fn(async ({ requestBody }: any) => ({
-      data: { id: `evt-${Math.random().toString(36).slice(2, 6)}`, htmlLink: 'https://calendar.google.com/event' },
+      data: { id: 'evt-test-0001', htmlLink: 'https://calendar.google.com/event' },
     }));
     const mockClient = { calendar: { events: { insert } } as any, email: 'gorahabot@white-caves-fb-486818.iam.gserviceaccount.com' };
 

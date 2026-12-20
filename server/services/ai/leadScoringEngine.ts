@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any, security/detect-object-injection */
+import type { Prisma } from '@prisma/client';
 import { prisma } from '../../database.js';
 import logger from '../../utils/logger.js';
 import { getTier, TIER_RANK, type ScoreBreakdown, type ScoreFactor, type ScoreResult, type BatchScoreResult } from './leadScoring/types.js';
@@ -51,7 +52,7 @@ export async function scoreLead(leadId: string): Promise<ScoreResult> {
     data: {
       score: totalScore,
       scoreTier: tier,
-      scoreBreakdown: breakdown as any,
+      scoreBreakdown: breakdown as unknown as Prisma.InputJsonValue,
       lastScoredAt: now,
     },
   });
@@ -155,7 +156,7 @@ export async function overrideScore(
       scoreBreakdown: {
         ...breakdown,
         override: { score: clamped, reason, userId, at: now.toISOString() },
-      } as any,
+      } as unknown as Prisma.InputJsonValue,
       lastScoredAt: now,
     },
   });

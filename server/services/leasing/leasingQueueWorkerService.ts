@@ -17,7 +17,8 @@ import { sanitizeOutboundWhatsAppText } from '../whatsapp/outboundPrivacySanitiz
 import { fleetRolePolicyService } from '../whatsapp/fleet/fleetRolePolicy.service.js';
 
 const log = createLogger('LeasingQueueWorker');
-const defaultDb = prisma as any;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const defaultDb = prisma as unknown as Record<string, any>;
 const MAX_DELIVERY_RETRIES = 5;
 const SIM_BACKOFF_BASE_MS = 60_000;
 const SIM_BACKOFF_MAX_MS = 15 * 60_000;
@@ -48,7 +49,8 @@ export function formatQueueSendError(err: unknown): {
 
   if (err instanceof Error) {
     rawMessage = err.message || err.name;
-    code = String((err as any).code || (err as any).statusCode || '');
+    const errObj = err as { code?: unknown; statusCode?: unknown };
+    code = String(errObj.code || errObj.statusCode || '');
   } else if (typeof err === 'object' && err !== null) {
     const obj = err as Record<string, unknown>;
     rawMessage = String(obj.message || obj.error || obj.reason || '');
@@ -206,7 +208,8 @@ export async function processDueQueueBatch(limit = 25, dbOverride?: any) {
       const allAccounts: PoolAccount[] = poolWithList.getAccounts?.() || poolWithList.listAccounts?.() || [];
       const connectedAccounts: PoolAccount[] = [];
       for (const a of allAccounts) {
-        const simIdOrPhone = (a as any).phoneNumber || (a as any).phone || a.id;
+        const acc = a as { phoneNumber?: string; phone?: string; id: string };
+        const simIdOrPhone = acc.phoneNumber || acc.phone || acc.id;
         if (lindaMultiSimPool.getEngineForAccount(a)?.isConnected() && (await fleetRolePolicyService.canDispatchWithFeature(simIdOrPhone, 'WARM_NURTURE_FOLLOWUP')).allowed) {
           connectedAccounts.push(a);
         }
@@ -223,7 +226,8 @@ export async function processDueQueueBatch(limit = 25, dbOverride?: any) {
       }
     }
 
-    const activeSimId = (account as any)?.phoneNumber || (account as any)?.phone || (primaryPolicyOk ? senderSimPhone : account?.id);
+    const accRecord = account as { phoneNumber?: string; phone?: string; id?: string } | null | undefined;
+    const activeSimId = accRecord?.phoneNumber || accRecord?.phone || (primaryPolicyOk ? senderSimPhone : accRecord?.id);
     if (!engine || !engine.isConnected() || !activeSimId || !(await fleetRolePolicyService.canDispatchWithFeature(activeSimId, 'WARM_NURTURE_FOLLOWUP')).allowed) {
       deferredOffline++;
       const prev = simBackoffMap.get(senderSimPhone);

@@ -14,7 +14,8 @@ import type { LeasingDealStage, TenancyDealState } from './tenancyLifecycleFormu
 import type { ChequeScheduleEntry } from './tenancyDealPersistenceAndDocsService.js';
 
 const log = createLogger('LeasingCareDispatcher');
-const defaultDb = prisma as any;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const defaultDb = prisma as unknown as Record<string, any>;
 
 export interface DispatchedCareSummary {
   stageNotificationsQueued: number;

@@ -1,7 +1,13 @@
 import crypto from 'node:crypto';
 import { prisma } from '../../database.js';
 
-const db = prisma as any;
+interface LeasePrismaClient {
+  lease: {
+    findMany: (args: Record<string, unknown>) => Promise<Record<string, unknown>[]>;
+  };
+}
+
+const db = prisma as unknown as LeasePrismaClient;
 
 export interface EjariTenancyInput {
   landlordName: string;

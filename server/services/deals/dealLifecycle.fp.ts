@@ -17,7 +17,7 @@ export const DEAL_PIPELINES: Record<Deal['kind'], readonly DealStage[]> = {
 export function transitionDeal(
   deal: Deal,
   event: DealEvent,
-  now = new Date().toISOString()
+  now = new Date(Date.now()).toISOString()
 ): DealTransitionResult {
   const sharedResult = transitionSharedDeal(deal, event, now);
   if (sharedResult !== null) {

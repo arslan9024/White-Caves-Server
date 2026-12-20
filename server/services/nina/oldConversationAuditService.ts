@@ -219,3 +219,10 @@ export function startOldConversationAuditScheduler(intervalMs = 30 * 60 * 1000):
   auditTimer.unref?.();
   log.info(`[OldConvAudit] Scheduler started (interval=${Math.round(intervalMs / 60000)}m)`);
 }
+
+export function stopOldConversationAuditScheduler(): void {
+  if (!auditTimer) return;
+  clearInterval(auditTimer);
+  auditTimer = null;
+  stats.schedulerActive = false;
+}

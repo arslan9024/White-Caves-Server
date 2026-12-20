@@ -49,7 +49,9 @@ export async function generateLeadsExcel(): Promise<GeneratedFile> {
     };
   }
 
-  const ExcelJS = (exceljsModule as any)?.default || (exceljsModule as any);
+  const ExcelJS = ('default' in exceljsModule
+    ? (exceljsModule as unknown as { default: typeof exceljsModule }).default
+    : exceljsModule);
   const workbook = new ExcelJS.Workbook();
   const sheet = workbook.addWorksheet('Leads');
   sheet.columns = [
@@ -122,7 +124,9 @@ export async function generatePropertiesExcel(): Promise<GeneratedFile> {
     };
   }
 
-  const ExcelJS = (exceljsModule as any)?.default || (exceljsModule as any);
+  const ExcelJS = ('default' in exceljsModule
+    ? (exceljsModule as unknown as { default: typeof exceljsModule }).default
+    : exceljsModule);
   const workbook = new ExcelJS.Workbook();
   const sheet = workbook.addWorksheet('Properties');
   sheet.columns = [

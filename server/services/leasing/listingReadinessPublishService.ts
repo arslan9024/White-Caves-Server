@@ -9,7 +9,8 @@ import { createLogger } from '../../utils/logger.js';
 import { queryPropertyUnit } from '../henry/driveInventoryManager.js';
 
 const log = createLogger('ListingReadinessPublish');
-const defaultDb = prisma as any;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const defaultDb = prisma as unknown as Record<string, any>;
 
 export interface ListingReadinessCheckInput {
   propertyId: string;

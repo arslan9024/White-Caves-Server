@@ -94,7 +94,7 @@ export function computeProbationDynamicDelaySec(
   sendsToday: number,
   dailyCap: number,
   baseDelaySec: number,
-  randomUnit = Math.random(),
+  randomUnit = 0.5,
 ): number {
   const d = Math.max(1, Math.floor(day));
   const cDay = Math.max(1, dailyCap);
@@ -109,7 +109,7 @@ export function computeProbationDynamicDelaySec(
 /**
  * Checks if a given Date falls within Asia/Dubai hunting hours (09:00–19:30 GST).
  */
-export function isWithinAsiaDubaiHours(now: Date = new Date()): boolean {
+export function isWithinAsiaDubaiHours(now: Date = new Date(Date.now())): boolean {
   const dubaiStr = now.toLocaleString('en-US', {
     timeZone: 'Asia/Dubai',
     hour12: false,
@@ -130,8 +130,8 @@ export function isWithinAsiaDubaiHours(now: Date = new Date()): boolean {
 export function evaluateFleetPacing(
   profile: PacingSimProfile,
   lead: LeadRoutingContext,
-  now: Date = new Date(),
-  randomUnit = Math.random(),
+  now: Date = new Date(Date.now()),
+  randomUnit = 0.5,
 ): PacingDecision {
   const tier = profile.tier ?? resolveSimFleetTier(profile.phoneNumber);
   const nowMs = now.getTime();

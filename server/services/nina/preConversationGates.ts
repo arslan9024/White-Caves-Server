@@ -66,12 +66,16 @@ const GATE_BLOCK_DEDUP_TTL_MS = 60_000;
 const recentGateBlocks = new Map<string, { expiresAt: number; result: GateResult }>();
 const permanentInvalidFormatPhones = new Set<string>();
 
-setInterval(() => {
+const gateBlockCleanupInterval = setInterval(() => {
   const now = Date.now();
   for (const [k, v] of recentGateBlocks) {
     if (v.expiresAt <= now) recentGateBlocks.delete(k);
   }
 }, GATE_BLOCK_DEDUP_TTL_MS).unref();
+
+export function stopPreConversationGateCleanup(): void {
+  clearInterval(gateBlockCleanupInterval);
+}
 
 function recordGateBlock(gate: string, phone: string, reason: string): GateResult {
   const cacheKey = `${gate}:${phone}:${reason}`;

@@ -157,7 +157,31 @@ export async function processChatWithOpenAI(messages: ChatMessage[]): Promise<st
     throw new Error(`OpenAI API error: ${response.status} - ${errText}`);
   }
 
-  const data = (await response.json()) as any;
+  interface OpenAIToolCall {
+    id: string;
+    function: {
+      name: string;
+      arguments: string;
+    };
+  }
+  interface OpenAIChatMessage {
+    role: string;
+    content: string | null;
+    tool_calls?: OpenAIToolCall[];
+  }
+  interface OpenAIChatResponse {
+    choices: Array<{ message: OpenAIChatMessage }>;
+  }
+
+  const parseToolArgs = <T,>(raw: string): T => {
+    try {
+      return JSON.parse(raw) as T;
+    } catch (err) {
+      throw new Error(`Invalid JSON tool arguments from OpenAI: ${(err as Error).message}`);
+    }
+  };
+
+  const data = (await response.json()) as OpenAIChatResponse;
   const responseMessage = data.choices[0].message;
 
   // Check if tool was called
@@ -166,7 +190,7 @@ export async function processChatWithOpenAI(messages: ChatMessage[]): Promise<st
 
     for (const toolCall of responseMessage.tool_calls) {
       if (toolCall.function.name === 'query_properties') {
-        const args = JSON.parse(toolCall.function.arguments);
+        const args = parseToolArgs<Record<string, unknown>>(toolCall.function.arguments);
         const results = await searchProperties(args);
         messages.push({
           role: 'tool',
@@ -174,7 +198,7 @@ export async function processChatWithOpenAI(messages: ChatMessage[]): Promise<st
           content: JSON.stringify(results),
         });
       } else if (toolCall.function.name === 'create_maintenance_ticket') {
-        const args = JSON.parse(toolCall.function.arguments);
+        const args = parseToolArgs<{ isEmergency?: boolean }>(toolCall.function.arguments);
         const priority = args.isEmergency ? 'HIGH' : 'LOW';
         const ticket = {
           ticketNumber: `MNT-${Math.floor(Math.random() * 10000)}`,
@@ -209,7 +233,7 @@ export async function processChatWithOpenAI(messages: ChatMessage[]): Promise<st
       throw new Error(`OpenAI API error on second call: ${secondResponse.status} - ${errText}`);
     }
 
-    const secondData = (await secondResponse.json()) as any;
+    const secondData = (await secondResponse.json()) as OpenAIChatResponse;
     return secondData.choices[0].message.content;
   }
 

@@ -20,7 +20,8 @@ import { createLogger } from '../../utils/logger.js';
 import { normalizeCanonicalPhone, suppressPhoneOptOut } from '../whatsapp/dh2OutreachGovernanceService.js';
 
 const log = createLogger('OccasionCallConsentService');
-const defaultDb = prisma as any;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const defaultDb = prisma as unknown as Record<string, any>;
 
 export type CallConsentDecision = 'PENDING' | 'GRANTED' | 'REJECTED' | 'CALLBACK_LATER';
 export type CallQueueStatus =

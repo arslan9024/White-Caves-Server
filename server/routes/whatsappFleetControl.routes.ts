@@ -234,7 +234,7 @@ router.post('/:simId/reconnect', async (req: Request, res: Response) => {
   res.status(200).json({
     success: true,
     data: {
-      simId: maskPhoneLast4(canonicalSessionId),
+      simId: result.simId,
       mode: forceNewPairing ? 'FORCE_FRESH_QR' : 'FALLBACK_PAIRING',
       status: 'PAIRING',
       locksCleaned: result.locksCleaned,

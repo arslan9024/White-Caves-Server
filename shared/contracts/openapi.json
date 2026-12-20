@@ -664,6 +664,289 @@
         },
         "security": [{ "Bearer": [] }]
       }
+    },
+    "/api/aurora/monitoring/health": {
+      "get": {
+        "summary": "Get Aurora Technical Health Telemetry",
+        "tags": ["Aurora"],
+        "operationId": "getAuroraMonitoringHealth",
+        "responses": { "200": { "description": "Aurora health telemetry" } },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/api/auth/linkedin/init": {
+      "post": {
+        "summary": "Initialize LinkedIn OAuth Login Flow",
+        "tags": ["Auth"],
+        "operationId": "initLinkedInAuth",
+        "responses": { "200": { "description": "OAuth redirect URL" } }
+      }
+    },
+    "/api/auth/uaepass/initiate": {
+      "get": {
+        "summary": "Initiate UAE Pass OAuth Flow",
+        "tags": ["Auth"],
+        "operationId": "initiateUaePassAuth",
+        "responses": { "200": { "description": "UAE Pass redirect payload" } }
+      }
+    },
+    "/api/captain/dashboard": {
+      "get": {
+        "summary": "Get Captain Agent Dashboard",
+        "tags": ["Captain"],
+        "operationId": "getCaptainDashboard",
+        "responses": { "200": { "description": "Captain dashboard snapshot" } },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/api/captain/verify-unlock": {
+      "post": {
+        "summary": "Verify Captain Unlock Code",
+        "tags": ["Captain"],
+        "operationId": "verifyCaptainUnlock",
+        "responses": { "200": { "description": "Unlock verified" } },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/api/captain/leads/{leadId}/availability": {
+      "patch": {
+        "summary": "Update Captain Lead Availability",
+        "tags": ["Captain"],
+        "operationId": "updateCaptainLeadAvailability",
+        "parameters": [{ "name": "leadId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Availability updated" } },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/api/captain/profile": {
+      "patch": {
+        "summary": "Update Captain Profile",
+        "tags": ["Captain"],
+        "operationId": "updateCaptainProfile",
+        "responses": { "200": { "description": "Profile updated" } },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/api/henry/ocr/emirates-id": {
+      "post": {
+        "summary": "OCR Extract Emirates ID",
+        "tags": ["Henry"],
+        "operationId": "henryOcrEmiratesId",
+        "responses": { "200": { "description": "Extracted Emirates ID fields" } },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/api/henry/records": {
+      "get": {
+        "summary": "List Henry Document Records",
+        "tags": ["Henry"],
+        "operationId": "listHenryRecords",
+        "responses": { "200": { "description": "Henry records list" } },
+        "security": [{ "Bearer": [] }]
+      },
+      "post": {
+        "summary": "Create Henry Document Record",
+        "tags": ["Henry"],
+        "operationId": "createHenryRecord",
+        "responses": { "201": { "description": "Henry record created" } },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/api/henry/records/{id}": {
+      "delete": {
+        "summary": "Delete Henry Document Record",
+        "tags": ["Henry"],
+        "operationId": "deleteHenryRecord",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Henry record deleted" } },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/api/henry/records/{id}/sign": {
+      "post": {
+        "summary": "Sign Henry Document Record",
+        "tags": ["Henry"],
+        "operationId": "signHenryRecord",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Henry record signed" } },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/api/henry/compliance/check": {
+      "post": {
+        "summary": "Run Henry Compliance Check",
+        "tags": ["Henry"],
+        "operationId": "runHenryComplianceCheck",
+        "responses": { "200": { "description": "Compliance check result" } },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/api/henry/ai/extract": {
+      "post": {
+        "summary": "AI Extract Document Fields",
+        "tags": ["Henry"],
+        "operationId": "henryAiExtract",
+        "responses": { "200": { "description": "Extracted fields" } },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/api/hr/offers": {
+      "get": {
+        "summary": "List HR Job Offers",
+        "tags": ["HR"],
+        "operationId": "listHrOffers",
+        "responses": { "200": { "description": "Job offers list" } },
+        "security": [{ "Bearer": [] }]
+      },
+      "post": {
+        "summary": "Create HR Job Offer",
+        "tags": ["HR"],
+        "operationId": "createHrOffer",
+        "responses": { "201": { "description": "Job offer created" } },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/api/hr/offers/{id}/transition": {
+      "post": {
+        "summary": "Transition HR Job Offer Status",
+        "tags": ["HR"],
+        "operationId": "transitionHrOffer",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Offer transitioned" } },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/api/hr/offers/render-preview": {
+      "post": {
+        "summary": "Render HR Offer Letter Preview",
+        "tags": ["HR"],
+        "operationId": "renderHrOfferPreview",
+        "responses": { "200": { "description": "Rendered HTML preview" } },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/api/hr/offers/{id}/pdf": {
+      "get": {
+        "summary": "Download HR Offer Letter PDF",
+        "tags": ["HR"],
+        "operationId": "getHrOfferPdf",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "PDF binary stream" } },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/api/public/hr-offers": {
+      "get": {
+        "summary": "Public HR Offers Base Route",
+        "tags": ["HR"],
+        "operationId": "getPublicHrOffersBase",
+        "responses": { "200": { "description": "Public HR offers base" } }
+      }
+    },
+    "/api/public/hr-offers/{token}": {
+      "get": {
+        "summary": "Get Public HR Offer by Token",
+        "tags": ["HR"],
+        "operationId": "getPublicHrOffer",
+        "parameters": [{ "name": "token", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Public offer details" } }
+      }
+    },
+    "/api/public/hr-offers/{token}/respond": {
+      "post": {
+        "summary": "Respond to Public HR Offer",
+        "tags": ["HR"],
+        "operationId": "respondPublicHrOffer",
+        "parameters": [{ "name": "token", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Offer response recorded" } }
+      }
+    },
+    "/api/leads": {
+      "get": {
+        "summary": "Leads API Base Route",
+        "tags": ["Leads"],
+        "operationId": "listLeadsBase",
+        "responses": { "200": { "description": "Leads list" } },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/api/profile/me": {
+      "get": {
+        "summary": "Get Current User Profile",
+        "tags": ["Profile"],
+        "operationId": "getMyProfile",
+        "responses": { "200": { "description": "User profile" } },
+        "security": [{ "Bearer": [] }]
+      },
+      "patch": {
+        "summary": "Update Current User Profile",
+        "tags": ["Profile"],
+        "operationId": "updateMyProfile",
+        "responses": { "200": { "description": "Profile updated" } },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/api/profile/me/avatar": {
+      "post": {
+        "summary": "Upload Current User Avatar",
+        "tags": ["Profile"],
+        "operationId": "uploadMyAvatar",
+        "responses": { "200": { "description": "Avatar uploaded" } },
+        "security": [{ "Bearer": [] }]
+      },
+      "delete": {
+        "summary": "Delete Current User Avatar",
+        "tags": ["Profile"],
+        "operationId": "deleteMyAvatar",
+        "responses": { "200": { "description": "Avatar deleted" } },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/api/aegis/ontology/actors": {
+      "get": {
+        "summary": "Ontology Actors Base Route",
+        "tags": ["Ontology"],
+        "operationId": "listOntologyActors",
+        "responses": { "200": { "description": "Ontology actors list" } },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/api/aegis/ontology/actors/mobility": {
+      "post": {
+        "summary": "Execute Actor Rank Mobility",
+        "tags": ["Ontology"],
+        "operationId": "executeActorMobilityApi",
+        "responses": { "200": { "description": "Mobility transition persisted" } },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/api/aegis/ontology/actors/{actorId}/mobility-history": {
+      "get": {
+        "summary": "Get Actor Mobility Audit History",
+        "tags": ["Ontology"],
+        "operationId": "getActorMobilityHistory",
+        "parameters": [{ "name": "actorId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Mobility audit entries" } },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/api/ontology/nodes": {
+      "get": {
+        "summary": "List Ontology Nodes",
+        "tags": ["Ontology"],
+        "operationId": "listOntologyNodes",
+        "responses": { "200": { "description": "Ontology nodes list" } },
+        "security": [{ "Bearer": [] }]
+      }
+    },
+    "/api/whatsapp/fleet/health": {
+      "get": {
+        "summary": "Get WhatsApp Fleet Health Telemetry",
+        "tags": ["WhatsAppFleet"],
+        "operationId": "getWhatsAppFleetHealthApi",
+        "responses": { "200": { "description": "Fleet health summary" } },
+        "security": [{ "Bearer": [] }]
+      }
     }
   },
   "components": {

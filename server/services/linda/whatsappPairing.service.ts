@@ -225,7 +225,10 @@ export class WhatsAppPairingService {
 
     const codeSel = '[data-link-code]';
     await page.waitForSelector(codeSel, { timeout: 15_000 });
-    const rawCode = await page.$eval(codeSel, (el) => el.getAttribute('data-link-code') || el.textContent || '');
+    const codeHandle = await page.$(codeSel);
+    const rawCode = codeHandle
+      ? await codeHandle.evaluate((el) => el.getAttribute('data-link-code') || el.textContent || '')
+      : '';
     return formatPairingCodeDisplay(rawCode);
   }
 

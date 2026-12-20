@@ -4,7 +4,7 @@ export function isHotLeadSlaBreached(
   tier: string,
   lastInboundAt: Date | string,
   lastAgentActionAt: Date | string | null | undefined,
-  now: Date = new Date(),
+  now: Date = new Date(Date.now()),
 ): boolean {
   if (tier !== 'HOT_NOW') return false;
   const inboundMs = new Date(lastInboundAt).getTime();

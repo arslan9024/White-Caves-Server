@@ -18,7 +18,7 @@ export const SALE_CLOSING_STAGES: readonly SaleClosingStage[] = [
 export function transitionSaleClosing(
   deal: SaleDeal,
   event: DealEvent,
-  now = new Date().toISOString()
+  now = new Date(Date.now()).toISOString()
 ): DealTransitionResult<SaleDeal> {
   const fail = (error: string): DealTransitionResult<SaleDeal> => ({ ok: false, error, deal });
   const ok = (toStage: SaleClosingStage): DealTransitionResult<SaleDeal> => ({

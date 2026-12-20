@@ -40,12 +40,16 @@ function shouldScore(leadId: string): boolean {
 }
 
 // Cleanup old entries every 10 minutes to prevent memory leaks
-setInterval(() => {
+const leadScoringCleanupInterval = setInterval(() => {
   const cutoff = Date.now() - DEBOUNCE_MS * 2;
   for (const [id, ts] of lastScoredMap.entries()) {
     if (ts < cutoff) lastScoredMap.delete(id);
   }
 }, 10 * 60 * 1000).unref();
+
+export function stopLeadScoringCleanup(): void {
+  clearInterval(leadScoringCleanupInterval);
+}
 
 // ─── Tier Change Events ─────────────────────────────────────────────────
 

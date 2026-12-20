@@ -5,13 +5,19 @@
  */
 
 import http from 'http';
+import {
+  DEFAULT_MOCK_WHATSAPP_HOST,
+  DEFAULT_MOCK_WHATSAPP_PORT,
+  DEFAULT_TARGET_API_URL,
+  DEFAULT_WHATSAPP_VERIFY_TOKEN,
+} from './mockWhatsAppWebhookServer.constants.js';
 
-const PORT = parseInt(process.env.MOCK_WHATSAPP_PORT || '8085', 10);
-const TARGET_API_URL = process.env.TARGET_API_URL || 'http://localhost:5001/api/whatsapp/webhook';
-const VERIFY_TOKEN = process.env.WHATSAPP_VERIFY_TOKEN || 'white_caves_staging_token';
+const PORT = parseInt(process.env.MOCK_WHATSAPP_PORT || DEFAULT_MOCK_WHATSAPP_PORT, 10);
+const TARGET_API_URL = process.env.TARGET_API_URL || DEFAULT_TARGET_API_URL;
+const VERIFY_TOKEN = process.env.WHATSAPP_VERIFY_TOKEN || DEFAULT_WHATSAPP_VERIFY_TOKEN;
 
 const server = http.createServer((req: any, res: any) => {
-  const url = new URL(req.url || '/', `http://localhost:${PORT}`);
+  const url = new URL(req.url || '/', `${DEFAULT_MOCK_WHATSAPP_HOST}:${PORT}`);
 
   // Meta Webhook Verification challenge
   if (req.method === 'GET' && url.pathname === '/webhook') {

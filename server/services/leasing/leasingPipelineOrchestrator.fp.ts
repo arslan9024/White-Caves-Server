@@ -72,7 +72,7 @@ export function promoteLeadTemperature(
  */
 export function evaluatePublishGate(
   input: LeasingGateInput,
-  now: Date = new Date(),
+  now: Date = new Date(Date.now()),
 ): LeasingGateResult {
   const blockers: string[] = [];
 

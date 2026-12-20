@@ -68,7 +68,9 @@ export async function generateMonthlyPLReport(): Promise<GeneratedFile> {
     };
   }
 
-  const ExcelJS = (exceljsModule as any)?.default || (exceljsModule as any);
+  const ExcelJS = ('default' in exceljsModule
+    ? (exceljsModule as unknown as { default: typeof exceljsModule }).default
+    : exceljsModule);
   const workbook = new ExcelJS.Workbook();
 
   const summarySheet = workbook.addWorksheet('P&L Summary');
@@ -151,7 +153,9 @@ export async function generateCommissionDetailExcel(agentId?: string): Promise<G
     };
   }
 
-  const ExcelJS = (exceljsModule as any)?.default || (exceljsModule as any);
+  const ExcelJS = ('default' in exceljsModule
+    ? (exceljsModule as unknown as { default: typeof exceljsModule }).default
+    : exceljsModule);
   const workbook = new ExcelJS.Workbook();
   const sheet = workbook.addWorksheet('Commission Details');
 

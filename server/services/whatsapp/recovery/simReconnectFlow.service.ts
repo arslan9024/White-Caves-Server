@@ -11,7 +11,11 @@ import { lindaMultiSimPool } from '../LindaMultiSimPoolService.js';
 import { loadPoolAccountsConfig } from '../lindaPoolAccountsConfig.js';
 import { WhatsAppEngineStatus } from '../WhatsAppEngine.js';
 import { fleetStateBroadcaster } from '../fleetStateBroadcaster.service.js';
-import { CANONICAL_AUTH_ROOT_DIR, CANONICAL_BACKUPS_ROOT_DIR } from '../fleet/fleetRoles.constants.js';
+import {
+  CANONICAL_AUTH_ROOT_DIR,
+  CANONICAL_BACKUPS_ROOT_DIR,
+  SOVEREIGN_MASTER_SIM_INDEX,
+} from '../fleet/fleetRoles.constants.js';
 import { sessionVaultService } from './sessionVault.service.js';
 import { verifyAuthBackupSnapshot } from './authBackupVerifier.fp.js';
 import { cleanSessionLocks } from './simProcessGuard.fp.js';
@@ -43,18 +47,26 @@ export class SimReconnectFlowService {
     forceNewPairing: boolean,
   ): Promise<SimReconnectResult> {
     const sessionId = resolveCanonicalSessionId(simId);
+    const bareSimId = simId.replace(/^session-/, '');
+    const isMasterAlias =
+      bareSimId === `sim-${SOVEREIGN_MASTER_SIM_INDEX}` ||
+      sessionId === `session-sim-${SOVEREIGN_MASTER_SIM_INDEX}`;
     const configured = loadPoolAccountsConfig().find(
       (a) =>
         a.id === simId ||
+        a.id === bareSimId ||
         a.sessionId === sessionId ||
-        (a.simIndex !== undefined && `sim-${a.simIndex}` === simId),
+        (a.simIndex !== undefined &&
+          (`sim-${a.simIndex}` === bareSimId || `session-sim-${a.simIndex}` === sessionId)) ||
+        (isMasterAlias && (a.role === 'master' || a.simTier === 'PRIMARY_MASTER_CLOSER')),
     );
     const account =
       lindaMultiSimPool.findAccount(simId) ??
+      lindaMultiSimPool.findAccount(bareSimId) ??
       (configured?.phoneNumber ? lindaMultiSimPool.findAccount(configured.phoneNumber) : undefined);
     const resolvedPhone = account?.phoneNumber ?? configured?.phoneNumber ?? null;
     const digits = normalizeDigits(resolvedPhone ?? sessionId);
-    const maskedSim = maskLast4(resolvedPhone ?? simId);
+    const maskedSim = maskLast4(resolvedPhone ?? bareSimId);
     const authRoot = path.resolve(
       process.cwd(),
       process.env.WWEBJS_AUTH_ROOT || CANONICAL_AUTH_ROOT_DIR,

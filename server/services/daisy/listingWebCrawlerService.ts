@@ -1,5 +1,7 @@
 import { queryPropertyUnit } from '../henry/driveInventoryManager.js';
 
+import { DEFAULT_OLLAMA_HOST, DEFAULT_OLLAMA_MODEL } from './listingWebCrawler.constants.js';
+
 export interface CrawledListingSpecs {
   sourceUrl?: string;
   blockedByPortal?: boolean;
@@ -174,8 +176,8 @@ export async function crawlPublicListingUrl(
 }
 
 async function tryOllamaRewrite(specs: CrawledListingSpecs): Promise<{ headline: string; description: string; highlights: string[] } | null> {
-  const host = process.env.OLLAMA_HOST || 'http://localhost:11434';
-  const model = process.env.VITE_OLLAMA_MODEL || 'llama3.1:8b-instant';
+  const host = process.env.OLLAMA_HOST || DEFAULT_OLLAMA_HOST;
+  const model = process.env.VITE_OLLAMA_MODEL || DEFAULT_OLLAMA_MODEL;
   try {
     const prompt = `Write a 100% original luxury Dubai real estate listing for White Caves Real Estate LLC (RERA licensed) in JSON format {"headline":"...","description":"...","highlights":["...","...","...","..."]}. Specs: ${specs.bedrooms}BR ${specs.propertyType} in ${specs.cluster}, ${specs.community}, ${specs.sqft} sq.ft, ${specs.listingType === 'rent' ? `AED ${specs.priceAed.toLocaleString()}/year (${specs.cheques} cheques)` : `AED ${specs.priceAed.toLocaleString()}`}, ${specs.furnished ? 'Furnished' : 'Unfurnished'}, Amenities: ${specs.amenities.join(', ')}. Output valid JSON only.`;
     const res = await fetch(`${host}/api/generate`, {

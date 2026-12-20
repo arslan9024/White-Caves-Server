@@ -13,7 +13,8 @@ import Handlebars from 'handlebars';
 import { prisma } from '../../database.js';
 import { logger } from '../../utils/logger.js';
 import { DOCUMENT_TEMPLATES, DOCUMENT_TYPE_LABELS } from './documentTemplates.js';
-const db = prisma as any;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const db = prisma as unknown as Record<string, any>;
 
 // ─── Types ──────────────────────────────────────────────────────────────
 

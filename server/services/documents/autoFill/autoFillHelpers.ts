@@ -1,7 +1,8 @@
 import { prisma } from '../../../database.js';
 import logger from '../../../utils/logger.js';
 import { UAE_VAT_RATE_PERCENT } from '../../../config/uaeTaxFees.js';
-const db = prisma as any;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const db = prisma as unknown as Record<string, any>;
 
 // ─── Types ──────────────────────────────────────────────────────────────
 

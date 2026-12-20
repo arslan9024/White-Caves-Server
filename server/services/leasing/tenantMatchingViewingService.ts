@@ -10,7 +10,8 @@ import { PRIMARY_MASTER_PHONE } from '../whatsapp/leasingSimOutreachFormula.js';
 import { scheduleMdLeasingAppointment } from '../google/googleCalendarServiceAccount.js';
 
 const log = createLogger('TenantMatchingViewing');
-const defaultDb = prisma as any;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const defaultDb = prisma as unknown as Record<string, any>;
 
 export interface TenantLeadQualificationInput {
   name: string;

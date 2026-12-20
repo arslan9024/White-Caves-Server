@@ -4,7 +4,7 @@ const MAX_NURTURE_HOURS = 7 * 24;
 export function isEligibleForPart6Nurture(
   lastTouchAt: Date | string,
   optedOut: boolean,
-  now: Date = new Date(),
+  now: Date = new Date(Date.now()),
 ): { eligible: boolean; reason?: string } {
   if (optedOut) return { eligible: false, reason: 'OPTED_OUT' };
   const hours = (now.getTime() - new Date(lastTouchAt).getTime()) / 3_600_000;

@@ -18,7 +18,8 @@ import { ensureTenancyStageFolders, uploadFileToUnitSubfolder } from '../henry/d
 import { dispatchStageCareAndRenewalNotifications } from './leasingCareNotificationDispatcher.js';
 
 const log = createLogger('TenancyDealPersistence');
-const defaultDb = prisma as any;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const defaultDb = prisma as unknown as Record<string, any>;
 
 export interface ChequeScheduleEntry {
   installment: number; chequeNumber: string; bankName: string; amountAed: number; dueDateIso: string; status: 'PENDING' | 'CLEARED' | 'BOUNCED';

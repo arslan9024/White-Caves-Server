@@ -260,3 +260,7 @@ export function startViewingReminderScheduler(): NodeJS.Timeout {
   return interval;
 }
 
+export function stopViewingReminderScheduler(interval: NodeJS.Timeout): void {
+  clearInterval(interval);
+}
+

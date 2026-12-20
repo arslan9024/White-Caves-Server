@@ -20,7 +20,7 @@ export const LEASING_CLOSING_STAGES: readonly LeasingClosingStage[] = [
 export function transitionLeasingClosing(
   deal: LeasingDeal,
   event: DealEvent,
-  now = new Date().toISOString()
+  now = new Date(Date.now()).toISOString()
 ): DealTransitionResult<LeasingDeal> {
   const fail = (error: string): DealTransitionResult<LeasingDeal> => ({ ok: false, error, deal });
   const ok = (toStage: LeasingClosingStage): DealTransitionResult<LeasingDeal> => ({

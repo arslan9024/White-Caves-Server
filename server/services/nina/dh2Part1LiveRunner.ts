@@ -286,7 +286,7 @@ export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1
       if (preSendSim.predictedReaction !== 'POSITIVE_ENGAGEMENT' || !stressReport.readyForLiveBlast) {
         log.warn(`[DH2 Part 1] Nina pre-send advisory for ${draft.recipientPhone}: sim=${preSendSim.predictedReaction} stress=${stressReport.readyForLiveBlast ? 'PASS' : 'WARN'}`);
       }
-      const client = (engine as any).client;
+      const client = (engine as { client?: { getNumberId?: (phone: string) => Promise<unknown> } }).client;
       if (client && typeof client.getNumberId === 'function') {
         const numberId = await client.getNumberId(cleanTo).catch(() => undefined);
         if (numberId === null) {
