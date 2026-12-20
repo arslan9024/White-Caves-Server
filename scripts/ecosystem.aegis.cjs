@@ -33,9 +33,13 @@ module.exports = {
       min_uptime: '10s',
       restart_delay: 3000,
       exp_backoff_restart_delay: 2000,
+      kill_timeout: 12000,
       env: {
         NODE_ENV: 'production',
+        HOST: '0.0.0.0',
         PORT: '5000',
+        CF_TUNNEL_ACTIVE: 'true',
+        PUBLIC_SERVER_URL: 'https://api.whitecaves.com',
       },
     },
     {

@@ -76,18 +76,40 @@ export function deriveLindaSessionState(): {
   };
 }
 
+const normalizeHost = (raw?: string | null): string =>
+  String(raw || '')
+    .trim()
+    .replace(/^https?:\/\//i, '')
+    .replace(/\/.*$/, '');
+
+const isPublicWhiteCavesHost = (host: string): boolean =>
+  /(^|\.)whitecaves\.com$/i.test(host);
+
 export function detectTunnelState(req?: Request): {
   status: 'CONNECTED' | 'STANDALONE';
   publicHost: string;
   viaCloudflared: boolean;
 } {
   const cfRay = req?.headers['cf-ray'];
-  const forwardedHost = String(req?.headers['x-forwarded-host'] || req?.get?.('host') || '');
+  const forwardedHost = normalizeHost(
+    String(req?.headers['x-forwarded-host'] || req?.get?.('host') || '')
+  );
   const envActive = process.env.CF_TUNNEL_ACTIVE === 'true';
-  const viaCloudflared = Boolean(cfRay) || envActive || forwardedHost.includes('server.whitecaves.com');
+  const viaCloudflared =
+    Boolean(cfRay) || envActive || isPublicWhiteCavesHost(forwardedHost);
+  const envPublicHost = normalizeHost(
+    process.env.CF_TUNNEL_PUBLIC_HOST ||
+      process.env.PUBLIC_API_URL ||
+      process.env.PUBLIC_SERVER_URL
+  );
+  const publicHost =
+    (isPublicWhiteCavesHost(forwardedHost) ? forwardedHost : '') ||
+    envPublicHost ||
+    'api.whitecaves.com';
+
   return {
     status: viaCloudflared ? 'CONNECTED' : 'STANDALONE',
-    publicHost: process.env.PUBLIC_SERVER_URL?.replace(/^https?:\/\//, '') || 'server.whitecaves.com',
+    publicHost,
     viaCloudflared,
   };
 }

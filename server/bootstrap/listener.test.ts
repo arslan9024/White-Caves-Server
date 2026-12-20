@@ -31,11 +31,13 @@ describe('backend listener policy', () => {
     const existing = createServer();
     const candidate = createServer();
     ownedServers.push(existing, candidate);
-    await new Promise<void>(resolve => existing.listen(0, resolve));
+    await new Promise<void>(resolve =>
+      existing.listen({ port: 0, host: '127.0.0.1', exclusive: true }, resolve)
+    );
     const address = existing.address();
     if (!address || typeof address === 'string') throw new Error('Expected TCP address');
     await expect(
-      listenWithPortFallback(candidate, address.port, { enableFallback: false })
+      listenWithPortFallback(candidate, address.port, { enableFallback: false, host: '127.0.0.1' })
     ).rejects.toMatchObject({ code: 'EADDRINUSE' });
     expect(existing.listening).toBe(true);
     expect(candidate.listening).toBe(false);

@@ -16,12 +16,15 @@ export const parsePort = (value: string | number): number => {
   return parsed;
 };
 
+export const DEFAULT_BIND_HOST = process.env.HOST || '0.0.0.0';
+
 export const listenWithPortFallback = async (
   server: ReturnType<typeof createServer>,
   preferredPort: number,
-  options: { enableFallback: boolean; maxAttempts?: number }
+  options: { enableFallback: boolean; maxAttempts?: number; host?: string }
 ): Promise<number> => {
   const maxAttempts = Math.max(1, options.maxAttempts ?? 12);
+  const bindHost = options.host || DEFAULT_BIND_HOST;
   let attempts = 0;
   let suppressedRetryLogs = 0;
 
@@ -67,7 +70,7 @@ export const listenWithPortFallback = async (
 
       server.once('listening', onListening);
       server.once('error', onError);
-      server.listen(port);
+      server.listen({ port, host: bindHost, exclusive: true });
     };
 
     tryListen(preferredPort);

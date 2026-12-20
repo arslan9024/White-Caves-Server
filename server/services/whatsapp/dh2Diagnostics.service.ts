@@ -3,6 +3,7 @@ import { isWithinDubaiQuietHours } from './campaignGuardrails.fp.js';
 import { lindaMultiSimPool } from './LindaMultiSimPoolService.js';
 import { getOutboxSummary } from './campaignOutbox.service.js';
 import { campaignTelemetryCollector } from './campaignTelemetryCollector.service.js';
+import { isRetryableDh2Entry } from './dh2FailureClassifier.fp.js';
 
 export type Dh2PartNumber = '1' | '2' | '6' | '7' | '8' | '9' | '10';
 
@@ -153,17 +154,20 @@ export async function diagnoseDh2Parts(parts: Dh2PartNumber[]): Promise<{
       noWhatsapp: noWhatsappEntries.length,
       dncSuppressed: dncSuppressedEntries.length,
       skippedInvalidJid,
-      lastSentAt: lastSentEntry?.sentAt || lastSentEntry?.timestamp || null,
+      lastSentAt: lastSentEntry?.sentAt || lastSentEntry?.timestampIso || lastSentEntry?.timestamp || null,
       nextSendEta,
       senderSimPhone:
         lastSentEntry?.senderSimPhone ||
+        lastSentEntry?.senderSim ||
         lastSentEntry?.simPhone ||
         connectedSims[0]?.phoneNumber ||
         null,
       lastError:
         connectedSims.length === 0
           ? 'No Hunter SIMs connected'
-          : lastFailedEntry?.error || null,
+          : lastFailedEntry?.error ||
+            lastFailedEntry?.reason ||
+            (failed > 0 ? 'transient_transport_or_session_drop' : null),
     };
   }
 
@@ -191,7 +195,9 @@ export function getDh2PartRecipients(
       : ledger.entries.filter((e: any) => String(e.partId || '').includes(`part-${part}`));
 
   return entries
-    .filter((e: any) => (mode === 'retry-failed' ? e.status !== 'sent' : e.status !== 'sent'))
+    .filter((e: any) =>
+      mode === 'retry-failed' ? isRetryableDh2Entry(e) : e.status !== 'sent'
+    )
     .slice(0, max)
     .map((e: any) => ({
       phone: e.recipientPhone || e.phone || '',

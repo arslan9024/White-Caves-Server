@@ -145,10 +145,54 @@ export const connectDatabase = async (): Promise<void> => {
   }
 };
 
+const TRANSIENT_DB_ERROR_CODES = new Set([
+  'P1001', 'P1002', 'P1008', 'P1017', 'P2024',
+  'ECONNRESET', 'ECONNREFUSED', 'ETIMEDOUT', 'EPIPE', 'ENOTFOUND',
+]);
+
+export const isTransientDatabaseError = (error: unknown): boolean => {
+  const code = getPrismaErrorCode(error);
+  if (code && TRANSIENT_DB_ERROR_CODES.has(code)) return true;
+  const msg = error instanceof Error ? error.message : String(error ?? '');
+  return /(P1001|P1002|P1017|ECONNRESET|ETIMEDOUT|EPIPE|Server selection timed out|Connection closed|socket hang up)/i.test(msg);
+};
+
+let keepAliveTimer: ReturnType<typeof setInterval> | null = null;
+
+export const startPrismaKeepAlive = (intervalMs = 60_000): void => {
+  if (keepAliveTimer || process.env.NODE_ENV === 'test' || process.env.VITEST) return;
+  keepAliveTimer = setInterval(async () => {
+    try {
+      await prisma.property.findFirst({ select: { id: true } });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      log.warn(`[DatabaseKeepAlive] Ping failed (${msg}) — attempting Prisma reconnect`);
+      try {
+        await prisma.$disconnect().catch(() => {});
+        await prisma.$connect();
+        log.info('[DatabaseKeepAlive] Prisma reconnected successfully');
+      } catch (reconnErr: unknown) {
+        log.warn('[DatabaseKeepAlive] Prisma reconnect deferred', {
+          error: reconnErr instanceof Error ? reconnErr.message : String(reconnErr),
+        });
+      }
+    }
+  }, intervalMs);
+  keepAliveTimer.unref?.();
+};
+
+export const stopPrismaKeepAlive = (): void => {
+  if (keepAliveTimer) {
+    clearInterval(keepAliveTimer);
+    keepAliveTimer = null;
+  }
+};
+
 /**
  * Disconnect from database
  */
 export const disconnectDatabase = async (): Promise<void> => {
+  stopPrismaKeepAlive();
   await prisma.$disconnect();
   log.info('Prisma disconnected from MongoDB');
 };

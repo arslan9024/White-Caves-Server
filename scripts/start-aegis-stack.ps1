@@ -47,8 +47,27 @@ function Sync-TunnelIngressPort {
   }
 }
 
+function Wait-ForOriginReady([int]$TimeoutSec = 30) {
+  $deadline = (Get-Date).AddSeconds($TimeoutSec)
+  Write-Host "[AEGIS] Waiting for origin $HealthUrl before starting cloudflared..." -ForegroundColor Cyan
+  while ((Get-Date) -lt $deadline) {
+    try {
+      $resp = Invoke-WebRequest -Uri $HealthUrl -TimeoutSec 2 -UseBasicParsing -ErrorAction Stop
+      if ($resp.StatusCode -eq 200) {
+        Write-Host "[AEGIS] Origin 127.0.0.1:$Port is READY." -ForegroundColor Green
+        return $true
+      }
+    } catch {
+      Start-Sleep -Seconds 1
+    }
+  }
+  Write-Host "[AEGIS] Warning: Origin did not answer within ${TimeoutSec}s; continuing tunnel startup." -ForegroundColor Yellow
+  return $false
+}
+
 $serverProc = Start-ServerProcess
 Sync-TunnelIngressPort
+Wait-ForOriginReady -TimeoutSec 30 | Out-Null
 $tunnelProc = Start-TunnelProcess
 $backoffSec = 2
 

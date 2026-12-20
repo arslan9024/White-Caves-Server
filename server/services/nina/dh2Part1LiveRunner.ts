@@ -164,6 +164,7 @@ export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1
     if (!jidGate.passed || !jidGate.normalizedDigits) {
       invalidRecipientPhones.add(draft.recipientPhone);
       alreadyProcessed.add(draft.recipientPhone);
+      const invalidReason = jidGate.reason ?? 'invalid_uae_mobile_format';
       ledger.entries.push({
         phoneDigits: draft.recipientPhone,
         recipientPhone: draft.recipientPhone,
@@ -173,7 +174,8 @@ export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1
         stage: draft.lifecycleStage,
         status: 'failed',
         dateGst: getTodayGstDate(),
-        reason: jidGate.reason ?? 'invalid_uae_mobile_format',
+        reason: invalidReason,
+        error: invalidReason,
         timestampIso: new Date().toISOString(),
       });
       saveSentLedger(ledger, sentLogPath);
@@ -306,8 +308,9 @@ export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1
       log.info(`[DH2 Part 1] ✓ SENT via ${engine.phone} -> ${draft.recipientPhone} (${draft.cluster}) | Today: ${updatedTodaySent}/${fleetDailyCap}`);
       return { action: 'sent', recipientPhone: draft.recipientPhone, senderSim: engine.phone, todaySentCount: updatedTodaySent, todayFailedCount: todayFailed.length };
     } catch (err: any) {
-      const errMsg = (err instanceof Error ? err.message : String(err)).split('\n')[0].slice(0, 120);
-      ledger.entries.push({ phoneDigits: cleanTo, recipientPhone: draft.recipientPhone, senderSim: engine.phone, ownerName: draft.ownerName, cluster: draft.cluster, stage: draft.lifecycleStage, status: 'failed', dateGst: todayGst, timestampIso: now.toISOString(), error: errMsg });
+      const rawErr = (err instanceof Error ? err.message : String(err || '')).split('\n')[0].trim().slice(0, 120);
+      const errMsg = rawErr || 'transport_send_failed';
+      ledger.entries.push({ phoneDigits: cleanTo, recipientPhone: draft.recipientPhone, senderSim: engine.phone, ownerName: draft.ownerName, cluster: draft.cluster, stage: draft.lifecycleStage, status: 'failed', dateGst: todayGst, timestampIso: now.toISOString(), error: errMsg, reason: errMsg });
       saveSentLedger(ledger, sentLogPath);
       await recordLog(buildPart1DeliveryEntry(now, cleanTo, draft, engine.phone, 'error', errMsg));
       await syncDay(todaySent.length, todayFailed.length + 1);

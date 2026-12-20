@@ -112,8 +112,11 @@ export function runOldConversationAuditOnce(): OldConversationAuditStats {
   const missing = { cluster: 0, budget: 0, bedrooms: 0, moveInDate: 0 };
 
   for (const entry of entries) {
+    const isInboundReply =
+      String((entry as { lastDirection?: string }).lastDirection || '').toUpperCase() === 'INBOUND' ||
+      entry.status === 'replied';
     const finding = scoreConversationTranscript(String(entry.recipientPhone || ''), [
-      { body: `${entry.cluster || ''} ${entry.status || ''}`, isFromMe: entry.status === 'sent' },
+      { body: `${entry.cluster || ''} ${entry.status || ''}`, isFromMe: !isInboundReply },
     ]);
     if (finding.unansweredClientReply) unanswered += 1;
     if (finding.intent === 'HOT') hot += 1;

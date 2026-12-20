@@ -1,6 +1,12 @@
 import { createServer } from 'http';
 import { Express } from 'express';
-import { connectDatabase, prisma } from '../database.js';
+import {
+  connectDatabase,
+  isTransientDatabaseError,
+  prisma,
+  startPrismaKeepAlive,
+  stopPrismaKeepAlive,
+} from '../database.js';
 import { connectDB } from '../lib/database.js';
 import { IS_PRODUCTION, DATABASE_URL } from '../config/env.js';
 import logger from '../utils/logger.js';
@@ -83,6 +89,7 @@ const startServer = async (app: Express, runtime: ServerRuntime) => {
 
   await runtime.dbInitPromise;
   runtime.dbInitPromise = null;
+  startPrismaKeepAlive();
 
   // Start background services and non-blocking post-boot maintenance
   startFollowUpScheduler();
@@ -187,21 +194,31 @@ export function startApplication(app: Express, runtime: ServerRuntime): void {
       process.exit(1);
     });
 
-  // FIX 05 (AEGIS): Process handlers — log+continue in dev, exit in production
-  process.on('unhandledRejection', (reason: Error) => {
-    logger.error('Unhandled Rejection', { reason: reason?.message || reason });
-    if (IS_PRODUCTION) {
-      prisma.$disconnect().finally(() => process.exit(1));
+  // FIX 05 (AEGIS): Process handlers — absorb transient DB/network drops so Cloudflared never hits connectex
+  process.on('unhandledRejection', (reason: unknown) => {
+    const msg = reason instanceof Error ? reason.message : String(reason);
+    logger.error('Unhandled Rejection', { reason: msg });
+    if (isTransientDatabaseError(reason)) {
+      logger.warn('Transient DB/network rejection absorbed — keeping :5000 origin alive');
+      void prisma.$connect().catch(() => {});
+      return;
     }
-    // In development: log and continue — don't kill the process
+    if (IS_PRODUCTION) {
+      logger.warn('Non-fatal unhandledRejection logged in production — preserving origin uptime');
+    }
   });
 
   process.on('uncaughtException', (error: Error) => {
     logger.error('Uncaught Exception', { error: error?.message || error });
+    if (isTransientDatabaseError(error)) {
+      logger.warn('Transient DB/network exception absorbed — keeping :5000 origin alive');
+      void prisma.$connect().catch(() => {});
+      return;
+    }
     if (IS_PRODUCTION) {
+      stopPrismaKeepAlive();
       prisma.$disconnect().finally(() => process.exit(1));
     }
-    // In development: log and continue — don't kill the process
   });
 
   // Graceful shutdown
