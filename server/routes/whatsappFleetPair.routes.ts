@@ -202,6 +202,7 @@ export function createWhatsappFleetPairRouter(
         data: { ...pairingResult, simIndex, simId: canonicalSimId, ...viewModel },
       });
     } catch (err) {
+      console.error(`[whatsappFleetPair] Pair failed for ${canonicalSimId}:`, err);
       const mapped = mapPairingError(err);
       res.status(mapped.status).json({
         success: false,
