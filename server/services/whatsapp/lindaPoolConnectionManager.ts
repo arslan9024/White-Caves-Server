@@ -3,9 +3,9 @@ import qrcode from 'qrcode';
 import { WhatsAppEngineStatus, type WhatsAppEngine } from './WhatsAppEngine.js';
 import {
   isPrimaryMasterAccount,
-  normalizePhoneDigits,
   type PoolAccountConfig,
 } from './lindaPoolAccountsConfig.js';
+import { toDigitsOnly, toE164 } from '../../../shared/contracts/phoneNumber.fp.js';
 import { sessionRecoveryService } from './recovery/sessionRecovery.service.js';
 import { sessionVaultService } from './recovery/sessionVault.service.js';
 import {
@@ -49,8 +49,13 @@ function resolveCanonicalPoolSimIndex(account: PoolAccountConfig): number | null
   return fleetRolePolicyService.getPolicyBySimSync(account.phoneNumber || account.id)?.simIndex ?? null;
 }
 
+function toCanonicalDigits(raw: string): string {
+  const e164 = toE164(raw);
+  return e164 ? toDigitsOnly(e164) : raw.replace(/\D/g, '');
+}
+
 function isAccountUnderReview(account: PoolAccountConfig): boolean {
-  const digits = normalizePhoneDigits(account.phoneNumber);
+  const digits = toCanonicalDigits(account.phoneNumber);
   return (
     isReservedUnderReviewDigits(digits) ||
     isSimUnderReview(digits) ||
@@ -92,7 +97,7 @@ export class LindaPoolConnectionManager {
         backupsRoot,
       };
     }
-    const digits = normalizePhoneDigits(account.phoneNumber);
+    const digits = toCanonicalDigits(account.phoneNumber);
     const sessionId = account.sessionId || `session-${digits}`;
     return {
       simIndex: null,
@@ -243,7 +248,7 @@ export class LindaPoolConnectionManager {
           await fleetRolePolicyService.updateSnapshotDigest(simIndex, snap.sha256).catch(() => undefined);
         }
       } else {
-        const digits = normalizePhoneDigits(account.phoneNumber);
+        const digits = toCanonicalDigits(account.phoneNumber);
         const legacyDir = path.resolve(LINDA_SESSIONS_PATH, `session-${digits}`);
         await sessionVaultService.createSnapshot(sessionId, legacyDir, 'latest').catch((err: unknown) => {
           const msg = err instanceof Error ? err.message : String(err);
@@ -331,7 +336,7 @@ export class LindaPoolConnectionManager {
       await engine.disconnect().catch(() => {});
     }
 
-    const pairingCode = await engine.requestPairingCode(normalizePhoneDigits(account.phoneNumber));
+    const pairingCode = await engine.requestPairingCode(toCanonicalDigits(account.phoneNumber));
     this.pairingCooldowns.set(account.phoneNumber, Date.now());
     return {
       phoneNumber: maskedPhone,

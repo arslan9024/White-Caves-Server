@@ -6,6 +6,8 @@
  * 3. Rate-limit gate (max 3 requests per 10 minutes per phone number)
  */
 
+import { toDigitsOnly, toE164 } from '../../../../shared/contracts/phoneNumber.fp.js';
+
 export interface PairingResult {
   code: string;
   phoneNumber: string;
@@ -19,7 +21,6 @@ interface PairableEngine {
 }
 
 const PAIRING_CODE_TTL_MS = 60_000;
-const PHONE_NUMBER_RE = /^\d{10,15}$/;
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 const MAX_REQUESTS_PER_WINDOW = 3;
 
@@ -30,16 +31,13 @@ const pairingAttempts = new Map<string, number[]>();
  * (no `+`, spaces, dashes, or leading `00`).
  */
 export function normalizePairingPhone(raw: string): string {
-  let digits = raw.replace(/[^0-9]/g, '').replace(/^00/, '');
-  if (digits.startsWith('0') && digits.length === 10) {
-    digits = `971${digits.slice(1)}`;
-  }
-  if (!PHONE_NUMBER_RE.test(digits)) {
+  const e164 = toE164(raw);
+  if (!e164) {
     throw new Error(
-      `Phone format mismatch "${raw}": WhatsApp requires 10–15 exact digits with country code (no + or spaces).`,
+      `Phone format mismatch "${raw}": WhatsApp requires a valid phone number with country code.`,
     );
   }
-  return digits;
+  return toDigitsOnly(e164);
 }
 
 /**
