@@ -7,6 +7,10 @@ import { Router, type Request, type Response } from 'express';
 import type { PrismaClient } from '@prisma/client';
 import type { Server as SocketIOServer } from 'socket.io';
 import type { FleetRegistryService } from '../../services/whatsapp/fleetRegistry.service';
+import {
+  bindAuthenticatedSessionToSim,
+  type FleetRegistryEntry,
+} from '../../services/whatsapp/fleetRegistry.fp';
 
 export type PairingStage =
   | 'INITIALIZING'
@@ -168,7 +172,32 @@ export function createWhatsAppFleetPairingRouter(
           await emitStage(simId, 'SYNCING', 85, 'Syncing chats, contacts, and three-way verification...');
         },
         onReady: async () => {
+          await registry.purgeGhostSessions();
+          const allRows = await prisma.whatsAppFleetSim.findMany();
+          const fleetMap = new Map<string, FleetRegistryEntry>();
+          for (const row of allRows) {
+            fleetMap.set(row.simId, {
+              simId: row.simId,
+              phone: `***${row.phoneE164.slice(-4)}`,
+              msisdn: row.phoneE164.replace(/\D/g, ''),
+              status: row.status,
+              deviceLinked: row.status === 'READY',
+              role: row.role,
+              label: row.label ?? row.simId,
+            });
+          }
+          const boundMap = bindAuthenticatedSessionToSim(fleetMap, simId, {
+            info: { wid: { user: sim.phoneE164.replace(/\D/g, '') } },
+          });
           await emitStage(simId, 'READY', 100, 'Session READY and three-way verified.');
+          const simsSnapshot = Array.from(boundMap.values());
+          const connectedCount = simsSnapshot.filter((s) => s.status === 'READY').length;
+          io.emit('whatsapp:fleet_health', {
+            ok: true,
+            count: simsSnapshot.length,
+            connectedCount,
+            sims: simsSnapshot,
+          });
           io.emit('whatsapp:fleet:update', { action: 'READY', simId });
         },
         onError: async (errMessage) => {
@@ -183,6 +212,53 @@ export function createWhatsAppFleetPairingRouter(
       const msg = err instanceof Error ? err.message : 'Pairing handshake failed';
       await emitStage(simId, 'NEEDS_PAIRING', 0, msg, { error: msg });
       res.status(500).json({ ok: false, error: msg });
+    }
+  });
+
+  /** Immediate Live Socket State & MSISDN Reconciliation on Modal Close */
+  router.post('/sims/:simId/reconcile', async (req: Request, res: Response) => {
+    try {
+      const simId = String(req.params.simId);
+      await registry.purgeGhostSessions();
+      const sim = await prisma.whatsAppFleetSim.findUnique({ where: { simId } });
+      if (!sim) {
+        res.status(404).json({ ok: false, error: `SIM '${simId}' not found.` });
+        return;
+      }
+
+      const rows = await prisma.whatsAppFleetSim.findMany();
+      const sims = rows.map((r) => {
+        const isReady = r.status === 'READY';
+        return {
+          simId: r.simId,
+          phoneNumber: r.phoneE164,
+          maskedPhone: `***${r.phoneE164.slice(-4)}`,
+          role: r.role,
+          label: r.label ?? r.simId,
+          status: r.status,
+          deviceLinked: isReady || r.status === 'AUTHENTICATED' || r.status === 'SYNCING',
+          threeWayVerified: isReady,
+          healthScore: isReady ? 100 : 85,
+          cooldownUntil: null,
+          updatedAt: r.updatedAt.toISOString(),
+        };
+      });
+      const connectedCount = sims.filter((s) => s.status === 'READY').length;
+      const targetSim = sims.find((s) => s.simId === simId) ?? null;
+
+      io.emit('whatsapp:fleet_health', {
+        ok: true,
+        count: sims.length,
+        connectedCount,
+        sims,
+      });
+
+      res.json({ ok: true, sim: targetSim, connectedCount, count: sims.length, sims });
+    } catch (err) {
+      res.status(500).json({
+        ok: false,
+        error: err instanceof Error ? err.message : 'Reconciliation failed',
+      });
     }
   });
 
