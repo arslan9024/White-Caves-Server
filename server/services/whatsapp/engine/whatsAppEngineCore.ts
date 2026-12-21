@@ -151,9 +151,14 @@ export class WhatsAppEngine extends EventEmitter implements WhatsAppEngineCore {
     );
   }
 
+  private static readonly inFlightBoots = new Map<string, Promise<void>>();
+
   public async initialize(): Promise<void> {
     if (this.sessionActive && this.clientAuthenticated) return;
     if (this.initPromise) return this.initPromise;
+    const bootKey = this.config.clientId;
+    const existingBoot = WhatsAppEngine.inFlightBoots.get(bootKey);
+    if (existingBoot) return existingBoot;
 
     this.isShuttingDown = false;
     if (isIsolatedWorkerMode()) {
@@ -200,8 +205,10 @@ export class WhatsAppEngine extends EventEmitter implements WhatsAppEngineCore {
         throw error;
       } finally {
         this.initPromise = null;
+        WhatsAppEngine.inFlightBoots.delete(bootKey);
       }
     })();
+    WhatsAppEngine.inFlightBoots.set(bootKey, this.initPromise);
 
     return this.initPromise;
   }

@@ -114,7 +114,7 @@ export function createWhatsappFleetPairRouter(
     }
     const canonicalSimId = formatCanonicalSimId(simIndex);
     const rawBodyDigits = rawBodyPhone && !rawBodyPhone.includes('*') ? normalizePhoneDigits(rawBodyPhone) : '';
-    const last4Hint = normalizePhoneDigits(policy?.maskedMsisdn ?? rawBodyPhone).slice(-4);
+    const last4Hint = normalizePhoneDigits(policy?.maskedMsisdn || rawBodyPhone || rawSimId).slice(-4);
     const matchedAccount = accounts.find(
       (a) =>
         a.simIndex === simIndex ||

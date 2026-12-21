@@ -127,8 +127,13 @@ export class SimReconnectFlowService {
       maskedMsisdn: maskedSim,
       availableBackupKeys,
     });
-    const vaultLookupId = aliasHit.resolvedKey ? `session-${aliasHit.resolvedKey.replace(/^session-/, '')}` : sessionId;
-    const vault = sessionVaultService.getVaultStatus(vaultLookupId);
+    const rawLookupKey = aliasHit.resolvedKey && !aliasHit.resolvedKey.includes('*')
+      ? `session-${aliasHit.resolvedKey.replace(/^session-/, '')}`
+      : sessionId;
+    const vaultLookupId = rawLookupKey.includes('*') ? sessionId : rawLookupKey;
+    const vault = vaultLookupId.includes('*')
+      ? { hasLatest: false, hasPrevious: false, hasGolden: false, latest: null, previous: null, golden: null }
+      : sessionVaultService.getVaultStatus(vaultLookupId);
     const phoneVault = digits ? sessionVaultService.getVaultStatus(`session-${digits}`) : null;
     const backup = verifyAuthBackupSnapshot(vaultLookupId);
     const canonicalTarExists =
