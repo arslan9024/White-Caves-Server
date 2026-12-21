@@ -30,7 +30,10 @@ const pairingAttempts = new Map<string, number[]>();
  * (no `+`, spaces, dashes, or leading `00`).
  */
 export function normalizePairingPhone(raw: string): string {
-  const digits = raw.replace(/[^0-9]/g, '').replace(/^00/, '');
+  let digits = raw.replace(/[^0-9]/g, '').replace(/^00/, '');
+  if (digits.startsWith('0') && digits.length === 10) {
+    digits = `971${digits.slice(1)}`;
+  }
   if (!PHONE_NUMBER_RE.test(digits)) {
     throw new Error(
       `Phone format mismatch "${raw}": WhatsApp requires 10–15 exact digits with country code (no + or spaces).`,
