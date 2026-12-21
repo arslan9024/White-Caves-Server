@@ -18,6 +18,7 @@ export interface SafeWhatsAppClient {
   isRegisteredUser?: (jid: string) => Promise<boolean>;
   getNumberId?: (phone: string) => Promise<{ _serialized: string } | null>;
   syncHistory?: (chatId: string) => Promise<boolean>;
+  sendMessage?: (chatId: string, content: unknown, options?: unknown) => Promise<unknown>;
 }
 
 const NUMBER_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
@@ -76,6 +77,30 @@ export class WhatsAppSafeGateway {
     const valid = await client.isRegisteredUser(`${digits}@c.us`).catch(() => false);
     this.registeredCache.set(maskedPhone, { valid, expiresAt: nowMs + NUMBER_CACHE_TTL_MS });
     return { valid, maskedPhone, cached: false };
+  }
+
+  public async executeClientAction<T>(
+    capability: string,
+    action: () => Promise<T>,
+  ): Promise<T> {
+    assertCapabilityAllowed(capability);
+    return action();
+  }
+
+  public async sendGuardedPayload(
+    client: SafeWhatsAppClient | null,
+    capability: 'sendMessage' | 'Poll' | 'Location' | 'MessageMedia',
+    chatId: string,
+    payload: unknown,
+    options?: unknown,
+  ): Promise<{ ok: boolean; capability: string; result?: unknown; error?: string }> {
+    assertCapabilityAllowed(capability);
+    assertCapabilityAllowed('sendMessage');
+    if (!client?.sendMessage) {
+      return { ok: false, capability, error: 'WhatsApp client not connected' };
+    }
+    const result = await client.sendMessage(chatId, payload, options);
+    return { ok: true, capability, result };
   }
 }
 

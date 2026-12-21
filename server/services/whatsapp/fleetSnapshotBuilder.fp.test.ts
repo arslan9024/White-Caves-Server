@@ -78,4 +78,66 @@ describe('fleetSnapshotBuilder.fp (AEG-043-P)', () => {
     expect(serialized).not.toContain('phoneE164');
     expect(snapshot.sims[0]?.role).toBe('MASTER');
   });
+
+  it('includes retryAfterSeconds and cooldownUntilMs for RATE_LIMITED and COOLDOWN SIMs', () => {
+    const generatedAt = '2026-12-21T08:00:00.000Z';
+    const nowMs = Date.parse(generatedAt);
+    const snapshot = buildFleetSnapshot({
+      seq: 12,
+      generatedAt,
+      sources: [
+        {
+          simIndex: 1,
+          phoneNumber: '+971501112233',
+          status: 'RATE_LIMITED',
+          retryAfterSeconds: 185,
+        },
+        {
+          simIndex: 2,
+          phoneNumber: '+971501112244',
+          status: 'COOLDOWN',
+          cooldownUntil: new Date(nowMs + 90_000).toISOString(),
+        },
+      ],
+    });
+
+    const sim1 = snapshot.sims.find((s) => s.simIndex === 1);
+    expect(sim1?.status).toBe('RATE_LIMITED');
+    expect(sim1?.retryAfterSeconds).toBe(185);
+    expect(sim1?.cooldownUntilMs).toBe(nowMs + 185_000);
+    expect(sim1?.cooldownUntil).toBe(new Date(nowMs + 185_000).toISOString());
+
+    const sim2 = snapshot.sims.find((s) => s.simIndex === 2);
+    expect(sim2?.status).toBe('RATE_LIMITED');
+    expect(sim2?.retryAfterSeconds).toBe(90);
+    expect(sim2?.cooldownUntilMs).toBe(nowMs + 90_000);
+  });
+
+  it('preserves monotonic seq and normalizes all lifecycle stages including OFFLINE', () => {
+    const stages = [
+      'NEEDS_PAIRING',
+      'INITIALIZING',
+      'PAIRING',
+      'AUTHENTICATED',
+      'SYNCING',
+      'READY',
+      'RATE_LIMITED',
+      'OFFLINE',
+    ] as const;
+
+    const seqs = stages.map((status, idx) => {
+      const snap = buildFleetSnapshot({
+        seq: idx + 1,
+        generatedAt: '2026-12-21T08:00:00.000Z',
+        sources: [{ simIndex: 1, phoneNumber: '+971501112233', status }],
+      });
+      expect(snap.sims[0]?.status).toBe(status);
+      if (status === 'OFFLINE') {
+        expect(snap.disconnectedCount).toBe(1);
+      }
+      return snap.seq;
+    });
+
+    expect(seqs).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+  });
 });

@@ -195,3 +195,34 @@ export const SAFE_WHATSAPP_CAPABILITIES: readonly SafeCapabilityEntry[] = [
   { index: 84, name: 'chat_archived', category: 'crm-organization' },
   { index: 85, name: 'group_join', category: 'crm-organization' },
 ] as const;
+
+export interface CapabilityLedgerSummary {
+  readonly allowedCount: number;
+  readonly blockedCount: number;
+  readonly allowedCapabilities: readonly string[];
+  readonly blockedCapabilities: readonly BlockedCapability[];
+  readonly byCategory: Record<SafeCapabilityEntry['category'], number>;
+}
+
+export function getCapabilityLedgerSummary(): CapabilityLedgerSummary {
+  const byCategory: Record<SafeCapabilityEntry['category'], number> = {
+    'auth-health': 0,
+    'lead-property': 0,
+    'inbox-telemetry': 0,
+    'crm-organization': 0,
+  };
+
+  for (const entry of SAFE_WHATSAPP_CAPABILITIES) {
+    byCategory[entry.category] += 1;
+  }
+
+  const blockedCapabilities = Object.keys(BLOCKED_CAPABILITY_REASONS) as BlockedCapability[];
+
+  return {
+    allowedCount: SAFE_WHATSAPP_CAPABILITIES.length,
+    blockedCount: blockedCapabilities.length,
+    allowedCapabilities: SAFE_WHATSAPP_CAPABILITIES.map((entry) => entry.name),
+    blockedCapabilities,
+    byCategory,
+  };
+}

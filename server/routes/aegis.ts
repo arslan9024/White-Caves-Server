@@ -26,6 +26,7 @@ import { getGateTelemetryStats } from '../services/nina/preConversationGates.js'
 import { getLaptopHealthSnapshot } from '../services/system/laptopHealthService.js';
 import { getRuntimeReadiness } from '../bootstrap/readinessState.js';
 import { DEPARTMENTS_12 } from './aegis.constants.js';
+import { getCapabilityLedgerSummary } from '../services/whatsapp/gateway/capabilityPolicy.fp.js';
 
 const router = Router();
 const AEGIS_ROOT = path.resolve(process.cwd(), '..', 'Aegis-Sterling');
@@ -195,6 +196,7 @@ router.get('/health', async (req: Request, res: Response) => {
       totalSims: snapshot.linda.totalSims,
       status: snapshot.linda.status,
       uptimeSeconds: snapshot.uptimeSeconds,
+      capabilities: getCapabilityLedgerSummary(),
     },
     dh2: dh2State,
     dh2ActiveUnits: snapshot.dh2.activeAvailableUnits,

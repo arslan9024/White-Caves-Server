@@ -302,6 +302,7 @@ export class FleetStateBroadcasterService {
         dailyLimit: probState.dailyLimit,
         pacingMode: probState.pacingMode,
         cooldownUntil: inCooldown ? new Date(Date.now() + 5 * 60_000).toISOString() : null,
+        ...(inCooldown ? { cooldownUntilMs: Date.now() + 5 * 60_000, retryAfterSeconds: 300 } : {}),
         hasDiskProfile,
         hasSingletonLock,
         vault: vaultPayload,

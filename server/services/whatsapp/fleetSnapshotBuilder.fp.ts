@@ -21,7 +21,8 @@ import type { FleetSimApprovalStatus, FleetSimRoleTier } from './fleet/fleetRole
 
 export type FleetSimStage =
   | 'READY' | 'CONNECTED' | 'AUTHENTICATED' | 'PAIRING' | 'SYNCING'
-  | 'INITIALIZING' | 'RECOVERING' | 'NEEDS_PAIRING' | 'UNDER_REVIEW' | 'DISCONNECTED';
+  | 'INITIALIZING' | 'RECOVERING' | 'NEEDS_PAIRING' | 'RATE_LIMITED'
+  | 'UNDER_REVIEW' | 'OFFLINE' | 'DISCONNECTED';
 
 export interface VaultGenerationMeta { exists: boolean; sha256: string | null; createdAt: string | null; }
 
@@ -37,6 +38,7 @@ export interface FleetSimSnapshotDTO {
   roleTier: FleetSimRoleTier; approvalStatus: FleetSimApprovalStatus; status: FleetSimStage;
   bootStage: string; heartbeatAgeSec: number | null; ramMb: number | null; uptimeSec: number | null;
   sentToday: number; dailyLimit: number; pacingMode: string; cooldownUntil: string | null;
+  retryAfterSeconds?: number; cooldownUntilMs?: number;
   pairingCode: string | null; hasDiskProfile: boolean; hasSingletonLock: boolean; vault: FleetSimVaultDTO;
 }
 
@@ -56,6 +58,7 @@ export interface RawFleetSimSource {
   approvalStatus?: FleetSimApprovalStatus; status?: string; bootStage?: string;
   heartbeatAgeSec?: number | null; ramMb?: number | null; uptimeSec?: number | null;
   sentToday?: number; dailyLimit?: number; pacingMode?: string; cooldownUntil?: string | null;
+  retryAfterSeconds?: number; cooldownUntilMs?: number;
   pairingCode?: string | null; hasDiskProfile?: boolean; hasSingletonLock?: boolean;
   vault?: Partial<FleetSimVaultDTO>;
 }
@@ -67,13 +70,47 @@ export interface BuildFleetSnapshotInput {
 interface InternalSnapshotCandidate { explicitSimIndex: number | null; dto: FleetSimSnapshotDTO; }
 
 const STAGE_PRIORITY: Record<string, number> = {
-  READY: 9, CONNECTED: 8, AUTHENTICATED: 7, SYNCING: 6, PAIRING: 5,
-  RECOVERING: 4, INITIALIZING: 3, NEEDS_PAIRING: 2, UNDER_REVIEW: 1, DISCONNECTED: 0,
+  READY: 10, CONNECTED: 9, AUTHENTICATED: 8, SYNCING: 7, PAIRING: 6,
+  RECOVERING: 5, INITIALIZING: 4, NEEDS_PAIRING: 3, RATE_LIMITED: 2,
+  UNDER_REVIEW: 1, OFFLINE: 0, DISCONNECTED: 0,
 };
 
 function normalizeStage(raw?: string): FleetSimStage {
   const upper = String(raw ?? 'DISCONNECTED').trim().toUpperCase();
+  if (upper === 'COOLDOWN') return 'RATE_LIMITED';
   return upper in STAGE_PRIORITY ? (upper as FleetSimStage) : 'DISCONNECTED';
+}
+
+function resolveCooldownTelemetry(
+  src: RawFleetSimSource,
+  status: FleetSimStage,
+  nowMs: number,
+): { cooldownUntil: string | null; retryAfterSeconds?: number; cooldownUntilMs?: number } {
+  const parsedIsoMs = src.cooldownUntil ? Date.parse(src.cooldownUntil) : Number.NaN;
+  const hasValidRetry = typeof src.retryAfterSeconds === 'number' && Number.isFinite(src.retryAfterSeconds) && src.retryAfterSeconds >= 0;
+  const cooldownUntilMs =
+    typeof src.cooldownUntilMs === 'number' && Number.isFinite(src.cooldownUntilMs)
+      ? src.cooldownUntilMs
+      : Number.isFinite(parsedIsoMs)
+        ? parsedIsoMs
+        : hasValidRetry
+          ? nowMs + Math.ceil(src.retryAfterSeconds!) * 1000
+          : undefined;
+  const retryAfterSeconds = hasValidRetry
+    ? Math.ceil(src.retryAfterSeconds!)
+    : cooldownUntilMs !== undefined
+      ? Math.max(0, Math.ceil((cooldownUntilMs - nowMs) / 1000))
+      : undefined;
+
+  const isRateLimited = status === 'RATE_LIMITED' || (cooldownUntilMs !== undefined && cooldownUntilMs > nowMs) || (retryAfterSeconds !== undefined && retryAfterSeconds > 0);
+  if (!isRateLimited) {
+    return { cooldownUntil: src.cooldownUntil ?? null };
+  }
+  return {
+    cooldownUntil: src.cooldownUntil ?? (cooldownUntilMs !== undefined ? new Date(cooldownUntilMs).toISOString() : null),
+    ...(retryAfterSeconds !== undefined ? { retryAfterSeconds } : {}),
+    ...(cooldownUntilMs !== undefined ? { cooldownUntilMs } : {}),
+  };
 }
 
 function isMasterSource(src: RawFleetSimSource, digits: string): boolean {
@@ -129,7 +166,7 @@ function resolveExplicitCanonicalSimIndex(src: RawFleetSimSource): number | null
   return null;
 }
 
-function toCandidate(src: RawFleetSimSource): { dedupKey: string; entry: InternalSnapshotCandidate } | null {
+function toCandidate(src: RawFleetSimSource, nowMs: number): { dedupKey: string; entry: InternalSnapshotCandidate } | null {
   const rawPhone = src.phoneE164 || src.phoneNumber || '';
   const phoneE164 = rawPhone
     ? normalizePhoneToE164(rawPhone)
@@ -152,6 +189,7 @@ function toCandidate(src: RawFleetSimSource): { dedupKey: string; entry: Interna
     : master ? 'APPROVED' : src.approvalStatus ?? 'PENDING';
   const resolvedIndex = master ? SOVEREIGN_MASTER_SIM_INDEX : explicitSimIndex;
   const provisionalIndex = resolvedIndex ?? 0;
+  const cooldown = resolveCooldownTelemetry(src, status, nowMs);
 
   return {
     dedupKey,
@@ -176,7 +214,7 @@ function toCandidate(src: RawFleetSimSource): { dedupKey: string; entry: Interna
         sentToday: src.sentToday ?? 0,
         dailyLimit: src.dailyLimit ?? 40,
         pacingMode: src.pacingMode ?? 'STANDARD',
-        cooldownUntil: src.cooldownUntil ?? null,
+        ...cooldown,
         pairingCode: src.pairingCode ?? null,
         hasDiskProfile: Boolean(src.hasDiskProfile),
         hasSingletonLock: Boolean(src.hasSingletonLock),
@@ -215,9 +253,10 @@ function mergeCandidates(existing: InternalSnapshotCandidate, candidate: Interna
  * assigns canonical `sim-0..N` IDs, and sorts master-first.
  */
 export function buildFleetSnapshot(input: BuildFleetSnapshotInput): FleetSnapshotDTO {
+  const nowMs = input.generatedAt ? Date.parse(input.generatedAt) || Date.now() : Date.now();
   const byKey = new Map<string, InternalSnapshotCandidate>();
   for (const src of input.sources) {
-    const built = toCandidate(src);
+    const built = toCandidate(src, nowMs);
     if (!built) continue;
     const existing = byKey.get(built.dedupKey);
     byKey.set(built.dedupKey, existing ? mergeCandidates(existing, built.entry) : built.entry);
@@ -262,7 +301,7 @@ export function buildFleetSnapshot(input: BuildFleetSnapshotInput): FleetSnapsho
     totalSims: sims.length,
     readyCount: sims.filter((s) => s.status === 'READY' || s.status === 'CONNECTED').length,
     pairingCount: sims.filter((s) => s.status === 'PAIRING' || s.status === 'NEEDS_PAIRING').length,
-    disconnectedCount: sims.filter((s) => s.status === 'DISCONNECTED').length,
+    disconnectedCount: sims.filter((s) => s.status === 'DISCONNECTED' || s.status === 'OFFLINE').length,
     bootQueue: {
       active: Boolean(input.bootQueue?.active),
       currentSimId: input.bootQueue?.currentSimId ?? null,
