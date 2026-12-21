@@ -7,6 +7,7 @@
 
 export interface DeduplicatableFleetSim {
   simId?: string;
+  maskedPhone?: string;
   phoneE164?: string;
   phoneNumber?: string;
   phone?: string;
@@ -43,25 +44,27 @@ export function normalizePhoneToE164(raw: string): string {
 export function deduplicateFleetSims<T extends DeduplicatableFleetSim>(
   sims: readonly T[],
 ): T[] {
-  const byE164 = new Map<string, T>();
+  const byKey = new Map<string, T>();
 
   for (const sim of sims) {
-    const rawKey = sim.phoneE164 || sim.phoneNumber || sim.phone || sim.simId || '';
+    const rawKey = sim.phoneE164 || sim.phoneNumber || sim.phone || sim.maskedPhone || sim.simId || '';
     const canonical = normalizePhoneToE164(rawKey);
-    if (!canonical) continue;
+    const digitsOnly = canonical.replace(/\D/g, '');
+    const key = digitsOnly.length >= 4 ? `***${digitsOnly.slice(-4)}` : canonical;
+    if (!key) continue;
 
-    const existing = byE164.get(canonical);
+    const existing = byKey.get(key);
     if (!existing) {
-      byE164.set(canonical, { ...sim, phoneE164: canonical });
+      byKey.set(key, { ...sim, phoneE164: canonical || sim.phoneE164 });
       continue;
     }
 
     const existingScore = STATUS_PRIORITY[String(existing.status ?? '').toUpperCase()] ?? 0;
     const candidateScore = STATUS_PRIORITY[String(sim.status ?? '').toUpperCase()] ?? 0;
     if (candidateScore > existingScore) {
-      byE164.set(canonical, { ...sim, phoneE164: canonical });
+      byKey.set(key, { ...sim, phoneE164: canonical || sim.phoneE164 });
     }
   }
 
-  return Array.from(byE164.values());
+  return Array.from(byKey.values());
 }
