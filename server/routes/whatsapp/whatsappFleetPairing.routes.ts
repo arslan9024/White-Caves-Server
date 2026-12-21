@@ -1,0 +1,190 @@
+// ============================================================================
+// FILE: White-Caves-Server/server/routes/whatsapp/whatsappFleetPairing.routes.ts
+// AEGIS V6.0 | Multi-Stage Pairing Handshake & Socket.IO Stage Telemetry (< 350 lines)
+// ============================================================================
+
+import { Router, type Request, type Response } from 'express';
+import type { PrismaClient } from '@prisma/client';
+import type { Server as SocketIOServer } from 'socket.io';
+import type { FleetRegistryService } from '../../services/whatsapp/fleetRegistry.service';
+
+export type PairingStage =
+  | 'INITIALIZING'
+  | 'PAIRING'
+  | 'AUTHENTICATED'
+  | 'SYNCING'
+  | 'READY'
+  | 'DISCONNECTED'
+  | 'NEEDS_PAIRING'
+  | 'UNDER_REVIEW';
+
+export interface WhatsAppSessionOrchestrator {
+  requestPairingCode(
+    simId: string,
+    phoneNumber: string,
+    hooks: {
+      onPairingCode: (code: string) => Promise<void>;
+      onAuthenticated: () => Promise<void>;
+      onSyncing: () => Promise<void>;
+      onReady: () => Promise<void>;
+      onError: (errMessage: string) => Promise<void>;
+    }
+  ): Promise<string | null>;
+}
+
+export function createWhatsAppFleetPairingRouter(
+  prisma: PrismaClient,
+  io: SocketIOServer,
+  registry: FleetRegistryService,
+  orchestrator: WhatsAppSessionOrchestrator
+): Router {
+  const router = Router();
+
+  const emitStage = async (
+    simId: string,
+    stage: PairingStage,
+    progressPct: number,
+    message: string,
+    extra: { pairingCode?: string; error?: string } = {}
+  ) => {
+    const updatedAt = new Date().toISOString();
+    await prisma.whatsAppFleetSim.update({
+      where: { simId },
+      data: {
+        status: stage,
+        ...(stage === 'READY' ? { lastConnectedAt: new Date() } : {}),
+      },
+    });
+
+    io.emit('whatsapp:session:stage', {
+      simId,
+      stage,
+      progressPct,
+      message,
+      updatedAt,
+      ...extra,
+    });
+  };
+
+  /** Dynamic Fleet CRUD + Health Endpoints */
+  router.get('/health', async (_req: Request, res: Response) => {
+    await registry.purgeGhostSessions();
+    const rows = await prisma.whatsAppFleetSim.findMany();
+    const sims = rows.map((r) => {
+      const isReady = r.status === 'READY';
+      return {
+        simId: r.simId,
+        phoneNumber: r.phoneE164,
+        maskedPhone: `***${r.phoneE164.slice(-4)}`,
+        role: r.role,
+        label: r.label ?? r.simId,
+        status: r.status,
+        deviceLinked: isReady || r.status === 'AUTHENTICATED' || r.status === 'SYNCING',
+        threeWayVerified: isReady,
+        healthScore: isReady ? 100 : 85,
+        cooldownUntil: null,
+        updatedAt: r.updatedAt.toISOString(),
+      };
+    });
+    res.json({ ok: true, count: sims.length, sims });
+  });
+
+  router.post('/sims', async (req: Request, res: Response) => {
+    try {
+      const created = await registry.addSim(req.body);
+      res.status(201).json({
+        ok: true,
+        sim: {
+          ...created,
+          phoneNumber: created.phoneE164,
+          maskedPhone: `***${created.phoneE164.slice(-4)}`,
+          deviceLinked: false,
+          threeWayVerified: false,
+          healthScore: 100,
+          cooldownUntil: null,
+          updatedAt: created.updatedAt.toISOString(),
+        },
+      });
+    } catch (err) {
+      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'Invalid SIM' });
+    }
+  });
+
+  router.patch('/sims/:simId', async (req: Request, res: Response) => {
+    try {
+      const simId = String(req.params.simId);
+      const updated = await registry.updateSim(simId, req.body);
+      const isReady = updated.status === 'READY';
+      res.json({
+        ok: true,
+        sim: {
+          ...updated,
+          phoneNumber: updated.phoneE164,
+          maskedPhone: `***${updated.phoneE164.slice(-4)}`,
+          deviceLinked: isReady,
+          threeWayVerified: isReady,
+          healthScore: isReady ? 100 : 85,
+          cooldownUntil: null,
+          updatedAt: updated.updatedAt.toISOString(),
+        },
+      });
+    } catch (err) {
+      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'Update failed' });
+    }
+  });
+
+  router.delete('/sims/:simId', async (req: Request, res: Response) => {
+    try {
+      const simId = String(req.params.simId);
+      await registry.deleteSim(simId);
+      res.json({ ok: true, simId });
+    } catch (err) {
+      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'Delete failed' });
+    }
+  });
+
+  /** Multi-Stage Live Pairing Endpoint */
+  router.post('/sims/:simId/pair', async (req: Request, res: Response) => {
+    const simId = String(req.params.simId);
+    const sim = await prisma.whatsAppFleetSim.findUnique({ where: { simId } });
+    if (!sim) {
+      res.status(404).json({ ok: false, error: `SIM '${simId}' not found in Fleet Map.` });
+      return;
+    }
+
+    await emitStage(simId, 'INITIALIZING', 15, `Booting Chromium worker for ${simId}...`);
+
+    try {
+      const initialCode = await orchestrator.requestPairingCode(simId, sim.phoneE164, {
+        onPairingCode: async (code) => {
+          await emitStage(simId, 'PAIRING', 40, 'Enter 8-digit pairing code on mobile device.', {
+            pairingCode: code,
+          });
+        },
+        onAuthenticated: async () => {
+          await emitStage(simId, 'AUTHENTICATED', 65, 'Device handshake verified. Loading keys...');
+        },
+        onSyncing: async () => {
+          await emitStage(simId, 'SYNCING', 85, 'Syncing chats, contacts, and three-way verification...');
+        },
+        onReady: async () => {
+          await emitStage(simId, 'READY', 100, 'Session READY and three-way verified.');
+          io.emit('whatsapp:fleet:update', { action: 'READY', simId });
+        },
+        onError: async (errMessage) => {
+          await emitStage(simId, 'DISCONNECTED', 0, 'Session disconnected during handshake.', {
+            error: errMessage,
+          });
+        },
+      });
+
+      res.json({ ok: true, simId, stage: initialCode ? 'PAIRING' : 'INITIALIZING', pairingCode: initialCode });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Pairing handshake failed';
+      await emitStage(simId, 'NEEDS_PAIRING', 0, msg, { error: msg });
+      res.status(500).json({ ok: false, error: msg });
+    }
+  });
+
+  return router;
+}
