@@ -59,6 +59,9 @@ export interface FleetPairingState {
 }
 
 export interface FleetViewModel {
+  accountsByKey: Record<string, FleetSimViewModel>;
+  masterKey: string | null;
+  secondaryKeys: string[];
   masterAccount: FleetSimViewModel | null;
   secondarySims: FleetSimViewModel[];
   stackOrder: readonly SimAccountStackEntry[];
@@ -275,7 +278,18 @@ export function buildFleetViewModel(
     activePairingSimIds: enriched.filter((s) => s.status === 'NEEDS_PAIRING').map((s) => s.simId),
   };
 
+  const accountsByKey: Record<string, FleetSimViewModel> = {};
+  for (const sim of enriched) {
+    const key = sim.maskedPhone || sim.simId;
+    accountsByKey[key] = sim;
+  }
+  const masterKey = masterAccount ? (masterAccount.maskedPhone || masterAccount.simId) : null;
+  const secondaryKeys = secondarySims.map((s) => s.maskedPhone || s.simId);
+
   return {
+    accountsByKey,
+    masterKey,
+    secondaryKeys,
     masterAccount,
     secondarySims,
     stackOrder,
