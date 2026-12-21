@@ -11,6 +11,12 @@ import {
   bindAuthenticatedSessionToSim,
   type FleetRegistryEntry,
 } from '../../services/whatsapp/fleetRegistry.fp';
+import { WhatsAppFleetOrchestrator } from '../../services/whatsapp/WhatsAppFleetOrchestrator';
+import type {
+  FleetSimRole,
+  FleetSimStatus,
+  PersistedSimInput,
+} from '../../services/whatsapp/fleetState.fp';
 
 export type PairingStage =
   | 'INITIALIZING'
@@ -43,6 +49,25 @@ export function createWhatsAppFleetPairingRouter(
   orchestrator: WhatsAppSessionOrchestrator
 ): Router {
   const router = Router();
+  const fleetOrchestrator = new WhatsAppFleetOrchestrator(io);
+
+  const toPersistedInputs = (
+    rows: Awaited<ReturnType<PrismaClient['whatsAppFleetSim']['findMany']>>
+  ): PersistedSimInput[] =>
+    rows.map((r, idx) => {
+      const isReady = r.status === 'READY';
+      return {
+        id: r.simId,
+        slotIndex: idx,
+        label: r.label ?? r.simId,
+        role: (r.role as FleetSimRole) || 'AGENT',
+        phoneMasked: `***${r.phoneE164.slice(-4)}`,
+        status: (r.status as FleetSimStatus) || 'DISCONNECTED',
+        deviceLinked: isReady || r.status === 'AUTHENTICATED' || r.status === 'SYNCING',
+        connectedAt: r.lastConnectedAt ? r.lastConnectedAt.getTime() : null,
+        lastHeartbeatAt: r.updatedAt.getTime(),
+      };
+    });
 
   const emitStage = async (
     simId: string,
@@ -74,6 +99,7 @@ export function createWhatsAppFleetPairingRouter(
   router.get('/health', async (_req: Request, res: Response) => {
     await registry.purgeGhostSessions();
     const rows = await prisma.whatsAppFleetSim.findMany();
+    fleetOrchestrator.reconcile([], toPersistedInputs(rows));
     const sims = rows.map((r) => {
       const isReady = r.status === 'READY';
       return {
@@ -189,6 +215,9 @@ export function createWhatsAppFleetPairingRouter(
           const boundMap = bindAuthenticatedSessionToSim(fleetMap, simId, {
             info: { wid: { user: sim.phoneE164.replace(/\D/g, '') } },
           });
+          fleetOrchestrator.bindPairingLock(simId, simId);
+          fleetOrchestrator.markSessionReady(simId, `***${sim.phoneE164.slice(-4)}`);
+          fleetOrchestrator.reconcile([], toPersistedInputs(allRows));
           await emitStage(simId, 'READY', 100, 'Session READY and three-way verified.');
           const simsSnapshot = Array.from(boundMap.values());
           const connectedCount = simsSnapshot.filter((s) => s.status === 'READY').length;
@@ -227,6 +256,7 @@ export function createWhatsAppFleetPairingRouter(
       }
 
       const rows = await prisma.whatsAppFleetSim.findMany();
+      const reconciled = fleetOrchestrator.reconcile([], toPersistedInputs(rows));
       const sims = rows.map((r) => {
         const isReady = r.status === 'READY';
         return {
@@ -248,12 +278,20 @@ export function createWhatsAppFleetPairingRouter(
 
       io.emit('whatsapp:fleet_health', {
         ok: true,
-        count: sims.length,
+        count: reconciled.sims.length,
         connectedCount,
+        telemetry: reconciled.telemetry,
         sims,
       });
 
-      res.json({ ok: true, sim: targetSim, connectedCount, count: sims.length, sims });
+      res.json({
+        ok: true,
+        sim: targetSim,
+        connectedCount,
+        count: reconciled.sims.length,
+        telemetry: reconciled.telemetry,
+        sims,
+      });
     } catch (err) {
       res.status(500).json({
         ok: false,
