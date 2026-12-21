@@ -27,7 +27,7 @@ describe('phoneNumber.fp', () => {
     expect(toDigitsOnly(phone.e164)).toBe('971553633595');
     expect(toWhatsAppJid(phone.e164)).toBe('971553633595@s.whatsapp.net');
     expect(toMaskedPhone(phone.e164)).toBe('***3595');
-    expect(toLocalDisplay(phone)).toBe('0553633595');
+    expect(toLocalDisplay(phone)).toBe('055 363 3595');
   });
 
   it('rejects masked or invalid numbers', () => {
