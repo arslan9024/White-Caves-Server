@@ -258,7 +258,6 @@ export class PairingHandshakeService {
 
     client.on('authenticated', () => {
       this.emitStage(canonicalSimId, 'AUTHENTICATED_SYNCING', digits, emitSocket);
-      onAuthenticatedOrReady();
     });
     client.on('ready', onAuthenticatedOrReady);
 
