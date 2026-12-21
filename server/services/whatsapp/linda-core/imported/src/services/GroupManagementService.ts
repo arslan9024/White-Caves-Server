@@ -1,3 +1,5 @@
+import { assertCapabilityAllowed } from '../../../../gateway/capabilityPolicy.fp.js';
+
 /**
  * ==========================================
  * GROUP MANAGEMENT SERVICE (Phase 1)
@@ -44,6 +46,9 @@ class GroupManagementService {
         throw new Error("At least one phone number is required");
       }
 
+      // Guard against unthrottled group creation
+      assertCapabilityAllowed('unthrottledGroupCreate');
+
       // Create group with participants
       const group = await this.botManager.client.createGroup(title, phoneNumbers);
 
@@ -83,6 +88,8 @@ class GroupManagementService {
       if (!Array.isArray(phoneNumbers) || phoneNumbers.length === 0) {
         throw new Error("At least one phone number required");
       }
+
+      assertCapabilityAllowed('bulkAddParticipants');
 
       await group.addParticipants(phoneNumbers);
       this.logger.log(`👥 Added ${phoneNumbers.length} participants to group`);
