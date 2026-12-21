@@ -37,6 +37,12 @@ import { lindaCampaignOutbox, type LindaCampaignOutboxService } from './lindaCam
 import { jidValidationCache } from './jidValidationCache.js';
 import { fleetRolePolicyService } from './fleet/fleetRolePolicy.service.js';
 import type { NinaCampaignFeature } from './fleet/fleetRoles.types.js';
+import {
+  CampaignFleetDispatcherService,
+  type CampaignDispatchOutcome,
+  type CampaignManagerId,
+  type OutboundCampaignJob,
+} from './campaignFleetDispatcher.service.js';
 
 const log = logger;
 const campaignCheckpoints = new Map<string, Set<string>>();
@@ -53,6 +59,21 @@ export function isCampaignShutdownPaused(): boolean {
 
 export function getCampaignCheckpoint(checkpointId: string): string[] {
   return Array.from(campaignCheckpoints.get(checkpointId) ?? []);
+}
+
+export function resolveCampaignManagerForCommunity(community?: string): CampaignManagerId {
+  return community === 'The Valley' ? 'DINA_COLSON_THE_VALLEY' : 'YAMINA_BELKASEM_DH2';
+}
+
+export async function dispatchCampaignJobViaFleet(
+  dispatcher: CampaignFleetDispatcherService,
+  job: Omit<OutboundCampaignJob, 'managerId'> & { managerId?: CampaignManagerId }
+): Promise<CampaignDispatchOutcome> {
+  const managerId = job.managerId ?? resolveCampaignManagerForCommunity(job.community);
+  return dispatcher.dispatchCampaignMessage({
+    ...job,
+    managerId,
+  });
 }
 
 export async function executeLindaOutreachHelper(pool: any, input: {
