@@ -1,8 +1,6 @@
 {
   "phoneNumber": "971505760056",
   "deviceLinked": true,
-  "status": "READY",
-  "linkedAt": "2026-12-20T20:45:46.619Z",
-  "updatedAt": "2026-12-20T20:55:00.000Z",
-  "sessionId": "session-master"
+  "linkedAt": "2026-12-21T07:23:36.284Z",
+  "sessionId": "session-sim-0"
 }

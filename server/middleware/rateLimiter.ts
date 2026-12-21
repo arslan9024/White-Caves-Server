@@ -34,7 +34,7 @@ export function createLimiter(limit: number, windowMs = 60_000) {
 }
 
 export const strictLimiter = createLimiter(30, 60_000);
-export const apiLimiter = createLimiter(120, 60_000);
+export const apiLimiter = createLimiter(600, 60_000);
 export const authLimiter = createLimiter(15, 60_000);
 export const firebaseSyncLimiter = createLimiter(30, 60_000);
 export const registerLimiter = createLimiter(10, 60_000);
