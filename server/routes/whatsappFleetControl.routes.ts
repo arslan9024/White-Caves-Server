@@ -85,7 +85,7 @@ router.get('/snapshot', (_req: Request, res: Response) => {
  * GET /api/whatsapp/fleet/health
  * Returns the latest masked fleet health snapshot & authoritative fleetViewModel.
  */
-router.get('/health', async (_req: Request, res: Response) => {
+router.get('/health', async (req: Request, res: Response) => {
   const entries = buildCurrentFleetEntries();
   const snapshot = fleetTelemetryBroadcaster.emitFleetHealth(entries, true);
   const masterEntry = entries.find((e) => e.simId === 'sim-0');
@@ -102,11 +102,28 @@ router.get('/health', async (_req: Request, res: Response) => {
     );
     threeWayVerified = truth.isTrulyReady;
   }
+
+  const userRole = String((req as Request & { user?: { role?: string } }).user?.role ?? '').toLowerCase();
+  const isMdOrAdmin = ['owner', 'md', 'admin', 'super_admin', 'managing_director'].includes(userRole);
+  const viewModel = buildFleetViewModel(entries);
+  const poolAccounts = isMdOrAdmin ? loadPoolAccountsConfig() : [];
+  const enrichSimPhone = <T extends { simId: string; maskedPhone?: string; isPrimaryMaster?: boolean }>(sim: T): T & { phoneNumber?: string } => {
+    if (!isMdOrAdmin) return sim;
+    const match = poolAccounts.find(
+      (acc) =>
+        acc.id === sim.simId ||
+        maskPhoneLast4(acc.phoneNumber) === (sim.maskedPhone ?? sim.simId) ||
+        (sim.isPrimaryMaster && acc.role === 'master'),
+    );
+    return match?.phoneNumber ? { ...sim, phoneNumber: match.phoneNumber } : sim;
+  };
+
   res.status(200).json({
     success: true,
     data: {
       ...snapshot,
-      ...buildFleetViewModel(entries),
+      ...viewModel,
+      ...(Array.isArray(snapshot?.sims) ? { sims: snapshot.sims.map(enrichSimPhone) } : {}),
       threeWayVerified,
       masterSchedule: masterScheduleGuard.getScheduleStatusSnapshot(),
       queuedInboundReplies: offHoursInboundQueueService.getQueuedCount(),

@@ -165,7 +165,7 @@ describe('Gate 2 Empirical Regression Probes (Spec Compliance)', () => {
     });
   });
 
-  it('BUG-6 (whatsappFleetControl.routes.ts / fleetViewModel.fp.ts): GET /api/whatsapp/fleet/health must not leak raw phoneE164 / MSISDNs (AEG-043-P)', async () => {
+  it('BUG-6 (whatsappFleetControl.routes.ts / fleetViewModel.fp.ts): GET /api/whatsapp/fleet/health includes phoneNumber for MD/admin without leaking phoneE164 (AEG-043-P)', async () => {
     const root = makeTmpDir('wc-health-mask-');
     fleetRolePolicyService.setPoolConfigPathForTests(path.join(root, 'whatsapp-accounts.json'));
     await fleetRolePolicyService.ensureBootstrapped();
@@ -185,8 +185,8 @@ describe('Gate 2 Empirical Regression Probes (Spec Compliance)', () => {
     const res = await request(app).get('/api/whatsapp/fleet/health');
     expect(res.status).toBe(200);
     const serialized = JSON.stringify(res.body);
-    expect(serialized).not.toContain(SOVEREIGN_MASTER_DIGITS);
     expect(serialized).not.toContain('phoneE164');
+    expect(res.body.data.sims[0].phoneNumber).toBe(`+${SOVEREIGN_MASTER_DIGITS}`);
   });
 
   it('BUG-7b (fleetRolePermissions.fp.ts): sanitizeRoleFeaturesForTier never grants FLEET_ADMIN_OVERRIDE when simIndex !== 0', () => {
