@@ -7,6 +7,7 @@ import {
   MASTER_SESSION_ID,
   maskSessionIdForLog,
 } from './sessionIdCodec.fp.js';
+import { clearPairingCooldown } from './pairingCooldown.fp.js';
 import { emitFleetSocketEvent } from './fleet/fleetTelemetryBroadcaster.service.js';
 import { snapshotSessionVault } from './sessionSnapshotVault.fp.js';
 import { whatsAppFleetPersistenceService } from './WhatsAppFleetPersistenceService.js';
@@ -72,12 +73,20 @@ export async function promoteSimReadyState(rawId: string): Promise<PromoteSimRea
       snapshotSessionVault(sessionDir, backupsRoot, isMaster ? 'master' : simId);
     }
 
+    clearPairingCooldown(simId);
+    clearPairingCooldown(sessionId);
+    if (masterDigits) {
+      clearPairingCooldown(masterDigits);
+    }
+
     const payload = {
       simId,
       sessionId,
+      maskedPhone: maskSessionIdForLog(isMaster ? masterDigits : sessionId),
       status: 'READY' as const,
-      stage: 'READY' as const,
+      stage: 'CONNECTED' as const,
       deviceLinked: true,
+      threeWayVerified: true,
       lastError: null,
       updatedAt,
     };
