@@ -49,6 +49,27 @@ import { pairingSingleFlightService } from './pairingSingleFlight.service.js';
 import { writeAtomicDeviceStatus } from './deviceStatusSync.fp.js';
 import { normalizeSessionId } from './sessionIdCodec.fp.js';
 import { runSingleAttemptPair } from './pairingAttemptRunner.js';
+import {
+  classifyPairingError,
+  transitionPairingStage,
+  type PairingStage,
+} from '../../../shared/contracts/pairingStageMachine.fp.js';
+
+const SESSION_TO_MACHINE_STAGE: Readonly<Record<PairingSessionStage, PairingStage>> = {
+  CLEANING_LOCKS: 'INITIALIZING',
+  CLEANING_AUTH: 'INITIALIZING',
+  LAUNCHING_BROWSER: 'INITIALIZING',
+  LOADING_WA_WEB: 'INITIALIZING',
+  HANDSHAKE_INIT: 'INITIALIZING',
+  REQUESTING_CODE: 'PAIRING',
+  QR_READY: 'CODE_READY',
+  CODE_READY: 'CODE_READY',
+  QR_FALLBACK: 'CODE_READY',
+  AUTHENTICATED_SYNCING: 'SYNCING',
+  CONNECTED: 'READY',
+  READY: 'READY',
+  ERROR: 'FAILED',
+};
 
 export const PAIRING_SINGLE_ATTEMPT_POLICY = {
   maxAttempts: 1,
@@ -85,6 +106,7 @@ export class PairingHandshakeService {
   private readonly activeClients = new Map<string, PairingClientLike>();
   private readonly cachedResults = new Map<string, PairingHandshakeResult>();
   private readonly stageCache = new Map<string, PairingStageEvent>();
+  private readonly machineStageCache = new Map<string, PairingStage>();
   private readonly teardownService: SessionTeardownService;
 
   constructor(
@@ -120,13 +142,22 @@ export class PairingHandshakeService {
     opts?: BuildPairingStageOptions,
   ): PairingStageEvent {
     const sessionId = opts?.sessionId ?? normalizeSessionId(simId);
+    const currentMachineStage = this.machineStageCache.get(simId) ?? 'IDLE';
+    const nextMachineStage = SESSION_TO_MACHINE_STAGE[stage];
+    const transition = transitionPairingStage(currentMachineStage, nextMachineStage);
+    if (transition.ok) {
+      this.machineStageCache.set(simId, transition.stage);
+    }
     const evt = buildPairingStageEvent(simId, stage, digits, new Date().toISOString(), {
       ...opts,
       sessionId,
     });
     this.stageCache.set(simId, evt);
     pairingSingleFlightService.recordStage(simId, evt);
-    emitSocket?.('whatsapp:session:stage', evt);
+    emitSocket?.('whatsapp:session:stage', {
+      ...evt,
+      machineStage: transition.stage,
+    });
     return evt;
   }
 
@@ -278,6 +309,12 @@ export class PairingHandshakeService {
       await this.teardownService.teardown(canonicalSimId, client, false).catch(() => undefined);
       this.activeClients.delete(canonicalSimId);
       const mapped = mapPairingError(err);
+      const classified = classifyPairingError(err);
+      const currentMachineStage = this.machineStageCache.get(canonicalSimId) ?? 'IDLE';
+      const errTransition = transitionPairingStage(currentMachineStage, classified.targetStage);
+      if (errTransition.ok) {
+        this.machineStageCache.set(canonicalSimId, errTransition.stage);
+      }
       const errorPayload: PairingHandshakeResult = {
         simId: canonicalSimId,
         status: 'ERROR',
@@ -289,9 +326,10 @@ export class PairingHandshakeService {
       };
       this.cachedResults.set(canonicalSimId, errorPayload);
       this.emitStage(canonicalSimId, 'ERROR', digits, emitSocket, {
-        error: mapped.message,
-        retryAfterSeconds: mapped.retryAfterSeconds ?? null,
-        message: mapped.message,
+        error: classified.userMessage,
+        errorCode: classified.code,
+        retryAfterSeconds: classified.retryAfterSeconds > 0 ? classified.retryAfterSeconds : (mapped.retryAfterSeconds ?? null),
+        message: classified.userMessage,
       });
       emitSocket?.('whatsapp:fleet:pairing', errorPayload);
       if (mapped.status === 429) {
