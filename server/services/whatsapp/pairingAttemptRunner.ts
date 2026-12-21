@@ -25,6 +25,7 @@ import type { PairingHandshakeResult } from './pairingHandshake.service.js';
 export interface PairingAttemptClientLike extends EventEmitter {
   initialize(): Promise<void>;
   requestPairingCode(phoneNumber: string): Promise<string>;
+  destroy?: () => Promise<void>;
 }
 
 export function runSingleAttemptPair(params: {
@@ -48,6 +49,7 @@ export function runSingleAttemptPair(params: {
     let stageTimer: ReturnType<typeof setTimeout> | null = setTimeout(() => {
       if (!settled) {
         settled = true;
+        void client.destroy?.().catch(() => undefined);
         reject(new Error(`Browser launch timed out after ${PAIRING_BROWSER_LAUNCH_TIMEOUT_MS / 1000}s for ${simId}`));
       }
     }, PAIRING_BROWSER_LAUNCH_TIMEOUT_MS);
@@ -57,6 +59,7 @@ export function runSingleAttemptPair(params: {
       stageTimer = setTimeout(() => {
         if (!settled) {
           settled = true;
+          void client.destroy?.().catch(() => undefined);
           reject(new Error(`${label} timed out after ${ms / 1000}s for ${simId} (${maskMsisdnAeg043p(digits)})`));
         }
       }, ms);

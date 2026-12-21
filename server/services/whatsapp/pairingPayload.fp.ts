@@ -34,10 +34,14 @@ export class PairingRateLimitError extends Error {
 }
 
 /**
- * Normalize E.164 or local phone string to pure digits (e.g. "+971503869886" -> "971503869886").
+ * Normalize E.164 or local UAE phone string to pure digits (e.g. "+971503869886" or "0503869886" -> "971503869886").
  */
 export function normalizeE164Digits(rawPhone: string): string {
-  return rawPhone.replace(/\D/g, '');
+  const digits = rawPhone.replace(/\D/g, '');
+  if (/^05\d{8}$/.test(digits)) {
+    return `971${digits.slice(1)}`;
+  }
+  return digits;
 }
 
 /**
