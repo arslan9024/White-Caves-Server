@@ -124,13 +124,20 @@ export function createWhatsappFleetPairRouter(
         (last4Hint.length === 4 && normalizePhoneDigits(a.phoneNumber).endsWith(last4Hint)),
     );
 
+    const toE164Digits = (val?: string): string | undefined => {
+      if (!val) return undefined;
+      const d = normalizePhoneDigits(val);
+      if (d.startsWith('0') && d.length === 10) return `971${d.slice(1)}`;
+      return d.length >= 8 ? d : undefined;
+    };
+
     const resolvedPhone =
-      (rawBodyDigits.length >= 8 ? rawBodyDigits : undefined) ||
-      matchedAccount?.phoneNumber ||
+      toE164Digits(rawBodyDigits.length >= 8 ? rawBodyDigits : undefined) ||
+      toE164Digits(matchedAccount?.phoneNumber) ||
       (simIndex === SOVEREIGN_MASTER_SIM_INDEX ||
       rawSimId === 'session-master' ||
       (masterDigits.length >= 4 && rawSimId.endsWith(masterDigits.slice(-4)))
-        ? masterDigits
+        ? toE164Digits(masterDigits)
         : undefined);
 
     const validation = validatePairingPayload({
