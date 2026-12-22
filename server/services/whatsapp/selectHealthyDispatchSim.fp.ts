@@ -33,7 +33,7 @@ const ROLE_WEIGHT: Record<DispatchRole, number> = {
 };
 
 /** Checks whether the given timestamp falls inside Dubai (Asia/Dubai, UTC+4) 08:00–20:00 GST */
-export const isWithinDubaiDispatchCurfew = (now: Date = new Date()): boolean => {
+export const isWithinDubaiDispatchCurfew = (now: Date): boolean => {
   const gstHourStr = new Intl.DateTimeFormat('en-US', {
     timeZone: 'Asia/Dubai',
     hour: 'numeric',
@@ -47,13 +47,13 @@ export const isWithinDubaiDispatchCurfew = (now: Date = new Date()): boolean => 
 export const selectHealthyDispatchSim = (
   fleetMap: ReadonlyMap<string, DispatchCandidateSim>,
   options: {
-    readonly now?: Date;
+    readonly now: Date;
     readonly minHealthScore?: number;
     readonly preferredRoles?: readonly DispatchRole[];
     readonly bypassCurfewForInboundReply?: boolean;
-  } = {}
+  }
 ): DispatchSelectionResult => {
-  const now = options.now ?? new Date();
+  const now = options.now;
   const minHealth = options.minHealthScore ?? 70;
 
   if (!options.bypassCurfewForInboundReply && !isWithinDubaiDispatchCurfew(now)) {
@@ -72,7 +72,7 @@ export const selectHealthyDispatchSim = (
     if (sim.status !== 'READY' || !sim.deviceLinked || !sim.threeWayVerified) continue;
     if (sim.healthScore < minHealth) continue;
     if (sim.dailySentCount >= sim.dailyQuotaLimit) continue;
-    if (sim.cooldownUntil && new Date(sim.cooldownUntil).getTime() > nowMs) continue;
+    if (sim.cooldownUntil && Date.parse(sim.cooldownUntil) > nowMs) continue;
     if (options.preferredRoles?.length && !options.preferredRoles.includes(sim.role)) continue;
 
     eligible.push(sim);

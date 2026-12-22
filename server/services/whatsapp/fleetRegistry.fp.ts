@@ -65,8 +65,8 @@ export function bindAuthenticatedSessionToSim<T extends FleetRegistryEntry>(
 ): Map<string, T> {
   const msisdn = extractNormalizedMsisdn(whatsappClientInfo);
   const maskedPhone = formatMaskedPhone(msisdn);
-  const nowIso = new Date().toISOString();
   const nowMs = Date.now();
+  const nowIso = String(nowMs);
 
   const nextMap = new Map<string, T>();
 
