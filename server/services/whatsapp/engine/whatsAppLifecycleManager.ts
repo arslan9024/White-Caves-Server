@@ -7,6 +7,11 @@ import {
   sanitizeSessionLocks,
 } from './localAuthLockSanitizer.js';
 import { isValidSessionId, maskSessionIdForLog } from '../sessionIdCodec.fp.js';
+import {
+  attachFastWaWebInterception,
+  probeWaWebMountWithFallback,
+  type PuppeteerPageLike,
+} from '../FleetBrowserLauncher.js';
 
 export interface WhatsAppInitOptions {
   clientId: string;
@@ -164,6 +169,18 @@ export async function initializeWhatsAppClient(
   onClientCreated?.(client);
   setupListeners(client);
   await client.initialize();
+
+  // Wire fast WA Web interception and mount probe with SW-unregister fallback
+  if (client.pupPage) {
+    const page = client.pupPage as unknown as PuppeteerPageLike;
+    try {
+      await attachFastWaWebInterception(page);
+      await probeWaWebMountWithFallback(page);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn(`[WhatsAppEngine:${maskedClientId}] WA Web mount probe warning: ${msg}`);
+    }
+  }
 
   // Attach Puppeteer page crash & browser disconnect listeners for immediate fault visibility
   client.pupPage?.on?.('crash', () => {
