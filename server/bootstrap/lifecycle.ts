@@ -29,7 +29,7 @@ import { RealtimeService } from '../websocket/realtimeService.js';
 import path from 'node:path';
 import { LINDA_SESSIONS_PATH } from '../config/env.js';
 import { FleetBootOrchestratorService } from '../services/whatsapp/FleetBootOrchestrator.service.js';
-import { resolveSessionRoots } from '../services/whatsapp/sessionPaths.fp.js';
+import { resolveSessionRoots } from '../services/whatsapp/sessionPaths.service.js';
 import { lindaMultiSimPool } from '../services/whatsapp/LindaMultiSimPoolService.js';
 import type { Server as SocketIOServer } from 'socket.io';
 import { createSocketServer, getSocketServer } from '../services/socketServer.js';

@@ -6,9 +6,9 @@ import {
   isStaleLockFile,
   findStaleLockFiles,
   cleanStaleSessionLocks,
-} from './sessionLockCleaner.fp.js';
+} from './sessionLockCleaner.service.js';
 
-describe('sessionLockCleaner.fp', () => {
+describe('sessionLockCleaner.service', () => {
   let tmpDir: string;
 
   beforeEach(() => {

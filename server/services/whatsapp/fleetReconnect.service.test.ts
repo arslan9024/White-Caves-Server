@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { FleetReconnectService } from './fleetReconnect.service.js';
 import { FLEET_RUNTIME_STATES } from './fleetReconnect.constants.js';
-import { reconcileSimRuntimeState } from './sessionLockCleaner.fp.js';
+import { reconcileSimRuntimeState } from './sessionLockCleaner.service.js';
 
 describe('FleetReconnectService & sessionLockCleaner', () => {
   it('reconciles DB PAIRED + dead socket to PAIRED_STALE', () => {

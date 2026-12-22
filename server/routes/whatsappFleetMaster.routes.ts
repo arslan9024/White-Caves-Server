@@ -20,7 +20,7 @@ import { maskPhoneLast4 } from '../services/whatsapp/fleet/fleetTelemetryPayload
 import { buildFleetViewModel } from '../services/whatsapp/fleet/fleetViewModel.fp.js';
 import { buildCurrentFleetEntries, resolveFleetSessionId } from './whatsappFleetControl.fp.js';
 import { sessionVaultService } from '../services/whatsapp/recovery/sessionVault.service.js';
-import { validateSessionDirIntegrity } from '../services/whatsapp/sessionRecovery.fp.js';
+import { validateSessionDirIntegrity } from '../services/whatsapp/sessionRecovery.service.js';
 import { fleetBootSemaphore } from '../services/whatsapp/fleetBootSemaphore.service.js';
 import {
   classifyMasterRecoveryError,

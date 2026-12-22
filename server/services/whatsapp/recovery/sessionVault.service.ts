@@ -3,7 +3,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { cleanStaleSessionLocks } from '../sessionLockCleaner.fp.js';
+import { cleanStaleSessionLocks } from '../sessionLockCleaner.service.js';
 import { createLogger } from '../../../utils/logger.js';
 import {
   buildVaultPaths,

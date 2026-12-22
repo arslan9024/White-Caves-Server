@@ -6,8 +6,8 @@
  */
 
 import path from 'node:path';
-import { cleanScopedSessionLocks } from './chromiumLockHygiene.fp.js';
-import { resolveSessionRoots } from './sessionPaths.fp.js';
+import { cleanScopedSessionLocks } from './chromiumLockHygiene.service.js';
+import { resolveSessionRoots } from './sessionPaths.service.js';
 import {
   maskSessionIdForLog,
   normalizeSessionId,

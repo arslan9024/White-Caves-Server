@@ -1,4 +1,4 @@
-import { cleanStaleSessionLocks } from './sessionLockCleaner.fp.js';
+import { cleanStaleSessionLocks } from './sessionLockCleaner.service.js';
 import { createLogger } from '../../utils/logger.js';
 
 const log = createLogger('SessionBootGuard');

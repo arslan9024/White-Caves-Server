@@ -9,7 +9,7 @@ import {
 import {
   createCanonicalSimSnapshot,
   type CreateCanonicalSnapshotResult,
-} from '../fleet/fleetCanonicalSnapshot.fp.js';
+} from '../fleet/fleetCanonicalSnapshot.service.js';
 import { fleetRolePolicyService } from '../fleet/fleetRolePolicy.service.js';
 import {
   CANONICAL_AUTH_ROOT_DIR,

@@ -9,7 +9,7 @@ import {
   createCanonicalSimSnapshot,
   parseSha256DigestFile,
   verifyAndRestoreCanonicalSimSnapshot,
-} from './fleetCanonicalSnapshot.fp.js';
+} from './fleetCanonicalSnapshot.service.js';
 import { fleetRolePolicyService } from './fleetRolePolicy.service.js';
 import { FleetSessionQuarantineService } from './fleetSessionQuarantine.service.js';
 import { fleetSimCrudService } from './fleetSimCrud.service.js';

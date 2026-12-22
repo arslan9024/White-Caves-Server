@@ -9,7 +9,7 @@ import type { NextFunction, Request, Response } from 'express';
 import type { SalesBusinessActivity } from '../../shared/contracts/salesActivity.types';
 import { FLOOR_6_SUPERVISORS, normalizeSalesBusinessActivity } from '../../shared/contracts/salesActivity.constants';
 import type { SecondarySaleStage } from '../../shared/contracts/secondarySales.types';
-import { KycPdfMergeError } from '../services/dld/kycPdfMerger.fp';
+import { KycPdfMergeError } from '../services/dld/kycPdfMerger.types';
 import {
   type ChecklistPatchRequest,
   type ClearFinanceRequest,

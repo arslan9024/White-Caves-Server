@@ -12,7 +12,7 @@ import {
   cleanSessionLockFiles,
   cleanupSimChromiumHygiene,
   resolveSimSessionDir,
-} from './fleetChromiumHygiene.fp.js';
+} from './fleetChromiumHygiene.service.js';
 import { FleetSessionQuarantineService } from './fleetSessionQuarantine.service.js';
 
 export interface MasterRecoveryDeps {

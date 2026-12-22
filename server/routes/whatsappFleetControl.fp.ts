@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { LINDA_SESSIONS_PATH } from '../config/env.js';
-import { resolveSessionRoots } from '../services/whatsapp/sessionPaths.fp.js';
+import { resolveSessionRoots } from '../services/whatsapp/sessionPaths.service.js';
 import { lindaMultiSimPool, normalizePhoneDigits } from '../services/whatsapp/LindaMultiSimPoolService.js';
 import { loadPoolAccountsConfig } from '../services/whatsapp/lindaPoolAccountsConfig.js';
 import { sessionVaultService } from '../services/whatsapp/recovery/sessionVault.service.js';
@@ -19,7 +19,7 @@ import {
 } from '../services/whatsapp/fleet/fleetTelemetryPayload.fp.js';
 import { fleetProbationService } from '../services/whatsapp/fleet/fleetProbation.service.js';
 import { computeNextGstWindowOpenMs, isWithinGstCurfew } from '../services/whatsapp/fleet/fleetPacingProbation.fp.js';
-import { inspectSimVaultStatus, QUARANTINE_DIR_NAME } from '../services/whatsapp/sessionVaultIntegrity.fp.js';
+import { inspectSimVaultStatus, QUARANTINE_DIR_NAME } from '../services/whatsapp/sessionVaultIntegrity.service.js';
 import { deduplicateFleetSims } from '../services/whatsapp/fleet/fleetDeduplicator.fp.js';
 import {
   isReservedSovereignMasterDigits,

@@ -6,12 +6,14 @@
 import { Router, type Request, type Response } from 'express';
 import { logger } from '../utils/logger.js';
 import {
-  appendFeatureBridgeTicket,
-  readFeatureBridgeTickets,
-  updateFeatureBridgeTicketStatus,
   validateFeatureTicketInput,
   validateFeatureTicketStatusInput,
 } from '../services/governance/featureBridge.fp.js';
+import {
+  appendFeatureBridgeTicket,
+  readFeatureBridgeTickets,
+  updateFeatureBridgeTicketStatus,
+} from '../services/governance/featureBridge.service.js';
 
 export const aegisFeatureBridgeRouter = Router();
 

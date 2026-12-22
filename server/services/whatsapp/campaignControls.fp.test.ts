@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { CampaignControlRegistry } from './campaignControls.fp.js';
+import { CampaignControlRegistry } from './campaignControls.service.js';
 
 describe('campaignControls.fp — Live Pause / Resume / Drain', () => {
   it('transitions campaign state between RUNNING, PAUSED, and DRAINING', () => {

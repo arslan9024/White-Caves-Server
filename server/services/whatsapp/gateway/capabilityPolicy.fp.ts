@@ -54,16 +54,8 @@ export type AllowedCapability =
   | 'setSubject'
   | 'setDescription';
 
-export class WhatsAppCapabilityPolicyError extends Error {
-  public readonly code = 'ERR_WHATSAPP_CAPABILITY_BLOCKED';
-  public readonly capability: string;
-
-  constructor(capability: string, reason: string) {
-    super(`[WhatsAppSafeGateway] Blocked capability "${capability}": ${reason}`);
-    this.name = 'WhatsAppCapabilityPolicyError';
-    this.capability = capability;
-  }
-}
+import { WhatsAppCapabilityPolicyError } from './capabilityPolicy.types.js';
+export { WhatsAppCapabilityPolicyError };
 
 const BLOCKED_CAPABILITY_REASONS: Record<BlockedCapability, string> = {
   Buttons: 'Deprecated by WhatsApp; use native Poll or numbered text prompts.',

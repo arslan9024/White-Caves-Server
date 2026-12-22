@@ -10,7 +10,7 @@ import path from 'node:path';
 import {
   RECOVERY_LOCK_FILENAMES,
   validateSessionDirIntegrity,
-} from './sessionRecovery.fp.js';
+} from './sessionRecovery.service.js';
 
 export const SNAPSHOT_SHA256_FILENAME = 'snapshot.sha256.json';
 export const QUARANTINE_DIR_NAME = '.wwebjs_auth_quarantine';

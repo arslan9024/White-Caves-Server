@@ -7,7 +7,7 @@ import {
   selectValidSnapshotWithRollback,
   validateSnapshotManifest,
   writeSnapshotManifest,
-} from './snapshotChecksum.fp.js';
+} from './snapshotChecksum.service.js';
 import { FleetAutoHealWatchdog, type VaultRollbackEvent } from './FleetAutoHealWatchdog.js';
 
 const tempDirs: string[] = [];

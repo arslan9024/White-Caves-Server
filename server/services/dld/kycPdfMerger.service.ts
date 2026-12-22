@@ -20,7 +20,7 @@ import type {
 } from '../../../shared/contracts/secondarySales.types';
 import {
   buildMergedKycFileName,
-  KycPdfMergeError,
+import { KycPdfMergeError } from './kycPdfMerger.types';
   type SupportedKycFormat,
   validateKycScanInput,
 } from './kycPdfMerger.fp';

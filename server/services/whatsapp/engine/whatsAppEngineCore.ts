@@ -7,7 +7,7 @@ import { fleetErrorRing } from './fleetErrorRingBuffer.js';
 import { PairingHandshakeGuard } from './pairingHandshakeGuard.js';
 import { persistAuthBackupSnapshot } from './pairingReadyBackup.js';
 import { fleetStateBroadcaster } from '../fleetStateBroadcaster.service.js';
-import { classifyPairingFailure } from './pairingFailureClassifier.fp.js';
+import { classifyPairingFailure } from './pairingFailureClassifier.service.js';
 import {
   createQrArtifact,
   createPairingCodeArtifact,

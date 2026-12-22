@@ -17,7 +17,7 @@ import {
   SOVEREIGN_MASTER_SIM_INDEX,
 } from './fleet/fleetRoles.constants.js';
 import { fleetRolePolicyService } from './fleet/fleetRolePolicy.service.js';
-import { cleanScopedSessionLocks } from './chromiumLockHygiene.fp.js';
+import { cleanScopedSessionLocks } from './chromiumLockHygiene.service.js';
 import { isSimUnderReview } from './fleet/fleetTelemetryPayload.fp.js';
 import { persistCanonicalReadySnapshot } from './engine/pairingReadyBackup.js';
 import {
@@ -46,7 +46,7 @@ import {
   type PairingStageEvent,
 } from './pairingHandshakeCodec.fp.js';
 import { pairingSingleFlightService } from './pairingSingleFlight.service.js';
-import { writeAtomicDeviceStatus } from './deviceStatusSync.fp.js';
+import { writeAtomicDeviceStatus } from './deviceStatusSync.service.js';
 import { normalizeSessionId } from './sessionIdCodec.fp.js';
 import { runSingleAttemptPair } from './pairingAttemptRunner.js';
 import {

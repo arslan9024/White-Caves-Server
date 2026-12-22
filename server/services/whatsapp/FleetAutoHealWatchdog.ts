@@ -14,11 +14,11 @@ import {
   shouldAutoHealSim,
   sortFleetSimsMasterFirst,
   validateSessionDirIntegrity,
-} from './sessionRecovery.fp.js';
+} from './sessionRecovery.service.js';
 import {
   selectValidSnapshotWithRollback,
   writeSnapshotManifest,
-} from './snapshotChecksum.fp.js';
+} from './snapshotChecksum.service.js';
 import { maskPhoneLast4 } from './fleet/fleetTelemetryPayload.fp.js';
 import { getSocketServer } from '../socketServer.js';
 import {

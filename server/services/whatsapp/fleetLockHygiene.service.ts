@@ -11,7 +11,7 @@ import {
   computeLockRetryBackoffMs,
   filterScopedChromiumPids,
   type ChromeProcessEntry,
-} from './fleetLockHygiene.fp.js';
+} from './fleetLockHygieneIo.service.js';
 
 const CHROMIUM_LOCK_FILES = [
   'SingletonLock',

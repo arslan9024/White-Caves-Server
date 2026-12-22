@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import whatsappFleetControlRouter from '../../../routes/whatsappFleetControl.routes.js';
 import { FleetBootOrchestratorService } from '../FleetBootOrchestrator.service.js';
 import { SOVEREIGN_MASTER_DIGITS } from './fleetRoles.constants.js';
-import { executeCanonicalSessionMigration } from './fleetCanonicalMigration.fp.js';
+import { executeCanonicalSessionMigration } from './fleetCanonicalMigration.service.js';
 import {
   resolvePolicyBySimIdentifier,
   sanitizeRoleFeaturesForTier,

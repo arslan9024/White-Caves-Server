@@ -9,7 +9,7 @@ import {
   SNAPSHOT_SHA256_FILENAME,
   validateSnapshotSha256,
   writeSnapshotSha256Atomic,
-} from './sessionVaultIntegrity.fp.js';
+} from './sessionVaultIntegrity.service.js';
 
 const tempDirs: string[] = [];
 
@@ -32,7 +32,7 @@ afterEach(() => {
   }
 });
 
-describe('sessionVaultIntegrity.fp', () => {
+describe('sessionVaultIntegrity.service', () => {
   it('writes snapshot.sha256.json atomically and validates intact snapshots', () => {
     const root = makeTempDir();
     const snap = path.join(root, 'gen-1');

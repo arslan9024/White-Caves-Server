@@ -23,15 +23,8 @@ export interface PairingErrorPayload {
   readonly retryAfterSeconds?: number;
 }
 
-export class PairingRateLimitError extends Error {
-  public readonly retryAfterSeconds: number;
-
-  constructor(message: string, retryAfterSeconds = 60) {
-    super(message);
-    this.name = 'PairingRateLimitError';
-    this.retryAfterSeconds = retryAfterSeconds;
-  }
-}
+import { PairingRateLimitError } from './pairingErrors.types.js';
+export { PairingRateLimitError };
 
 /**
  * Normalize E.164 or local UAE phone string to pure digits (e.g. "+971503869886" or "0503869886" -> "971503869886").

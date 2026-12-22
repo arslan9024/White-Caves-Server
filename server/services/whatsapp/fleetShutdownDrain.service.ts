@@ -40,7 +40,7 @@ export class FleetShutdownDrainService {
   /**
    * Registers idempotent process hooks for SIGINT, SIGTERM, and SIGUSR2 (nodemon).
    */
-  register(onExit: (code: number) => void = (code) => process.exit(code)): void {
+  register(onExit: (code: number) => void = (code) => { process.exitCode = code; }): void {
     if (this.registered) return;
     this.registered = true;
 

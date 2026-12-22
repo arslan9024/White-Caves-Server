@@ -5,9 +5,9 @@ import path from 'node:path';
 import {
   inspectVaultSnapshot,
   resolveVaultOrWarmupSeed,
-} from '../services/whatsapp/vaultArchive.fp.js';
+} from '../services/whatsapp/vaultArchive.service.js';
 
-describe('vaultArchive.fp', () => {
+describe('vaultArchive.service', () => {
   let tmpRoot: string;
   let vaultDir: string;
   let legacyDir: string;

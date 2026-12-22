@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanScopedSessionLocks } from './chromiumLockHygiene.fp.js';
+import { cleanScopedSessionLocks } from './chromiumLockHygiene.service.js';
 
 const tempDirs: string[] = [];
 
@@ -10,7 +10,7 @@ afterEach(async () => {
   await Promise.all(tempDirs.splice(0).map((d) => fs.rm(d, { recursive: true, force: true })));
 });
 
-describe('chromiumLockHygiene.fp', () => {
+describe('chromiumLockHygiene.service', () => {
   it('removes stale lockfiles, LevelDB LOCKs, and trims transient caches when PID is dead', async () => {
     const authRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'wc-lock-'));
     tempDirs.push(authRoot);

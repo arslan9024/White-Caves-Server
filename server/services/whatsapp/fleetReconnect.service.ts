@@ -15,14 +15,14 @@ import {
 import {
   buildSessionDirPath,
   reconcileSimRuntimeState,
-} from './sessionLockCleaner.fp.js';
+} from './sessionLockCleaner.service.js';
 import {
   copySnapshotWithRetry,
   purgeStaleChromiumLocks,
   selectNewestValidBackupSnapshot,
   terminateOrphanedChromiumForSession,
   validateSessionDirIntegrity,
-} from './sessionRecovery.fp.js';
+} from './sessionRecovery.service.js';
 
 export interface ReconnectOptions {
   forceFreshPair?: boolean;

@@ -18,16 +18,8 @@ const DEFAULT_MASTER_DIGITS = SOVEREIGN_MASTER_DIGITS;
 const MASTER_ALIASES = new Set(['master', 'session-master', 'primary', 'session-primary']);
 const DIGITS_PATTERN = /^\d{7,15}$/;
 
-export class SessionIdValidationError extends Error {
-  public readonly code = 'INVALID_SESSION_ID' as const;
-  public readonly maskedInput: string;
-
-  constructor(message: string, maskedInput: string) {
-    super(message);
-    this.name = 'SessionIdValidationError';
-    this.maskedInput = maskedInput;
-  }
-}
+import { SessionIdValidationError } from './sessionIdCodec.types.js';
+export { SessionIdValidationError };
 
 export function maskSessionIdForLog(sessionId: string): string {
   const trimmed = sessionId.trim();

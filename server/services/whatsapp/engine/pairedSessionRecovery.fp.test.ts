@@ -4,9 +4,9 @@ import {
   isEngineOnline,
   needsPairedReconnect,
   planPairedRecovery,
-} from './pairedSessionRecovery.fp.js';
+} from './pairedsessionRecovery.service.js';
 
-describe('pairedSessionRecovery.fp', () => {
+describe('pairedsessionRecovery.service', () => {
   it('identifies online accounts', () => {
     expect(isEngineOnline({ isConnected: true, engineStatus: 'DISCONNECTED' })).toBe(true);
     expect(isEngineOnline({ isConnected: false, engineStatus: 'READY' })).toBe(true);

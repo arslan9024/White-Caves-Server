@@ -22,7 +22,7 @@ import {
   syncDh2PmsAndTenancyContacts,
   type Dh2CampaignSegment,
 } from './dh2PmsCampaignSync.js';
-import { cleanSessionLockArtifacts } from './session/sessionLockHygiene.fp.js';
+import { cleanSessionLockArtifacts } from './session/sessionLockHygiene.service.js';
 import { maskSessionIdForLog, resolveCanonicalMasterSessionId } from './session/masterSessionResolver.fp.js';
 
 export { LindaOutreachJobRunner, createDefaultLindaOutreachJobRunner } from './campaigns/LindaOutreachJobRunner.js';

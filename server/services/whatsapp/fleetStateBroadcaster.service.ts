@@ -12,7 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { LINDA_SESSIONS_PATH } from '../../config/env.js';
-import { resolveSessionRoots } from './sessionPaths.fp.js';
+import { resolveSessionRoots } from './sessionPaths.service.js';
 import { emitFleetSocketEvent } from './fleet/fleetTelemetryBroadcaster.service.js';
 import { lindaMultiSimPool, normalizePhoneDigits } from './LindaMultiSimPoolService.js';
 import { getAllWhatsAppEngines } from './engine/whatsAppEngineRegistry.js';
@@ -24,7 +24,7 @@ import {
   parseCanonicalSimIndex,
   resolveCanonicalSimPaths,
 } from './fleet/fleetCanonicalIndex.fp.js';
-import { parseSha256DigestFile } from './fleet/fleetCanonicalSnapshot.fp.js';
+import { parseSha256DigestFile } from './fleet/fleetCanonicalSnapshot.service.js';
 import { fleetRolePolicyService } from './fleet/fleetRolePolicy.service.js';
 import {
   CANONICAL_AUTH_ROOT_DIR,
@@ -34,7 +34,7 @@ import {
   SOVEREIGN_MASTER_SIM_INDEX,
 } from './fleet/fleetRoles.constants.js';
 import { resolveEffectiveSimStatus } from './fleet/fleetTelemetryPayload.fp.js';
-import { inspectSimVaultStatus, QUARANTINE_DIR_NAME } from './sessionVaultIntegrity.fp.js';
+import { inspectSimVaultStatus, QUARANTINE_DIR_NAME } from './sessionVaultIntegrity.service.js';
 import {
   buildFleetSnapshot,
   type FleetSnapshotDTO,

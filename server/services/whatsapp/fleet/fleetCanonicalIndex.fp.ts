@@ -24,18 +24,8 @@ import {
 } from './fleetRoles.constants.js';
 import type { CanonicalSimAuthPaths } from './fleetRoles.types.js';
 
-export type CanonicalIndexErrorCode =
-  (typeof FLEET_INDEX_ERROR_CODES)[keyof typeof FLEET_INDEX_ERROR_CODES];
-
-export class CanonicalIndexError extends Error {
-  public readonly code: CanonicalIndexErrorCode;
-
-  constructor(code: CanonicalIndexErrorCode, message: string) {
-    super(message);
-    this.name = 'CanonicalIndexError';
-    this.code = code;
-  }
-}
+import { CanonicalIndexError, type CanonicalIndexErrorCode } from './fleetCanonicalIndex.types.js';
+export { CanonicalIndexError, type CanonicalIndexErrorCode };
 
 export function normalizeMsisdnDigits(raw: string): string {
   return String(raw ?? '').replace(/\D/g, '');

@@ -19,7 +19,8 @@ import type {
   SecondarySaleChecklistDocs, SecondarySaleDealDto, SecondarySaleStage, Stage7FinanceSummary,
   TrusteeDispatchPacket, TrusteeGateEvaluation,
 } from '../../../shared/contracts/secondarySales.types';
-import { isValidDirectMergedKycPdf, KycPdfMergeError, validatePdfUploadBytes } from '../dld/kycPdfMerger.fp';
+import { isValidDirectMergedKycPdf, validatePdfUploadBytes } from '../dld/kycPdfMerger.fp';
+import { KycPdfMergeError } from '../dld/kycPdfMerger.types';
 import { kycPdfMergerService, type KycPdfMergerService } from '../dld/kycPdfMerger.service';
 import { type EmailOptions, type EmailResult, sendEmail } from '../emailService.js';
 import { secondarySaleRepository, type SecondarySaleListFilter, type SecondarySaleRepositoryService } from './secondarySaleRepository.service';

@@ -3,9 +3,9 @@ import {
   computeLockRetryBackoffMs,
   filterScopedChromiumPids,
   isScopedWhatsAppChromeProcess,
-} from './fleetLockHygiene.fp.js';
+} from './fleetLockHygieneIo.service.js';
 
-describe('fleetLockHygiene.fp', () => {
+describe('fleetLockHygieneIo.service', () => {
   it('matches only chrome processes scoped to .wwebjs_auth or session-<simId>', () => {
     expect(
       isScopedWhatsAppChromeProcess(

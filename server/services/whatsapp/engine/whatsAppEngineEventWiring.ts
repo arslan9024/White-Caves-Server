@@ -1,5 +1,5 @@
 import { startReadyWatchdog } from './engineReadyWatchdog.js';
-import { classifyPairingFailure } from './pairingFailureClassifier.fp.js';
+import { classifyPairingFailure } from './pairingFailureClassifier.service.js';
 import { PairingHandshakeGuard } from './pairingHandshakeGuard.js';
 import { maskSessionIdForLog } from '../sessionIdCodec.fp.js';
 import { WhatsAppEngineStatus } from './whatsAppEngineTypes.js';

@@ -18,7 +18,7 @@ import {
 import {
   executeCanonicalSessionMigration,
   planCanonicalSessionMigration,
-} from './fleetCanonicalMigration.fp.js';
+} from './fleetCanonicalMigration.service.js';
 import {
   NINA_CAMPAIGN_FEATURES,
   SOVEREIGN_MASTER_DIGITS,
@@ -37,7 +37,7 @@ import {
   resolveCanonicalSessionId,
   SessionIdValidationError,
 } from '../recovery/sessionIdCodec.fp.js';
-import { LEGACY_WWEBJS_DIR, SESSION_ROOT_DIR, migrateLegacyWwebjsAuthDirs } from '../sessionPaths.fp.js';
+import { LEGACY_WWEBJS_DIR, SESSION_ROOT_DIR, migrateLegacyWwebjsAuthDirs } from '../sessionPaths.service.js';
 import { CANONICAL_10_SIM_FLEET, PRIMARY_MASTER_PHONE } from '../leasingSimOutreachFormula.js';
 import {
   loadPoolAccountsConfig,

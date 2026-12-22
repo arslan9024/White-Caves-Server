@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanStaleChromiumLocks } from './fleetLockHygiene.fp.js';
+import { cleanStaleChromiumLocks } from './fleetLockHygieneIo.service.js';
 import { classifyMasterRecoveryError } from './masterRecoveryErrors.fp.js';
 
 const tempDirs: string[] = [];

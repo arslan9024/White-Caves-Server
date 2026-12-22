@@ -11,7 +11,7 @@ import path from 'node:path';
 import {
   validateSessionDirIntegrity,
   type BackupSnapshotCandidate,
-} from './sessionRecovery.fp.js';
+} from './sessionRecovery.service.js';
 
 export const SNAPSHOT_MANIFEST_FILENAME = 'snapshot.sha256.json';
 

@@ -14,9 +14,9 @@ import {
   resolveRetiredFolder,
   resolveSessionFolder,
   resolveSessionRoots,
-} from './sessionPaths.fp';
+} from './sessionPaths.service';
 
-describe('sessionPaths.fp', () => {
+describe('sessionPaths.service', () => {
   const tempDirs: string[] = [];
 
   afterEach(() => {

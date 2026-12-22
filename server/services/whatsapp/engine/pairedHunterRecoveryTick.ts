@@ -1,4 +1,4 @@
-import { planPairedRecovery, type PairedAccountSnapshot } from './pairedSessionRecovery.fp.js';
+import { planPairedRecovery, type PairedAccountSnapshot } from './pairedsessionRecovery.service.js';
 
 export interface PairedHunterRecoveryDeps {
   listAccounts: () => PairedAccountSnapshot[];

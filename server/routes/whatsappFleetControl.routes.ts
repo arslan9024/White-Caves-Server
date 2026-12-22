@@ -10,7 +10,7 @@ import { evaluateThreeWaySimTruth, probeLiveSocketStateWithTimeout } from '../se
 import { lindaMultiSimPool } from '../services/whatsapp/LindaMultiSimPoolService.js';
 import { loadPoolAccountsConfig } from '../services/whatsapp/lindaPoolAccountsConfig.js';
 import { sessionVaultService } from '../services/whatsapp/recovery/sessionVault.service.js';
-import { verifyAuthBackupSnapshot } from '../services/whatsapp/recovery/authBackupVerifier.fp.js';
+import { verifyAuthBackupSnapshot } from '../services/whatsapp/recovery/authBackupVerifier.service.js';
 import { simReconnectFlowService } from '../services/whatsapp/recovery/simReconnectFlow.service.js';
 import { resolveCanonicalSessionId, SessionIdValidationError } from '../services/whatsapp/recovery/sessionIdCodec.fp.js';
 import { fleetTelemetryBroadcaster } from '../services/whatsapp/fleet/fleetTelemetryBroadcaster.service.js';
@@ -30,7 +30,7 @@ import {
   isUnderReviewControlTargetAsync,
   resolveFleetSessionId,
 } from './whatsappFleetControl.fp.js';
-import { purgeStaleChromiumLocks } from '../services/whatsapp/sessionRecovery.fp.js';
+import { purgeStaleChromiumLocks } from '../services/whatsapp/sessionRecovery.service.js';
 import { fleetBootSemaphore } from '../services/whatsapp/fleetBootSemaphore.service.js';
 import whatsappFleetMasterRouter from './whatsappFleetMaster.routes.js';
 import whatsappFleetSimsRouter from './whatsappFleetSims.routes.js';

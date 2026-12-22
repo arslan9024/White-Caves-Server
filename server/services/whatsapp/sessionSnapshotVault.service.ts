@@ -6,7 +6,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { CHROMIUM_LOCK_FILES } from './fleetLockHygiene.fp.js';
+import { CHROMIUM_LOCK_FILES } from './fleetLockHygieneIo.service.js';
 
 const LOCK_SET = new Set<string>(CHROMIUM_LOCK_FILES);
 const MAX_GENERATIONS = 3;

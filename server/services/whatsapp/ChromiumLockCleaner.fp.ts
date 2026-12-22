@@ -10,7 +10,7 @@ export {
   cleanScopedSessionLocks,
   isPidAlive,
   readScopedLockPid,
-} from './chromiumLockHygiene.fp.js';
+} from './chromiumLockHygiene.service.js';
 
 export const WWEBJS_HEARTBEAT_INTERVAL_MS = 60_000;
 export const WWEBJS_MAX_RECOVERY_RETRIES = 5;

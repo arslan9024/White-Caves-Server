@@ -10,8 +10,8 @@ import {
   maskSimPhone,
   sortFleetSimsMasterFirst,
   type FleetSimSortable,
-} from './fleetLockHygiene.fp.js';
-import { DEFAULT_STAGGER_DELAY_MS } from './sessionRecovery.fp.js';
+} from './fleetLockHygieneIo.service.js';
+import { DEFAULT_STAGGER_DELAY_MS } from './sessionRecovery.service.js';
 import { fleetBootSemaphore } from './fleetBootSemaphore.service.js';
 import {
   formatCanonicalSimId,
@@ -22,7 +22,7 @@ import {
 import {
   createCanonicalSimSnapshot,
   verifyAndRestoreCanonicalSimSnapshot,
-} from './fleet/fleetCanonicalSnapshot.fp.js';
+} from './fleet/fleetCanonicalSnapshot.service.js';
 import { fleetRolePolicyService } from './fleet/fleetRolePolicy.service.js';
 import { fleetTelemetryBroadcaster } from './fleet/fleetTelemetryBroadcaster.service.js';
 import { buildSessionRecoveryEvent, isSimUnderReview } from './fleet/fleetTelemetryPayload.fp.js';

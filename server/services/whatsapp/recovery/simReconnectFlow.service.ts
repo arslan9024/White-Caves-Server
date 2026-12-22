@@ -20,8 +20,8 @@ import { isReservedUnderReviewDigits } from '../fleet/fleetCanonicalIndex.fp.js'
 import { fleetRolePolicyService } from '../fleet/fleetRolePolicy.service.js';
 import { isSimUnderReview } from '../fleet/fleetTelemetryPayload.fp.js';
 import { sessionVaultService } from './sessionVault.service.js';
-import { verifyAuthBackupSnapshot } from './authBackupVerifier.fp.js';
-import { cleanSessionLocks } from './simProcessGuard.fp.js';
+import { verifyAuthBackupSnapshot } from './authBackupVerifier.service.js';
+import { cleanSessionLocks } from './simProcessGuard.service.js';
 import { resolveCanonicalSessionId } from './sessionIdCodec.fp.js';
 import { resolveVaultKeyForSim } from './vaultAliasResolver.fp.js';
 

@@ -9,7 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { maskSessionIdForLog } from './masterSessionResolver.fp.js';
-import { isPidAlive } from '../chromiumLockHygiene.fp.js';
+import { isPidAlive } from '../chromiumLockHygiene.service.js';
 export { isPidAlive };
 
 export const CHROMIUM_LOCK_ARTIFACTS = [

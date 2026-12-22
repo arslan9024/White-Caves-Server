@@ -7,12 +7,12 @@
 
 import { FleetMasterBrowserLauncher } from './FleetMasterBrowserLauncher.js';
 import { MASTER_SESSION_ID, maskSessionIdForLog, normalizeFleetDiskSessionId } from './sessionIdCodec.fp.js';
-import { scrubStaleSessionLocks } from './winLockScrubber.fp.js';
+import { scrubStaleSessionLocks } from './winLockScrubber.service.js';
 import {
   captureAtomicVaultSnapshot,
   resolveVaultOrWarmupSeed,
   type VaultWarmupResult,
-} from './vaultArchive.fp.js';
+} from './vaultArchive.service.js';
 import {
   clearPairingCooldown,
   evaluatePairingGate,

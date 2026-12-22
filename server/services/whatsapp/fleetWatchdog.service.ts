@@ -13,7 +13,7 @@ import {
   runActiveHeartbeatProbe,
   type HeartbeatProbeTarget,
 } from './fleetHeartbeatProbe.fp.js';
-import { restoreWithThreeGenFallback } from './sessionVaultIntegrity.fp.js';
+import { restoreWithThreeGenFallback } from './sessionVaultIntegrity.service.js';
 import { fleetStateBroadcaster } from './fleetStateBroadcaster.service.js';
 
 export const RECOVERY_RAMP_MS = 5 * 60_000;

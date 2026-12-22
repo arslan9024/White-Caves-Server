@@ -8,7 +8,7 @@
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { resolveSimSessionDir } from './fleetChromiumHygiene.fp.js';
+import { resolveSimSessionDir } from './fleetChromiumHygiene.service.js';
 import {
   formatCanonicalSimId,
   isReservedUnderReviewDigits,
@@ -19,7 +19,7 @@ import {
 import {
   verifyAndRestoreCanonicalSimSnapshot,
   type VerifyRestoreCanonicalSnapshotResult,
-} from './fleetCanonicalSnapshot.fp.js';
+} from './fleetCanonicalSnapshot.service.js';
 import {
   CANONICAL_AUTH_ROOT_DIR,
   CANONICAL_BACKUPS_ROOT_DIR,

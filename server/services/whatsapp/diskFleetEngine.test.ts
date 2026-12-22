@@ -2,13 +2,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { discoverDiskSessions } from './fleetDiscovery.fp.js';
-import { cleanScopedLocks, matchScopedChromePids } from './fleetLockHygiene.fp.js';
+import { discoverDiskSessions } from './fleetDiscovery.service.js';
+import { cleanScopedLocks, matchScopedChromePids } from './fleetLockHygieneIo.service.js';
 import {
   archiveToRetiredVault,
   pruneRetiredVault,
   snapshotSessionVault,
-} from './sessionSnapshotVault.fp.js';
+} from './sessionSnapshotVault.service.js';
 
 const tempDirs: string[] = [];
 

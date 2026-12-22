@@ -4,7 +4,16 @@
  * AEG-042 (<350 lines) | AEG-046 (pure *.fp.ts) | AEG-043-P (masked IDs)
  */
 
-import { maskSimPhone } from './fleetLockHygiene.fp.js';
+/**
+ * Masks a SIM phone number or ID to `***XXXX` per AEG-043-P.
+ */
+export function maskSimPhone(simId: string): string {
+  const digits = simId.replace(/\D/g, '');
+  if (digits.length <= 4) {
+    return `***${digits || '0000'}`;
+  }
+  return `***${digits.slice(-4)}`;
+}
 
 export type MasterRecoveryErrorCode =
   | 'LOCKED_PROFILE'

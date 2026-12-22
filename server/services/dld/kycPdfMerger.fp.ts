@@ -20,17 +20,7 @@ import type {
 } from '../../../shared/contracts/secondarySales.types';
 
 export type SupportedKycFormat = 'PDF' | 'PNG' | 'JPEG';
-
-export class KycPdfMergeError extends Error {
-  readonly statusCode = 400 as const;
-  readonly code: string;
-
-  constructor(code: string, message: string) {
-    super(message);
-    this.name = 'KycPdfMergeError';
-    this.code = code;
-  }
-}
+import { KycPdfMergeError } from './kycPdfMerger.types';
 
 export function isPdfMagicBytes(bytes: Uint8Array): boolean {
   if (bytes.length < PDF_MAGIC_HEADER.length) return false;

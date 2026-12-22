@@ -32,16 +32,8 @@ export interface FleetSimSortable {
   role?: string;
 }
 
-/**
- * Masks a SIM phone number or ID to `***XXXX` per AEG-043-P.
- */
-export function maskSimPhone(simId: string): string {
-  const digits = simId.replace(/\D/g, '');
-  if (digits.length <= 4) {
-    return `***${digits || '0000'}`;
-  }
-  return `***${digits.slice(-4)}`;
-}
+import { maskSimPhone } from './masterRecoveryErrors.fp.js';
+export { maskSimPhone };
 
 /**
  * Resolves the LocalAuth session directory for a SIM ID.

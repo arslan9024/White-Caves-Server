@@ -6,9 +6,9 @@ import {
   cleanStaleChromiumLocks,
   maskSimPhone,
   sortFleetSimsMasterFirst,
-} from './fleetLockHygiene.fp.js';
-import { verifyAndRestoreSessionVault } from './sessionRecovery.fp.js';
-import { writeSnapshotSha256Atomic } from './sessionVaultIntegrity.fp.js';
+} from './fleetLockHygieneIo.service.js';
+import { verifyAndRestoreSessionVault } from './sessionRecovery.service.js';
+import { writeSnapshotSha256Atomic } from './sessionVaultIntegrity.service.js';
 import {
   FleetBootOrchestratorService,
   type FleetBootSimEntry,

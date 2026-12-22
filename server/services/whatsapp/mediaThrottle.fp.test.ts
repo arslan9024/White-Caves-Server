@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { MediaAttachmentThrottle } from './mediaThrottle.fp.js';
+import { MediaAttachmentThrottle } from './mediaThrottle.service.js';
 
 describe('mediaThrottle.fp — Per-SIM Media/Brochure Rate Throttling', () => {
   it('enforces 120s cooldown between media attachments per SIM', () => {

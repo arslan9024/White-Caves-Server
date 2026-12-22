@@ -7,7 +7,7 @@ import {
   scanSessionLocks,
   cleanStaleSessionLocks,
   type SessionLockFsAdapter,
-} from './sessionLockRecovery.fp';
+} from './sessionLockRecovery.service';
 
 function createMockFsAdapter(
   tree: Record<string, { isDir: boolean; mtimeMs?: number }>,
@@ -43,7 +43,7 @@ function createMockFsAdapter(
   return { adapter, unlinked };
 }
 
-describe('sessionLockRecovery.fp', () => {
+describe('sessionLockRecovery.service', () => {
   it('recognizes Chromium lock file names', () => {
     expect(isLockFileName('SingletonLock')).toBe(true);
     expect(isLockFileName('SingletonCookie')).toBe(true);

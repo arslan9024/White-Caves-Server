@@ -11,7 +11,7 @@ import {
   scoreSimCandidate,
   summarizeFleetHealth,
 } from '../fleet/simHealthTelemetry.fp.js';
-import { verifyAuthBackupSnapshot } from '../recovery/authBackupVerifier.fp.js';
+import { verifyAuthBackupSnapshot } from '../recovery/authBackupVerifier.service.js';
 
 describe('simHealthTelemetry.fp', () => {
   it('scores eligible SIMs higher when they have more hourly/daily headroom and higher health', () => {
@@ -75,7 +75,7 @@ describe('simHealthTelemetry.fp', () => {
   });
 });
 
-describe('authBackupVerifier.fp', () => {
+describe('authBackupVerifier.service', () => {
   it('verifies missing and existing .wwebjs_auth_backups directories', () => {
     const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'wc-auth-backup-'));
     try {

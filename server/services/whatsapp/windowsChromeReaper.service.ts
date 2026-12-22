@@ -9,7 +9,7 @@ import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { resolveSessionFolder } from './sessionPaths.fp';
+import { resolveSessionFolder } from './sessionPaths.service';
 
 const execFileAsync = promisify(execFile);
 

@@ -6,10 +6,10 @@ import {
   buildSessionLockPaths,
   CHROMIUM_LOCK_FILES,
   cleanScopedSessionLocks,
-} from '../chromiumLockHygiene.fp.js';
+} from '../chromiumLockHygiene.service.js';
 import { normalizeSessionId } from '../sessionIdCodec.fp.js';
 
-describe('chromiumLockHygiene.fp', () => {
+describe('chromiumLockHygiene.service', () => {
   const tempRoots: string[] = [];
 
   afterEach(async () => {

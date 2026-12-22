@@ -64,7 +64,7 @@ export function sanitizeSessionLocks(sessionDir: string): SanitizeResult[] {
   return results;
 }
 
-import { isPidAlive } from '../chromiumLockHygiene.fp.js';
+import { isPidAlive } from '../chromiumLockHygiene.service.js';
 
 const WRITER_LOCK_FILE = '.linda-writer.pid';
 

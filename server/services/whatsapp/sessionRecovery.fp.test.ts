@@ -11,7 +11,7 @@ import {
   shouldAutoHealSim,
   sortFleetSimsMasterFirst,
   validateSessionDirIntegrity,
-} from './sessionRecovery.fp.js';
+} from './sessionRecovery.service.js';
 
 const tempDirs: string[] = [];
 
@@ -35,7 +35,7 @@ afterEach(() => {
   }
 });
 
-describe('sessionRecovery.fp', () => {
+describe('sessionRecovery.service', () => {
   it('identifies and purges stale Chromium lockfiles including LOCK', () => {
     const dir = createTempDir('wa-locks-');
     createValidSessionTree(dir);

@@ -9,7 +9,7 @@ import {
 } from './sessionIdCodec.fp.js';
 import { clearPairingCooldown } from './pairingCooldown.fp.js';
 import { emitFleetSocketEvent } from './fleet/fleetTelemetryBroadcaster.service.js';
-import { snapshotSessionVault } from './sessionSnapshotVault.fp.js';
+import { snapshotSessionVault } from './sessionSnapshotVault.service.js';
 import { whatsAppFleetPersistenceService } from './WhatsAppFleetPersistenceService.js';
 import type { PromoteSimReadyResult } from './fleet.types.js';
 

@@ -16,7 +16,7 @@ import { fleetRolePolicyService } from '../fleet/fleetRolePolicy.service.js';
 import { CANONICAL_AUTH_ROOT_DIR } from '../fleet/fleetRoles.constants.js';
 import { isSimUnderReview } from '../fleet/fleetTelemetryPayload.fp.js';
 import { loadPoolAccountsConfig } from '../lindaPoolAccountsConfig.js';
-import { isPidAlive } from '../chromiumLockHygiene.fp.js';
+import { isPidAlive } from '../chromiumLockHygiene.service.js';
 
 export function isWorkerSessionUnderReview(clientId: string): boolean {
   if (!clientId) return false;

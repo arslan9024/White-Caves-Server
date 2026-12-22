@@ -15,7 +15,7 @@ import {
   resolveCanonicalMasterSessionId,
   type MasterSessionState,
 } from '../session/masterSessionResolver.fp.js';
-import { cleanSessionLockArtifacts } from '../session/sessionLockHygiene.fp.js';
+import { cleanSessionLockArtifacts } from '../session/sessionLockHygiene.service.js';
 import { VaultSnapshotRestoreService } from '../session/vaultSnapshotRestore.service.js';
 import {
   evaluateLindaOutreachSchedule,

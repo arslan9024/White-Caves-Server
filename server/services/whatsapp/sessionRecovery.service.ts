@@ -34,8 +34,8 @@ export interface SessionIntegrityReport {
   staleLocks: string[];
 }
 
-export * from './sessionSnapshotVault.fp.js';
-export * from './sessionVaultRestore.fp.js';
+export * from './sessionSnapshotVault.service.js';
+export * from './sessionVaultRestore.service.js';
 
 /**
  * Identifies stale Chromium lockfiles (`SingletonLock`, `SingletonSocket`,

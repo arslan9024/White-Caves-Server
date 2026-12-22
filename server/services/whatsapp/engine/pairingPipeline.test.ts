@@ -4,7 +4,7 @@ import path from 'node:path';
 import { EventEmitter } from 'node:events';
 import { describe, expect, it, vi } from 'vitest';
 import { PairingHandshakeGuard } from './pairingHandshakeGuard.js';
-import { classifyPairingFailure } from './pairingFailureClassifier.fp.js';
+import { classifyPairingFailure } from './pairingFailureClassifier.service.js';
 import { persistAuthBackupSnapshot, verifyAuthBackupSnapshot } from './pairingReadyBackup.js';
 import { wireWhatsAppEngineEvents } from './whatsAppEngineEventWiring.js';
 import { WhatsAppEngineStatus } from './whatsAppEngineTypes.js';
