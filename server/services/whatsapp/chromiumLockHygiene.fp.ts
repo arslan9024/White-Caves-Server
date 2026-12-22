@@ -25,6 +25,13 @@ export const TRANSIENT_CACHE_DIRS = [
   'ShaderCache',
 ] as const;
 
+export const BLOATED_CACHE_SUBDIRS = [
+  path.join('Default', 'Service Worker', 'CacheStorage'),
+  path.join('Default', 'Code Cache'),
+] as const;
+
+export const DEFAULT_MAX_CACHE_BYTES = 150 * 1024 * 1024;
+
 const RETRYABLE_FS_CODES = new Set(['EPERM', 'EBUSY', 'EACCES']);
 
 export interface ScopedLockCleanupResult {
@@ -109,10 +116,39 @@ async function findLevelDbLocks(dir: string, out: string[], depth = 0): Promise<
   }
 }
 
+export async function getDirSizeBytes(dirPath: string): Promise<number> {
+  let total = 0;
+  let entries;
+  try {
+    entries = await fs.readdir(dirPath, { withFileTypes: true });
+  } catch {
+    return 0;
+  }
+  for (const entry of entries) {
+    const full = path.join(dirPath, entry.name);
+    if (entry.isFile()) {
+      try {
+        const st = await fs.stat(full);
+        total += st.size;
+      } catch {
+        // ignore vanished file
+      }
+    } else if (entry.isDirectory()) {
+      total += await getDirSizeBytes(full);
+    }
+  }
+  return total;
+}
+
 export async function cleanScopedSessionLocks(
   authRoot: string,
   sessionId: string,
-  options: { trimCaches?: boolean; pidAliveCheck?: (pid: number) => boolean } = {},
+  options: {
+    trimCaches?: boolean;
+    forceCachePurge?: boolean;
+    maxCacheBytes?: number;
+    pidAliveCheck?: (pid: number) => boolean;
+  } = {},
 ): Promise<ScopedLockCleanupResult> {
   const sessionDir = toSessionDir(authRoot, sessionId);
   const removedLocks: string[] = [];
@@ -155,6 +191,20 @@ export async function cleanScopedSessionLocks(
       } catch (err: unknown) {
         errors.push(`trim(${cacheName}): ${(err as Error).message}`);
       }
+    }
+  }
+
+  const maxBytes = options.maxCacheBytes ?? DEFAULT_MAX_CACHE_BYTES;
+  for (const relSubdir of BLOATED_CACHE_SUBDIRS) {
+    const targetPath = path.join(sessionDir, relSubdir);
+    try {
+      const shouldPurge = options.forceCachePurge || (await getDirSizeBytes(targetPath)) > maxBytes;
+      if (shouldPurge) {
+        await fs.rm(targetPath, { recursive: true, force: true });
+        trimmedCaches.push(relSubdir.split(path.sep).join('/'));
+      }
+    } catch (err: unknown) {
+      errors.push(`purge(${relSubdir}): ${(err as Error).message}`);
     }
   }
 

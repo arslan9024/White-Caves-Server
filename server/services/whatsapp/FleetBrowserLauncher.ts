@@ -8,6 +8,10 @@
 
 import path from 'node:path';
 import { cleanScopedSessionLocks } from './chromiumLockHygiene.fp.js';
+import {
+  PAIRING_WA_WEB_LOAD_TIMEOUT_MS,
+  WA_WEB_MOUNT_SELECTORS,
+} from './pairingHandshake.constants.js';
 import { resolveSessionRoots } from './sessionPaths.fp.js';
 import {
   maskSessionIdForLog,
@@ -120,6 +124,55 @@ export class FleetBrowserLauncher {
         removedLocks: hygiene.removedLocks,
         errorDetail,
       };
+    }
+  }
+}
+
+export interface PuppeteerPageLike {
+  setRequestInterception(value: boolean): Promise<void>;
+  on(event: 'request', handler: (req: { resourceType(): string; abort(): Promise<void>; continue(): Promise<void> }) => void): void;
+  waitForSelector(selector: string, opts: { timeout: number }): Promise<unknown>;
+  evaluate<T>(fn: () => Promise<T> | T): Promise<T>;
+  reload(opts: { waitUntil: 'domcontentloaded' }): Promise<unknown>;
+}
+
+const BLOCKED_RESOURCE_TYPES = new Set(['image', 'media', 'font']);
+
+export async function attachFastWaWebInterception(page: PuppeteerPageLike): Promise<void> {
+  await page.setRequestInterception(true);
+  page.on('request', (req) => {
+    if (BLOCKED_RESOURCE_TYPES.has(req.resourceType())) {
+      void req.abort().catch(() => undefined);
+    } else {
+      void req.continue().catch(() => undefined);
+    }
+  });
+}
+
+export async function probeWaWebMountWithFallback(
+  page: PuppeteerPageLike,
+  timeoutMs = PAIRING_WA_WEB_LOAD_TIMEOUT_MS,
+): Promise<string> {
+  const raceMount = () =>
+    Promise.any(
+      WA_WEB_MOUNT_SELECTORS.map((sel) =>
+        page.waitForSelector(sel, { timeout: timeoutMs }).then(() => sel),
+      ),
+    );
+  try {
+    return await raceMount();
+  } catch {
+    await page.evaluate(async () => {
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((r) => r.unregister()));
+      }
+    });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    try {
+      return await raceMount();
+    } catch {
+      throw new Error('ERR_WA_DOM_TIMEOUT');
     }
   }
 }
