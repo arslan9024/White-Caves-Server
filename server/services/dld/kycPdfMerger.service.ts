@@ -18,9 +18,9 @@ import type {
   MergedKycPdfEvidence,
   MergedKycPdfResult,
 } from '../../../shared/contracts/secondarySales.types';
+import { KycPdfMergeError } from './kycPdfMerger.types';
 import {
   buildMergedKycFileName,
-import { KycPdfMergeError } from './kycPdfMerger.types';
   type SupportedKycFormat,
   validateKycScanInput,
 } from './kycPdfMerger.fp';
