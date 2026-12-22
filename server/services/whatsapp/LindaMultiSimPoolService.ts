@@ -91,6 +91,20 @@ class LindaMultiSimPoolService {
   public getHunterPoolAccounts(): PoolAccountConfig[] { return getHunterAccounts(this.accounts); }
   public getPrimaryAccount(): PoolAccountConfig { return getPrimaryPoolAccount(this.accounts); }
 
+  public getClient(sessionIdOrSimId: string): { info?: unknown; getState?: () => Promise<string> } | null {
+    const normalized = sessionIdOrSimId === 'session-master' ? 'sim-0' : sessionIdOrSimId.replace(/^session-/, '');
+    const acc = this.findAccount(normalized) ?? this.findAccount(sessionIdOrSimId);
+    if (!acc) return null;
+    const engine = this.getEngineForAccount(acc);
+    if (!engine) return null;
+    const status = engine.getStatus();
+    if (status !== 'READY') return null;
+    return {
+      info: { wid: { user: acc.phoneNumber } },
+      getState: async () => 'CONNECTED',
+    };
+  }
+
   public addAccount(input: { phoneNumber: string; role?: 'master' | 'employee' | 'servant'; displayName?: string; hourlyLimit?: number }): PoolAccountConfig {
     const added = addPoolAccount(this.accounts, input);
     const maxIndex = this.accounts.reduce((max, a) => (typeof a.simIndex === 'number' && a.simIndex > max ? a.simIndex : max), 0);

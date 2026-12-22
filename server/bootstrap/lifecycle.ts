@@ -162,10 +162,10 @@ export function startApplication(app: Express, runtime: ServerRuntime): void {
         authDir: LINDA_SESSIONS_PATH,
         backupDir: resolveSessionRoots().backupRoot,
         listActiveSims: async () =>
-          buildCurrentFleetEntries().map((e) => ({
-            simId: e.simId,
-            phoneNumber: e.simId,
-            role: (e as { role?: string }).role,
+          [lindaMultiSimPool.getPrimaryAccount(), ...lindaMultiSimPool.getHunterPoolAccounts()].map((acc) => ({
+            simId: typeof acc.simIndex === 'number' ? `sim-${acc.simIndex}` : acc.id,
+            phoneNumber: acc.phoneNumber,
+            role: acc.role,
           })),
         connectSim: async (sim) => {
           lindaMultiSimPool.clearSimErrorCooldown(sim.simId);

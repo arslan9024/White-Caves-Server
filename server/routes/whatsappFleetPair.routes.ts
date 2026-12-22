@@ -188,7 +188,7 @@ export function createWhatsappFleetPairRouter(
 
     const jobPromise = (async () => {
       try {
-        await fleetPairingService.requestPairing(canonicalSimId, async () => {
+        const pairRes = await fleetPairingService.requestPairing(canonicalSimId, async () => {
           const handshake = await pairingHandshakeService.startHandshake({
             simId: canonicalSimId,
             digits,
@@ -200,6 +200,12 @@ export function createWhatsappFleetPairRouter(
               const registered = await fleetRolePolicyService.registerPairedSim({
                 simIndex: pairedIndex,
                 rawPhone: digits,
+              });
+              lindaMultiSimPool.upsertPoolAccount({
+                simIndex: registered.simIndex,
+                simId: registered.simId,
+                phoneNumber: digits,
+                role: registered.simIndex === 0 ? 'master' : 'servant',
               });
               lindaMultiSimPool.clearSimErrorCooldown(registered.simId);
               persistCanonicalReadySnapshot(registered.simId, authRoot, backupsRoot);
@@ -231,6 +237,14 @@ export function createWhatsappFleetPairRouter(
           });
           return handshake.code ?? null;
         });
+        if (!pairRes.accepted) {
+          const retrySec = pairRes.retryAfterSec ?? 30;
+          pairingHandshakeService.emitStage(canonicalSimId, 'ERROR', digits, emitSocket, {
+            error: `Pairing cooldown active. Retry in ${retrySec}s.`,
+            retryAfterSeconds: retrySec,
+            message: `Pairing cooldown active. Retry in ${retrySec}s.`,
+          });
+        }
       } catch (err) {
         console.error(`[whatsappFleetPair] Async pair failed for ${canonicalSimId}:`, err);
         const mapped = mapPairingError(err);

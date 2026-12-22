@@ -63,7 +63,7 @@ export async function promoteSimReadyState(rawId: string): Promise<PromoteSimRea
     });
     dbMutated = true;
 
-    const sessionDir = path.resolve(process.cwd(), '.wwebjs_auth', sessionId);
+    const sessionDir = path.resolve(process.cwd(), '.wwebjs_auth', `session-${simId}`);
     const backupsRoot = path.resolve(process.cwd(), '.wwebjs_auth_backups');
     const authExists = await fs
       .access(sessionDir)

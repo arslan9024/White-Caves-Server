@@ -11,9 +11,9 @@
 - **AEG-052 (Entity vs. Collection Cardinality & RUP Action Binding)**: Strictly distinguish single `Entity<T>` (1 DB row / singular naming) from `EntityCollection<T>` (`readonly T[]` / `Map<ID, T>` / plural naming). Unit `RUPAction` operates on 1 actor/object; batch `RUPAction` operates on a collection via pure `*.fp.ts` transforms without N+1 DB calls.
 
 <!-- AEGIS:METRICS:START -->
-**AEGIS V6.1 Live Telemetry** (generated `2026-12-22T10:29:19.423Z`)
-- **Symbols Indexed:** 16645 across 6935 files
-- **Architecture:** 805 OOP classes | 1699 FP functions | 2446 React components | 143 Prisma models
-- **AI Actors:** 1683 total (12 Directors, 133 Subagents, 1538 Zoe Business Assistants)
+**AEGIS V6.1 Live Telemetry** (generated `2026-12-22T16:12:32.765Z`)
+- **Symbols Indexed:** 16654 across 6938 files
+- **Architecture:** 806 OOP classes | 1703 FP functions | 2444 React components | 143 Prisma models
+- **AI Actors:** 1684 total (12 Directors, 134 Subagents, 1538 Zoe Business Assistants)
 - **RUP Triads:** 499 actions | 0 domain objects | 499 linked symbols
 <!-- AEGIS:METRICS:END -->
