@@ -92,7 +92,7 @@ export const NINA_FEATURE_CATALOG: readonly NinaFeatureCatalogItem[] = [
 
 export const SOVEREIGN_MASTER_SIM_INDEX = 0 as const;
 export const SOVEREIGN_MASTER_SIM_ID = 'sim-0' as const;
-export const SOVEREIGN_MASTER_SESSION_ID = 'session-sim-0' as const;
+export const SOVEREIGN_MASTER_SESSION_ID = 'session-971505760056' as const;
 export const SOVEREIGN_MASTER_DIGITS = '971505760056' as const;
 export const SOVEREIGN_MASTER_PHONE_E164 = '+971505760056' as const;
 export const SOVEREIGN_MASTER_DISPLAY_NAME = 'Primary Master Closer — Arslan Malik (MD)' as const;
@@ -126,7 +126,6 @@ export const MASTER_ALIASES_LOWER = new Set<string>([
   'primary',
   'session-primary',
   'sim-0',
-  'session-sim-0',
   'sim-01-master',
   'session-971505760056',
   '971505760056',

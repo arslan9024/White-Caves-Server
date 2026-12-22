@@ -56,7 +56,7 @@ const DEFAULT_FS_ADAPTER: LegacyMigrationFsAdapter = {
   renameSync: (s, d) => { fs.renameSync(s, d); },
 };
 
-const MASTER_ID_ALIASES = new Set(['session-master', 'master', 'sim-01-master', 'sim-0', 'session-sim-0']);
+const MASTER_ID_ALIASES = new Set(['session-master', 'master', 'sim-01-master', 'sim-0']);
 const isMasterAlias = (raw: string): boolean =>
   MASTER_ID_ALIASES.has(raw.trim().toLowerCase()) || isReservedSovereignMasterDigits(raw);
 
@@ -115,8 +115,7 @@ function collectCandidates(input: PlanCanonicalMigrationInput): {
     const candidateDir =
       acc.sessionId && existingDirs.has(acc.sessionId) ? acc.sessionId
         : digits && existingDirs.has(`session-${digits}`) ? `session-${digits}`
-          : isMaster && existingDirs.has('session-master') ? 'session-master'
-            : isMaster && existingDirs.has('session-sim-0') ? 'session-sim-0' : policyDir;
+          : isMaster && existingDirs.has('session-master') ? 'session-master' : policyDir;
     const dedupKey = isMaster ? `digits:${SOVEREIGN_MASTER_DIGITS}`
       : matchedPolicy ? `sim:${matchedPolicy.simIndex}`
         : digits ? `digits:${digits}` : `id:${acc.id ?? 'unknown'}`;

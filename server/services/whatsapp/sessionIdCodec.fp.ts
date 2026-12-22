@@ -212,7 +212,6 @@ export function canonicalizeMasterSessionId(
   const lower = cleaned.toLowerCase();
   if (
     lower === 'sim-0' ||
-    lower === 'session-sim-0' ||
     lower === 'master' ||
     lower === MASTER_SESSION_ID ||
     isMasterAlias(cleaned, masterDigits) ||
