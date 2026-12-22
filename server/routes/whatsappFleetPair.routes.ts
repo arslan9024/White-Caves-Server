@@ -165,15 +165,15 @@ export function createWhatsappFleetPairRouter(
     };
 
     // Single-flight mutex: attach to existing active job instead of launching a second Chromium instance
-    if (pairingSingleFlightService.isActive(dynamicSimId)) {
-      const currentStatus = pairingHandshakeService.getPairingStatus(dynamicSimId);
+    if (pairingSingleFlightService.isActive(canonicalSimId)) {
+      const currentStatus = pairingHandshakeService.getPairingStatus(canonicalSimId);
       res.status(202).json({
         success: true,
         accepted: true,
         inProgress: true,
         simIndex,
-        simId: dynamicSimId,
-        maskedMsisdn: maskMsisdnAeg043p(digits || dynamicSimId),
+        simId: canonicalSimId,
+        maskedMsisdn: maskMsisdnAeg043p(digits || canonicalSimId),
         stage: currentStatus.stage,
         stageHistory: currentStatus.stageHistory,
         result: currentStatus.result,
@@ -182,7 +182,7 @@ export function createWhatsappFleetPairRouter(
     }
 
     const initialStage = pairingHandshakeService.emitStage(
-      dynamicSimId,
+      canonicalSimId,
       'CLEANING_LOCKS',
       digits,
       emitSocket,
