@@ -1,4 +1,5 @@
 import { pauseCampaignsOnShutdown } from '../services/whatsapp/lindaCampaignExecutor.js';
+import { fleetShutdownDrain } from '../services/whatsapp/fleetShutdownDrain.service.js';
 
 /**
  * Graceful shutdown handler for SIGTERM/SIGINT (Point 34).
@@ -13,6 +14,7 @@ export function registerGracefulShutdown(
     if (shuttingDown) return;
     shuttingDown = true;
     pauseCampaignsOnShutdown();
+    await fleetShutdownDrain.drainAll('SHUTDOWN');
     try {
       await closeHttp();
       await closeDb();

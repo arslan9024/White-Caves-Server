@@ -27,6 +27,8 @@ import {
 import { fleetRolePolicyService } from './fleetRolePolicy.service.js';
 import { fleetTelemetryBroadcaster } from './fleetTelemetryBroadcaster.service.js';
 import { isSimUnderReview } from './fleetTelemetryPayload.fp.js';
+import { shouldQuarantineSession } from '../sessionPathCodec.fp.js';
+import { sessionVaultService } from '../sessionVault.service.js';
 
 export interface QuarantineResult {
   simId: string;
@@ -89,6 +91,22 @@ export class FleetSessionQuarantineService {
         retiredPath: null,
         reason: 'UNDER_REVIEW_READ_ONLY',
       };
+    }
+
+    const cleanDigits = simId.replace(/^session-/i, '').replace(/\D/g, '');
+    if (cleanDigits.length >= 7) {
+      const hasBackup = await sessionVaultService.hasValidBackup(cleanDigits);
+      if (!shouldQuarantineSession(reason, hasBackup)) {
+        const restored = await sessionVaultService.restoreFromVaultIfValid(cleanDigits);
+        if (restored.restored) {
+          return {
+            simId: maskedId,
+            quarantined: false,
+            retiredPath: null,
+            reason: 'RESTORED_FROM_VAULT',
+          };
+        }
+      }
     }
 
     const { canonicalKey, sessionDir } = this.resolveSessionDir(simId);
