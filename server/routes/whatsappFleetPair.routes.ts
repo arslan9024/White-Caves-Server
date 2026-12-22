@@ -204,9 +204,14 @@ export function createWhatsappFleetPairRouter(
                 rawPhone: digits,
               });
               lindaMultiSimPool.upsertPoolAccount({
+                id: registered.simId,
                 simIndex: registered.simIndex,
+                sessionId: registered.maskedMsisdn,
+                displayName: registered.maskedMsisdn,
                 phoneNumber: digits,
                 role: registered.simIndex === 0 ? 'master' : 'servant',
+                simTier: registered.simIndex === 0 ? 'MASTER' : 'SERVANT',
+                hourlyLimit: registered.simIndex === 0 ? 40 : 20,
               });
               lindaMultiSimPool.clearSimErrorCooldown(registered.simId);
               persistCanonicalReadySnapshot(registered.simId, authRoot, backupsRoot);

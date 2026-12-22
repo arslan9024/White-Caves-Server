@@ -51,7 +51,7 @@ export function createWhatsappFleetLifecycleRouter(
     }
 
     const entries = buildCurrentFleetEntries();
-    const entry = entries.find((e) => e.simId === canonicalSimId || e.id === canonicalSimId);
+    const entry = entries.find((e) => e.simId === canonicalSimId);
     const clientId = toCanonicalLocalAuthClientId(canonicalSimId);
     const sessionDir = path.join(opts.authRoot, `session-${clientId}`);
     let sessionExists = false;
@@ -59,17 +59,17 @@ export function createWhatsappFleetLifecycleRouter(
       await fs.access(sessionDir);
       sessionExists = true;
     } catch {
-      sessionExists = Boolean(entry?.deviceLinked);
+      sessionExists = entry?.status === 'CONNECTED' || entry?.status === 'READY';
     }
 
     const handshakeStatus = pairingHandshakeService.getPairingStatus(canonicalSimId);
     const snapshot = buildPairingContextSnapshot({
       simId: canonicalSimId,
-      phoneMasked: entry?.phoneMasked ?? maskMsisdnAeg043p(canonicalSimId),
+      phoneMasked: entry?.maskedPhone ?? maskMsisdnAeg043p(canonicalSimId),
       status: entry?.status ?? (sessionExists ? 'DISCONNECTED' : 'NEEDS_PAIRING'),
-      lastHeartbeatAt: entry?.lastHeartbeatAt ?? null,
+      lastHeartbeatAt: entry?.lastHeartbeatMs ? new Date(entry.lastHeartbeatMs).toISOString() : null,
       sessionExists,
-      activeStage: handshakeStatus?.stage ?? null,
+      activeStage: handshakeStatus?.stage?.stage ?? null,
     });
 
     res.status(200).json({ success: true, ...snapshot });
@@ -107,8 +107,8 @@ export function createWhatsappFleetLifecycleRouter(
     }
 
     const revertedStatus = sessionExists ? 'DISCONNECTED' : 'NEEDS_PAIRING';
-    const io = getSocketServer()?.getIO();
-    io?.emit('whatsapp:session:stage', {
+    const io = getSocketServer()?.getIO() as { emit?: (event: string, data: unknown) => void } | null;
+    io?.emit?.('whatsapp:session:stage', {
       simId: canonicalSimId,
       stage: 'ABORTED',
       status: revertedStatus,
@@ -151,14 +151,14 @@ export function createWhatsappFleetLifecycleRouter(
       console.warn(`[whatsappFleetLifecycle] reject rm warning for ${canonicalSimId}:`, err);
     }
 
-    const io = getSocketServer()?.getIO();
+    const io = getSocketServer()?.getIO() as { emit?: (event: string, data: unknown) => void } | null;
     const payload = {
       simId: canonicalSimId,
       status: 'NEEDS_PAIRING' as const,
       deviceLinked: false,
       updatedAt: new Date().toISOString(),
     };
-    io?.emit('whatsapp:fleet:update', payload);
+    io?.emit?.('whatsapp:fleet:update', payload);
     fleetTelemetryBroadcaster.emitFleetHealth(buildCurrentFleetEntries(), true);
 
     res.status(200).json({

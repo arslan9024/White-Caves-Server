@@ -18,6 +18,10 @@ export class PairingSingleFlightService {
     return this.activeJobs.get(simId);
   }
 
+  public clearJob(simId: string): boolean {
+    return this.activeJobs.delete(simId);
+  }
+
   public registerJob(simId: string, job: Promise<void>): boolean {
     if (this.activeJobs.has(simId)) {
       return false;

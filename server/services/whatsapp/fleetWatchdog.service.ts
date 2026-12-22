@@ -8,7 +8,7 @@
 
 import { buildStaggeredBootSchedule, computeProbationQuota } from './fleetResilience.fp.js';
 import { maskPhoneForLogs } from './pairingHelpers.fp.js';
-import { SessionVaultService } from './sessionVault.service.js';
+import { SessionVaultService } from './recovery/sessionVault.service.js';
 import {
   runActiveHeartbeatProbe,
   type HeartbeatProbeTarget,
