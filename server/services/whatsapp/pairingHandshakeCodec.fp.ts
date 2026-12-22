@@ -155,6 +155,10 @@ export async function requestPairingCodeWithRetry(
       return await requestFn(digits);
     } catch (err) {
       lastError = err;
+      // TURING-HARDWARE-FAILFAST-020: fail-fast on vendor rate-limit or fatal rejection
+      if (isPairingRateLimitOrContextError(err) || isMinifiedPairingRejectionError(err)) {
+        throw err;
+      }
       if (attempt < opts.maxAttempts && opts.retryDelayMs > 0) {
         await sleepMs(opts.retryDelayMs);
       }
