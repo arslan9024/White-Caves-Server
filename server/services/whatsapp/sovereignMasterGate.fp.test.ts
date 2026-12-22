@@ -29,8 +29,8 @@ describe('sovereignMasterGate.fp', () => {
     expect(checkProtectedFleetTarget('session-971505760056', [MASTER_POLICY]).protected).toBe(true);
   });
 
-  it('blocks ***6136 by protected suffix even without a policy row', () => {
-    expect(checkProtectedFleetTarget('***6136', []).protected).toBe(true);
+  it('does not block ***6136 by protected suffix when no policy row locks it', () => {
+    expect(checkProtectedFleetTarget('***6136', []).protected).toBe(false);
     expect(() => assertNotProtectedFleetTarget('session-sim-0', [MASTER_POLICY], 'quarantine')).toThrow(
       /SOVEREIGN-MASTER-GATE/,
     );

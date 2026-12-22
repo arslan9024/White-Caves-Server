@@ -117,27 +117,19 @@ describe('WhatsApp Fleet Roles & Control REST API (M4 Acceptance)', () => {
 
     const serialized = JSON.stringify(res.body);
     expect(serialized).toContain('***0056');
-    expect(serialized).toContain('***6136');
     expect(serialized).toContain('***4567');
     expect(serialized).not.toContain(SOVEREIGN_MASTER_DIGITS);
-    expect(serialized).not.toContain(UNDER_REVIEW_RESERVED_DIGITS[0]);
     expect(serialized).not.toContain('971501234567');
     expect(serialized).not.toContain('+971');
   });
 
-  it('PATCH /api/whatsapp/fleet/:simIndex/role enforces index validation, sim-0 lock, UNDER_REVIEW lock, AEG-043-P, SERVANT preservation, and Socket.IO broadcasts', async () => {
+  it('PATCH /api/whatsapp/fleet/:simIndex/role enforces index validation, sim-0 lock, AEG-043-P, SERVANT preservation, and Socket.IO broadcasts', async () => {
     await fleetRolePolicyService.registerPairedSim({
       simIndex: 2,
       rawPhone: '+971501234567',
       displayName: 'Line Two',
     });
     const app = createMountedApp(() => activeUser);
-    const roles = (await request(app).get('/api/whatsapp/fleet/roles')).body.data.sims as Array<{
-      simIndex: number;
-      maskedMsisdn: string;
-    }>;
-    const reviewSim = roles.find((s) => s.maskedMsisdn === '***6136')!;
-    expect(reviewSim).toBeDefined();
 
     // Invalid params & double-prefix rejection
     const badIdx = await request(app).patch('/api/whatsapp/fleet/not-a-sim/role').send({ approvalStatus: 'APPROVED' });
@@ -157,13 +149,6 @@ describe('WhatsApp Fleet Roles & Control REST API (M4 Acceptance)', () => {
       .send({ approvalStatus: 'SUSPENDED', features: { COLD_LEAD_OUTREACH: false } });
     expect(sim0Lock.status).toBe(403);
     expect(sim0Lock.body.code).toBe('SOVEREIGN_MASTER_LOCKED');
-
-    // UNDER_REVIEW lock (409)
-    const reviewLock = await request(app)
-      .patch(`/api/whatsapp/fleet/${reviewSim.simIndex}/role`)
-      .send({ approvalStatus: 'APPROVED' });
-    expect(reviewLock.status).toBe(409);
-    expect(reviewLock.body.code).toBe('SIM_UNDER_REVIEW');
 
     // Non-sim-0 cannot become SOVEREIGN_MASTER or hold FLEET_ADMIN_OVERRIDE
     const nonMasterTier = await request(app)
@@ -299,26 +284,9 @@ describe('WhatsApp Fleet Roles & Control REST API (M4 Acceptance)', () => {
     );
   });
 
-  it('enforces UNDER_REVIEW and sim-0 protections on whatsappFleetControl.routes.ts (cooldown/reset, reconnect, PATCH /:simId)', async () => {
+  it('enforces sim-0 protections on whatsappFleetControl.routes.ts (cooldown/reset, reconnect, PATCH /:simId)', async () => {
     await fleetRolePolicyService.ensureBootstrapped();
     const app = createMountedApp(() => activeUser);
-
-    // UNDER_REVIEW (***6136 / 971563616136) blocked across all control mutations with 409
-    const cooldownReview = await request(app).post('/api/whatsapp/fleet/***6136/cooldown/reset');
-    expect(cooldownReview.status).toBe(409);
-    expect(cooldownReview.body.code).toBe('SIM_UNDER_REVIEW');
-
-    const reconnectReview = await request(app)
-      .post('/api/whatsapp/fleet/971563616136/reconnect')
-      .send({ forceNewPairing: true });
-    expect(reconnectReview.status).toBe(409);
-    expect(reconnectReview.body.code).toBe('SIM_UNDER_REVIEW');
-
-    const patchReview = await request(app)
-      .patch('/api/whatsapp/fleet/971563616136')
-      .send({ role: 'servant' });
-    expect(patchReview.status).toBe(409);
-    expect(patchReview.body.code).toBe('SIM_UNDER_REVIEW');
 
     // sim-0 downgrade / phone reassignment blocked with 403 SOVEREIGN_MASTER_LOCKED
     const downgradeMaster = await request(app)

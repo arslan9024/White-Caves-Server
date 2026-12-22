@@ -66,8 +66,8 @@ describe('fleetSnapshotBuilder.fp (AEG-043-P)', () => {
     const review = snapshot.secondaries.find((s) => s.maskedMsisdn === '***6136');
     expect(review?.simIndex).toBe(11);
     expect(review?.simId).toBe('sim-11');
-    expect(review?.approvalStatus).toBe('UNDER_REVIEW');
-    expect(review?.status).toBe('UNDER_REVIEW');
+    expect(review?.approvalStatus).toBe('PENDING');
+    expect(review?.status).toBe('READY');
 
     const serialized = JSON.stringify(snapshot);
     expect(serialized).not.toContain('971505760056');

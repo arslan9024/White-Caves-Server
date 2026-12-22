@@ -13,9 +13,9 @@ describe('fleetTelemetryPayload.fp (AEG-043-P)', () => {
     expect(maskPhoneLast4('971563616136@c.us')).toBe('***6136');
   });
 
-  it('preserves UNDER_REVIEW lock on SIM ***6136', () => {
-    expect(isSimUnderReview('+971563616136')).toBe(true);
-    expect(isSimUnderReview('***6136')).toBe(true);
+  it('does not force UNDER_REVIEW lock on SIM ***6136', () => {
+    expect(isSimUnderReview('+971563616136')).toBe(false);
+    expect(isSimUnderReview('***6136')).toBe(false);
     expect(isSimUnderReview('+971505760056')).toBe(false);
 
     const snapshot = buildFleetHealthSnapshot(
@@ -33,7 +33,7 @@ describe('fleetTelemetryPayload.fp (AEG-043-P)', () => {
       ],
       1
     );
-    expect(snapshot.sims[0].status).toBe('UNDER_REVIEW');
+    expect(snapshot.sims[0].status).toBe('READY');
     expect(snapshot.sims[0].maskedPhone).toBe('***6136');
     expect(snapshot.sims[0].simId).toBe('***6136');
   });

@@ -9,7 +9,7 @@ import { SOVEREIGN_MASTER_DIGITS } from './fleet/fleetRoles.constants.js';
 const SUFFIX_LEN = 4;
 const MASTER_SUFFIX = SOVEREIGN_MASTER_DIGITS.slice(-SUFFIX_LEN);
 
-export const PROTECTED_FLEET_SUFFIXES: ReadonlySet<string> = new Set([MASTER_SUFFIX, '6136']);
+export const PROTECTED_FLEET_SUFFIXES: ReadonlySet<string> = new Set([MASTER_SUFFIX]);
 export const PROTECTED_ROLE_TIERS: ReadonlySet<string> = new Set(['SOVEREIGN_MASTER']);
 export const SESSION_DIR_PREFIX = 'session-';
 

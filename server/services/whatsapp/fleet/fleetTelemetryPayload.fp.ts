@@ -83,7 +83,7 @@ export interface WhatsAppSessionRecoveryEvent {
   detail?: string;
 }
 
-const UNDER_REVIEW_DIGITS_SUFFIX = '6136';
+const UNDER_REVIEW_DIGITS_SUFFIX = '';
 
 /**
  * Masks any phone number, JID, or session ID to `***XXXX` format (AEG-043-P).
@@ -95,9 +95,10 @@ export function maskPhoneLast4(raw: string): string {
 }
 
 /**
- * Returns true if the SIM is locked under review (`***6136`).
+ * Returns true if the SIM is locked under review.
  */
 export function isSimUnderReview(simIdOrPhone: string): boolean {
+  if (!UNDER_REVIEW_DIGITS_SUFFIX) return false;
   const digits = String(simIdOrPhone ?? '').replace(/\D/g, '');
   return digits.endsWith(UNDER_REVIEW_DIGITS_SUFFIX);
 }

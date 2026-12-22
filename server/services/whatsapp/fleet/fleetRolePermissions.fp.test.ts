@@ -184,7 +184,7 @@ describe('M2: Nina Permission Engine (fleetRolePermissions.fp & FleetRolePolicyS
   });
 
   describe('FleetRolePolicyService', () => {
-    it('bootstraps sim-0, ***6136 UNDER_REVIEW, and 4 system presets', async () => {
+    it('bootstraps sim-0 and 4 system presets without hardcoding ***6136 as UNDER_REVIEW', async () => {
       const svc = new FleetRolePolicyService();
       svc.setPoolConfigPathForTests(makeTempPoolPath());
       await svc.ensureBootstrapped();
@@ -195,9 +195,8 @@ describe('M2: Nina Permission Engine (fleetRolePermissions.fp & FleetRolePolicyS
       expect(sim0?.roleTier).toBe('SOVEREIGN_MASTER');
       expect(sim0?.approvalStatus).toBe('APPROVED');
       expect(sim0?.isLocked).toBe(true);
-      expect(review?.approvalStatus).toBe('UNDER_REVIEW');
-      expect(review?.isLocked).toBe(true);
-      expect(await svc.isSimUnderReview(UNDER_REVIEW_RESERVED_DIGITS[0])).toBe(true);
+      expect(review).toBeUndefined();
+      expect(UNDER_REVIEW_RESERVED_DIGITS).toHaveLength(0);
       expect(await svc.isSimUnderReview(SOVEREIGN_MASTER_DIGITS)).toBe(false);
 
       const presets = await svc.listPresets();
@@ -259,7 +258,6 @@ describe('M2: Nina Permission Engine (fleetRolePermissions.fp & FleetRolePolicyS
       const digestUpdated = await svc.updateSnapshotDigest('sim-2', 'abc123');
       expect(digestUpdated?.snapshotSha256).toBe('abc123');
       expect((await svc.removeUnlockedSimPolicy('sim-0')).statusCode).toBe(403);
-      expect((await svc.removeUnlockedSimPolicy('***6136')).statusCode).toBe(409);
       expect((await svc.removeUnlockedSimPolicy('sim-2')).statusCode).toBe(200);
     });
 

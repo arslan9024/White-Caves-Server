@@ -98,7 +98,7 @@ export const SOVEREIGN_MASTER_PHONE_E164 = '+971505760056' as const;
 export const SOVEREIGN_MASTER_DISPLAY_NAME = 'Primary Master Closer — Arslan Malik (MD)' as const;
 export const SOVEREIGN_MASTER_LOCKED_REASON = 'SOVEREIGN_MASTER_PERMANENT_LOCK' as const;
 
-export const UNDER_REVIEW_RESERVED_DIGITS: readonly string[] = ['971563616136'] as const;
+export const UNDER_REVIEW_RESERVED_DIGITS: readonly string[] = [] as const;
 export const UNDER_REVIEW_LOCKED_REASON = 'UNDER_REVIEW_READ_ONLY_ISOLATION' as const;
 
 export const CANONICAL_AUTH_ROOT_DIR = '.wwebjs_auth' as const;
