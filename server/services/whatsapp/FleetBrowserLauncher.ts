@@ -6,13 +6,12 @@
  * AEG-042 (<350 lines) | AEG-046 (OOP service) | AEG-043-P (Masked logs)
  */
 
-import path from 'node:path';
-import { cleanScopedSessionLocks } from './chromiumLockHygiene.fp.js';
+import { cleanScopedSessionLocks } from './chromiumLockHygiene.service.js';
 import {
   PAIRING_WA_WEB_LOAD_TIMEOUT_MS,
   WA_WEB_MOUNT_SELECTORS,
 } from './pairingHandshake.constants.js';
-import { resolveSessionRoots } from './sessionPaths.fp.js';
+import { resolveSessionRoots } from './sessionPaths.service.js';
 import {
   maskSessionIdForLog,
   normalizeSessionId,
@@ -54,6 +53,9 @@ export interface FleetBrowserLaunchResult {
   errorDetail?: string;
 }
 
+const DEFAULT_AUTH_TIMEOUT_MS = 120_000;
+const ERROR_DETAIL_MAX_LEN = 180;
+
 export class FleetBrowserLauncher {
   private readonly authRoot: string;
 
@@ -61,7 +63,10 @@ export class FleetBrowserLauncher {
     this.authRoot = deps.authRoot ?? resolveSessionRoots().sessionRoot;
   }
 
-  async launch(rawSessionId: string, authTimeoutMs = 120_000): Promise<FleetBrowserLaunchResult> {
+  async launch(
+    rawSessionId: string,
+    authTimeoutMs = DEFAULT_AUTH_TIMEOUT_MS,
+  ): Promise<FleetBrowserLaunchResult> {
     let sessionId: string;
     try {
       sessionId = normalizeSessionId(rawSessionId);
@@ -107,7 +112,7 @@ export class FleetBrowserLauncher {
       };
     } catch (err: unknown) {
       const rawMsg = err instanceof Error ? err.message : String(err ?? 'Unknown launch error');
-      const errorDetail = `Browser launch failed for ${maskedPhone}: ${rawMsg.slice(0, 180)}`;
+      const errorDetail = `Browser launch failed for ${maskedPhone}: ${rawMsg.slice(0, ERROR_DETAIL_MAX_LEN)}`;
       this.deps.emitDiagnostic?.('whatsapp:fleet_recovery_error', {
         code: 'BROWSER_LAUNCH_FAILED',
         maskedPhone,
@@ -162,12 +167,14 @@ export async function probeWaWebMountWithFallback(
   try {
     return await raceMount();
   } catch {
-    await page.evaluate(async () => {
-      if ('serviceWorker' in navigator) {
-        const regs = await navigator.serviceWorker.getRegistrations();
-        await Promise.all(regs.map((r) => r.unregister()));
-      }
-    });
+    await page
+      .evaluate(async () => {
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map((r) => r.unregister()));
+        }
+      })
+      .catch(() => undefined);
     await page.reload({ waitUntil: 'domcontentloaded' });
     try {
       return await raceMount();
