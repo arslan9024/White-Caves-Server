@@ -202,10 +202,14 @@ export function createWhatsappFleetPairRouter(
                 rawPhone: digits,
               });
               lindaMultiSimPool.clearSimErrorCooldown(registered.simId);
-              await fleetBootSemaphore.acquireAndLaunch(registered.simId, () =>
-                lindaMultiSimPool.connectAccount(registered.simId),
-              );
               persistCanonicalReadySnapshot(registered.simId, authRoot, backupsRoot);
+              try {
+                await fleetBootSemaphore.acquireAndLaunch(registered.simId, () =>
+                  lindaMultiSimPool.connectAccount(registered.simId),
+                );
+              } catch (connectErr) {
+                console.warn('[whatsappFleetPair] connectAccount after READY failed:', connectErr);
+              }
               emitSocket('whatsapp:fleet:update', {
                 simIndex: registered.simIndex,
                 simId: registered.simId,
