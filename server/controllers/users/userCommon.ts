@@ -5,7 +5,7 @@
 import { Request } from 'express';
 import { ROLE_ALIAS_MAP } from '../../middleware/rbac.js';
 
-export type RouteRequest = Request<Record<string, string>>;
+export type { RouteRequest } from '../shared/routeParams.fp.js';
 
 export { routeParamToString } from '../shared/routeParams.fp.js';
 

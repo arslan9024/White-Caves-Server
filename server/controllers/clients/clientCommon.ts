@@ -4,7 +4,7 @@
 
 import { Request } from 'express';
 
-export type RouteRequest = Request<Record<string, string>>;
+export type { RouteRequest } from '../shared/routeParams.fp.js';
 
 export const VALID_CATEGORIES = ['buyer', 'seller', 'landlord', 'tenant', 'investor'] as const;
 export type ValidCategory = (typeof VALID_CATEGORIES)[number];

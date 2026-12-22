@@ -6,7 +6,7 @@ import { Request } from 'express';
 import { prisma } from '../../database.js';
 import type { GoogleCalendarTokenSet } from '../../services/calendar/googleCalendarService.js';
 
-export type RouteRequest = Request<Record<string, string>>;
+export type { RouteRequest } from '../shared/routeParams.fp.js';
 
 export { routeParamToString } from '../shared/routeParams.fp.js';
 

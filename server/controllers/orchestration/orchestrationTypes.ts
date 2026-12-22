@@ -1,6 +1,6 @@
 import { Request } from 'express';
 
-export type RouteRequest = Request<Record<string, string>>;
+export type { RouteRequest } from '../shared/routeParams.fp.js';
 
 export type ModelTier = 'free' | 'standard' | 'premium';
 export type TaskState = 'queued' | 'running' | 'done' | 'failed' | 'blocked';

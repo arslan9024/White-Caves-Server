@@ -4,7 +4,7 @@
 
 import { Request } from 'express';
 
-export type RouteRequest = Request<Record<string, string>>;
+export type { RouteRequest } from '../shared/routeParams.fp.js';
 
 export interface DepartmentMeta {
   code: string;

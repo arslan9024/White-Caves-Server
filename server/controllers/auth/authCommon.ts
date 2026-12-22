@@ -11,7 +11,7 @@ import { prisma } from '../../database.js';
 import { JWT_EXPIRES_SECONDS, BCRYPT_ROUNDS } from '../../config/env.js';
 import logger from '../../utils/logger.js';
 
-export type RouteRequest = Request<Record<string, string>>;
+export type { RouteRequest } from '../shared/routeParams.fp.js';
 export const db = prisma as any;
 export const SUPERUSER_EMAIL = (process.env.CREATOR_SUPERUSER_EMAIL ?? '').toLowerCase().trim();
 

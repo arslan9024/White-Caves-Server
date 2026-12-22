@@ -7,7 +7,7 @@ import { Request } from 'express';
 import { Prisma } from '@prisma/client';
 import { LEAD_SLA_HOURS } from '../../services/leadWorkflowService.js';
 
-export type RouteRequest = Request<Record<string, string>>;
+export type { RouteRequest } from '../shared/routeParams.fp.js';
 
 // Unified lead status enum — single source of truth for all lead endpoints
 export const VALID_LEAD_STATUSES = [
