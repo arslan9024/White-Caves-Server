@@ -65,6 +65,7 @@ export class CampaignFleetDispatcherService {
   ): Promise<CampaignDispatchOutcome> {
     const fleetMap = await this.loadFleetCandidateMap();
     const selection = selectHealthyDispatchSim(fleetMap, {
+      now: new Date(),
       bypassCurfewForInboundReply: Boolean(job.isInboundReply),
       preferredRoles: job.preferredRoles,
     });
