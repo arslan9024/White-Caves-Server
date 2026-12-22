@@ -210,16 +210,22 @@ export function createWhatsappFleetPairRouter(
               } catch (connectErr) {
                 console.warn('[whatsappFleetPair] connectAccount after READY failed:', connectErr);
               }
-              emitSocket('whatsapp:fleet:update', {
+              const readyTimestamp = new Date().toISOString();
+              const readyPayload = {
                 simIndex: registered.simIndex,
                 simId: registered.simId,
                 sessionId: registered.maskedMsisdn,
                 maskedMsisdn: registered.maskedMsisdn,
                 roleTier: registered.roleTier,
                 approvalStatus: registered.approvalStatus,
-                state: 'READY',
-                timestamp: new Date().toISOString(),
-              });
+                status: 'READY' as const,
+                state: 'READY' as const,
+                deviceLinked: true,
+                updatedAt: readyTimestamp,
+                timestamp: readyTimestamp,
+              };
+              emitSocket('whatsapp:fleet:update', readyPayload);
+              emitSocket('whatsapp:fleet:status', readyPayload);
               fleetTelemetryBroadcaster.emitFleetHealth(buildCurrentFleetEntries(), true);
             },
           });

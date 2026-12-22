@@ -92,6 +92,8 @@ export async function promoteSimReadyState(rawId: string): Promise<PromoteSimRea
     };
 
     emitFleetSocketEvent('whatsapp:fleet:update', payload);
+    emitFleetSocketEvent('whatsapp:fleet:status', payload);
+    emitFleetSocketEvent('whatsapp:fleet:heartbeat', payload);
     emitFleetSocketEvent('whatsapp:session:stage', payload);
 
     return {
