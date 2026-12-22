@@ -42,6 +42,7 @@ import { lindaMultiSimPool } from '../services/whatsapp/LindaMultiSimPoolService
 import { isSimUnderReview } from '../services/whatsapp/fleet/fleetTelemetryPayload.fp.js';
 import { buildCurrentFleetEntries } from './whatsappFleetControl.fp.js';
 import { pairingSingleFlightService } from '../services/whatsapp/pairingSingleFlight.service.js';
+import { createWhatsappFleetLifecycleRouter } from './whatsappFleetLifecycle.routes.js';
 
 const fleetPairingService = new FleetPairingService();
 
@@ -203,7 +204,6 @@ export function createWhatsappFleetPairRouter(
               });
               lindaMultiSimPool.upsertPoolAccount({
                 simIndex: registered.simIndex,
-                simId: registered.simId,
                 phoneNumber: digits,
                 role: registered.simIndex === 0 ? 'master' : 'servant',
               });
@@ -236,7 +236,7 @@ export function createWhatsappFleetPairRouter(
             },
           });
           return handshake.code ?? null;
-        });
+        }, Date.now(), forceFreshPair);
         if (!pairRes.accepted) {
           const retrySec = pairRes.retryAfterSec ?? 30;
           pairingHandshakeService.emitStage(canonicalSimId, 'ERROR', digits, emitSocket, {
@@ -316,6 +316,8 @@ export function createWhatsappFleetPairRouter(
     );
     return res.status(200).json({ success: true, data: { ...result, threeWayTruth } });
   });
+
+  router.use(createWhatsappFleetLifecycleRouter({ fleetPairingService, authRoot }));
 
   return router;
 }

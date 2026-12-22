@@ -1,0 +1,172 @@
+// ============================================================================
+// FILE: White-Caves-Server/server/routes/whatsappFleetLifecycle.routes.ts
+// AEGIS V6.0 | Pairing Context, Mid-Flight Abort & Reject Routes (< 350 lines)
+// ============================================================================
+
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { Router, type Request, type Response } from 'express';
+import {
+  formatCanonicalSimId,
+  isDoublePrefixedSessionId,
+  maskMsisdnAeg043p,
+  parseCanonicalSimIndex,
+  toCanonicalLocalAuthClientId,
+} from '../services/whatsapp/fleet/fleetCanonicalIndex.fp.js';
+import { buildPairingContextSnapshot } from '../services/whatsapp/fleet/pairingContext.fp.js';
+import type { FleetPairingService } from '../services/whatsapp/fleet/fleetPairing.service.js';
+import { fleetTelemetryBroadcaster } from '../services/whatsapp/fleet/fleetTelemetryBroadcaster.service.js';
+import { pairingHandshakeService } from '../services/whatsapp/pairingHandshake.service.js';
+import { pairingSingleFlightService } from '../services/whatsapp/pairingSingleFlight.service.js';
+import { lindaMultiSimPool } from '../services/whatsapp/LindaMultiSimPoolService.js';
+import { getSocketServer } from '../services/socketServer.js';
+import { buildCurrentFleetEntries } from './whatsappFleetControl.fp.js';
+
+export interface WhatsappFleetLifecycleRouterOptions {
+  fleetPairingService: FleetPairingService;
+  authRoot: string;
+}
+
+const resolveSimIdParam = (raw: string): string | null => {
+  const trimmed = raw.trim();
+  if (!trimmed || isDoublePrefixedSessionId(trimmed)) return null;
+  const idx = parseCanonicalSimIndex(trimmed);
+  return idx !== null ? formatCanonicalSimId(idx) : trimmed;
+};
+
+export function createWhatsappFleetLifecycleRouter(
+  opts: WhatsappFleetLifecycleRouterOptions,
+): Router {
+  const router = Router();
+
+  /**
+   * GET /api/whatsapp/fleet/sims/:simId/pairing-context
+   * Live pre-modal diagnostic snapshot so the frontend opens into the right view without flicker.
+   */
+  router.get('/sims/:simId/pairing-context', async (req: Request, res: Response) => {
+    const canonicalSimId = resolveSimIdParam(String(req.params.simId ?? ''));
+    if (!canonicalSimId) {
+      res.status(400).json({ success: false, error: 'Invalid SIM identifier' });
+      return;
+    }
+
+    const entries = buildCurrentFleetEntries();
+    const entry = entries.find((e) => e.simId === canonicalSimId || e.id === canonicalSimId);
+    const clientId = toCanonicalLocalAuthClientId(canonicalSimId);
+    const sessionDir = path.join(opts.authRoot, `session-${clientId}`);
+    let sessionExists = false;
+    try {
+      await fs.access(sessionDir);
+      sessionExists = true;
+    } catch {
+      sessionExists = Boolean(entry?.deviceLinked);
+    }
+
+    const handshakeStatus = pairingHandshakeService.getPairingStatus(canonicalSimId);
+    const snapshot = buildPairingContextSnapshot({
+      simId: canonicalSimId,
+      phoneMasked: entry?.phoneMasked ?? maskMsisdnAeg043p(canonicalSimId),
+      status: entry?.status ?? (sessionExists ? 'DISCONNECTED' : 'NEEDS_PAIRING'),
+      lastHeartbeatAt: entry?.lastHeartbeatAt ?? null,
+      sessionExists,
+      activeStage: handshakeStatus?.stage ?? null,
+    });
+
+    res.status(200).json({ success: true, ...snapshot });
+  });
+
+  /**
+   * POST /api/whatsapp/fleet/sims/:simId/abort
+   * Mid-flight abort & cleanup: terminates pending Puppeteer client, clears cooldown,
+   * reverts SIM status, and emits ABORTED over Socket.IO.
+   */
+  router.post('/sims/:simId/abort', async (req: Request, res: Response) => {
+    const canonicalSimId = resolveSimIdParam(String(req.params.simId ?? ''));
+    if (!canonicalSimId) {
+      res.status(400).json({ success: false, error: 'Invalid SIM identifier' });
+      return;
+    }
+
+    opts.fleetPairingService.clearCooldown(canonicalSimId);
+    pairingSingleFlightService.clearJob?.(canonicalSimId);
+
+    try {
+      await lindaMultiSimPool.disconnectAccount?.(canonicalSimId);
+    } catch (err) {
+      console.warn(`[whatsappFleetLifecycle] abort disconnect warning for ${canonicalSimId}:`, err);
+    }
+
+    const clientId = toCanonicalLocalAuthClientId(canonicalSimId);
+    const sessionDir = path.join(opts.authRoot, `session-${clientId}`);
+    let sessionExists = false;
+    try {
+      await fs.access(sessionDir);
+      sessionExists = true;
+    } catch {
+      sessionExists = false;
+    }
+
+    const revertedStatus = sessionExists ? 'DISCONNECTED' : 'NEEDS_PAIRING';
+    const io = getSocketServer()?.getIO();
+    io?.emit('whatsapp:session:stage', {
+      simId: canonicalSimId,
+      stage: 'ABORTED',
+      status: revertedStatus,
+      timestamp: new Date().toISOString(),
+    });
+    fleetTelemetryBroadcaster.emitFleetHealth(buildCurrentFleetEntries(), true);
+
+    res.status(200).json({
+      success: true,
+      simId: canonicalSimId,
+      stage: 'ABORTED',
+      status: revertedStatus,
+    });
+  });
+
+  /**
+   * POST /api/whatsapp/fleet/sims/:simId/reject
+   * Reject newly paired session: logout, wipe LocalAuth folder, reset to NEEDS_PAIRING.
+   */
+  router.post('/sims/:simId/reject', async (req: Request, res: Response) => {
+    const canonicalSimId = resolveSimIdParam(String(req.params.simId ?? ''));
+    if (!canonicalSimId) {
+      res.status(400).json({ success: false, error: 'Invalid SIM identifier' });
+      return;
+    }
+
+    opts.fleetPairingService.clearCooldown(canonicalSimId);
+
+    try {
+      await lindaMultiSimPool.disconnectAccount?.(canonicalSimId);
+    } catch (err) {
+      console.warn(`[whatsappFleetLifecycle] reject disconnect warning for ${canonicalSimId}:`, err);
+    }
+
+    const clientId = toCanonicalLocalAuthClientId(canonicalSimId);
+    const sessionDir = path.join(opts.authRoot, `session-${clientId}`);
+    try {
+      await fs.rm(sessionDir, { recursive: true, force: true });
+    } catch (err) {
+      console.warn(`[whatsappFleetLifecycle] reject rm warning for ${canonicalSimId}:`, err);
+    }
+
+    const io = getSocketServer()?.getIO();
+    const payload = {
+      simId: canonicalSimId,
+      status: 'NEEDS_PAIRING' as const,
+      deviceLinked: false,
+      updatedAt: new Date().toISOString(),
+    };
+    io?.emit('whatsapp:fleet:update', payload);
+    fleetTelemetryBroadcaster.emitFleetHealth(buildCurrentFleetEntries(), true);
+
+    res.status(200).json({
+      success: true,
+      simId: canonicalSimId,
+      status: 'NEEDS_PAIRING',
+    });
+  });
+
+  return router;
+}

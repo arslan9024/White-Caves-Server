@@ -27,11 +27,19 @@ export class FleetPairingService {
     return this.masterPairingCode;
   }
 
+  clearCooldown(simId: string): void {
+    this.cooldownUntilMs.delete(simId);
+  }
+
   async requestPairing(
     simId: string,
     generateCode: (simId: string) => Promise<string | null>,
     nowMs = Date.now(),
+    forceRefresh = false,
   ): Promise<PairingRequestResult> {
+    if (forceRefresh) {
+      this.cooldownUntilMs.delete(simId);
+    }
     const until = this.cooldownUntilMs.get(simId) ?? 0;
     if (until > nowMs) {
       return {
