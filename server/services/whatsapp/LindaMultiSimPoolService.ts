@@ -179,6 +179,7 @@ class LindaMultiSimPoolService {
   }
 
   public connectAccount(idOrPhone: string) { return this.connectionManager.connectAccount(idOrPhone); }
+  public reconnectSim(idOrPhone: string) { return this.connectAccount(idOrPhone); }
   public connectAllAccounts(staggerMs = 2500) { return this.connectionManager.connectAllAccounts(this.accounts, staggerMs); }
   public shutdownAll() { return this.connectionManager.shutdownAll(this.accounts); }
   public getVaultHealth() { return this.connectionManager.getVaultHealth(this.accounts); }
