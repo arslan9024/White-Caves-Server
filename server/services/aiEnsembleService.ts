@@ -4,6 +4,8 @@
  * All providers use OpenAI-compatible SDK format for consistency
  */
 
+import { LlmMeshRouterService } from '../../../Aegis-Sterling/engines/llm-mesh/llmMesh.service.ts';
+
 const PROVIDERS = {
   groq: {
     name: 'Groq',
@@ -47,9 +49,11 @@ const PROVIDERS = {
 class AIEnsembleService {
   [key: string]: any;
   providers: any;
+  private readonly llmMesh: LlmMeshRouterService;
 
   constructor() {
     this.providers = {};
+    this.llmMesh = new LlmMeshRouterService();
     this.initializeProviders();
   }
 
@@ -146,6 +150,24 @@ class AIEnsembleService {
   }
 
   async generateWithFallback(messages: any, options: Record<string, any> = {}) {
+    const meshResult = await this.llmMesh.complete({
+      task: options.task ?? 'chat',
+      messages,
+      maxTokens: options.maxTokens,
+      temperature: options.temperature,
+      preferredProvider: options.preferredProvider,
+    });
+
+    if (meshResult.ok && meshResult.data) {
+      return {
+        success: true,
+        provider: meshResult.data.provider,
+        model: meshResult.data.model,
+        content: meshResult.data.content,
+        usage: meshResult.data.usage,
+      };
+    }
+
     const sortedProviders = Object.entries(this.providers)
       .filter(([_, p]: any) => p.available)
       .sort((a: any, b: any) => a[1].priority - b[1].priority);
