@@ -87,6 +87,7 @@ export function maskFaultPayload(
   simId: string,
   rawPhone?: string | null,
   extras?: Partial<Omit<MaskedFaultPayload, 'simId' | 'maskedPhone' | 'timestamp'>>,
+  timestampIso: string = '',
 ): MaskedFaultPayload {
   return {
     simId,
@@ -94,6 +95,6 @@ export function maskFaultPayload(
     faultCode: extras?.faultCode,
     requiresRelink: extras?.requiresRelink,
     message: sanitizeFaultMessage(extras?.message),
-    timestamp: new Date().toISOString(),
+    timestamp: timestampIso,
   };
 }
