@@ -439,6 +439,8 @@ model Lead {
   linkedPropertyId    String?   @db.ObjectId
   campaignTrack       String?   // e.g. DH2_TENANCY_RENEWAL
   // AEGIS V6.0 Stage 3-4 Leasing Qualification & WhatsApp State
+  leadType                   String?   // LANDLORD | SELLER
+  marketSegment              String?   // LEASING | SECONDARY | OFF_PLAN
   temperatureStage           String    @default("ICE_COLD") // ICE_COLD | COLD | WARM | HOT
   whatsappDeliveryState      String?   // SENT | DELIVERED | READ_BLUE_TICKS
   tenantQualificationProfile Json?     // { budgetAed, preferredCheques, moveInDate, familySize, nationality, emiratesIdReady }
