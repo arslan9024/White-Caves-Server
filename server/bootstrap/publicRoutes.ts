@@ -16,6 +16,7 @@ import dianaEmailRoutes from '../routes/dianaEmailRoutes.js';
 import { cacheService } from '../services/CacheService.js';
 import { isAuthenticationRequired } from '../config/authenticationPolicy.js';
 import { getLaptopHealthSnapshot } from '../services/system/laptopHealthService.js';
+import { createMdPortalRouter } from '../routes/mdPortal.js';
 
 export function mountPublicRoutes(app: Express): void {
   // Performance timing middleware
@@ -187,6 +188,9 @@ export function mountPublicRoutes(app: Express): void {
 
   // AEGIS V6.0 Captain Workspace & 5-Key Inventory Unlocker
   app.use('/api/captain', createCaptainRouter());
+
+  // AEGIS V6.0 MD Portal Sovereign Hub & Sanctum Telemetry
+  app.use('/api/md', createMdPortalRouter());
 
   // GraphQL compatibility endpoints
   app.use('/graphql', graphqlRoutes);
