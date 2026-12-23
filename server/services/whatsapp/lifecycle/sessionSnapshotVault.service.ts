@@ -5,7 +5,7 @@
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { verifyLocalAuthArtifacts } from './postPairingStabilizer.fp.js';
+import { verifyLocalAuthArtifacts } from './postPairingStabilizer.service.js';
 
 export const DEFAULT_MASTER_AUTH_DIR = '.wwebjs_auth/session-master';
 export const DEFAULT_VERIFIED_SNAPSHOT_DIR = '.wwebjs_auth_backups/session-master-verified';

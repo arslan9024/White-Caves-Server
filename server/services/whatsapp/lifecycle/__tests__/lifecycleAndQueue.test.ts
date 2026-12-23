@@ -17,7 +17,7 @@ import {
   computePostPairingStage,
   READY_STABILITY_WINDOW_MS,
   verifyLocalAuthArtifacts,
-} from '../postPairingStabilizer.fp.js';
+} from '../postPairingStabilizer.service.js';
 import { SessionSnapshotVaultService } from '../sessionSnapshotVault.service.js';
 import {
   SimHydrationQueueService,

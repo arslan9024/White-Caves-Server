@@ -10,7 +10,7 @@ import {
   selectStaleSimsForProbe,
   type SimHeartbeatRecord,
 } from './heartbeatWatchdog.fp.js';
-import { clearScopedLocalAuthLocks, withSimInitMutex } from './localAuthLockGuard.fp.js';
+import { clearScopedLocalAuthLocks, withSimInitMutex } from './localAuthLockGuard.service.js';
 
 export const WATCHDOG_INTERVAL_MS = 30_000;
 

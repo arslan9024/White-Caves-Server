@@ -8,7 +8,7 @@ import {
   HEARTBEAT_STALE_THRESHOLD_MS,
   selectStaleSimsForProbe,
 } from '../heartbeatWatchdog.fp.js';
-import { clearScopedLocalAuthLocks, withSimInitMutex } from '../localAuthLockGuard.fp.js';
+import { clearScopedLocalAuthLocks, withSimInitMutex } from '../localAuthLockGuard.service.js';
 import { FleetFaultOrchestratorService } from '../fleetFaultOrchestrator.service.js';
 
 describe('WhatsApp Fleet Fault Isolation (Server)', () => {
