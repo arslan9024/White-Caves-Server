@@ -93,7 +93,10 @@ export function wireWhatsAppEngineEvents(client: any, ctx: EngineEventWiringCont
       metadata: { failureKind: classified.kind, source: 'auth_failure' },
     }).catch(() => undefined);
     if (!classified.shouldHaltReconnect && ctx.isAutoRestart() && !ctx.isShuttingDown()) {
-      ctx.onAttemptReconnect();
+      void sessionVaultService
+        .restoreFromVaultIfValid(ctx.clientId)
+        .catch(() => undefined)
+        .finally(() => ctx.onAttemptReconnect());
     } else if (classified.shouldHaltReconnect) {
       console.warn(`[WhatsAppEngine:${maskSessionIdForLog(ctx.clientId)}] Fail-fast (${classified.kind}) — halting reconnect loop`);
     }
@@ -122,7 +125,10 @@ export function wireWhatsAppEngineEvents(client: any, ctx: EngineEventWiringCont
       metadata: { failureKind: classified.kind, source: 'disconnected' },
     }).catch(() => undefined);
     if (!classified.shouldHaltReconnect && ctx.isAutoRestart() && !ctx.isShuttingDown()) {
-      ctx.onAttemptReconnect();
+      void sessionVaultService
+        .restoreFromVaultIfValid(ctx.clientId)
+        .catch(() => undefined)
+        .finally(() => ctx.onAttemptReconnect());
     } else if (classified.shouldHaltReconnect) {
       console.warn(`[WhatsAppEngine:${maskSessionIdForLog(ctx.clientId)}] Fail-fast (${classified.kind}) — halting reconnect loop`);
     }
