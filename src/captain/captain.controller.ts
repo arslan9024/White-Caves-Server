@@ -91,11 +91,16 @@ export async function verifyCaptainFiveKeyUnlock(req: Request, res: Response): P
       verified: true,
       payload: {
         propertyId: result.data.propertyId,
+        area: result.data.area,
         unitNumber: result.data.unitNumber,
         clusterName: result.data.cluster,
         clusterNumber: clusterNumber ?? null,
         occupancyStatus: 'UNKNOWN',
+        ownerName: result.data.ownerName,
         ownerMobile: result.data.ownerMobile,
+        dewaPremiseNumber: result.data.dewaPremiseNumber ?? dewaPremiseNo ?? null,
+        municipalityNumber: result.data.municipalityNumber ?? municipalityOrRegNo ?? null,
+        registrationNumber: result.data.registrationNumber ?? municipalityOrRegNo ?? null,
         xpAwarded: 500,
       },
     });
@@ -133,6 +138,7 @@ export async function updateCaptainLeadAvailability(req: Request, res: Response)
     const supervisor = SUPERVISOR_BY_AVAILABILITY[routeKey] ?? null;
 
     res.json({
+      ok: true,
       lead: {
         id: result.data.lead.id,
         status: result.data.lead.status,
