@@ -6,7 +6,7 @@
  */
 
 import { Router, type Request, type Response } from 'express';
-import { authenticate } from '../../middleware/auth.js';
+import authenticate from '../../middleware/auth.js';
 import { ebitdaLedgerService } from '../../services/compliance/ebitdaLedger.service.js';
 import type { EbitdaDivisionFilter } from '../../../shared/contracts/ebitda.types.js';
 

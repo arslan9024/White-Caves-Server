@@ -6,7 +6,7 @@
  * and delegates all arithmetic to ebitdaCalculator.fp.ts.
  */
 
-import { prisma } from '../../db.js';
+import { db as prisma } from '../../db.js';
 import {
   type DepartmentalEbitdaBreakdown,
   type EbitdaDivision,
@@ -64,20 +64,19 @@ export class EbitdaLedgerService {
           status: { in: ['PAID', 'CLEARED', 'PARTIAL'] },
         },
         select: {
-          amountAed: true,
-          vatAmountAed: true,
+          amount: true,
+          vatAmount: true,
           status: true,
-          dealType: true,
+          type: true,
         },
       }),
       prisma.expense.findMany({
         where: {
-          incurredAt: { gte: fromDate, lte: toDate },
+          date: { gte: fromDate, lte: toDate },
         },
         select: {
-          amountAed: true,
+          amount: true,
           category: true,
-          division: true,
         },
       }),
     ]);
@@ -94,11 +93,11 @@ export class EbitdaLedgerService {
     let unclearedPdcFils = 0;
 
     for (const inv of invoices) {
-      const div = normalizeDivision(inv.dealType);
+      const div = normalizeDivision(inv.type);
       if (divisionFilter !== 'ALL' && div !== divisionFilter) continue;
 
-      const grossInclVat = Number(inv.amountAed ?? 0);
-      const explicitVat = Number(inv.vatAmountAed ?? 0);
+      const grossInclVat = Number(inv.amount ?? 0);
+      const explicitVat = Number(inv.vatAmount ?? 0);
       const netExclVatAed =
         explicitVat > 0
           ? fromFils(toFils(grossInclVat) - toFils(explicitVat))
@@ -115,10 +114,10 @@ export class EbitdaLedgerService {
     let interestFils = 0;
 
     for (const exp of expenses) {
-      const div = normalizeDivision(exp.division);
+      const div = normalizeDivision(exp.category);
       if (divisionFilter !== 'ALL' && div !== divisionFilter) continue;
 
-      const amtFils = toFils(Number(exp.amountAed ?? 0));
+      const amtFils = toFils(Number(exp.amount ?? 0));
       const cat = (exp.category ?? '').toUpperCase();
 
       if (DEPRECIATION_CATEGORIES.has(cat)) {

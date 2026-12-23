@@ -24,6 +24,7 @@ import auditRoutes from './audit.js';
 import agentsRoutes from './agents.js';
 import transactionsRoutes from './transactions.js';
 import financeRoutes from './finance.js';
+import ebitdaRoutes from './finance/ebitda.routes.js';
 import tenantsRoutes from './tenants.js';
 import communicationsRoutes from './communications.js';
 import reportingRoutes from './reporting.js';
@@ -165,6 +166,7 @@ export function mountDomainRoutes(app: Express): void {
 
   // Finance API (Theodora - Finance Director)
   app.use('/api/finance', financeRoutes);
+  app.use('/api/finance', ebitdaRoutes);
 
   // Tenants API (Daisy - Leasing Manager)
   app.use('/api/tenants', tenantsRoutes);
