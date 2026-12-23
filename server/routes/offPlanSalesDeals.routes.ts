@@ -41,12 +41,12 @@ export function createOffPlanSalesDealsRouter(): Router {
 
   router.use(authenticateToken);
 
-  router.get('/', requireRole([...READ_ROLES]), (_req: Request, res: Response) => {
+  router.get('/', requireRole(...READ_ROLES), (_req: Request, res: Response) => {
     res.setHeader('X-Data-Classification', 'INTERNAL');
     res.json({ ok: true, deals: Array.from(OFF_PLAN_DEALS_STORE.values()) });
   });
 
-  router.post('/', requireRole([...WRITE_ROLES]), (req: Request, res: Response) => {
+  router.post('/', requireRole(...WRITE_ROLES), (req: Request, res: Response) => {
     res.setHeader('X-Data-Classification', 'INTERNAL');
     const body = req.body as Partial<OffPlanSaleDealDto>;
     if (!body.developerName || !body.projectName || !body.unitNumber || !body.agreedPriceAed) {
@@ -73,11 +73,12 @@ export function createOffPlanSalesDealsRouter(): Router {
     res.status(201).json({ ok: true, deal });
   });
 
-  router.post('/:id/transition', requireRole([...WRITE_ROLES]), (req: Request, res: Response) => {
+  router.post('/:id/transition', requireRole(...WRITE_ROLES), (req: Request, res: Response) => {
     res.setHeader('X-Data-Classification', 'INTERNAL');
-    const deal = OFF_PLAN_DEALS_STORE.get(req.params.id);
+    const dealId = String(req.params.id);
+    const deal = OFF_PLAN_DEALS_STORE.get(dealId);
     if (!deal) {
-      res.status(404).json({ ok: false, error: `Off-plan deal ${req.params.id} not found.` });
+      res.status(404).json({ ok: false, error: `Off-plan deal ${dealId} not found.` });
       return;
     }
     const targetStage = (req.body as { targetStage?: OffPlanSaleStage }).targetStage;
