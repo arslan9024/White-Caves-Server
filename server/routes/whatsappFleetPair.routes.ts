@@ -43,6 +43,7 @@ import { isSimUnderReview } from '../services/whatsapp/fleet/fleetTelemetryPaylo
 import { buildCurrentFleetEntries } from './whatsappFleetControl.fp.js';
 import { pairingSingleFlightService } from '../services/whatsapp/pairingSingleFlight.service.js';
 import { createWhatsappFleetLifecycleRouter } from './whatsappFleetLifecycle.routes.js';
+import { toE164Digits } from './whatsappFleetPair.fp.js';
 
 const fleetPairingService = new FleetPairingService();
 
@@ -126,13 +127,6 @@ export function createWhatsappFleetPairRouter(
     );
     const dynamicSimId = matchedAccount?.id || canonicalSimId;
 
-    const toE164Digits = (val?: string): string | undefined => {
-      if (!val) return undefined;
-      const d = normalizePhoneDigits(val);
-      if (d.startsWith('0') && d.length === 10) return `971${d.slice(1)}`;
-      return d.length >= 8 ? d : undefined;
-    };
-
     const resolvedPhone =
       toE164Digits(rawBodyDigits.length >= 8 ? rawBodyDigits : undefined) ||
       toE164Digits(matchedAccount?.phoneNumber) ||
@@ -210,7 +204,7 @@ export function createWhatsappFleetPairRouter(
                 displayName: registered.maskedMsisdn,
                 phoneNumber: digits,
                 role: registered.simIndex === 0 ? 'master' : 'servant',
-                simTier: registered.simIndex === 0 ? 'MASTER' : 'SERVANT',
+                simTier: registered.simIndex === 0 ? 'PRIMARY_MASTER_CLOSER' : 'HUNTER_OUTREACH',
                 hourlyLimit: registered.simIndex === 0 ? 40 : 20,
               });
               lindaMultiSimPool.clearSimErrorCooldown(registered.simId);

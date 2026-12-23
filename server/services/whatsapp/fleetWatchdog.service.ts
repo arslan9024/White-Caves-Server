@@ -51,7 +51,7 @@ export class FleetWatchdogService {
   public getVaultStatusReport(sims: readonly WatchdogSimRecord[]) {
     return sims.map((sim) => {
       const probation = computeProbationQuota(sim.pairedAtIso);
-      const snapshots = this.vaultService.listSnapshots(sim.simId);
+      const snapshots = (this.vaultService as { listSnapshots?: (id: string) => Array<{ createdAtIso?: string }> }).listSnapshots?.(sim.simId) ?? [];
       const latest = snapshots[0] ?? null;
       return {
         simId: sim.simId,

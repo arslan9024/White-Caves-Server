@@ -4,8 +4,9 @@
  * All providers use OpenAI-compatible SDK format for consistency
  */
 
-import { LlmMeshRouterService } from '../../../Aegis-Sterling/engines/llm-mesh/llmMesh.service.ts';
-import { AI_ENSEMBLE_PROVIDERS as PROVIDERS } from './aiEnsemble.constants.ts';
+import { LlmMeshRouterService } from '../../../Aegis-Sterling/engines/llm-mesh/llmMesh.service.js';
+import { AI_ENSEMBLE_PROVIDERS as PROVIDERS } from './aiEnsemble.constants.js';
+import { callAiEnsembleProvider } from './aiEnsembleProvider.fp.js';
 
 
 class AIEnsembleService {
@@ -59,56 +60,7 @@ class AIEnsembleService {
     if (!provider || !provider.available) {
       throw new Error(`Provider ${providerId} not available`);
     }
-
-    const { maxTokens = provider.maxTokens, temperature = 0.7 } = options;
-
-    try {
-      const response = await fetch(`${provider.baseUrl}/chat/completions`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${provider.apiKey}`,
-          'Content-Type': 'application/json',
-          ...(providerId === 'openrouter' && {
-            'HTTP-Referer': 'https://whitecaves.realestate',
-            'X-Title': 'White Caves Real Estate',
-          }),
-        },
-        body: JSON.stringify({
-          model: provider.model,
-          messages,
-          max_tokens: maxTokens,
-          temperature,
-        }),
-        signal: AbortSignal.timeout(60000),
-      });
-
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        const apiError: any = new Error(data.error?.message || `HTTP ${response.status}`);
-        apiError.responseData = data;
-        throw apiError;
-      }
-
-      provider.successCount++;
-      return {
-        success: true,
-        provider: provider.name,
-        model: provider.model,
-        content: data.choices[0].message.content,
-        usage: data.usage || {},
-      };
-    } catch (error: any) {
-      provider.failureCount++;
-      provider.lastError = error.message;
-
-      console.error(`❌ ${provider.name} error:`, error.responseData || error.message);
-
-      return {
-        success: false,
-        provider: provider.name,
-        error: error.message,
-      };
-    }
+    return callAiEnsembleProvider(String(providerId), provider, messages, options);
   }
 
   async generateWithFallback(messages: any, options: Record<string, any> = {}) {

@@ -27,46 +27,15 @@ import {
   probeFleetHeartbeatsBounded,
 } from './sessionHeartbeat.fp.js';
 import { whatsAppFleetPersistenceService } from './WhatsAppFleetPersistenceService.js';
+import type {
+  WatchdogSimEntry,
+  VaultRollbackEvent,
+  WatchdogDeps,
+  SimAttemptState,
+} from './FleetAutoHealWatchdog.types.js';
+import { MAX_RETAINED_SNAPSHOTS, PROBE_TIMEOUT_MS } from './FleetAutoHealWatchdog.constants.js';
 
-export interface WatchdogSimEntry {
-  simId: string;
-  role?: string;
-  tier?: string;
-  isPrimary?: boolean;
-  status: string;
-  underReview?: boolean;
-  pairingCode?: string | null;
-}
-
-export interface VaultRollbackEvent {
-  simId: string;
-  rolledBackFrom: string[];
-  restoredSnapshot: string | null;
-  timestamp: string;
-}
-
-export interface WatchdogDeps {
-  sessionsRoot: string;
-  backupsRoot: string;
-  getFleetEntries: () => WatchdogSimEntry[];
-  reconnectSim: (simId: string, useBackup: boolean) => Promise<{ status: string; pairingCode?: string | null }>;
-  probeSimHeartbeat?: (simId: string) => Promise<boolean>;
-  onSimStaleHeartbeat?: (simId: string) => void;
-  onVaultRollback?: (event: VaultRollbackEvent) => void;
-  onLog?: (msg: string) => void;
-}
-
-interface SimAttemptState {
-  lastStatus: string;
-  lastAttemptMs?: number;
-  attemptCount: number;
-  dailyPairingCount: number;
-  dailyResetDay: string;
-  lastSnapshotAtMs?: number;
-}
-
-const MAX_RETAINED_SNAPSHOTS = 3;
-const PROBE_TIMEOUT_MS = 5_000;
+export type { WatchdogSimEntry, VaultRollbackEvent, WatchdogDeps };
 
 export class FleetAutoHealWatchdog {
   private readonly state = new Map<string, SimAttemptState>();

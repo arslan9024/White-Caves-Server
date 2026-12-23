@@ -61,7 +61,7 @@ export function createWhatsappFleetLifecycleRouter(
       await fs.access(sessionDir);
       sessionExists = true;
     } catch {
-      sessionExists = entry?.status === 'CONNECTED' || entry?.status === 'READY';
+      sessionExists = entry?.status === 'READY';
     }
 
     const handshakeStatus = pairingHandshakeService.getPairingStatus(canonicalSimId);

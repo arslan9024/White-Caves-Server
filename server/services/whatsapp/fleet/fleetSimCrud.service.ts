@@ -18,23 +18,10 @@ import { CANONICAL_AUTH_ROOT_DIR, CANONICAL_BACKUPS_ROOT_DIR, MASTER_ALIASES_LOW
 import { fleetTelemetryBroadcaster } from './fleetTelemetryBroadcaster.service.js';
 import { isSimUnderReview, maskPhoneLast4, resolveEffectiveSimStatus, type FleetSimHealthEntry } from './fleetTelemetryPayload.fp.js';
 import { findDuplicateFleetSim, isValidFleetRole, isValidPacingProfile, normalizeAndValidateE164, resolveHourlyLimit, resolvePoolRole, resolveSimTier, type FleetSimInput, type FleetSimRole, type FleetSimUpdateInput } from './fleetSimCrud.fp.js';
+import type { FleetCrudResult, FleetCrudPathOptions } from './fleetSimCrud.types.js';
+import { RESERVED_UNDER_REVIEW_BOOTSTRAP_INDEX } from './fleetSimCrud.constants.js';
 
-export interface FleetCrudResult<T = PoolAccountConfig> {
-  ok: boolean;
-  statusCode: number;
-  data?: T;
-  teardownPerformed?: boolean;
-  error?: string;
-  code?: string;
-}
-
-export interface FleetCrudPathOptions {
-  authRoot?: string;
-  backupsRoot?: string;
-  configPath?: string;
-}
-
-const RESERVED_UNDER_REVIEW_BOOTSTRAP_INDEX = 11;
+export type { FleetCrudResult, FleetCrudPathOptions };
 
 class FleetSimCrudService {
   private getAuthRoot(opts?: FleetCrudPathOptions): string {
