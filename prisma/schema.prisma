@@ -225,6 +225,8 @@ model Property {
   areaSqFt    Int?     // Explicit leasing alias for sqft
   location    String
   area        String?
+  dubaiAreaId String?    @db.ObjectId
+  dubaiArea   DubaiArea? @relation(fields: [dubaiAreaId], references: [id])
   community   String?  // Public community name (e.g. "DAMAC Hills 2")
   subCommunity String? // Public sub-community / cluster (e.g. "Camelia")
   annualRentAed Float? // Annual rent in AED
@@ -426,6 +428,10 @@ model Lead {
   legacyYear          Int?      // 2021-2026 historical contact year
   isPastClient        Boolean   @default(false)
   community           String?   // e.g. DAMAC_HILLS_2
+  dubaiAreaId         String?   @db.ObjectId
+  dubaiArea           DubaiArea? @relation(fields: [dubaiAreaId], references: [id])
+  countryId           String?   @db.ObjectId
+  country             Country?  @relation(fields: [countryId], references: [id])
   assignedAgent       String?   // DAISY, MARY, CLARA, LINDA, NINA, JEN_WANG
   lockStatus          String    @default("UNLOCKED") // UNLOCKED, LOCKED, SHARED_LEASING
   leaseEndDate        DateTime?
@@ -3733,6 +3739,7 @@ model Country {
   sortOrder Int       @default(100)
   isActive  Boolean   @default(true)
   emirates  Emirate[]
+  leads     Lead[]
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
 
@@ -3767,6 +3774,8 @@ model DubaiArea {
   isActive   Boolean  @default(true)
   isPriority Boolean  @default(false)
   sortOrder  Int      @default(100)
+  properties Property[]
+  leads      Lead[]
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
