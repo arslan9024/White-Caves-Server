@@ -3,6 +3,7 @@
  */
 
 import type { Request, Response, NextFunction } from 'express';
+import { DATA_CLASSIFICATION_HEADER } from '../../src/middleware/dataClassification.js';
 
 export type HrOfferAccessLevel = 'read' | 'write' | 'approve';
 
@@ -18,7 +19,7 @@ function getAllowedRoles(level: HrOfferAccessLevel): Set<string> {
 
 export function requireHrOfferAccess(level: HrOfferAccessLevel = 'read') {
   return (req: Request, res: Response, next: NextFunction): void => {
-    res.setHeader('X-Data-Classification', 'CONFIDENTIAL');
+    res.setHeader(DATA_CLASSIFICATION_HEADER, 'CONFIDENTIAL');
 
     const user = (req as Request & { user?: { id?: string; role?: string } }).user;
     const role = (user?.role || '').toString().trim().toLowerCase();

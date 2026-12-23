@@ -8,12 +8,13 @@ import { Router, type Request, type Response } from 'express';
 import { asyncHandler } from '../middleware/errorHandler.js';
 import { requireRole } from '../middleware/rbac.js';
 import { leadDedupeReviewService } from '../services/leads/leadDedupeReview.service.js';
+import { DATA_CLASSIFICATION_HEADER } from '../../src/middleware/dataClassification.js';
 
 const router = Router();
 const OBJECT_ID_RE = /^[a-fA-F0-9]{24}$/;
 
 function setConfidentialHeader(res: Response): void {
-  res.setHeader('X-Data-Classification', 'CONFIDENTIAL');
+  res.setHeader(DATA_CLASSIFICATION_HEADER, 'CONFIDENTIAL');
 }
 
 function getActorId(req: Request): string {
