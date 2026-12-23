@@ -58,6 +58,7 @@ import maryRoutes from './mary.js';
 import savedSearchesRoutes from './saved-searches.js';
 import viewingsRoutes from './viewings.js';
 import offersRoutes from './offers.js';
+import captainRoutes from './captain.js';
 import leasesRoutes from './leases.js';
 import maintenanceRoutes from './maintenance.js';
 import campaignsRoutes from './campaigns.js';
@@ -246,6 +247,7 @@ export function mountDomainRoutes(app: Express): void {
 
   // Offers API (buyer offers on properties)
   app.use('/api/offers', offersRoutes);
+  app.use('/api/captain', captainRoutes);
 
   // Leases API (lease management for landlords, tenants, leasing agents)
   app.use('/api/leases', leasesRoutes);

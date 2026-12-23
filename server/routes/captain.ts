@@ -1,101 +1,95 @@
 import { Router, Request, Response } from 'express';
-import type { PrismaClient } from '@prisma/client';
-import { CaptainService } from '../services/captain/captain.service.js';
-import type { CaptainLeadAvailability } from '../services/captain/captainFiveKey.fp.js';
+import { PrismaCaptainRepository } from '../../src/captain/captain.repository.js';
+import { CaptainPortalService } from '../../src/captain/captain.service.js';
+import type { CaptainLeadStatus, CaptainOwnerResult } from '../../src/captain/captain.types.js';
 
-const CAPTAIN_ALLOWED_ROLES = new Set([
-  'CAPTAIN',
-  'ACTING_CAPTAIN',
-  'SQUAD_CAPTAIN',
-  'ADMIN',
-  'MD',
-  'ROLE_MD_FLOOR13',
-]);
+const router = Router();
+const captainService = new CaptainPortalService(new PrismaCaptainRepository());
 
-type AuthRequest = Request & { user?: { id?: string; role?: string } };
-
-function requireCaptainRole(req: AuthRequest, res: Response): string | null {
-  const userId = req.user?.id;
-  const role = req.user?.role ?? '';
-  if (!userId) {
-    res.status(401).json({ error: 'UNAUTHORIZED' });
-    return null;
-  }
-  if (!CAPTAIN_ALLOWED_ROLES.has(role)) {
-    res.status(403).json({ error: 'FORBIDDEN_CAPTAIN_ROLE' });
-    return null;
-  }
-  return userId;
-}
-
-export function createCaptainRouter(prisma: PrismaClient): Router {
-  const router = Router();
-  const service = new CaptainService(prisma);
-
-  router.post('/verify-unlock', async (req: AuthRequest, res: Response) => {
-    const userId = requireCaptainRole(req, res);
-    if (!userId) return;
-
-    const result = await service.verifyAndUnlock(userId, req.ip ?? 'unknown', {
-      dewaPremiseNo: String(req.body?.dewaPremiseNo ?? ''),
-      unitNumber: String(req.body?.unitNumber ?? ''),
-      clusterName: String(req.body?.clusterName ?? ''),
-      clusterNumber: String(req.body?.clusterNumber ?? ''),
-      municipalityOrRegNo: String(req.body?.municipalityOrRegNo ?? ''),
+router.get('/owner-lookup', async (req: Request, res: Response) => {
+  try {
+    const result = await captainService.lookupOwner({
+      area: typeof req.query.area === 'string' ? req.query.area : undefined,
+      cluster: typeof req.query.cluster === 'string' ? req.query.cluster : undefined,
+      unitNumber: typeof req.query.unitNumber === 'string' ? req.query.unitNumber : undefined,
+      dewaPremiseNumber:
+        typeof req.query.dewaPremiseNumber === 'string' ? req.query.dewaPremiseNumber : undefined,
+      municipalityNumber:
+        typeof req.query.municipalityNumber === 'string' ? req.query.municipalityNumber : undefined,
+      registrationNumber:
+        typeof req.query.registrationNumber === 'string' ? req.query.registrationNumber : undefined,
     });
-
-    return res.status(result.status).json(result.body);
-  });
-
-  router.patch('/leads/:id/availability', async (req: AuthRequest, res: Response) => {
-    const userId = requireCaptainRole(req, res);
-    if (!userId) return;
-
-    const availability = String(req.body?.availability ?? '') as CaptainLeadAvailability;
-    const valid = new Set([
-      'AVAILABLE_FOR_RENT',
-      'AVAILABLE_FOR_SALE',
-      'BOTH',
-      'NOT_AVAILABLE',
-      'VACANT',
-      'AVAILABLE_IN_FUTURE',
-    ]);
-    if (!valid.has(availability)) {
-      return res.status(400).json({ error: 'INVALID_AVAILABILITY' });
+    if (!result.ok) {
+      res.status(404).json(result);
+      return;
     }
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ ok: false, status: 'ERROR', error: String(err) });
+  }
+});
 
-    const result = await service.updateLeadAvailability(userId, String(req.params.id), availability, {
-      askingRentAed: typeof req.body?.askingRentAed === 'number' ? req.body.askingRentAed : undefined,
-      chequeTerms: typeof req.body?.chequeTerms === 'string' ? req.body.chequeTerms : undefined,
-      askingSalePriceAed: typeof req.body?.askingSalePriceAed === 'number' ? req.body.askingSalePriceAed : undefined,
-      notes: typeof req.body?.notes === 'string' ? req.body.notes : undefined,
-    });
-    return res.status(200).json(result);
-  });
+router.post('/leads/claim', async (req: Request, res: Response) => {
+  try {
+    const { owner, assignedTo } = req.body as {
+      owner?: CaptainOwnerResult;
+      assignedTo?: string;
+    };
+    if (!owner || !owner.propertyId) {
+      res.status(400).json({ ok: false, status: 'VALIDATION_ERROR', error: 'Owner payload required.' });
+      return;
+    }
+    const result = await captainService.claimLead(owner, assignedTo ?? 'Mr. Jerry');
+    res.status(201).json(result);
+  } catch (err) {
+    res.status(500).json({ ok: false, status: 'ERROR', error: String(err) });
+  }
+});
 
-  router.get('/dashboard', async (req: AuthRequest, res: Response) => {
-    const userId = requireCaptainRole(req, res);
-    if (!userId) return;
+router.get('/leads', async (req: Request, res: Response) => {
+  try {
+    const assignedTo =
+      typeof req.query.assignedTo === 'string' && req.query.assignedTo.trim()
+        ? req.query.assignedTo.trim()
+        : 'Mr. Jerry';
+    const result = await captainService.getMyLeads(assignedTo);
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ ok: false, status: 'ERROR', error: String(err) });
+  }
+});
 
-    const data = await service.getDashboard(userId);
-    return res.status(200).json(data);
-  });
+router.patch('/leads/:id/status', async (req: Request, res: Response) => {
+  try {
+    const { status } = req.body as { status?: CaptainLeadStatus };
+    if (!status) {
+      res.status(400).json({ ok: false, status: 'VALIDATION_ERROR', error: 'Status is required.' });
+      return;
+    }
+    const result = await captainService.updateLeadStatus(String(req.params.id), status);
+    if (!result.ok) {
+      res.status(404).json(result);
+      return;
+    }
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ ok: false, status: 'ERROR', error: String(err) });
+  }
+});
 
-  router.patch('/profile', async (req: AuthRequest, res: Response) => {
-    const userId = requireCaptainRole(req, res);
-    if (!userId) return;
+router.get('/inventory', async (req: Request, res: Response) => {
+  try {
+    const rawType = typeof req.query.type === 'string' ? req.query.type.toUpperCase() : 'RENT';
+    const purpose: 'RENT' | 'SALE' = rawType === 'SALE' ? 'SALE' : 'RENT';
+    const result = await captainService.getInventory(purpose);
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ ok: false, status: 'ERROR', error: String(err) });
+  }
+});
 
-    const data = await service.updateProfile(userId, {
-      name: typeof req.body?.name === 'string' ? req.body.name : undefined,
-      whatsappContact: typeof req.body?.whatsappContact === 'string' ? req.body.whatsappContact : undefined,
-      bio: typeof req.body?.bio === 'string' ? req.body.bio : undefined,
-      activeClusters: Array.isArray(req.body?.activeClusters)
-        ? req.body.activeClusters.map(String)
-        : undefined,
-    });
-
-    return res.status(200).json(data);
-  });
-
+export function createCaptainRouter() {
   return router;
 }
+
+export default router;
