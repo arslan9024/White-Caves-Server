@@ -15,9 +15,8 @@ import {
   KYC_PDF_METADATA, PDF_MAGIC_HEADER, PDF_MIME_TYPE, STAGE_NUMBER_BY_STAGE, TRUSTEE_OFFICE_EMAIL,
 } from '../../../shared/contracts/secondarySales.constants';
 import type {
-  KycPartyRole, MergedKycPdfEvidence, PartyContactDetails, PdfDocumentEvidence,
-  SecondarySaleChecklistDocs, SecondarySaleDealDto, SecondarySaleStage, Stage7FinanceSummary,
-  TrusteeDispatchPacket, TrusteeGateEvaluation,
+  KycPartyRole, MergedKycPdfEvidence, PdfDocumentEvidence,
+  SecondarySaleDealDto, SecondarySaleStage, TrusteeDispatchPacket,
 } from '../../../shared/contracts/secondarySales.types';
 import { isValidDirectMergedKycPdf, validatePdfUploadBytes } from '../dld/kycPdfMerger.fp';
 import { KycPdfMergeError } from '../dld/kycPdfMerger.types';
@@ -28,45 +27,13 @@ import { secondarySaleRepository, type SecondarySaleListFilter, type SecondarySa
 import { buildSecondarySaleVatInvoiceNumber, calculateSecondarySaleCommissionAndVat, evaluateStage7Clearance } from './secondarySalesFinance.fp';
 import { assertDealMutableSecondarySale, validateSecondarySaleTransition } from './secondarySalesPipeline.fp';
 import { buildTrusteeDispatchPacket, type RawSecondarySaleDealRecord, toSecondarySaleDealDto } from './trusteeDispatchPacket.fp';
+import {
+  type ChecklistPatchRequest, CLAIMABLE_DISPATCH_STATUSES, type ClearFinanceRequest, type CreateDealRequest,
+  DOC_FIELD_BY_ITEM, DOC_FIELD_BY_ROLE, MERGED_KYC_ITEMS, type OrchestratorDependencies,
+  type ScheduleTrusteeRequest, SecondarySalesDomainError, type UploadedBinaryFile,
+} from './secondarySalesOrchestrator.types';
 
-export class SecondarySalesDomainError extends Error {
-  constructor(
-    readonly statusCode: 400 | 404 | 409 | 422, readonly code: string, message: string,
-    readonly blockingErrors: readonly string[] = [], readonly gateEvaluation?: TrusteeGateEvaluation,
-    readonly financeSummary?: Stage7FinanceSummary,
-  ) { super(message); this.name = 'SecondarySalesDomainError'; }
-}
-
-export interface CreateDealRequest {
-  readonly title: string; readonly location: string; readonly businessActivity?: string; readonly salePriceAed: number;
-  readonly commissionRatePct?: number; readonly propertyId?: string | null; readonly leadId?: string | null;
-  readonly seller?: PartyContactDetails | null; readonly buyer?: PartyContactDetails | null;
-  readonly hasPowerOfAttorney?: boolean; readonly requiresValuationReport?: boolean;
-}
-export interface ChecklistPatchRequest {
-  readonly seller?: PartyContactDetails | null; readonly buyer?: PartyContactDetails | null; readonly poaHolder?: PartyContactDetails | null;
-  readonly hasPowerOfAttorney?: boolean; readonly poaAttested?: boolean; readonly requiresValuationReport?: boolean;
-  readonly contractFActivated?: boolean; readonly contractFReference?: string | null;
-  readonly proposedAppointmentDateIso?: string | null; readonly trusteeCenterName?: string | null; readonly [key: string]: unknown;
-}
-export interface UploadedBinaryFile { readonly originalname: string; readonly mimetype: string; readonly buffer: Uint8Array; }
-export interface ClearFinanceRequest {
-  readonly commissionRatePct?: number; readonly vatInvoiceNumber?: string | null; readonly vatCleared?: boolean; readonly commissionCleared?: boolean;
-}
-export interface ScheduleTrusteeRequest { readonly proposedAppointmentDateIso?: string; readonly trusteeCenterName?: string; }
-export interface OrchestratorDependencies {
-  readonly repository?: SecondarySaleRepositoryService; readonly kycMerger?: KycPdfMergerService;
-  readonly sendEmailFn?: (options: EmailOptions) => Promise<EmailResult>; readonly uploadsDir?: string;
-}
-const DOC_FIELD_BY_ITEM: Readonly<Record<number, keyof SecondarySaleChecklistDocs>> = {
-  1: 'titleDeedPdf', 2: 'developerNocPdf', 3: 'contractFPdf', 4: 'sellerMergedKycPdf',
-  5: 'buyerMergedKycPdf', 7: 'attestedPoaPdf', 8: 'poaHolderMergedKycPdf', 9: 'valuationReportPdf',
-};
-const MERGED_KYC_ITEMS = new Set<number>([4, 5, 8]);
-const DOC_FIELD_BY_ROLE: Readonly<Record<KycPartyRole, keyof SecondarySaleChecklistDocs>> = {
-  SELLER: 'sellerMergedKycPdf', BUYER: 'buyerMergedKycPdf', POA_HOLDER: 'poaHolderMergedKycPdf',
-};
-const CLAIMABLE_DISPATCH_STATUSES = ['PENDING', 'FAILED'] as const;
+export * from './secondarySalesOrchestrator.types';
 function findSpoofedKeys(value: unknown, found: Set<string> = new Set()): string[] {
   if (!value || typeof value !== 'object') return Array.from(found);
   if (Array.isArray(value)) { value.forEach((item) => findSpoofedKeys(item, found)); return Array.from(found); }
