@@ -7,6 +7,11 @@ import {
   type LiveSessionInput,
   type PersistedSimInput,
 } from './fleetState.fp.js';
+import {
+  FleetFaultOrchestratorService,
+  type RecoverSimResult,
+} from './faults/fleetFaultOrchestrator.service.js';
+import type { WhatsAppFaultCode } from './faults/faultTaxonomy.fp.js';
 
 export interface FleetSnapshotPayload {
   sims: FleetSimEntity[];
@@ -29,8 +34,43 @@ export class WhatsAppFleetOrchestrator {
   private registryMap = new Map<string, FleetSimEntity>();
   private readonly simToSession = new Map<string, string>();
   private readonly sessionToSim = new Map<string, string>();
+  public readonly faultOrchestrator: FleetFaultOrchestratorService;
 
-  constructor(private readonly broadcaster?: FleetSocketBroadcaster) {}
+  constructor(
+    private readonly broadcaster?: FleetSocketBroadcaster,
+    relaunchClient: (simId: string) => Promise<void> = async () => {},
+  ) {
+    this.faultOrchestrator = new FleetFaultOrchestratorService({
+      relaunchClient,
+      emitSocket: (event, payload) => this.broadcaster?.emit(event, payload),
+      getSimsMap: () => {
+        const map = new Map<string, { simId: string; lastHeartbeatMs: number | null; status?: string }>();
+        for (const [id, sim] of this.registryMap.entries()) {
+          map.set(id, {
+            simId: id,
+            lastHeartbeatMs: sim.lastHeartbeatAt ?? null,
+            status: sim.status,
+          });
+        }
+        return map;
+      },
+    });
+  }
+
+  public async handleSessionDisconnect(
+    simId: string,
+    reason: string | number,
+    err?: Error,
+  ): Promise<RecoverSimResult> {
+    return this.faultOrchestrator.handleDisconnect(simId, reason, err);
+  }
+
+  public async recoverSim(
+    simId: string,
+    faultCode: WhatsAppFaultCode,
+  ): Promise<RecoverSimResult> {
+    return this.faultOrchestrator.recoverSim(simId, faultCode);
+  }
 
   public bindPairingLock(
     simId: string,

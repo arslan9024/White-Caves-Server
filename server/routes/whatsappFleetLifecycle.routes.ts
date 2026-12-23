@@ -6,6 +6,8 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { Router, type Request, type Response } from 'express';
+import { FleetFaultOrchestratorService } from '../services/whatsapp/faults/fleetFaultOrchestrator.service.js';
+import type { WhatsAppFaultCode } from '../services/whatsapp/faults/faultTaxonomy.fp.js';
 import {
   formatCanonicalSimId,
   isDoublePrefixedSessionId,
@@ -165,6 +167,38 @@ export function createWhatsappFleetLifecycleRouter(
       success: true,
       simId: canonicalSimId,
       status: 'NEEDS_PAIRING',
+    });
+  });
+
+  /**
+   * POST /api/whatsapp/fleet/sims/:simId/recover
+   * Trigger fault-specific recovery (LOCK_CONFLICT, STALE_HEARTBEAT, BROWSER_CRASH, SESSION_INVALIDATED).
+   */
+  router.post('/sims/:simId/recover', async (req: Request, res: Response) => {
+    const canonicalSimId = resolveSimIdParam(String(req.params.simId ?? ''));
+    if (!canonicalSimId) {
+      res.status(400).json({ success: false, error: 'Invalid SIM identifier' });
+      return;
+    }
+
+    const faultCode = (req.body?.faultCode as WhatsAppFaultCode | undefined) ?? 'LOCK_CONFLICT';
+    const io = getSocketServer()?.getIO() as { emit?: (event: string, data: unknown) => void } | null;
+
+    const orchestrator = new FleetFaultOrchestratorService({
+      authRootDir: opts.authRoot,
+      relaunchClient: async (id) => {
+        await lindaMultiSimPool.disconnectAccount?.(id);
+      },
+      emitSocket: (event, payload) => io?.emit?.(event, payload),
+    });
+
+    const result = await orchestrator.recoverSim(canonicalSimId, faultCode);
+    res.status(result.ok ? 200 : 500).json({
+      success: result.ok,
+      simId: canonicalSimId,
+      faultCode: result.faultCode,
+      status: result.status,
+      error: result.error,
     });
   });
 
