@@ -88,7 +88,7 @@ router.get('/inventory', async (req: Request, res: Response) => {
   }
 });
 
-export function createCaptainRouter() {
+export function createCaptainRouter(_repo?: unknown) {
   return router;
 }
 

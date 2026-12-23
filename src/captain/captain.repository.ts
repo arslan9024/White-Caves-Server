@@ -74,7 +74,7 @@ export class PrismaCaptainRepository implements CaptainRepository {
       dewaPremiseNumber: property.dewaPremiseNumber ?? property.dewaPremiseNo ?? null,
       municipalityNumber: property.municipalityNumber ?? property.municipalityNo ?? null,
       registrationNumber: property.registrationNo ?? null,
-      ownerName: property.landlord?.name ?? 'Property Owner',
+      ownerName: property.landlord?.fullName ?? 'Property Owner',
       ownerMobile: property.landlord?.phone ?? null,
       ownerEmail: property.landlord?.email ?? null,
     };
@@ -198,7 +198,7 @@ export class PrismaCaptainRepository implements CaptainRepository {
       area: prop.area ?? prop.community ?? '',
       cluster: prop.cluster ?? prop.subCommunity ?? prop.clusterName ?? '',
       unitNumber: prop.unitNumber ?? prop.unitDoorNotation ?? '',
-      ownerName: prop.landlord?.name ?? 'Property Owner',
+      ownerName: prop.landlord?.fullName ?? 'Property Owner',
       ownerMobile: prop.landlord?.phone ?? null,
       purpose,
       status: prop.status,
