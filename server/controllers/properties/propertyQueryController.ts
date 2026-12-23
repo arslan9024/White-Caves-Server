@@ -41,6 +41,7 @@ export async function listProperties(req: Request, res: Response): Promise<void>
     sortBy = 'createdAt',
     sortOrder = 'desc',
     area,
+    areaId,
     furnishing,
     handoverStage,
     permitStatus,
@@ -62,6 +63,7 @@ export async function listProperties(req: Request, res: Response): Promise<void>
   if (status && status !== 'all') where.status = status as string;
   if (type && type !== 'all') where.type = type as string;
   if (area) where.area = area as string;
+  if (areaId && areaId !== 'all') where.dubaiAreaId = areaId.trim();
   if (location && location !== 'All Locations') {
     where.location = { contains: location as string, mode: 'insensitive' };
   }

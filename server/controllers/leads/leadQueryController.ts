@@ -27,6 +27,7 @@ export async function listLeads(req: RouteRequest, res: Response): Promise<void>
     minScore,
     maxScore,
     assignedTo,
+    areaId,
   } = req.query as Record<string, string | undefined>;
 
   const {
@@ -63,6 +64,9 @@ export async function listLeads(req: RouteRequest, res: Response): Promise<void>
   }
   if (assignedTo) {
     where.assignedToId = assignedTo as string;
+  }
+  if (areaId && areaId !== 'all') {
+    where.dubaiAreaId = areaId.trim();
   }
 
   const ownerFilter = (req as any).ownershipFilter ?? {};
