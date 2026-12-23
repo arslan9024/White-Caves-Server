@@ -12,6 +12,11 @@ import {
   probeWaWebMountWithFallback,
   type PuppeteerPageLike,
 } from '../FleetBrowserLauncher.js';
+import { buildHardenedPuppeteerOptions } from '../lifecycle/puppeteerLaunchConfig.fp.js';
+import {
+  MASTER_SESSION_KEY,
+  simHydrationQueueService,
+} from '../lifecycle/simHydrationQueue.service.js';
 
 export interface WhatsAppInitOptions {
   clientId: string;
@@ -105,6 +110,22 @@ export async function initializeWhatsAppClient(
 
   const executablePath = resolvePuppeteerExecutablePath();
   const customWaWebVersionUrl = (process.env.LINDA_WA_WEB_VERSION_URL || '').trim();
+  const hardenedPuppeteer = buildHardenedPuppeteerOptions({
+    executablePath,
+    headless: config.headless,
+  });
+  const extraArgs = [
+    '--disable-accelerated-2d-canvas',
+    '--disable-software-rasterizer',
+    '--disable-infobars',
+    ...(process.platform !== 'win32' ? ['--no-zygote'] : []),
+    '--disable-extensions',
+    '--disable-breakpad',
+    '--password-store=basic',
+    '--use-mock-keychain',
+    '--js-flags=--max-old-space-size=512',
+    '--disable-blink-features=AutomationControlled',
+  ];
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const clientOptions: Record<string, any> = {
@@ -113,36 +134,14 @@ export async function initializeWhatsAppClient(
       dataPath: config.sessionPath,
     }),
     puppeteer: {
-      headless: config.headless,
-      timeout: 120_000,
+      ...hardenedPuppeteer,
       defaultViewport: { width: 1280, height: 800 },
       // Disable Puppeteer's built-in SIGINT/SIGTERM taskkill handlers so graceful
       // client.destroy() flushes Chromium IndexedDB/LocalStorage auth tokens cleanly.
       handleSIGINT: false,
       handleSIGTERM: false,
       handleSIGHUP: false,
-      ...(executablePath ? { executablePath } : {}),
-      args: [
-        '--no-sandbox',
-        '--disable-setuid-sandbox',
-        '--disable-dev-shm-usage',
-        '--disable-accelerated-2d-canvas',
-        '--disable-software-rasterizer',
-        '--no-first-run',
-        '--no-default-browser-check',
-        '--disable-infobars',
-        ...(process.platform !== 'win32' ? ['--no-zygote'] : []),
-        '--disable-gpu',
-        '--disable-extensions',
-        '--disable-breakpad',
-        '--disable-background-timer-throttling',
-        '--disable-backgrounding-occluded-windows',
-        '--disable-renderer-backgrounding',
-        '--password-store=basic',
-        '--use-mock-keychain',
-        '--js-flags=--max-old-space-size=512',
-        '--disable-blink-features=AutomationControlled',
-      ],
+      args: Array.from(new Set([...hardenedPuppeteer.args, ...extraArgs])),
     },
     bypassCSP: true,
     userAgent:
@@ -168,7 +167,15 @@ export async function initializeWhatsAppClient(
   const client = new Client(clientOptions);
   onClientCreated?.(client);
   setupListeners(client);
-  await client.initialize();
+
+  const isMaster = config.clientId === 'master' || config.clientId === MASTER_SESSION_KEY;
+  const queueSimId = isMaster ? MASTER_SESSION_KEY : config.clientId;
+  await simHydrationQueueService.enqueue(queueSimId, isMaster ? 0 : 1, async () => {
+    await client.initialize();
+    if (isMaster) {
+      simHydrationQueueService.markMasterReady();
+    }
+  });
 
   // Wire fast WA Web interception and mount probe with SW-unregister fallback
   if (client.pupPage) {

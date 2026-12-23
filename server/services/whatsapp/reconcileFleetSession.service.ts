@@ -13,6 +13,7 @@ import {
   MASTER_SESSION_ID,
 } from './sessionIdCodec.fp.js';
 import { whatsAppFleetPersistenceService } from './WhatsAppFleetPersistenceService.js';
+import { sessionSnapshotVaultService } from './lifecycle/sessionSnapshotVault.service.js';
 import type { ReconcileSessionResult } from './fleet.types.js';
 
 /**
@@ -90,6 +91,11 @@ export async function reconcileMasterSessionOnBoot(): Promise<ReconcileSessionRe
     } as unknown as ReconcileSessionResult;
   }
 
+  const restoreResult = await sessionSnapshotVaultService.restoreMasterIfCorrupted();
+  if (restoreResult.ok && restoreResult.status === 'RESTORED_FROM_VAULT') {
+    console.log('[ReconcileFleetSession] Restored master session from verified snapshot vault');
+  }
+
   let authExists = false;
   try {
     await fs.access(authPath);
@@ -100,6 +106,7 @@ export async function reconcileMasterSessionOnBoot(): Promise<ReconcileSessionRe
 
   if (deviceLinked || authExists) {
     await promoteSimReadyState(FLEET_MASTER_SESSION_ID);
+    await sessionSnapshotVaultService.snapshotVerifiedMaster().catch(() => undefined);
     return {
       ok: true,
       status: 'READY',
