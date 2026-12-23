@@ -7,6 +7,10 @@ import {
 
 export const CLASSIFICATION_HEADER = 'X-Data-Classification';
 
+export function setClassificationHeader(res: Response, tier: DataClassification): void {
+  res.setHeader(CLASSIFICATION_HEADER, tier);
+}
+
 export interface ClassifiedRequest extends Request {
   dataClassification?: DataClassification;
 }
