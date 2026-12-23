@@ -48,6 +48,7 @@ const { mockPrisma } = vi.hoisted(() => {
   };
 });
 
+vi.mock('@prisma/client', () => ({ PrismaClient: vi.fn(function () { return mockPrisma; }) }));
 vi.mock('../database.js', () => ({ prisma: mockPrisma, connectDatabase: vi.fn() }));
 vi.mock('../utils/logger.js', () => ({
   default: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },

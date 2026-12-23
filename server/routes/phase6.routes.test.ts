@@ -54,12 +54,14 @@ vi.mock('../notifications/notification.service.js', () => {
 });
 
 vi.mock('../security/encryption.service.js', () => {
+  const mockEnc = {
+    encrypt: vi.fn().mockReturnValue({ iv: 'iv123', encryptedData: 'enc_blob_abc' }),
+    decrypt: vi.fn().mockReturnValue('decrypted_payload_cleartext'),
+  };
   return {
+    getEncryptionService: vi.fn(() => mockEnc),
     default: vi.fn(function () {
-      return {
-        encrypt: vi.fn().mockReturnValue({ iv: 'iv123', encryptedData: 'enc_blob_abc' }),
-        decrypt: vi.fn().mockReturnValue('decrypted_payload_cleartext'),
-      };
+      return mockEnc;
     }),
   };
 });

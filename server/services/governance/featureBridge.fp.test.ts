@@ -3,13 +3,15 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  appendFeatureBridgeTicket,
   buildZoeFeatureTicket,
   routeBottleneckToAegisDirector,
-  updateFeatureBridgeTicketStatus,
   validateFeatureTicketInput,
   validateFeatureTicketStatusInput,
 } from './featureBridge.fp.js';
+import {
+  appendFeatureBridgeTicket,
+  updateFeatureBridgeTicketStatus,
+} from './featureBridge.service.js';
 
 describe('featureBridge.fp (AEG-112)', () => {
   it('routes domain keywords to the accountable AEGIS Director', () => {

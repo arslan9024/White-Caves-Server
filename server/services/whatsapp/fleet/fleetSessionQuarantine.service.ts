@@ -93,7 +93,7 @@ export class FleetSessionQuarantineService {
       };
     }
 
-    const cleanDigits = simId.replace(/^session-/i, '').replace(/\D/g, '');
+    const cleanDigits = (simId ?? '').replace(/^session-/i, '').replace(/\D/g, '');
     if (cleanDigits.length >= 7) {
       const hasBackup = await sessionVaultService.hasValidBackup(cleanDigits);
       if (!shouldQuarantineSession(reason, hasBackup)) {

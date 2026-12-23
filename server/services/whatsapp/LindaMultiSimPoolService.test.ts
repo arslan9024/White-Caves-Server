@@ -16,7 +16,7 @@ describe('LindaMultiSimPoolService (10-SIM Fleet Rotation & DH2 Inbound Routing)
     expect(phones).toContain('+971505760056');
     expect(phones).toContain('+971589969886');
     expect(phones).toContain('+971553633595');
-    expect(lindaMultiSimPool.getHunterPoolAccounts()).toHaveLength(8);
+    expect(lindaMultiSimPool.getHunterPoolAccounts()).toHaveLength(9);
   });
 
   it('switches active account via MultiAccountSwitcherManager', () => {

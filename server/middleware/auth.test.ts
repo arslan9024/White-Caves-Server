@@ -17,7 +17,7 @@ vi.mock('../utils/logger.js', () => ({
 }));
 
 // Mock env to provide a known JWT_SECRET
-vi.mock('../config/env', () => ({
+vi.mock('../config/env.js', () => ({
   JWT_SECRET: 'test-secret-key-for-auth-tests',
   JWT_EXPIRES_SECONDS: 3600,
   IS_PRODUCTION: false,
@@ -41,10 +41,16 @@ function createToken(
 }
 
 function mockReq(token?: string): AuthRequest {
+  const headers: Record<string, string | undefined> = {
+    authorization: token ? `Bearer ${token}` : undefined,
+  };
   return {
-    headers: {
-      authorization: token ? `Bearer ${token}` : undefined,
-    },
+    method: 'GET',
+    path: '/api/protected',
+    baseUrl: '',
+    originalUrl: '/api/protected',
+    headers,
+    header: (name: string) => headers[name.toLowerCase()],
   } as unknown as AuthRequest;
 }
 
@@ -98,7 +104,7 @@ describe('authMiddleware', () => {
 
   describe('missing token', () => {
     it('calls next with 401 AppError when no authorization header', () => {
-      const req = { headers: {} } as unknown as AuthRequest;
+      const req = mockReq();
       authMiddleware(req, mockRes(), next);
 
       expect(next).toHaveBeenCalledTimes(1);

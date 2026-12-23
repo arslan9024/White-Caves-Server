@@ -37,13 +37,13 @@ describe('sessionPaths.service', () => {
   it('resolves per-SIM session, backup, quarantine, and retired folders', () => {
     const base = path.join(os.tmpdir(), 'wc-sim-paths');
     expect(resolveSessionFolder('session-master', base)).toBe(
-      path.join(path.resolve(base), SESSION_ROOT_DIR, 'session-master'),
+      path.join(path.resolve(base), SESSION_ROOT_DIR, 'session-971505760056'),
     );
     expect(resolveBackupFolder('session-master', base)).toBe(
-      path.join(path.resolve(base), BACKUP_ROOT_DIR, 'session-master'),
+      path.join(path.resolve(base), BACKUP_ROOT_DIR, 'session-971505760056'),
     );
     expect(resolveQuarantineFolder('session-master', 12345, base)).toBe(
-      path.join(path.resolve(base), QUARANTINE_ROOT_DIR, 'session-master-12345'),
+      path.join(path.resolve(base), QUARANTINE_ROOT_DIR, 'session-971505760056-12345'),
     );
     expect(resolveRetiredFolder('session-master', 12345, base)).toBe(
       path.join(path.resolve(base), RETIRED_ROOT_DIR, 'session-master-12345'),

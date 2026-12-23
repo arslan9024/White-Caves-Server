@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { DuplicatePitchGuard } from './duplicatePitchGuard.fp.js';
+import { DuplicatePitchGuard } from './duplicatePitchGuard.service.js';
 
 describe('duplicatePitchGuard.fp — Gate 5 (14-Day Duplicate Unit Pitch Guard)', () => {
   it('blocks duplicate unit pitches within 14 days and allows after 14 days', () => {

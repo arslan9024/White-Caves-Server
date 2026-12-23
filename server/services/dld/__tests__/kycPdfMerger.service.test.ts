@@ -9,9 +9,9 @@ import {
 import { evaluateTrusteeTransferGate } from '../../../../shared/domain/secondarySalesGate.fp';
 import {
   isValidDirectMergedKycPdf,
-  KycPdfMergeError,
   validatePdfUploadBytes,
 } from '../kycPdfMerger.fp';
+import { KycPdfMergeError } from '../kycPdfMerger.types';
 import { kycPdfMergerService } from '../kycPdfMerger.service';
 
 async function createSamplePdfBytes(label: string): Promise<Uint8Array> {

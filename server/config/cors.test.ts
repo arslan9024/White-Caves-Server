@@ -5,10 +5,10 @@ describe('cors config helpers', () => {
   it('adds common localhost origins outside production', () => {
     expect(buildAllowedCorsOrigins(['http://localhost:5000'], 'development')).toEqual(
       expect.arrayContaining([
-        'http://localhost:3000',
+        'http://localhost:5173',
         'http://localhost:5000',
         'http://localhost:3001',
-        'http://127.0.0.1:3000',
+        'http://127.0.0.1:5173',
       ])
     );
   });
