@@ -5,6 +5,7 @@ import { maskSessionIdForLog } from '../sessionIdCodec.fp.js';
 import { WhatsAppEngineStatus } from './whatsAppEngineTypes.js';
 import { whatsAppFleetPersistenceService } from '../WhatsAppFleetPersistenceService.js';
 import { promoteSimReadyState } from '../promoteSimReadyState.js';
+import { sessionVaultService } from '../sessionVault.service.js';
 
 export interface EngineEventWiringContext {
   clientId: string;
@@ -74,6 +75,7 @@ export function wireWhatsAppEngineEvents(client: any, ctx: EngineEventWiringCont
     ctx.handshakeGuard.clear();
     ctx.onReady();
     void promoteSimReadyState(ctx.clientId);
+    void sessionVaultService.createAtomicSnapshot(ctx.clientId).catch(() => undefined);
   });
 
   client.on('auth_failure', (msg: string) => {
