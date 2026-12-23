@@ -1,6 +1,6 @@
 // ============================================================================
-// FILE: server/services/whatsapp/lifecycle/postPairingStabilizer.fp.ts
-// AEGIS V6.0 | Pure FP Post-Pairing Disk-Flush & Stability Gate (AEG-042/046)
+// FILE: server/services/whatsapp/lifecycle/postPairingStabilizer.service.ts
+// AEGIS V6.0 | Post-Pairing Disk-Flush & Stability Service (AEG-042/046)
 // ============================================================================
 
 import fs from 'node:fs/promises';
