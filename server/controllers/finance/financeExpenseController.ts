@@ -69,10 +69,14 @@ export const createExpense = asyncHandler(async (req: RouteRequest, res: Respons
   }
 
   const VALID_CATEGORIES = [
+    'Portal Credits',
     'Marketing',
     'Maintenance',
     'Utilities',
     'Salaries',
+    'Visa Amortization',
+    'Depreciation',
+    'Bank Interest',
     'Office',
     'Legal',
     'Insurance',

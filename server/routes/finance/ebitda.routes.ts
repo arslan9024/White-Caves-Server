@@ -8,6 +8,7 @@
 import { Router, type Request, type Response } from 'express';
 import authenticate from '../../middleware/auth.js';
 import { ebitdaLedgerService } from '../../services/compliance/ebitdaLedger.service.js';
+import { DATA_CLASSIFICATION_HEADER } from '../../../src/middleware/dataClassification.js';
 import type { EbitdaDivisionFilter } from '../../../shared/contracts/ebitda.types.js';
 
 const router = Router();
@@ -55,7 +56,7 @@ router.get('/ebitda', authenticate, async (req: Request, res: Response) => {
       toIso,
       division,
     });
-    res.setHeader('X-Data-Classification', 'CONFIDENTIAL');
+    res.setHeader(DATA_CLASSIFICATION_HEADER, 'CONFIDENTIAL');
     return res.status(200).json(payload);
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to compute Floor 10 EBITDA';
