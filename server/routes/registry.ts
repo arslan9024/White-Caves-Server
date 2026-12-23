@@ -145,6 +145,7 @@ export function mountDomainRoutes(app: Express): void {
   // Properties API (Mary - Inventory Manager)
   app.use('/api/properties', propertiesRoutes);
   app.use('/api/dubai-areas', dubaiAreasRoutes);
+  app.use('/api/viewings', viewingsRoutes);
 
   // Portal syndication API (Property Finder / Bayut queueing & /api/feeds/portals.xml)
   app.use('/api/syndication', syndicationRoutes);
