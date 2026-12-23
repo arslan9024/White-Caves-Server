@@ -213,6 +213,22 @@ describe('Leads Routes — /api/leads', () => {
       expect(res.status).toBe(200);
     });
 
+    it('supports areaId filter', async () => {
+      mockPrisma.lead.findMany.mockResolvedValueOnce([]);
+      mockPrisma.lead.count.mockResolvedValueOnce(0);
+      const res = await request(createApp('owner')).get(
+        '/api/leads?areaId=65f1a2b3c4d5e6f7a8b9c0d1'
+      );
+      expect(res.status).toBe(200);
+      expect(mockPrisma.lead.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            dubaiAreaId: '65f1a2b3c4d5e6f7a8b9c0d1',
+          }),
+        })
+      );
+    });
+
     it('returns 422 for invalid status filter', async () => {
       const res = await request(createApp('owner')).get('/api/leads?status=invalid_status');
       expect(res.status).toBe(422);

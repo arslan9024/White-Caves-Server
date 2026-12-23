@@ -18,6 +18,7 @@ import leadsRoutes from './leads.js';
 import leadMigrationRoutes from './leadMigration.routes.js';
 import { leadSyncRouter } from './leadSync.routes.js';
 import propertiesRoutes from './properties.js';
+import dubaiAreasRoutes from './dubaiAreas.js';
 import syndicationRoutes from './syndication.js';
 import auditRoutes from './audit.js';
 import agentsRoutes from './agents.js';
@@ -142,6 +143,7 @@ export function mountDomainRoutes(app: Express): void {
 
   // Properties API (Mary - Inventory Manager)
   app.use('/api/properties', propertiesRoutes);
+  app.use('/api/dubai-areas', dubaiAreasRoutes);
 
   // Portal syndication API (Property Finder / Bayut queueing & /api/feeds/portals.xml)
   app.use('/api/syndication', syndicationRoutes);

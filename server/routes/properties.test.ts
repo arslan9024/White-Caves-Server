@@ -220,6 +220,22 @@ describe('Properties Routes — /api/properties', () => {
       expect(res.status).toBe(200);
     });
 
+    it('supports areaId filter', async () => {
+      mockPrisma.property.findMany.mockResolvedValueOnce([]);
+      mockPrisma.property.count.mockResolvedValueOnce(0);
+      const res = await request(createApp('owner')).get(
+        '/api/properties?areaId=65f1a2b3c4d5e6f7a8b9c0d1'
+      );
+      expect(res.status).toBe(200);
+      expect(mockPrisma.property.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            dubaiAreaId: '65f1a2b3c4d5e6f7a8b9c0d1',
+          }),
+        })
+      );
+    });
+
     it('defaults to createdAt desc for invalid sort field', async () => {
       mockPrisma.property.findMany.mockResolvedValueOnce([]);
       mockPrisma.property.count.mockResolvedValueOnce(0);
