@@ -3723,3 +3723,54 @@ model Employee {
   @@index([workforceType, track, status])
   @@index([departmentCode, roleTier])
 }
+
+model Country {
+  id        String    @id @default(auto()) @map("_id") @db.ObjectId
+  slug      String    @unique
+  name      String
+  isoCode   String    @unique
+  dialCode  String?
+  sortOrder Int       @default(100)
+  isActive  Boolean   @default(true)
+  emirates  Emirate[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([isActive, sortOrder])
+}
+
+model Emirate {
+  id        String      @id @default(auto()) @map("_id") @db.ObjectId
+  slug      String      @unique
+  name      String
+  code      String      @unique
+  countryId String?     @db.ObjectId
+  country   Country?    @relation(fields: [countryId], references: [id])
+  sortOrder Int         @default(10)
+  isActive  Boolean     @default(true)
+  areas     DubaiArea[]
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  @@index([isActive, sortOrder])
+  @@index([countryId, isActive, sortOrder])
+}
+
+model DubaiArea {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  slug       String   @unique
+  name       String
+  developer  String?
+  category   String?
+  emirateId  String?  @db.ObjectId
+  emirate    Emirate? @relation(fields: [emirateId], references: [id])
+  isActive   Boolean  @default(true)
+  isPriority Boolean  @default(false)
+  sortOrder  Int      @default(100)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([isActive, sortOrder])
+  @@index([emirateId, isActive, sortOrder])
+  @@index([developer])
+}
