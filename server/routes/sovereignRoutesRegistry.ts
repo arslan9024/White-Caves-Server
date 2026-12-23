@@ -15,6 +15,7 @@ import leasingPropertyRoutes from './leasingPropertyRoutes.js';
 import leasingOpsRoutes from './leasingOps.js';
 import akoyaPromotionRoutes from './akoyaPromotionRoutes.js';
 import cobrokeRoutes from './cobroke.routes.js';
+import { createOffPlanSalesDealsRouter } from './offPlanSalesDeals.routes.js';
 
 /**
  * Mounts Sovereign, AICC-Sanctum, Leasing, Portal, and Co-Broke domain routes.
@@ -56,4 +57,7 @@ export function mountSovereignRoutes(app: Express): void {
 
   // DAMAC Hills 2 A2A Co-Broking & Agent D2 Network (Linda & Nina)
   app.use('/api/cobroke', authMiddleware, cobrokeRoutes);
+
+  // Off-Plan Primary Sales Deals (Claire Sinclair · SUP-OP-06 · Floor 6)
+  app.use('/api/off-plan-sales/deals', createOffPlanSalesDealsRouter());
 }

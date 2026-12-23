@@ -5,15 +5,8 @@ export type ServerDataClassification = 'PUBLIC' | 'INTERNAL' | 'CONFIDENTIAL';
 export const DATA_CLASSIFICATION_HEADER = 'X-Data-Classification' as const;
 export const MD_APEX_ROLE = 'MD' as const;
 
-interface AuthenticatedRequest extends Request {
-  user?: {
-    readonly role?: string;
-    readonly id?: string;
-  };
-}
-
 export function requireDataClassification(classification: ServerDataClassification) {
-  return (req: AuthenticatedRequest, res: Response, next: NextFunction): void => {
+  return (req: Request, res: Response, next: NextFunction): void => {
     res.setHeader(DATA_CLASSIFICATION_HEADER, classification);
 
     if (classification === 'CONFIDENTIAL') {
