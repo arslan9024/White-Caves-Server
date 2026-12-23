@@ -22,7 +22,8 @@ import type {
 import { isValidDirectMergedKycPdf, validatePdfUploadBytes } from '../dld/kycPdfMerger.fp';
 import { KycPdfMergeError } from '../dld/kycPdfMerger.types';
 import { kycPdfMergerService, type KycPdfMergerService } from '../dld/kycPdfMerger.service';
-import { type EmailOptions, type EmailResult, sendEmail } from '../emailService.js';
+import { buildSignedVaultUrl } from './pdfVault.fp';
+import { type EmailAttachment, type EmailOptions, type EmailResult, sendEmail } from '../emailService.js';
 import { secondarySaleRepository, type SecondarySaleListFilter, type SecondarySaleRepositoryService } from './secondarySaleRepository.service';
 import { buildSecondarySaleVatInvoiceNumber, calculateSecondarySaleCommissionAndVat, evaluateStage7Clearance } from './secondarySalesFinance.fp';
 import { assertDealMutableSecondarySale, validateSecondarySaleTransition } from './secondarySalesPipeline.fp';
@@ -306,9 +307,21 @@ export class SecondarySalesOrchestratorService {
       return { record: latest, packet: toSecondarySaleDealDto(latest).dispatchPacket, idempotentReplay: true };
     }
     try {
+      const attachments: EmailAttachment[] = [];
+      for (const doc of Object.values(dto.checklistDocs)) {
+        if (doc?.fileName) {
+          const safeFileName = path.basename(doc.url.split('?')[0] ?? doc.fileName);
+          const filePath = path.join(this.uploadsDir, safeFileName);
+          const content = await fs.readFile(filePath).catch(() => null);
+          if (content) {
+            attachments.push({ filename: doc.fileName, content, contentType: PDF_MIME_TYPE });
+          }
+        }
+      }
       const emailRes = await this.sendEmailFn({
         to: TRUSTEE_OFFICE_EMAIL, subject: packetResult.packet.subject,
         text: `DLD Trustee Packet ${packetResult.packet.packetId} for ${dto.dealNumber} at ${packetResult.packet.trusteeCenterName} on ${packetResult.packet.proposedAppointmentDateIso}.`,
+        ...(attachments.length > 0 ? { attachments } : {}),
       });
       const dispatchStatus = emailRes.success ? (emailRes.devMode ? 'DEV_LOGGED' : 'SENT') : 'FAILED';
       const updated = await this.repo.updateById(record.id, {
@@ -336,7 +349,9 @@ export class SecondarySalesOrchestratorService {
   private async persistPdfArtifact(fileName: string, bytes: Uint8Array): Promise<string> {
     await fs.mkdir(this.uploadsDir, { recursive: true });
     await fs.writeFile(path.join(this.uploadsDir, fileName), bytes);
-    return `/uploads/secondary-sales/${fileName}`;
+    const secret = process.env.PDF_VAULT_SECRET || process.env.JWT_SECRET || 'white-caves-vault-secret';
+    const signed = buildSignedVaultUrl(fileName, secret);
+    return signed.ok && signed.data ? signed.data.url : `/uploads/secondary-sales/${fileName}`;
   }
 }
 

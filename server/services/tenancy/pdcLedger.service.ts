@@ -102,6 +102,22 @@ export class PdcLedgerService {
     );
   }
 
+  /** Get all uncleared cheques (PENDING or DEPOSITED) */
+  getUnclearedCheques(): PdcCheque[] {
+    return [...this.cheques.values()].filter(
+      (c) => c.status === 'PENDING' || c.status === 'DEPOSITED',
+    );
+  }
+
+  /** Sum total AED of all uncleared cheques (PENDING or DEPOSITED) */
+  getUnclearedChequesTotalAed(): number {
+    const total = this.getUnclearedCheques().reduce(
+      (sum, c) => sum + c.amountAed,
+      0,
+    );
+    return parseFloat(total.toFixed(2));
+  }
+
   /**
    * Return cheques with a due date within the next N days.
    * Default N = 7 (pre-deposit alert window).

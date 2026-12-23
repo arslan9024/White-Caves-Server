@@ -18,6 +18,12 @@ import { logger } from '../utils/logger.js';
 
 // ─── TYPES ──────────────────────────────────────────────────────────────
 
+export interface EmailAttachment {
+  filename: string;
+  content: Buffer | Uint8Array | string;
+  contentType?: string;
+}
+
 export interface EmailOptions {
   to: string | string[];
   subject: string;
@@ -26,6 +32,7 @@ export interface EmailOptions {
   from?: string;
   replyTo?: string;
   tags?: Array<{ name: string; value: string }>;
+  attachments?: EmailAttachment[];
 }
 
 export interface EmailResult {
