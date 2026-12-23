@@ -186,7 +186,7 @@ export function mountPublicRoutes(app: Express): void {
   app.use('/api/tms', createTmsRupRouter(prisma));
 
   // AEGIS V6.0 Captain Workspace & 5-Key Inventory Unlocker
-  app.use('/api/captain', createCaptainRouter(prisma));
+  app.use('/api/captain', createCaptainRouter());
 
   // GraphQL compatibility endpoints
   app.use('/graphql', graphqlRoutes);
