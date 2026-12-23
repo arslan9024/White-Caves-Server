@@ -1,0 +1,17 @@
+export const CAPTAIN_DEFAULT_AREA = 'Damac Hills 2';
+
+export const CAPTAIN_DATA_CLASSIFICATION = 'CONFIDENTIAL';
+
+export const CAPTAIN_LEAD_STATUSES = [
+  'NEW',
+  'CONTACTED',
+  'FOLLOW_UP',
+  'AVAILABLE_FOR_RENT',
+  'AVAILABLE_FOR_SALE',
+  'NOT_INTERESTED',
+] as const;
+
+export const CAPTAIN_INVENTORY_PURPOSE_MAP = {
+  AVAILABLE_FOR_RENT: 'RENT',
+  AVAILABLE_FOR_SALE: 'SALE',
+} as const;
