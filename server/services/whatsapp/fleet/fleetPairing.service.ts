@@ -4,6 +4,8 @@
  * AEG-042 (<350 lines) | AEG-046 (OOP service)
  */
 
+import { whatsAppFleetPersistenceService } from '../WhatsAppFleetPersistenceService.js';
+
 export interface PairingRequestResult {
   simId: string;
   accepted: boolean;
@@ -39,6 +41,11 @@ export class FleetPairingService {
   ): Promise<PairingRequestResult> {
     if (forceRefresh) {
       this.cooldownUntilMs.delete(simId);
+    } else if (!this.cooldownUntilMs.has(simId)) {
+      const hydrated = await whatsAppFleetPersistenceService.hydrateSessionMetadata(simId).catch(() => null);
+      if (hydrated?.rateLimitedUntil && hydrated.rateLimitedUntil.getTime() > nowMs) {
+        this.cooldownUntilMs.set(simId, hydrated.rateLimitedUntil.getTime());
+      }
     }
     const until = this.cooldownUntilMs.get(simId) ?? 0;
     if (until > nowMs) {
@@ -52,7 +59,16 @@ export class FleetPairingService {
     }
 
     this.activePairingSimIds.add(simId);
-    this.cooldownUntilMs.set(simId, nowMs + this.cooldownMs);
+    const nextCooldownUntil = nowMs + this.cooldownMs;
+    this.cooldownUntilMs.set(simId, nextCooldownUntil);
+    void whatsAppFleetPersistenceService
+      .recordLifecycleEvent({
+        sessionId: simId,
+        simId,
+        eventType: 'QR_ISSUED',
+        rateLimitedUntil: new Date(nextCooldownUntil),
+      })
+      .catch(() => undefined);
 
     try {
       const code = await generateCode(simId);

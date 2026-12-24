@@ -247,6 +247,18 @@ export function startApplication(app: Express, runtime: ServerRuntime): void {
       detachLindaWorkerBridge();
     } else {
       await shutdownAllWhatsAppEngines(8_000);
+      try {
+        const { lindaMultiSimPool } = await import('../services/whatsapp/LindaMultiSimPoolService.js');
+        const { persistCanonicalReadySnapshot } = await import('../services/whatsapp/engine/pairingReadyBackup.js');
+        const accounts = lindaMultiSimPool.listPoolAccounts();
+        for (const acc of accounts) {
+          if (acc?.id && acc.isConnected) {
+            persistCanonicalReadySnapshot(acc.id);
+          }
+        }
+      } catch (snapErr) {
+        logger.warn('Graceful shutdown session snapshot skipped', snapErr);
+      }
     }
     // 3. Allow in-flight requests to finish.
     // In production keep a longer drain window; in dev/test keep shutdown fast
