@@ -234,6 +234,15 @@ export class FleetBootOrchestratorService {
       if (launchRes.value === 'READY') {
         const snapshotId = simIndex !== null ? formatCanonicalSimId(simIndex) : sim.simId;
         this.persistSessionSnapshot(snapshotId);
+        void whatsAppFleetPersistenceService
+          .recordLifecycleEvent({
+            sessionId: snapshotId,
+            simId: lockTargetId,
+            eventType: 'READY',
+            state: 'READY',
+            authDirPath: this.deps.authDir,
+          })
+          .catch(() => undefined);
         this.emitProgress(sim, 'READY', 1);
         return 'READY';
       }
@@ -264,6 +273,7 @@ export class FleetBootOrchestratorService {
     this.isBooting = true;
     fleetBootSemaphore.registerShutdownHooks();
     void whatsAppFleetPersistenceService.pruneOldEventLogs().catch(() => undefined);
+    await whatsAppFleetPersistenceService.listPersistedSessions().catch(() => []);
     const sleep = this.deps.sleep ?? defaultSleep;
     const staggerMs = this.deps.staggerDelayMs ?? DEFAULT_STAGGER_DELAY_MS;
     let ready = 0;

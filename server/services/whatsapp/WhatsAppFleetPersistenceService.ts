@@ -54,6 +54,7 @@ export interface FleetPersistencePrismaLike {
   whatsAppFleetSession: {
     findFirst: (args: Record<string, unknown>) => Promise<FleetSessionRecord | null>;
     findUnique?: (args: Record<string, unknown>) => Promise<FleetSessionRecord | null>;
+    findMany?: (args?: Record<string, unknown>) => Promise<FleetSessionRecord[]>;
     create: (args: Record<string, unknown>) => Promise<FleetSessionRecord>;
     update: (args: Record<string, unknown>) => Promise<FleetSessionRecord>;
   };
@@ -194,6 +195,38 @@ export class WhatsAppFleetPersistenceService {
         error: err instanceof Error ? err.message : String(err),
       });
       return null;
+    }
+  }
+
+  public async listPersistedSessions(): Promise<HydratedFleetSession[]> {
+    const client = this.getClient();
+    if (!client || typeof client.whatsAppFleetSession.findMany !== 'function') return [];
+    try {
+      const records = await client.whatsAppFleetSession.findMany({});
+      return records.map((record) => {
+        const cacheEntry: HeartbeatCacheEntry = {
+          state: String(record.state),
+          lastHeartbeatAtMs: record.lastHeartbeatAt ? new Date(record.lastHeartbeatAt).getTime() : null,
+        };
+        this.heartbeatCache.set(record.sessionId, cacheEntry);
+        return {
+          simId: record.simId,
+          sessionId: record.sessionId,
+          state: String(record.state),
+          authDirPath: record.authDirPath ?? '',
+          reconnectAttempts: record.reconnectAttempts ?? 0,
+          rateLimitedUntil: record.rateLimitedUntil ?? null,
+          lastHeartbeatAt: record.lastHeartbeatAt ?? null,
+          pairedAt: record.pairedAt ?? null,
+          disconnectedAt: record.disconnectedAt ?? null,
+          disconnectReason: record.disconnectReason ?? null,
+        };
+      });
+    } catch (err) {
+      log.warn('Failed to list persisted WhatsApp fleet sessions', {
+        error: err instanceof Error ? err.message : String(err),
+      });
+      return [];
     }
   }
 

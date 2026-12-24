@@ -525,4 +525,42 @@ describe('WhatsAppFleetPersistenceService', () => {
       }),
     );
   });
+
+  it('listPersistedSessions rehydrates all durable sessions after a simulated server restart', async () => {
+    const findMany = vi.fn(async () => [
+      {
+        simId: 'sim-0',
+        sessionId: 'session-sim-0',
+        state: 'READY',
+        authDirPath: '/tmp/auth/sim-0',
+        reconnectAttempts: 0,
+        rateLimitedUntil: null,
+        lastHeartbeatAt: new Date('2026-12-25T00:00:00.000Z'),
+        pairedAt: new Date('2026-12-24T00:00:00.000Z'),
+        disconnectedAt: null,
+        disconnectReason: null,
+      },
+    ]);
+    const service = new WhatsAppFleetPersistenceService({
+      whatsAppFleetSession: {
+        findFirst: vi.fn(async () => null),
+        findMany,
+        create: vi.fn(async () => ({}) as never),
+        update: vi.fn(async () => ({}) as never),
+      },
+      whatsAppSessionEventLog: {
+        create: vi.fn(async () => ({})),
+        deleteMany: vi.fn(async () => ({ count: 0 })),
+      },
+    });
+
+    const sessions = await service.listPersistedSessions();
+    expect(findMany).toHaveBeenCalledTimes(1);
+    expect(sessions).toHaveLength(1);
+    expect(sessions[0]).toMatchObject({
+      simId: 'sim-0',
+      sessionId: 'session-sim-0',
+      state: 'READY',
+    });
+  });
 });
