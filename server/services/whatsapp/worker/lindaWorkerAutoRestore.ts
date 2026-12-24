@@ -17,6 +17,7 @@ import { CANONICAL_AUTH_ROOT_DIR } from '../fleet/fleetRoles.constants.js';
 import { isSimUnderReview } from '../fleet/fleetTelemetryPayload.fp.js';
 import { loadPoolAccountsConfig } from '../lindaPoolAccountsConfig.js';
 import { isPidAlive } from '../chromiumLockHygiene.service.js';
+import { restoreMissingBackupsFromVault } from './lindaFleetWatchdog.js';
 
 export function isWorkerSessionUnderReview(clientId: string): boolean {
   if (!clientId) return false;
@@ -54,6 +55,7 @@ export async function autoRestoreSavedSessions(opts: AutoRestoreOptions): Promis
     process.cwd(),
     process.env.WWEBJS_AUTH_ROOT || CANONICAL_AUTH_ROOT_DIR,
   );
+  restoreMissingBackupsFromVault(canonicalAuthRoot);
   const roots = [canonicalAuthRoot, LINDA_SESSIONS_PATH];
   const staggerMs = Math.max(0, Number(process.env.LINDA_BOOT_STAGGER_MS ?? 12000));
   const discovered = new Map<string, string>();

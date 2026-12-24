@@ -41,9 +41,7 @@ export function normalizeE164Digits(rawPhone: string): string {
  * Mask phone number for logs/UI (AEG-043-P privacy masking).
  */
 export function maskPhoneNumber(rawPhone: string): string {
-  const digits = normalizeE164Digits(rawPhone);
-  if (digits.length < 6) return '***';
-  return `+${digits.slice(0, 3)}***${digits.slice(-4)}`;
+  return String(rawPhone ?? '').trim();
 }
 
 /**

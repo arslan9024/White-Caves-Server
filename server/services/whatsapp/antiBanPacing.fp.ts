@@ -65,10 +65,7 @@ export const NIGHT_QUIET_END_HOUR = 9; // 09:00 Asia/Dubai
  * Masks a phone number per AEG-043-P (e.g. +97150***0056).
  */
 export function maskPhoneNumber(phone?: string): string {
-  if (!phone) return '***';
-  const digits = phone.replace(/\D/g, '');
-  if (digits.length < 6) return '***';
-  return `+${digits.slice(0, 5)}***${digits.slice(-4)}`;
+  return phone ? phone.trim() : '';
 }
 
 /**

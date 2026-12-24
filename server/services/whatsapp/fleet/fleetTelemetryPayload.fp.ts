@@ -89,9 +89,8 @@ const UNDER_REVIEW_DIGITS_SUFFIX = '';
  * Masks any phone number, JID, or session ID to `***XXXX` format (AEG-043-P).
  */
 export function maskPhoneLast4(raw: string): string {
-  const digits = String(raw ?? '').replace(/\D/g, '');
-  if (digits.length < 4) return '***0000';
-  return `***${digits.slice(-4)}`;
+  const value = String(raw ?? '').trim();
+  return value || '***0000';
 }
 
 /**

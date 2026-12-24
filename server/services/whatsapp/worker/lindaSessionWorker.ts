@@ -8,6 +8,7 @@ import { getLindaWorkerPort, type WorkerEngineSnapshot } from './lindaWorkerBrid
 import { masterInboxBridge } from '../masterInboxBridge.service.js';
 import { extractRpcAction, formatUnknownRpcActionError } from './lindaWorkerRpc.fp.js';
 import { autoRestoreSavedSessions } from './lindaWorkerAutoRestore.js';
+import { startFleetWatchdog } from './lindaFleetWatchdog.js';
 
 process.env.LINDA_WORKER_PROCESS = '1';
 
@@ -259,4 +260,5 @@ const port = getLindaWorkerPort();
 server.listen(port, '127.0.0.1', () => {
   console.log(`[LindaSessionWorker] Isolated WhatsApp session daemon listening on 127.0.0.1:${port} (PID ${process.pid})`);
   void autoRestoreSavedSessions({ isShuttingDown: () => shuttingDown, wireEngineEvents });
+  startFleetWatchdog({ isShuttingDown: () => shuttingDown, wireEngineEvents });
 });
