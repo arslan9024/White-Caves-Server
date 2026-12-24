@@ -24,6 +24,7 @@ import {
 } from './dh2PmsCampaignSync.js';
 import { cleanSessionLockArtifacts } from './session/sessionLockHygiene.service.js';
 import { maskSessionIdForLog, resolveCanonicalMasterSessionId } from './session/masterSessionResolver.fp.js';
+import { CANONICAL_AUTH_ROOT_DIR } from './fleet/fleetRoles.constants.js';
 
 export { LindaOutreachJobRunner, createDefaultLindaOutreachJobRunner } from './campaigns/LindaOutreachJobRunner.js';
 export { evaluateLindaOutreachSchedule } from './campaigns/lindaOutreachScheduleGuard.fp.js';
@@ -179,13 +180,25 @@ export function startDh2PmsSegmentedOutreachJob(
  * Detect whether a LocalAuth profile folder has an existing Chromium Default profile
  * indicating the SIM was previously initialized/paired.
  */
-function hasSavedLocalAuthProfile(phoneNumber: string): boolean {
+function hasSavedLocalAuthProfile(phoneNumber: string, simIndex?: number): boolean {
   const digits = normalizePhoneDigits(phoneNumber);
   const sessionsBase = path.resolve(
     process.cwd(),
     process.env.LINDA_SESSIONS_PATH || LINDA_SESSIONS_PATH || './.linda-sessions'
   );
-  return fs.existsSync(path.join(sessionsBase, `session-${digits}`, 'Default'));
+  if (fs.existsSync(path.join(sessionsBase, `session-${digits}`, 'Default'))) {
+    return true;
+  }
+  const canonicalAuthRoot = path.resolve(
+    process.cwd(),
+    process.env.WWEBJS_AUTH_ROOT || CANONICAL_AUTH_ROOT_DIR
+  );
+  if (typeof simIndex === 'number' && Number.isFinite(simIndex)) {
+    if (fs.existsSync(path.join(canonicalAuthRoot, `session-sim-${simIndex}`, 'Default'))) {
+      return true;
+    }
+  }
+  return fs.existsSync(path.join(canonicalAuthRoot, `session-${digits}`, 'Default'));
 }
 
 const MAX_TIMER_DELAY_MS = 2_147_483_647;
@@ -257,7 +270,7 @@ export async function runPrimaryMasterKeepAliveTick(): Promise<boolean> {
             clientId: acc.phoneNumber,
             isConnected: Boolean(acc.isConnected),
             engineStatus: acc.engineStatus,
-            sessionDirExists: hasSavedLocalAuthProfile(acc.phoneNumber),
+            sessionDirExists: hasSavedLocalAuthProfile(acc.phoneNumber, acc.simIndex),
           })),
         connectAccount: async (clientId) => {
           if (!isIsolatedWorkerMode()) cleanStaleChromiumLocks(clientId);
@@ -301,7 +314,7 @@ export function startLindaPairedSessionAutoReconnect(): void {
   const candidates = accounts.filter((acc: any) => {
     if (normalizePhoneDigits(acc.phoneNumber) === normalizePhoneDigits(PRIMARY_MASTER_PHONE)) return true;
     if (acc.status === 'UNDER_REVIEW' || acc.underReview) return false;
-    return autoReconnectAll && hasSavedLocalAuthProfile(acc.phoneNumber) && !acc.isConnected;
+    return autoReconnectAll && hasSavedLocalAuthProfile(acc.phoneNumber, acc.simIndex) && !acc.isConnected;
   });
 
   if (candidates.length === 0) {
