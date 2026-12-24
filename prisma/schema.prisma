@@ -2580,6 +2580,8 @@ model DealPipeline {
   clientId           String        @db.ObjectId
   client             ClientProfile @relation(fields: [clientId], references: [id])
   agentId            String?
+  campaignId         String?
+  acquisitionChannel AcquisitionChannel?
   leases             LeaseLedger[]
   cheques            Cheque[]
   taxInvoices        TaxInvoice[]
@@ -2589,6 +2591,8 @@ model DealPipeline {
   @@index([stage])
   @@index([propertyId])
   @@index([clientId])
+  @@index([campaignId])
+  @@index([acquisitionChannel])
 }
 
 model LeaseLedger {
@@ -3367,6 +3371,31 @@ model DealLifecycle {
 
   @@index([masterStatus])
   @@index([currentStage])
+}
+
+enum AcquisitionChannel {
+  PROPERTY_FINDER
+  BAYUT
+  DUBIZZLE
+  WHATSAPP_FLEET
+  META_ADS
+  ORGANIC_WEB
+  REFERRAL
+}
+
+model CampaignSpend {
+  id          String             @id @default(auto()) @map("_id") @db.ObjectId
+  campaignId  String
+  channel     AcquisitionChannel
+  amountAed   Float
+  vatAed      Float              @default(0) // Input VAT tracked separately (FTA 5%)
+  periodStart DateTime
+  periodEnd   DateTime
+  notes       String?
+  createdAt   DateTime           @default(now())
+
+  @@index([campaignId, periodStart, periodEnd])
+  @@index([channel])
 }
 
 // ─── AICC-SANCTUM 5-TIER SOVEREIGN MESH (13,081 NODES) ──────────────────────
