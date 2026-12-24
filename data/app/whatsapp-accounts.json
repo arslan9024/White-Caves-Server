@@ -1,14 +1,14 @@
 {
   "accounts": [
     {
-      "id": "sim-01-master",
+      "id": "sim-0",
       "simIndex": 0,
-      "phoneNumber": "+971505760056",
-      "sessionId": "session-971505760056",
-      "displayName": "Primary Master Closer — Arslan Malik (MD)",
+      "sessionId": "***0056",
+      "displayName": "***0056",
+      "phoneNumber": "971505760056",
       "role": "master",
       "simTier": "PRIMARY_MASTER_CLOSER",
-      "hourlyLimit": 25
+      "hourlyLimit": 40
     },
     {
       "id": "sim-1",
@@ -101,9 +101,9 @@
       "hourlyLimit": 25
     }
   ],
-  "masterAccount": "sim-01-master",
+  "masterAccount": "sim-0",
   "totalAccounts": 10,
   "policy": "Multi-Role White Caves WhatsApp Pool (Master / Employee / Servant / Hunter)",
-  "lastUpdated": "2026-12-24T22:32:38.677Z",
+  "lastUpdated": "2026-12-24T22:58:34.804Z",
   "version": "3.1.0"
 }
