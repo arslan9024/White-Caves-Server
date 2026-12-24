@@ -154,8 +154,12 @@ export class WhatsAppPairingService {
   }
 
   private createFreshClient(sessionId: string, userDataDir: string): WhatsAppClient {
+    const customWaWebVersionUrl = process.env.WA_WEB_VERSION_URL?.trim();
     return new Client({
       authStrategy: new LocalAuth({ clientId: sessionId, dataPath: path.dirname(userDataDir) }),
+      webVersionCache: customWaWebVersionUrl
+        ? { type: 'remote', remotePath: customWaWebVersionUrl }
+        : { type: 'local' },
       puppeteer: {
         headless: true,
         args: buildCleanChromiumArgs(userDataDir),

@@ -6,7 +6,10 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { createLogger } from '../utils/logger.js';
 import { LINDA_SESSIONS_PATH } from '../config/env.js';
+
+const log = createLogger('whatsappFleetControl');
 import { resolveSessionRoots } from '../services/whatsapp/sessionPaths.service.js';
 import { lindaMultiSimPool, normalizePhoneDigits } from '../services/whatsapp/LindaMultiSimPoolService.js';
 import { loadPoolAccountsConfig } from '../services/whatsapp/lindaPoolAccountsConfig.js';
@@ -184,7 +187,8 @@ export function validateControlMutationProtection(params: {
 function safeGetVaultStatus(sessionId: string) {
   try {
     return sessionVaultService.getVaultStatus(sessionId);
-  } catch {
+  } catch (err) {
+    log.warn('safeGetVaultStatus failed', { sessionId, err });
     return {
       hasGolden: false,
       hasPrevious: false,

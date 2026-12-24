@@ -7,6 +7,19 @@ export interface FleetBootSortableSim {
   readonly phoneNumber?: string;
   readonly role?: string;
   readonly isPrimaryMaster?: boolean;
+  readonly status?: string;
+  readonly disconnectedAt?: string | null;
+}
+
+const INACTIVE_BOOT_STATUSES = new Set(['DISCONNECTED', 'RETIRED', 'LOGGED_OUT', 'UNPAIRED']);
+
+export function filterActiveBootSims<T extends FleetBootSortableSim>(sims: readonly T[]): readonly T[] {
+  return sims.filter((sim) => {
+    if (sim.isPrimaryMaster || sim.role?.toUpperCase() === 'MASTER') return true;
+    const status = (sim.status ?? '').toUpperCase();
+    if (status && INACTIVE_BOOT_STATUSES.has(status)) return false;
+    return !sim.disconnectedAt;
+  });
 }
 
 export interface PartitionedFleet<T extends FleetBootSortableSim> {

@@ -45,6 +45,7 @@ export class FleetBootSemaphoreService {
   private activeCount = 0;
   private readonly authExpiredSims = new Set<string>();
   private readonly activeClients = new Map<string, DrainableBrowserClient>();
+  private readonly waiters: Array<() => void> = [];
   private drainRegistered = false;
   private isDraining = false;
 
@@ -93,8 +94,13 @@ export class FleetBootSemaphoreService {
 
     const { canonicalSimKey, canonicalFolderName } = resolveCanonicalIdentity(simId);
     return activeClientRegistry.coalesceBoot(canonicalSimKey, async () => {
-      while (this.activeCount >= this.maxConcurrent) {
-        await new Promise((r) => setTimeout(r, 100));
+      if (this.activeCount >= this.maxConcurrent) {
+        await new Promise<void>((resolve) => {
+          this.waiters.push(resolve);
+        });
+      }
+      if (this.isDraining) {
+        return { simId: canonicalSimKey, ok: false, error: 'FLEET_DRAINING' };
       }
 
       this.activeCount += 1;
@@ -121,6 +127,8 @@ export class FleetBootSemaphoreService {
       } finally {
         if (timer) clearTimeout(timer);
         this.activeCount = Math.max(0, this.activeCount - 1);
+        const nextWaiter = this.waiters.shift();
+        if (nextWaiter) nextWaiter();
       }
     });
   }
@@ -149,6 +157,10 @@ export class FleetBootSemaphoreService {
 
   public async drainAllBrowsers(): Promise<number> {
     this.isDraining = true;
+    while (this.waiters.length > 0) {
+      const waiter = this.waiters.shift();
+      if (waiter) waiter();
+    }
     let closed = 0;
     for (const [simId, client] of this.activeClients.entries()) {
       try {

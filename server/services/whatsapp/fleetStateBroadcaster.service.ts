@@ -11,6 +11,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { createLogger } from '../../utils/logger.js';
 import { LINDA_SESSIONS_PATH } from '../../config/env.js';
 import { resolveSessionRoots } from './sessionPaths.service.js';
 import { emitFleetSocketEvent } from './fleet/fleetTelemetryBroadcaster.service.js';
@@ -42,6 +43,8 @@ import {
   type RawFleetSimSource,
 } from './fleetSnapshotBuilder.fp.js';
 
+const log = createLogger('FleetStateBroadcaster');
+
 function emitSocketSnapshot(snapshot: FleetSnapshotDTO): void {
   emitFleetSocketEvent('whatsapp:fleet:snapshot', snapshot);
   emitFleetSocketEvent('whatsapp:fleet:update', snapshot);
@@ -50,7 +53,8 @@ function emitSocketSnapshot(snapshot: FleetSnapshotDTO): void {
 function safeGetVaultStatus(sessionId: string) {
   try {
     return sessionVaultService.getVaultStatus(sessionId);
-  } catch {
+  } catch (err) {
+    log.warn('Failed to read vault status', { err, sessionId });
     return { hasGolden: false, hasPrevious: false, hasLatest: false, golden: null, previous: null, latest: null };
   }
 }
@@ -70,7 +74,8 @@ function readCanonicalBackupTelemetry(
   if (fs.existsSync(paths.sha256Path)) {
     try {
       diskSha256 = parseSha256DigestFile(fs.readFileSync(paths.sha256Path, 'utf8'));
-    } catch {
+    } catch (err) {
+      log.warn('Failed to parse canonical sha256 digest', { err, simId: paths.simId, sha256Path: paths.sha256Path });
       diskSha256 = null;
     }
   }
@@ -78,8 +83,8 @@ function readCanonicalBackupTelemetry(
   if (archiveExists) {
     try {
       archiveCreatedAt = fs.statSync(paths.archivePath).mtime.toISOString();
-    } catch {
-      // keep policyUpdatedAt
+    } catch (err) {
+      log.warn('Failed to stat canonical archive', { err, simId: paths.simId, archivePath: paths.archivePath });
     }
   }
 
@@ -97,8 +102,8 @@ function readCanonicalBackupTelemetry(
         const meta = JSON.parse(fs.readFileSync(latestMetaPath, 'utf8')) as { reason?: string };
         quarantineReason = meta.reason ?? 'QUARANTINED';
       }
-    } catch {
-      // ignore quarantine read errors
+    } catch (err) {
+      log.warn('Failed to read quarantine metadata', { err, simId: paths.simId, quarantineDir: paths.quarantineDir });
     }
   }
 

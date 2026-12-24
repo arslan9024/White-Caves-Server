@@ -16,6 +16,7 @@ import { archiveCanonicalSnapshotToRetired } from './fleetCanonicalSnapshot.serv
 import { fleetRolePolicyService } from './fleetRolePolicy.service.js';
 import { CANONICAL_AUTH_ROOT_DIR, CANONICAL_BACKUPS_ROOT_DIR, MASTER_ALIASES_LOWER, SOVEREIGN_MASTER_SIM_INDEX } from './fleetRoles.constants.js';
 import { fleetTelemetryBroadcaster } from './fleetTelemetryBroadcaster.service.js';
+import { whatsAppFleetPersistenceService } from '../WhatsAppFleetPersistenceService.js';
 import { isSimUnderReview, maskPhoneLast4, resolveEffectiveSimStatus, type FleetSimHealthEntry } from './fleetTelemetryPayload.fp.js';
 import { findDuplicateFleetSim, isValidFleetRole, isValidPacingProfile, normalizeAndValidateE164, resolveHourlyLimit, resolvePoolRole, resolveSimTier, type FleetSimInput, type FleetSimRole, type FleetSimUpdateInput } from './fleetSimCrud.fp.js';
 import type { FleetCrudResult, FleetCrudPathOptions } from './fleetSimCrud.types.js';
@@ -49,23 +50,24 @@ class FleetSimCrudService {
     this.purgeSessionDir(path.resolve(LINDA_SESSIONS_PATH, account.sessionId));
   }
 
+  private isSimActiveSlot(acc: PoolAccountConfig): boolean {
+    if (isPrimaryMasterAccount(acc) || acc.simIndex === SOVEREIGN_MASTER_SIM_INDEX) return true;
+    if (lindaMultiSimPool.isSimInCooldown(acc.phoneNumber)) return false;
+    const engine = lindaMultiSimPool.getEngineForAccount(acc) as unknown as { info?: unknown } | null;
+    return Boolean(engine?.info);
+  }
+
   private allocateNextCanonicalSimIndex(accounts: readonly PoolAccountConfig[], extraUsed: readonly number[] = []): number {
     const used = new Set<number>([SOVEREIGN_MASTER_SIM_INDEX, RESERVED_UNDER_REVIEW_BOOTSTRAP_INDEX]);
-    let maxIdx = 0;
     for (const acc of accounts) {
+      if (!this.isSimActiveSlot(acc)) continue;
       const idx = acc.simIndex ?? parseCanonicalSimIndex(acc.id) ?? parseCanonicalSimIndex(acc.sessionId);
-      if (idx !== null) {
-        used.add(idx);
-        if (idx > maxIdx) maxIdx = idx;
-      }
+      if (idx !== null) used.add(idx);
     }
     for (const idx of extraUsed) {
-      if (Number.isInteger(idx) && idx >= 0) {
-        used.add(idx);
-        if (idx > maxIdx) maxIdx = idx;
-      }
+      if (Number.isInteger(idx) && idx >= 0) used.add(idx);
     }
-    let candidate = Math.max(1, maxIdx + 1);
+    let candidate = 1;
     while (used.has(candidate) || fleetRolePolicyService.getPolicyBySimSync(candidate) !== null) {
       candidate += 1;
     }
@@ -256,6 +258,13 @@ class FleetSimCrudService {
     const removalKey = resolvedIdx !== null ? formatCanonicalSimId(resolvedIdx) : trimmed;
     const remaining = removePoolAccountBySim(removalKey, { configPath: opts?.configPath });
     lindaMultiSimPool.removePoolAccount(removalKey);
+    void whatsAppFleetPersistenceService.recordLifecycleEvent({
+      simId: removalKey,
+      sessionId: matchedAccount?.sessionId ?? formatCanonicalSessionId(resolvedIdx ?? 1),
+      eventType: 'DISCONNECTED',
+      state: 'DISCONNECTED',
+      reason: 'SIM_DELETED',
+    }).catch(() => undefined);
     this.broadcastFleetSnapshot(remaining);
     return {
       ok: true,

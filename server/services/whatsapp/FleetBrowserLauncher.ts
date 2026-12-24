@@ -7,6 +7,9 @@
  */
 
 import { cleanScopedSessionLocks } from './chromiumLockHygiene.service.js';
+import { createLogger } from '../../utils/logger.js';
+
+const log = createLogger('FleetBrowserLauncher');
 import {
   PAIRING_WA_WEB_LOAD_TIMEOUT_MS,
   WA_WEB_MOUNT_SELECTORS,
@@ -166,7 +169,8 @@ export async function probeWaWebMountWithFallback(
     );
   try {
     return await raceMount();
-  } catch {
+  } catch (err) {
+    log.warn('Initial WA Web mount race failed, unregistering service workers and reloading', { err });
     await page
       .evaluate(async () => {
         if ('serviceWorker' in navigator) {
@@ -178,7 +182,8 @@ export async function probeWaWebMountWithFallback(
     await page.reload({ waitUntil: 'domcontentloaded' });
     try {
       return await raceMount();
-    } catch {
+    } catch (err) {
+      log.warn('WA Web mount race failed after reload', { err });
       throw new Error('ERR_WA_DOM_TIMEOUT');
     }
   }

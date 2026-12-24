@@ -110,8 +110,8 @@ export class PairingHandshakeService {
   private readonly teardownService: SessionTeardownService;
 
   constructor(
-    private readonly authBaseDir = CANONICAL_AUTH_ROOT_DIR,
-    private readonly backupsBaseDir = CANONICAL_BACKUPS_ROOT_DIR,
+    private readonly authBaseDir = process.env.WWEBJS_AUTH_ROOT || CANONICAL_AUTH_ROOT_DIR,
+    private readonly backupsBaseDir = process.env.WWEBJS_BACKUPS_ROOT || CANONICAL_BACKUPS_ROOT_DIR,
   ) {
     this.teardownService = new SessionTeardownService(authBaseDir);
   }

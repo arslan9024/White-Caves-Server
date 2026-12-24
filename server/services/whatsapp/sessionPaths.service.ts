@@ -31,9 +31,12 @@ export interface SessionRootPaths {
  */
 export function resolveSessionRoots(baseDir: string = process.cwd()): SessionRootPaths {
   const resolvedBase = path.resolve(baseDir);
+  const canonicalAuthRoot = process.env.WWEBJS_AUTH_ROOT
+    ? path.resolve(process.env.WWEBJS_AUTH_ROOT)
+    : path.join(resolvedBase, SESSION_ROOT_DIR);
   return {
     baseDir: resolvedBase,
-    sessionRoot: path.join(resolvedBase, SESSION_ROOT_DIR),
+    sessionRoot: canonicalAuthRoot,
     backupRoot: path.join(resolvedBase, BACKUP_ROOT_DIR),
     quarantineRoot: path.join(resolvedBase, QUARANTINE_ROOT_DIR),
     retiredRoot: path.join(resolvedBase, RETIRED_ROOT_DIR),

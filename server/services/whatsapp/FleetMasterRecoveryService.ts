@@ -5,6 +5,7 @@
  * AEG-042 (<350 lines) | AEG-046 (OOP orchestrator) | AEG-043-P (Masked logs)
  */
 
+import { createLogger } from '../../utils/logger.js';
 import { FleetMasterBrowserLauncher } from './FleetMasterBrowserLauncher.js';
 import { MASTER_SESSION_ID, maskSessionIdForLog, normalizeFleetDiskSessionId } from './sessionIdCodec.fp.js';
 import { scrubStaleSessionLocks } from './winLockScrubber.service.js';
@@ -19,6 +20,8 @@ import {
   recordPairAttempt,
   recordPairingCooldown429,
 } from './pairingCooldown.fp.js';
+
+const log = createLogger('FleetMasterRecoveryService');
 
 export interface MasterRecoveryOrchestratorDeps {
   masterSessionId?: string;
@@ -133,8 +136,8 @@ export class FleetMasterRecoveryService {
       if (this.deps.vaultDir && this.deps.sessionDirs?.[0]) {
         try {
           captureAtomicVaultSnapshot(this.deps.sessionDirs[0], this.deps.vaultDir);
-        } catch {
-          // Non-fatal: snapshot capture failure should not break READY state
+        } catch (err) {
+          log.warn('Failed to capture atomic vault snapshot after READY', { err, simId: maskedId });
         }
       }
     }

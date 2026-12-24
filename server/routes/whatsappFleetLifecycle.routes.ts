@@ -22,7 +22,10 @@ import { pairingHandshakeService } from '../services/whatsapp/pairingHandshake.s
 import { pairingSingleFlightService } from '../services/whatsapp/pairingSingleFlight.service.js';
 import { lindaMultiSimPool } from '../services/whatsapp/LindaMultiSimPoolService.js';
 import { getSocketServer } from '../services/socketServer.js';
+import { createLogger } from '../utils/logger.js';
 import { buildCurrentFleetEntries } from './whatsappFleetControl.fp.js';
+
+const log = createLogger('whatsappFleetLifecycle');
 
 export interface WhatsappFleetLifecycleRouterOptions {
   fleetPairingService: FleetPairingService;
@@ -60,7 +63,8 @@ export function createWhatsappFleetLifecycleRouter(
     try {
       await fs.access(sessionDir);
       sessionExists = true;
-    } catch {
+    } catch (err) {
+      log.warn('fs.access failed for sessionDir, falling back to entry status', { canonicalSimId, err });
       sessionExists = entry?.status === 'READY';
     }
 
@@ -95,7 +99,7 @@ export function createWhatsappFleetLifecycleRouter(
     try {
       await lindaMultiSimPool.disconnectAccount?.(canonicalSimId);
     } catch (err) {
-      console.warn(`[whatsappFleetLifecycle] abort disconnect warning for ${canonicalSimId}:`, err);
+      log.warn(`abort disconnect warning for ${canonicalSimId}`, { err });
     }
 
     const clientId = toCanonicalLocalAuthClientId(canonicalSimId);
@@ -104,7 +108,8 @@ export function createWhatsappFleetLifecycleRouter(
     try {
       await fs.access(sessionDir);
       sessionExists = true;
-    } catch {
+    } catch (err) {
+      log.warn('fs.access failed during abort', { canonicalSimId, err });
       sessionExists = false;
     }
 
@@ -142,7 +147,7 @@ export function createWhatsappFleetLifecycleRouter(
     try {
       await lindaMultiSimPool.disconnectAccount?.(canonicalSimId);
     } catch (err) {
-      console.warn(`[whatsappFleetLifecycle] reject disconnect warning for ${canonicalSimId}:`, err);
+      log.warn(`reject disconnect warning for ${canonicalSimId}`, { err });
     }
 
     const clientId = toCanonicalLocalAuthClientId(canonicalSimId);
@@ -150,7 +155,7 @@ export function createWhatsappFleetLifecycleRouter(
     try {
       await fs.rm(sessionDir, { recursive: true, force: true });
     } catch (err) {
-      console.warn(`[whatsappFleetLifecycle] reject rm warning for ${canonicalSimId}:`, err);
+      log.warn(`reject rm warning for ${canonicalSimId}`, { err });
     }
 
     const io = getSocketServer()?.getIO() as { emit?: (event: string, data: unknown) => void } | null;

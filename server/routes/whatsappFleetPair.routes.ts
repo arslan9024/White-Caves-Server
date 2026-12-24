@@ -43,8 +43,14 @@ import { isSimUnderReview } from '../services/whatsapp/fleet/fleetTelemetryPaylo
 import { buildCurrentFleetEntries } from './whatsappFleetControl.fp.js';
 import { pairingSingleFlightService } from '../services/whatsapp/pairingSingleFlight.service.js';
 import { createWhatsappFleetLifecycleRouter } from './whatsappFleetLifecycle.routes.js';
+import { whatsAppFleetPersistenceService } from '../services/whatsapp/WhatsAppFleetPersistenceService.js';
 import { toE164Digits } from './whatsappFleetPair.fp.js';
+import { createLogger } from '../utils/logger.js';
 
+const log = createLogger('WhatsappFleetPair');
+const MASTER_SIM_HOURLY_LIMIT = 40;
+const SERVANT_SIM_HOURLY_LIMIT = 20;
+const DEFAULT_PAIR_RETRY_AFTER_SEC = 30;
 const fleetPairingService = new FleetPairingService();
 
 export interface WhatsappFleetPairRouterOptions {
@@ -205,16 +211,27 @@ export function createWhatsappFleetPairRouter(
                 phoneNumber: digits,
                 role: registered.simIndex === 0 ? 'master' : 'servant',
                 simTier: registered.simIndex === 0 ? 'PRIMARY_MASTER_CLOSER' : 'HUNTER_OUTREACH',
-                hourlyLimit: registered.simIndex === 0 ? 40 : 20,
+                hourlyLimit: registered.simIndex === 0 ? MASTER_SIM_HOURLY_LIMIT : SERVANT_SIM_HOURLY_LIMIT,
               });
               lindaMultiSimPool.clearSimErrorCooldown(registered.simId);
               persistCanonicalReadySnapshot(registered.simId, authRoot, backupsRoot);
+              void whatsAppFleetPersistenceService.recordLifecycleEvent({
+                simId: registered.simId,
+                sessionId: registered.maskedMsisdn,
+                eventType: 'READY',
+                state: 'READY',
+              }).catch((persistErr: unknown) => {
+                log.warn('recordLifecycleEvent failed after READY', {
+                  simId: maskMsisdnAeg043p(registered.simId),
+                  error: persistErr instanceof Error ? persistErr.message : String(persistErr),
+                });
+              });
               try {
                 await fleetBootSemaphore.acquireAndLaunch(registered.simId, () =>
                   lindaMultiSimPool.connectAccount(registered.simId),
                 );
               } catch (connectErr) {
-                console.warn('[whatsappFleetPair] connectAccount after READY failed:', connectErr);
+                log.warn('connectAccount after READY failed', connectErr);
               }
               const readyTimestamp = new Date().toISOString();
               const readyPayload = {
@@ -238,7 +255,7 @@ export function createWhatsappFleetPairRouter(
           return handshake.code ?? null;
         }, Date.now(), forceFreshPair);
         if (!pairRes.accepted) {
-          const retrySec = pairRes.retryAfterSec ?? 30;
+          const retrySec = pairRes.retryAfterSec ?? DEFAULT_PAIR_RETRY_AFTER_SEC;
           pairingHandshakeService.emitStage(canonicalSimId, 'ERROR', digits, emitSocket, {
             error: `Pairing cooldown active. Retry in ${retrySec}s.`,
             retryAfterSeconds: retrySec,
@@ -246,7 +263,7 @@ export function createWhatsappFleetPairRouter(
           });
         }
       } catch (err) {
-        console.error(`[whatsappFleetPair] Async pair failed for ${canonicalSimId}:`, err);
+        log.error(`Async pair failed for ${maskMsisdnAeg043p(canonicalSimId)}`, err);
         const mapped = mapPairingError(err);
         pairingHandshakeService.emitStage(canonicalSimId, 'ERROR', digits, emitSocket, {
           error: mapped.message,

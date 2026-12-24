@@ -1,4 +1,7 @@
 import { Router, type Request, type Response } from 'express';
+import { createLogger } from '../utils/logger.js';
+
+const log = createLogger('whatsappChats');
 
 export interface WhatsAppChatSummary {
   jid: string;
@@ -54,8 +57,9 @@ router.get('/', async (req: Request, res: Response) => {
       res.json(botJson);
       return;
     }
-  } catch {
+  } catch (err) {
     // Fallback to local store when bot is offline
+    log.warn('Bot offline during GET /chats, falling back to local store', { err });
   }
 
   const chats = Array.from(chatStore.values())
@@ -88,8 +92,9 @@ router.get('/:jid/messages', async (req: Request, res: Response) => {
       res.json(botJson);
       return;
     }
-  } catch {
+  } catch (err) {
     // Fallback to local store when bot is offline
+    log.warn('Bot offline during GET /:jid/messages, falling back to local store', { jid, err });
   }
 
   const messages = messageStore.get(jid) || [];
@@ -124,8 +129,9 @@ router.post('/:jid/send', async (req: Request, res: Response) => {
       res.status(201).json(botJson);
       return;
     }
-  } catch {
+  } catch (err) {
     // Fallback to local store when bot is offline
+    log.warn('Bot offline during POST /:jid/send, falling back to local store', { jid, err });
   }
 
   const outbound: WhatsAppChatMessage = {

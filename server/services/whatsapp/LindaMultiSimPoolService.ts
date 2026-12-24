@@ -10,7 +10,7 @@ import { PRIMARY_MASTER_PHONE } from './leasingSimOutreachFormula.js';
 import { simRateGovernor } from './simRateGovernor.service.js';
 import type { SimAccountTier } from './antiBanPacing.fp.js';
 import { DH2_CLUSTERS, DH2_LANDLORD_TEMPLATES, routeInboundTenantViewingInquiry } from './dh2LandlordReplyVaultSync.js';
-import { isPrimaryMasterAccount, loadPoolAccountsConfig, normalizePhoneDigits, type PoolAccountConfig } from './lindaPoolAccountsConfig.js';
+import { isPrimaryMasterAccount, loadPoolAccountsConfig, normalizePhoneDigits, savePoolAccountsConfig, type PoolAccountConfig } from './lindaPoolAccountsConfig.js';
 import { computeAntiBanDelayMs, type PoolAccountLiveStatus } from './lindaPoolTypes.js';
 import { addPoolAccount, findPoolAccount, getHunterAccounts, getPrimaryPoolAccount } from './lindaPoolRegistry.js';
 import { getPoolHeartbeatAlerts, getPoolTelemetrySnapshot, listPoolAccountsStatus } from './lindaPoolTelemetry.js';
@@ -73,6 +73,7 @@ class LindaMultiSimPoolService {
     );
     if (idx >= 0) this.accounts[idx] = account;
     else this.accounts.push(account);
+    savePoolAccountsConfig(this.accounts);
   }
 
   public removePoolAccount(simIdOrIndex: string | number): void {
@@ -86,6 +87,7 @@ class LindaMultiSimPoolService {
         this.accounts.splice(i, 1);
       }
     }
+    savePoolAccountsConfig(this.accounts);
   }
 
   public getHunterPoolAccounts(): PoolAccountConfig[] { return getHunterAccounts(this.accounts); }

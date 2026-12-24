@@ -3,8 +3,11 @@
  * AEG-042 (<350 lines) | AEG-046 (OOP Service)
  */
 
+import { createLogger } from '../../utils/logger.js';
 import { SHUTDOWN_DRAIN_TIMEOUT_MS } from './sessionPersistence.constants.js';
 import { sessionVaultService, type SessionVaultService } from './sessionVault.service.js';
+
+const log = createLogger('FleetShutdownDrain');
 
 export interface DrainableWhatsAppClient {
   e164: string;
@@ -70,16 +73,23 @@ export class FleetShutdownDrainService {
     const activeClients = Array.from(this.clients.values());
     const readyE164s = activeClients.filter((c) => c.isReady).map((c) => c.e164);
 
-    console.info(`[FleetShutdownDrain] ${signal} received — draining ${activeClients.length} client(s)`);
+    log.info('Draining active WhatsApp clients', { signal, clientCount: activeClients.length });
 
-    const destroyAll = Promise.allSettled(activeClients.map((c) => c.destroy()));
-    const timeout = new Promise<void>((resolve) => {
-      setTimeout(resolve, SHUTDOWN_DRAIN_TIMEOUT_MS).unref();
+    const destroyAll = Promise.allSettled(activeClients.map((c) => c.destroy())).then(() => true as const);
+    const timeout = new Promise<false>((resolve) => {
+      setTimeout(() => resolve(false), SHUTDOWN_DRAIN_TIMEOUT_MS).unref();
     });
 
-    await Promise.race([destroyAll, timeout]);
+    const completedInTime = await Promise.race([destroyAll, timeout]);
 
-    await Promise.allSettled(readyE164s.map((e164) => this.vault.createAtomicSnapshot(e164)));
+    if (completedInTime) {
+      await Promise.allSettled(readyE164s.map((e164) => this.vault.createAtomicSnapshot(e164)));
+    } else {
+      log.warn(
+        'Shutdown drain timed out before all clients destroyed; skipping atomic snapshots',
+        { signal, timeoutMs: SHUTDOWN_DRAIN_TIMEOUT_MS, readyCount: readyE164s.length },
+      );
+    }
     this.state = 'STOPPED';
   }
 }

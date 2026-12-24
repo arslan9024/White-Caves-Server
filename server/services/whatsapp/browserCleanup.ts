@@ -8,6 +8,9 @@ import { exec } from 'child_process';
 import { promisify } from 'util';
 import path from 'path';
 import fs from 'fs';
+import { createLogger } from '../../utils/logger.js';
+
+const log = createLogger('browserCleanup');
 
 const execAsync = promisify(exec);
 
@@ -47,13 +50,15 @@ export async function cleanupSessionLocks(sessionDir: string): Promise<void> {
       if (fs.existsSync(lockPath)) {
         try {
           fs.unlinkSync(lockPath);
-        } catch {
+        } catch (err) {
           // Ignore if locked
+          log.warn('unlinkSync failed for lockPath', { lockPath, err });
         }
       }
     }
-  } catch {
+  } catch (err) {
     // Non-fatal
+    log.warn('cleanupSessionLocks failed', { sessionDir, err });
   }
 }
 

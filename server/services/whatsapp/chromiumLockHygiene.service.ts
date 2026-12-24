@@ -6,7 +6,10 @@
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { createLogger } from '../../utils/logger.js';
 import { toSessionDir } from './sessionIdCodec.fp.js';
+
+const log = createLogger('chromiumLockHygiene');
 
 export const CHROMIUM_LOCK_FILES = [
   'SingletonLock',
@@ -64,14 +67,16 @@ export async function readScopedLockPid(sessionDir: string): Promise<number | nu
     const target = await fs.readlink(lockPath);
     const match = target.match(/-(\d+)$/);
     if (match) return Number(match[1]);
-  } catch {
+  } catch (err) {
     // Not a symlink or missing; try reading plain text PID if present
+    log.warn('readlink failed for SingletonLock', { lockPath, err });
   }
   try {
     const raw = await fs.readFile(lockPath, 'utf8');
     const parsed = Number(raw.trim());
     return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
-  } catch {
+  } catch (err) {
+    log.warn('readFile failed for SingletonLock', { lockPath, err });
     return null;
   }
 }
@@ -103,7 +108,8 @@ async function findLevelDbLocks(dir: string, out: string[], depth = 0): Promise<
   let entries;
   try {
     entries = await fs.readdir(dir, { withFileTypes: true });
-  } catch {
+  } catch (err) {
+    log.warn('readdir failed in findLevelDbLocks', { dir, err });
     return;
   }
   for (const entry of entries) {
@@ -121,7 +127,8 @@ export async function getDirSizeBytes(dirPath: string): Promise<number> {
   let entries;
   try {
     entries = await fs.readdir(dirPath, { withFileTypes: true });
-  } catch {
+  } catch (err) {
+    log.warn('readdir failed in getDirSizeBytes', { dirPath, err });
     return 0;
   }
   for (const entry of entries) {
@@ -130,8 +137,9 @@ export async function getDirSizeBytes(dirPath: string): Promise<number> {
       try {
         const st = await fs.stat(full);
         total += st.size;
-      } catch {
+      } catch (err) {
         // ignore vanished file
+        log.warn('stat failed for vanished file in getDirSizeBytes', { full, err });
       }
     } else if (entry.isDirectory()) {
       total += await getDirSizeBytes(full);

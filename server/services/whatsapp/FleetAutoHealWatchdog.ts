@@ -7,6 +7,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { createLogger } from '../../utils/logger.js';
 import { fleetStateBroadcaster } from './fleetStateBroadcaster.service.js';
 import {
   isMasterSimEntry,
@@ -34,6 +35,8 @@ import type {
   SimAttemptState,
 } from './FleetAutoHealWatchdog.types.js';
 import { MAX_RETAINED_SNAPSHOTS, PROBE_TIMEOUT_MS } from './FleetAutoHealWatchdog.constants.js';
+
+const log = createLogger('FleetAutoHealWatchdog');
 
 export type { WatchdogSimEntry, VaultRollbackEvent, WatchdogDeps };
 
@@ -219,8 +222,8 @@ export class FleetAutoHealWatchdog {
           emit?: (ev: string, data: unknown) => void;
         } | null;
         sock?.emit?.('whatsapp:vault:rollback', rollbackEvent);
-      } catch {
-        // Socket server may not be initialized in unit tests
+      } catch (err) {
+        log.warn('Failed to emit whatsapp:vault:rollback socket event', { err, simId: maskPhoneLast4(simId) });
       }
       this.deps.onLog?.(
         `[FleetAutoHealWatchdog] Vault rollback for ${maskPhoneLast4(simId)}: skipped [${rolledBackFrom.join(', ')}], restored=${backup?.name ?? 'none'}`,
@@ -240,8 +243,8 @@ export class FleetAutoHealWatchdog {
       st.dailyPairingCount += 1;
       try {
         fleetStateBroadcaster.broadcastSnapshot('watchdog_needs_pairing');
-      } catch {
-        // Best-effort live fleet broadcast
+      } catch (err) {
+        log.warn('Failed to broadcast watchdog_needs_pairing fleet snapshot', { err, simId: maskPhoneLast4(simId) });
       }
     }
     this.deps.onLog?.(

@@ -7,6 +7,9 @@
 import { Router, type Request, type Response } from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
+import { createLogger } from '../utils/logger.js';
+
+const log = createLogger('whatsappFleetMaster');
 import {
   CANONICAL_AUTH_ROOT_DIR,
   SOVEREIGN_MASTER_SIM_ID,
@@ -78,8 +81,9 @@ const masterRecoveryService = new FleetMasterRecoveryService({
       try {
         await sessionVaultService.restoreSnapshot(vaultKey, sessionDir, tier);
         return true;
-      } catch {
+      } catch (err) {
         // Try next verified tier
+        log.warn('Vault restoreSnapshot failed for tier, trying next', { vaultKey, tier, err });
       }
     }
     return false;
@@ -93,8 +97,9 @@ const masterRecoveryService = new FleetMasterRecoveryService({
     };
     try {
       await pool.destroySimClient?.(simId);
-    } catch {
+    } catch (err) {
       // Safe destroy
+      log.warn('destroySimClient failed during master recovery', { simId, err });
     }
     pool.clearSimErrorCooldown(simId);
     if (pool.reconnectSim) {

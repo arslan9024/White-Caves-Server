@@ -8,6 +8,9 @@
  *   - Quiet Hours (Asia/Dubai) & Health Guard (auth_failure / rate-limit / consecutive ack < 1).
  */
 
+import { SOVEREIGN_MASTER_PHONE_E164 } from './fleet/fleetRoles.constants.js';
+import { checkDubaiQuietHours } from './dubaiQuietHours.fp.js';
+
 export type SimAccountTier = 'MASTER' | 'PROBATION' | 'HUNTER';
 export type OutreachTrafficType = 'COLD_CAMPAIGN' | 'WARM_REPLY' | 'HOT_CLOSING' | 'MANUAL';
 
@@ -40,7 +43,7 @@ export interface NextCooldownResult {
   readonly triggeredBatchCooldown: boolean;
 }
 
-export const MASTER_PHONE_DIGITS = '971505760056';
+export const MASTER_PHONE_DIGITS = SOVEREIGN_MASTER_PHONE_E164.replace(/\D/g, '');
 export const PROBATION_PHONE_DIGITS = '971563616136';
 
 export const HUNTER_MIN_GAP_MS = 120_000; // 2.0 min
@@ -91,11 +94,10 @@ export function getDubaiHour(now: Date): number {
 }
 
 /**
- * Checks whether the given timestamp falls within Asia/Dubai NIGHT_QUIET_HOURS (21:00-09:00).
+ * Checks whether the given timestamp falls within Asia/Dubai quiet hours (delegates to dubaiQuietHours.fp.ts SSOT).
  */
 export function isDubaiQuietHours(now: Date): boolean {
-  const hour = getDubaiHour(now);
-  return hour >= NIGHT_QUIET_START_HOUR || hour < NIGHT_QUIET_END_HOUR;
+  return checkDubaiQuietHours(now).blocked;
 }
 
 /**
