@@ -85,6 +85,26 @@ export class SimReconnectFlowService {
       };
     }
 
+    const alreadyConnected = lindaMultiSimPool
+      .listPoolAccounts()
+      .some(
+        (la) =>
+          la.isConnected &&
+          ((digits && normalizeDigits(la.phoneNumber) === digits) ||
+            la.id === simId ||
+            la.id === bareSimId ||
+            la.sessionId === sessionId),
+      );
+    if (!forceNewPairing && alreadyConnected) {
+      return {
+        simId: maskedSim,
+        mode: 'RESUME_SAVED_SESSION',
+        status: 'READY',
+        locksCleaned: 0,
+        restoredFromVault: false,
+      };
+    }
+
     const authRoot = path.resolve(
       process.cwd(),
       process.env.WWEBJS_AUTH_ROOT || CANONICAL_AUTH_ROOT_DIR,
