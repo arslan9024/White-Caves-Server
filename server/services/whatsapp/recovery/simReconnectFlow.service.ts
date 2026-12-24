@@ -4,6 +4,7 @@
  * @governance AEG-042 (< 350 lines), AEG-046 (OOP service), AEG-047 (Strict TypeScript)
  */
 
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { LINDA_SESSIONS_PATH } from '../../../config/env.js';
@@ -183,6 +184,20 @@ export class SimReconnectFlowService {
         locksCleaned,
         restoredFromVault: false,
       };
+    }
+
+    if (!hasCanonicalAuthDefault && canonicalTarExists) {
+      const tarCandidates = [
+        path.join(backupsRoot, `${bareSimId}.tar.gz`),
+        ...(canonicalSimIdx !== null
+          ? [path.join(backupsRoot, `sim-${canonicalSimIdx}.tar.gz`)]
+          : []),
+      ];
+      const tarPath = tarCandidates.find((p) => fs.existsSync(p));
+      if (tarPath) {
+        fs.mkdirSync(authRoot, { recursive: true });
+        execFileSync('tar', ['-xzf', tarPath, '-C', authRoot], { stdio: 'ignore' });
+      }
     }
 
     const connectTarget = resolvedPhone ?? simId;
