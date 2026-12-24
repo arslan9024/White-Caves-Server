@@ -2,6 +2,15 @@
  * Stateful OOP Teardown-First WhatsApp Pairing Service (AEG-046).
  * Guarantees prior QR pollers, timers, event listeners, and Chromium processes
  * are torn down before any new QR or 8-digit pairing code handshake.
+ *
+ * Fleet `whatsapp-web.js` Invariants:
+ * 1. Web Version Pinning: `webVersionCache` (`WA_WEB_VERSION_URL` remote or `local`)
+ *    prevents sudden breakage on Meta WhatsApp Web updates.
+ * 2. Pre-Flight Validation: `validateWhatsAppRecipient` (`getNumberId` / `isRegisteredUser`)
+ *    runs in `whatsAppOutboundCore.ts` before cold outreach to protect SIM reputation.
+ * 3. Delivery & Read Telemetry: `message_ack` is wired in `LindaMultiSimPoolService.ts`.
+ * 4. Horizontal Scaling: Currently `LocalAuth` (1 Chromium/SIM). For multi-host fleet
+ *    scaling, migrate `authStrategy` to `RemoteAuth` backed by Redis/S3/DB.
  */
 
 import fs from 'node:fs/promises';
