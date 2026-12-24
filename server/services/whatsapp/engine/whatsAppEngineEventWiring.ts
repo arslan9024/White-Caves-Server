@@ -6,6 +6,9 @@ import { WhatsAppEngineStatus } from './whatsAppEngineTypes.js';
 import { whatsAppFleetPersistenceService } from '../WhatsAppFleetPersistenceService.js';
 import { promoteSimReadyState } from '../promoteSimReadyState.js';
 import { sessionVaultService } from '../sessionVault.service.js';
+import { createLogger } from '../../../utils/logger.js';
+
+const log = createLogger('WhatsAppEngine');
 
 export interface EngineEventWiringContext {
   clientId: string;
@@ -39,17 +42,17 @@ export function wireWhatsAppEngineEvents(client: any, ctx: EngineEventWiringCont
     if (ctx.isSessionActive() || ctx.isClientAuthenticated() || ctx.handshakeGuard.isInGraceWindow()) {
       return;
     }
-    console.log(`[WhatsAppEngine:${maskSessionIdForLog(ctx.clientId)}] STATE 1: QR Code generated — scan to authenticate`);
+    log.info(`[WhatsAppEngine:${maskSessionIdForLog(ctx.clientId)}] STATE 1: QR Code generated — scan to authenticate`);
     ctx.onQr(qr);
   });
 
   client.on('code', (code: string) => {
-    console.log(`[WhatsAppEngine:${maskSessionIdForLog(ctx.clientId)}] PAIRING CODE issued`);
+    log.info(`[WhatsAppEngine:${maskSessionIdForLog(ctx.clientId)}] PAIRING CODE issued`);
     ctx.onCode(code);
   });
 
   client.on('authenticated', () => {
-    console.log(`[WhatsAppEngine:${maskSessionIdForLog(ctx.clientId)}] STATE 2: Physical device authenticated — holding handshake grace lock`);
+    log.info(`[WhatsAppEngine:${maskSessionIdForLog(ctx.clientId)}] STATE 2: Physical device authenticated — holding handshake grace lock`);
     ctx.handshakeGuard.markAuthenticated();
     ctx.onAuthenticated();
 
@@ -71,7 +74,7 @@ export function wireWhatsAppEngineEvents(client: any, ctx: EngineEventWiringCont
 
   client.on('ready', () => {
     if (ctx.isSessionActive()) return;
-    console.log(`[WhatsAppEngine:${maskSessionIdForLog(ctx.clientId)}] STATE 3: Client ready and physical hardware link active`);
+    log.info(`[WhatsAppEngine:${maskSessionIdForLog(ctx.clientId)}] STATE 3: Client ready and physical hardware link active`);
     ctx.handshakeGuard.clear();
     ctx.onReady();
     void promoteSimReadyState(ctx.clientId);
@@ -79,7 +82,7 @@ export function wireWhatsAppEngineEvents(client: any, ctx: EngineEventWiringCont
   });
 
   client.on('auth_failure', (msg: string) => {
-    console.error(`[WhatsAppEngine:${maskSessionIdForLog(ctx.clientId)}] EXCEPTION: Auth failure:`, msg);
+    log.error(`[WhatsAppEngine:${maskSessionIdForLog(ctx.clientId)}] EXCEPTION: Auth failure:`, msg);
     ctx.stopWatchdog();
     ctx.handshakeGuard.clear();
     const classified = classifyPairingFailure(msg);
@@ -98,7 +101,7 @@ export function wireWhatsAppEngineEvents(client: any, ctx: EngineEventWiringCont
         .catch(() => undefined)
         .finally(() => ctx.onAttemptReconnect());
     } else if (classified.shouldHaltReconnect) {
-      console.warn(`[WhatsAppEngine:${maskSessionIdForLog(ctx.clientId)}] Fail-fast (${classified.kind}) — halting reconnect loop`);
+      log.warn(`[WhatsAppEngine:${maskSessionIdForLog(ctx.clientId)}] Fail-fast (${classified.kind}) — halting reconnect loop`);
     }
   });
 
@@ -106,13 +109,13 @@ export function wireWhatsAppEngineEvents(client: any, ctx: EngineEventWiringCont
     const classified = classifyPairingFailure(reason);
     const isTerminal = classified.kind === 'LOGOUT_401' || classified.kind === 'BANNED' || classified.kind === 'RATE_LIMIT';
     if (ctx.handshakeGuard.shouldDeferTeardown(isTerminal)) {
-      console.warn(
+      log.warn(
         `[WhatsAppEngine:${maskSessionIdForLog(ctx.clientId)}] Transient disconnect during AUTHENTICATED grace window (${ctx.handshakeGuard.getRemainingGraceMs()}ms left) — deferring teardown`
       );
       return;
     }
 
-    console.log(`[WhatsAppEngine:${maskSessionIdForLog(ctx.clientId)}] EXCEPTION: Disconnected from hardware:`, reason);
+    log.info(`[WhatsAppEngine:${maskSessionIdForLog(ctx.clientId)}] EXCEPTION: Disconnected from hardware:`, reason);
     ctx.stopWatchdog();
     ctx.handshakeGuard.clear();
     ctx.onDisconnected(reason, classified.targetStatus, classified.shouldHaltReconnect);
@@ -130,7 +133,7 @@ export function wireWhatsAppEngineEvents(client: any, ctx: EngineEventWiringCont
         .catch(() => undefined)
         .finally(() => ctx.onAttemptReconnect());
     } else if (classified.shouldHaltReconnect) {
-      console.warn(`[WhatsAppEngine:${maskSessionIdForLog(ctx.clientId)}] Fail-fast (${classified.kind}) — halting reconnect loop`);
+      log.warn(`[WhatsAppEngine:${maskSessionIdForLog(ctx.clientId)}] Fail-fast (${classified.kind}) — halting reconnect loop`);
     }
   });
 
@@ -138,5 +141,5 @@ export function wireWhatsAppEngineEvents(client: any, ctx: EngineEventWiringCont
     await ctx.onMessage(message);
   });
 
-  console.log(`[WhatsAppEngine:${maskSessionIdForLog(ctx.clientId)}] Hardware event listeners registered`);
+  log.info(`[WhatsAppEngine:${maskSessionIdForLog(ctx.clientId)}] Hardware event listeners registered`);
 }

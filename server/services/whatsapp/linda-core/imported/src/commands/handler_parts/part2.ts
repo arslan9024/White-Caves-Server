@@ -71,9 +71,10 @@ export const methodsPart2 = {
   },
 
   authenticateUser(this: any, phoneNumber: any, password: any) {
-    // TODO (AEG-064): Integrate with actual auth mechanism
-    // For now, simple password check
-    const adminPassword = process.env.LINDA_ADMIN_PASSWORD || 'linda123';
+    const adminPassword = process.env.LINDA_ADMIN_PASSWORD;
+    if (!adminPassword) {
+      return false;
+    }
 
     if (password === adminPassword) {
       this.sessionAuth.set(phoneNumber, {
