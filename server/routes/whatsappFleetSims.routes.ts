@@ -33,8 +33,6 @@ export interface DiskSimRuntimeRecord {
   updatedAt: string;
 }
 
-export const diskFleetRegistry = new Map<string, DiskSimRuntimeRecord>();
-
 export function createWhatsappFleetSimsRouter(opts?: FleetCrudPathOptions): Router {
   const router = Router();
   const pathOpts: FleetCrudPathOptions = {
@@ -95,8 +93,6 @@ export function createWhatsappFleetSimsRouter(opts?: FleetCrudPathOptions): Rout
       pairingCode: null,
       updatedAt: new Date().toISOString(),
     };
-    diskFleetRegistry.set(simId, record);
-
     res.status(201).json({
       success: true,
       data: {
@@ -136,9 +132,6 @@ export function createWhatsappFleetSimsRouter(opts?: FleetCrudPathOptions): Rout
       });
       return;
     }
-
-    diskFleetRegistry.delete(result.data.simId);
-    diskFleetRegistry.delete(rawSimId);
 
     res.status(200).json({
       success: true,

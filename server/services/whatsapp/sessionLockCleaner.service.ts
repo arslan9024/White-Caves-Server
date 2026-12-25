@@ -14,7 +14,7 @@ export interface LockCleanResult {
 }
 
 export function buildSessionDirPath(authRoot: string, simId: string): string {
-  const safeId = simId.replace(/[^a-zA-Z0-9_-]/g, '');
+  const safeId = simId.replace(/[^a-zA-Z0-9_-]/g, '').replace(/^session-/, '');
   return path.join(authRoot, `session-${safeId}`);
 }
 

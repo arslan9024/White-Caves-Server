@@ -206,7 +206,7 @@ export function createWhatsappFleetPairRouter(
               lindaMultiSimPool.upsertPoolAccount({
                 id: registered.simId,
                 simIndex: registered.simIndex,
-                sessionId: registered.maskedMsisdn,
+                sessionId: registered.simId,
                 displayName: registered.maskedMsisdn,
                 phoneNumber: digits,
                 role: registered.simIndex === 0 ? 'master' : 'servant',
@@ -217,7 +217,7 @@ export function createWhatsappFleetPairRouter(
               persistCanonicalReadySnapshot(registered.simId, authRoot, backupsRoot);
               void whatsAppFleetPersistenceService.recordLifecycleEvent({
                 simId: registered.simId,
-                sessionId: registered.maskedMsisdn,
+                sessionId: registered.simId,
                 eventType: 'READY',
                 state: 'READY',
               }).catch((persistErr: unknown) => {
@@ -226,24 +226,29 @@ export function createWhatsappFleetPairRouter(
                   error: persistErr instanceof Error ? persistErr.message : String(persistErr),
                 });
               });
+              let connectSucceeded = true;
               try {
-                await fleetBootSemaphore.acquireAndLaunch(registered.simId, () =>
+                const launchResult = await fleetBootSemaphore.acquireAndLaunch(registered.simId, () =>
                   lindaMultiSimPool.connectAccount(registered.simId),
                 );
+                if (launchResult && typeof launchResult === 'object' && 'ok' in launchResult && !launchResult.ok) {
+                  connectSucceeded = false;
+                }
               } catch (connectErr) {
+                connectSucceeded = false;
                 log.warn('connectAccount after READY failed', connectErr);
               }
               const readyTimestamp = new Date().toISOString();
               const readyPayload = {
                 simIndex: registered.simIndex,
                 simId: registered.simId,
-                sessionId: registered.maskedMsisdn,
+                sessionId: registered.simId,
                 maskedMsisdn: registered.maskedMsisdn,
                 roleTier: registered.roleTier,
                 approvalStatus: registered.approvalStatus,
-                status: 'READY' as const,
-                state: 'READY' as const,
-                deviceLinked: true,
+                status: connectSucceeded ? ('READY' as const) : ('DISCONNECTED' as const),
+                state: connectSucceeded ? ('READY' as const) : ('DISCONNECTED' as const),
+                deviceLinked: connectSucceeded,
                 updatedAt: readyTimestamp,
                 timestamp: readyTimestamp,
               };

@@ -220,7 +220,7 @@ export function mountDomainRoutes(app: Express): void {
   app.use('/api', maryInventoryApprovalRoutes);
   app.use('/api/finance', zohoFinanceSyncRoutes);
   app.use('/api/dh2', dh2ClusterDiscoveryRoutes);
-  app.use('/api/whatsapp/sessions', whatsappRecoveryRoutes);
+  app.use('/api/whatsapp/sessions', authMiddleware, whatsappRecoveryRoutes);
   app.use('/api/whatsapp/fleet', authMiddleware, whatsappFleetControlRoutes);
   app.use('/api/whatsapp', whatsappRouter);
   app.use('/api/whatsapp-engine', whatsappEngineRoutes);

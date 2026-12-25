@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createLogger } from '../../utils/logger.js';
 import { fleetStateBroadcaster } from './fleetStateBroadcaster.service.js';
+import { evaluateAlternatingHourShift } from './scheduleGuard.fp.js';
 import {
   isMasterSimEntry,
   purgeStaleChromiumLocks,
@@ -138,6 +139,13 @@ export class FleetAutoHealWatchdog {
         if (this.deps.probeSimHeartbeat) {
           const alive = await this.deps.probeSimHeartbeat(entry.simId).catch(() => false);
           if (!alive) {
+            st.consecutiveProbeFailures = (st.consecutiveProbeFailures ?? 0) + 1;
+            if (st.consecutiveProbeFailures < 3) {
+              this.deps.onLog?.(
+                `[FleetAutoHealWatchdog] Heartbeat probe miss ${st.consecutiveProbeFailures}/3 for ${maskPhoneLast4(entry.simId)} (holding READY)`,
+              );
+              continue;
+            }
             st.lastStatus = 'STALE_HEARTBEAT';
             this.deps.onSimStaleHeartbeat?.(entry.simId);
             void whatsAppFleetPersistenceService.recordLifecycleEvent({ sessionId: entry.simId, simId: entry.simId, eventType: 'DISCONNECT', state: 'DISCONNECTED', reason: 'stale_heartbeat' });
@@ -162,6 +170,7 @@ export class FleetAutoHealWatchdog {
           }
         }
         st.attemptCount = 0;
+        st.consecutiveProbeFailures = 0;
         void whatsAppFleetPersistenceService.recordHeartbeat({ sessionId: entry.simId, simId: entry.simId, state: 'READY', nowMs });
         this.saveRotatingSnapshot(entry.simId, nowMs, st);
         continue;
@@ -174,6 +183,15 @@ export class FleetAutoHealWatchdog {
 
       if (!isMaster && !droppedFromReady) {
         continue;
+      }
+
+      if (!isMaster) {
+        const simNumMatch = entry.simId.match(/(\d+)/);
+        const simIndex = simNumMatch ? Number.parseInt(simNumMatch[1], 10) : 1;
+        const shift = evaluateAlternatingHourShift(simIndex, nowMs);
+        if (!shift.allowed) {
+          continue;
+        }
       }
 
       const decision = shouldAutoHealSim(
@@ -201,7 +219,7 @@ export class FleetAutoHealWatchdog {
     st: SimAttemptState,
     nowMs: number,
   ): Promise<{ status: string; pairingCode?: string | null }> {
-    const safeId = simId.replace(/[^a-zA-Z0-9_-]/g, '');
+    const safeId = simId.replace(/[^a-zA-Z0-9_-]/g, '').replace(/^session-/, '');
     const sessionDir = path.join(this.deps.sessionsRoot, `session-${safeId}`);
     purgeStaleChromiumLocks(sessionDir);
 
@@ -254,7 +272,7 @@ export class FleetAutoHealWatchdog {
   }
 
   saveRotatingSnapshot(simId: string, nowMs = Date.now(), st?: SimAttemptState): string | null {
-    const safeId = simId.replace(/[^a-zA-Z0-9_-]/g, '');
+    const safeId = simId.replace(/[^a-zA-Z0-9_-]/g, '').replace(/^session-/, '');
     if (!safeId) return null;
 
     if (st?.lastSnapshotAtMs && nowMs - st.lastSnapshotAtMs < 5 * 60_000) {

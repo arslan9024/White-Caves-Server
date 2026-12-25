@@ -119,8 +119,11 @@ export class FleetBootSemaphoreService {
         if (message.includes('AUTH_EXPIRED')) {
           this.authExpiredSims.add(canonicalSimKey);
         }
-        if (/browser is already running|BROWSER_LOCK_CONTENTION/i.test(message)) {
+        if (/BOOT_TIMEOUT_|browser is already running|BROWSER_LOCK_CONTENTION/i.test(message)) {
           await windowsChromeReaper.reapAndUnlock(canonicalFolderName);
+          if (message.startsWith('BOOT_TIMEOUT_')) {
+            return { simId: canonicalSimKey, ok: false, error: message };
+          }
           return { simId: canonicalSimKey, ok: false, error: 'BROWSER_LOCK_CONTENTION' };
         }
         return { simId: canonicalSimKey, ok: false, error: message };

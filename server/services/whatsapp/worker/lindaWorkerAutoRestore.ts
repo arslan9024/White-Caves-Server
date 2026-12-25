@@ -53,10 +53,10 @@ export async function autoRestoreSavedSessions(opts: AutoRestoreOptions): Promis
 
   const canonicalAuthRoot = path.resolve(
     process.cwd(),
-    process.env.WWEBJS_AUTH_ROOT || CANONICAL_AUTH_ROOT_DIR,
+    process.env.WWEBJS_AUTH_ROOT || LINDA_SESSIONS_PATH,
   );
   restoreMissingBackupsFromVault(canonicalAuthRoot);
-  const roots = [canonicalAuthRoot, LINDA_SESSIONS_PATH];
+  const roots = [canonicalAuthRoot];
   const staggerMs = Math.max(0, Number(process.env.LINDA_BOOT_STAGGER_MS ?? 12000));
   const discovered = new Map<string, string>();
 

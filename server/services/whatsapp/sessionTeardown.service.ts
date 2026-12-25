@@ -11,14 +11,15 @@ const LOCK_FILES = ['SingletonLock', 'SingletonCookie', 'SingletonSocket'] as co
 const TEARDOWN_TIMEOUT_MS = 5000;
 
 export class SessionTeardownService {
-  constructor(private readonly authBaseDir = '.wwebjs_auth') {}
+  constructor(private readonly authBaseDir = '.linda-sessions') {}
 
   public async teardown(
     simId: string,
     activeClient?: ActiveClientHandle | null,
     deleteSessionDir = false
   ): Promise<{ fastPath: boolean }> {
-    const sessionDir = join(this.authBaseDir, `session-${simId}`);
+    const cleanId = simId.replace(/^session-/, '');
+    const sessionDir = join(this.authBaseDir, `session-${cleanId}`);
     const hasSessionDir = existsSync(sessionDir);
 
     // Fast-path return when no prior session/client exists (critical for first-time pairing)

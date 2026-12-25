@@ -32,6 +32,7 @@ export interface SimAttemptState {
   lastStatus: string;
   lastAttemptMs?: number;
   attemptCount: number;
+  consecutiveProbeFailures?: number;
   dailyPairingCount: number;
   dailyResetDay: string;
   lastSnapshotAtMs?: number;
