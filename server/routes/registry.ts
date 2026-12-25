@@ -10,8 +10,10 @@
 import { Express } from 'express';
 // AEG-051: Domain routes default to INTERNAL (`X-Data-Classification` enforced by middleware)
 import { mountSovereignRoutes } from './sovereignRoutesRegistry.js';
+import { mountExtendedDomainRoutes } from './extendedDomainRoutesRegistry.js';
 import authMiddleware from '../middleware/auth.js';
 import { strictLimiter } from '../middleware/rateLimiter.js';
+import { requireSubdomainScope } from '../middleware/subdomainRbac.fp.js';
 
 // Route imports (ESM-compatible)
 import leadsRoutes from './leads.js';
@@ -131,6 +133,9 @@ import occasionCallRoutes from './occasionCallRoutes.js';
  * (immediately after the /api auth middleware block in server/index.ts).
  */
 export function mountDomainRoutes(app: Express): void {
+  // AEGIS V6.0 Subdomain & Ontology RBAC scope gate for all authenticated /api domain routes
+  app.use('/api', requireSubdomainScope);
+
   // These internal telemetry and statutory workflows must not bypass API authentication.
   app.use('/api/aegis', aegisRoutes);
   app.use('/api/system', aegisRoutes);
@@ -329,23 +334,9 @@ export function mountDomainRoutes(app: Express): void {
   app.use('/api/integrations', integrationsRoutes);
   app.use('/api/orchestration', orchestrationRoutes);
 
-  // Contracts API — full CRUD via contracts router
-  app.use('/api/contracts', authMiddleware, contractsRoutes);
-
-  // Job Applications API
-  app.use('/api/job-applications', jobApplicationsRoutes);
-
-  // Floor 3 HR Job Offer Engine API (AEG-042 / AEG-051)
-  app.use('/api/hr/offers', authMiddleware, hrOffersRoutes);
-  app.use('/api/public/hr-offers', strictLimiter, hrOffersPublicRoutes);
-
-  // Appointments API — full CRUD via appointments router
-  app.use('/api/appointments', authMiddleware, appointmentsRoutes);
-
   // Tenancy Agreements API — fully delegated to the leases router.
   // /api/tenancy-agreements is an alias for /api/leases: same model, different UI label.
   app.use('/api/tenancy-agreements', authMiddleware, leasesRoutes);
-
-  // Sovereign, AICC-Sanctum, Leasing, Portal & Co-Broke routes
+  mountExtendedDomainRoutes(app);
   mountSovereignRoutes(app);
 }

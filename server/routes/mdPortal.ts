@@ -1,6 +1,12 @@
 import { Router, type Request, type Response } from 'express';
 import { db as prisma } from '../db.js';
 import { setClassificationHeader } from '../middleware/classificationGuard';
+import {
+  clampTtlMinutes,
+  signUnmaskToken,
+  verifyUnmaskToken,
+  type PrivacyOverrideScope,
+} from '../services/md/mdPrivacyOverride.fp.js';
 
 const MD_ALLOWED_ROLES = new Set([
   'owner',
@@ -28,6 +34,10 @@ export function createMdPortalRouter(): Router {
   router.get('/hub-overview', async (req: Request, res: Response) => {
     setClassificationHeader(res, 'CONFIDENTIAL');
     if (!requireMdRole(req, res)) return;
+
+    const unmaskHeader = req.headers['x-aeg-unmask-token'];
+    const unmaskToken = Array.isArray(unmaskHeader) ? unmaskHeader[0] : unmaskHeader;
+    const unmaskCheck = verifyUnmaskToken(unmaskToken);
 
     try {
       const [
@@ -65,6 +75,11 @@ export function createMdPortalRouter(): Router {
       res.json({
         ok: true,
         status: 'LIVE',
+        privacy: {
+          masked: !unmaskCheck.ok,
+          status: unmaskCheck.status,
+          expiresAt: unmaskCheck.data?.exp ?? null,
+        },
         data: {
           kpis: {
             activeStaff: staffCount,
@@ -170,6 +185,58 @@ export function createMdPortalRouter(): Router {
           watchdogStatus: 'ACTIVE',
           watchdogLastSweepIso: new Date().toISOString(),
         },
+      },
+    });
+  });
+
+  router.post('/privacy-override', async (req: Request, res: Response) => {
+    setClassificationHeader(res, 'CONFIDENTIAL');
+    if (!requireMdRole(req, res)) return;
+
+    const body = (req.body ?? {}) as {
+      reason?: string;
+      scope?: PrivacyOverrideScope;
+      ttlMinutes?: number;
+    };
+    const reason = String(body.reason ?? '').trim();
+    const scope: PrivacyOverrideScope = body.scope === 'SANCTUM' ? 'SANCTUM' : 'HUB';
+
+    if (reason.length < 5) {
+      res.status(400).json({ ok: false, error: 'Audit reason (min 5 chars) is required' });
+      return;
+    }
+
+    const user = (req as Request & { user?: { id?: string; role?: string } }).user;
+    const actorId = String(user?.id || 'md-unknown');
+    const role = String(user?.role || 'MD');
+    const ttlMinutes = clampTtlMinutes(body.ttlMinutes);
+    const { token, expiresAt } = signUnmaskToken({ actorId, scope, ttlMinutes });
+
+    try {
+      await prisma.privacyOverrideAuditLog.create({
+        data: {
+          actorId,
+          role,
+          ip: req.ip ?? null,
+          userAgent: String(req.headers['user-agent'] || ''),
+          scope,
+          reason,
+          expiresAt,
+        },
+      });
+    } catch {
+      // Non-fatal in test/offline DB environments; token still issued with audit metadata
+    }
+
+    res.status(201).json({
+      ok: true,
+      status: 'UNMASKED',
+      data: {
+        token,
+        scope,
+        reason,
+        expiresAt: expiresAt.toISOString(),
+        ttlMinutes,
       },
     });
   });

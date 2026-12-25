@@ -2678,6 +2678,14 @@ model TenancyContract {
   annualRentAED     Float
   annualRentAed     Float?                // Canonical leasing field
   commissionAmount  Float
+  securityDepositAED Float?               // e.g. 4000 AED
+  renewalFeeAED      Float?               // e.g. 1050 AED renewal admin fee
+  latePaymentPenaltyAED Float?            // e.g. 1000 AED late/failed payment penalty
+  minorMaintenanceCapAED Float?           // e.g. 1000 AED tenant minor maintenance cap
+  addendumTerms     Json?                 // Structured addendum rules (cure days, notices, fixtures, viewings)
+  makaniNo          String?
+  dewaPremisesNo    String?
+  plotNo            String?
   chequesSchedule   Json?                 // Array of { installment, chequeNumber, amountAed, dueDate, status }
   ejariNumber       String?
   documents         String[]              @default([])
@@ -3813,4 +3821,19 @@ model DubaiArea {
   @@index([isActive, sortOrder])
   @@index([emirateId, isActive, sortOrder])
   @@index([developer])
+}
+
+model PrivacyOverrideAuditLog {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  actorId   String
+  role      String
+  ip        String?
+  userAgent String?
+  scope     String
+  reason    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([actorId, createdAt])
+  @@index([scope, expiresAt])
 }

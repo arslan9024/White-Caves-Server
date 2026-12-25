@@ -29,27 +29,11 @@ import { CANONICAL_AUTH_ROOT_DIR } from './fleet/fleetRoles.constants.js';
 export { LindaOutreachJobRunner, createDefaultLindaOutreachJobRunner } from './campaigns/LindaOutreachJobRunner.js';
 export { evaluateLindaOutreachSchedule } from './campaigns/lindaOutreachScheduleGuard.fp.js';
 
+import type { LindaOutreachJobRecord, OutreachJobStatus } from './lindaOutreachJobRunner.types.js';
+
+export type { LindaOutreachJobRecord, OutreachJobStatus };
+
 const log = createLogger('LindaOutreachJobRunner');
-
-export type OutreachJobStatus = 'queued' | 'running' | 'completed' | 'failed';
-
-export interface LindaOutreachJobRecord {
-  jobId: string;
-  label: string;
-  status: OutreachJobStatus;
-  totalRecipients: number;
-  processedCount: number;
-  sentCount: number;
-  skippedCount: number;
-  errorCount: number;
-  createdAt: string;
-  startedAt?: string;
-  completedAt?: string;
-  error?: string;
-  pausedCount?: number;
-  requeuedLeads?: number;
-  result?: unknown;
-}
 
 const jobsMap = new Map<string, LindaOutreachJobRecord>();
 const JOB_HISTORY_LIMIT = 50;
