@@ -121,10 +121,13 @@ export function requireSubdomainScope(req: Request, res: Response, next: NextFun
   const branchHeader = (req.headers['x-ontology-branch'] as ServerOntologyBranch | undefined);
   const isMutation = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method.toUpperCase());
 
+  const rawActorId = req.params.actorId;
+  const targetActorId = Array.isArray(rawActorId) ? rawActorId[0] : rawActorId;
+
   const decision = evaluateSubdomainRbac({
     subdomain,
     jwtRole,
-    targetActorId: req.params.actorId,
+    targetActorId,
     selfActorId: user?.id,
     branch: branchHeader,
     fourKeyUnlocked: Boolean(user?.fourKeyUnlocked),
