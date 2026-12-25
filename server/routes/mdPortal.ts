@@ -229,7 +229,7 @@ export function createMdPortalRouter(): Router {
       // Non-fatal in test/offline DB environments; token still issued with audit metadata
     }
 
-    getSocketServer()?.getIO()?.emit('md:audit:privacy-override', {
+    getSocketServer()?.getIO()?.emit?.('md:audit:privacy-override', {
       actorId,
       role,
       scope,

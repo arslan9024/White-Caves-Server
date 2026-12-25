@@ -12,6 +12,7 @@ export interface SocketLike {
 
 export interface IoLike {
   to: (room: string) => { emit: (event: string, payload?: unknown) => void };
+  emit?: (event: string, payload?: unknown) => void;
   use: (handler: (socket: SocketLike, next: (error?: Error) => void) => void) => void;
   on: (event: string, handler: (socket: SocketLike) => void) => void;
   close?: () => void;

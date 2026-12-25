@@ -192,7 +192,7 @@ export function startApplication(app: Express, runtime: ServerRuntime): void {
 
       const sanctumPulseTimer = setInterval(() => {
         try {
-          getSocketServer()?.getIO()?.emit('md:sanctum:pulse', {
+          getSocketServer()?.getIO()?.emit?.('md:sanctum:pulse', {
             timestamp: new Date().toISOString(),
             watchdogStatus: 'ACTIVE',
             uptimeSeconds: Math.floor(process.uptime()),

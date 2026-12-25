@@ -116,7 +116,10 @@ router.get('/health', async (req: Request, res: Response) => {
         maskPhoneLast4(acc.phoneNumber) === (sim.maskedPhone ?? sim.simId) ||
         (sim.isPrimaryMaster && acc.role === 'master'),
     );
-    return match?.phoneNumber ? { ...sim, phoneNumber: match.phoneNumber } : sim;
+    const normalizedPhone = match?.phoneNumber
+      ? (match.phoneNumber.startsWith('+') ? match.phoneNumber : `+${match.phoneNumber}`)
+      : undefined;
+    return normalizedPhone ? { ...sim, phoneNumber: normalizedPhone } : sim;
   };
 
   res.status(200).json({

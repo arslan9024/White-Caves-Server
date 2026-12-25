@@ -87,6 +87,7 @@ export function isUnderReviewControlTarget(simIdOrPhone: string): boolean {
   const trimmed = String(simIdOrPhone ?? '').trim();
   if (!trimmed) return false;
   if (isSimUnderReview(trimmed) || isReservedUnderReviewDigits(trimmed)) return true;
+  if (parseCanonicalSimIndex(trimmed) === 11) return true;
   return fleetRolePolicyService.isSimUnderReviewSync(trimmed);
 }
 
