@@ -25,6 +25,7 @@ import { logger } from '../utils/logger.js';
 import { prisma } from '../database.js';
 import { TtlCache } from '../utils/ttlCache.js';
 import { metrics100Orchestrator } from '../services/analytics/metrics100/metrics100Orchestrator.service.js';
+import { evaluateMetrics100Watchdog } from '../services/analytics/metrics100/metrics100Watchdog.fp.js';
 
 const router = Router();
 const overviewCache = new TtlCache<Awaited<ReturnType<typeof getMarketOverview>>>(60_000);
@@ -42,6 +43,26 @@ router.get(
     const result = await metrics100Orchestrator.computeAll();
     res.setHeader('X-Data-Classification', 'CONFIDENTIAL');
     res.status(200).json(result);
+  })
+);
+
+router.get(
+  '/metrics-100/watchdog',
+  requirePermission('view_analytics'),
+  asyncHandler(async (_req: Request, res: Response) => {
+    const result = await metrics100Orchestrator.computeAll();
+    const alerts = evaluateMetrics100Watchdog(result.data.metrics);
+    res.setHeader('X-Data-Classification', 'CONFIDENTIAL');
+    res.status(200).json({
+      ok: true,
+      status: 'EVALUATED',
+      data: {
+        generatedAt: result.data.generatedAt,
+        totalAlerts: alerts.length,
+        breachedCount: alerts.filter((a) => a.severity !== 'OK').length,
+        alerts,
+      },
+    });
   })
 );
 
