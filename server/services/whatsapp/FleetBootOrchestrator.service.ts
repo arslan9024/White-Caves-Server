@@ -4,6 +4,7 @@
  * AEG-042 (<350 lines) | AEG-046 (OOP *.service.ts) | AEG-043-P | TURING-HARDWARE-FAILFAST-020
  */
 
+import path from 'node:path';
 import { createLogger } from '../../utils/logger.js';
 import {
   cleanStaleChromiumLocks,
@@ -11,7 +12,10 @@ import {
   sortFleetSimsMasterFirst,
   type FleetSimSortable,
 } from './fleetLockHygieneIo.service.js';
-import { DEFAULT_STAGGER_DELAY_MS } from './sessionRecovery.service.js';
+import {
+  DEFAULT_STAGGER_DELAY_MS,
+  terminateOrphanedChromiumForSession,
+} from './sessionRecovery.service.js';
 import { fleetBootSemaphore } from './fleetBootSemaphore.service.js';
 import {
   formatCanonicalSimId,
@@ -173,6 +177,11 @@ export class FleetBootOrchestratorService {
     }
 
     this.emitProgress(sim, 'CLEANING_LOCKS', 1);
+    const sessionDir = path.join(
+      this.deps.authDir,
+      lockTargetId.startsWith('session-') ? lockTargetId : `session-${lockTargetId}`,
+    );
+    terminateOrphanedChromiumForSession(sessionDir);
     const lockRes = cleanStaleChromiumLocks(this.deps.authDir, lockTargetId);
     if (lockRes.removed.length > 0) {
       log.info(`[${masked}] Cleaned ${lockRes.removed.length} stale lock(s)`);

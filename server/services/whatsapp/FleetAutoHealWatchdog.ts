@@ -41,12 +41,25 @@ const log = createLogger('FleetAutoHealWatchdog');
 
 export type { WatchdogSimEntry, VaultRollbackEvent, WatchdogDeps };
 
+const TRANSIENT_SNAPSHOT_EXCLUDES = new Set([
+  'SingletonLock',
+  'SingletonSocket',
+  'SingletonCookie',
+  'Lockfile',
+  'DevToolsActivePort',
+  'GPUCache',
+  'Code Cache',
+  'Crashpad',
+  'ShaderCache',
+]);
+
 export class FleetAutoHealWatchdog {
   private readonly state = new Map<string, SimAttemptState>();
   private readonly consecutiveProbeFailures = new Map<string, number>();
   private readonly pausedSessions = new Set<string>();
   private isProbing = false;
   private timer: NodeJS.Timeout | null = null;
+  private isTicking = false;
 
   constructor(private readonly deps: WatchdogDeps) {}
 
@@ -129,6 +142,16 @@ export class FleetAutoHealWatchdog {
   }
 
   async tick(nowMs = Date.now()): Promise<void> {
+    if (this.isTicking) return;
+    this.isTicking = true;
+    try {
+      await this.tickInternal(nowMs);
+    } finally {
+      this.isTicking = false;
+    }
+  }
+
+  private async tickInternal(nowMs = Date.now()): Promise<void> {
     const entries = sortFleetSimsMasterFirst(this.deps.getFleetEntries());
     for (const entry of entries) {
       const st = this.getOrInitState(entry.simId, nowMs);
@@ -301,7 +324,11 @@ export class FleetAutoHealWatchdog {
 
     const snapName = `snap-${nowMs}`;
     const snapPath = path.join(simBackupDir, snapName);
-    fs.cpSync(sessionDir, snapPath, { recursive: true, force: true });
+    fs.cpSync(sessionDir, snapPath, {
+      recursive: true,
+      force: true,
+      filter: (src) => !TRANSIENT_SNAPSHOT_EXCLUDES.has(path.basename(src)),
+    });
     writeSnapshotManifest(snapPath);
     if (st) st.lastSnapshotAtMs = nowMs;
 

@@ -140,6 +140,17 @@ export class SimReconnectFlowService {
       // Best-effort worker teardown before touching session files
     }
 
+    const emitStage = (stage: string, message: string, progressPct: number): void => {
+      emitFleetSocketEvent('whatsapp:session:stage', {
+        simId,
+        sessionId,
+        stage,
+        message,
+        progressPct,
+      });
+    };
+
+    emitStage('LOCK_CLEANUP', 'Cleaning stale session locks…', 15);
     const locksCleaned =
       cleanSessionLocks(canonicalSessionDir) +
       (canonicalAuthSessionDir !== canonicalSessionDir ? cleanSessionLocks(canonicalAuthSessionDir) : 0) +
@@ -147,6 +158,7 @@ export class SimReconnectFlowService {
         ? cleanSessionLocks(legacySessionDir)
         : 0);
 
+    emitStage('VAULT_RESTORE', 'Checking vault & LocalAuth integrity…', 35);
     const availableBackupKeys = fs.existsSync(backupsRoot) ? fs.readdirSync(backupsRoot) : [];
     const aliasHit = resolveVaultKeyForSim({
       simId,
@@ -228,6 +240,7 @@ export class SimReconnectFlowService {
     const connectTarget = resolvedPhone ?? simId;
     lindaMultiSimPool.clearSimErrorCooldown(connectTarget);
 
+    emitStage('CHROMIUM_LAUNCH', 'Launching WhatsApp session…', 60);
     let connectError: string | null = null;
     await Promise.race([
       lindaMultiSimPool.connectAccount(connectTarget).catch((err) => {
@@ -267,6 +280,7 @@ export class SimReconnectFlowService {
       } catch {
         // Best-effort Prisma atomic update
       }
+      emitStage('FALLBACK_PAIRING', 'Session requires fresh pairing', 100);
       emitFleetSocketEvent('whatsapp:fleet:fallback-pairing', {
         simId,
         maskedNumber: maskPhoneNumber(resolvedPhone ?? bareSimId),

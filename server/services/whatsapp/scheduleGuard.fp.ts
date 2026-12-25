@@ -16,13 +16,30 @@ const ACTIVE_END_MIN = 20 * 60; // 20:00 GST
 const DAY_BREAK_START_MIN = 13 * 60 + 30; // 13:30 GST
 const DAY_BREAK_END_MIN = 15 * 60; // 15:00 GST
 
+const GST_FORMATTER = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'Asia/Dubai',
+  hour12: false,
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+});
+
+function getDubaiTimeParts(nowMs: number): { minuteOfDay: number; secOffsetMs: number } {
+  const parts = GST_FORMATTER.formatToParts(new Date(nowMs));
+  const hour = Number(parts.find((p) => p.type === 'hour')?.value ?? 0) % 24;
+  const minute = Number(parts.find((p) => p.type === 'minute')?.value ?? 0);
+  const second = Number(parts.find((p) => p.type === 'second')?.value ?? 0);
+  return {
+    minuteOfDay: hour * 60 + minute,
+    secOffsetMs: second * 1000 + (nowMs % 1000),
+  };
+}
+
 export function evaluateGstScheduleGuard(
   nowMs: number = Date.now(),
   enableDayBreak = false
 ): ScheduleGuardResult {
-  const gstDate = new Date(nowMs + GST_OFFSET_MS);
-  const minuteOfDay = gstDate.getUTCHours() * 60 + gstDate.getUTCMinutes();
-  const secOffsetMs = gstDate.getUTCSeconds() * 1000 + gstDate.getUTCMilliseconds();
+  const { minuteOfDay, secOffsetMs } = getDubaiTimeParts(nowMs);
 
   if (enableDayBreak && minuteOfDay >= DAY_BREAK_START_MIN && minuteOfDay < DAY_BREAK_END_MIN) {
     const sleepMs = Math.max(1_000, (DAY_BREAK_END_MIN - minuteOfDay) * 60_000 - secOffsetMs);

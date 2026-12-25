@@ -245,32 +245,23 @@ router.post('/:simId/reconnect', async (req: Request, res: Response) => {
   }
 
   const forceNewPairing = Boolean(req.body?.forceNewPairing);
-  const result = await simReconnectFlowService.reconnectFromVault(canonicalSessionId, forceNewPairing);
-  const entries = buildCurrentFleetEntries();
-  const snapshot = fleetTelemetryBroadcaster.emitFleetHealth(entries, true);
-
-  if (result.mode === 'RESUME_SAVED_SESSION') {
-    res.status(200).json({
-      success: true,
-      data: {
-        ...result,
-        orphanedDeviceWarning: null,
-        snapshot,
-      },
+  void simReconnectFlowService
+    .reconnectFromVault(canonicalSessionId, forceNewPairing)
+    .then(() => {
+      const entries = buildCurrentFleetEntries();
+      fleetTelemetryBroadcaster.emitFleetHealth(entries, true);
+    })
+    .catch((err) => {
+      console.error(`[WhatsAppFleet] Async reconnect failed for ${maskPhoneLast4(canonicalSessionId)}:`, err);
     });
-    return;
-  }
 
-  res.status(200).json({
+  res.status(202).json({
     success: true,
     data: {
-      simId: result.simId,
-      mode: forceNewPairing ? 'FORCE_FRESH_QR' : 'FALLBACK_PAIRING',
-      status: 'PAIRING',
-      locksCleaned: result.locksCleaned,
-      restoredFromVault: false,
-      orphanedDeviceWarning:
-        'Session desynced or fresh QR requested. Please log out any orphaned Linked Devices on your phone WhatsApp app before scanning.',
+      simId: canonicalSessionId,
+      mode: forceNewPairing ? 'FORCE_FRESH_QR' : 'RECONNECTING',
+      status: 'RECONNECTING',
+      orphanedDeviceWarning: null,
     },
   });
 });
