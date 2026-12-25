@@ -114,6 +114,75 @@ export function validateSessionDirIntegrity(sessionDir: string): SessionIntegrit
   };
 }
 
+export interface LocalAuthIntegrityResult {
+  valid: boolean;
+  reason: string;
+  hasSessionKeys: boolean;
+  loggedOutMarker: boolean;
+}
+
+/**
+ * AEG-043-P: Masks phone numbers/session IDs to `***XXXX` in logs and Socket.IO payloads.
+ */
+export function maskPhoneNumber(rawPhone: string): string {
+  const digits = String(rawPhone ?? '').replace(/\D/g, '');
+  if (digits.length < 4) return '***0000';
+  return `***${digits.slice(-4)}`;
+}
+
+/**
+ * Cryptographic pre-flight: verifies non-empty IndexedDB/Local Storage session keys
+ * and detects LOGGED_OUT / UNPAIRED markers before skipping vault restore.
+ */
+export function validateLocalAuthIntegrity(sessionDir: string): LocalAuthIntegrityResult {
+  if (!sessionDir || !fs.existsSync(sessionDir)) {
+    return { valid: false, reason: 'MISSING_SESSION_DIR', hasSessionKeys: false, loggedOutMarker: false };
+  }
+  const markers = ['LOGGED_OUT', 'UNPAIRED', '.logged_out', '.unpaired'];
+  for (const marker of markers) {
+    if (fs.existsSync(path.join(sessionDir, marker))) {
+      return { valid: false, reason: `MARKER_${marker.toUpperCase()}`, hasSessionKeys: false, loggedOutMarker: true };
+    }
+  }
+  const base = validateSessionDirIntegrity(sessionDir);
+  if (!base.valid) {
+    return { valid: false, reason: `MISSING_${base.missingPaths.join(',')}`, hasSessionKeys: false, loggedOutMarker: false };
+  }
+  const localStorageDir = path.join(sessionDir, 'Default', 'Local Storage');
+  const indexedDbDir = path.join(sessionDir, 'Default', 'IndexedDB');
+  const hasLs = fs.existsSync(localStorageDir) && fs.readdirSync(localStorageDir).length > 0;
+  const hasIdb = fs.existsSync(indexedDbDir) && fs.readdirSync(indexedDbDir).length > 0;
+  if (!hasLs || !hasIdb) {
+    return { valid: false, reason: 'EMPTY_SESSION_KEYS', hasSessionKeys: false, loggedOutMarker: false };
+  }
+  return { valid: true, reason: 'OK', hasSessionKeys: true, loggedOutMarker: false };
+}
+
+/**
+ * Normalizes `tar` extraction root directory names so `canonicalAuthSessionId`
+ * (e.g. `session-master` or `session-sim-0`) and `session-${digits}` always
+ * resolve to the exact directory expected by Puppeteer `LocalAuth` on first boot.
+ */
+export function normalizeTarExtractionRoot(
+  authRoot: string,
+  expectedSessionId: string,
+  candidateSessionIds: readonly string[] = [],
+): { aligned: boolean; targetDir: string; sourceDir?: string } {
+  const targetDir = path.join(authRoot, expectedSessionId);
+  if (fs.existsSync(path.join(targetDir, 'Default'))) {
+    return { aligned: true, targetDir };
+  }
+  for (const candidate of candidateSessionIds) {
+    if (!candidate || candidate === expectedSessionId) continue;
+    const candidateDir = path.join(authRoot, candidate);
+    if (fs.existsSync(path.join(candidateDir, 'Default'))) {
+      fs.renameSync(candidateDir, targetDir);
+      return { aligned: true, targetDir, sourceDir: candidateDir };
+    }
+  }
+  return { aligned: false, targetDir };
+}
+
 
 
 /**

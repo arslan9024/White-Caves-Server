@@ -11,6 +11,9 @@ import {
   shouldAutoHealSim,
   sortFleetSimsMasterFirst,
   validateSessionDirIntegrity,
+  validateLocalAuthIntegrity,
+  normalizeTarExtractionRoot,
+  maskPhoneNumber,
 } from './sessionRecovery.service.js';
 
 const tempDirs: string[] = [];
@@ -155,5 +158,28 @@ describe('sessionRecovery.service', () => {
       shouldHeal: true,
       reason: 'ELIGIBLE',
     });
+  });
+
+  it('validates local auth integrity and detects LOGGED_OUT markers', () => {
+    const dir = createTempDir('wa-auth-');
+    createValidSessionTree(dir);
+    expect(validateLocalAuthIntegrity(dir).valid).toBe(false);
+    fs.writeFileSync(path.join(dir, 'Default', 'Local Storage', '000003.log'), 'key');
+    fs.writeFileSync(path.join(dir, 'Default', 'IndexedDB', '000001.ldb'), 'idb');
+    expect(validateLocalAuthIntegrity(dir).valid).toBe(true);
+    fs.writeFileSync(path.join(dir, 'LOGGED_OUT'), '1');
+    const flagged = validateLocalAuthIntegrity(dir);
+    expect(flagged.valid).toBe(false);
+    expect(flagged.loggedOutMarker).toBe(true);
+  });
+
+  it('normalizes tar extraction root to canonicalAuthSessionId and masks phone numbers', () => {
+    const authRoot = createTempDir('wa-tar-');
+    const extracted = path.join(authRoot, 'session-971505760056');
+    createValidSessionTree(extracted);
+    const res = normalizeTarExtractionRoot(authRoot, 'session-sim-0', ['session-971505760056']);
+    expect(res.aligned).toBe(true);
+    expect(fs.existsSync(path.join(authRoot, 'session-sim-0', 'Default'))).toBe(true);
+    expect(maskPhoneNumber('+971505760056')).toBe('***0056');
   });
 });

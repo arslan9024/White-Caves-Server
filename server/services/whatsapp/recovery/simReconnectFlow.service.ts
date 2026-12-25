@@ -12,6 +12,13 @@ import { lindaMultiSimPool } from '../LindaMultiSimPoolService.js';
 import { loadPoolAccountsConfig } from '../lindaPoolAccountsConfig.js';
 import { WhatsAppEngineStatus } from '../WhatsAppEngine.js';
 import { fleetStateBroadcaster } from '../fleetStateBroadcaster.service.js';
+import { emitFleetSocketEvent } from '../fleet/fleetTelemetryBroadcaster.service.js';
+import { db as prisma } from '../../../db.js';
+import {
+  maskPhoneNumber,
+  normalizeTarExtractionRoot,
+  validateLocalAuthIntegrity,
+} from '../sessionRecovery.service.js';
 import {
   CANONICAL_AUTH_ROOT_DIR,
   CANONICAL_BACKUPS_ROOT_DIR,
@@ -197,6 +204,24 @@ export class SimReconnectFlowService {
       if (tarPath) {
         fs.mkdirSync(authRoot, { recursive: true });
         execFileSync('tar', ['-xzf', tarPath, '-C', authRoot], { stdio: 'ignore' });
+        normalizeTarExtractionRoot(authRoot, canonicalAuthSessionId, [
+          sessionId,
+          digits ? `session-${digits}` : '',
+          'session-master',
+        ]);
+      }
+    }
+
+    const authIntegrity = validateLocalAuthIntegrity(canonicalAuthSessionDir);
+    if (!authIntegrity.valid && backup.exists) {
+      const tarFallback = path.join(backupsRoot, `${bareSimId}.tar.gz`);
+      if (fs.existsSync(tarFallback)) {
+        execFileSync('tar', ['-xzf', tarFallback, '-C', authRoot], { stdio: 'ignore' });
+        normalizeTarExtractionRoot(authRoot, canonicalAuthSessionId, [
+          sessionId,
+          digits ? `session-${digits}` : '',
+          'session-master',
+        ]);
       }
     }
 
@@ -234,6 +259,19 @@ export class SimReconnectFlowService {
       engineStatus === WhatsAppEngineStatus.UNPAIRED ||
       live?.qrAvailable
     ) {
+      try {
+        await prisma.whatsAppFleetSim.updateMany({
+          where: { OR: [{ simId }, { simId: bareSimId }, { simId: canonicalAuthSessionId }] },
+          data: { status: 'NEEDS_PAIRING' },
+        });
+      } catch {
+        // Best-effort Prisma atomic update
+      }
+      emitFleetSocketEvent('whatsapp:fleet:fallback-pairing', {
+        simId,
+        maskedNumber: maskPhoneNumber(resolvedPhone ?? bareSimId),
+        autoOpenDrawer: true,
+      });
       return {
         simId: maskedSim,
         mode: 'NEEDS_PAIRING',
