@@ -24,6 +24,7 @@ import {
 import { logger } from '../utils/logger.js';
 import { prisma } from '../database.js';
 import { TtlCache } from '../utils/ttlCache.js';
+import { metrics100Orchestrator } from '../services/analytics/metrics100/metrics100Orchestrator.service.js';
 
 const router = Router();
 const overviewCache = new TtlCache<Awaited<ReturnType<typeof getMarketOverview>>>(60_000);
@@ -32,6 +33,17 @@ const overviewCache = new TtlCache<Awaited<ReturnType<typeof getMarketOverview>>
 router.get(['/', ''], (_req: Request, res: Response) => {
   res.redirect('/api/analytics/overview');
 });
+
+// ── 100-Metric Strategic Formula Engine ─────────────────────────────────
+router.get(
+  '/metrics-100',
+  requirePermission('view_analytics'),
+  asyncHandler(async (_req: Request, res: Response) => {
+    const result = await metrics100Orchestrator.computeAll();
+    res.setHeader('X-Data-Classification', 'CONFIDENTIAL');
+    res.status(200).json(result);
+  })
+);
 
 // ── Market Overview ─────────────────────────────────────────────────────
 
