@@ -188,6 +188,19 @@ export function startApplication(app: Express, runtime: ServerRuntime): void {
           error: bootErr instanceof Error ? bootErr.message : String(bootErr),
         });
       });
+
+      const sanctumPulseTimer = setInterval(() => {
+        try {
+          getSocketServer()?.getIO()?.emit('md:sanctum:pulse', {
+            timestamp: new Date().toISOString(),
+            watchdogStatus: 'ACTIVE',
+            uptimeSeconds: Math.floor(process.uptime()),
+          });
+        } catch {
+          // Socket server optional
+        }
+      }, 3000);
+      sanctumPulseTimer.unref();
     })
     .catch((err: any) => {
       logger.error('Failed to start server', {

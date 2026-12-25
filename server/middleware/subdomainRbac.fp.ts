@@ -12,10 +12,10 @@ export interface SubdomainRbacDecision {
 }
 
 const SUBDOMAIN_ALLOWED_ROLES: Readonly<Record<ServerRoleSubdomain, readonly string[]>> = {
-  md: ['owner', 'managing_director', 'md', 'admin'],
-  captain: ['captain', 'team_leader', 'manager', 'supervisor', 'owner', 'md'],
+  md: ['owner', 'managing_director', 'md', 'admin', 'super_admin'],
+  captain: ['captain', 'team_leader', 'manager', 'supervisor', 'owner', 'managing_director', 'md', 'admin'],
   hunter: ['hunter', 'external_scout', 'agent'],
-  employee: ['employee', 'staff', 'agent', 'captain', 'manager', 'owner', 'md'],
+  employee: ['employee', 'staff', 'agent', 'captain', 'manager', 'owner', 'managing_director', 'md', 'admin', 'super_admin'],
 };
 
 const SUBDOMAIN_ALLOWED_BRANCHES: Readonly<
@@ -117,7 +117,11 @@ export function requireSubdomainScope(req: Request, res: Response, next: NextFun
 
   const user = (req as Request & { user?: { role?: string; id?: string; fourKeyUnlocked?: boolean } })
     .user;
-  const jwtRole = user?.role ?? 'employee';
+  if (!user) {
+    next();
+    return;
+  }
+  const jwtRole = user.role ?? 'employee';
   const branchHeader = (req.headers['x-ontology-branch'] as ServerOntologyBranch | undefined);
   const isMutation = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method.toUpperCase());
 

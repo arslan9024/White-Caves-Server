@@ -1,5 +1,6 @@
 import { Router, type Request, type Response } from 'express';
 import { db as prisma } from '../db.js';
+import { getSocketServer } from '../services/socketServer.js';
 import { setClassificationHeader } from '../middleware/classificationGuard';
 import {
   clampTtlMinutes,
@@ -227,6 +228,15 @@ export function createMdPortalRouter(): Router {
     } catch {
       // Non-fatal in test/offline DB environments; token still issued with audit metadata
     }
+
+    getSocketServer()?.getIO()?.emit('md:audit:privacy-override', {
+      actorId,
+      role,
+      scope,
+      reason,
+      expiresAt: expiresAt instanceof Date ? expiresAt.toISOString() : String(expiresAt),
+      timestamp: new Date().toISOString(),
+    });
 
     res.status(201).json({
       ok: true,
