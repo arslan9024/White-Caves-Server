@@ -136,6 +136,18 @@ export class FleetAutoHealWatchdog {
       st.lastStatus = entry.status;
 
       if (entry.status === 'READY') {
+        if (!isMasterSimEntry(entry) && this.deps.teardownOffShiftSim) {
+          const simNumMatch = entry.simId.match(/(\d+)/);
+          const simIndex = simNumMatch ? Number.parseInt(simNumMatch[1], 10) : 1;
+          const shift = evaluateAlternatingHourShift(simIndex, nowMs);
+          if (!shift.allowed) {
+            this.deps.onLog?.(
+              `[FleetAutoHealWatchdog] Off-shift teardown for ${maskPhoneLast4(entry.simId)} (${shift.reason})`,
+            );
+            await this.deps.teardownOffShiftSim(entry.simId).catch(() => undefined);
+            continue;
+          }
+        }
         if (this.deps.probeSimHeartbeat) {
           const alive = await this.deps.probeSimHeartbeat(entry.simId).catch(() => false);
           if (!alive) {

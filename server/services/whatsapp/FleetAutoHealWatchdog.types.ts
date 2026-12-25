@@ -22,6 +22,7 @@ export interface WatchdogDeps {
   backupsRoot: string;
   getFleetEntries: () => WatchdogSimEntry[];
   reconnectSim: (simId: string, useBackup: boolean) => Promise<{ status: string; pairingCode?: string | null }>;
+  teardownOffShiftSim?: (simId: string) => Promise<void>;
   probeSimHeartbeat?: (simId: string) => Promise<boolean>;
   onSimStaleHeartbeat?: (simId: string) => void;
   onVaultRollback?: (event: VaultRollbackEvent) => void;
