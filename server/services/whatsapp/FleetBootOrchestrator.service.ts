@@ -17,6 +17,9 @@ import {
   terminateOrphanedChromiumForSession,
 } from './sessionRecovery.service.js';
 import { fleetBootSemaphore } from './fleetBootSemaphore.service.js';
+import { chromiumProcessGuardService } from './hygiene/chromiumProcessGuard.service.js';
+import { fleetBootSemaphoreService } from './pool/fleetBootSemaphore.service.js';
+import { fleetAutoHealWatchdogService } from './watchdog/fleetAutoHealWatchdog.service.js';
 import {
   formatCanonicalSimId,
   isReservedSovereignMasterDigits,
@@ -228,6 +231,9 @@ export class FleetBootOrchestratorService {
       }
 
       this.emitProgress(sim, 'RECONNECTING', 1);
+      await chromiumProcessGuardService
+        .cleanAndVerifySessionLocks(path.join(this.deps.authDir, lockTargetId))
+        .catch(() => undefined);
       const launchRes = await fleetBootSemaphore.acquireAndLaunch(sim.simId, () =>
         this.deps.connectSim(sim),
       );
@@ -284,7 +290,7 @@ export class FleetBootOrchestratorService {
     void whatsAppFleetPersistenceService.pruneOldEventLogs().catch(() => undefined);
     await whatsAppFleetPersistenceService.listPersistedSessions().catch(() => []);
     const sleep = this.deps.sleep ?? defaultSleep;
-    const staggerMs = this.deps.staggerDelayMs ?? DEFAULT_STAGGER_DELAY_MS;
+    const staggerMs = this.deps.staggerDelayMs ?? fleetBootSemaphoreService.getDynamicStaggerMs();
     let ready = 0;
     let needsPairing = 0;
 
@@ -311,6 +317,28 @@ export class FleetBootOrchestratorService {
       return { total: ordered.length, ready, needsPairing };
     } finally {
       this.isBooting = false;
+      if ((this.deps as { enableWatchdog?: boolean }).enableWatchdog) {
+        fleetAutoHealWatchdogService.armAfterBoot({
+          getSims: async () =>
+            (await this.deps.listActiveSims()).map((s) => ({
+              simId: s.simId,
+              status: 'DISCONNECTED',
+              attemptCount: 0,
+              lastAttemptAtMs: 0,
+              isPaused: false,
+            })),
+          reconnectSim: async (simId: string) => {
+            await this.deps.connectSim({ simId, phoneNumber: simId });
+          },
+          pauseSession: async (simId: string) => {
+            this.deps.emitSocketEvent?.('whatsapp:fleet:fallback-pairing', {
+              simId,
+              autoOpenDrawer: true,
+            });
+          },
+          isLocked: () => false,
+        });
+      }
     }
   }
 }

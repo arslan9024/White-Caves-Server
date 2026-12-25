@@ -8,6 +8,8 @@ import { MultiSimAccountRotator } from './linda-core/imported/src/accounts/Multi
 import { simFleetOrchestrator } from './fleet/simFleetOrchestrator.service.js';
 import { PRIMARY_MASTER_PHONE } from './leasingSimOutreachFormula.js';
 import { simRateGovernor } from './simRateGovernor.service.js';
+import { simRateLimitStoreService } from './guards/simRateLimitStore.service.js';
+import { multiSimRotatorService } from './pool/multiSimRotator.service.js';
 import type { SimAccountTier } from './antiBanPacing.fp.js';
 import { DH2_CLUSTERS, DH2_LANDLORD_TEMPLATES, routeInboundTenantViewingInquiry } from './dh2LandlordReplyVaultSync.js';
 import { isPrimaryMasterAccount, loadPoolAccountsConfig, normalizePhoneDigits, savePoolAccountsConfig, type PoolAccountConfig } from './lindaPoolAccountsConfig.js';
@@ -43,6 +45,16 @@ class LindaMultiSimPoolService {
       this.accounts.map((a) => ({ id: a.id, name: a.displayName, phone: a.phoneNumber, status: 'DISCONNECTED' })),
     );
     this.rotator = new MultiSimAccountRotator({ maxHourlySends: 18 });
+    for (const acc of this.accounts) {
+      multiSimRotatorService.syncPoolAccount({
+        simId: acc.id,
+        simIndex: acc.simIndex ?? 0,
+        status: 'DISCONNECTED',
+        sendsThisHour: 0,
+        hourlyLimit: 18,
+        inFlightSends: 0,
+      });
+    }
     this.connectionManager = new LindaPoolConnectionManager(
       (idOrPhone) => this.findAccount(idOrPhone),
       (account) => this.getEngineForAccount(account),
@@ -116,8 +128,14 @@ class LindaMultiSimPoolService {
   }
 
   public isSimInCooldown(phoneOrDigits: string, nowMs = Date.now()): boolean { return checkSimCooldown(this.simErrorCooldownUntil, phoneOrDigits, nowMs); }
-  public markSimErrorCooldown(phoneOrDigits: string, durationMs = 5 * 60_000): void { markCooldownEntry(this.simErrorCooldownUntil, phoneOrDigits, durationMs); }
-  public clearSimErrorCooldown(phoneOrDigits: string): void { clearCooldownEntry(this.simErrorCooldownUntil, phoneOrDigits); }
+  public markSimErrorCooldown(phoneOrDigits: string, durationMs = 5 * 60_000): void {
+    markCooldownEntry(this.simErrorCooldownUntil, phoneOrDigits, durationMs);
+    simRateLimitStoreService.setCooldownUntil(phoneOrDigits, Date.now() + durationMs);
+  }
+  public clearSimErrorCooldown(phoneOrDigits: string): void {
+    clearCooldownEntry(this.simErrorCooldownUntil, phoneOrDigits);
+    simRateLimitStoreService.setCooldownUntil(phoneOrDigits, 0);
+  }
 
   public getBestConnectedEngine(preferredAccount?: string): { account: PoolAccountConfig; engine: WhatsAppEngine } | null {
     return selectBestConnectedEngine({

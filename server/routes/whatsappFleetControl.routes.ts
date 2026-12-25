@@ -32,6 +32,9 @@ import {
 } from './whatsappFleetControl.fp.js';
 import { purgeStaleChromiumLocks } from '../services/whatsapp/sessionRecovery.service.js';
 import { fleetBootSemaphore } from '../services/whatsapp/fleetBootSemaphore.service.js';
+import { simRateLimitStoreService } from '../services/whatsapp/guards/simRateLimitStore.service.js';
+import { fleetReconnectService } from '../services/whatsapp/reconnect/fleetReconnect.service.js';
+import { unifiedSessionVaultService } from '../services/whatsapp/vault/sessionVault.service.js';
 import whatsappFleetMasterRouter from './whatsappFleetMaster.routes.js';
 import whatsappFleetSimsRouter from './whatsappFleetSims.routes.js';
 import { createWhatsAppFleetRolesRouter } from './whatsappFleetRoles.routes.js';
@@ -151,6 +154,9 @@ router.post('/:simId/cooldown/reset', async (req: Request, res: Response) => {
   }
 
   lindaMultiSimPool.clearSimErrorCooldown(simId);
+  simRateLimitStoreService.setCooldownUntil(simId, 0);
+  const reconnectLocked = fleetReconnectService.hasActiveLock(simId);
+  const vaultProbe = unifiedSessionVaultService.probeLiveWaWebAuth(simId);
   const entries = buildCurrentFleetEntries();
   const snapshot = fleetTelemetryBroadcaster.emitFleetHealth(entries, true);
   res.status(200).json({
@@ -158,6 +164,8 @@ router.post('/:simId/cooldown/reset', async (req: Request, res: Response) => {
     data: {
       simId: maskPhoneLast4(simId),
       cooldownCleared: true,
+      reconnectLocked,
+      vaultAuthPresent: Boolean((vaultProbe as { hasCreds?: boolean; isAuthenticated?: boolean }).hasCreds ?? (vaultProbe as { isAuthenticated?: boolean }).isAuthenticated),
       snapshot,
     },
   });

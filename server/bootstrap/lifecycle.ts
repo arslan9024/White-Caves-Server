@@ -182,7 +182,8 @@ export function startApplication(app: Express, runtime: ServerRuntime): void {
             // Socket server optional
           }
         },
-      });
+        enableWatchdog: true,
+      } as ConstructorParameters<typeof FleetBootOrchestratorService>[0]);
       void fleetBoot.bootAllFleetSimsOnStartup().catch((bootErr: unknown) => {
         logger.warn('[FleetBoot] Startup boot failed', {
           error: bootErr instanceof Error ? bootErr.message : String(bootErr),
