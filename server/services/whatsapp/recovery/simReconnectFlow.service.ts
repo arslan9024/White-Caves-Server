@@ -203,8 +203,11 @@ export class SimReconnectFlowService {
     const connectTarget = resolvedPhone ?? simId;
     lindaMultiSimPool.clearSimErrorCooldown(connectTarget);
 
+    let connectError: string | null = null;
     await Promise.race([
-      lindaMultiSimPool.connectAccount(connectTarget).catch(() => undefined),
+      lindaMultiSimPool.connectAccount(connectTarget).catch((err) => {
+        connectError = err instanceof Error ? err.message : String(err);
+      }),
       new Promise<void>((resolve) => setTimeout(resolve, CONNECT_WAIT_MS)),
     ]);
 
@@ -235,6 +238,16 @@ export class SimReconnectFlowService {
         simId: maskedSim,
         mode: 'NEEDS_PAIRING',
         status: 'NEEDS_PAIRING',
+        locksCleaned,
+        restoredFromVault: false,
+      };
+    }
+
+    if (connectError && !live?.isConnected) {
+      return {
+        simId: maskedSim,
+        mode: 'RESUME_SAVED_SESSION',
+        status: 'DISCONNECTED',
         locksCleaned,
         restoredFromVault: false,
       };
