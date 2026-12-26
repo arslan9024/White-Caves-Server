@@ -25,8 +25,13 @@ import { isSimUnderReview } from './fleet/fleetTelemetryPayload.fp.js';
 import { LINDA_SESSIONS_PATH, LINDA_HEADLESS } from '../../config/env.js';
 import { createLogger } from '../../utils/logger.js';
 import { FLEET_MASTER_SESSION_ID } from './fleet.constants.js';
+import {
+  POOL_COACHING_LOG_COOLDOWN_MS,
+  POOL_MAX_HOURLY_SENDS,
+} from './lindaMultiSimPool.constants.js';
+import { mapPoolStatusToFleetState } from './fleetLifecycleCodec.fp.js';
 
-export { DH2_CLUSTERS, DH2_LANDLORD_TEMPLATES, normalizePhoneDigits, computeAntiBanDelayMs, type PoolAccountConfig, type PoolAccountLiveStatus };
+export { DH2_CLUSTERS, DH2_LANDLORD_TEMPLATES, normalizePhoneDigits, computeAntiBanDelayMs, mapPoolStatusToFleetState, type PoolAccountConfig, type PoolAccountLiveStatus };
 
 const log = createLogger('LindaMultiSimPool');
 
@@ -37,7 +42,7 @@ class LindaMultiSimPoolService {
   private readonly attachedInbound = new Set<string>();
   private readonly simErrorCooldownUntil = new Map<string, number>();
   private readonly connectionManager: LindaPoolConnectionManager;
-  private readonly coachingLogCooldownMs = 10 * 60_000;
+  private readonly coachingLogCooldownMs = POOL_COACHING_LOG_COOLDOWN_MS;
   private readonly coachingLogCooldownMap = new Map<string, number>();
 
   constructor() {
@@ -45,14 +50,14 @@ class LindaMultiSimPoolService {
     this.switcher = new MultiAccountSwitcherManager(
       this.accounts.map((a) => ({ id: a.id, name: a.displayName, phone: a.phoneNumber, status: 'DISCONNECTED' })),
     );
-    this.rotator = new MultiSimAccountRotator({ maxHourlySends: 18 });
+    this.rotator = new MultiSimAccountRotator({ maxHourlySends: POOL_MAX_HOURLY_SENDS });
     for (const acc of this.accounts) {
       multiSimRotatorService.syncPoolAccount({
         simId: acc.id,
         simIndex: acc.simIndex ?? 0,
         status: 'DISCONNECTED',
         sendsThisHour: 0,
-        hourlyLimit: 18,
+        hourlyLimit: POOL_MAX_HOURLY_SENDS,
         inFlightSends: 0,
       });
     }

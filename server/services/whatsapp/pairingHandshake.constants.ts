@@ -12,6 +12,8 @@ export const PAIRING_PUPPETEER_TIMEOUT_MS = 60_000;
 export const PAIRING_HYDRATION_DELAY_MS = 2_000;
 export const PAIRING_CODE_RETRY_DELAY_MS = 2_000;
 export const PAIRING_CODE_MAX_ATTEMPTS = 2;
+export const PAIRING_CONNECT_ACCOUNT_TIMEOUT_MS = 30_000;
+export const PAIRING_AUTH_FALLBACK_DELAY_MS = 15_000;
 
 export const PAIRING_PUPPETEER_ARGS: readonly string[] = [
   '--no-sandbox',

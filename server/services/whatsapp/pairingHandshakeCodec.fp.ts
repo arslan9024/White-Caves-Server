@@ -1,5 +1,18 @@
 // server/services/whatsapp/pairingHandshakeCodec.fp.ts (< 350 lines | AEG-042, AEG-043-P, AEG-046)
 import { maskMsisdnAeg043p } from './fleet/fleetCanonicalIndex.fp.js';
+import {
+  buildFleetLifecycleEvent,
+  mapPairingStageToFleetState,
+  type FleetLifecycleEvent,
+  type FleetLifecycleState,
+} from './fleetLifecycleCodec.fp.js';
+
+export {
+  buildFleetLifecycleEvent,
+  mapPairingStageToFleetState,
+  type FleetLifecycleEvent,
+  type FleetLifecycleState,
+};
 
 export type PairingSessionStage =
   | 'CLEANING_LOCKS'

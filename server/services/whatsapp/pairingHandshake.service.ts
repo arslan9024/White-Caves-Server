@@ -27,22 +27,18 @@ import {
   type PairingMethod,
 } from './pairingPayload.fp.js';
 import {
+  PAIRING_AUTH_FALLBACK_DELAY_MS,
   PAIRING_AUTH_TIMEOUT_MS,
-  PAIRING_BROWSER_LAUNCH_TIMEOUT_MS,
-  PAIRING_CODE_GEN_TIMEOUT_MS,
-  PAIRING_CODE_MAX_ATTEMPTS,
-  PAIRING_CODE_RETRY_DELAY_MS,
-  PAIRING_CODE_TTL_MS,
-  PAIRING_HYDRATION_DELAY_MS,
+  PAIRING_CONNECT_ACCOUNT_TIMEOUT_MS,
   PAIRING_PUPPETEER_ARGS,
   PAIRING_PUPPETEER_TIMEOUT_MS,
-  PAIRING_WA_WEB_LOAD_TIMEOUT_MS,
 } from './pairingHandshake.constants.js';
 import {
+  buildFleetLifecycleEvent,
   buildPairingStageEvent,
-  isMinifiedPairingRejectionError,
-  requestPairingCodeWithRetry,
+  mapPairingStageToFleetState,
   type BuildPairingStageOptions,
+  type FleetLifecycleEvent,
   type PairingSessionStage,
   type PairingStageEvent,
 } from './pairingHandshakeCodec.fp.js';
@@ -72,31 +68,13 @@ const SESSION_TO_MACHINE_STAGE: Readonly<Record<PairingSessionStage, PairingStag
   ERROR: 'FAILED',
 };
 
-export const PAIRING_SINGLE_ATTEMPT_POLICY = {
-  maxAttempts: 1,
-  maxReconnectAttempts: 0,
-  autoRestart: false,
-} as const;
+import {
+  PAIRING_SINGLE_ATTEMPT_POLICY,
+  SimUnderReviewError,
+  type PairingHandshakeResult,
+} from './pairingHandshake.types.js';
 
-export class SimUnderReviewError extends Error {
-  public readonly statusCode = 409;
-  public readonly code = 'SIM_UNDER_REVIEW';
-
-  constructor(simIdentifier: string) {
-    super(`SIM ${maskMsisdnAeg043p(simIdentifier)} is UNDER_REVIEW and read-only (SIM_UNDER_REVIEW)`);
-    this.name = 'SimUnderReviewError';
-  }
-}
-
-export interface PairingHandshakeResult {
-  readonly simId: string;
-  readonly status: 'CODE_READY' | 'QR_READY' | 'QR_FALLBACK' | 'READY' | 'ERROR';
-  readonly method: PairingMethod;
-  readonly code: string | null;
-  readonly qr: string | null;
-  readonly expiresAt: string | null;
-  readonly error?: string;
-}
+export { PAIRING_SINGLE_ATTEMPT_POLICY, SimUnderReviewError, type PairingHandshakeResult };
 
 interface PairingClientLike extends ActiveClientHandle, EventEmitter {
   initialize(): Promise<void>;
@@ -113,6 +91,7 @@ export class PairingHandshakeService {
   constructor(
     private readonly authBaseDir = process.env.WWEBJS_AUTH_ROOT || CANONICAL_AUTH_ROOT_DIR,
     private readonly backupsBaseDir = process.env.WWEBJS_BACKUPS_ROOT || CANONICAL_BACKUPS_ROOT_DIR,
+    private readonly onFleetStateEvent?: (event: FleetLifecycleEvent) => void,
   ) {
     this.teardownService = new SessionTeardownService(authBaseDir);
   }
@@ -240,10 +219,83 @@ export class PairingHandshakeService {
     this.activeClients.set(canonicalSimId, client);
 
     let handoffStarted = false;
-    const onAuthenticatedOrReady = () => {
+    const onAuthenticatedOrReady = async (): Promise<void> => {
       if (handoffStarted) return;
       handoffStarted = true;
 
+      // Step 1: Release temporary Chromium LocalAuth lock and confirm lock files are cleared
+      await this.teardownService.teardown(canonicalSimId, client, false).catch(() => undefined);
+      await cleanScopedSessionLocks(this.authBaseDir, canonicalSimId).catch(() => undefined);
+      if (this.activeClients.get(canonicalSimId) === client) {
+        this.activeClients.delete(canonicalSimId);
+      }
+
+      // Step 2: Persist device status, role policy, and canonical ready snapshot
+      if (digits) {
+        try {
+          writeAtomicDeviceStatus(
+            digits,
+            normalizeSessionId(canonicalSimId),
+            undefined,
+            new Date().toISOString(),
+            `${process.pid}.${Date.now()}`,
+          );
+        } catch {
+          // Non-fatal if device-status dir is read-only in tests
+        }
+      }
+      await fleetRolePolicyService
+        .registerPairedSim({ simIndex, rawPhone: digits })
+        .catch(() => undefined);
+      await Promise.resolve(
+        persistCanonicalReadySnapshot(canonicalSimId, this.authBaseDir, this.backupsBaseDir),
+      );
+
+      // Step 3: Connect pool account bounded by fail-fast timeout; roll back on failure
+      try {
+        await Promise.race([
+          lindaMultiSimPool.connectAccount(canonicalSimId),
+          new Promise<never>((_, reject) =>
+            setTimeout(
+              () => reject(new Error(`connectAccount timed out after ${PAIRING_CONNECT_ACCOUNT_TIMEOUT_MS}ms`)),
+              PAIRING_CONNECT_ACCOUNT_TIMEOUT_MS,
+            ),
+          ),
+        ]);
+      } catch (connectErr) {
+        const masked = maskMsisdnAeg043p(digits || canonicalSimId);
+        const rawMsg = connectErr instanceof Error ? connectErr.message : String(connectErr);
+        const safeErr = `Pool connect failed for ${masked}: ${rawMsg}`;
+        this.machineStageCache.set(canonicalSimId, 'IDLE');
+        const rollbackPayload: PairingHandshakeResult = {
+          simId: canonicalSimId,
+          status: 'ERROR',
+          method,
+          code: null,
+          qr: null,
+          expiresAt: null,
+          error: safeErr,
+        };
+        this.cachedResults.set(canonicalSimId, rollbackPayload);
+        this.cachedResults.set(simId, rollbackPayload);
+        this.emitStage(canonicalSimId, 'ERROR', digits, emitSocket, {
+          error: safeErr,
+          errorCode: 'POOL_CONNECT_ROLLBACK',
+          message: safeErr,
+        });
+        const rollbackEvent = buildFleetLifecycleEvent(
+          canonicalSimId,
+          'RECOVERING',
+          'ERROR',
+          digits,
+          safeErr,
+        );
+        emitSocket?.('whatsapp:fleet:update', rollbackEvent);
+        this.onFleetStateEvent?.(rollbackEvent);
+        return;
+      }
+
+      // Step 4: Broadcast updated fleet state over Socket.IO
       this.emitStage(canonicalSimId, 'CONNECTED', digits, emitSocket);
       const readyPayload: PairingHandshakeResult = {
         simId: canonicalSimId,
@@ -256,37 +308,17 @@ export class PairingHandshakeService {
       this.cachedResults.set(canonicalSimId, readyPayload);
       this.cachedResults.set(simId, readyPayload);
       emitSocket?.('whatsapp:fleet:pairing', readyPayload);
-      void lindaMultiSimPool.connectAccount(canonicalSimId).catch(() => undefined);
-
-      // Release temporary Chromium LocalAuth lock, create .tar.gz + .sha256, and register policy
-      void this.teardownService
-        .teardown(canonicalSimId, client, false)
-        .catch(() => undefined)
-        .finally(async () => {
-          if (this.activeClients.get(canonicalSimId) === client) {
-            this.activeClients.delete(canonicalSimId);
-          }
-          if (digits) {
-            try {
-              writeAtomicDeviceStatus(
-                digits,
-                normalizeSessionId(canonicalSimId),
-                undefined,
-                new Date().toISOString(),
-                `${process.pid}.${Date.now()}`,
-              );
-            } catch {
-              // Non-fatal if device-status dir is read-only in tests
-            }
-          }
-          await fleetRolePolicyService
-            .registerPairedSim({ simIndex, rawPhone: digits })
-            .catch(() => undefined);
-          persistCanonicalReadySnapshot(canonicalSimId, this.authBaseDir, this.backupsBaseDir);
-          if (onPairedReady) {
-            await Promise.resolve(onPairedReady(canonicalSimId)).catch(() => undefined);
-          }
-        });
+      const readyEvent = buildFleetLifecycleEvent(
+        canonicalSimId,
+        mapPairingStageToFleetState('READY'),
+        'READY',
+        digits,
+      );
+      emitSocket?.('whatsapp:fleet:update', readyEvent);
+      this.onFleetStateEvent?.(readyEvent);
+      if (onPairedReady) {
+        await Promise.resolve(onPairedReady(canonicalSimId)).catch(() => undefined);
+      }
     };
 
     let authFallbackTimer: ReturnType<typeof setTimeout> | null = null;
@@ -297,7 +329,7 @@ export class PairingHandshakeService {
       if (!authFallbackTimer) {
         authFallbackTimer = setTimeout(() => {
           void onAuthenticatedOrReady();
-        }, 15_000);
+        }, PAIRING_AUTH_FALLBACK_DELAY_MS);
       }
     });
     client.on('ready', () => {
