@@ -9,6 +9,10 @@ import {
 import { clearPairingCooldown } from './pairingCooldown.fp.js';
 import { emitFleetSocketEvent } from './fleet/fleetTelemetryBroadcaster.service.js';
 import { persistCanonicalReadySnapshot } from './engine/pairingReadyBackup.js';
+import {
+  CANONICAL_AUTH_ROOT_DIR,
+  CANONICAL_BACKUPS_ROOT_DIR,
+} from './fleet/fleetRoles.constants.js';
 import { whatsAppFleetPersistenceService } from './WhatsAppFleetPersistenceService.js';
 import type { PromoteSimReadyResult } from './fleet.types.js';
 
@@ -37,8 +41,8 @@ export async function promoteSimReadyState(rawId: string): Promise<PromoteSimRea
     });
     dbMutated = true;
 
-    const authRoot = path.resolve(process.cwd(), '.wwebjs_auth');
-    const backupsRoot = path.resolve(process.cwd(), '.wwebjs_auth_backups');
+    const authRoot = path.resolve(process.cwd(), process.env.WWEBJS_AUTH_ROOT || CANONICAL_AUTH_ROOT_DIR);
+    const backupsRoot = path.resolve(process.cwd(), process.env.WWEBJS_BACKUPS_ROOT || CANONICAL_BACKUPS_ROOT_DIR);
     persistCanonicalReadySnapshot(simId, authRoot, backupsRoot);
 
     clearPairingCooldown(simId);
