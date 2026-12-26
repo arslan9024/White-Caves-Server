@@ -1,7 +1,7 @@
 // server/services/whatsapp/pairingHandshake.service.ts (< 350 lines | AEG-042, AEG-046, TURING-HARDWARE-FAILFAST-020)
 import { EventEmitter } from 'node:events';
-import { lindaMultiSimPool } from './LindaMultiSimPoolService.js';
 import { SessionTeardownService, type ActiveClientHandle } from './sessionTeardown.service.js';
+import { executeReadyHandoff } from './pairingReadyHandoff.service.js';
 import {
   formatCanonicalSimId,
   isDoublePrefixedSessionId,
@@ -222,103 +222,24 @@ export class PairingHandshakeService {
     const onAuthenticatedOrReady = async (): Promise<void> => {
       if (handoffStarted) return;
       handoffStarted = true;
-
-      // Step 1: Release temporary Chromium LocalAuth lock and confirm lock files are cleared
-      await this.teardownService.teardown(canonicalSimId, client, false).catch(() => undefined);
-      await cleanScopedSessionLocks(this.authBaseDir, canonicalSimId).catch(() => undefined);
-      if (this.activeClients.get(canonicalSimId) === client) {
-        this.activeClients.delete(canonicalSimId);
-      }
-
-      // Step 2: Persist device status, role policy, and canonical ready snapshot
-      if (digits) {
-        try {
-          writeAtomicDeviceStatus(
-            digits,
-            normalizeSessionId(canonicalSimId),
-            undefined,
-            new Date().toISOString(),
-            `${process.pid}.${Date.now()}`,
-          );
-        } catch {
-          // Non-fatal if device-status dir is read-only in tests
-        }
-      }
-      await fleetRolePolicyService
-        .registerPairedSim({ simIndex, rawPhone: digits })
-        .catch(() => undefined);
-      await Promise.resolve(
-        persistCanonicalReadySnapshot(canonicalSimId, this.authBaseDir, this.backupsBaseDir),
-      );
-
-      // Step 3: Connect pool account bounded by fail-fast timeout; roll back on failure
-      try {
-        await Promise.race([
-          lindaMultiSimPool.connectAccount(canonicalSimId),
-          new Promise<never>((_, reject) =>
-            setTimeout(
-              () => reject(new Error(`connectAccount timed out after ${PAIRING_CONNECT_ACCOUNT_TIMEOUT_MS}ms`)),
-              PAIRING_CONNECT_ACCOUNT_TIMEOUT_MS,
-            ),
-          ),
-        ]);
-      } catch (connectErr) {
-        const masked = maskMsisdnAeg043p(digits || canonicalSimId);
-        const rawMsg = connectErr instanceof Error ? connectErr.message : String(connectErr);
-        const safeErr = `Pool connect failed for ${masked}: ${rawMsg}`;
-        this.machineStageCache.set(canonicalSimId, 'IDLE');
-        const rollbackPayload: PairingHandshakeResult = {
-          simId: canonicalSimId,
-          status: 'ERROR',
-          method,
-          code: null,
-          qr: null,
-          expiresAt: null,
-          error: safeErr,
-        };
-        this.cachedResults.set(canonicalSimId, rollbackPayload);
-        this.cachedResults.set(simId, rollbackPayload);
-        this.emitStage(canonicalSimId, 'ERROR', digits, emitSocket, {
-          error: safeErr,
-          errorCode: 'POOL_CONNECT_ROLLBACK',
-          message: safeErr,
-        });
-        const rollbackEvent = buildFleetLifecycleEvent(
-          canonicalSimId,
-          'RECOVERING',
-          'ERROR',
-          digits,
-          safeErr,
-        );
-        emitSocket?.('whatsapp:fleet:update', rollbackEvent);
-        this.onFleetStateEvent?.(rollbackEvent);
-        return;
-      }
-
-      // Step 4: Broadcast updated fleet state over Socket.IO
-      this.emitStage(canonicalSimId, 'CONNECTED', digits, emitSocket);
-      const readyPayload: PairingHandshakeResult = {
-        simId: canonicalSimId,
-        status: 'READY',
-        method,
-        code: null,
-        qr: null,
-        expiresAt: null,
-      };
-      this.cachedResults.set(canonicalSimId, readyPayload);
-      this.cachedResults.set(simId, readyPayload);
-      emitSocket?.('whatsapp:fleet:pairing', readyPayload);
-      const readyEvent = buildFleetLifecycleEvent(
+      await executeReadyHandoff({
         canonicalSimId,
-        mapPairingStageToFleetState('READY'),
-        'READY',
+        simId,
+        simIndex,
         digits,
-      );
-      emitSocket?.('whatsapp:fleet:update', readyEvent);
-      this.onFleetStateEvent?.(readyEvent);
-      if (onPairedReady) {
-        await Promise.resolve(onPairedReady(canonicalSimId)).catch(() => undefined);
-      }
+        method,
+        client,
+        authBaseDir: this.authBaseDir,
+        backupsBaseDir: this.backupsBaseDir,
+        teardownService: this.teardownService,
+        activeClients: this.activeClients,
+        cachedResults: this.cachedResults,
+        setMachineStageIdle: (id) => this.machineStageCache.set(id, 'IDLE'),
+        emitStage: (sId, st, d, emit, o) => this.emitStage(sId, st, d ?? '', emit, o),
+        emitSocket,
+        onFleetStateEvent: this.onFleetStateEvent,
+        onPairedReady,
+      });
     };
 
     let authFallbackTimer: ReturnType<typeof setTimeout> | null = null;
@@ -347,7 +268,7 @@ export class PairingHandshakeService {
         digits,
         method,
         emitSocket,
-        emitStage: (sId, st, d, emit, o) => this.emitStage(sId, st, d, emit, o),
+        emitStage: (sId, st, d, emit, o) => this.emitStage(sId, st, d ?? '', emit, o),
       });
       this.cachedResults.set(canonicalSimId, result);
       this.cachedResults.set(simId, result);
