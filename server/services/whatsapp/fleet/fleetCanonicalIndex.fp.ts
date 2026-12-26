@@ -36,8 +36,11 @@ export function normalizeMsisdnDigits(raw: string): string {
  * Strips non-digits; returns `***XXXX` when >= 4 digits exist, else `***0000`.
  */
 export function maskMsisdnAeg043p(raw: string): string {
-  const value = String(raw ?? '').trim();
-  return value || MASKED_MSISDN_FALLBACK;
+  const digits = String(raw ?? '').replace(/\D/g, '');
+  if (digits.length >= 4) {
+    return `***${digits.slice(-4)}`;
+  }
+  return MASKED_MSISDN_FALLBACK;
 }
 
 export function hashMsisdnSha256(raw: string): string {
