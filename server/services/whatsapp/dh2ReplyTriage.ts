@@ -1,3 +1,4 @@
+import { WHITE_CAVES_AE_URL } from './dh2Urls.constants.js';
 /**
  * dh2ReplyTriage.ts
  * White Caves Real Estate LLC — Incoming Webhook / Message Triage & Hot-Lead Escalation
@@ -32,7 +33,7 @@ export function triageIncomingDh2Reply(phone: string, messageText: string): Repl
       escalateToMaster: false,
       escalationTarget: null,
       optedOut: true,
-      ctaUrl: 'https://whitecaves.ae',
+      ctaUrl: WHITE_CAVES_AE_URL,
     };
   }
 
@@ -45,7 +46,7 @@ export function triageIncomingDh2Reply(phone: string, messageText: string): Repl
       escalateToMaster: true,
       escalationTarget: 'sim-01-master',
       optedOut: false,
-      ctaUrl: 'https://whitecaves.ae',
+      ctaUrl: WHITE_CAVES_AE_URL,
     };
   }
 
@@ -56,6 +57,6 @@ export function triageIncomingDh2Reply(phone: string, messageText: string): Repl
     escalateToMaster: false,
     escalationTarget: null,
     optedOut: false,
-    ctaUrl: 'https://whitecaves.ae',
+    ctaUrl: WHITE_CAVES_AE_URL,
   };
 }

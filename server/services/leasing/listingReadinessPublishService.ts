@@ -1,3 +1,4 @@
+import { dh2RentListingUrl } from './listingReadinessPublishService.constants.js';
 /**
  * listingReadinessPublishService.ts
  * White Caves Real Estate LLC — Zero-Touch Inventory Vault Readiness Gate,
@@ -215,7 +216,7 @@ export function generatePortalCsvFeed(properties: PortalFeedProperty[]): string 
       Number(p.annualRentAed || p.price || 0),
       p.title,
       p.images?.[0] || '',
-      `https://whitecaves.com/rent/damac-hills-2/${slugifyCluster(p.subCommunity || '')}`,
+      dh2RentListingUrl(slugifyCluster(p.subCommunity || '')),
     ]
       .map(esc)
       .join(',')

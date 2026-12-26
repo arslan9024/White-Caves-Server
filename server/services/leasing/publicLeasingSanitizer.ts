@@ -1,3 +1,4 @@
+import { whatsappDeepLinkUrl } from './publicLeasingSanitizer.constants.js';
 /**
  * Public Leasing Sanitizer & Seed Fallback Service
  * Strictly enforces the Public Listing Privacy Rule:
@@ -173,7 +174,7 @@ export function toPublicRentalDto(raw: Record<string, any>): PublicRentalPropert
       name: brokerName,
       brnNumber: 'BRN-62841',
       phone: `+${brokerPhone}`,
-      whatsappDeepLink: `https://wa.me/${brokerPhone}?text=${waText}`,
+      whatsappDeepLink: whatsappDeepLinkUrl(brokerPhone, waText),
     },
   };
 }

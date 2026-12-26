@@ -1,3 +1,8 @@
+import {
+  MOCK_DLD_LATENCY_MS,
+  MOCK_EJARI_LATENCY_MS,
+  MOCK_RERA_LATENCY_MS,
+} from './dubaiRegulators.constants.js';
 /**
  * Dubai Regulatory Mock Service Providers
  * Mocks responses from DLD (Dubai Land Department) and RERA APIs
@@ -7,7 +12,7 @@
 export const DubaiRegulatorsMock = {
   verifyTitleDeed: async (titleDeedNumber: string) => {
     // Simulate network latency
-    await new Promise((resolve: any) => setTimeout(resolve, 800));
+    await new Promise((resolve: any) => setTimeout(resolve, MOCK_DLD_LATENCY_MS));
     
     // Mock validation logic
     const isValid = titleDeedNumber.startsWith('DLD-') && titleDeedNumber.length > 8;
@@ -22,7 +27,7 @@ export const DubaiRegulatorsMock = {
   },
 
   checkAgentReraLicense: async (reraBrn: string) => {
-    await new Promise((resolve: any) => setTimeout(resolve, 600));
+    await new Promise((resolve: any) => setTimeout(resolve, MOCK_RERA_LATENCY_MS));
 
     const isValid = reraBrn.length === 5 && !isNaN(Number(reraBrn));
     
@@ -36,7 +41,7 @@ export const DubaiRegulatorsMock = {
   },
 
   registerEjariContract: async (contractDetails: Record<string, unknown>) => {
-    await new Promise((resolve: any) => setTimeout(resolve, 1200));
+    await new Promise((resolve: any) => setTimeout(resolve, MOCK_EJARI_LATENCY_MS));
 
     return {
       success: true,

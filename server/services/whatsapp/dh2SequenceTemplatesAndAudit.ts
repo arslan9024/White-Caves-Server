@@ -1,3 +1,4 @@
+import { WHITE_CAVES_AE_URL } from './dh2Urls.constants.js';
 /**
  * dh2SequenceTemplatesAndAudit.ts
  * White Caves Real Estate LLC — DLD-Compliant, Privacy-Safe WhatsApp Templates & Compliance Auditor
@@ -65,21 +66,21 @@ export const CAMPAIGN_SEQUENCE_LIBRARY: Record<CampaignSequenceKey, SequenceStep
       dayOffset: 0,
       label: 'Day 0 — Lease Renewal & Market Valuation Check-In',
       body:
-        'Hello {{name}}, this is Linda from White Caves Real Estate LLC (RERA Licensed — DAMAC Hills 2 Leasing Desk). Ahead of your upcoming {{bedrooms}}BR {{cluster}}, DAMAC Hills 2 lease milestone, our Managing Director Arslan Malik would be glad to share the latest RERA rental benchmark, handle your 90-day renewal notice, or manage re-leasing seamlessly. Explore our landlord services at https://whitecaves.ae or reply to schedule a brief call with Arslan Malik. Reply STOP anytime to opt out.',
+        'Hello {{name}}, this is Linda from White Caves Real Estate LLC (RERA Licensed — DAMAC Hills 2 Leasing Desk). Ahead of your upcoming {{bedrooms}}BR {{cluster}}, DAMAC Hills 2 lease milestone, our Managing Director Arslan Malik would be glad to share the latest RERA rental benchmark, handle your 90-day renewal notice, or manage re-leasing seamlessly. Explore our landlord services at ' + WHITE_CAVES_AE_URL + ' or reply to schedule a brief call with Arslan Malik. Reply STOP anytime to opt out.',
     },
     {
       stepNumber: 2,
       dayOffset: 4,
       label: 'Day 4 — Full Property Management & Verified Corporate Tenants',
       body:
-        'Hi {{name}}, quick follow-up from White Caves Real Estate LLC regarding your {{bedrooms}}BR residence in {{cluster}}, DAMAC Hills 2. We have pre-qualified families ready for viewings and can prepare your DLD Unified Tenancy Contract & Ejari end-to-end. Book a direct landlord consultation with Arslan Malik via https://whitecaves.ae or reply YES for an updated rental assessment.',
+        'Hi {{name}}, quick follow-up from White Caves Real Estate LLC regarding your {{bedrooms}}BR residence in {{cluster}}, DAMAC Hills 2. We have pre-qualified families ready for viewings and can prepare your DLD Unified Tenancy Contract & Ejari end-to-end. Book a direct landlord consultation with Arslan Malik via ' + WHITE_CAVES_AE_URL + ' or reply YES for an updated rental assessment.',
     },
     {
       stepNumber: 3,
       dayOffset: 14,
       label: 'Day 14 — Polite Concierge Check-In (Opt-Out Safe)',
       body:
-        'Greetings {{name}}, final courteous check-in from White Caves Real Estate (DAMAC Hills 2 Specialists). Whenever you plan to renew or lease your {{cluster}} property, Arslan Malik and our desk are ready at https://whitecaves.ae. Reply STOP if you prefer no further updates.',
+        'Greetings {{name}}, final courteous check-in from White Caves Real Estate (DAMAC Hills 2 Specialists). Whenever you plan to renew or lease your {{cluster}} property, Arslan Malik and our desk are ready at ' + WHITE_CAVES_AE_URL + '. Reply STOP if you prefer no further updates.',
     },
   ],
   TENANT_FOLLOWUP: [
@@ -88,21 +89,21 @@ export const CAMPAIGN_SEQUENCE_LIBRARY: Record<CampaignSequenceKey, SequenceStep
       dayOffset: 0,
       label: 'Day 0 — Renewal Support or Curated DH2 Upgrade Options',
       body:
-        'Hello {{name}}, this is Linda from White Caves Real Estate LLC (DAMAC Hills 2 Leasing Desk). As your {{cluster}} tenancy approaches renewal, would you like assistance renewing your Ejari smoothly or exploring verified {{bedrooms}}BR homes in DAMAC Hills 2? Browse live listings at https://whitecaves.ae and reply to schedule a private viewing with Arslan Malik (Leasing Specialist / MD). Reply STOP to opt out.',
+        'Hello {{name}}, this is Linda from White Caves Real Estate LLC (DAMAC Hills 2 Leasing Desk). As your {{cluster}} tenancy approaches renewal, would you like assistance renewing your Ejari smoothly or exploring verified {{bedrooms}}BR homes in DAMAC Hills 2? Browse live listings at ' + WHITE_CAVES_AE_URL + ' and reply to schedule a private viewing with Arslan Malik (Leasing Specialist / MD). Reply STOP to opt out.',
     },
     {
       stepNumber: 2,
       dayOffset: 3,
       label: 'Day 3 — Curated DAMAC Hills 2 Availability & Flexible Cheques',
       body:
-        'Hi {{name}}, White Caves Real Estate has newly verified {{bedrooms}}BR residences available in {{cluster}} and neighboring DAMAC Hills 2 clusters with flexible cheque plans. View curated options at https://whitecaves.ae and let us know a convenient time for a guided tour with Arslan Malik.',
+        'Hi {{name}}, White Caves Real Estate has newly verified {{bedrooms}}BR residences available in {{cluster}} and neighboring DAMAC Hills 2 clusters with flexible cheque plans. View curated options at ' + WHITE_CAVES_AE_URL + ' and let us know a convenient time for a guided tour with Arslan Malik.',
     },
     {
       stepNumber: 3,
       dayOffset: 7,
       label: 'Day 7 — Direct Viewing Slot Confirmation with Arslan Malik',
       body:
-        'Hello {{name}}, polite follow-up from White Caves Real Estate LLC. If you are comparing renewal vs moving within DAMAC Hills 2, Arslan Malik has viewing slots open this week — book anytime at https://whitecaves.ae or reply with your preferred day. Reply STOP to opt out.',
+        'Hello {{name}}, polite follow-up from White Caves Real Estate LLC. If you are comparing renewal vs moving within DAMAC Hills 2, Arslan Malik has viewing slots open this week — book anytime at ' + WHITE_CAVES_AE_URL + ' or reply with your preferred day. Reply STOP to opt out.',
     },
   ],
   DH2_LANDLORD_DISCOVERY: [
@@ -111,21 +112,21 @@ export const CAMPAIGN_SEQUENCE_LIBRARY: Record<CampaignSequenceKey, SequenceStep
       dayOffset: 0,
       label: 'Day 0 — Privacy-Safe Hunter Availability Discovery',
       body:
-        'Hello {{name}}, this is Linda from White Caves Real Estate LLC (DAMAC Hills 2 Leasing Desk). We have pre-qualified tenants actively seeking {{bedrooms}}BR homes in {{cluster}}, DAMAC Hills 2. Are you planning to lease your property soon? View our platform at https://whitecaves.ae or reply to coordinate a viewing with Arslan Malik. Reply STOP to opt out.',
+        'Hello {{name}}, this is Linda from White Caves Real Estate LLC (DAMAC Hills 2 Leasing Desk). We have pre-qualified tenants actively seeking {{bedrooms}}BR homes in {{cluster}}, DAMAC Hills 2. Are you planning to lease your property soon? View our platform at ' + WHITE_CAVES_AE_URL + ' or reply to coordinate a viewing with Arslan Malik. Reply STOP to opt out.',
     },
     {
       stepNumber: 2,
       dayOffset: 4,
       label: 'Day 4 — Verified Tenant Demand Follow-Up',
       body:
-        'Hi {{name}}, brief follow-up from White Caves Real Estate LLC regarding {{cluster}}, DAMAC Hills 2. We handle verified viewings, cheque collection, and Ejari registration directly with Arslan Malik. Learn more at https://whitecaves.ae or reply if your {{bedrooms}}BR home will be vacant soon.',
+        'Hi {{name}}, brief follow-up from White Caves Real Estate LLC regarding {{cluster}}, DAMAC Hills 2. We handle verified viewings, cheque collection, and Ejari registration directly with Arslan Malik. Learn more at ' + WHITE_CAVES_AE_URL + ' or reply if your {{bedrooms}}BR home will be vacant soon.',
     },
     {
       stepNumber: 3,
       dayOffset: 14,
       label: 'Day 14 — Final Polite Check-In',
       body:
-        'Greetings {{name}}, final polite check-in from White Caves Real Estate (DAMAC Hills 2 Desk). Whenever you decide to lease in {{cluster}}, visit https://whitecaves.ae or reply here to connect with Arslan Malik. Reply STOP if you prefer no further messages.',
+        'Greetings {{name}}, final polite check-in from White Caves Real Estate (DAMAC Hills 2 Desk). Whenever you decide to lease in {{cluster}}, visit ' + WHITE_CAVES_AE_URL + ' or reply here to connect with Arslan Malik. Reply STOP if you prefer no further messages.',
     },
   ],
 };

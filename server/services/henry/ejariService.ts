@@ -1,3 +1,4 @@
+import { ejariCertUrl, ejariQrUrl } from './ejariService.constants.js';
 /**
  * Ejari / DLD Auto-Submission Service
  *
@@ -174,8 +175,8 @@ function mockSandboxResponse(payload: EjariPayload): EjariSubmissionResult {
     submissionId:   `MOCK-${Date.now().toString(36)}`,
     status:         'sandbox_mock',
     ejariNumber,
-    qrCodeUrl:      `https://ejari.ae/qr/${ejariNumber}`,
-    certificateUrl: `https://ejari.ae/cert/${ejariNumber}.pdf`,
+    qrCodeUrl:      ejariQrUrl(ejariNumber),
+    certificateUrl: ejariCertUrl(ejariNumber),
     message:        `Mock Ejari registration successful. Set DLD_API_KEY for live submission.`,
     submittedAt:    new Date().toISOString(),
   };
@@ -238,8 +239,8 @@ export async function submitToEjari(payload: EjariPayload): Promise<EjariSubmiss
       submissionId,
       status,
       ejariNumber,
-      qrCodeUrl:      ejariNumber ? `https://ejari.ae/qr/${ejariNumber}` : undefined,
-      certificateUrl: ejariNumber ? `https://ejari.ae/cert/${ejariNumber}.pdf` : undefined,
+      qrCodeUrl:      ejariNumber ? ejariQrUrl(ejariNumber) : undefined,
+      certificateUrl: ejariNumber ? ejariCertUrl(ejariNumber) : undefined,
       message:        ejariNumber
         ? `Ejari registered successfully: ${ejariNumber}`
         : `Submission received (ID: ${submissionId}). Certificate pending DLD processing.`,

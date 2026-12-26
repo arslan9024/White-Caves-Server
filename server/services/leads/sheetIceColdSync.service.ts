@@ -1,3 +1,4 @@
+import { GOOGLE_SHEETS_READONLY_SCOPES } from '../google/googleSheets.constants.js';
 /**
  * Google Sheet ICE_COLD Lead Sync & Deduplication Service
  * AEGIS V6.0: AEG-042 (<350 lines), AEG-043-P (log masking), AEG-046 (OOP service)
@@ -71,7 +72,7 @@ export class SheetIceColdSyncService {
         path.resolve(process.cwd(), '..', 'secrets', 'google-sheets-service-account.json');
       const auth = new google.auth.GoogleAuth({
         ...(fs.existsSync(keyFile) ? { keyFile } : {}),
-        scopes: ['https://www.googleapis.com/auth/spreadsheets.readonly'],
+        scopes: [...GOOGLE_SHEETS_READONLY_SCOPES],
       });
       const sheets = google.sheets({ version: 'v4', auth });
       const range = process.env.LINDA_GOOGLE_SHEET_RANGE || 'A2:E5000';

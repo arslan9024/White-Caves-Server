@@ -1,3 +1,4 @@
+import { GOOGLE_SHEETS_SCOPES } from '../google/googleSheets.constants.js';
 /**
  * campaignResultsSheetSync.ts
  * White Caves Real Estate LLC — Google Sheets Real-Time Sync & Daily Summary for WhatsApp Campaigns
@@ -52,7 +53,7 @@ function getSheetsClient(): sheets_v4.Sheets | null {
 
     const auth = new google.auth.GoogleAuth({
       credentials: key,
-      scopes: ['https://www.googleapis.com/auth/spreadsheets'],
+      scopes: [...GOOGLE_SHEETS_SCOPES],
     });
     cachedSheetsClient = google.sheets({ version: 'v4', auth });
     return cachedSheetsClient;

@@ -1,3 +1,4 @@
+import { dh2RentListingUrl } from './listingReadinessPublishService.constants.js';
 /**
  * tenantMatchingViewingService.ts
  * White Caves Real Estate LLC — Tenant Lead Qualification, Instant Top-3 Vault Matching,
@@ -104,7 +105,7 @@ export function rankAvailableUnitsForTenant(
         annualRentAed: rent,
         matchScore: Math.min(100, score),
         reasons,
-        webUrl: `https://whitecaves.com/rent/damac-hills-2/${slug}`,
+        webUrl: dh2RentListingUrl(slug),
       };
     })
     .sort((a: any, b: any) => b.matchScore - a.matchScore)

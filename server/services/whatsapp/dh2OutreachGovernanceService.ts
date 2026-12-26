@@ -1,3 +1,4 @@
+import { WHITE_CAVES_AE_URL } from './dh2Urls.constants.js';
 /**
  * dh2OutreachGovernanceService.ts
  * White Caves Real Estate LLC — Global DNC Suppression, 7-Day SIM Warmup & 3-Touch Hunter Cadence
@@ -157,9 +158,9 @@ export const HUNTER_3_TOUCH_CADENCE_DAYS = [0, 4, 14] as const;
 
 export const HUNTER_FOLLOWUP_TEMPLATES: Record<'TOUCH_2_DAY4' | 'TOUCH_3_DAY14', string> = {
   TOUCH_2_DAY4:
-    'Hi {{ownerName}}, quick follow-up from Linda at White Caves Real Estate LLC regarding your {{bedrooms}}BR residence in {{cluster}}, DAMAC Hills 2. We still have verified tenants ready for viewings with Arslan Malik this week — visit https://whitecaves.ae or reply if it is becoming available soon.',
+    'Hi {{ownerName}}, quick follow-up from Linda at White Caves Real Estate LLC regarding your {{bedrooms}}BR residence in {{cluster}}, DAMAC Hills 2. We still have verified tenants ready for viewings with Arslan Malik this week — visit ' + WHITE_CAVES_AE_URL + ' or reply if it is becoming available soon.',
   TOUCH_3_DAY14:
-    'Hello {{ownerName}}, final polite check-in from White Caves Real Estate (DAMAC Hills 2 Leasing Desk) for your {{cluster}} property. Whenever you decide to lease or renew with Arslan Malik, visit https://whitecaves.ae or reply here anytime — or reply STOP if you prefer no further messages.',
+    'Hello {{ownerName}}, final polite check-in from White Caves Real Estate (DAMAC Hills 2 Leasing Desk) for your {{cluster}} property. Whenever you decide to lease or renew with Arslan Malik, visit ' + WHITE_CAVES_AE_URL + ' or reply here anytime — or reply STOP if you prefer no further messages.',
 };
 
 export async function scheduleHunter3TouchCadence(input: {

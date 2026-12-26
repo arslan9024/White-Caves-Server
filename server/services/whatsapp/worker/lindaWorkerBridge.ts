@@ -1,4 +1,5 @@
 import http from 'node:http';
+import { LINDA_WORKER_POLL_DELAY_MS } from './lindaWorkerBridge.constants.js';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import type { WhatsAppEngineConfig, WhatsAppEngineStatus } from '../engine/whatsAppEngineTypes.js';
@@ -249,7 +250,7 @@ export async function ensureLindaWorkerRunning(): Promise<void> {
         connectSseStream();
         return;
       }
-      await new Promise((r: any) => setTimeout(r, 250));
+      await new Promise((r: any) => setTimeout(r, LINDA_WORKER_POLL_DELAY_MS));
     }
     throw new Error(`Isolated WhatsApp session worker failed to respond on 127.0.0.1:${getLindaWorkerPort()}`);
   })().finally(() => {

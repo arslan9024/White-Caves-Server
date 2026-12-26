@@ -1,13 +1,14 @@
 import { lindaMultiSimPool } from './LindaMultiSimPoolService.js';
+import { WHITE_CAVES_SERVER_STATUS_URL } from './mdWhatsAppAgentRouter.constants.js';
 
 function getAgentOutputSnapshot(agentName: string): string {
-  return `*AI ${agentName.toUpperCase()}*: Active on API server (see https://app.whitecaves.com/server-status for live telemetry).`;
+  return `*AI ${agentName.toUpperCase()}*: Active on API server (see ${WHITE_CAVES_SERVER_STATUS_URL} for live telemetry).`;
 }
 
 function getServerStatusSnapshot(): string {
   const memMb = Math.round(process.memoryUsage().rss / 1024 / 1024);
   const uptimeSec = Math.round(process.uptime());
-  return `*WHITE CAVES API SERVER*\nStatus: ONLINE | Uptime: ${uptimeSec}s | RSS: ${memMb} MB\nTelemetry: https://app.whitecaves.com/server-status`;
+  return `*WHITE CAVES API SERVER*\nStatus: ONLINE | Uptime: ${uptimeSec}s | RSS: ${memMb} MB\nTelemetry: ${WHITE_CAVES_SERVER_STATUS_URL}`;
 }
 
 export function buildMdKeypadMenu(): string {

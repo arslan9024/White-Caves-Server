@@ -1,3 +1,4 @@
+import { GOOGLE_CONTACTS_READONLY_SCOPES } from './ninaPreSendHistoryGate.constants.js';
 /**
  * ninaPreSendHistoryGate.ts
  * White Caves Real Estate LLC — AI Nina Pre-Send Conversation History Gate
@@ -115,7 +116,7 @@ async function checkGorahaContacts(digits: string): Promise<{ isSaved: boolean; 
   try {
     const auth = new google.auth.GoogleAuth({
       credentials,
-      scopes: ['https://www.googleapis.com/auth/contacts.readonly'],
+      scopes: [...GOOGLE_CONTACTS_READONLY_SCOPES],
     });
     const people = google.people({ version: 'v1', auth });
     const queries = Array.from(new Set([digits, `+${digits}`, digits.slice(-9)]));

@@ -1,0 +1,1 @@
+export const LINDA_WORKER_POLL_DELAY_MS = 250;

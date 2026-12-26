@@ -1,4 +1,5 @@
 import { prisma } from '../../../database.js';
+import { WHITE_CAVES_PORTAL_URL } from './stepExecutor.constants.js';
 import { logger } from '../../../utils/logger.js';
 import { resolveTemplate } from '../cadenceTemplates.js';
 import { createMetaAPIClient } from '../../whatsapp/metaAPI.js';
@@ -142,7 +143,7 @@ export async function executeStep(
       agent: 'White Caves Team',
       property: 'our curated selection',
       company: 'White Caves Real Estate',
-      link: 'https://whitecaves.com',
+      link: WHITE_CAVES_PORTAL_URL,
     };
     const resolved = resolveTemplate(step.templateName || '', templateVars);
 

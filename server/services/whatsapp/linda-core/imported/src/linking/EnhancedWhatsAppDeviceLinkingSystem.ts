@@ -2,6 +2,7 @@ import { createRequire } from 'node:module';
 import {
   LINKING_INITIAL_DELAY_MS,
   LINKING_MAX_DELAY_MS,
+  LINKING_RETRY_PAUSE_MS,
 } from './EnhancedWhatsAppDeviceLinkingSystem.constants.js';
 const loadModule = createRequire(import.meta.url);
 /**
@@ -347,7 +348,7 @@ ${border2}
           level: 6,
           name: 'Wait for system stability',
           action: async () => {
-            await new Promise((r: any) => setTimeout(r, 5000));
+            await new Promise((r: any) => setTimeout(r, LINKING_RETRY_PAUSE_MS));
             return true;
           }
         }

@@ -1,13 +1,13 @@
 export * from './metaAPITypes.js';
 export { createMetaAPIClient, sendTemplateMessage } from './metaAPIHelpers.js';
 import axios, { AxiosInstance, AxiosError } from 'axios';
-import { META_API_TIMEOUT_MS } from './metaAPI.constants.js';
+import { META_API_TIMEOUT_MS, META_GRAPH_BASE_URL } from './metaAPI.constants.js';
 import type { MetaAPIConfig, SendMessagePayload, MessageResponse, MessageStatus, MediaUploadResponse, WebhookEvent } from './metaAPITypes.js';
 
 export class MetaAPIClient {
   private client: AxiosInstance;
   private config: MetaAPIConfig;
-  private readonly BASE_URL = 'https://graph.facebook.com';
+  private readonly BASE_URL = META_GRAPH_BASE_URL;
 
   constructor(config: MetaAPIConfig) {
     if (!config.accessToken || !config.phoneNumberId) {

@@ -1,4 +1,5 @@
 import { prisma } from '../../database.js';
+import { zoomMeetingUrl } from './interviewMessaging.constants.js';
 import MessageTemplateService from '../MessageTemplateService.js';
 import { WhatsAppMessage, WhatsAppContact } from '../../lib/database.js';
 
@@ -15,7 +16,7 @@ export class InterviewMessagingHelper {
         interview_type: 'Technical Assessment',
         interview_duration: '45',
         available_times: slotsText,
-        meeting_link: `https://zoom.us/j/${this.generateMeetingId()}`,
+        meeting_link: zoomMeetingUrl(this.generateMeetingId()),
         next_action: 'Reply with number (1-3) to book your slot',
       };
 

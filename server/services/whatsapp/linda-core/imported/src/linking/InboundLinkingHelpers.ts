@@ -1,3 +1,4 @@
+import { INBOUND_LINKING_TIMEOUT_MS } from './EnhancedWhatsAppDeviceLinkingSystem.constants.js';
 /**
  * ====================================================================
  * INBOUND LINKING HELPERS
@@ -291,7 +292,7 @@ export async function isAccountConnected(phoneNumber: any, deps: Record<string, 
           try {
             const state = await Promise.race([
               Promise.resolve().then(() => client.getState()),
-              new Promise((_: any, reject: any) => setTimeout(() => reject(new Error('timeout')), 2000)),
+              new Promise((_: any, reject: any) => setTimeout(() => reject(new Error('timeout')), INBOUND_LINKING_TIMEOUT_MS)),
             ]);
             if (state === 'CONNECTED') {
               return true;

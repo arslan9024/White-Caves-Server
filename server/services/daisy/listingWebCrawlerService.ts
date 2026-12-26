@@ -1,6 +1,14 @@
 import { queryPropertyUnit } from '../henry/driveInventoryManager.js';
 
-import { DEFAULT_OLLAMA_HOST, DEFAULT_OLLAMA_MODEL } from './listingWebCrawler.constants.js';
+import {
+  CRAWLER_USER_AGENT,
+  DEFAULT_OLLAMA_HOST,
+  DEFAULT_OLLAMA_MODEL,
+  SCHEMA_ORG_CONTEXT,
+  SCHEMA_ORG_IN_STOCK,
+  crawlerDh2RentUrl,
+  crawlerWhatsappCtaUrl,
+} from './listingWebCrawler.constants.js';
 
 export interface CrawledListingSpecs {
   sourceUrl?: string;
@@ -138,7 +146,7 @@ export async function crawlPublicListingUrl(
 
   const response = await fetch(parsedUrl.href, {
     headers: {
-      'User-Agent': 'WhiteCavesResearchBot/1.0 (+https://whitecaves.ae; Dubai RERA brokerage research)',
+      'User-Agent': CRAWLER_USER_AGENT,
       Accept: 'text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8',
     },
     signal: AbortSignal.timeout(10000),
@@ -281,19 +289,19 @@ export async function generatePerfectListing(input: {
   const waText = encodeURIComponent(
     `Hi Linda (White Caves), I'd like to schedule a viewing for the ${specs.bedrooms}BR ${specs.propertyType} in ${specs.cluster}, ${specs.community}${specs.unitNumber ? ` (Unit ${specs.unitNumber})` : ''} listed at AED ${specs.priceAed.toLocaleString()}.`
   );
-  const whatsappCtaUrl = `https://wa.me/${LINDA_WHATSAPP}?text=${waText}`;
+  const whatsappCtaUrl = crawlerWhatsappCtaUrl(LINDA_WHATSAPP, waText);
 
   const jsonLd = {
-    '@context': 'https://schema.org',
+    '@context': SCHEMA_ORG_CONTEXT,
     '@type': 'RealEstateListing',
     name: copy.headline,
     description: copy.description,
-    url: `https://whitecaves.ae/rent/damac-hills-2/${specs.cluster.toLowerCase().replace(/\s+/g, '-')}`,
+    url: crawlerDh2RentUrl(specs.cluster.toLowerCase().replace(/\s+/g, '-')),
     offers: {
       '@type': 'Offer',
       price: specs.priceAed,
       priceCurrency: 'AED',
-      availability: 'https://schema.org/InStock',
+      availability: SCHEMA_ORG_IN_STOCK,
     },
     address: {
       '@type': 'PostalAddress',

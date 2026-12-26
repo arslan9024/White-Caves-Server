@@ -1,4 +1,5 @@
 import { google } from 'googleapis';
+import { GOOGLE_SHEETS_SCOPES } from '../google/googleSheets.constants.js';
 
 export class GoogleSheetsService {
   auth: any;
@@ -26,7 +27,7 @@ export class GoogleSheetsService {
       this.auth = new google.auth.JWT({
         email: clientEmail,
         key: privateKey,
-        scopes: ['https://www.googleapis.com/auth/spreadsheets']
+        scopes: [...GOOGLE_SHEETS_SCOPES]
       });
       
       await this.auth.authorize();

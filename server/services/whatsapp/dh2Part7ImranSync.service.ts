@@ -1,4 +1,5 @@
 import { prisma } from '../../database.js';
+import { IMRAN_SYNC_STEP_DELAY_MS } from './dh2Part7ImranSync.constants.js';
 import { NinaPartnerIntelService } from '../cobroke/NinaPartnerIntelService.js';
 import { lindaMultiSimPool } from './LindaMultiSimPoolService.js';
 import { executeLindaOutreachHelper } from './lindaCampaignExecutor.js';
@@ -112,7 +113,7 @@ export async function runDh2Part7ImranSync(options: {
           .sort((a, b) => (a.phoneNumber === DH2_PART7_MASTER_PHONE ? -1 : b.phoneNumber === DH2_PART7_MASTER_PHONE ? 1 : 0));
         for (let attempt = 0; attempt < 3 && threadMessages.length === 0; attempt++) {
           if (attempt > 0) {
-            await new Promise(resolve => setTimeout(resolve, 2000));
+            await new Promise(resolve => setTimeout(resolve, IMRAN_SYNC_STEP_DELAY_MS));
           }
           for (const sim of connectedSims) {
             const engine = lindaMultiSimPool.getEngineForAccount(sim);

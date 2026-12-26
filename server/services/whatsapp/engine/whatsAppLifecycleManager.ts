@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { WHATSAPP_LIFECYCLE_SETTLE_MS } from './whatsAppLifecycleManager.constants.js';
 import path from 'node:path';
 import type { WhatsAppEngineCore } from './whatsAppEngineCore.js';
 import type { WhatsAppEngineConfig, WhatsAppEngineStatus } from './whatsAppEngineTypes.js';
@@ -103,7 +104,7 @@ export async function initializeWhatsAppClient(
       console.warn(
         `[WhatsAppEngine:${maskedClientId}] Active Chromium lock detected (${activeLocks.map((l: any) => l.file).join(', ')}), waiting 750ms before retry...`
       );
-      await new Promise((resolve: any) => setTimeout(resolve, 750));
+      await new Promise((resolve: any) => setTimeout(resolve, WHATSAPP_LIFECYCLE_SETTLE_MS));
       sanitizeSessionLocks(sessionDir);
     }
   }

@@ -1,3 +1,7 @@
+import {
+  GOOGLE_SHEETS_READONLY_SCOPES,
+  GOOGLE_SHEETS_SCOPES,
+} from '../google/googleSheets.constants.js';
 /**
  * dh2AkoyaSheetIngestor.ts
  * White Caves Real Estate LLC — Live Google Sheets Ingestor for Akoya-Oxygen-2023-Arslan-only
@@ -92,8 +96,8 @@ export function createAkoyaSheetsClient(readOnly = false): sheets_v4.Sheets {
     credentials,
     scopes: [
       readOnly
-        ? 'https://www.googleapis.com/auth/spreadsheets.readonly'
-        : 'https://www.googleapis.com/auth/spreadsheets',
+        ? GOOGLE_SHEETS_READONLY_SCOPES[0]
+        : GOOGLE_SHEETS_SCOPES[0],
     ],
   });
   return google.sheets({ version: 'v4', auth });

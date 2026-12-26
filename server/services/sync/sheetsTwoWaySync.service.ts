@@ -1,3 +1,4 @@
+import { GOOGLE_SHEETS_SCOPES } from '../google/googleSheets.constants.js';
 /**
  * sheetsTwoWaySync.service.ts — OOP Service (AEG-046, AEG-042 < 350 lines)
  *
@@ -21,7 +22,7 @@ export class SheetsTwoWaySyncService {
   private getClient(): sheets_v4.Sheets {
     if (this.sheetsClient) return this.sheetsClient;
     const auth = new google.auth.GoogleAuth({
-      scopes: ['https://www.googleapis.com/auth/spreadsheets'],
+      scopes: [...GOOGLE_SHEETS_SCOPES],
     });
     this.sheetsClient = google.sheets({ version: 'v4', auth });
     return this.sheetsClient;

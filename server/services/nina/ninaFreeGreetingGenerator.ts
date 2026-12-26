@@ -1,5 +1,10 @@
 // server/services/nina/ninaFreeGreetingGenerator.ts
 import {
+  GROQ_CHAT_COMPLETIONS_URL,
+  NINA_GREETING_FETCH_TIMEOUT_MS,
+  OPENROUTER_CHAT_COMPLETIONS_URL,
+} from './ninaFreeGreetingGenerator.constants.js';
+import {
   classifyLeadNameCulture,
   classifyLeadPhone,
   type LeadNameCulture,
@@ -53,9 +58,9 @@ async function callFreeLlmVariations(
   const openRouterKey = process.env.OPENROUTER_API_KEY?.trim();
 
   const endpoint = groqKey
-    ? 'https://api.groq.com/openai/v1/chat/completions'
+    ? GROQ_CHAT_COMPLETIONS_URL
     : openRouterKey
-      ? 'https://openrouter.ai/api/v1/chat/completions'
+      ? OPENROUTER_CHAT_COMPLETIONS_URL
       : null;
 
   const apiKey = groqKey || openRouterKey;
@@ -67,7 +72,7 @@ async function callFreeLlmVariations(
 
   try {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 5000);
+    const timer = setTimeout(() => controller.abort(), NINA_GREETING_FETCH_TIMEOUT_MS);
     const res = await fetch(endpoint, {
       method: 'POST',
       headers: {

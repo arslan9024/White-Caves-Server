@@ -1,0 +1,1 @@
+export const WHATSAPP_LIFECYCLE_SETTLE_MS = 750;

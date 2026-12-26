@@ -1,0 +1,1 @@
+export const IMRAN_SYNC_STEP_DELAY_MS = 2000;

@@ -1,5 +1,6 @@
 import ExcelJS from 'exceljs';
 import { google } from 'googleapis';
+import { GOOGLE_SHEETS_SCOPES } from '../google/googleSheets.constants.js';
 import { prisma } from '../../database.js';
 import {
   EMAIL_CAMPAIGN_HEADERS,
@@ -102,7 +103,7 @@ export class CampaignSheetSyncService {
     }
 
     const auth = new google.auth.GoogleAuth({
-      scopes: ['https://www.googleapis.com/auth/spreadsheets'],
+      scopes: [...GOOGLE_SHEETS_SCOPES],
     });
     const sheets = google.sheets({ version: 'v4', auth });
 

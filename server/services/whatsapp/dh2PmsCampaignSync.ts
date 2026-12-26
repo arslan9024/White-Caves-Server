@@ -1,3 +1,4 @@
+import { WHITE_CAVES_AE_URL } from './dh2Urls.constants.js';
 /**
  * dh2PmsCampaignSync.ts
  * White Caves Real Estate LLC — DH2 Akoya-Oxygen-PMS & Henry Tenancy Sync + Segmentation
@@ -73,7 +74,7 @@ export function buildCompliantDh2BroadcastMessage(
         `Reply RENEW to lock in your renewal or explore alternative DAMAC Hills 2 units.`;
 
   const raw =
-    `${body} Connect with Arslan Malik (MD / Leasing Agent) via https://whitecaves.ae ` +
+    `${body} Connect with Arslan Malik (MD / Leasing Agent) via ${WHITE_CAVES_AE_URL} ` +
     `| RERA/DLD Compliant. Reply STOP to opt out.`;
 
   return sanitizePublicListingMessage(raw);
