@@ -173,6 +173,15 @@ export function runSingleAttemptPair(params: {
       }
     });
 
+    client.on('loading_screen', (percent: unknown, message: unknown) => {
+      console.info(`[pairingAttemptRunner:${simId}] loading_screen`, { percent, message });
+    });
+    client.on('change_state', (state: unknown) => {
+      console.info(`[pairingAttemptRunner:${simId}] change_state`, { state });
+    });
+    client.once('authenticated', () => {
+      console.info(`[pairingAttemptRunner:${simId}] authenticated`);
+    });
     client.once('ready', () => {
       finish({ simId, status: 'READY', method, code: null, qr: null, expiresAt: null });
     });
