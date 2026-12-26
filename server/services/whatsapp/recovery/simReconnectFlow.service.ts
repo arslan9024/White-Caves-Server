@@ -32,6 +32,7 @@ import { verifyAuthBackupSnapshot } from './authBackupVerifier.service.js';
 import { cleanSessionLocks } from './simProcessGuard.service.js';
 import { resolveCanonicalSessionId } from './sessionIdCodec.fp.js';
 import { resolveVaultKeyForSim } from './vaultAliasResolver.fp.js';
+import { promoteSimReadyState } from '../promoteSimReadyState.js';
 import { FLEET_MASTER_SESSION_ID } from '../fleet.constants.js';
 
 function normalizeDigits(phone: string): string {
@@ -49,9 +50,10 @@ export interface SimReconnectResult {
   status: 'READY' | 'AUTHENTICATING' | 'DISCONNECTED' | 'NEEDS_PAIRING';
   locksCleaned: number;
   restoredFromVault: boolean;
+  reasonCode?: string;
 }
 
-const CONNECT_WAIT_MS = 20_000;
+const CONNECT_WAIT_MS = 30_000;
 
 export class SimReconnectFlowService {
   public async reconnectFromVault(
@@ -296,22 +298,39 @@ export class SimReconnectFlowService {
       };
     }
 
-    if (connectError && !live?.isConnected) {
+    const canonicalSimId = canonicalSimIdx !== null ? `sim-${canonicalSimIdx}` : bareSimId;
+    if (live?.isConnected) {
+      await promoteSimReadyState(isMasterAlias ? FLEET_MASTER_SESSION_ID : canonicalSimId);
+      emitStage('READY', 'WhatsApp Web connected and READY', 100);
       return {
         simId: maskedSim,
         mode: 'RESUME_SAVED_SESSION',
-        status: 'DISCONNECTED',
+        status: 'READY',
         locksCleaned,
-        restoredFromVault: false,
+        restoredFromVault: true,
       };
     }
 
+    const reasonCode = connectError ? 'CONNECT_ERROR' : 'RECONNECT_TIMEOUT';
+    const failMsg = connectError
+      ? `Reconnect failed (${connectError}) — pairing required`
+      : 'Reconnect timed out after 30s — pairing required';
+    emitStage('FALLBACK_PAIRING', failMsg, 100);
+    emitFleetSocketEvent('whatsapp:fleet:update', {
+      simId: canonicalSimId,
+      sessionId,
+      status: 'NEEDS_PAIRING',
+      deviceLinked: false,
+      reasonCode,
+      updatedAt: new Date().toISOString(),
+    });
     return {
       simId: maskedSim,
-      mode: 'RESUME_SAVED_SESSION',
-      status: live?.isConnected ? 'READY' : 'AUTHENTICATING',
+      mode: 'NEEDS_PAIRING',
+      status: 'NEEDS_PAIRING',
       locksCleaned,
-      restoredFromVault: true,
+      restoredFromVault: false,
+      reasonCode,
     };
   }
 }
