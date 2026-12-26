@@ -31,7 +31,7 @@ export class ChromiumProcessGuardService {
       const { stdout } = await execFileAsync('powershell.exe', [
         '-NoProfile',
         '-Command',
-        "Get-CimInstance Win32_Process -Filter \"Name='chrome.exe'\" | Select-Object ProcessId,CommandLine | ConvertTo-Json -Compress",
+        "Get-CimInstance Win32_Process -Filter \"Name='chrome.exe' OR Name='chrome-headless-shell.exe'\" | Select-Object ProcessId,CommandLine | ConvertTo-Json -Compress",
       ]);
       if (!stdout.trim()) return [];
       const parsed = JSON.parse(stdout) as

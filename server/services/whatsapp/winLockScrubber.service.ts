@@ -28,7 +28,7 @@ export function getActiveChromeUserDataDirs(): Set<string> {
       [
         '-NoProfile',
         '-Command',
-        "Get-CimInstance Win32_Process -Filter \"Name='chrome.exe'\" | Select-Object -ExpandProperty CommandLine",
+        "Get-CimInstance Win32_Process -Filter \"Name='chrome.exe' OR Name='chrome-headless-shell.exe'\" | Select-Object -ExpandProperty CommandLine",
       ],
       { encoding: 'utf8', timeout: 80, windowsHide: true },
     );

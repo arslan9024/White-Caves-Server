@@ -34,7 +34,7 @@ export class FleetLockHygieneService {
     try {
       const raw = execFileSync(
         'powershell',
-        ['-NoProfile', '-Command', "Get-CimInstance Win32_Process -Filter \"Name='chrome.exe'\" | Select-Object ProcessId,CommandLine | ConvertTo-Json -Compress"],
+        ['-NoProfile', '-Command', "Get-CimInstance Win32_Process -Filter \"Name='chrome.exe' OR Name='chrome-headless-shell.exe'\" | Select-Object ProcessId,CommandLine | ConvertTo-Json -Compress"],
         { encoding: 'utf8', timeout: 5_000 }
       ).trim();
       if (!raw) return [];

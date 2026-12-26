@@ -259,7 +259,7 @@ export async function killZombieChromeForSession(folderName: string): Promise<nu
   if (process.platform === 'win32') {
     try {
       const psScript = [
-        `Get-CimInstance Win32_Process -Filter "Name='chrome.exe' OR Name='chromium.exe'"`,
+        `Get-CimInstance Win32_Process -Filter "Name='chrome.exe' OR Name='chromium.exe' OR Name='chrome-headless-shell.exe'"`,
         `| Where-Object { $_.CommandLine -like '*${folderName.replace(/'/g, "''")}*' }`,
         `| ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue; $_.ProcessId }`,
       ].join(' ');

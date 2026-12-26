@@ -41,7 +41,7 @@ export async function findOrphanedSimPids(sessionDir: string): Promise<number[]>
   const folderName = path.basename(sessionDir).toLowerCase();
   try {
     if (process.platform === 'win32') {
-      const psCmd = `Get-CimInstance Win32_Process -Filter "Name='chrome.exe' OR Name='chromium.exe'" | Select-Object ProcessId,CommandLine | ConvertTo-Json -Compress`;
+      const psCmd = `Get-CimInstance Win32_Process -Filter "Name='chrome.exe' OR Name='chromium.exe' OR Name='chrome-headless-shell.exe'" | Select-Object ProcessId,CommandLine | ConvertTo-Json -Compress`;
       const { stdout } = await execFileAsync('powershell.exe', ['-NoProfile', '-Command', psCmd]);
       const raw = stdout.trim();
       if (!raw) return [];

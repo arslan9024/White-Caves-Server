@@ -236,7 +236,7 @@ export function terminateOrphanedChromiumForSession(sessionDir: string): boolean
       const escaped = sessionFolder.replace(/'/g, "''");
       execFileSync(
         'powershell',
-        ['-NoProfile', '-Command', `Get-CimInstance Win32_Process -Filter "Name='chrome.exe'" | Where-Object { $_.CommandLine -like '*${escaped}*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`],
+        ['-NoProfile', '-Command', `Get-CimInstance Win32_Process -Filter "Name='chrome.exe' OR Name='chrome-headless-shell.exe'" | Where-Object { $_.CommandLine -like '*${escaped}*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`],
         { stdio: 'ignore', timeout: 5_000 },
       );
       return true;
