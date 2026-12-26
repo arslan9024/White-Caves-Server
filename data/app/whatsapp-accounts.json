@@ -3,9 +3,9 @@
     {
       "id": "sim-0",
       "simIndex": 0,
+      "phoneNumber": "971505760056",
       "sessionId": "sim-0",
       "displayName": "***0056",
-      "phoneNumber": "971505760056",
       "role": "master",
       "simTier": "PRIMARY_MASTER_CLOSER",
       "hourlyLimit": 40
@@ -13,19 +13,19 @@
     {
       "id": "sim-1",
       "simIndex": 1,
-      "phoneNumber": "+971504445566",
+      "phoneNumber": "+971563616136",
       "sessionId": "session-sim-1",
-      "displayName": "New Hunter",
+      "displayName": "Hunter SIM (***6136)",
       "role": "servant",
       "simTier": "HUNTER_OUTREACH",
-      "hourlyLimit": 18
+      "hourlyLimit": 25
     },
     {
-      "id": "sim-04-hunter",
+      "id": "sim-2",
       "simIndex": 2,
       "phoneNumber": "+971589969886",
-      "sessionId": "session-971589969886",
-      "displayName": "Hunter SIM 04 — DH2 Discovery",
+      "sessionId": "session-sim-2",
+      "displayName": "WhatsApp SIM ***9886",
       "role": "servant",
       "simTier": "HUNTER_OUTREACH",
       "hourlyLimit": 18
@@ -89,21 +89,11 @@
       "role": "servant",
       "simTier": "HUNTER_OUTREACH",
       "hourlyLimit": 18
-    },
-    {
-      "id": "master-11",
-      "simIndex": 9,
-      "phoneNumber": "+971563616136",
-      "sessionId": "session-971563616136",
-      "displayName": "Master Closer (+971563616136)",
-      "role": "master",
-      "simTier": "PRIMARY_MASTER_CLOSER",
-      "hourlyLimit": 25
     }
   ],
   "masterAccount": "sim-0",
-  "totalAccounts": 10,
+  "totalAccounts": 9,
   "policy": "Multi-Role White Caves WhatsApp Pool (Master / Employee / Servant / Hunter)",
-  "lastUpdated": "2026-12-26T11:26:07.263Z",
+  "lastUpdated": "2026-12-26T16:02:29.732Z",
   "version": "3.1.0"
 }

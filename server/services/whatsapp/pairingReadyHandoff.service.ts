@@ -90,7 +90,7 @@ export async function executeReadyHandoff(ctx: ReadyHandoffContext): Promise<voi
   // Step 3: Connect pool account bounded by fail-fast timeout; roll back on failure
   try {
     await Promise.race([
-      lindaMultiSimPool.connectAccount(canonicalSimId),
+      lindaMultiSimPool.connectAccount(digits || canonicalSimId),
       new Promise<never>((_, reject) =>
         setTimeout(
           () => reject(new Error(`connectAccount timed out after ${PAIRING_CONNECT_ACCOUNT_TIMEOUT_MS}ms`)),
