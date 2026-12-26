@@ -52,14 +52,20 @@ function getDefaultConfigPath(): string {
   return path.resolve(process.cwd(), 'data/app/whatsapp-accounts.json');
 }
 
+let inMemoryPoolAccounts: PoolAccountConfig[] | null = null;
+
 export function savePoolAccountsConfig(
   accounts: PoolAccountConfig[],
-  configPath: string = getDefaultConfigPath(),
+  configPath?: string,
 ): void {
+  const deduped = deduplicatePoolAccountsByPhone(accounts);
+  if (!configPath) {
+    inMemoryPoolAccounts = deduped;
+    return;
+  }
   try {
     const dir = path.dirname(configPath);
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    const deduped = deduplicatePoolAccountsByPhone(accounts);
     const payload = {
       accounts: deduped,
       masterAccount: deduped.find((a) => a.role === 'master')?.id || SOVEREIGN_MASTER_SIM_ID,
@@ -74,7 +80,10 @@ export function savePoolAccountsConfig(
   }
 }
 
-export function loadPoolAccountsConfig(configPath: string = getDefaultConfigPath()): PoolAccountConfig[] {
+export function loadPoolAccountsConfig(configPath?: string): PoolAccountConfig[] {
+  if (!configPath) {
+    return deduplicatePoolAccountsByPhone(inMemoryPoolAccounts ?? DEFAULT_10_SIM_ACCOUNTS);
+  }
   try {
     if (fs.existsSync(configPath)) {
       const parsed = JSON.parse(fs.readFileSync(configPath, 'utf8')) as {

@@ -1,5 +1,4 @@
 // server/services/whatsapp/promoteSimReadyState.ts
-import fs from 'node:fs/promises';
 import path from 'node:path';
 import {
   canonicalizeMasterSessionId,
@@ -23,35 +22,10 @@ export async function promoteSimReadyState(rawId: string): Promise<PromoteSimRea
   const simId = isMaster ? 'sim-0' : sessionId;
   const updatedAt = new Date().toISOString();
 
-  let previousDiskContent: string | null = null;
-  let diskMutated = false;
   let dbMutated = false;
   const masterDigits = isMaster ? getCanonicalMasterDigits() : '';
-  const statusPath = isMaster
-    ? path.resolve(process.cwd(), 'data', 'device-status', `${masterDigits}.json`)
-    : '';
 
   try {
-    if (isMaster && statusPath) {
-      previousDiskContent = await fs.readFile(statusPath, 'utf8').catch(() => null);
-      await fs.mkdir(path.dirname(statusPath), { recursive: true });
-      await fs.writeFile(
-        statusPath,
-        JSON.stringify(
-          {
-            phoneNumber: masterDigits,
-            deviceLinked: true,
-            status: 'READY',
-            updatedAt,
-            sessionId: MASTER_SESSION_ID,
-          },
-          null,
-          2,
-        ) + '\n',
-        'utf8',
-      );
-      diskMutated = true;
-    }
 
     await whatsAppFleetPersistenceService.recordLifecycleEvent({
       sessionId,
@@ -104,14 +78,6 @@ export async function promoteSimReadyState(rawId: string): Promise<PromoteSimRea
       `[promoteSimReadyState] Atomic promotion failed for ${maskSessionIdForLog(sessionId)}, rolling back:`,
       errorMsg,
     );
-
-    if (diskMutated && statusPath) {
-      if (previousDiskContent !== null) {
-        await fs.writeFile(statusPath, previousDiskContent, 'utf8').catch(() => undefined);
-      } else {
-        await fs.unlink(statusPath).catch(() => undefined);
-      }
-    }
 
     if (dbMutated) {
       await whatsAppFleetPersistenceService

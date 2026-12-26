@@ -65,22 +65,13 @@ export async function persistSimRateLimitCooldown(
  * atomically promotes to READY with canonical `session-master` ID.
  */
 export async function reconcileMasterSessionOnBoot(): Promise<ReconcileSessionResult> {
-  const masterDigits = getCanonicalMasterDigits();
-  const statusPath = path.resolve(process.cwd(), FLEET_DEVICE_STATUS_DIR, `${masterDigits}.json`);
   const authPath = path.resolve(process.cwd(), FLEET_AUTH_DIR, FLEET_MASTER_SESSION_ID);
 
-  let deviceLinked = false;
-  let retryAfterUntil: number | null = null;
-  try {
-    const raw = await fs.readFile(statusPath, 'utf8');
-    const parsed = JSON.parse(raw) as { deviceLinked?: boolean; retryAfterUntil?: number };
-    deviceLinked = Boolean(parsed.deviceLinked);
-    if (typeof parsed.retryAfterUntil === 'number' && Number.isFinite(parsed.retryAfterUntil)) {
-      retryAfterUntil = parsed.retryAfterUntil;
-    }
-  } catch {
-    deviceLinked = false;
-  }
+  const hydrated = await whatsAppFleetPersistenceService
+    .hydrateSessionMetadata(FLEET_MASTER_SESSION_ID)
+    .catch(() => null);
+  const deviceLinked = Boolean(hydrated?.deviceLinked || hydrated?.status === 'READY');
+  const retryAfterUntil: number | null = null;
 
   if (retryAfterUntil !== null && retryAfterUntil > Date.now() && !deviceLinked) {
     return {

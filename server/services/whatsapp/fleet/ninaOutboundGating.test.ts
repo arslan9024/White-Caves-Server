@@ -289,6 +289,7 @@ describe('Nina Outbound Campaign Gating (Black-Box M2 Acceptance)', () => {
     await fleetRolePolicyService.ensureBootstrapped();
     await fleetRolePolicyService.registerPairedSim({ simIndex: 7, rawPhone: '+971501110007', displayName: 'Pending Line' });
     await seedSimWithStatus({ simIndex: 8, rawPhone: '+971501110008', roleTier: 'HUNTER', approvalStatus: 'SUSPENDED' });
+    await seedSimWithStatus({ simIndex: 11, rawPhone: '+971563616136', roleTier: 'HUNTER', approvalStatus: 'UNDER_REVIEW' });
 
     const blockedIds = [
       { id: 'sim-7', phone: '+971501110007', expected: 'PENDING' },
