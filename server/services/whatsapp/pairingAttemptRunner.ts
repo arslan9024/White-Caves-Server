@@ -30,6 +30,22 @@ export interface PairingAttemptClientLike extends EventEmitter {
   destroy?: () => Promise<void>;
 }
 
+const activePairingPromises = new Map<string, Promise<unknown>>();
+const activePairingClients = new Map<string, PairingAttemptClientLike>();
+
+export async function waitForActivePairing(simId: string): Promise<void> {
+  const active = activePairingPromises.get(simId);
+  if (active) {
+    await active.catch(() => undefined);
+  }
+}
+
+export async function waitForAnyActivePairing(): Promise<void> {
+  while (activePairingPromises.size > 0) {
+    await Promise.allSettled(Array.from(activePairingPromises.values()));
+  }
+}
+
 export function runSingleAttemptPair(params: {
   client: PairingAttemptClientLike;
   simId: string;
@@ -45,7 +61,14 @@ export function runSingleAttemptPair(params: {
   ) => void;
 }): Promise<PairingHandshakeResult> {
   const { client, simId, digits, method, emitSocket, emitStage } = params;
-  return new Promise((resolve, reject) => {
+  const prevClient = activePairingClients.get(params.simId);
+  if (prevClient) {
+    void prevClient.destroy?.().catch(() => undefined);
+    activePairingClients.delete(params.simId);
+  }
+  activePairingClients.set(params.simId, params.client);
+
+  const attemptPromise = new Promise<PairingHandshakeResult>((resolve, reject) => {
     let settled = false;
     let qrSeen = false;
     let stageTimer: ReturnType<typeof setTimeout> | null = setTimeout(() => {
@@ -175,6 +198,15 @@ export function runSingleAttemptPair(params: {
 
     client.on('loading_screen', (percent: unknown, message: unknown) => {
       console.info(`[pairingAttemptRunner:${simId}] loading_screen`, { percent, message });
+      const numericPct = typeof percent === 'number' && Number.isFinite(percent)
+        ? Math.max(0, Math.min(100, percent))
+        : 0;
+      const detail = typeof message === 'string' && message.trim()
+        ? `Loading WhatsApp Web (${numericPct}% — ${message.trim()})...`
+        : `Loading WhatsApp Web (${numericPct}%)...`;
+      emitStage(simId, 'LOADING_WA_WEB', digits, emitSocket, {
+        message: detail,
+      });
     });
     client.on('change_state', (state: unknown) => {
       console.info(`[pairingAttemptRunner:${simId}] change_state`, { state });
@@ -191,4 +223,14 @@ export function runSingleAttemptPair(params: {
     client.once('auth_failure', (msg: string) => fail(new Error(msg || 'AUTH_FAILURE')));
     client.initialize().catch(fail);
   });
+  activePairingPromises.set(params.simId, attemptPromise);
+  attemptPromise.finally(() => {
+    if (activePairingPromises.get(params.simId) === attemptPromise) {
+      activePairingPromises.delete(params.simId);
+    }
+    if (activePairingClients.get(params.simId) === params.client) {
+      activePairingClients.delete(params.simId);
+    }
+  });
+  return attemptPromise;
 }

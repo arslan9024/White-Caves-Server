@@ -28,6 +28,9 @@ import {
 import { fleetTelemetryBroadcaster } from './fleet/fleetTelemetryBroadcaster.service.js';
 import { isSimUnderReview } from './fleet/fleetTelemetryPayload.fp.js';
 import { SimUnderReviewError } from './pairingHandshake.service.js';
+import { waitForAnyActivePairing } from './pairingAttemptRunner.js';
+import { sessionProfileMutex } from './SessionProfileMutex.js';
+import { cleanStaleSingletonLocks } from './chromiumProfileLock.fp.js';
 import { LINDA_SESSIONS_PATH } from '../../config/env.js';
 import { createLogger } from '../../utils/logger.js';
 import { waitForEngineSettlement } from './lindaPoolSettlement.js';
@@ -153,11 +156,22 @@ export class LindaPoolConnectionManager {
             }
           }
 
-          const res = await sessionRecoveryService.bootWithVaultRecovery(
-            sessionId,
-            sessionDir,
-            () => engine.initialize(),
-          );
+          if (simIndex !== null) {
+            await waitForAnyActivePairing();
+          }
+
+          const releaseProfileMutex = await sessionProfileMutex.acquire(sessionId);
+          let res: Awaited<ReturnType<typeof sessionRecoveryService.bootWithVaultRecovery>>;
+          try {
+            await cleanStaleSingletonLocks(sessionDir);
+            res = await sessionRecoveryService.bootWithVaultRecovery(
+              sessionId,
+              sessionDir,
+              () => engine.initialize(),
+            );
+          } finally {
+            releaseProfileMutex();
+          }
           if (!res.ok) {
             log.error(`Failed initializing ${maskedPhone}: ${res.error}`);
             return;
