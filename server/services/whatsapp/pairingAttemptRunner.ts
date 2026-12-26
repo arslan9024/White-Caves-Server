@@ -1,5 +1,7 @@
 // server/services/whatsapp/pairingAttemptRunner.ts (< 350 lines | AEG-042, AEG-046)
 import type { EventEmitter } from 'node:events';
+import fs from 'node:fs/promises';
+import path from 'node:path';
 import { maskMsisdnAeg043p } from './fleet/fleetCanonicalIndex.fp.js';
 import type { PairingMethod } from './pairingPayload.fp.js';
 import {
@@ -60,6 +62,19 @@ export function runSingleAttemptPair(params: {
         if (!settled) {
           settled = true;
           void client.destroy?.().catch(() => undefined);
+          if (label === 'WhatsApp Web DOM load') {
+            // Self-heal: clear incomplete LocalAuth profile so next pairing attempt starts clean
+            void Promise.allSettled([
+              fs.rm(path.resolve(process.cwd(), '.wwebjs_auth', `session-${simId}`), {
+                recursive: true,
+                force: true,
+              }),
+              fs.rm(path.resolve(process.cwd(), `.linda-sessions-${simId}`), {
+                recursive: true,
+                force: true,
+              }),
+            ]);
+          }
           reject(new Error(`${label} timed out after ${ms / 1000}s for ${simId} (${maskMsisdnAeg043p(digits)})`));
         }
       }, ms);
