@@ -3,6 +3,7 @@
  * for WhatsApp SIM Fleet using canonical `sim-0..N` and `.tar.gz`/`.sha256` snapshots.
  * AEG-042 (<350 lines) | AEG-043-P (masked identifiers) | TURING-HARDWARE-FAILFAST-020
  */
+import { handleReconcileSim, handleSyncStatus } from './whatsappFleetReconcile.handler.js';
 
 import path from 'node:path';
 import { Router, type Request, type Response } from 'express';
@@ -322,23 +323,9 @@ export function createWhatsappFleetPairRouter(
     });
   });
 
-  router.post('/:simId/sync-status', async (req, res) => {
-    const rawSimId = String(req.params.simId ?? '').trim();
-    if (!rawSimId) {
-      return res.status(400).json({ success: false, error: 'simId is required' });
-    }
-    const result = await promoteSimReadyState(rawSimId);
-    const client = (lindaMultiSimPool as unknown as { getClient?: (id: string) => { getState: () => Promise<string | null> } | undefined }).getClient?.(result.sessionId);
-    const liveState = await probeLiveSocketStateWithTimeout(
-      client ? () => client.getState() : null,
-    );
-    const threeWayTruth = evaluateThreeWaySimTruth(
-      { deviceLinked: result.deviceLinked, status: result.status },
-      { status: result.status },
-      liveState,
-    );
-    return res.status(200).json({ success: true, data: { ...result, threeWayTruth } });
-  });
+  router.post('/:simId/sync-status', handleSyncStatus);
+
+  router.post('/sims/:simId/reconcile', handleReconcileSim);
 
   router.use(createWhatsappFleetLifecycleRouter({ fleetPairingService, authRoot }));
 

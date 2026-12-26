@@ -16,7 +16,7 @@ export interface ReadyWatchdogOptions {
 }
 
 export function startReadyWatchdog(opts: ReadyWatchdogOptions): () => void {
-  const intervalMs = opts.intervalMs ?? 5_000;
+  const intervalMs = opts.intervalMs ?? 3_000;
   const timeoutMs = opts.timeoutMs ?? 120_000;
   const startedAt = Date.now();
   let stopped = false;
@@ -26,6 +26,12 @@ export function startReadyWatchdog(opts: ReadyWatchdogOptions): () => void {
     if (opts.isReady()) return stop();
     const client = opts.getClient();
     if (!client) return stop();
+    if (client.pupPage?.isClosed?.()) {
+      console.warn(`[WhatsAppEngine:${maskSessionIdForLog(opts.clientId)}] Watchdog detected closed browser page in AUTHENTICATING — restarting client`);
+      stop();
+      opts.onTimeout();
+      return;
+    }
     try {
       const state = await client.getState?.().catch(() => null);
       if (stopped || opts.isReady()) return stop();
