@@ -223,10 +223,10 @@ import fsPromises from 'node:fs/promises';
 import { execFile as execFileCb } from 'node:child_process';
 import { promisify } from 'node:util';
 import {
-  CHROMIUM_LOCK_FILES,
   normalizeSessionFolderName,
   type ChromiumLockCleanupResult,
 } from './chromiumLockHygiene.fp.js';
+import { maskSessionIdForLog } from './sessionIdCodec.fp.js';
 
 const execFileAsync = promisify(execFileCb);
 const MAX_UNLINK_ATTEMPTS = 3;
