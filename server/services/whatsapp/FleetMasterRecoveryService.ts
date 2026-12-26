@@ -5,9 +5,12 @@
  * AEG-042 (<350 lines) | AEG-046 (OOP orchestrator) | AEG-043-P (Masked logs)
  */
 
+import fs from 'node:fs';
+import path from 'node:path';
 import { createLogger } from '../../utils/logger.js';
 import { FleetMasterBrowserLauncher } from './FleetMasterBrowserLauncher.js';
 import { MASTER_SESSION_ID, maskSessionIdForLog, normalizeFleetDiskSessionId } from './sessionIdCodec.fp.js';
+import { cleanStaleChromiumLocks } from './chromiumLockHygiene.fp.js';
 import { scrubStaleSessionLocks } from './winLockScrubber.service.js';
 import {
   captureAtomicVaultSnapshot,
@@ -33,11 +36,30 @@ export interface MasterRecoveryOrchestratorDeps {
   emitFleetStatus?: (event: string, payload: Record<string, unknown>) => void;
 }
 
+export const RECOVERY_STAGE_TIMEOUT_MS = 25_000;
+
+export function canonicalizeMasterTarget(simIdOrPhone: string): string {
+  const raw = String(simIdOrPhone ?? '').trim();
+  const digits = raw.replace(/\D/g, '');
+  if (
+    !raw ||
+    raw === 'master' ||
+    raw === 'sim-0' ||
+    raw === 'session-master' ||
+    digits === '971505760056' ||
+    digits === '0056'
+  ) {
+    return MASTER_SESSION_ID;
+  }
+  return normalizeFleetDiskSessionId(raw);
+}
+
 export interface MasterRecoveryOrchestratorResult {
   sessionId: string;
   maskedId: string;
   status: 'READY' | 'NEEDS_PAIRING' | 'FAILED' | 'COOLDOWN';
   restoredFromSnapshot: boolean;
+  lastHeartbeatAt?: string;
   warmup?: VaultWarmupResult;
   remainingSeconds?: number;
   nextEligibleAtIso?: string;
@@ -50,10 +72,10 @@ export class FleetMasterRecoveryService {
   private readonly retryTimers = new Map<string, NodeJS.Timeout>();
 
   constructor(private readonly deps: MasterRecoveryOrchestratorDeps) {
-    this.sessionId = normalizeFleetDiskSessionId(deps.masterSessionId ?? MASTER_SESSION_ID);
+    this.sessionId = canonicalizeMasterTarget(deps.masterSessionId ?? MASTER_SESSION_ID);
   }
 
-  async recoverMaster(authTimeoutMs = 120_000): Promise<MasterRecoveryOrchestratorResult> {
+  async recoverMaster(authTimeoutMs = RECOVERY_STAGE_TIMEOUT_MS): Promise<MasterRecoveryOrchestratorResult> {
     const existing = this.inFlightBySim.get(this.sessionId);
     if (existing) {
       return existing;
@@ -107,9 +129,29 @@ export class FleetMasterRecoveryService {
       };
     }
 
+    const nowIso = new Date().toISOString();
+    this.deps.emitFleetStatus?.('whatsapp:session:stage', {
+      sessionId: this.sessionId,
+      simId: maskedId,
+      stage: 'RECOVERING',
+      progress: 10,
+      lastHeartbeatAt: nowIso,
+    });
+
     if (this.deps.sessionDirs?.length) {
       scrubStaleSessionLocks(this.deps.sessionDirs);
+      for (const dir of this.deps.sessionDirs) {
+        await cleanStaleChromiumLocks(path.dirname(dir), path.basename(dir));
+      }
     }
+
+    this.deps.emitFleetStatus?.('whatsapp:session:stage', {
+      sessionId: this.sessionId,
+      simId: maskedId,
+      stage: 'LOCK_HYGIENE_COMPLETE',
+      progress: 35,
+      lastHeartbeatAt: new Date().toISOString(),
+    });
 
     let warmup: VaultWarmupResult | undefined;
     if (this.deps.vaultDir) {
@@ -129,8 +171,45 @@ export class FleetMasterRecoveryService {
       ? await this.deps.restoreSnapshot(this.sessionId)
       : false;
 
-    const launch = await this.deps.launcher.launch(this.sessionId, authTimeoutMs);
+    this.deps.emitFleetStatus?.('whatsapp:session:stage', {
+      sessionId: this.sessionId,
+      simId: maskedId,
+      stage: 'LAUNCHING_BROWSER',
+      progress: 70,
+      lastHeartbeatAt: new Date().toISOString(),
+    });
 
+    const effectiveTimeoutMs = Math.min(Math.max(authTimeoutMs, 1_000), RECOVERY_STAGE_TIMEOUT_MS);
+    let launch: { status: 'READY' | 'NEEDS_PAIRING' | 'FAILED'; errorDetail?: string };
+    try {
+      launch = await Promise.race([
+        this.deps.launcher.launch(this.sessionId, effectiveTimeoutMs),
+        new Promise<never>((_, reject) => {
+          const timer = setTimeout(() => {
+            reject(new Error(`RECOVERY_STAGE_TIMEOUT_${effectiveTimeoutMs}MS`));
+          }, effectiveTimeoutMs);
+          timer.unref?.();
+        }),
+      ]);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      const isCorruptOrTimeout =
+        /ProtocolError|Execution context was destroyed|RECOVERY_STAGE_TIMEOUT/i.test(msg);
+      if (isCorruptOrTimeout && this.deps.sessionDirs?.[0] && fs.existsSync(this.deps.sessionDirs[0])) {
+        const backupsRoot = path.join(path.dirname(this.deps.sessionDirs[0]), '..', '.wwebjs_auth_backups');
+        const archivePath = path.join(backupsRoot, `${this.sessionId}-${Date.now()}.corrupt`);
+        try {
+          fs.mkdirSync(backupsRoot, { recursive: true });
+          fs.renameSync(this.deps.sessionDirs[0], archivePath);
+          log.warn('Archived corrupt session folder after recovery failure', { simId: maskedId, reason: msg });
+        } catch (archiveErr) {
+          log.warn('Failed to archive corrupt session folder', { simId: maskedId, archiveErr });
+        }
+      }
+      launch = { status: 'NEEDS_PAIRING', errorDetail: msg };
+    }
+
+    const heartbeatAt = new Date().toISOString();
     if (launch.status === 'READY') {
       clearPairingCooldown(this.sessionId);
       if (this.deps.vaultDir && this.deps.sessionDirs?.[0]) {
@@ -142,10 +221,20 @@ export class FleetMasterRecoveryService {
       }
     }
 
+    this.deps.emitFleetStatus?.('whatsapp:session:stage', {
+      sessionId: this.sessionId,
+      simId: maskedId,
+      stage: launch.status,
+      progress: 100,
+      lastHeartbeatAt: heartbeatAt,
+      ...(launch.errorDetail ? { errorDetail: launch.errorDetail } : {}),
+    });
+
     this.deps.emitFleetStatus?.('whatsapp:fleet_health', {
       simId: maskedId,
       status: launch.status,
       restoredFromSnapshot,
+      lastHeartbeatAt: heartbeatAt,
       ...(warmup ? { warmupReason: warmup.reason } : {}),
       ...(launch.errorDetail ? { errorDetail: launch.errorDetail } : {}),
     });
@@ -155,6 +244,7 @@ export class FleetMasterRecoveryService {
       maskedId,
       status: launch.status,
       restoredFromSnapshot,
+      lastHeartbeatAt: heartbeatAt,
       warmup,
       ...(launch.errorDetail ? { errorDetail: launch.errorDetail } : {}),
     };
