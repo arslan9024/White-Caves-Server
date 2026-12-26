@@ -1,5 +1,6 @@
 // server/services/whatsapp/pairingHandshake.service.ts (< 350 lines | AEG-042, AEG-046, TURING-HARDWARE-FAILFAST-020)
 import { EventEmitter } from 'node:events';
+import { lindaMultiSimPool } from './LindaMultiSimPoolService.js';
 import { SessionTeardownService, type ActiveClientHandle } from './sessionTeardown.service.js';
 import {
   formatCanonicalSimId,
@@ -255,6 +256,7 @@ export class PairingHandshakeService {
       this.cachedResults.set(canonicalSimId, readyPayload);
       this.cachedResults.set(simId, readyPayload);
       emitSocket?.('whatsapp:fleet:pairing', readyPayload);
+      void lindaMultiSimPool.reconnectAccount?.(canonicalSimId).catch(() => undefined);
 
       // Release temporary Chromium LocalAuth lock, create .tar.gz + .sha256, and register policy
       void this.teardownService
