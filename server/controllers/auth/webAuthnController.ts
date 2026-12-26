@@ -32,6 +32,7 @@ import {
   webauthnRegisterOptionsHandler,
   webauthnRegisterVerifyHandler,
 } from './webAuthnRegisterController.js';
+import { WEBAUTHN_TIMEOUT_MS } from './webAuthn.constants.js';
 export { webauthnRegisterOptionsHandler, webauthnRegisterVerifyHandler };
 
 export const webauthnAuthenticateOptionsHandler =   asyncHandler(async (req: RouteRequest, res: Response) => {
@@ -50,7 +51,7 @@ export const webauthnAuthenticateOptionsHandler =   asyncHandler(async (req: Rou
 
     const options: Record<string, any> = {
       challenge,
-      timeout: 60000,
+      timeout: WEBAUTHN_TIMEOUT_MS,
       userVerification: 'required' as const,
       rpId:
         process.env.RP_ID ||

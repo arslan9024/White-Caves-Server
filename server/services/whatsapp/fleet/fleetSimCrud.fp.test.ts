@@ -8,6 +8,7 @@ import {
   resolveSimTier,
 } from './fleetSimCrud.fp.js';
 import type { PoolAccountConfig } from '../lindaPoolAccountsConfig.js';
+import { FLEET_MASTER_DISK_SESSION_ID, FLEET_MASTER_PHONE_DIGITS } from '../fleet.constants.js';
 
 describe('fleetSimCrud.fp', () => {
   it('normalizes and validates E.164 UAE and international numbers', () => {
@@ -32,7 +33,7 @@ describe('fleetSimCrud.fp', () => {
       {
         id: 'sim-01-master',
         phoneNumber: '+971505760056',
-        sessionId: 'session-971505760056',
+        sessionId: FLEET_MASTER_DISK_SESSION_ID,
         displayName: 'Primary Master',
         role: 'master',
         simTier: 'PRIMARY_MASTER_CLOSER',
@@ -49,8 +50,8 @@ describe('fleetSimCrud.fp', () => {
       },
     ];
 
-    expect(findDuplicateFleetSim(accounts, '971505760056')?.id).toBe('sim-01-master');
-    expect(findDuplicateFleetSim(accounts, '971505760056', 'sim-01-master')).toBeUndefined();
+    expect(findDuplicateFleetSim(accounts, FLEET_MASTER_PHONE_DIGITS)?.id).toBe('sim-01-master');
+    expect(findDuplicateFleetSim(accounts, FLEET_MASTER_PHONE_DIGITS, 'sim-01-master')).toBeUndefined();
     expect(findDuplicateFleetSim(accounts, '971509999999')).toBeUndefined();
   });
 

@@ -1,0 +1,1 @@
+export const CLIENT_FLOW_TIMEOUT_MS = 120000;

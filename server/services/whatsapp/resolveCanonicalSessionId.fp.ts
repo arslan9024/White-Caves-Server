@@ -5,8 +5,9 @@
  */
 
 import path from 'node:path';
+import { FLEET_MASTER_PHONE_DIGITS, FLEET_MASTER_SESSION_ID } from './fleet.constants.js';
 
-export const DEFAULT_MASTER_PHONE_DIGITS = '971505760056';
+export const DEFAULT_MASTER_PHONE_DIGITS = FLEET_MASTER_PHONE_DIGITS;
 export const DEFAULT_SESSIONS_DIR_NAME = '.linda-sessions';
 
 /**
@@ -26,7 +27,7 @@ export function resolveCanonicalSessionId(
   const masterSuffix = masterPhoneDigits.slice(-4);
 
   if (
-    lower === 'session-master' ||
+    lower === FLEET_MASTER_SESSION_ID ||
     lower === 'master' ||
     lower === `***${masterSuffix}` ||
     lower === masterSuffix ||

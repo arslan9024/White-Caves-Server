@@ -1,4 +1,11 @@
 import PhoneNumberService from './PhoneNumberService.js';
+import {
+  BROADCAST_DEFAULT_SPEED,
+  BROADCAST_MAX_DELAY_MS,
+  BROADCAST_MIN_DELAY_MS,
+  BROADCAST_SHIFT_END_HOUR,
+  BROADCAST_SHIFT_START_HOUR,
+} from './BroadcastManager.constants.js';
 
 class BroadcastManager {
   activeCampaigns: any;
@@ -9,11 +16,11 @@ class BroadcastManager {
     this.activeCampaigns = new Map();
     this.campaignHistory = [];
     this.defaultSettings = {
-      minDelay: 120000,
-      maxDelay: 300000,
-      shiftStart: 8,
-      shiftEnd: 19,
-      speed: 1,
+      minDelay: BROADCAST_MIN_DELAY_MS,
+      maxDelay: BROADCAST_MAX_DELAY_MS,
+      shiftStart: BROADCAST_SHIFT_START_HOUR,
+      shiftEnd: BROADCAST_SHIFT_END_HOUR,
+      speed: BROADCAST_DEFAULT_SPEED,
       skipExistingChats: true,
       respectBlocklist: true
     };

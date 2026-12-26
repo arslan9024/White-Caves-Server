@@ -3,6 +3,7 @@ import { createServer } from 'http';
 import logger from '../utils/logger.js';
 import { resolveServicePort } from '../../shared/contracts/networkConfig.fp.js';
 import { setRuntimeSocketReady } from './readinessState.js';
+import { PORT_PROBE_TIMEOUT_MS } from './listener.constants.js';
 
 export const PREFERRED_PORT = resolveServicePort(
   'server',
@@ -26,7 +27,7 @@ export const detectBlockingPidOnPort = (port: number): string | null => {
     if (process.platform === 'win32') {
       const out = execFileSync('netstat', ['-ano', '-p', 'TCP'], {
         encoding: 'utf8',
-        timeout: 1500,
+        timeout: PORT_PROBE_TIMEOUT_MS,
         stdio: ['ignore', 'pipe', 'ignore'],
       });
       const token = `:${port}`;

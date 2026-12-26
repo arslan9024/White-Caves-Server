@@ -32,6 +32,7 @@ import { verifyAuthBackupSnapshot } from './authBackupVerifier.service.js';
 import { cleanSessionLocks } from './simProcessGuard.service.js';
 import { resolveCanonicalSessionId } from './sessionIdCodec.fp.js';
 import { resolveVaultKeyForSim } from './vaultAliasResolver.fp.js';
+import { FLEET_MASTER_SESSION_ID } from '../fleet.constants.js';
 
 function normalizeDigits(phone: string): string {
   return phone.replace(/\D/g, '');
@@ -219,7 +220,7 @@ export class SimReconnectFlowService {
         normalizeTarExtractionRoot(authRoot, canonicalAuthSessionId, [
           sessionId,
           digits ? `session-${digits}` : '',
-          'session-master',
+          FLEET_MASTER_SESSION_ID,
         ]);
       }
     }
@@ -232,7 +233,7 @@ export class SimReconnectFlowService {
         normalizeTarExtractionRoot(authRoot, canonicalAuthSessionId, [
           sessionId,
           digits ? `session-${digits}` : '',
-          'session-master',
+          FLEET_MASTER_SESSION_ID,
         ]);
       }
     }

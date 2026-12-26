@@ -8,6 +8,7 @@ import {
   shutdownAllWhatsAppEngines,
 } from '../engine/whatsAppEngineRegistry.js';
 import { isIsolatedWorkerMode } from './lindaWorkerBridge.js';
+import { FLEET_MASTER_PHONE_DIGITS } from '../fleet.constants.js';
 
 describe('WhatsApp LocalAuth session persistence & isolated worker guards', () => {
   afterEach(() => {
@@ -35,7 +36,7 @@ describe('WhatsApp LocalAuth session persistence & isolated worker guards', () =
 
   it('shutdownAllWhatsAppEngines invokes client.destroy() across all registered engines cleanly', async () => {
     const destroyMock = vi.fn().mockResolvedValue(undefined);
-    const engine = new WhatsAppEngine({ clientId: '971505760056', autoRestart: true });
+    const engine = new WhatsAppEngine({ clientId: FLEET_MASTER_PHONE_DIGITS, autoRestart: true });
     (engine as unknown as { client: { destroy: () => Promise<void> } }).client = {
       destroy: destroyMock,
     };
@@ -57,7 +58,7 @@ describe('WhatsApp LocalAuth session persistence & isolated worker guards', () =
       client.destroy = vi.fn().mockResolvedValue(undefined);
       client.getState = vi.fn().mockResolvedValue('OPENING');
 
-      const engine = new WhatsAppEngine({ clientId: '971505760056', autoRestart: true });
+      const engine = new WhatsAppEngine({ clientId: FLEET_MASTER_PHONE_DIGITS, autoRestart: true });
       (engine as unknown as { client: typeof client }).client = client;
       (engine as unknown as { setupEventListeners: (c: typeof client) => void }).setupEventListeners(client);
 
@@ -75,12 +76,12 @@ describe('WhatsApp LocalAuth session persistence & isolated worker guards', () =
   });
 
   it('hydrates remote worker snapshot so Primary Master stays LIVE & READY across server restarts', () => {
-    const engine = new WhatsAppEngine({ clientId: '971505760056' });
+    const engine = new WhatsAppEngine({ clientId: FLEET_MASTER_PHONE_DIGITS });
     const received: unknown[] = [];
     engine.on('message', m => received.push(m));
 
     (engine as unknown as { applyWorkerSnapshot: (s: unknown) => void }).applyWorkerSnapshot({
-      clientId: '971505760056',
+      clientId: FLEET_MASTER_PHONE_DIGITS,
       status: WhatsAppEngineStatus.READY,
       sessionActive: true,
       clientAuthenticated: true,

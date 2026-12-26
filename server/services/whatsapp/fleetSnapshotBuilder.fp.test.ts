@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildFleetSnapshot } from './fleetSnapshotBuilder.fp.js';
+import { FLEET_MASTER_PHONE_DIGITS, FLEET_MASTER_SESSION_ID } from './fleet.constants.js';
 
 describe('fleetSnapshotBuilder.fp (AEG-043-P)', () => {
   it('deduplicates by canonical E.164, masks MSISDNs to ***XXXX, assigns sim-0..N, and sorts master-first', () => {
@@ -22,8 +23,8 @@ describe('fleetSnapshotBuilder.fp (AEG-043-P)', () => {
           status: 'READY',
         },
         {
-          simId: '971505760056',
-          sessionId: 'session-master',
+          simId: FLEET_MASTER_PHONE_DIGITS,
+          sessionId: FLEET_MASTER_SESSION_ID,
           phoneNumber: '+971505760056',
           label: 'Primary Master',
           role: 'MASTER',
@@ -70,7 +71,7 @@ describe('fleetSnapshotBuilder.fp (AEG-043-P)', () => {
     expect(review?.status).toBe('READY');
 
     const serialized = JSON.stringify(snapshot);
-    expect(serialized).not.toContain('971505760056');
+    expect(serialized).not.toContain(FLEET_MASTER_PHONE_DIGITS);
     expect(serialized).not.toContain('505760056');
     expect(serialized).not.toContain('971501234567');
     expect(serialized).not.toContain('0501234567');

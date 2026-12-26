@@ -45,6 +45,7 @@ import {
   syncPoolAccountFromPolicy,
 } from '../lindaPoolAccountsConfig.js';
 import { getActiveDeduplicatedHunterAccounts, NINA_HUNTER_FLEET } from '../../nina/ninaHunterFleetConfig.js';
+import { FLEET_MASTER_PHONE_DIGITS, FLEET_MASTER_SESSION_ID } from '../fleet.constants.js';
 
 describe('M1: Canonical sim-0..N Codec, AEG-043-P Masking, Deduplication & Migration', () => {
   const tempDirs: string[] = [];
@@ -69,7 +70,7 @@ describe('M1: Canonical sim-0..N Codec, AEG-043-P Masking, Deduplication & Migra
       expect(maskMsisdnAeg043p('')).toBe('***0000');
 
       const hashA = hashMsisdnSha256('+971-50-576-0056');
-      const hashB = hashMsisdnSha256('971505760056');
+      const hashB = hashMsisdnSha256(FLEET_MASTER_PHONE_DIGITS);
       expect(hashA).toHaveLength(64);
       expect(hashA).toBe(hashB);
     });
@@ -158,7 +159,7 @@ describe('M1: Canonical sim-0..N Codec, AEG-043-P Masking, Deduplication & Migra
       expect(resolveCanonicalSimId('session-sim-01', ['session-sim-1'])).toBeNull();
       expect(resolveCanonicalSimId('master', ['session-sim-0'])).toBe('session-sim-0');
       expect(resolveCanonicalSimId('***0056', ['session-sim-0'])).toBe('session-sim-0');
-      expect(resolveCanonicalSimId('971505760056', ['session-sim-0'])).toBe('session-sim-0');
+      expect(resolveCanonicalSimId(FLEET_MASTER_PHONE_DIGITS, ['session-sim-0'])).toBe('session-sim-0');
       expect(resolveCanonicalSimId('session-session-sim-0', ['session-sim-0'])).toBeNull();
 
       expect(resolveCanonicalSessionId('sim-0')).toBe('session-sim-0');
@@ -271,7 +272,7 @@ describe('M1: Canonical sim-0..N Codec, AEG-043-P Masking, Deduplication & Migra
     it('plans deduplicated sequential sim-1..N indices deterministically', () => {
       const plan = planCanonicalSessionMigration({
         authRoot: '/tmp/auth',
-        dirEntries: ['session-master', 'session-971503869886', 'session-971589969886'],
+        dirEntries: [FLEET_MASTER_SESSION_ID, 'session-971503869886', 'session-971589969886'],
         legacyAccounts: [
           { id: 'sim-01-master', phoneNumber: '+971505760056', role: 'master' },
           { id: 'sim-02-hunter', phoneNumber: '+971503869886', role: 'servant' },

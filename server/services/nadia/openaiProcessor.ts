@@ -1,5 +1,9 @@
 import https from 'https';
 import { prisma } from '../../database.js';
+import {
+  OPENAI_CHAT_COMPLETIONS_URL,
+  PROPERTY_PLACEHOLDER_THUMBNAIL_URL,
+} from './openaiProcessor.constants.js';
 
 export interface ChatMessage {
   role: 'system' | 'user' | 'assistant' | 'tool';
@@ -53,7 +57,7 @@ export async function searchProperties(args: { area?: string; budget?: number; b
     price: `${p.price.toLocaleString()} ${p.currency}`,
     bedrooms: p.bedrooms,
     location: p.location,
-    thumbnail: p.images[0] || 'https://via.placeholder.com/300x200?text=No+Image',
+    thumbnail: p.images[0] || PROPERTY_PLACEHOLDER_THUMBNAIL_URL,
   }));
 }
 
@@ -143,7 +147,7 @@ export async function processChatWithOpenAI(messages: ChatMessage[]): Promise<st
     tool_choice: 'auto',
   };
 
-  const response = await fetch('https://api.openai.com/v1/chat/completions', {
+  const response = await fetch(OPENAI_CHAT_COMPLETIONS_URL, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -219,7 +223,7 @@ export async function processChatWithOpenAI(messages: ChatMessage[]): Promise<st
       messages,
     };
 
-    const secondResponse = await fetch('https://api.openai.com/v1/chat/completions', {
+    const secondResponse = await fetch(OPENAI_CHAT_COMPLETIONS_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

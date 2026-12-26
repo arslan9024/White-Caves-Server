@@ -15,10 +15,11 @@ import { isDoublePrefixedSessionId } from '../fleet/fleetCanonicalIndex.fp.js';
 export type CanonicalSessionId = string & { readonly __brand: 'CanonicalSessionId' };
 
 const DEFAULT_MASTER_DIGITS = SOVEREIGN_MASTER_DIGITS;
-const MASTER_ALIASES = new Set(['master', 'session-master', 'primary', 'session-primary']);
+const MASTER_ALIASES = new Set(['master', FLEET_MASTER_SESSION_ID, 'primary', 'session-primary']);
 const DIGITS_PATTERN = /^\d{7,15}$/;
 
 import { SessionIdValidationError } from './sessionIdCodec.types.js';
+import { FLEET_MASTER_SESSION_ID } from '../fleet.constants.js';
 export { SessionIdValidationError };
 
 export function maskSessionIdForLog(sessionId: string): string {

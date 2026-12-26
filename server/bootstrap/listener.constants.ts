@@ -1,0 +1,1 @@
+export const PORT_PROBE_TIMEOUT_MS = 1500;

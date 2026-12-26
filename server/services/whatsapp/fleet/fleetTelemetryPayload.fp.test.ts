@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+import { FLEET_MASTER_DISK_SESSION_ID } from '../fleet.constants.js';
   buildFleetHealthSnapshot,
   buildSessionRecoveryEvent,
   isNewerPairingGeneration,
@@ -40,7 +41,7 @@ describe('fleetTelemetryPayload.fp (AEG-043-P)', () => {
 
   it('builds masked recovery events and enforces monotonic pairingGeneration', () => {
     const ev = buildSessionRecoveryEvent({
-      simId: 'session-971505760056',
+      simId: FLEET_MASTER_DISK_SESSION_ID,
       tier: 'VAULT_RESTORE_GEN1',
       pairingGeneration: 4,
     });

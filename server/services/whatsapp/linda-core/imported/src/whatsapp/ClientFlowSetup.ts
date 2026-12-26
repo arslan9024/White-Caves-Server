@@ -1,3 +1,4 @@
+import { CLIENT_FLOW_TIMEOUT_MS } from './ClientFlowSetup.constants.js';
 /**
  * ====================================================================
  * CLIENT FLOW SETUP (Unified Restore + New Linking)
@@ -269,7 +270,7 @@ export function setupClientFlow(client: any, phoneNumber: any, botId: any, opts:
         method: 'auto',
         fallback: true,
         masterAccount: phoneNumber,
-        timeout: 120000,
+        timeout: CLIENT_FLOW_TIMEOUT_MS,
       });
     } catch (error: any) {
       logBot(`Device linking failed (${phoneNumber}): ${error.message}`, 'error');

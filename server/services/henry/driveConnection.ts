@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { CodeChallengeMethod } from 'google-auth-library';
 import { prisma } from '../../database.js';
+import { GOOGLE_DRIVE_READONLY_SCOPE } from './driveGoogleUrls.constants.js';
 import { AppError } from '../../middleware/errorHandler.js';
 import { createLogger } from '../../utils/logger.js';
 import { driveHash, openDrive, sealDrive } from './driveCrypto.js';
@@ -27,7 +28,7 @@ export async function startDriveOAuth(ownerUserId: string, session: string) {
     encryptedPayload: sealDrive({ verifier: pkce.codeVerifier }), expiresAt: new Date(Date.now() + 5 * 60000),
   } });
   return { url: client.generateAuthUrl({
-    scope: ['https://www.googleapis.com/auth/drive.readonly'], access_type: 'offline',
+    scope: [GOOGLE_DRIVE_READONLY_SCOPE], access_type: 'offline',
     prompt: 'consent select_account', state, code_challenge: pkce.codeChallenge, code_challenge_method: CodeChallengeMethod.S256,
   }) };
 }

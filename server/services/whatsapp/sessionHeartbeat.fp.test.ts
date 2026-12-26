@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+import { FLEET_MASTER_PHONE_DIGITS } from './fleet.constants.js';
   evaluateHeartbeatEscalation,
   probeFleetHeartbeatsBounded,
   probeSimHeartbeat,
@@ -20,7 +21,7 @@ describe('sessionHeartbeat.fp', () => {
         { simId: '971505110636', getState: () => new Promise<string | null>(() => {}) },
         { simId: '971559156636', getState: async () => 'CONNECTED' },
         { simId: '971589969886', getState: async () => 'CONNECTED' },
-        { simId: '971505760056', getState: async () => 'OPENING' },
+        { simId: FLEET_MASTER_PHONE_DIGITS, getState: async () => 'OPENING' },
       ],
       3,
       40,

@@ -1,3 +1,4 @@
+import { GOOGLE_CALENDAR_SA_SCOPES } from './googleCalendarServiceAccount.constants.js';
 /**
  * googleCalendarServiceAccount.ts
  * White Caves Real Estate LLC — Managing Director Google Calendar Scheduler
@@ -43,7 +44,7 @@ export function createServiceAccountCalendarClient(): { calendar: calendar_v3.Ca
   const credentials = loadCalendarKey();
   const auth = new google.auth.GoogleAuth({
     credentials,
-    scopes: ['https://www.googleapis.com/auth/calendar'],
+    scopes: [...GOOGLE_CALENDAR_SA_SCOPES],
   });
   return {
     calendar: google.calendar({ version: 'v3', auth }),

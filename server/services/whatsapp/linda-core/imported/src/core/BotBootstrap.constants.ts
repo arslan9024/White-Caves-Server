@@ -1,0 +1,1 @@
+export const BOT_HEALTH_CHECK_INTERVAL_MS = 30000;

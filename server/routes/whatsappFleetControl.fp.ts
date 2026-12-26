@@ -37,6 +37,7 @@ import {
 } from '../services/whatsapp/fleet/fleetRoles.constants.js';
 import { fleetRolePolicyService } from '../services/whatsapp/fleet/fleetRolePolicy.service.js';
 import { normalizeCanonicalSimSession } from '../services/whatsapp/sessionIdCodec.fp.js';
+import { FLEET_MASTER_SESSION_ID } from '../services/whatsapp/fleet.constants.js';
 
 const DEFAULT_COOLDOWN_FALLBACK_MS = 5 * 60_000;
 const REQUIRED_DEFAULT_SUBDIRS: ReadonlyArray<readonly [subdir: string, issueCode: string]> = [
@@ -56,12 +57,12 @@ export function resolveFleetSessionId(simId: string): string {
   }
 
   const masterAcc = loadPoolAccountsConfig().find(
-    (acc) => acc.sessionId === 'session-master' || normalizePhoneDigits(acc.phoneNumber) === SOVEREIGN_MASTER_DIGITS,
+    (acc) => acc.sessionId === FLEET_MASTER_SESSION_ID || normalizePhoneDigits(acc.phoneNumber) === SOVEREIGN_MASTER_DIGITS,
   );
   const masterDigits = normalizePhoneDigits(masterAcc?.phoneNumber ?? SOVEREIGN_MASTER_DIGITS);
   const canonicalMasterSessionId = `session-${masterDigits}`;
 
-  if (trimmed === 'session-master' || trimmed === 'master') {
+  if (trimmed === FLEET_MASTER_SESSION_ID || trimmed === 'master') {
     return canonicalMasterSessionId;
   }
   const digits = normalizePhoneDigits(trimmed);
@@ -231,7 +232,7 @@ function buildSingleFleetEntry(
   const isPrimaryMaster =
     policy?.simIndex === SOVEREIGN_MASTER_SIM_INDEX ||
     digits === SOVEREIGN_MASTER_DIGITS ||
-    acc.sessionId === 'session-master' ||
+    acc.sessionId === FLEET_MASTER_SESSION_ID ||
     acc.id === SOVEREIGN_MASTER_SIM_ID;
   const inspected = inspectSimVaultStatus(backupRoot, quarantineRoot, sessionId);
   const latestIso = vault.latest?.createdAt ?? vault.golden?.createdAt ?? null;

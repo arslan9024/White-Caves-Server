@@ -10,6 +10,7 @@ vi.mock('./anti-ban/index.js', async (importOriginal) => {
 
 import { executeLindaOutreachHelper } from './lindaCampaignExecutor.js';
 import { sendMessageCore } from './engine/whatsAppIncomingHandler.js';
+import { FLEET_MASTER_PHONE_DIGITS } from './fleet.constants.js';
 
 describe('lindaCampaignExecutor — Circuit Breaker & Primary Master Guard', () => {
   const prevPaused = process.env.LINDA_OUTREACH_PAUSED;
@@ -102,7 +103,7 @@ describe('lindaCampaignExecutor — Circuit Breaker & Primary Master Guard', () 
     expect(result.plan[0]?.error).toBe('PRIMARY_MASTER_COLD_OUTREACH_BLOCKED');
 
     await expect(
-      sendMessageCore({ config: { clientId: '971505760056' }, sessionActive: true }, '+971501112239', 'Hello', { isColdOutreach: true })
+      sendMessageCore({ config: { clientId: FLEET_MASTER_PHONE_DIGITS }, sessionActive: true }, '+971501112239', 'Hello', { isColdOutreach: true })
     ).rejects.toThrow(/PRIMARY_MASTER_COLD_OUTREACH_BLOCKED/);
   });
 });

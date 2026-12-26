@@ -3,6 +3,17 @@ import logger from '../utils/logger.js';
 import { REDIS_URL } from '../config/env.js';
 import { CONNECTION_POOL_CONFIG, ConnectionPoolConfig } from '../config/connectionPool.js';
 import Redis from 'ioredis';
+import {
+  CACHE_DEFAULT_AGGREGATION_TTL_SECONDS,
+  CACHE_ESTIMATED_AVG_DB_QUERY_MS,
+  CACHE_MAX_MEMORY_ENTRIES,
+  CACHE_REDIS_CONNECT_TIMEOUT_MS,
+  CACHE_REDIS_KEEP_ALIVE_MS,
+  CACHE_REDIS_MAX_RETRIES,
+  CACHE_REDIS_RETRY_LIMIT,
+  CACHE_REDIS_RETRY_MAX_MS,
+  CACHE_REDIS_RETRY_STEP_MS,
+} from './CacheService.constants.js';
 
 export type CacheValue = string | object | unknown[] | number | boolean;
 
@@ -19,9 +30,9 @@ export interface CacheStats {
   poolConfig: ConnectionPoolConfig;
 }
 
-const MAX_MEMORY_ENTRIES = 10000;
-const DEFAULT_AGGREGATION_TTL_SECONDS = 300; // 5 minutes standard TTL for heavy aggregations
-const ESTIMATED_AVG_DB_QUERY_MS = 35; // conservative average latency saved per offloaded query
+const MAX_MEMORY_ENTRIES = CACHE_MAX_MEMORY_ENTRIES;
+const DEFAULT_AGGREGATION_TTL_SECONDS = CACHE_DEFAULT_AGGREGATION_TTL_SECONDS; // 5 minutes standard TTL for heavy aggregations
+const ESTIMATED_AVG_DB_QUERY_MS = CACHE_ESTIMATED_AVG_DB_QUERY_MS; // conservative average latency saved per offloaded query
 
 class CacheService {
   private client: Redis | null = null;
@@ -40,15 +51,15 @@ class CacheService {
     if (REDIS_URL) {
       try {
         this.client = new Redis(REDIS_URL, {
-          maxRetriesPerRequest: 3,
+          maxRetriesPerRequest: CACHE_REDIS_MAX_RETRIES,
           enableReadyCheck: true,
           lazyConnect: true,
-          connectTimeout: 5000,
-          keepAlive: 10000,
+          connectTimeout: CACHE_REDIS_CONNECT_TIMEOUT_MS,
+          keepAlive: CACHE_REDIS_KEEP_ALIVE_MS,
           autoResendUnfulfilledCommands: true,
           retryStrategy: (times: any) => {
-            if (times > 5) return null;
-            return Math.min(times * 200, 2000);
+            if (times > CACHE_REDIS_RETRY_LIMIT) return null;
+            return Math.min(times * CACHE_REDIS_RETRY_STEP_MS, CACHE_REDIS_RETRY_MAX_MS);
           },
         });
         this.client.on('connect', () => {

@@ -1,3 +1,7 @@
+import {
+  GORAHA_CLEANUP_INTERVAL_MS,
+  GORAHA_DEFAULT_TTL_SECONDS,
+} from './GorahaServicesBridge.constants.js';
 /**
  * GorahaServicesBridge.js
  * ========================
@@ -38,8 +42,8 @@ class GorahaServicesBridge {
     // Phase 29: Performance optimization with CacheManager
     this.cache = new CacheManager({
       maxMemoryMB: 50,
-      defaultTTL: 1800, // 30 minutes
-      cleanupInterval: 60000, // 1 minute
+      defaultTTL: GORAHA_DEFAULT_TTL_SECONDS, // 30 minutes
+      cleanupInterval: GORAHA_CLEANUP_INTERVAL_MS, // 1 minute
     });
     
     // Legacy caching (for backward compatibility)

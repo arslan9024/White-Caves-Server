@@ -1,0 +1,2 @@
+export const LINKING_INITIAL_DELAY_MS = 3000;
+export const LINKING_MAX_DELAY_MS = 30000;

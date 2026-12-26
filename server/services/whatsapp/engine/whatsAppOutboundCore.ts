@@ -8,6 +8,7 @@ import { checkHumanTakeoverMute } from '../humanTakeoverMute.fp.js';
 import { getLastHumanReplyAtMs } from './whatsAppIncomingHandler.js';
 import { fleetRolePolicyService } from '../fleet/fleetRolePolicy.service.js';
 import type { NinaCampaignFeature } from '../fleet/fleetRoles.types.js';
+import { FLEET_MASTER_PHONE_DIGITS } from '../fleet.constants.js';
 
 export async function sendMessageCore(
   engine: any,
@@ -51,7 +52,7 @@ export async function sendMessageCore(
     }
   }
   const clientDigits = String(engine?.config?.clientId ?? '').replace(/\D/g, '');
-  if (options?.isColdOutreach && (clientDigits === '971505760056' || clientDigits.endsWith('505760056'))) {
+  if (options?.isColdOutreach && (clientDigits === FLEET_MASTER_PHONE_DIGITS || clientDigits.endsWith('505760056'))) {
     throw new Error('PRIMARY_MASTER_COLD_OUTREACH_BLOCKED: +971505760056 cannot be used for cold outreach');
   }
   if (isIsolatedWorkerMode()) {

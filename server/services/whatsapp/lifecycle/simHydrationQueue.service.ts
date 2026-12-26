@@ -1,3 +1,4 @@
+import { FLEET_MASTER_SESSION_ID } from '../fleet.constants.js';
 // ============================================================================
 // FILE: server/services/whatsapp/lifecycle/simHydrationQueue.service.ts
 // AEGIS V6.0 | Master-First Concurrency-1 SIM Hydration Queue (OOP, AEG-042)
@@ -5,7 +6,7 @@
 
 export const MAX_CONCURRENT_BROWSER_BOOTS = 1;
 export const INTER_SIM_STAGGER_MS = 4_000;
-export const MASTER_SESSION_KEY = 'session-master';
+export const MASTER_SESSION_KEY = FLEET_MASTER_SESSION_ID;
 
 export type SimQueueStage = 'QUEUED_BEHIND_MASTER' | 'LAUNCHING' | 'COMPLETED';
 

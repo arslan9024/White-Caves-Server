@@ -20,6 +20,7 @@ import {
 } from '../postPairingStabilizer.service.js';
 import { SessionSnapshotVaultService } from '../sessionSnapshotVault.service.js';
 import {
+import { FLEET_MASTER_SESSION_ID } from '../../fleet.constants.js';
   SimHydrationQueueService,
   type SimQueueTelemetryEvent,
 } from '../simHydrationQueue.service.js';
@@ -82,7 +83,7 @@ describe('postPairingStabilizer.fp', () => {
 describe('SessionSnapshotVaultService', () => {
   it('snapshots valid master artifacts and restores when live master is corrupted', async () => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), 'wa-vault-'));
-    const masterDir = path.join(root, 'session-master');
+    const masterDir = path.join(root, FLEET_MASTER_SESSION_ID);
     const snapshotDir = path.join(root, 'session-master-verified');
 
     try {
@@ -138,13 +139,13 @@ describe('SimHydrationQueueService', () => {
     expect(executionOrder).toEqual([]);
 
     // Enqueue session-master with Priority 0
-    const pMaster = queue.enqueue('session-master', 0, async () => {
-      executionOrder.push('session-master');
+    const pMaster = queue.enqueue(FLEET_MASTER_SESSION_ID, 0, async () => {
+      executionOrder.push(FLEET_MASTER_SESSION_ID);
     });
 
     await Promise.all([pMaster, p1, p2]);
-    expect(executionOrder).toEqual(['session-master', 'sim-2', 'sim-3']);
+    expect(executionOrder).toEqual([FLEET_MASTER_SESSION_ID, 'sim-2', 'sim-3']);
     expect(events.some((e) => e.status === 'QUEUED_BEHIND_MASTER')).toBe(true);
-    expect(events.some((e) => e.status === 'LAUNCHING' && e.simId === 'session-master')).toBe(true);
+    expect(events.some((e) => e.status === 'LAUNCHING' && e.simId === FLEET_MASTER_SESSION_ID)).toBe(true);
   });
 });

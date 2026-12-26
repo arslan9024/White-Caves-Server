@@ -3,12 +3,13 @@ import { describe, expect, it, vi } from 'vitest';
 const dispatch = vi.fn();
 vi.mock('./LindaMultiSimPoolService.js', () => ({
   lindaMultiSimPool: {
-    listPoolAccounts: () => [{ phoneNumber: '971503869886' }, { phoneNumber: '971505760056' }],
+    listPoolAccounts: () => [{ phoneNumber: '971503869886' }, { phoneNumber: FLEET_MASTER_PHONE_DIGITS }],
     dispatchRotatedOutreach: (input: any) => dispatch(input),
   },
 }));
 
 import { getLastCampaignRun, handleCampaignCommand } from './mdCampaignCommands.js';
+import { FLEET_MASTER_PHONE_DIGITS } from './fleet.constants.js';
 
 describe('handleCampaignCommand', () => {
   it('ignores non-campaign text', async () => {
@@ -18,7 +19,7 @@ describe('handleCampaignCommand', () => {
   it('dry run never sends and reports SIM distribution', async () => {
     dispatch.mockResolvedValueOnce({
       total: 2, sent: 0, dryRunCount: 2,
-      plan: [{ assignedSim: '971503869886', status: 'dry_run' }, { assignedSim: '971505760056', status: 'dry_run' }],
+      plan: [{ assignedSim: '971503869886', status: 'dry_run' }, { assignedSim: FLEET_MASTER_PHONE_DIGITS, status: 'dry_run' }],
     });
     const out = await handleCampaignCommand('campaign dry');
     expect(dispatch).toHaveBeenLastCalledWith(expect.objectContaining({ dryRun: true, scheduleCadence: false }));

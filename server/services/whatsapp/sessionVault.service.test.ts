@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { SessionVaultService } from './sessionVault.service.js';
+import { FLEET_MASTER_DISK_SESSION_ID, FLEET_MASTER_PHONE_DIGITS } from './fleet.constants.js';
 
 describe('SessionVaultService', () => {
   let tmpDir: string;
@@ -18,12 +19,12 @@ describe('SessionVaultService', () => {
   });
 
   it('creates an atomic snapshot, verifies SHA-256, and restores while stripping SingletonLock', async () => {
-    const activeDir = path.join(tmpDir, '.wwebjs_auth', 'session-971505760056');
+    const activeDir = path.join(tmpDir, '.wwebjs_auth', FLEET_MASTER_DISK_SESSION_ID);
     await fs.mkdir(activeDir, { recursive: true });
     await fs.writeFile(path.join(activeDir, 'token.json'), '{"ok":true}', 'utf8');
     await fs.writeFile(path.join(activeDir, 'SingletonLock'), 'locked', 'utf8');
 
-    const snap = await vault.createAtomicSnapshot('971505760056');
+    const snap = await vault.createAtomicSnapshot(FLEET_MASTER_PHONE_DIGITS);
     expect(snap.ok).toBe(true);
     expect(snap.sha256).toMatch(/^[a-f0-9]{64}$/);
 
@@ -32,7 +33,7 @@ describe('SessionVaultService', () => {
     await fs.mkdir(activeDir, { recursive: true });
     await fs.writeFile(path.join(activeDir, 'SingletonLock'), 'stale', 'utf8');
 
-    const restored = await vault.restoreFromVaultIfValid('971505760056');
+    const restored = await vault.restoreFromVaultIfValid(FLEET_MASTER_PHONE_DIGITS);
     expect(restored.ok).toBe(true);
     expect(restored.restored).toBe(true);
 
@@ -42,16 +43,16 @@ describe('SessionVaultService', () => {
   });
 
   it('fails restore when SHA-256 checksum mismatches', async () => {
-    const activeDir = path.join(tmpDir, '.wwebjs_auth', 'session-971505760056');
+    const activeDir = path.join(tmpDir, '.wwebjs_auth', FLEET_MASTER_DISK_SESSION_ID);
     await fs.mkdir(activeDir, { recursive: true });
     await fs.writeFile(path.join(activeDir, 'token.json'), '{"ok":true}', 'utf8');
 
-    const snap = await vault.createAtomicSnapshot('971505760056');
+    const snap = await vault.createAtomicSnapshot(FLEET_MASTER_PHONE_DIGITS);
     expect(snap.ok).toBe(true);
 
     await fs.writeFile(snap.checksumPath, '0000000000000000000000000000000000000000000000000000000000000000\n', 'utf8');
 
-    const restored = await vault.restoreFromVaultIfValid('971505760056');
+    const restored = await vault.restoreFromVaultIfValid(FLEET_MASTER_PHONE_DIGITS);
     expect(restored.ok).toBe(false);
     expect(restored.restored).toBe(false);
     expect(restored.reason).toBe('SHA256_MISMATCH');
@@ -65,7 +66,7 @@ describe('SessionVaultService', () => {
     await fs.writeFile(path.join(legacyDir, 'marker.txt'), 'master', 'utf8');
     await fs.writeFile(
       path.join(deviceStatusDir, '971505760056.json'),
-      JSON.stringify({ phoneNumber: '971505760056', sessionId: 'session-sim-0' }),
+      JSON.stringify({ phoneNumber: FLEET_MASTER_PHONE_DIGITS, sessionId: 'session-sim-0' }),
       'utf8',
     );
 
@@ -75,7 +76,7 @@ describe('SessionVaultService', () => {
 
     expect(res.migratedCount).toBe(1);
     const canonicalMarker = await fs.readFile(
-      path.join(tmpDir, '.wwebjs_auth', 'session-971505760056', 'marker.txt'),
+      path.join(tmpDir, '.wwebjs_auth', FLEET_MASTER_DISK_SESSION_ID, 'marker.txt'),
       'utf8',
     );
     expect(canonicalMarker).toBe('master');
@@ -83,6 +84,6 @@ describe('SessionVaultService', () => {
     const updatedJson = JSON.parse(
       await fs.readFile(path.join(deviceStatusDir, '971505760056.json'), 'utf8'),
     ) as { sessionId: string };
-    expect(updatedJson.sessionId).toBe('session-971505760056');
+    expect(updatedJson.sessionId).toBe(FLEET_MASTER_DISK_SESSION_ID);
   });
 });

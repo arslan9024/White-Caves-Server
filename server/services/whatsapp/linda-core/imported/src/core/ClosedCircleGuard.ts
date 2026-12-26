@@ -19,6 +19,7 @@ import path from 'path';
 import { Logger } from './Logger.js';
 import services from './ServiceRegistry.js';
 import { lidPhoneStore, normalizeDigits } from '../linking/InboundLinkingHelpers.js';
+import { FLEET_MASTER_PHONE_DIGITS } from '../../../../fleet.constants.js';
 
 const logger = new Logger('ClosedCircleGuard');
 
@@ -60,7 +61,7 @@ export class ClosedCircleGuard {
   /**
    * Dynamically fetch all authorized master account numbers as normalized digit strings.
    *
-   * @returns {Set<string>} Set of digits (e.g. '971505760056', '971559156636', etc.)
+   * @returns {Set<string>} Set of digits (e.g. FLEET_MASTER_PHONE_DIGITS, '971559156636', etc.)
    */
   getMasterNumbers() {
     const now = Date.now();

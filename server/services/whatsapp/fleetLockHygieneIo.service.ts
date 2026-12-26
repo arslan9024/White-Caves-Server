@@ -15,7 +15,7 @@ export const CHROMIUM_SINGLETON_LOCKS = [
   'LOCK',
 ] as const;
 
-export const PRIMARY_MASTER_DIGITS = '971505760056';
+export const PRIMARY_MASTER_DIGITS = FLEET_MASTER_PHONE_DIGITS;
 
 export interface CleanLocksResult {
   simId: string;
@@ -33,6 +33,7 @@ export interface FleetSimSortable {
 }
 
 import { maskSimPhone } from './masterRecoveryErrors.fp.js';
+import { FLEET_MASTER_PHONE_DIGITS } from './fleet.constants.js';
 export { maskSimPhone };
 
 /**

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SimAccountStack } from './simAccountStack.class.js';
+import { FLEET_MASTER_PHONE_DIGITS } from '../fleet.constants.js';
 
 describe('SimAccountStack', () => {
   it('pins SOVEREIGN_MASTER at position 1 and never pops it', () => {
@@ -13,7 +14,7 @@ describe('SimAccountStack', () => {
       isPinnedMaster: false,
     });
     stack.push({
-      accountKey: '971505760056',
+      accountKey: FLEET_MASTER_PHONE_DIGITS,
       maskedPhone: '***0056',
       displayName: 'Primary Master Closer — Arslan Malik (MD)',
       roleTier: 'SOVEREIGN_MASTER',
@@ -35,7 +36,7 @@ describe('SimAccountStack', () => {
   it('deduplicates accounts by canonical phone key and selects top READY LIFO', () => {
     const stack = new SimAccountStack();
     stack.push({
-      accountKey: '971505760056',
+      accountKey: FLEET_MASTER_PHONE_DIGITS,
       maskedPhone: '***0056',
       displayName: 'Master',
       roleTier: 'SOVEREIGN_MASTER',

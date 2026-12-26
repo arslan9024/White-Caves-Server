@@ -18,6 +18,7 @@ vi.mock('../socketServer.js', () => ({
 }));
 
 import { MasterInboxBridgeService } from './masterInboxBridge.service.js';
+import { FLEET_MASTER_PHONE_DIGITS } from './fleet.constants.js';
 
 describe('MasterInboxBridgeService', () => {
   let service: MasterInboxBridgeService;
@@ -38,7 +39,7 @@ describe('MasterInboxBridgeService', () => {
   it('returns [] from syncMasterChats when engine is not connected (prevents pupPage undefined crash)', async () => {
     mockGetAllWhatsAppEngines.mockReturnValue([
       {
-        clientId: '971505760056',
+        clientId: FLEET_MASTER_PHONE_DIGITS,
         isConnected: () => false,
         qrCode: 'qr-data',
         client: {
@@ -74,7 +75,7 @@ describe('MasterInboxBridgeService', () => {
     };
 
     const mockClient = {
-      info: { wid: { user: '971505760056' }, pushname: 'Master', platform: 'smba' },
+      info: { wid: { user: FLEET_MASTER_PHONE_DIGITS }, pushname: 'Master', platform: 'smba' },
       getChats: vi.fn(async function (this: unknown) {
         expect(this).toBe(mockClient);
         return [mockChat];
@@ -98,7 +99,7 @@ describe('MasterInboxBridgeService', () => {
 
     mockGetAllWhatsAppEngines.mockReturnValue([
       {
-        clientId: '971505760056',
+        clientId: FLEET_MASTER_PHONE_DIGITS,
         isConnected: () => true,
         client: mockClient,
       },
@@ -111,11 +112,11 @@ describe('MasterInboxBridgeService', () => {
     const chats = await service.syncMasterChats(10);
     expect(chats).toHaveLength(1);
 
-    const msgs = await service.syncChatMessages('971505760056', 10);
+    const msgs = await service.syncChatMessages(FLEET_MASTER_PHONE_DIGITS, 10);
     expect(msgs).toHaveLength(1);
     expect(msgs[0]?.body).toBe('Hello');
 
-    const sent = await service.sendMessage({ chatId: '971505760056', body: 'Test reply' });
+    const sent = await service.sendMessage({ chatId: FLEET_MASTER_PHONE_DIGITS, body: 'Test reply' });
     expect(sent.body).toBe('Test reply');
   });
 });

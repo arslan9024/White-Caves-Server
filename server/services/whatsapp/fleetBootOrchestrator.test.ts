@@ -10,6 +10,7 @@ import {
 import { verifyAndRestoreSessionVault } from './sessionRecovery.service.js';
 import { writeSnapshotSha256Atomic } from './sessionVaultIntegrity.service.js';
 import {
+import { FLEET_MASTER_PHONE_DIGITS } from './fleet.constants.js';
   FleetBootOrchestratorService,
   type FleetBootSimEntry,
 } from './FleetBootOrchestrator.service.js';
@@ -37,7 +38,7 @@ describe('FleetBootOrchestrator & Lock/Vault Hygiene', () => {
   });
 
   it('cleanStaleChromiumLocks removes SingletonLock, SingletonCookie, and SingletonSocket', () => {
-    const simId = '971505760056';
+    const simId = FLEET_MASTER_PHONE_DIGITS;
     const sessionDir = path.join(authDir, `session-${simId}`);
     fs.mkdirSync(sessionDir, { recursive: true });
     fs.writeFileSync(path.join(sessionDir, 'SingletonLock'), '1234');
@@ -55,15 +56,15 @@ describe('FleetBootOrchestrator & Lock/Vault Hygiene', () => {
   it('sortFleetSimsMasterFirst places Primary Master SIM before secondary SIMs', () => {
     const sims: FleetBootSimEntry[] = [
       { simId: '971505110636', phoneNumber: '+971505110636', isPrimaryMaster: false },
-      { simId: '971505760056', phoneNumber: '+971505760056', isPrimaryMaster: true },
+      { simId: FLEET_MASTER_PHONE_DIGITS, phoneNumber: '+971505760056', isPrimaryMaster: true },
       { simId: '971559156636', phoneNumber: '+971559156636', isPrimaryMaster: false },
     ];
     const sorted = sortFleetSimsMasterFirst(sims);
-    expect(sorted[0].simId).toBe('971505760056');
+    expect(sorted[0].simId).toBe(FLEET_MASTER_PHONE_DIGITS);
   });
 
   it('verifyAndRestoreSessionVault restores missing live session from valid SHA-256 backup', () => {
-    const simId = '971505760056';
+    const simId = FLEET_MASTER_PHONE_DIGITS;
     const simBackup = path.join(backupDir, simId);
     fs.mkdirSync(path.join(simBackup, 'Default', 'Local Storage'), { recursive: true });
     fs.mkdirSync(path.join(simBackup, 'Default', 'IndexedDB'), { recursive: true });
@@ -90,7 +91,7 @@ describe('FleetBootOrchestrator & Lock/Vault Hygiene', () => {
       sleep: async () => {},
       listActiveSims: async () => [
         { simId: '971505110636', phoneNumber: '+971505110636', isPrimaryMaster: false },
-        { simId: '971505760056', phoneNumber: '+971505760056', isPrimaryMaster: true },
+        { simId: FLEET_MASTER_PHONE_DIGITS, phoneNumber: '+971505760056', isPrimaryMaster: true },
       ],
       connectSim: async (sim) => {
         bootOrder.push(sim.simId);
@@ -102,7 +103,7 @@ describe('FleetBootOrchestrator & Lock/Vault Hygiene', () => {
     });
 
     const summary = await orchestrator.bootAllFleetSimsOnStartup();
-    expect(bootOrder).toEqual(['971505760056', '971505110636']);
+    expect(bootOrder).toEqual([FLEET_MASTER_PHONE_DIGITS, '971505110636']);
     expect(summary).toEqual({ total: 2, ready: 1, needsPairing: 1 });
     expect(
       emitted.some(

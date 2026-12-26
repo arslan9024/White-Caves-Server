@@ -1,10 +1,11 @@
+import { FLEET_MASTER_SESSION_ID } from './fleet.constants.js';
 /**
  * fleetBootPolicy.fp.ts — Pure boot priority, jittered cooldown, host admission,
  * and per-SIM exponential backoff policy for 24/7 serial fleet boot.
  * AEG-042 (<350 lines) | AEG-046 (Pure FP)
  */
 
-export const MASTER_SESSION_ID = 'session-master';
+export const MASTER_SESSION_ID = FLEET_MASTER_SESSION_ID;
 export const BASE_BOOT_COOLDOWN_MS = 8_000;
 export const BOOT_COOLDOWN_JITTER_MS = 4_000;
 export const DEFAULT_MIN_FREE_RAM_MB = 512;

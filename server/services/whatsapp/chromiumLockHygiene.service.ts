@@ -218,3 +218,108 @@ export async function cleanScopedSessionLocks(
 
   return { sessionDir, removedLocks, trimmedCaches, skippedActivePid: null, errors };
 }
+
+import fsPromises from 'node:fs/promises';
+import { execFile as execFileCb } from 'node:child_process';
+import { promisify } from 'node:util';
+import {
+  CHROMIUM_LOCK_FILES,
+  normalizeSessionFolderName,
+  type ChromiumLockCleanupResult,
+} from './chromiumLockHygiene.fp.js';
+
+const execFileAsync = promisify(execFileCb);
+const MAX_UNLINK_ATTEMPTS = 3;
+const RETRY_BACKOFF_MS = 250;
+
+function sleepMs(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function unlinkWithBackoff(targetPath: string): Promise<'removed' | 'missing' | string> {
+  for (let attempt = 1; attempt <= MAX_UNLINK_ATTEMPTS; attempt += 1) {
+    try {
+      await fsPromises.unlink(targetPath);
+      return 'removed';
+    } catch (err: unknown) {
+      const code = (err as NodeJS.ErrnoException)?.code;
+      if (code === 'ENOENT') return 'missing';
+      if ((code === 'EPERM' || code === 'EBUSY') && attempt < MAX_UNLINK_ATTEMPTS) {
+        await sleepMs(RETRY_BACKOFF_MS * attempt);
+        continue;
+      }
+      return err instanceof Error ? err.message : String(err);
+    }
+  }
+  return 'unlink_exhausted';
+}
+
+export async function killZombieChromeForSession(folderName: string): Promise<number[]> {
+  const killed: number[] = [];
+  if (process.platform === 'win32') {
+    try {
+      const psScript = [
+        `Get-CimInstance Win32_Process -Filter "Name='chrome.exe' OR Name='chromium.exe'"`,
+        `| Where-Object { $_.CommandLine -like '*${folderName.replace(/'/g, "''")}*' }`,
+        `| ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue; $_.ProcessId }`,
+      ].join(' ');
+      const { stdout } = await execFileAsync('powershell.exe', ['-NoProfile', '-Command', psScript], {
+        timeout: 5000,
+      });
+      for (const line of stdout.split(/\r?\n/)) {
+        const pid = Number.parseInt(line.trim(), 10);
+        if (Number.isFinite(pid) && pid > 0) killed.push(pid);
+      }
+    } catch {
+      // Best-effort zombie reaper; ignore if no matching processes or WMI unavailable
+    }
+  } else {
+    try {
+      await execFileAsync('pkill', ['-f', `--user-data-dir=.*${folderName}`], { timeout: 3000 });
+    } catch {
+      // pkill exits 1 when no processes match
+    }
+  }
+  return killed;
+}
+
+export async function cleanStaleChromiumLocks(
+  authDir: string,
+  sessionId: string,
+): Promise<ChromiumLockCleanupResult> {
+  const folderName = normalizeSessionFolderName(sessionId);
+  const sessionDir = path.join(authDir, folderName);
+  const maskedSessionId = maskSessionIdForLog(sessionId);
+
+  const killedPids = await killZombieChromeForSession(folderName);
+  const removedLocks: string[] = [];
+  const errors: string[] = [];
+
+  for (const lockFile of CHROMIUM_LOCK_FILES) {
+    const lockPath = path.join(sessionDir, lockFile);
+    const outcome = await unlinkWithBackoff(lockPath);
+    if (outcome === 'removed') {
+      removedLocks.push(lockFile);
+    } else if (outcome !== 'missing') {
+      errors.push(`${lockFile}: ${outcome}`);
+    }
+  }
+
+  if (removedLocks.length > 0 || killedPids.length > 0 || errors.length > 0) {
+    log.info('Chromium lock hygiene completed', {
+      sessionId: maskedSessionId,
+      removedLocks,
+      killedPids,
+      errors,
+    });
+  }
+
+  return {
+    ok: errors.length === 0,
+    sessionDir,
+    maskedSessionId,
+    removedLocks,
+    killedPids,
+    errors,
+  };
+}

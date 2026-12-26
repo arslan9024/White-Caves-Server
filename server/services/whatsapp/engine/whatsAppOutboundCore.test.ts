@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { broadcastMessageCore, sendMessageCore } from './whatsAppOutboundCore.js';
+import { FLEET_MASTER_PHONE_DIGITS } from '../fleet.constants.js';
 
 const mockBridge = vi.hoisted(() => ({
   isIsolatedWorkerMode: vi.fn(() => false),
@@ -26,7 +27,7 @@ describe('whatsAppOutboundCore', () => {
   });
 
   it('blocks cold outreach from primary master SIM +971505760056', async () => {
-    const engine = { config: { clientId: '971505760056' } };
+    const engine = { config: { clientId: FLEET_MASTER_PHONE_DIGITS } };
     await expect(
       sendMessageCore(engine, '+971501112233', 'Hello', { isColdOutreach: true })
     ).rejects.toThrow('PRIMARY_MASTER_COLD_OUTREACH_BLOCKED');

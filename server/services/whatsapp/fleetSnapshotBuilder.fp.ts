@@ -18,6 +18,7 @@ import {
 import { normalizePhoneToE164 } from './fleet/fleetDeduplicator.fp.js';
 import { SOVEREIGN_MASTER_SIM_INDEX, UNDER_REVIEW_RESERVED_DIGITS } from './fleet/fleetRoles.constants.js';
 import type { FleetSimApprovalStatus, FleetSimRoleTier } from './fleet/fleetRoles.types.js';
+import { FLEET_MASTER_SESSION_ID } from './fleet.constants.js';
 
 export type FleetSimStage =
   | 'READY' | 'CONNECTED' | 'AUTHENTICATED' | 'PAIRING' | 'SYNCING'
@@ -117,7 +118,7 @@ function isMasterSource(src: RawFleetSimSource, digits: string): boolean {
   const parsedIdx = parseCanonicalSimIndex(src.simIndex ?? src.simId ?? src.sessionId);
   return (
     parsedIdx === SOVEREIGN_MASTER_SIM_INDEX ||
-    src.sessionId === 'session-master' ||
+    src.sessionId === FLEET_MASTER_SESSION_ID ||
     src.role === 'MASTER' ||
     src.roleTier === 'SOVEREIGN_MASTER' ||
     isReservedSovereignMasterDigits(digits)

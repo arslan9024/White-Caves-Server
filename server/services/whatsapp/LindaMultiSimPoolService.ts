@@ -24,6 +24,7 @@ import { CANONICAL_AUTH_ROOT_DIR, SOVEREIGN_MASTER_SIM_INDEX } from './fleet/fle
 import { isSimUnderReview } from './fleet/fleetTelemetryPayload.fp.js';
 import { LINDA_SESSIONS_PATH, LINDA_HEADLESS } from '../../config/env.js';
 import { createLogger } from '../../utils/logger.js';
+import { FLEET_MASTER_SESSION_ID } from './fleet.constants.js';
 
 export { DH2_CLUSTERS, DH2_LANDLORD_TEMPLATES, normalizePhoneDigits, computeAntiBanDelayMs, type PoolAccountConfig, type PoolAccountLiveStatus };
 
@@ -106,7 +107,7 @@ class LindaMultiSimPoolService {
   public getPrimaryAccount(): PoolAccountConfig { return getPrimaryPoolAccount(this.accounts); }
 
   public getClient(sessionIdOrSimId: string): { info?: unknown; getState?: () => Promise<string> } | null {
-    const normalized = sessionIdOrSimId === 'session-master' ? 'sim-0' : sessionIdOrSimId.replace(/^session-/, '');
+    const normalized = sessionIdOrSimId === FLEET_MASTER_SESSION_ID ? 'sim-0' : sessionIdOrSimId.replace(/^session-/, '');
     const acc = this.findAccount(normalized) ?? this.findAccount(sessionIdOrSimId);
     if (!acc) return null;
     const engine = this.getEngineForAccount(acc);

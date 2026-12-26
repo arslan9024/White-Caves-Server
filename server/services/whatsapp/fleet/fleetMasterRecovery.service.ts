@@ -14,6 +14,7 @@ import {
   resolveSimSessionDir,
 } from './fleetChromiumHygiene.service.js';
 import { FleetSessionQuarantineService } from './fleetSessionQuarantine.service.js';
+import { FLEET_MASTER_SESSION_ID } from '../fleet.constants.js';
 
 export interface MasterRecoveryDeps {
   masterSimId?: string;
@@ -38,7 +39,7 @@ export class FleetMasterRecoveryService {
   private readonly quarantineService: FleetSessionQuarantineService;
 
   constructor(private readonly deps: MasterRecoveryDeps) {
-    this.masterSimId = resolveFleetSessionId(deps.masterSimId ?? 'session-master');
+    this.masterSimId = resolveFleetSessionId(deps.masterSimId ?? FLEET_MASTER_SESSION_ID);
     this.quarantineService =
       deps.quarantineService ?? new FleetSessionQuarantineService(deps.authRoot);
   }

@@ -4,6 +4,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanStaleChromiumLocks } from './fleetLockHygieneIo.service.js';
 import { classifyMasterRecoveryError } from './masterRecoveryErrors.fp.js';
+import { FLEET_MASTER_PHONE_DIGITS } from './fleet.constants.js';
 
 const tempDirs: string[] = [];
 
@@ -25,7 +26,7 @@ afterEach(() => {
 describe('fleetLockHygiene.fp & masterRecoveryErrors.fp', () => {
   it('cleans stale Chromium lockfiles in both root session dir and nested Default/ profile dir', () => {
     const authDir = createTempDir('wa-lock-hygiene-');
-    const simId = '971505760056';
+    const simId = FLEET_MASTER_PHONE_DIGITS;
     const sessionDir = path.join(authDir, `session-${simId}`);
     const defaultDir = path.join(sessionDir, 'Default');
     fs.mkdirSync(defaultDir, { recursive: true });
@@ -45,7 +46,7 @@ describe('fleetLockHygiene.fp & masterRecoveryErrors.fp', () => {
   });
 
   it('maps recovery failures into structured masked JSON errors', () => {
-    const authErr = classifyMasterRecoveryError(new Error('auth_failure: session revoked'), '971505760056');
+    const authErr = classifyMasterRecoveryError(new Error('auth_failure: session revoked'), FLEET_MASTER_PHONE_DIGITS);
     expect(authErr).toEqual({
       ok: false,
       code: 'AUTH_FAILURE',
@@ -54,11 +55,11 @@ describe('fleetLockHygiene.fp & masterRecoveryErrors.fp', () => {
       httpStatus: 409,
     });
 
-    const lockErr = classifyMasterRecoveryError(new Error('EBUSY: SingletonLock'), '971505760056');
+    const lockErr = classifyMasterRecoveryError(new Error('EBUSY: SingletonLock'), FLEET_MASTER_PHONE_DIGITS);
     expect(lockErr.code).toBe('LOCKED_PROFILE');
     expect(lockErr.httpStatus).toBe(409);
 
-    const timeoutErr = classifyMasterRecoveryError(new Error('Master recovery timeout after 45000ms'), '971505760056');
+    const timeoutErr = classifyMasterRecoveryError(new Error('Master recovery timeout after 45000ms'), FLEET_MASTER_PHONE_DIGITS);
     expect(timeoutErr.code).toBe('TIMEOUT');
     expect(timeoutErr.httpStatus).toBe(504);
   });

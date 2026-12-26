@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+import { FLEET_MASTER_PHONE_DIGITS } from './fleet.constants.js';
   computeLockRetryBackoffMs,
   filterScopedChromiumPids,
   isScopedWhatsAppChromeProcess,
@@ -15,7 +16,7 @@ describe('fleetLockHygieneIo.service', () => {
     expect(
       isScopedWhatsAppChromeProcess(
         '"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe" --user-data-dir=C:\\app\\.wwebjs_auth\\session-971505760056',
-        '971505760056'
+        FLEET_MASTER_PHONE_DIGITS
       )
     ).toBe(true);
     expect(

@@ -12,6 +12,7 @@ import {
   shouldRecordHeartbeat,
 } from './fleetPersistence.fp.js';
 import {
+import { FLEET_MASTER_DISK_SESSION_ID, FLEET_MASTER_PHONE_DIGITS } from './fleet.constants.js';
   WhatsAppFleetPersistenceService,
   type FleetPersistencePrismaLike,
   type FleetSessionRecord,
@@ -37,7 +38,7 @@ describe('fleetPersistence.fp (pure FP & AEG-043-P)', () => {
     const masked = maskPhoneMentionsInText(input);
     expect(masked).toContain('***0056');
     expect(masked).toContain('***6543');
-    expect(masked).not.toContain('971505760056');
+    expect(masked).not.toContain(FLEET_MASTER_PHONE_DIGITS);
     expect(masked).not.toContain('971529876543');
     expect(masked).toContain(sha256);
     expect(masked).toContain(md5);
@@ -167,7 +168,7 @@ describe('fleetPersistence.fp (pure FP & AEG-043-P)', () => {
 
     const maskedKeys = normalizeFleetSessionKeys({
       simId: '+971505760056',
-      sessionId: 'session-971505760056',
+      sessionId: FLEET_MASTER_DISK_SESSION_ID,
       authDirPath: '.wwebjs_auth/session-971505760056',
     });
     expect(maskedKeys.simId).toBe('***0056');
@@ -175,8 +176,8 @@ describe('fleetPersistence.fp (pure FP & AEG-043-P)', () => {
     expect(maskedKeys.authDirPath).toBe('.wwebjs_auth/session-***0056');
 
     const sanitized = sanitizeEventPayload({
-      sessionId: 'session-971505760056',
-      simId: '971505760056',
+      sessionId: FLEET_MASTER_DISK_SESSION_ID,
+      simId: FLEET_MASTER_PHONE_DIGITS,
       eventType: 'DISCONNECT',
       reason: 'Lost +971505760056 socket',
       metadata: { secret: 'hide', phone: '+971505760056', sha256: 'c'.repeat(64) },
@@ -352,7 +353,7 @@ describe('WhatsAppFleetPersistenceService', () => {
     const service = new WhatsAppFleetPersistenceService(prismaMock);
     await expect(
       service.recordLifecycleEvent({
-        sessionId: 'session-971505760056',
+        sessionId: FLEET_MASTER_DISK_SESSION_ID,
         simId: '+971505760056',
         eventType: 'RATE_LIMIT_429',
         state: 'RATE_LIMITED',

@@ -13,6 +13,7 @@ import {
 import { FleetPolicyError, FleetRolePolicyService } from './fleetRolePolicy.service.js';
 import { NINA_CAMPAIGN_FEATURES, SOVEREIGN_MASTER_DIGITS, UNDER_REVIEW_RESERVED_DIGITS } from './fleetRoles.constants.js';
 import type { FleetSimPolicyRecord } from './fleetRoles.types.js';
+import { FLEET_MASTER_PHONE_DIGITS } from '../fleet.constants.js';
 
 function makePolicy(overrides: Partial<FleetSimPolicyRecord> = {}): FleetSimPolicyRecord {
   const now = new Date().toISOString();
@@ -215,9 +216,9 @@ describe('M2: Nina Permission Engine (fleetRolePermissions.fp & FleetRolePolicyS
       expect(paired.maskedMsisdn).toBe('***4567');
 
       // Bare MSISDN digits (without leading '+') must resolve cleanly to sim-0 and sim-2
-      expect((await svc.getPolicyBySim('971505760056'))?.simId).toBe('sim-0');
+      expect((await svc.getPolicyBySim(FLEET_MASTER_PHONE_DIGITS))?.simId).toBe('sim-0');
       expect((await svc.getPolicyBySim('971501234567'))?.simId).toBe('sim-2');
-      await expect(svc.assertCanDispatch('971505760056', 'COLD_LEAD_OUTREACH')).resolves.toMatchObject({ simId: 'sim-0' });
+      await expect(svc.assertCanDispatch(FLEET_MASTER_PHONE_DIGITS, 'COLD_LEAD_OUTREACH')).resolves.toMatchObject({ simId: 'sim-0' });
       await expect(svc.assertCanDispatch('971501234567', 'COLD_LEAD_OUTREACH')).rejects.toThrowError(/APPROVAL_STATUS_BLOCKED:PENDING/);
 
       await expect(svc.assertCanDispatch('sim-2', 'COLD_LEAD_OUTREACH')).rejects.toThrowError(FleetPolicyError);

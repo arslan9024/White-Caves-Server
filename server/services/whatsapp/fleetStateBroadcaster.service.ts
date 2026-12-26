@@ -42,6 +42,7 @@ import {
   type FleetSimVaultDTO,
   type RawFleetSimSource,
 } from './fleetSnapshotBuilder.fp.js';
+import { FLEET_MASTER_SESSION_ID } from './fleet.constants.js';
 
 const log = createLogger('FleetStateBroadcaster');
 
@@ -154,7 +155,7 @@ export class FleetStateBroadcasterService {
       const isMaster =
         policy?.simIndex === SOVEREIGN_MASTER_SIM_INDEX ||
         digits === SOVEREIGN_MASTER_DIGITS ||
-        acc.sessionId === 'session-master' ||
+        acc.sessionId === FLEET_MASTER_SESSION_ID ||
         acc.id === 'sim-0';
 
       const simIndex =
@@ -180,7 +181,7 @@ export class FleetStateBroadcasterService {
         if (!cid) return false;
         if (cid === sessionId || cid === acc.id || (simIndex !== undefined && cid === `sim-${simIndex}`)) return true;
         if (digits && cid.includes(digits)) return true;
-        return isMaster && (cid === 'master' || cid === 'session-master' || cid === 'sim-0');
+        return isMaster && (cid === 'master' || cid === FLEET_MASTER_SESSION_ID || cid === 'sim-0');
       });
       const isLiveConnected = Boolean(
         live?.isConnected ||

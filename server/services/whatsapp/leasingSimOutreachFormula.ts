@@ -18,6 +18,7 @@ import {
   DUPLICATE_SIM03_REPLACEMENT_SESSION,
   SOVEREIGN_MASTER_PHONE_E164,
 } from './fleet/fleetRoles.constants.js';
+import { FLEET_MASTER_DISK_SESSION_ID } from './fleet.constants.js';
 
 export type SimTier = 'PRIMARY_MASTER_CLOSER' | 'HUNTER_OUTREACH';
 
@@ -46,7 +47,7 @@ export const CANONICAL_10_SIM_FLEET: SimLinePolicyRecord[] = [
   {
     id: 'sim-01-master',
     phoneNumber: PRIMARY_MASTER_PHONE,
-    sessionId: 'session-971505760056',
+    sessionId: FLEET_MASTER_DISK_SESSION_ID,
     displayName: 'Primary Master Closer — Arslan Malik (MD)',
     tier: 'PRIMARY_MASTER_CLOSER',
     assignedUserId: 'md-arslan-malik',

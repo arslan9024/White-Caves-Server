@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+import { FLEET_MASTER_DISK_SESSION_ID } from './fleet.constants.js';
   assertNotProtectedFleetTarget,
   checkProtectedFleetTarget,
   type ProtectedPolicySnapshot,
@@ -26,7 +27,7 @@ describe('sovereignMasterGate.fp', () => {
     expect(checkProtectedFleetTarget('sim-0', [MASTER_POLICY]).protected).toBe(true);
     expect(checkProtectedFleetTarget('session-sim-0', [MASTER_POLICY]).protected).toBe(true);
     expect(checkProtectedFleetTarget('***0056', [MASTER_POLICY]).protected).toBe(true);
-    expect(checkProtectedFleetTarget('session-971505760056', [MASTER_POLICY]).protected).toBe(true);
+    expect(checkProtectedFleetTarget(FLEET_MASTER_DISK_SESSION_ID, [MASTER_POLICY]).protected).toBe(true);
   });
 
   it('does not block ***6136 by protected suffix when no policy row locks it', () => {

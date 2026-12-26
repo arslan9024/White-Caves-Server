@@ -21,6 +21,7 @@ import type {
   FleetSimPolicyRecord, LegacyMigrationAccountInput, LegacyMigrationExecutionResult,
   LegacyMigrationFsAdapter, LegacyMigrationPlan, LegacyMigrationPlanItem,
 } from './fleetRoles.types.js';
+import { FLEET_MASTER_SESSION_ID } from '../fleet.constants.js';
 
 export interface PlanCanonicalMigrationInput {
   readonly authRoot: string;
@@ -56,7 +57,7 @@ const DEFAULT_FS_ADAPTER: LegacyMigrationFsAdapter = {
   renameSync: (s, d) => { fs.renameSync(s, d); },
 };
 
-const MASTER_ID_ALIASES = new Set(['session-master', 'master', 'sim-01-master', 'sim-0']);
+const MASTER_ID_ALIASES = new Set([FLEET_MASTER_SESSION_ID, 'master', 'sim-01-master', 'sim-0']);
 const isMasterAlias = (raw: string): boolean =>
   MASTER_ID_ALIASES.has(raw.trim().toLowerCase()) || isReservedSovereignMasterDigits(raw);
 
@@ -115,7 +116,7 @@ function collectCandidates(input: PlanCanonicalMigrationInput): {
     const candidateDir =
       acc.sessionId && existingDirs.has(acc.sessionId) ? acc.sessionId
         : digits && existingDirs.has(`session-${digits}`) ? `session-${digits}`
-          : isMaster && existingDirs.has('session-master') ? 'session-master' : policyDir;
+          : isMaster && existingDirs.has(FLEET_MASTER_SESSION_ID) ? FLEET_MASTER_SESSION_ID : policyDir;
     const dedupKey = isMaster ? `digits:${SOVEREIGN_MASTER_DIGITS}`
       : matchedPolicy ? `sim:${matchedPolicy.simIndex}`
         : digits ? `digits:${digits}` : `id:${acc.id ?? 'unknown'}`;

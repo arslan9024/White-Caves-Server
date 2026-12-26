@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MasterScheduleGuardService } from './masterScheduleGuard.service.js';
 import { DEFAULT_MASTER_SCHEDULE_CONFIG } from './masterSchedulePolicy.fp.js';
+import { FLEET_MASTER_PHONE_DIGITS } from './fleet.constants.js';
 
 describe('MasterScheduleGuardService', () => {
   it('suppresses inbound auto-reply during NIGHT_REST and queues masked sender', () => {
@@ -19,7 +20,7 @@ describe('MasterScheduleGuardService', () => {
     expect(snap.queuedOffHoursInboundCount).toBe(1);
 
     const drained = guard.drainOffHoursInboundQueue();
-    expect(drained[0]?.maskedFrom).not.toContain('971505760056');
+    expect(drained[0]?.maskedFrom).not.toContain(FLEET_MASTER_PHONE_DIGITS);
   });
 
   it('applies 30s–120s warm-up delay when transitioning from rest to ACTIVE_WORK', () => {

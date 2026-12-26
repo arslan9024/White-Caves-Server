@@ -1,6 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { google, type drive_v3 } from 'googleapis';
+import {
+  GOOGLE_DRIVE_READONLY_SCOPE,
+  googleDriveExportViewUrl,
+} from './driveGoogleUrls.constants.js';
 import { AppError } from '../../middleware/errorHandler.js';
 import { prisma } from '../../database.js';
 import { createLogger } from '../../utils/logger.js';
@@ -108,7 +112,7 @@ function createServiceAccountDriveClient(): { drive: drive_v3.Drive; status: Ser
   }
   const auth = new google.auth.GoogleAuth({
     credentials: loaded.credentials,
-    scopes: ['https://www.googleapis.com/auth/drive.readonly'],
+    scopes: [GOOGLE_DRIVE_READONLY_SCOPE],
   });
   return {
     drive: google.drive({ version: 'v3', auth }),
@@ -240,7 +244,7 @@ export async function syncDH2UnitFolderToListing(input: {
   const files = (await listServiceAccountFolders(input.folderId)).folders;
   const photos = files
     .filter((f: any) => IMAGE_MIMES.has(f.mimeType))
-    .map((f: any) => f.thumbnailLink?.replace(/=s\d+$/, '=s1200') || `https://drive.google.com/uc?export=view&id=${f.id}`);
+    .map((f: any) => f.thumbnailLink?.replace(/=s\d+$/, '=s1200') || googleDriveExportViewUrl(f.id));
   const descFile = files.find((f: any) => /desc|info|spec|detail|readme/i.test(f.name) && DOC_MIMES.has(f.mimeType));
   const description = (descFile ? await readTextFile(drive, descFile.id, descFile.mimeType) : undefined)
     || `Verified DAMAC Hills 2 (${input.cluster}) residence — ${input.unitName}. Media indexed by Henry (MGR-11-1) from Google Drive.`;

@@ -3,6 +3,14 @@ import fs from 'fs';
 import path from 'path';
 import { SESSIONS_DIR, WEB_CACHE_DIR } from '../sessions/SessionManager.js';
 import { sanitizeClientId } from '../sessions/SessionLoginDetector.js';
+import {
+  PUPPETEER_DEFAULT_NAVIGATION_TIMEOUT_MS,
+  PUPPETEER_DEFAULT_TIMEOUT_MS,
+  PUPPETEER_LAUNCH_TIMEOUT_MS,
+  PUPPETEER_NAVIGATION_TIMEOUT_MS,
+  PUPPETEER_PROTOCOL_TIMEOUT_MS,
+} from './CreatingNewWhatsAppClient.constants.js';
+import { FLEET_MASTER_PHONE_DIGITS } from '../../../../fleet.constants.js';
 const { LocalAuth, Client } = pkg;
 
 /**
@@ -25,7 +33,7 @@ export async function CreatingNewWhatsAppClient(ClientID: any, retryCount = 0) {
 
   // CRITICAL FIX: Sanitize ClientID to remove invalid characters (+, spaces, etc.)
   // WhatsApp Web.js only allows: alphanumeric, underscores, hyphens
-  // Phone numbers like "+971505760056" need to become "971505760056"
+  // Phone numbers like "+971505760056" need to become FLEET_MASTER_PHONE_DIGITS
   const sanitizedClientID = sanitizeClientId(ClientID);
 
   console.log(`🔧 Creating WhatsApp client for: ${ClientID}${retryCount > 0 ? ` (Attempt ${retryCount + 1}/${MAX_RETRIES + 1})` : ''}`);
@@ -34,8 +42,8 @@ export async function CreatingNewWhatsAppClient(ClientID: any, retryCount = 0) {
     // Configure Puppeteer to use system Chrome or Chromium
     const puppeteerArgs: any = {
       headless: 'new',  // FIX: Use new headless mode (Chrome 112+) instead of boolean
-      timeout: 30000,  // 30 second timeout for browser launch
-      protocolTimeout: 180000,  // 180 second timeout for protocol commands
+      timeout: PUPPETEER_LAUNCH_TIMEOUT_MS,  // 30 second timeout for browser launch
+      protocolTimeout: PUPPETEER_PROTOCOL_TIMEOUT_MS,  // 180 second timeout for protocol commands
       dumpio: process.env.DEBUG_CHROME === 'true',  // Optional: Show Chrome stderr/stdout if DEBUG_CHROME=true
       args: [
         "--no-sandbox",
@@ -130,9 +138,9 @@ export async function CreatingNewWhatsAppClient(ClientID: any, retryCount = 0) {
       takeoverOnConflict: true,  // Take over if another instance detected
       bypassOnPrem: true,  // Bypass on-premise restrictions
       // NEW: Page load wait settings to prevent premature closure
-      waitForNavigation: { waitUntil: 'networkidle0', timeout: 90000 },  // Wait for network to be mostly idle
-      defaultNavigationTimeout: 120000,  // 60 second timeout for page navigation
-      defaultTimeout: 60000
+      waitForNavigation: { waitUntil: 'networkidle0', timeout: PUPPETEER_NAVIGATION_TIMEOUT_MS },  // Wait for network to be mostly idle
+      defaultNavigationTimeout: PUPPETEER_DEFAULT_NAVIGATION_TIMEOUT_MS,  // 60 second timeout for page navigation
+      defaultTimeout: PUPPETEER_DEFAULT_TIMEOUT_MS
     } as unknown as Record<string, any>);
 
     // Add comprehensive error handlers to catch Puppeteer/Protocol errors

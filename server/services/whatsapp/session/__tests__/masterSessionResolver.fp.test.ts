@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+import { FLEET_MASTER_DISK_SESSION_ID, FLEET_MASTER_PHONE_DIGITS, FLEET_MASTER_SESSION_ID } from '../../fleet.constants.js';
   classifyMasterSessionState,
   maskSessionIdForLog,
   resolveCanonicalMasterSessionId,
@@ -7,11 +8,11 @@ import {
 
 describe('masterSessionResolver.fp', () => {
   it('resolves ***0056 and session-master into session-971505760056', () => {
-    expect(resolveCanonicalMasterSessionId('***0056')).toBe('session-971505760056');
-    expect(resolveCanonicalMasterSessionId('session-master')).toBe('session-971505760056');
-    expect(resolveCanonicalMasterSessionId('master')).toBe('session-971505760056');
-    expect(resolveCanonicalMasterSessionId('971505760056')).toBe('session-971505760056');
-    expect(resolveCanonicalMasterSessionId('session-971505760056')).toBe('session-971505760056');
+    expect(resolveCanonicalMasterSessionId('***0056')).toBe(FLEET_MASTER_DISK_SESSION_ID);
+    expect(resolveCanonicalMasterSessionId(FLEET_MASTER_SESSION_ID)).toBe(FLEET_MASTER_DISK_SESSION_ID);
+    expect(resolveCanonicalMasterSessionId('master')).toBe(FLEET_MASTER_DISK_SESSION_ID);
+    expect(resolveCanonicalMasterSessionId(FLEET_MASTER_PHONE_DIGITS)).toBe(FLEET_MASTER_DISK_SESSION_ID);
+    expect(resolveCanonicalMasterSessionId(FLEET_MASTER_DISK_SESSION_ID)).toBe(FLEET_MASTER_DISK_SESSION_ID);
   });
 
   it('rejects truncated or malformed session identifiers like "ses"', () => {
@@ -20,7 +21,7 @@ describe('masterSessionResolver.fp', () => {
   });
 
   it('masks canonical session IDs per AEG-043-P', () => {
-    expect(maskSessionIdForLog('session-971505760056')).toBe('***0056');
+    expect(maskSessionIdForLog(FLEET_MASTER_DISK_SESSION_ID)).toBe('***0056');
   });
 
   it('classifies session states deterministically', () => {

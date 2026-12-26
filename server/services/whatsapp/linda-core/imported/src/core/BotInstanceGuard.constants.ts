@@ -1,0 +1,3 @@
+export const BOT_EPHEMERAL_PORT_BASE = 49152;
+export const BOT_EPHEMERAL_PORT_RANGE = 16384;
+export const BOT_LOOPBACK_HOST = '127.0.0.1';

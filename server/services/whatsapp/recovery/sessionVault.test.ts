@@ -10,22 +10,23 @@ import {
   computeNextRecoveryTier,
 } from './sessionVault.fp.js';
 import { SessionVaultService } from './sessionVault.service.js';
+import { FLEET_MASTER_DISK_SESSION_ID } from '../fleet.constants.js';
 
 describe('sessionVault.fp', () => {
   it('validates canonical sessionId and rejects path traversal', () => {
-    expect(validateSessionId('session-971505760056')).toBe(true);
+    expect(validateSessionId(FLEET_MASTER_DISK_SESSION_ID)).toBe(true);
     expect(validateSessionId('sim-1')).toBe(true);
     expect(validateSessionId('../etc/passwd')).toBe(false);
     expect(validateSessionId('session-abc')).toBe(false);
   });
 
   it('masks phone digits in sessionId per AEG-043-P', () => {
-    expect(maskSessionId('session-971505760056')).toBe('session-97150***0056');
+    expect(maskSessionId(FLEET_MASTER_DISK_SESSION_ID)).toBe('session-97150***0056');
     expect(maskSessionId('sim-1')).toBe('sim-1');
   });
 
   it('builds vault paths safely', () => {
-    const paths = buildVaultPaths('/vault', '/quarantine', 'session-971505760056');
+    const paths = buildVaultPaths('/vault', '/quarantine', FLEET_MASTER_DISK_SESSION_ID);
     expect(paths.goldenTar).toContain('golden.tar.gz');
     expect(paths.latestTar).toContain('latest.tar.gz');
     expect(() => buildVaultPaths('/vault', '/quarantine', '../../bad')).toThrow();

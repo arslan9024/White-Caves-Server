@@ -1,3 +1,4 @@
+import { FLEET_MASTER_PHONE_DIGITS } from '../fleet.constants.js';
 /**
  * simAccountStack.types.ts — Types for the Sovereign SIM Account Stack (LIFO).
  * AEG-042 (types slice, <350 lines) | AEG-043-P (masked phone identity)
@@ -17,7 +18,7 @@ export type SimAccountStatus =
   | 'RATE_LIMITED';
 
 export interface SimAccountNode {
-  /** Canonical phone-derived key (e.g. "971505760056" — never "sim-0") */
+  /** Canonical phone-derived key (e.g. FLEET_MASTER_PHONE_DIGITS — never "sim-0") */
   accountKey: string;
   /** Masked display ID (e.g. "***0056") */
   maskedPhone: string;

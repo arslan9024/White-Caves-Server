@@ -1,3 +1,4 @@
+import { FLEET_MASTER_SESSION_ID } from './fleet.constants.js';
 /**
  * sessionIdentityCodec.fp.ts — Pure FP identity normalizer for WhatsApp SIMs.
  * Normalizes any phone format (`050...`, `+97150...`, `97150...`), `simId`, or `session-master`
@@ -5,7 +6,7 @@
  * AEG-042 (<350 lines) | AEG-046 (Pure FP)
  */
 
-export const MASTER_CANONICAL_KEY = 'session-master' as const;
+export const MASTER_CANONICAL_KEY = FLEET_MASTER_SESSION_ID;
 export const MASTER_CLIENT_ID = 'master' as const;
 
 export interface CanonicalSessionIdentity {

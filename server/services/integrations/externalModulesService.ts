@@ -1,4 +1,5 @@
 import { AppError } from '../../middleware/errorHandler.js';
+import { EXTERNAL_MODULE_ROUTES } from './externalModulesService.constants.js';
 
 interface GatewayRequestOptions {
   method?: 'GET' | 'POST';
@@ -122,33 +123,33 @@ export const externalModulesService = {
   },
 
   async getHenryHealth() {
-    return probeHealth(getHenryBaseUrl(), ['/api/records/archive', '/health']);
+    return probeHealth(getHenryBaseUrl(), [EXTERNAL_MODULE_ROUTES.HENRY_ARCHIVE, EXTERNAL_MODULE_ROUTES.HENRY_HEALTH]);
   },
 
   async getHenryArchive() {
-    return requestJson(getHenryBaseUrl(), '/api/records/archive');
+    return requestJson(getHenryBaseUrl(), EXTERNAL_MODULE_ROUTES.HENRY_ARCHIVE);
   },
 
   async saveHenryArchive(entries: unknown[]) {
-    return requestJson(getHenryBaseUrl(), '/api/records/archive', {
+    return requestJson(getHenryBaseUrl(), EXTERNAL_MODULE_ROUTES.HENRY_ARCHIVE, {
       method: 'POST',
       body: entries,
     });
   },
 
   async getLindaModuleStatus() {
-    return requestJson(getLindaBaseUrl(), '/api/linda/status');
+    return requestJson(getLindaBaseUrl(), EXTERNAL_MODULE_ROUTES.LINDA_STATUS);
   },
 
   async sendWhatsAppMessage(to: string, message: string, mediaUrl?: string) {
-    return requestJson(getLindaBaseUrl(), '/api/send', {
+    return requestJson(getLindaBaseUrl(), EXTERNAL_MODULE_ROUTES.LINDA_SEND, {
       method: 'POST',
       body: { to, message, mediaUrl },
     });
   },
 
   async broadcastWhatsApp(numbers: string[], message: string) {
-    return requestJson(getLindaBaseUrl(), '/api/broadcast', {
+    return requestJson(getLindaBaseUrl(), EXTERNAL_MODULE_ROUTES.LINDA_BROADCAST, {
       method: 'POST',
       body: { numbers, message },
     });

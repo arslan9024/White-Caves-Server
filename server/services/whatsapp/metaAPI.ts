@@ -1,6 +1,7 @@
 export * from './metaAPITypes.js';
 export { createMetaAPIClient, sendTemplateMessage } from './metaAPIHelpers.js';
 import axios, { AxiosInstance, AxiosError } from 'axios';
+import { META_API_TIMEOUT_MS } from './metaAPI.constants.js';
 import type { MetaAPIConfig, SendMessagePayload, MessageResponse, MessageStatus, MediaUploadResponse, WebhookEvent } from './metaAPITypes.js';
 
 export class MetaAPIClient {
@@ -15,7 +16,7 @@ export class MetaAPIClient {
 
     this.config = {
       apiVersion: 'v17.0',
-      timeout: 30000,
+      timeout: META_API_TIMEOUT_MS,
       ...config,
     };
 

@@ -17,8 +17,9 @@ import {
   isDoublePrefixedSessionId,
   maskMsisdnAeg043p,
 } from './fleet/fleetCanonicalIndex.fp.js';
+import { FLEET_MASTER_DISK_SESSION_ID, FLEET_MASTER_PHONE_DIGITS, FLEET_MASTER_SESSION_ID } from './fleet.constants.js';
 
-export const MASTER_SESSION_ID = 'session-master' as const;
+export const MASTER_SESSION_ID = FLEET_MASTER_SESSION_ID;
 const DEFAULT_MASTER_DIGITS = SOVEREIGN_MASTER_DIGITS;
 const VALID_SESSION_ID_RE =
   /^(session-master|session-[0-9]{7,15}|session-sim-(0|[1-9]\d*)|sim-(0|[1-9]\d*)|session-(?!sim-)[a-z0-9_-]{4,40})$/;
@@ -136,8 +137,8 @@ export function normalizeSessionId(raw: string, masterDigits: string = getCanoni
 }
 
 /**
- * Normalizes any fleet disk session identifier ('session-master', '***0056',
- * '971505760056', 'session-971505760056') to its canonical disk folder ID ('session-971505760056').
+ * Normalizes any fleet disk session identifier (FLEET_MASTER_SESSION_ID, '***0056',
+ * FLEET_MASTER_PHONE_DIGITS, FLEET_MASTER_DISK_SESSION_ID) to its canonical disk folder ID (FLEET_MASTER_DISK_SESSION_ID).
  */
 export function normalizeFleetDiskSessionId(
   input: string,
@@ -202,7 +203,7 @@ export function stripDuplicateSessionPrefix(raw: string): string {
 
 /**
  * Canonicalizes `sim-0`, `session-sim-0`, `***0056`, `971505760056`, `master`, or `session-master`
- * to `'session-master'`. Strips duplicate `session-` prefixes first.
+ * to `FLEET_MASTER_SESSION_ID`. Strips duplicate `session-` prefixes first.
  */
 export function canonicalizeMasterSessionId(
   raw: string,

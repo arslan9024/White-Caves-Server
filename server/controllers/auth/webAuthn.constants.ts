@@ -1,0 +1,3 @@
+export const WEBAUTHN_TIMEOUT_MS = 60000;
+export const WEBAUTHN_CHALLENGE_TTL_MS = 5 * 60 * 1000;
+export const WEBAUTHN_PRUNE_INTERVAL_MS = 60 * 1000;

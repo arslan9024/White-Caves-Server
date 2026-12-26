@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
+import { FLEET_MASTER_PHONE_DIGITS } from '../fleet.constants.js';
   normalizePairingPhone,
   requestPairingCode,
   resetPairingRateLimitsForTest,
@@ -11,17 +12,17 @@ describe('pairingCodeProvider gates', () => {
   });
 
   it('normalizes phone format (strips +, spaces, dashes, and leading 00)', () => {
-    expect(normalizePairingPhone('+971 50 576 0056')).toBe('971505760056');
-    expect(normalizePairingPhone('00971-50-576-0056')).toBe('971505760056');
+    expect(normalizePairingPhone('+971 50 576 0056')).toBe(FLEET_MASTER_PHONE_DIGITS);
+    expect(normalizePairingPhone('00971-50-576-0056')).toBe(FLEET_MASTER_PHONE_DIGITS);
     expect(() => normalizePairingPhone('12345')).toThrow(/Phone format mismatch/);
   });
 
   it('rejects uninitialized or disconnected sessions', async () => {
-    await expect(requestPairingCode({}, '971505760056')).rejects.toThrow(/Session not initialized/);
+    await expect(requestPairingCode({}, FLEET_MASTER_PHONE_DIGITS)).rejects.toThrow(/Session not initialized/);
     await expect(
       requestPairingCode(
         { requestPairingCode: vi.fn(), getStatus: () => 'DISCONNECTED' },
-        '971505760056',
+        FLEET_MASTER_PHONE_DIGITS,
       ),
     ).rejects.toThrow(/Session not initialized/);
   });
@@ -33,10 +34,10 @@ describe('pairingCodeProvider gates', () => {
     };
 
     await requestPairingCode(engine, '+971 50 576 0056');
-    await requestPairingCode(engine, '971505760056');
-    await requestPairingCode(engine, '971505760056');
+    await requestPairingCode(engine, FLEET_MASTER_PHONE_DIGITS);
+    await requestPairingCode(engine, FLEET_MASTER_PHONE_DIGITS);
 
-    await expect(requestPairingCode(engine, '971505760056')).rejects.toThrow(
+    await expect(requestPairingCode(engine, FLEET_MASTER_PHONE_DIGITS)).rejects.toThrow(
       /WhatsApp rate limit/,
     );
     expect(engine.requestPairingCode).toHaveBeenCalledTimes(3);

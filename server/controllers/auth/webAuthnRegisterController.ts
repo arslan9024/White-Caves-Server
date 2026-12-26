@@ -6,6 +6,10 @@ import { prisma } from '../../database.js';
 import { sanitizeString } from '../../utils/sanitize.js';
 import logger from '../../utils/logger.js';
 import { isDatabaseUnavailableError } from './authCommon.js';
+import {
+  WEBAUTHN_CHALLENGE_TTL_MS,
+  WEBAUTHN_PRUNE_INTERVAL_MS,
+} from './webAuthn.constants.js';
 
 export interface InMemoryWebAuthnCred {
   userId: string;
@@ -27,7 +31,7 @@ export interface PendingChallenge {
   expiresAt: number;
 }
 export const pendingChallenges = new Map<string, PendingChallenge>();
-export const CHALLENGE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+export const CHALLENGE_TTL_MS = WEBAUTHN_CHALLENGE_TTL_MS;
 
 // Prune expired challenges periodically
 setInterval(() => {
@@ -35,7 +39,7 @@ setInterval(() => {
   for (const [key, c] of pendingChallenges) {
     if (c.expiresAt <= now) pendingChallenges.delete(key);
   }
-}, 60 * 1000).unref();
+}, WEBAUTHN_PRUNE_INTERVAL_MS).unref();
 
 export const generateChallenge = (): string => {
   return crypto.randomBytes(32).toString('base64url');

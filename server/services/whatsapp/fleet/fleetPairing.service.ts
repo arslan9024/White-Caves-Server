@@ -5,6 +5,7 @@
  */
 
 import { whatsAppFleetPersistenceService } from '../WhatsAppFleetPersistenceService.js';
+import { FLEET_MASTER_SESSION_ID } from '../fleet.constants.js';
 
 export interface PairingRequestResult {
   simId: string;
@@ -72,7 +73,7 @@ export class FleetPairingService {
 
     try {
       const code = await generateCode(simId);
-      if (simId === 'session-master' || simId.endsWith('0056')) {
+      if (simId === FLEET_MASTER_SESSION_ID || simId.endsWith('0056')) {
         this.masterPairingCode = code;
       }
       return {

@@ -16,6 +16,7 @@ import {
   type NormalizedWhatsAppChat,
   type NormalizedWhatsAppMessage,
 } from './whatsappMessageCodec.fp.js';
+import { FLEET_MASTER_PHONE_DIGITS } from './fleet.constants.js';
 
 export interface MasterSessionStatus {
   connectionState: 'CONNECTED' | 'QR_REQUIRED' | 'SYNCING' | 'DISCONNECTED';
@@ -44,7 +45,7 @@ export class MasterInboxBridgeService {
         typeof e.getClientId === 'function'
           ? String((e.getClientId as () => string)())
           : String(e.clientId ?? '');
-      return cid.includes('971505760056') || cid.includes('0505760056');
+      return cid.includes(FLEET_MASTER_PHONE_DIGITS) || cid.includes('0505760056');
     });
     return master0505 ?? connected[0] ?? engines[0];
   }

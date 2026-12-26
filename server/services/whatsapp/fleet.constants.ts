@@ -5,6 +5,8 @@
 export const FLEET_MASTER_SESSION_ID = 'session-master' as const;
 export const FLEET_MASTER_SIM_ALIAS = 'sim-0' as const;
 export const FLEET_MASTER_CLIENT_ID = 'master' as const;
+export const FLEET_MASTER_PHONE_DIGITS = '971505760056' as const;
+export const FLEET_MASTER_DISK_SESSION_ID = `session-${FLEET_MASTER_PHONE_DIGITS}` as const;
 
 export const FLEET_READY_STATUSES = new Set<string>(['READY', 'ONLINE', 'CONNECTED']);
 

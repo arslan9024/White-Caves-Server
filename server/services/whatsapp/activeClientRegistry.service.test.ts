@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { activeClientRegistry } from './activeClientRegistry.service';
+import { FLEET_MASTER_PHONE_DIGITS, FLEET_MASTER_SESSION_ID } from './fleet.constants.js';
 
 describe('activeClientRegistry', () => {
   afterEach(() => {
@@ -10,9 +11,9 @@ describe('activeClientRegistry', () => {
     const clientA = { id: 'A' };
     const clientB = { id: 'B' };
 
-    activeClientRegistry.register('0505760056', clientA, 'initializing', '971505760056');
+    activeClientRegistry.register('0505760056', clientA, 'initializing', FLEET_MASTER_PHONE_DIGITS);
     expect(() =>
-      activeClientRegistry.register('session-master', clientB, 'initializing', '971505760056'),
+      activeClientRegistry.register(FLEET_MASTER_SESSION_ID, clientB, 'initializing', FLEET_MASTER_PHONE_DIGITS),
     ).toThrow(/Duplicate WhatsApp Client blocked/);
   });
 
@@ -25,8 +26,8 @@ describe('activeClientRegistry', () => {
     };
 
     const [res1, res2] = await Promise.all([
-      activeClientRegistry.coalesceBoot('session-master', factory, '971505760056'),
-      activeClientRegistry.coalesceBoot('971505760056', factory, '971505760056'),
+      activeClientRegistry.coalesceBoot(FLEET_MASTER_SESSION_ID, factory, FLEET_MASTER_PHONE_DIGITS),
+      activeClientRegistry.coalesceBoot(FLEET_MASTER_PHONE_DIGITS, factory, FLEET_MASTER_PHONE_DIGITS),
     ]);
 
     expect(bootCount).toBe(1);

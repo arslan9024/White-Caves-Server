@@ -6,6 +6,10 @@
  */
 
 import { execFile } from 'node:child_process';
+import {
+  CHROME_REAPER_KILL_TIMEOUT_MS,
+  CHROME_REAPER_QUERY_TIMEOUT_MS,
+} from './windowsChromeReaper.constants.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
@@ -60,7 +64,7 @@ export class WindowsChromeReaperService {
       const { stdout } = await this.execFileFn(
         'powershell.exe',
         ['-NoProfile', '-NonInteractive', '-Command', psScript],
-        { timeout: 5000 },
+        { timeout: CHROME_REAPER_QUERY_TIMEOUT_MS },
       );
       return stdout
         .split(/\r?\n/)
@@ -82,11 +86,11 @@ export class WindowsChromeReaperService {
       await this.execFileFn(
         'powershell.exe',
         ['-NoProfile', '-NonInteractive', '-Command', `Stop-Process -Id ${pid} -Force -ErrorAction Stop`],
-        { timeout: 4000 },
+        { timeout: CHROME_REAPER_KILL_TIMEOUT_MS },
       );
     } catch {
       try {
-        await this.execFileFn('taskkill', ['/F', '/T', '/PID', String(pid)], { timeout: 4000 });
+        await this.execFileFn('taskkill', ['/F', '/T', '/PID', String(pid)], { timeout: CHROME_REAPER_KILL_TIMEOUT_MS });
       } catch {
         // Process may have already exited
       }

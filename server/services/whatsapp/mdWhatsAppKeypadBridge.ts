@@ -3,12 +3,13 @@ import { routeMdAgentOrKeypadCommand } from './mdWhatsAppAgentRouter.js';
 import { handleCampaignCommand } from './mdCampaignCommands.js';
 import { handleMdPairingRequest, handleMdAddAccountRequest, normalizeMdPhoneDigits } from './mdWhatsAppPairingHandler.js';
 import { lindaMultiSimPool } from './LindaMultiSimPoolService.js';
+import { FLEET_MASTER_PHONE_DIGITS } from './fleet.constants.js';
 
 const MD_AUTHORIZED_DIGITS = new Set([
-  '971505760056',
+  FLEET_MASTER_PHONE_DIGITS,
   '971589969886',
   '971503869886',
-  '971505760056',
+  FLEET_MASTER_PHONE_DIGITS,
   '971553633595',
   '971563616136',
 ]);

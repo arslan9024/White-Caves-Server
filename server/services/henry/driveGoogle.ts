@@ -1,6 +1,7 @@
 import { google, type drive_v3 } from 'googleapis';
 import { AppError } from '../../middleware/errorHandler.js';
 import { maxSourceBytes } from './documentVault.js';
+import { DRIVE_GOOGLE_TIMEOUT_MS, DRIVE_PAGE_SIZE } from './driveGoogle.constants.js';
 
 export const driveFolderMime = 'application/vnd.google-apps.folder';
 export const driveShortcutMime = 'application/vnd.google-apps.shortcut';
@@ -27,27 +28,27 @@ export class DriveGoogle {
     this.api = google.drive({ version: 'v3', auth });
   }
   async identity(): Promise<string> {
-    const response = await this.api.about.get({ fields: 'user(permissionId,emailAddress)' }, { timeout: 15000, retry: false });
+    const response = await this.api.about.get({ fields: 'user(permissionId,emailAddress)' }, { timeout: DRIVE_GOOGLE_TIMEOUT_MS, retry: false });
     const user = response.data.user;
     if (!user?.permissionId) throw new AppError('Drive account identity unavailable', 502);
     // Kept inside the encrypted connection payload only.
     return JSON.stringify({ id: user.permissionId, label: user.emailAddress || 'Connected Google account' });
   }
   async metadata(id: string): Promise<DriveFile> {
-    return (await this.api.files.get({ fileId: id, fields, supportsAllDrives: true }, { timeout: 15000, retry: false })).data;
+    return (await this.api.files.get({ fileId: id, fields, supportsAllDrives: true }, { timeout: DRIVE_GOOGLE_TIMEOUT_MS, retry: false })).data;
   }
   async children(id: string, pageToken?: string): Promise<{ files: DriveFile[]; next?: string; incomplete: boolean }> {
     const response = await this.api.files.list({
       q: `'${id}' in parents and trashed = false`, fields: `nextPageToken,incompleteSearch,files(${fields})`,
-      pageSize: 50, pageToken, supportsAllDrives: true, includeItemsFromAllDrives: true,
-    }, { timeout: 15000, retry: false });
+      pageSize: DRIVE_PAGE_SIZE, pageToken, supportsAllDrives: true, includeItemsFromAllDrives: true,
+    }, { timeout: DRIVE_GOOGLE_TIMEOUT_MS, retry: false });
     return { files: response.data.files || [], next: response.data.nextPageToken || undefined,
       incomplete: response.data.incompleteSearch === true };
   }
   async content(id: string, mime: string): Promise<Buffer> {
     if (!driveMimes.includes(mime)) throw new AppError('Only existing PDF, PNG and JPEG originals are supported; native Google documents are not exported', 415);
     const response = await this.api.files.get({ fileId: id, alt: 'media', supportsAllDrives: true },
-      { responseType: 'stream', timeout: 15000, retry: false });
+      { responseType: 'stream', timeout: DRIVE_GOOGLE_TIMEOUT_MS, retry: false });
     const chunks: Buffer[] = [];
     let length = 0;
     for await (const chunk of response.data) {

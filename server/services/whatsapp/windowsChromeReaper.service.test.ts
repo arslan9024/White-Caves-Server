@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { WindowsChromeReaperService } from './windowsChromeReaper.service';
+import { FLEET_MASTER_DISK_SESSION_ID, FLEET_MASTER_SESSION_ID } from './fleet.constants.js';
 
 describe('WindowsChromeReaperService', () => {
   it('finds scoped chrome.exe PIDs via PowerShell and kills them', async () => {
@@ -13,7 +14,7 @@ describe('WindowsChromeReaperService', () => {
       platform: 'win32',
     });
 
-    const result = await reaper.reapAndUnlock('session-master');
+    const result = await reaper.reapAndUnlock(FLEET_MASTER_SESSION_ID);
     expect(result.killedPids).toEqual([4120, 4188]);
     expect(result.unlocked).toBe(true);
     expect(execFileFn).toHaveBeenCalledTimes(3);
@@ -31,7 +32,7 @@ describe('WindowsChromeReaperService', () => {
       platform: 'win32',
     });
 
-    const result = await reaper.reapAndUnlock('session-971505760056');
+    const result = await reaper.reapAndUnlock(FLEET_MASTER_DISK_SESSION_ID);
     expect(result.killedPids).toEqual([9001]);
     expect(result.unlocked).toBe(true);
     expect(execFileFn).toHaveBeenNthCalledWith(

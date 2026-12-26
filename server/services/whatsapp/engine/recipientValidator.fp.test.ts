@@ -1,10 +1,11 @@
 import { describe, it, expect, vi } from 'vitest';
 import { normalizePhoneDigits, validateWhatsAppRecipient } from './recipientValidator.fp.js';
+import { FLEET_MASTER_PHONE_DIGITS } from '../fleet.constants.js';
 
 describe('recipientValidator.fp (Point 53)', () => {
   it('normalizes UAE local 05x numbers to 9715x', () => {
-    expect(normalizePhoneDigits('050 576 0056')).toBe('971505760056');
-    expect(normalizePhoneDigits('+971-50-576-0056')).toBe('971505760056');
+    expect(normalizePhoneDigits('050 576 0056')).toBe(FLEET_MASTER_PHONE_DIGITS);
+    expect(normalizePhoneDigits('+971-50-576-0056')).toBe(FLEET_MASTER_PHONE_DIGITS);
   });
 
   it('rejects unregistered numbers when getNumberId returns null', async () => {

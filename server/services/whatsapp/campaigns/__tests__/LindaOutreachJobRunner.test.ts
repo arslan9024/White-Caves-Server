@@ -4,6 +4,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { VaultSnapshotRestoreService } from '../../session/vaultSnapshotRestore.service.js';
 import { LindaOutreachJobRunner } from '../LindaOutreachJobRunner.js';
+import { FLEET_MASTER_DISK_SESSION_ID, FLEET_MASTER_SESSION_ID } from '../../fleet.constants.js';
 
 const tempDirs: string[] = [];
 
@@ -30,7 +31,7 @@ describe('LindaOutreachJobRunner', () => {
   it('enforces single-flight auto-reconnect mutex for concurrent ***0056 calls', async () => {
     const { vaultBaseDir, sessionsBaseDir } = makeTempEnv();
     const vault = new VaultSnapshotRestoreService(vaultBaseDir, sessionsBaseDir);
-    vault.seedWarmupSnapshot('session-971505760056', Buffer.from('auth-payload'));
+    vault.seedWarmupSnapshot(FLEET_MASTER_DISK_SESSION_ID, Buffer.from('auth-payload'));
 
     const connectSession = vi.fn(async () => {
       await new Promise((r) => setTimeout(r, 25));
@@ -46,11 +47,11 @@ describe('LindaOutreachJobRunner', () => {
     const activeTime = new Date('2026-12-17T06:00:00.000Z'); // 10:00 GST
     const [r1, r2] = await Promise.all([
       runner.ensureMasterConnected('***0056', activeTime),
-      runner.ensureMasterConnected('session-master', activeTime),
+      runner.ensureMasterConnected(FLEET_MASTER_SESSION_ID, activeTime),
     ]);
 
     expect(connectSession).toHaveBeenCalledTimes(1);
-    expect(r1.canonicalSessionId).toBe('session-971505760056');
+    expect(r1.canonicalSessionId).toBe(FLEET_MASTER_DISK_SESSION_ID);
     expect(r2.maskedId).toBe('***0056');
     expect(r1.state).toBe('READY');
   });

@@ -46,6 +46,7 @@ import { createWhatsappFleetLifecycleRouter } from './whatsappFleetLifecycle.rou
 import { whatsAppFleetPersistenceService } from '../services/whatsapp/WhatsAppFleetPersistenceService.js';
 import { toE164Digits } from './whatsappFleetPair.fp.js';
 import { createLogger } from '../utils/logger.js';
+import { FLEET_MASTER_SESSION_ID } from '../services/whatsapp/fleet.constants.js';
 
 const log = createLogger('WhatsappFleetPair');
 const MASTER_SIM_HOURLY_LIMIT = 40;
@@ -137,7 +138,7 @@ export function createWhatsappFleetPairRouter(
       toE164Digits(rawBodyDigits.length >= 8 ? rawBodyDigits : undefined) ||
       toE164Digits(matchedAccount?.phoneNumber) ||
       (simIndex === SOVEREIGN_MASTER_SIM_INDEX ||
-      rawSimId === 'session-master' ||
+      rawSimId === FLEET_MASTER_SESSION_ID ||
       (masterDigits.length >= 4 && rawSimId.endsWith(masterDigits.slice(-4)))
         ? toE164Digits(masterDigits)
         : undefined);

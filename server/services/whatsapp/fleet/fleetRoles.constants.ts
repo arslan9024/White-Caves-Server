@@ -13,6 +13,7 @@ import type {
   NinaFeatureCatalogItem,
   NinaFeaturePermissions,
 } from './fleetRoles.types.js';
+import { FLEET_MASTER_DISK_SESSION_ID, FLEET_MASTER_PHONE_DIGITS, FLEET_MASTER_SESSION_ID } from '../fleet.constants.js';
 
 export const FLEET_SIM_ROLE_TIERS: readonly FleetSimRoleTier[] = [
   'SOVEREIGN_MASTER',
@@ -92,8 +93,8 @@ export const NINA_FEATURE_CATALOG: readonly NinaFeatureCatalogItem[] = [
 
 export const SOVEREIGN_MASTER_SIM_INDEX = 0 as const;
 export const SOVEREIGN_MASTER_SIM_ID = 'sim-0' as const;
-export const SOVEREIGN_MASTER_SESSION_ID = 'session-971505760056' as const;
-export const SOVEREIGN_MASTER_DIGITS = '971505760056' as const;
+export const SOVEREIGN_MASTER_SESSION_ID = FLEET_MASTER_SESSION_ID;
+export const SOVEREIGN_MASTER_DIGITS = FLEET_MASTER_PHONE_DIGITS;
 export const SOVEREIGN_MASTER_PHONE_E164 = '+971505760056' as const;
 export const SOVEREIGN_MASTER_DISPLAY_NAME = 'Primary Master Closer — Arslan Malik (MD)' as const;
 export const SOVEREIGN_MASTER_LOCKED_REASON = 'SOVEREIGN_MASTER_PERMANENT_LOCK' as const;
@@ -122,13 +123,13 @@ export const DUPLICATE_SIM03_REPLACEMENT_SESSION = 'session-971505110636' as con
 
 export const MASTER_ALIASES_LOWER = new Set<string>([
   'master',
-  'session-master',
+  FLEET_MASTER_SESSION_ID,
   'primary',
   'session-primary',
   'sim-0',
   'sim-01-master',
-  'session-971505760056',
-  '971505760056',
+  FLEET_MASTER_DISK_SESSION_ID,
+  FLEET_MASTER_PHONE_DIGITS,
   '+971505760056',
   '***0056',
   'session-***0056',

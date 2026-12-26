@@ -10,7 +10,7 @@ import path from 'node:path';
 import { createLogger } from '../../utils/logger.js';
 import { FleetMasterBrowserLauncher } from './FleetMasterBrowserLauncher.js';
 import { MASTER_SESSION_ID, maskSessionIdForLog, normalizeFleetDiskSessionId } from './sessionIdCodec.fp.js';
-import { cleanStaleChromiumLocks } from './chromiumLockHygiene.fp.js';
+import { cleanStaleChromiumLocks } from './chromiumLockHygiene.service.js';
 import { scrubStaleSessionLocks } from './winLockScrubber.service.js';
 import {
   captureAtomicVaultSnapshot,
@@ -23,6 +23,7 @@ import {
   recordPairAttempt,
   recordPairingCooldown429,
 } from './pairingCooldown.fp.js';
+import { FLEET_MASTER_PHONE_DIGITS, FLEET_MASTER_SESSION_ID } from './fleet.constants.js';
 
 const log = createLogger('FleetMasterRecoveryService');
 
@@ -45,8 +46,8 @@ export function canonicalizeMasterTarget(simIdOrPhone: string): string {
     !raw ||
     raw === 'master' ||
     raw === 'sim-0' ||
-    raw === 'session-master' ||
-    digits === '971505760056' ||
+    raw === FLEET_MASTER_SESSION_ID ||
+    digits === FLEET_MASTER_PHONE_DIGITS ||
     digits === '0056'
   ) {
     return MASTER_SESSION_ID;

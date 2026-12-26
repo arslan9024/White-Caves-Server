@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { discoverDiskSessions } from './fleetDiscovery.service.js';
 import { cleanScopedLocks, matchScopedChromePids } from './fleetLockHygieneIo.service.js';
 import {
+import { FLEET_MASTER_SESSION_ID } from './fleet.constants.js';
   archiveToRetiredVault,
   pruneRetiredVault,
   snapshotSessionVault,
@@ -31,7 +32,7 @@ describe('diskFleetEngine (4-function disk persistence)', () => {
   it('discoverDiskSessions sorts session-master first and ignores .retired', () => {
     const root = makeTempDir('fleet-disc-');
     fs.mkdirSync(path.join(root, 'session-worker-b'));
-    fs.mkdirSync(path.join(root, 'session-master'));
+    fs.mkdirSync(path.join(root, FLEET_MASTER_SESSION_ID));
     fs.mkdirSync(path.join(root, 'session-worker-a'));
     fs.mkdirSync(path.join(root, '.retired-old'));
 

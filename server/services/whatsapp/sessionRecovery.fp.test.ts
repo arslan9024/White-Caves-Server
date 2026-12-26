@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
+import { FLEET_MASTER_DISK_SESSION_ID } from './fleet.constants.js';
   computeExponentialBackoffMs,
   computeStaggeredBootDelayMs,
   identifyStaleChromiumLocks,
@@ -175,9 +176,9 @@ describe('sessionRecovery.service', () => {
 
   it('normalizes tar extraction root to canonicalAuthSessionId and masks phone numbers', () => {
     const authRoot = createTempDir('wa-tar-');
-    const extracted = path.join(authRoot, 'session-971505760056');
+    const extracted = path.join(authRoot, FLEET_MASTER_DISK_SESSION_ID);
     createValidSessionTree(extracted);
-    const res = normalizeTarExtractionRoot(authRoot, 'session-sim-0', ['session-971505760056']);
+    const res = normalizeTarExtractionRoot(authRoot, 'session-sim-0', [FLEET_MASTER_DISK_SESSION_ID]);
     expect(res.aligned).toBe(true);
     expect(fs.existsSync(path.join(authRoot, 'session-sim-0', 'Default'))).toBe(true);
     expect(maskPhoneNumber('+971505760056')).toBe('***0056');

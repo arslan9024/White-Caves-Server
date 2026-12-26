@@ -1,3 +1,4 @@
+import { BOT_HEALTH_CHECK_INTERVAL_MS } from './BotBootstrap.constants.js';
 /**
  * ====================================================================
  * BOT BOOTSTRAP SUBSYSTEMS (Extracted from index.js — Single Purpose Law)
@@ -136,7 +137,7 @@ export async function initResilienceAndAnalyticsManagers({ logBot, terminalHealt
   const accountConnectionMonitor = new AccountConnectionMonitor({
     unifiedAccountManager: null,
     terminalDashboard: terminalHealthDashboard,
-    healthCheckInterval: 30000,
+    healthCheckInterval: BOT_HEALTH_CHECK_INTERVAL_MS,
   });
   logBot('✅ Phase 29c: Connection Monitor initialized (30s health checks)', 'success');
   services.register('accountConnectionMonitor', accountConnectionMonitor);

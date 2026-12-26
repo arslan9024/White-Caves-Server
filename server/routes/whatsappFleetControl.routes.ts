@@ -36,18 +36,21 @@ import { simRateLimitStoreService } from '../services/whatsapp/guards/simRateLim
 import { fleetReconnectService } from '../services/whatsapp/reconnect/fleetReconnect.service.js';
 import { unifiedSessionVaultService } from '../services/whatsapp/vault/sessionVault.service.js';
 import whatsappFleetMasterRouter from './whatsappFleetMaster.routes.js';
+import { whatsappFleetRouter } from './whatsappFleet.routes.js';
 import whatsappFleetSimsRouter from './whatsappFleetSims.routes.js';
 import { createWhatsAppFleetRolesRouter } from './whatsappFleetRoles.routes.js';
 import { createWhatsappFleetPairRouter } from './whatsappFleetPair.routes.js';
 import { requireRole } from '../middleware/auth.js';
 import { requireClassification } from '../middleware/classificationGuard.js';
 import { defaultClassificationHeader } from '../middleware/defaultClassificationHeader.js';
+import { FLEET_MASTER_SESSION_ID } from '../services/whatsapp/fleet.constants.js';
 
 const router = Router();
 // AEG-044 & AEG-051: Emit INTERNAL header, enforce 401/403 RBAC, then verify classification clearance BEFORE all sub-routers
 router.use(defaultClassificationHeader);
 router.use(requireRole('owner', 'admin'));
 router.use(requireClassification('INTERNAL'));
+router.use('/', whatsappFleetRouter);
 router.use('/master', whatsappFleetMasterRouter);
 router.use('/sims', whatsappFleetSimsRouter);
 // Mount Fleet Roles & Presets router BEFORE /:simId parameterized routes
@@ -92,7 +95,7 @@ router.get('/health', async (req: Request, res: Response) => {
   const masterEntry = entries.find((e) => e.simId === 'sim-0');
   let threeWayVerified = false;
   if (masterEntry) {
-    const client = (lindaMultiSimPool as unknown as { getClient?: (id: string) => { getState: () => Promise<string | null> } | undefined }).getClient?.('session-master');
+    const client = (lindaMultiSimPool as unknown as { getClient?: (id: string) => { getState: () => Promise<string | null> } | undefined }).getClient?.(FLEET_MASTER_SESSION_ID);
     const liveState = await probeLiveSocketStateWithTimeout(
       client ? () => client.getState() : null,
     );

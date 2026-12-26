@@ -1,3 +1,4 @@
+import { FLEET_MASTER_PHONE_DIGITS, FLEET_MASTER_SESSION_ID } from '../fleet.constants.js';
 /**
  * masterSessionResolver.fp.ts
  * Pure FP module (AEG-046) for resolving masked/alias WhatsApp session identifiers
@@ -5,7 +6,7 @@
  * Standard: AEGIS Single Purpose File Law (< 350 lines, AEG-042).
  */
 
-export const DEFAULT_MASTER_DIGITS = '971505760056';
+export const DEFAULT_MASTER_DIGITS = FLEET_MASTER_PHONE_DIGITS;
 export const CANONICAL_SESSION_REGEX = /^session-\d{7,15}$/;
 
 export type MasterSessionState =
@@ -40,7 +41,7 @@ export function resolveCanonicalMasterSessionId(
   const lower = trimmed.toLowerCase();
   if (
     lower === 'master' ||
-    lower === 'session-master' ||
+    lower === FLEET_MASTER_SESSION_ID ||
     lower === '***0056' ||
     lower === 'session-***0056'
   ) {

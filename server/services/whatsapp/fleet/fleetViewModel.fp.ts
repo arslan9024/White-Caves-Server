@@ -12,6 +12,7 @@ import {
 } from './fleetDispatchMode.fp.js';
 import { SimAccountStack } from './simAccountStack.class.js';
 import type { SimAccountStackEntry, SimAccountStatus } from './simAccountStack.types.js';
+import { FLEET_MASTER_SESSION_ID } from '../fleet.constants.js';
 
 export type FleetBadgeTone = 'emerald' | 'sky' | 'amber' | 'rose' | 'indigo' | 'slate';
 
@@ -79,7 +80,7 @@ export function isPrimaryMasterSim(entry: {
     entry.role?.toUpperCase() === 'MASTER' ||
     entry.tier?.toUpperCase() === 'PRIMARY_MASTER' ||
     entry.simId.endsWith('0056') ||
-    entry.simId === 'session-master' ||
+    entry.simId === FLEET_MASTER_SESSION_ID ||
     entry.simId === 'master'
   );
 }

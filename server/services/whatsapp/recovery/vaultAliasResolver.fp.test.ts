@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { resolveVaultKeyForSim } from './vaultAliasResolver.fp.js';
+import { FLEET_MASTER_DISK_SESSION_ID, FLEET_MASTER_PHONE_DIGITS } from '../fleet.constants.js';
 
 const BACKUPS = [
   '971505110636',
-  '971505760056',
+  FLEET_MASTER_PHONE_DIGITS,
   '971559156636',
   '971563616136',
   '971589969886',
@@ -17,15 +18,15 @@ describe('vaultAliasResolver.fp', () => {
       maskedMsisdn: '***0056',
       availableBackupKeys: BACKUPS,
     });
-    expect(res).toEqual({ resolvedKey: '971505760056', strategy: 'UNIQUE_SUFFIX' });
+    expect(res).toEqual({ resolvedKey: FLEET_MASTER_PHONE_DIGITS, strategy: 'UNIQUE_SUFFIX' });
   });
 
   it('resolves exact session-971505760056 match via EXACT', () => {
     const res = resolveVaultKeyForSim({
-      simId: 'session-971505760056',
+      simId: FLEET_MASTER_DISK_SESSION_ID,
       availableBackupKeys: BACKUPS,
     });
-    expect(res).toEqual({ resolvedKey: '971505760056', strategy: 'EXACT' });
+    expect(res).toEqual({ resolvedKey: FLEET_MASTER_PHONE_DIGITS, strategy: 'EXACT' });
   });
 
   it('resolves +971589969886 via DIGITS', () => {
@@ -41,7 +42,7 @@ describe('vaultAliasResolver.fp', () => {
     const res = resolveVaultKeyForSim({
       simId: 'sim-ambiguous',
       maskedMsisdn: '***0056',
-      availableBackupKeys: ['971505760056', '971555760056'],
+      availableBackupKeys: [FLEET_MASTER_PHONE_DIGITS, '971555760056'],
     });
     expect(res).toEqual({ resolvedKey: null, strategy: 'NONE' });
   });

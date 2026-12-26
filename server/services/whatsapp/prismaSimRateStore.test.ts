@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { PrismaSimRateStore } from './prismaSimRateStore';
 import { SimRateGovernorService } from './simRateGovernor.service';
+import { FLEET_MASTER_PHONE_DIGITS } from './fleet.constants.js';
 
 describe('PrismaSimRateStore & SimRateGovernorService persistence', () => {
   beforeEach(() => {
@@ -48,6 +49,6 @@ describe('PrismaSimRateStore & SimRateGovernorService persistence', () => {
     expect(result.completed).toBe(false);
     expect(result.bubblesSent).toBe(0);
     expect(result.reason).toContain('MASTER_COLD_CAMPAIGN_BLOCKED');
-    expect(result.reason).not.toContain('971505760056');
+    expect(result.reason).not.toContain(FLEET_MASTER_PHONE_DIGITS);
   }, 15_000);
 });

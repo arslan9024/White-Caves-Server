@@ -1,4 +1,8 @@
 import { createRequire } from 'node:module';
+import {
+  LINKING_INITIAL_DELAY_MS,
+  LINKING_MAX_DELAY_MS,
+} from './EnhancedWhatsAppDeviceLinkingSystem.constants.js';
 const loadModule = createRequire(import.meta.url);
 /**
  * ====================================================================
@@ -48,8 +52,8 @@ class EnhancedWhatsAppDeviceLinkingSystem {
     this.qrTimeout = 60000; // 60 seconds
     this.retryConfig = {
       maxAttempts: 5,
-      initialDelay: 3000,
-      maxDelay: 30000,
+      initialDelay: LINKING_INITIAL_DELAY_MS,
+      maxDelay: LINKING_MAX_DELAY_MS,
       backoffMultiplier: 1.5,
     };
   }
