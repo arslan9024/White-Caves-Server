@@ -289,10 +289,24 @@ export class PairingHandshakeService {
         });
     };
 
+    let authFallbackTimer: ReturnType<typeof setTimeout> | null = null;
     client.on('authenticated', () => {
-      this.emitStage(canonicalSimId, 'AUTHENTICATED_SYNCING', digits, emitSocket);
+      this.emitStage(canonicalSimId, 'AUTHENTICATED_SYNCING', digits, emitSocket, {
+        message: 'Authenticated — logging in to WhatsApp Web…',
+      });
+      if (!authFallbackTimer) {
+        authFallbackTimer = setTimeout(() => {
+          void onAuthenticatedOrReady();
+        }, 15_000);
+      }
     });
-    client.on('ready', onAuthenticatedOrReady);
+    client.on('ready', () => {
+      if (authFallbackTimer) {
+        clearTimeout(authFallbackTimer);
+        authFallbackTimer = null;
+      }
+      void onAuthenticatedOrReady();
+    });
 
     try {
       const result = await runSingleAttemptPair({
