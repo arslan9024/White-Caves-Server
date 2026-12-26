@@ -169,10 +169,16 @@ export async function initializeWhatsAppClient(
   onClientCreated?.(client);
   setupListeners(client);
 
-  const isMaster = config.clientId === 'master' || config.clientId === MASTER_SESSION_KEY;
+  const isMaster =
+    config.clientId === 'master' ||
+    config.clientId === 'sim-0' ||
+    config.clientId === MASTER_SESSION_KEY;
   const queueSimId = isMaster ? MASTER_SESSION_KEY : config.clientId;
+  console.log(`[WhatsAppEngine:${maskedClientId}] Enqueueing client.initialize() (isMaster=${isMaster}, queueSimId=${queueSimId})`);
   await simHydrationQueueService.enqueue(queueSimId, isMaster ? 0 : 1, async () => {
+    console.log(`[WhatsAppEngine:${maskedClientId}] Starting client.initialize()...`);
     await client.initialize();
+    console.log(`[WhatsAppEngine:${maskedClientId}] client.initialize() resolved!`);
     if (isMaster) {
       simHydrationQueueService.markMasterReady();
     }

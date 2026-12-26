@@ -230,7 +230,9 @@ export async function ensureLindaWorkerRunning(): Promise<void> {
   ensurePromise = (async () => {
     const existing = await checkWorkerHealth();
     if (existing) {
-      if (existing.cwd && path.resolve(existing.cwd) !== path.resolve(process.cwd())) {
+      const normalizeCwd = (p: string) =>
+        process.platform === 'win32' ? path.resolve(p).toLowerCase() : path.resolve(p);
+      if (existing.cwd && normalizeCwd(existing.cwd) !== normalizeCwd(process.cwd())) {
         throw new Error(
           `WhatsApp worker on :${getLindaWorkerPort()} belongs to ${existing.cwd} (expected ${process.cwd()})`
         );

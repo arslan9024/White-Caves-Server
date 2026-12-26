@@ -22,7 +22,7 @@ import { FLEET_MASTER_DISK_SESSION_ID, FLEET_MASTER_PHONE_DIGITS, FLEET_MASTER_S
 export const MASTER_SESSION_ID = FLEET_MASTER_SESSION_ID;
 const DEFAULT_MASTER_DIGITS = SOVEREIGN_MASTER_DIGITS;
 const VALID_SESSION_ID_RE =
-  /^(session-master|session-[0-9]{7,15}|session-sim-(0|[1-9]\d*)|sim-(0|[1-9]\d*)|session-(?!sim-)[a-z0-9_-]{4,40})$/;
+  /^(session-master|session-[0-9]{7,15}|[0-9]{7,15}|session-sim-(0|[1-9]\d*)|sim-(0|[1-9]\d*)|session-(?!sim-)[a-z0-9_-]{4,40})$/;
 const ANY_SIM_PREFIX_RE = /^(?:session-)?sim-/i;
 
 export function getCanonicalMasterDigits(): string {
