@@ -256,7 +256,7 @@ export class PairingHandshakeService {
       this.cachedResults.set(canonicalSimId, readyPayload);
       this.cachedResults.set(simId, readyPayload);
       emitSocket?.('whatsapp:fleet:pairing', readyPayload);
-      void lindaMultiSimPool.reconnectAccount?.(canonicalSimId).catch(() => undefined);
+      void lindaMultiSimPool.connectAccount(canonicalSimId).catch(() => undefined);
 
       // Release temporary Chromium LocalAuth lock, create .tar.gz + .sha256, and register policy
       void this.teardownService

@@ -70,7 +70,7 @@ export async function reconcileMasterSessionOnBoot(): Promise<ReconcileSessionRe
   const hydrated = await whatsAppFleetPersistenceService
     .hydrateSessionMetadata(FLEET_MASTER_SESSION_ID)
     .catch(() => null);
-  const deviceLinked = Boolean(hydrated?.deviceLinked || hydrated?.status === 'READY');
+  const deviceLinked = Boolean(hydrated?.pairedAt || hydrated?.state === 'READY');
   const retryAfterUntil: number | null = null;
 
   if (retryAfterUntil !== null && retryAfterUntil > Date.now() && !deviceLinked) {
