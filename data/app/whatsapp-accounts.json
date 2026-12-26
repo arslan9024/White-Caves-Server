@@ -4,7 +4,7 @@
       "id": "sim-0",
       "simIndex": 0,
       "sessionId": "sim-0",
-      "displayName": "971505760056",
+      "displayName": "***0056",
       "phoneNumber": "971505760056",
       "role": "master",
       "simTier": "PRIMARY_MASTER_CLOSER",
@@ -104,6 +104,6 @@
   "masterAccount": "sim-0",
   "totalAccounts": 10,
   "policy": "Multi-Role White Caves WhatsApp Pool (Master / Employee / Servant / Hunter)",
-  "lastUpdated": "2026-12-26T09:51:27.625Z",
+  "lastUpdated": "2026-12-26T11:26:07.263Z",
   "version": "3.1.0"
 }
