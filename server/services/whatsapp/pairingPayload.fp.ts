@@ -1,9 +1,13 @@
-// server/services/whatsapp/pairingPayload.fp.ts (< 350 lines | AEG-042, AEG-043-P, AEG-046)
+// 1.1.8.1.1.1419.1 — server/services/whatsapp/pairingPayload.fp.ts (< 350 lines | AEG-042, AEG-043-P, AEG-046)
+import { FLEET_ROLE_POOL_SEQUENCE_INDEX } from './fleet/fleetRoles.constants.js';
 
 export type PairingMethod = 'code' | 'qr';
+export type FleetRolePool = 'MASTER' | 'HUNTER' | 'EMPLOYEE';
 
 export interface PairingRequestInput {
   readonly simId: string;
+  readonly rolePool?: string;
+  readonly role?: string;
   readonly phone?: string;
   readonly phoneNumber?: string;
   readonly method?: string;
@@ -12,6 +16,8 @@ export interface PairingRequestInput {
 
 export interface NormalizedPairingRequest {
   readonly simId: string;
+  readonly rolePool: FleetRolePool;
+  readonly rolePoolSequenceIndex: string;
   readonly digits: string;
   readonly method: PairingMethod;
   readonly forceFreshPair: boolean;
@@ -59,6 +65,20 @@ export function validatePairingPayload(
     };
   }
 
+  const rawRole = String(input.rolePool ?? input.role ?? '').trim().toUpperCase();
+  if (rawRole !== 'MASTER' && rawRole !== 'HUNTER' && rawRole !== 'EMPLOYEE') {
+    return {
+      ok: false,
+      error: {
+        status: 400,
+        code: 'MISSING_ROLE_POOL',
+        message: 'rolePool is required (MASTER | HUNTER | EMPLOYEE)',
+      },
+    };
+  }
+  const rolePool: FleetRolePool = rawRole;
+  const rolePoolSequenceIndex = FLEET_ROLE_POOL_SEQUENCE_INDEX[rolePool];
+
   const method: PairingMethod = input.method === 'qr' ? 'qr' : 'code';
   const digits = normalizeE164Digits(String(input.phone ?? input.phoneNumber ?? ''));
 
@@ -77,6 +97,8 @@ export function validatePairingPayload(
     ok: true,
     value: {
       simId,
+      rolePool,
+      rolePoolSequenceIndex,
       digits,
       method,
       forceFreshPair: Boolean(input.forceFreshPair),

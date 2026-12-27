@@ -4,9 +4,9 @@ import qrcode from 'qrcode';
 import { WhatsAppEngineStatus, type WhatsAppEngine } from './WhatsAppEngine.js';
 import {
   isPrimaryMasterAccount,
-  loadPoolAccountsConfig,
   type PoolAccountConfig,
 } from './lindaPoolAccountsConfig.js';
+import { whatsAppFleetPersistenceService } from './WhatsAppFleetPersistenceService.js';
 import { toDigitsOnly, toE164 } from '../../../shared/contracts/phoneNumber.fp.js';
 import { sessionRecoveryService } from './recovery/sessionRecovery.service.js';
 import { sessionVaultService } from './recovery/sessionVault.service.js';
@@ -118,12 +118,28 @@ export class LindaPoolConnectionManager {
     let account = this.findAccount(idOrPhone);
     if (!account) {
       const needle = idOrPhone.replace(/\D/g, '');
-      account = loadPoolAccountsConfig().find(
-        (a: PoolAccountConfig) =>
-          a.id === idOrPhone ||
-          a.sessionId === idOrPhone ||
-          (needle.length >= 8 && a.phoneNumber.replace(/\D/g, '') === needle),
+      const persisted = await whatsAppFleetPersistenceService.listPersistedSessions();
+      const match = persisted.find(
+        (s) =>
+          s.sessionId === idOrPhone ||
+          s.simId === idOrPhone ||
+          (needle.length >= 8 && s.simId.replace(/\D/g, '') === needle),
       );
+      if (match) {
+        const indexMatch = /^sim-(\d+)$/.exec(match.simId);
+        const simIndex = indexMatch ? Number(indexMatch[1]) : undefined;
+        const isMaster = simIndex === 0;
+        account = {
+          id: match.simId,
+          ...(simIndex !== undefined ? { simIndex } : {}),
+          phoneNumber: needle.length >= 8 ? idOrPhone : match.simId,
+          sessionId: match.sessionId,
+          displayName: match.simId,
+          role: isMaster ? 'master' : 'servant',
+          simTier: isMaster ? 'PRIMARY_MASTER_CLOSER' : 'HUNTER_OUTREACH',
+          hourlyLimit: isMaster ? 40 : 25,
+        };
+      }
     }
     if (!account) throw new Error(`WhatsApp account "${maskMsisdnAeg043p(idOrPhone)}" not found in SIM pool`);
     const maskedPhone = maskMsisdnAeg043p(account.phoneNumber);

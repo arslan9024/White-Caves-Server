@@ -22,6 +22,19 @@ export const FLEET_SIM_ROLE_TIERS: readonly FleetSimRoleTier[] = [
   'HUNTER',
 ] as const;
 
+/**
+ * 1.1.8.1.1.1419.1 — Linda's WhatsApp Fleet Role Pool Sequence Index SSOT
+ * 1.1.8.1.1.1419.1.1 — MASTER pool (e.g. sim-0 = 1.1.8.1.1.1419.1.1.1)
+ * 1.1.8.1.1.1419.1.2 — HUNTER pool (e.g. sim-1 = 1.1.8.1.1.1419.1.2.1)
+ * 1.1.8.1.1.1419.1.3 — EMPLOYEE pool (e.g. first employee SIM = 1.1.8.1.1.1419.1.3.1)
+ */
+export const FLEET_ROLE_POOL_SEQUENCE_INDEX = {
+  ROOT: '1.1.8.1.1.1419.1',
+  MASTER: '1.1.8.1.1.1419.1.1',
+  HUNTER: '1.1.8.1.1.1419.1.2',
+  EMPLOYEE: '1.1.8.1.1.1419.1.3',
+} as const;
+
 export const FLEET_SIM_APPROVAL_STATUSES: readonly FleetSimApprovalStatus[] = [
   'PENDING',
   'APPROVED',
