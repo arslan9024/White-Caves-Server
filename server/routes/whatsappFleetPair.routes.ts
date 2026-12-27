@@ -233,7 +233,7 @@ export function createWhatsappFleetPairRouter(
               let connectSucceeded = true;
               try {
                 const launchResult = await fleetBootSemaphore.acquireAndLaunch(registered.simId, () =>
-                  lindaMultiSimPool.connectAccount(registered.simId),
+                  lindaMultiSimPool.connectAccount(canonicalSimId),
                 );
                 if (launchResult && typeof launchResult === 'object' && 'ok' in launchResult && !launchResult.ok) {
                   connectSucceeded = false;
