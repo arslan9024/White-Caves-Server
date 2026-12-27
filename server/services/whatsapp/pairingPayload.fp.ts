@@ -5,6 +5,7 @@ export type PairingMethod = 'code' | 'qr';
 export interface PairingRequestInput {
   readonly simId: string;
   readonly phone?: string;
+  readonly phoneNumber?: string;
   readonly method?: string;
   readonly forceFreshPair?: boolean;
 }
@@ -59,7 +60,7 @@ export function validatePairingPayload(
   }
 
   const method: PairingMethod = input.method === 'qr' ? 'qr' : 'code';
-  const digits = normalizeE164Digits(String(input.phone ?? ''));
+  const digits = normalizeE164Digits(String(input.phone ?? input.phoneNumber ?? ''));
 
   if (method === 'code' && (digits.length < 8 || digits.length > 15)) {
     return {
