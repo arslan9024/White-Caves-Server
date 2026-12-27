@@ -176,12 +176,30 @@ export function startApplication(app: Express, runtime: ServerRuntime): void {
       const fleetBoot = new FleetBootOrchestratorService({
         authDir: LINDA_SESSIONS_PATH,
         backupDir: resolveSessionRoots().backupRoot,
-        listActiveSims: async () =>
-          [lindaMultiSimPool.getPrimaryAccount(), ...lindaMultiSimPool.getHunterPoolAccounts()].map((acc) => ({
-            simId: typeof acc.simIndex === 'number' ? `sim-${acc.simIndex}` : acc.id,
-            phoneNumber: acc.phoneNumber,
-            role: acc.role,
-          })),
+        listActiveSims: async () => {
+          const { whatsAppFleetPersistenceService } = await import('../services/whatsapp/WhatsAppFleetPersistenceService.js');
+          const seen = new Set<string>();
+          const sims: Array<{ simId: string; phoneNumber: string; role: string }> = [];
+          for (const acc of lindaMultiSimPool.listPoolAccounts()) {
+            const simId = acc.id;
+            if (!seen.has(simId)) {
+              seen.add(simId);
+              sims.push({ simId, phoneNumber: acc.phoneNumber, role: acc.role });
+            }
+          }
+          const persisted = await whatsAppFleetPersistenceService.listPersistedSessions();
+          for (const s of persisted) {
+            if (!seen.has(s.simId)) {
+              seen.add(s.simId);
+              sims.push({
+                simId: s.simId,
+                phoneNumber: s.simId,
+                role: s.simId === 'sim-0' ? 'master' : 'servant',
+              });
+            }
+          }
+          return sims;
+        },
         connectSim: async (sim) => {
           lindaMultiSimPool.clearSimErrorCooldown(sim.simId);
           const pool = lindaMultiSimPool as unknown as {
