@@ -228,6 +228,10 @@ export function cleanStaleChromiumLocks(phoneNumber: string): void {
   }
 }
 
+function isHunterAutoReconnectEnabled(): boolean {
+  return process.env.LINDA_AUTO_RECONNECT_HUNTERS === 'true';
+}
+
 export async function runPrimaryMasterKeepAliveTick(): Promise<boolean> {
   if (keepAliveInFlight) return keepAliveInFlight;
   const run = (async () => {
@@ -247,7 +251,7 @@ export async function runPrimaryMasterKeepAliveTick(): Promise<boolean> {
       }
     }
 
-    if (process.env.LINDA_AUTO_RECONNECT_HUNTERS === 'true') {
+    if (isHunterAutoReconnectEnabled()) {
       await runPairedHunterRecoveryTick({
         listAccounts: () =>
           lindaMultiSimPool.listPoolAccounts().map((acc: any) => ({
@@ -294,7 +298,7 @@ export function startLindaPairedSessionAutoReconnect(): void {
   }
 
   const accounts = lindaMultiSimPool.listPoolAccounts();
-  const autoReconnectAll = process.env.LINDA_AUTO_RECONNECT_HUNTERS !== 'false';
+  const autoReconnectAll = isHunterAutoReconnectEnabled();
   const candidates = accounts.filter((acc: any) => {
     if (normalizePhoneDigits(acc.phoneNumber) === normalizePhoneDigits(PRIMARY_MASTER_PHONE)) return true;
     if (acc.status === 'UNDER_REVIEW' || acc.underReview) return false;
