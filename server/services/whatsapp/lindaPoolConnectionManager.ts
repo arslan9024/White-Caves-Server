@@ -3,6 +3,7 @@ import qrcode from 'qrcode';
 import { WhatsAppEngineStatus, type WhatsAppEngine } from './WhatsAppEngine.js';
 import {
   isPrimaryMasterAccount,
+  loadPoolAccountsConfig,
   type PoolAccountConfig,
 } from './lindaPoolAccountsConfig.js';
 import { toDigitsOnly, toE164 } from '../../../shared/contracts/phoneNumber.fp.js';
@@ -112,7 +113,17 @@ export class LindaPoolConnectionManager {
   }
 
   public async connectAccount(idOrPhone: string) {
-    const account = this.findAccount(idOrPhone);
+    // 1.1.1.1.1: Resolve account from in-memory pool, falling back to config SSOT
+    let account = this.findAccount(idOrPhone);
+    if (!account) {
+      const needle = idOrPhone.replace(/\D/g, '');
+      account = loadPoolAccountsConfig().find(
+        (a: PoolAccountConfig) =>
+          a.id === idOrPhone ||
+          a.sessionId === idOrPhone ||
+          (needle.length >= 8 && a.phoneNumber.replace(/\D/g, '') === needle),
+      );
+    }
     if (!account) throw new Error(`WhatsApp account "${maskMsisdnAeg043p(idOrPhone)}" not found in SIM pool`);
     const maskedPhone = maskMsisdnAeg043p(account.phoneNumber);
 
