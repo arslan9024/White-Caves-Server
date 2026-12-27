@@ -1,4 +1,5 @@
 /**
+ * sequenceIndex: 1.1.8.1.1.1419.1.3.4 — Linda WhatsApp Fleet · Recover · Service
  * fleetAutoRecovery.service.ts — Event-driven, sequential (1-at-a-time) fleet auto-recovery.
  * Zero background polling; bounded by circuit breaker.
  * AEG-042 (<350 lines, OOP) | TURING-RETURN-STATUS-022

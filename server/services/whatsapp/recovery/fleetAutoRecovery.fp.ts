@@ -1,4 +1,5 @@
 /**
+ * sequenceIndex: 1.1.8.1.1.1419.1.3.3 — Linda WhatsApp Fleet · Recover · Pure FP
  * fleetAutoRecovery.fp.ts — Pure decision & backoff helpers for fleet auto-recovery.
  * AEG-042 (<350 lines, pure FP)
  */

@@ -1,3 +1,4 @@
+// sequenceIndex: 1.1.8.1.1.1419.1.2.4 — Linda WhatsApp Fleet · Connect / Reconnect · Service
 import path from 'node:path';
 import qrcode from 'qrcode';
 import { WhatsAppEngineStatus, type WhatsAppEngine } from './WhatsAppEngine.js';

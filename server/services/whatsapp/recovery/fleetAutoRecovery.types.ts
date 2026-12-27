@@ -1,4 +1,5 @@
 /**
+ * sequenceIndex: 1.1.8.1.1.1419.1.3.1 — Linda WhatsApp Fleet · Recover · Types
  * fleetAutoRecovery.types.ts — Types for event-driven staggered WhatsApp fleet auto-recovery.
  * AEG-042 (<350 lines)
  */
