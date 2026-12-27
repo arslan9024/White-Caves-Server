@@ -146,6 +146,8 @@ export function createWhatsappFleetPairRouter(
 
     const validation = validatePairingPayload({
       simId: canonicalSimId,
+      rolePool: typeof req.body?.rolePool === 'string' ? req.body.rolePool : undefined,
+      role: typeof req.body?.role === 'string' ? req.body.role : undefined,
       phone: resolvedPhone,
       method: typeof req.body?.method === 'string' ? req.body.method : 'code',
       forceFreshPair: Boolean(req.body?.forceFreshPair),
