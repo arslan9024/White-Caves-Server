@@ -29,6 +29,7 @@ import { RealtimeService } from '../websocket/realtimeService.js';
 import path from 'node:path';
 import { LINDA_SESSIONS_PATH } from '../config/env.js';
 import { FleetBootOrchestratorService } from '../services/whatsapp/FleetBootOrchestrator.service.js';
+import { FleetAutoRecoveryService } from '../services/whatsapp/recovery/fleetAutoRecovery.service.js';
 import { resolveSessionRoots } from '../services/whatsapp/sessionPaths.service.js';
 import { lindaMultiSimPool } from '../services/whatsapp/LindaMultiSimPoolService.js';
 import type { Server as SocketIOServer } from 'socket.io';
@@ -158,6 +159,20 @@ export function startApplication(app: Express, runtime: ServerRuntime): void {
   startServer(app, runtime)
     .then((s: unknown) => {
       runtime.httpServer = s as typeof runtime.httpServer;
+      const fleetAutoRecovery = new FleetAutoRecoveryService({
+        recoverSim: async (simId) => {
+          lindaMultiSimPool.clearSimErrorCooldown(simId);
+          const pool = lindaMultiSimPool as unknown as {
+            reconnectSim?: (id: string) => Promise<{ status?: string }>;
+          };
+          const res = await pool.reconnectSim?.(simId);
+          return res?.status === 'READY';
+        },
+        logger: {
+          info: (msg) => console.info(msg),
+          warn: (msg) => console.warn(msg),
+        },
+      });
       const fleetBoot = new FleetBootOrchestratorService({
         authDir: LINDA_SESSIONS_PATH,
         backupDir: resolveSessionRoots().backupRoot,
@@ -172,8 +187,10 @@ export function startApplication(app: Express, runtime: ServerRuntime): void {
           const pool = lindaMultiSimPool as unknown as {
             reconnectSim?: (id: string) => Promise<{ status?: string }>;
           };
-          const res = await pool.reconnectSim?.(sim.simId);
-          return res?.status === 'READY' ? 'READY' : 'NEEDS_PAIRING';
+          const res = await pool.reconnectSim?.(sim.phoneNumber || sim.simId);
+          if (res?.status === 'READY') return 'READY';
+          fleetAutoRecovery.onFaultEvent(sim.phoneNumber || sim.simId, 'LOCK_CONFLICT');
+          return 'NEEDS_PAIRING';
         },
         emitSocketEvent: (event, payload) => {
           try {
