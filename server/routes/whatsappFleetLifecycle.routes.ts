@@ -97,7 +97,11 @@ export function createWhatsappFleetLifecycleRouter(
     pairingSingleFlightService.clearJob?.(canonicalSimId);
 
     try {
-      await lindaMultiSimPool.disconnectAccount?.(canonicalSimId);
+      const idx = Number.parseInt(canonicalSimId.replace(/^sim-/i, ''), 10);
+      const matched = Number.isFinite(idx)
+        ? lindaMultiSimPool.listPoolAccounts().find((a) => a.simIndex === idx || a.id === canonicalSimId)
+        : undefined;
+      await lindaMultiSimPool.disconnectAccount?.(matched?.phoneNumber || canonicalSimId);
     } catch (err) {
       log.warn(`abort disconnect warning for ${canonicalSimId}`, { err });
     }
@@ -145,7 +149,11 @@ export function createWhatsappFleetLifecycleRouter(
     opts.fleetPairingService.clearCooldown(canonicalSimId);
 
     try {
-      await lindaMultiSimPool.disconnectAccount?.(canonicalSimId);
+      const idx = Number.parseInt(canonicalSimId.replace(/^sim-/i, ''), 10);
+      const matched = Number.isFinite(idx)
+        ? lindaMultiSimPool.listPoolAccounts().find((a) => a.simIndex === idx || a.id === canonicalSimId)
+        : undefined;
+      await lindaMultiSimPool.disconnectAccount?.(matched?.phoneNumber || canonicalSimId);
     } catch (err) {
       log.warn(`reject disconnect warning for ${canonicalSimId}`, { err });
     }
