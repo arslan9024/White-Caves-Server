@@ -144,6 +144,19 @@ export class LindaPoolConnectionManager {
     if (!account) throw new Error(`WhatsApp account "${maskMsisdnAeg043p(idOrPhone)}" not found in SIM pool`);
     const maskedPhone = maskMsisdnAeg043p(account.phoneNumber);
 
+    const { simIndex, sessionId, sessionDir, authRoot, backupsRoot } = this.resolveAccountPaths(account);
+    const canonicalSimId = typeof simIndex === 'number' ? `sim-${simIndex}` : account.id;
+    await whatsAppFleetPersistenceService
+      .recordLifecycleEvent({
+        simId: canonicalSimId,
+        sessionId,
+        eventType: 'LIFECYCLE_REGISTER',
+        state: 'DISCONNECTED',
+        authDirPath: sessionDir,
+        reason: 'AUTO_REGISTER_ON_CONNECT',
+      })
+      .catch(() => undefined);
+
     if (isAccountUnderReview(account)) {
       log.warn(`Skipping connectAccount for UNDER_REVIEW SIM ${maskedPhone}`);
       return {
@@ -157,7 +170,6 @@ export class LindaPoolConnectionManager {
     }
 
     const engine = this.getEngineForAccount(account);
-    const { simIndex, sessionId, sessionDir, authRoot, backupsRoot } = this.resolveAccountPaths(account);
 
     if (!engine.isConnected() && engine.getStatus() !== WhatsAppEngineStatus.AUTHENTICATING) {
       if (!this.connectInFlight.has(sessionId)) {
@@ -357,6 +369,19 @@ export class LindaPoolConnectionManager {
     const account = this.findAccount(idOrPhone);
     if (!account) throw new Error(`WhatsApp account "${maskMsisdnAeg043p(idOrPhone)}" not found in SIM pool`);
     const maskedPhone = maskMsisdnAeg043p(account.phoneNumber);
+
+    const { simIndex, sessionId, sessionDir, authRoot, backupsRoot } = this.resolveAccountPaths(account);
+    const canonicalSimId = typeof simIndex === 'number' ? `sim-${simIndex}` : account.id;
+    await whatsAppFleetPersistenceService
+      .recordLifecycleEvent({
+        simId: canonicalSimId,
+        sessionId,
+        eventType: 'LIFECYCLE_REGISTER',
+        state: 'DISCONNECTED',
+        authDirPath: sessionDir,
+        reason: 'AUTO_REGISTER_ON_CONNECT',
+      })
+      .catch(() => undefined);
     if (isAccountUnderReview(account)) throw new SimUnderReviewError(maskedPhone);
     const lastReq = this.pairingCooldowns.get(account.phoneNumber) ?? 0;
     const elapsedMs = Date.now() - lastReq;
