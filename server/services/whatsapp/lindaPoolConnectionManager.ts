@@ -150,7 +150,7 @@ export class LindaPoolConnectionManager {
       .recordLifecycleEvent({
         simId: canonicalSimId,
         sessionId,
-        eventType: 'LIFECYCLE_REGISTER',
+        eventType: 'BOOT',
         state: 'DISCONNECTED',
         authDirPath: sessionDir,
         reason: 'AUTO_REGISTER_ON_CONNECT',
@@ -376,7 +376,7 @@ export class LindaPoolConnectionManager {
       .recordLifecycleEvent({
         simId: canonicalSimId,
         sessionId,
-        eventType: 'LIFECYCLE_REGISTER',
+        eventType: 'BOOT',
         state: 'DISCONNECTED',
         authDirPath: sessionDir,
         reason: 'AUTO_REGISTER_ON_CONNECT',
