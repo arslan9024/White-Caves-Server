@@ -117,6 +117,7 @@ export const SANCTUM_OPERATIONAL_SUPERVISORS: AgentNode[] = [
     slaResponseMinutes: 5,
   },
   {
+    // sequenceIndex: 1.1.8.4.1 — Daisy Residential Leasing · Seat Confirmed (SUP-05-2-01-1)
     id: 'daisy-leasing',
     code: 'SUP-05-2-01-1',
     name: 'AI Daisy Supervisor',
@@ -132,6 +133,7 @@ export const SANCTUM_OPERATIONAL_SUPERVISORS: AgentNode[] = [
     slaResponseMinutes: 5,
   },
   {
+    // sequenceIndex: 1.1.8.3.1 — Mary Master Inventory · Seat Confirmed (SUP-06-1-01-1)
     id: 'mary-inventory',
     code: 'SUP-06-1-01-1',
     name: 'AI Mary Supervisor',
@@ -162,6 +164,7 @@ export const SANCTUM_OPERATIONAL_SUPERVISORS: AgentNode[] = [
     slaResponseMinutes: 1,
   },
   {
+    // sequenceIndex: 1.1.8.2.1 — Henry Chief Document Controller · Seat Confirmed (SUP-11-1-01-1)
     id: 'henry',
     code: 'SUP-11-1-01-1',
     name: 'AI Henry Supervisor',
