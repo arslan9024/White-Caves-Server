@@ -295,6 +295,7 @@ export class FleetBootOrchestratorService {
     const staggerMs = this.deps.staggerDelayMs ?? fleetBootSemaphoreService.getDynamicStaggerMs();
     let ready = 0;
     let needsPairing = 0;
+    const bootResults = new Map<string, 'READY' | 'NEEDS_PAIRING'>();
 
     try {
       const activeSims = (await this.deps.listActiveSims()).filter(
@@ -304,19 +305,34 @@ export class FleetBootOrchestratorService {
           !NON_SIM_CONTROL_IDS.has(s.simId.trim().toLowerCase()),
       );
       const ordered = sortFleetSimsMasterFirst(activeSims);
-      log.info(`Starting Master-First single-attempt fleet boot for ${ordered.length} SIM(s)`);
+      log.info(`Starting Master-First bounded-pool fleet boot for ${ordered.length} SIM(s)`);
 
-      for (let i = 0; i < ordered.length; i++) {
-        const sim = ordered[i];
+      const recordBoot = async (sim: FleetBootSimEntry) => {
         const result = await this.bootSingleSim(sim);
-        if (result === 'READY') {
-          ready++;
-        } else {
-          needsPairing++;
-        }
-        if (i < ordered.length - 1 && staggerMs > 0) {
-          await sleep(staggerMs);
-        }
+        bootResults.set(sim.simId, result);
+        if (result === 'READY') ready++;
+        else needsPairing++;
+      };
+
+      // 1. Boot Master SIM first before opening secondary worker pool
+      if (ordered.length > 0) {
+        await recordBoot(ordered[0]);
+      }
+
+      // 2. Boot remaining SIMs with bounded concurrency (2 workers) + staggered launch
+      const remaining = ordered.slice(1);
+      if (remaining.length > 0) {
+        let cursor = 0;
+        const poolSize = Math.min(2, remaining.length);
+        const runWorker = async (workerIdx: number) => {
+          if (workerIdx > 0 && staggerMs > 0) await sleep(staggerMs);
+          while (cursor < remaining.length) {
+            const sim = remaining[cursor++];
+            await recordBoot(sim);
+            if (cursor < remaining.length && staggerMs > 0) await sleep(staggerMs);
+          }
+        };
+        await Promise.all(Array.from({ length: poolSize }, (_, idx) => runWorker(idx)));
       }
 
       return { total: ordered.length, ready, needsPairing };
@@ -327,7 +343,7 @@ export class FleetBootOrchestratorService {
           getSims: async () =>
             (await this.deps.listActiveSims()).map((s) => ({
               simId: s.simId,
-              status: 'DISCONNECTED',
+              status: bootResults.get(s.simId) === 'READY' ? 'READY' : 'DISCONNECTED',
               attemptCount: 0,
               lastAttemptAtMs: 0,
               isPaused: false,
