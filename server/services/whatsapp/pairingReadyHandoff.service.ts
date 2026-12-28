@@ -101,6 +101,12 @@ export async function executeReadyHandoff(ctx: ReadyHandoffContext): Promise<voi
   } catch (connectErr) {
     const masked = maskMsisdnAeg043p(digits || canonicalSimId);
     const rawMsg = connectErr instanceof Error ? connectErr.message : String(connectErr);
+    if (/timed out/i.test(rawMsg)) {
+      console.warn(`[pairingReadyHandoff] ${masked} connectAccount timed out; keeping registered for background auto-heal`);
+      setMachineStageIdle(canonicalSimId);
+      cachedResults.set(canonicalSimId, { simId: canonicalSimId, status: 'READY', method, code: null, qr: null, expiresAt: null });
+      return;
+    }
     const safeErr = `Pool connect failed for ${masked}: ${rawMsg}`;
     setMachineStageIdle(canonicalSimId);
     const rollbackPayload: PairingHandshakeResult = {
