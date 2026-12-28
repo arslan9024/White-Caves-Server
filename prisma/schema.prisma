@@ -3433,8 +3433,16 @@ enum SanctumTaskStatus {
 
 model SanctumAgentNode {
   id         String            @id @default(auto()) @map("_id") @db.ObjectId
-  nodeCode   String            @unique
-  name       String
+  nodeCode            String             @unique
+  sequenceIndex       String?
+  employeeType        String             @default("AI Employee")
+  name                String
+  firstName           String?
+  middleName          String?
+  lastName            String?
+  jobTitle            String?
+  jobRole             String?
+  jobResponsibilities String[]
   tier       SanctumTier
   department String
   status     SanctumNodeStatus @default(DORMANT)
@@ -3450,6 +3458,7 @@ model SanctumAgentNode {
   @@index([department])
   @@index([status])
   @@index([parentId])
+  @@index([sequenceIndex])
 }
 
 model SanctumTaskTicket {
