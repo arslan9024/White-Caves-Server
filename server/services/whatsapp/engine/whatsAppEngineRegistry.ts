@@ -49,6 +49,24 @@ export function getAllWhatsAppEngines(): WhatsAppEngine[] {
 }
 
 /**
+ * Return the ordered in-memory ring of registered clientIds (e.g. E.164 phone digits).
+ */
+export function getEngineRingOrder(): string[] {
+  return Array.from(engines.keys());
+}
+
+/**
+ * Return the next clientId in the in-memory ring after `currentClientId` (round-robin).
+ */
+export function getNextEngineInRing(currentClientId?: string): string | null {
+  const ring = getEngineRingOrder();
+  if (ring.length === 0) return null;
+  if (!currentClientId) return ring[0];
+  const idx = ring.indexOf(currentClientId);
+  return ring[(idx + 1) % ring.length];
+}
+
+/**
  * Gracefully disconnect and flush Chromium LocalAuth state for all engines.
  */
 export async function shutdownAllWhatsAppEngines(timeoutMs = 8_000): Promise<void> {

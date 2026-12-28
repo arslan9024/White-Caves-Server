@@ -236,6 +236,24 @@ export function toCanonicalLocalAuthClientId(
 }
 
 /**
+ * Resolves any raw identifier (`+971505760056`, `session-971505760056`, `sim-0`, `master`)
+ * to E.164 phone digits as the canonical `LocalAuth` `clientId` (`.wwebjs_auth/session-<phoneDigits>`).
+ */
+export function toPhoneDigitsClientId(
+  raw: string,
+  masterDigits: string = getCanonicalMasterDigits(),
+): string {
+  const canonical = canonicalizeMasterSessionId(raw, masterDigits);
+  if (canonical === MASTER_SESSION_ID) return masterDigits;
+  const stripped = canonical.startsWith('session-') ? canonical.slice('session-'.length) : canonical;
+  const digits = stripped.replace(/\D/g, '');
+  if (/^\d{8,15}$/.test(digits) && (stripped.startsWith('+') || /^\d{8,15}$/.test(stripped))) {
+    return digits;
+  }
+  return stripped;
+}
+
+/**
  * Maps canonical `sessionId` to `LocalAuth` `clientId`
  * (`session-sim-0` -> `sim-0`, `sim-0` -> `sim-0`, `session-master` -> `971505760056`).
  */

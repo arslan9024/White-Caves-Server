@@ -11,6 +11,7 @@ import {
   parseCanonicalSimIndex,
   toCanonicalLocalAuthClientId,
 } from './fleet/fleetCanonicalIndex.fp.js';
+import { toPhoneDigitsClientId } from './sessionIdCodec.fp.js';
 import {
   CANONICAL_AUTH_ROOT_DIR,
   CANONICAL_BACKUPS_ROOT_DIR,
@@ -205,8 +206,9 @@ export class PairingHandshakeService {
     const wwjs = await import('whatsapp-web.js');
     const { Client, LocalAuth } = (wwjs as unknown as { default?: typeof wwjs }).default ?? wwjs;
 
+    const localAuthClientId = digits ? toPhoneDigitsClientId(digits) : toPhoneDigitsClientId(canonicalSimId);
     const clientOptions = {
-      authStrategy: new LocalAuth({ clientId: canonicalSimId, dataPath: this.authBaseDir }),
+      authStrategy: new LocalAuth({ clientId: localAuthClientId, dataPath: this.authBaseDir }),
       authTimeoutMs: PAIRING_AUTH_TIMEOUT_MS,
       maxReconnectAttempts: PAIRING_SINGLE_ATTEMPT_POLICY.maxReconnectAttempts,
       autoRestart: PAIRING_SINGLE_ATTEMPT_POLICY.autoRestart,
