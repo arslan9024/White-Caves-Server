@@ -1,3 +1,4 @@
+import { isLindaOutreachPaused } from '../../services/whatsapp/lindaOutreachPauseState.js';
 import { Router, Request, Response } from 'express';
 import { Prisma } from '@prisma/client';
 import { prisma } from '../../database.js';
@@ -34,7 +35,7 @@ import {
 const dh2LifecycleStore = new InMemoryLeadLifecycleStore();
 export const dh2LeadLifecycleService = new LeadLifecycleService(dh2LifecycleStore, {
   isPart9Running: () => campaignTelemetryCollector.getSnapshot().parts.part9?.status === 'RUNNING',
-  isGloballyPaused: () => process.env.LINDA_OUTREACH_PAUSED !== 'false',
+  isGloballyPaused: () => isLindaOutreachPaused(),
   enqueueOrSendPart9: async (_leadId, phone) => {
     if (isWithinDubaiQuietHours()) {
       return { dispatched: false, queued: true };
@@ -158,7 +159,7 @@ router.get(
         partId: 'part-1-discovery-greeting',
         todayGst,
         withinDubaiQuietHours: isWithinDubaiQuietHours(),
-        globalOutreachPaused: process.env.LINDA_OUTREACH_PAUSED !== 'false',
+        globalOutreachPaused: isLindaOutreachPaused(),
         connectedSimsCount: connectedSims.length,
         totalSimsCount: accounts.length,
         totalLedgerEntries: ledger.entries.length,
