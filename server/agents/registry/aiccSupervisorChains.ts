@@ -122,6 +122,7 @@ export const SANCTUM_OPERATIONAL_SUPERVISORS: AgentNode[] = [
     code: 'SUP-05-2-01-1',
     name: 'Daisy Elena Vance',
     profile: {
+      employeeType: 'AI Employee',
       firstName: 'Daisy',
       middleName: 'Elena',
       lastName: 'Vance',
@@ -148,11 +149,12 @@ export const SANCTUM_OPERATIONAL_SUPERVISORS: AgentNode[] = [
     id: 'mary-inventory',
     sequenceIndex: '1.1.8.3.1',
     code: 'SUP-06-1-01-1',
-    name: 'Maryam Noor Al-Mansoori',
+    name: 'Mary Claire Bennett',
     profile: {
-      firstName: 'Maryam',
-      middleName: 'Noor',
-      lastName: 'Al-Mansoori',
+      employeeType: 'AI Employee',
+      firstName: 'Mary',
+      middleName: 'Claire',
+      lastName: 'Bennett',
       jobTitle: 'Master Inventory Supervisor',
       jobRole: 'DAMAC Hills 2 Portfolio & Unit Matching',
       jobResponsibilities: [
@@ -193,6 +195,7 @@ export const SANCTUM_OPERATIONAL_SUPERVISORS: AgentNode[] = [
     code: 'SUP-11-1-01-1',
     name: 'Henry Thomas Sterling',
     profile: {
+      employeeType: 'AI Employee',
       firstName: 'Henry',
       middleName: 'Thomas',
       lastName: 'Sterling',
@@ -219,11 +222,12 @@ export const SANCTUM_OPERATIONAL_SUPERVISORS: AgentNode[] = [
     id: 'lara-drive',
     sequenceIndex: '1.1.8.2.2',
     code: 'SUP-11-1-01-2',
-    name: 'Lara Nadia Al-Hashimi',
+    name: 'Lara Evelyn Mercer',
     profile: {
+      employeeType: 'AI Employee',
       firstName: 'Lara',
-      middleName: 'Nadia',
-      lastName: 'Al-Hashimi',
+      middleName: 'Evelyn',
+      lastName: 'Mercer',
       jobTitle: 'Google Drive Specialist',
       jobRole: 'Cloud Drive Archival & Folder Taxonomy',
       jobResponsibilities: [

@@ -22,6 +22,7 @@ export {
 export type AgentTier = 'COO' | 'DIRECTOR' | 'MANAGER' | 'ASSISTANT_MANAGER' | 'SUPERVISOR' | 'STANDBY';
 
 export interface AgentProfile {
+  employeeType: 'AI Employee';
   firstName: string;
   middleName: string;
   lastName: string;
