@@ -26,5 +26,5 @@
   ],
   "exec": "node ./node_modules/tsx/dist/cli.mjs server/index.ts",
   "signal": "SIGTERM",
-  "delay": 1500
+  "delay": 3500
 }
