@@ -32,7 +32,7 @@ import { isSimUnderReview } from './fleet/fleetTelemetryPayload.fp.js';
 import { SimUnderReviewError } from './pairingHandshake.service.js';
 import { waitForAnyActivePairing } from './pairingAttemptRunner.js';
 import { sessionProfileMutex } from './SessionProfileMutex.js';
-import { cleanStaleSingletonLocks } from './chromiumProfileLock.fp.js';
+import { cleanStaleSingletonLocks } from './chromiumProfileLock.service.js';
 import { LINDA_SESSIONS_PATH } from '../../config/env.js';
 import { createLogger } from '../../utils/logger.js';
 import { waitForEngineSettlement } from './lindaPoolSettlement.js';
