@@ -40,6 +40,7 @@ import { FleetPairingService } from '../services/whatsapp/fleet/fleetPairing.ser
 import { buildFleetViewModel } from '../services/whatsapp/fleet/fleetViewModel.fp.js';
 import { fleetBootSemaphore } from '../services/whatsapp/fleetBootSemaphore.service.js';
 import { lindaMultiSimPool } from '../services/whatsapp/LindaMultiSimPoolService.js';
+import { loadPoolAccountsConfig } from '../services/whatsapp/lindaPoolAccountsConfig.js';
 import { isSimUnderReview } from '../services/whatsapp/fleet/fleetTelemetryPayload.fp.js';
 import { buildCurrentFleetEntries } from './whatsappFleetControl.fp.js';
 import { pairingSingleFlightService } from '../services/whatsapp/pairingSingleFlight.service.js';
@@ -304,7 +305,17 @@ export function createWhatsappFleetPairRouter(
       return;
     }
     const parsedIndex = parseCanonicalSimIndex(rawSimId);
-    const canonicalSimId = parsedIndex !== null ? formatCanonicalSimId(parsedIndex) : rawSimId;
+    let canonicalSimId = parsedIndex !== null ? formatCanonicalSimId(parsedIndex) : rawSimId;
+    if (parsedIndex === null) {
+      const rawDigits = rawSimId.replace(/\D/g, '');
+      const matched = rawDigits
+        ? loadPoolAccountsConfig().find((acc) => acc.phoneNumber.replace(/\D/g, '') === rawDigits)
+        : undefined;
+      if (matched) {
+        const matchedIndex = parseCanonicalSimIndex(matched.id);
+        canonicalSimId = matchedIndex !== null ? formatCanonicalSimId(matchedIndex) : matched.id;
+      }
+    }
     const status = pairingHandshakeService.getPairingStatus(canonicalSimId);
     res.status(200).json({ success: true, simId: canonicalSimId, ...status });
   });
