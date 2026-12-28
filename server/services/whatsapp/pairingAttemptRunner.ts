@@ -3,6 +3,7 @@ import type { EventEmitter } from 'node:events';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { maskMsisdnAeg043p } from './fleet/fleetCanonicalIndex.fp.js';
+import { SOFT_RELOAD_RETRY_DELAY_MS } from './pairingAttemptRunner.constants.js';
 import type { PairingMethod } from './pairingPayload.fp.js';
 import {
   PAIRING_BROWSER_LAUNCH_TIMEOUT_MS,
@@ -241,7 +242,7 @@ export function runSingleAttemptPair(params: {
         if (isFrameDetach) {
           frameDetachRetried = true;
           console.warn(`[pairingAttemptRunner:${simId}] Transient frame detach during initialize; retrying once in 1500ms`);
-          setTimeout(startInitialize, 1500);
+          setTimeout(startInitialize, SOFT_RELOAD_RETRY_DELAY_MS);
           return;
         }
         fail(err);

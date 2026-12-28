@@ -3,6 +3,7 @@
  * Windows EPERM/EBUSY retries, LevelDB LOCK removal, and cache/Crashpad trimming.
  * AEG-042 (<350 lines) | AEG-046 (Pure FP / scoped IO)
  */
+import { CHROMIUM_LOCK_TIMINGS } from './chromiumLockHygiene.constants.js';
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -84,7 +85,7 @@ export async function readScopedLockPid(sessionDir: string): Promise<number | nu
 async function unlinkWithRetry(
   filePath: string,
   maxRetries = 3,
-  delayMs = 150,
+  delayMs = CHROMIUM_LOCK_TIMINGS.DEFAULT_UNLINK_RETRY_DELAY_MS,
 ): Promise<boolean> {
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     try {
@@ -159,10 +160,10 @@ export async function killOrphanedSessionBrowser(sessionId: string): Promise<voi
     if (process.platform === 'win32') {
       const psScript = `Get-CimInstance Win32_Process -Filter "Name like '%chrome%'" | Where-Object { $_.CommandLine -like '*${folderToken}*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`;
       await execFileAsync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', psScript], {
-        timeout: 5000,
+        timeout: CHROMIUM_LOCK_TIMINGS.PROCESS_KILL_TIMEOUT_MS,
       });
     } else {
-      await execFileAsync('pkill', ['-f', folderToken], { timeout: 5000 });
+      await execFileAsync('pkill', ['-f', folderToken], { timeout: CHROMIUM_LOCK_TIMINGS.PROCESS_KILL_TIMEOUT_MS });
     }
   } catch {
     // No matching process or already exited
@@ -285,7 +286,7 @@ export async function killZombieChromeForSession(folderName: string): Promise<nu
         `| ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue; $_.ProcessId }`,
       ].join(' ');
       const { stdout } = await execFileAsync('powershell.exe', ['-NoProfile', '-Command', psScript], {
-        timeout: 5000,
+        timeout: CHROMIUM_LOCK_TIMINGS.PROCESS_KILL_TIMEOUT_MS,
       });
       for (const line of stdout.split(/\r?\n/)) {
         const pid = Number.parseInt(line.trim(), 10);
@@ -296,7 +297,7 @@ export async function killZombieChromeForSession(folderName: string): Promise<nu
     }
   } else {
     try {
-      await execFileAsync('pkill', ['-f', `--user-data-dir=.*${folderName}`], { timeout: 3000 });
+      await execFileAsync('pkill', ['-f', `--user-data-dir=.*${folderName}`], { timeout: CHROMIUM_LOCK_TIMINGS.UNIX_PKILL_TIMEOUT_MS });
     } catch {
       // pkill exits 1 when no processes match
     }

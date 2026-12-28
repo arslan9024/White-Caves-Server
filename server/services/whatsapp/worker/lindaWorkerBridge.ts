@@ -1,5 +1,9 @@
 import http from 'node:http';
-import { LINDA_WORKER_POLL_DELAY_MS } from './lindaWorkerBridge.constants.js';
+import {
+  LINDA_WORKER_DEFAULT_TIMEOUT_MS,
+  LINDA_WORKER_LONG_TIMEOUT_MS,
+  LINDA_WORKER_POLL_DELAY_MS,
+} from './lindaWorkerBridge.constants.js';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import type { WhatsAppEngineConfig, WhatsAppEngineStatus } from '../engine/whatsAppEngineTypes.js';
@@ -58,7 +62,7 @@ function httpRequestJson<T>(
   method: 'GET' | 'POST',
   pathname: string,
   body?: unknown,
-  timeoutMs = 30_000
+  timeoutMs = LINDA_WORKER_DEFAULT_TIMEOUT_MS
 ): Promise<T> {
   return new Promise((resolve: any, reject: any) => {
     const port = getLindaWorkerPort();
@@ -266,7 +270,7 @@ export async function callWorkerRpc<T = unknown>(
   action: string,
   clientId: string,
   params?: Record<string, unknown> & { config?: WhatsAppEngineConfig },
-  timeoutMs = 120_000
+  timeoutMs = LINDA_WORKER_LONG_TIMEOUT_MS
 ): Promise<T> {
   await ensureLindaWorkerRunning();
   const res = await httpRequestJson<{ ok: boolean; data: T; error?: string }>(

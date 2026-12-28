@@ -1,6 +1,7 @@
 import { sanitizePhoneNumber } from './whatsAppMessageHelpers.js';
 import { maskSessionIdForLog } from '../sessionIdCodec.fp.js';
 import { isIsolatedWorkerMode, callWorkerRpc } from '../worker/lindaWorkerBridge.js';
+import { PAIRING_CORE_POLL_DELAY_MS } from './whatsAppPairingCore.constants.js';
 
 export async function requestPairingCodeCore(engine: any, phoneNumber: string): Promise<string> {
   if (engine.sessionActive && engine.clientAuthenticated) {
@@ -18,7 +19,7 @@ export async function requestPairingCodeCore(engine: any, phoneNumber: string): 
     void engine.initialize().catch(() => {});
   }
   for (let i = 0; i < 50 && (!engine.client?.pupPage || (!engine.qrCode && !engine.clientAuthenticated)); i++) {
-    await new Promise((resolve: any) => setTimeout(resolve, 500));
+    await new Promise((resolve: any) => setTimeout(resolve, PAIRING_CORE_POLL_DELAY_MS));
   }
   if (engine.sessionActive && engine.clientAuthenticated) {
     throw new Error(`WhatsApp account ${engine.config.clientId} connected while waiting — no pairing needed.`);
