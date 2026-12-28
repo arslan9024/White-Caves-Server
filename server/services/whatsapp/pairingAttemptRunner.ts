@@ -221,7 +221,24 @@ export function runSingleAttemptPair(params: {
       if (!qrSeen) fail(new Error(reason || 'DISCONNECTED_BEFORE_QR'));
     });
     client.once('auth_failure', (msg: string) => fail(new Error(msg || 'AUTH_FAILURE')));
-    client.initialize().catch(fail);
+    let frameDetachRetried = false;
+    const startInitialize = (): void => {
+      client.initialize().catch((err: unknown) => {
+        const msg = err instanceof Error ? err.message : String(err ?? '');
+        const isFrameDetach =
+          !qrSeen &&
+          !frameDetachRetried &&
+          /frame got detached|execution context was destroyed|target closed/i.test(msg);
+        if (isFrameDetach) {
+          frameDetachRetried = true;
+          console.warn(`[pairingAttemptRunner:${simId}] Transient frame detach during initialize; retrying once in 1500ms`);
+          setTimeout(startInitialize, 1500);
+          return;
+        }
+        fail(err);
+      });
+    };
+    startInitialize();
   });
   activePairingPromises.set(params.simId, attemptPromise);
   attemptPromise.finally(() => {
