@@ -27,6 +27,7 @@ import agentsRoutes from './agents.js';
 import transactionsRoutes from './transactions.js';
 import financeRoutes from './finance.js';
 import ebitdaRoutes from './finance/ebitda.routes.js';
+import lifecycleRoutes from './governance/lifecycle.routes.js';
 import acquisitionMetricsRoutes from './finance/acquisitionMetrics.routes.js';
 import tenantsRoutes from './tenants.js';
 import communicationsRoutes from './communications.js';
@@ -175,6 +176,9 @@ export function mountDomainRoutes(app: Express): void {
   app.use('/api/finance', financeRoutes);
   app.use('/api/finance', ebitdaRoutes);
   app.use('/api/finance', acquisitionMetricsRoutes);
+
+  // Governance Lifecycle API (Lyra Vance - DEPT-09)
+  app.use('/api/governance/lifecycle', lifecycleRoutes);
 
   // Tenants API (Daisy - Leasing Manager)
   app.use('/api/tenants', tenantsRoutes);
