@@ -168,7 +168,7 @@ class LindaMultiSimPoolService {
     if (simIndex !== null) {
       return { clientId: formatCanonicalSimId(simIndex), sessionPath: process.env.WWEBJS_AUTH_ROOT || CANONICAL_AUTH_ROOT_DIR, digits, isUnderReview };
     }
-    return { clientId: digits || account.id, sessionPath: process.env.LINDA_SESSIONS_PATH || LINDA_SESSIONS_PATH || './.linda-sessions', digits, isUnderReview };
+    return { clientId: digits || account.id, sessionPath: process.env.LINDA_SESSIONS_PATH || LINDA_SESSIONS_PATH || './.wwebjs_auth', digits, isUnderReview };
   }
 
   public getEngineForAccount(account: PoolAccountConfig): WhatsAppEngine {

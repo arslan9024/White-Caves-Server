@@ -168,7 +168,7 @@ export function createDefaultLindaOutreachJobRunner(
 ): LindaOutreachJobRunner {
   const root = process.cwd();
   return new LindaOutreachJobRunner({
-    sessionsBaseDir: path.resolve(root, process.env.LINDA_SESSIONS_PATH || './.linda-sessions'),
+    sessionsBaseDir: path.resolve(root, process.env.LINDA_SESSIONS_PATH || './.wwebjs_auth'),
     vaultBaseDir: path.resolve(root, process.env.LINDA_VAULT_PATH || './.linda-vault'),
     isSessionReady,
     connectSession,

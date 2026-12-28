@@ -46,7 +46,7 @@ function applyTemplate(
 async function getOrInitLindaForCampaigns() {
   const mode = getLindaCoreMode();
   const linda = getLindaClientForMode({
-    sessionPath: process.env.LINDA_SESSIONS_PATH || './.linda-sessions',
+    sessionPath: process.env.LINDA_SESSIONS_PATH || './.wwebjs_auth',
     headless: process.env.LINDA_HEADLESS !== 'false',
     autoRestart: true,
   });

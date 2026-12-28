@@ -11,8 +11,10 @@ import { CANONICAL_SESSION_ID_REGEX } from './fleet/fleetRoles.constants.js';
 import { isReservedUnderReviewDigits } from './fleet/fleetCanonicalIndex.fp.js';
 import { normalizeFleetDiskSessionId } from './sessionIdCodec.fp.js';
 
-export const SESSION_ROOT_DIR = '.linda-sessions';
-export const BACKUP_ROOT_DIR = '.linda-sessions-backups';
+import { FLEET_AUTH_DIR, FLEET_BACKUP_DIR } from './fleet.constants.js';
+
+export const SESSION_ROOT_DIR = FLEET_AUTH_DIR;
+export const BACKUP_ROOT_DIR = FLEET_BACKUP_DIR;
 export const QUARANTINE_ROOT_DIR = '.linda-sessions-quarantine';
 export const RETIRED_ROOT_DIR = '.linda-sessions-retired';
 export const LEGACY_WWEBJS_DIR = '.wwebjs_auth';

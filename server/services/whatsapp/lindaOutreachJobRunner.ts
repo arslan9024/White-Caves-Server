@@ -168,7 +168,7 @@ function hasSavedLocalAuthProfile(phoneNumber: string, simIndex?: number): boole
   const digits = normalizePhoneDigits(phoneNumber);
   const sessionsBase = path.resolve(
     process.cwd(),
-    process.env.LINDA_SESSIONS_PATH || LINDA_SESSIONS_PATH || './.linda-sessions'
+    process.env.LINDA_SESSIONS_PATH || LINDA_SESSIONS_PATH || './.wwebjs_auth'
   );
   if (fs.existsSync(path.join(sessionsBase, `session-${digits}`, 'Default'))) {
     return true;
@@ -211,7 +211,7 @@ export function cleanStaleChromiumLocks(phoneNumber: string): void {
   const digits = normalizePhoneDigits(phoneNumber);
   const sessionsBase = path.resolve(
     process.cwd(),
-    process.env.LINDA_SESSIONS_PATH || LINDA_SESSIONS_PATH || './.linda-sessions'
+    process.env.LINDA_SESSIONS_PATH || LINDA_SESSIONS_PATH || './.wwebjs_auth'
   );
   const sessionDir = path.join(sessionsBase, `session-${digits}`);
   for (const lockFile of ['SingletonLock', 'SingletonCookie', 'SingletonSocket']) {

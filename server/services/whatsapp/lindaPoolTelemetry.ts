@@ -30,7 +30,7 @@ export function listPoolAccountsStatus(
   const active = switcher.getActiveAccount();
   const sessionsBase = path.resolve(
     process.cwd(),
-    process.env.LINDA_SESSIONS_PATH || LINDA_SESSIONS_PATH || './.linda-sessions'
+    process.env.LINDA_SESSIONS_PATH || LINDA_SESSIONS_PATH || './.wwebjs_auth'
   );
   const authRoot = path.resolve(
     process.cwd(),

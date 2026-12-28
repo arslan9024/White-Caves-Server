@@ -1,6 +1,17 @@
 // server/services/whatsapp/fleet.constants.ts
 /**
  * Single Source of Truth for WhatsApp Fleet constants (AEG-042 / TURING-SSOT-021).
+ *
+ * Bijective Identity & Path Invariants:
+ * - simId(N)      = `sim-${N}`
+ * - sessionId(N)  = `session-sim-${N}`
+ * - sessionDir(N) = `${FLEET_AUTH_DIR}/session-sim-${N}` (.wwebjs_auth/session-sim-${N})
+ * - resolve(x)    -> preMatchedAccount(x) -> N -> (simId(N), sessionId(N), sessionDir(N))
+ *
+ * Fleet Lifecycle State Machine:
+ * - Cold:      !exists(sessionDir(N)) -> DISCONNECTED
+ * - Pair Once: DISCONNECTED -> CLEANING_LOCKS -> CODE_READY (8-digit) -> READY (writes LocalAuth)
+ * - Reconnect: exists(sessionDir(N)) -> boot(sessionDir(N)) -> READY (zero re-pairing)
  */
 export const FLEET_MASTER_SESSION_ID = 'session-master' as const;
 export const FLEET_MASTER_SIM_ALIAS = 'sim-0' as const;
