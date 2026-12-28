@@ -15,3 +15,6 @@ export const FLEET_BACKUP_DIR = '.wwebjs_auth_backups' as const;
 export const FLEET_DEVICE_STATUS_DIR = 'data/device-status' as const;
 
 export const FLEET_SYNC_COOLDOWN_MS = 10_000;
+export const FLEET_MASTER_HOURLY_LIMIT = 40;
+export const FLEET_SERVANT_HOURLY_LIMIT = 20;
+export const FLEET_PAIR_RETRY_AFTER_SEC = 30;

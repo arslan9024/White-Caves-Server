@@ -5,10 +5,10 @@
  */
 
 import path from 'node:path';
-import { FLEET_MASTER_PHONE_DIGITS, FLEET_MASTER_SESSION_ID } from './fleet.constants.js';
+import { FLEET_AUTH_DIR, FLEET_MASTER_PHONE_DIGITS, FLEET_MASTER_SESSION_ID } from './fleet.constants.js';
 
 export const DEFAULT_MASTER_PHONE_DIGITS = FLEET_MASTER_PHONE_DIGITS;
-export const DEFAULT_SESSIONS_DIR_NAME = '.linda-sessions';
+export const DEFAULT_SESSIONS_DIR_NAME = FLEET_AUTH_DIR;
 
 /**
  * Resolves any session alias (`session-master`, `master`, `***0056`, `971505760056`,

@@ -158,7 +158,7 @@ export const WHATSAPP_WEBHOOK_SECRET = _whatsappSecret || '';
 
 // ─── Linda LocalAuth WhatsApp ─────────────────────────────────────────────
 export const LINDA_ENABLED = process.env.LINDA_ENABLED !== 'false'; // opt-out flag
-export const LINDA_SESSIONS_PATH = process.env.LINDA_SESSIONS_PATH || './.linda-sessions';
+export const LINDA_SESSIONS_PATH = process.env.LINDA_SESSIONS_PATH || './.wwebjs_auth';
 export const LINDA_BOT_MASTER_NUMBER = process.env.LINDA_BOT_MASTER_NUMBER || '';
 export const LINDA_HEADLESS = process.env.LINDA_HEADLESS !== 'false';
 export const LINDA_RECONNECT_DELAY = parseInt(process.env.LINDA_RECONNECT_DELAY || '5000', 10);

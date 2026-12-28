@@ -47,12 +47,17 @@ import { createWhatsappFleetLifecycleRouter } from './whatsappFleetLifecycle.rou
 import { whatsAppFleetPersistenceService } from '../services/whatsapp/WhatsAppFleetPersistenceService.js';
 import { toE164Digits } from './whatsappFleetPair.fp.js';
 import { createLogger } from '../utils/logger.js';
-import { FLEET_MASTER_SESSION_ID } from '../services/whatsapp/fleet.constants.js';
+import {
+  FLEET_MASTER_HOURLY_LIMIT,
+  FLEET_MASTER_SESSION_ID,
+  FLEET_PAIR_RETRY_AFTER_SEC,
+  FLEET_SERVANT_HOURLY_LIMIT,
+} from '../services/whatsapp/fleet.constants.js';
 
 const log = createLogger('WhatsappFleetPair');
-const MASTER_SIM_HOURLY_LIMIT = 40;
-const SERVANT_SIM_HOURLY_LIMIT = 20;
-const DEFAULT_PAIR_RETRY_AFTER_SEC = 30;
+const MASTER_SIM_HOURLY_LIMIT = FLEET_MASTER_HOURLY_LIMIT;
+const SERVANT_SIM_HOURLY_LIMIT = FLEET_SERVANT_HOURLY_LIMIT;
+const DEFAULT_PAIR_RETRY_AFTER_SEC = FLEET_PAIR_RETRY_AFTER_SEC;
 const fleetPairingService = new FleetPairingService();
 
 export interface WhatsappFleetPairRouterOptions {
@@ -116,23 +121,31 @@ export function createWhatsappFleetPairRouter(
       return;
     }
 
-    let simIndex = policy?.simIndex ?? parseCanonicalSimIndex(rawSimId) ?? parseCanonicalSimIndex(resolvedLegacy ?? '');
+    const rawBodyDigits = rawBodyPhone && !rawBodyPhone.includes('*') ? normalizePhoneDigits(rawBodyPhone) : '';
+    const last4Hint = normalizePhoneDigits(policy?.maskedMsisdn || rawBodyPhone || rawSimId).slice(-4);
+    const preMatchedAccount = accounts.find(
+      (a) =>
+        a.id === rawSimId ||
+        a.sessionId === resolvedLegacy ||
+        (rawBodyDigits.length >= 8 && normalizePhoneDigits(a.phoneNumber) === rawBodyDigits) ||
+        (last4Hint.length === 4 && normalizePhoneDigits(a.phoneNumber).endsWith(last4Hint)),
+    );
+
+    let simIndex =
+      preMatchedAccount?.simIndex ??
+      parseCanonicalSimIndex(preMatchedAccount?.id ?? '') ??
+      policy?.simIndex ??
+      parseCanonicalSimIndex(rawSimId) ??
+      parseCanonicalSimIndex(resolvedLegacy ?? '');
     if (simIndex === null) {
       const roles = await fleetRolePolicyService.listSimRoles();
       const maxIndex = roles.reduce((max, r) => (r.simIndex > max ? r.simIndex : max), 0);
       simIndex = Math.max(1, maxIndex + 1);
     }
     const canonicalSimId = formatCanonicalSimId(simIndex);
-    const rawBodyDigits = rawBodyPhone && !rawBodyPhone.includes('*') ? normalizePhoneDigits(rawBodyPhone) : '';
-    const last4Hint = normalizePhoneDigits(policy?.maskedMsisdn || rawBodyPhone || rawSimId).slice(-4);
-    const matchedAccount = accounts.find(
-      (a) =>
-        a.simIndex === simIndex ||
-        a.id === canonicalSimId ||
-        a.id === rawSimId ||
-        a.sessionId === resolvedLegacy ||
-        (last4Hint.length === 4 && normalizePhoneDigits(a.phoneNumber).endsWith(last4Hint)),
-    );
+    const matchedAccount =
+      preMatchedAccount ??
+      accounts.find((a) => a.simIndex === simIndex || a.id === canonicalSimId);
     const dynamicSimId = matchedAccount?.id || canonicalSimId;
 
     const resolvedPhone =

@@ -5,6 +5,7 @@ import { loadPoolAccountsConfig, normalizePhoneDigits } from '../services/whatsa
 import { lindaMultiSimPool } from '../services/whatsapp/LindaMultiSimPoolService.js';
 import { sessionVaultService } from '../services/whatsapp/recovery/sessionVault.service.js';
 import { maskSessionId, validateSessionId, type SnapshotTier } from '../services/whatsapp/recovery/sessionVault.fp.js';
+import { resolveCanonicalSessionId } from '../services/whatsapp/resolveCanonicalSessionId.fp.js';
 
 const router = Router();
 
@@ -43,7 +44,7 @@ router.get('/vault-status', (_req: Request, res: Response) => {
  * Triggers a manual 'latest' or 'golden' snapshot for a SIM.
  */
 router.post('/:sessionId/snapshot', async (req: Request, res: Response) => {
-  const sessionId = String(req.params.sessionId ?? '');
+  const sessionId = resolveCanonicalSessionId(String(req.params.sessionId ?? ''));
   if (!validateSessionId(sessionId)) {
     res.status(400).json({ success: false, error: 'Invalid sessionId format' });
     return;
@@ -63,7 +64,7 @@ router.post('/:sessionId/snapshot', async (req: Request, res: Response) => {
  * Restores a SIM's active session directory from 'latest', 'previous', or 'golden'.
  */
 router.post('/:sessionId/restore', async (req: Request, res: Response) => {
-  const sessionId = String(req.params.sessionId ?? '');
+  const sessionId = resolveCanonicalSessionId(String(req.params.sessionId ?? ''));
   if (!validateSessionId(sessionId)) {
     res.status(400).json({ success: false, error: 'Invalid sessionId format' });
     return;
@@ -98,7 +99,7 @@ router.get('/health', (_req: Request, res: Response) => {
  * Dry-run integrity check (tar -tzf + SHA-256) for a SIM's snapshot.
  */
 router.get('/:sessionId/verify', async (req: Request, res: Response) => {
-  const sessionId = String(req.params.sessionId ?? '');
+  const sessionId = resolveCanonicalSessionId(String(req.params.sessionId ?? ''));
   if (!validateSessionId(sessionId)) {
     res.status(400).json({ success: false, error: 'Invalid sessionId' });
     return;
