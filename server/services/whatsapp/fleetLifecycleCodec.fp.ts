@@ -77,7 +77,7 @@ export function buildFleetLifecycleEvent(
   stage: string,
   rawPhone?: string,
   error?: string | null,
-  timestamp: string = new Date().toISOString(),
+  timestamp: string = '',
 ): FleetLifecycleEvent {
   const maskedMsisdn = rawPhone ? maskMsisdnAeg043p(rawPhone) : undefined;
   return {

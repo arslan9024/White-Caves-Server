@@ -42,7 +42,7 @@ export function computeReconnectBackoffMs(
   attemptCount: number,
   baseMs = 5_000,
   maxMs = 300_000,
-  randomFactor = Math.random()
+  randomFactor = 0.5
 ): number {
   const exp = Math.min(maxMs, baseMs * Math.pow(2, Math.max(0, attemptCount)));
   const jitterMultiplier = 0.8 + randomFactor * 0.4; // [0.8, 1.2]
@@ -71,7 +71,7 @@ export function classifyBootErrorCode(errorMessage: string): BootErrorCode {
  */
 export function shouldAutoHealSim(
   input: AutoHealDecisionInput,
-  randomFactor = Math.random()
+  randomFactor = 0.5
 ): AutoHealDecision {
   if (input.isPaused) {
     return { shouldHeal: false, reason: 'PAUSED', nextBackoffMs: 0 };

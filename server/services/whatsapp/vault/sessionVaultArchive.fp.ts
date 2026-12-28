@@ -108,7 +108,7 @@ export function buildSnapshotSidecarMeta(input: {
     simIndex: input.simIndex,
     maskedE164: maskE164Digits(input.e164Digits),
     waVersion: input.waVersion ?? 'unknown',
-    createdAt: input.createdAt ?? new Date().toISOString(),
+    createdAt: input.createdAt ?? '',
     ...(input.sha256 ? { sha256: input.sha256 } : {}),
   };
 }

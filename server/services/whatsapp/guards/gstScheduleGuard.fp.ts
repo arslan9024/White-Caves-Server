@@ -16,7 +16,7 @@ export interface GstScheduleDecision {
 /**
  * Extracts the current hour (0-23) in Asia/Dubai (GST) timezone.
  */
-export function getGstHour(date: Date = new Date()): number {
+export function getGstHour(date: Date): number {
   const formatted = new Intl.DateTimeFormat('en-US', {
     timeZone: GST_TIMEZONE,
     hour: 'numeric',
@@ -30,7 +30,7 @@ export function getGstHour(date: Date = new Date()): number {
  * Evaluates whether outbound/boot activity is allowed in Asia/Dubai (GST) window [startHour, endHour).
  */
 export function evaluateGstScheduleGuard(
-  date: Date = new Date(),
+  date: Date,
   startHour = 8,
   endHour = 22
 ): GstScheduleDecision {
@@ -60,7 +60,7 @@ export function evaluateAlternatingHourShift(
  */
 export function applyJitter20Percent(
   baseMs: number,
-  randomFactor = Math.random()
+  randomFactor = 0.5
 ): number {
   const multiplier = 0.8 + randomFactor * 0.4;
   return Math.round(baseMs * multiplier);
