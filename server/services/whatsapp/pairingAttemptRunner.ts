@@ -68,6 +68,7 @@ export function runSingleAttemptPair(params: {
   }
   activePairingClients.set(params.simId, params.client);
 
+  let softReloadTimer: ReturnType<typeof setTimeout> | undefined;
   const attemptPromise = new Promise<PairingHandshakeResult>((resolve, reject) => {
     let settled = false;
     let qrSeen = false;
@@ -222,6 +223,14 @@ export function runSingleAttemptPair(params: {
     });
     client.once('auth_failure', (msg: string) => fail(new Error(msg || 'AUTH_FAILURE')));
     let frameDetachRetried = false;
+    softReloadTimer = setTimeout(() => {
+      if (!qrSeen && !settled) {
+        console.warn(`[pairingAttemptRunner:${simId}] WhatsApp Web DOM load stalled at 45s; triggering soft page reload`);
+        void (client as unknown as { pupPage?: { reload?: (opts?: { waitUntil?: string }) => Promise<unknown> } }).pupPage
+          ?.reload?.({ waitUntil: 'domcontentloaded' })
+          .catch(() => undefined);
+      }
+    }, 45_000);
     const startInitialize = (): void => {
       client.initialize().catch((err: unknown) => {
         const msg = err instanceof Error ? err.message : String(err ?? '');
@@ -242,6 +251,7 @@ export function runSingleAttemptPair(params: {
   });
   activePairingPromises.set(params.simId, attemptPromise);
   attemptPromise.finally(() => {
+    clearTimeout(softReloadTimer);
     if (activePairingPromises.get(params.simId) === attemptPromise) {
       activePairingPromises.delete(params.simId);
     }
