@@ -1,5 +1,8 @@
 import { AppError } from '../../middleware/errorHandler.js';
-import { EXTERNAL_MODULE_ROUTES } from './externalModulesService.constants.js';
+import {
+  EXTERNAL_MODULE_DEFAULT_URLS,
+  EXTERNAL_MODULE_ROUTES,
+} from './externalModulesService.constants.js';
 
 interface GatewayRequestOptions {
   method?: 'GET' | 'POST';
@@ -83,14 +86,14 @@ async function requestJson(baseUrl: string, endpoint: string, options: GatewayRe
 
 function getLindaBaseUrl(): string {
   return ensureUrl(
-    process.env.LINDA_MODULE_BASE_URL || 'http://127.0.0.1:3200',
+    process.env.LINDA_MODULE_BASE_URL || EXTERNAL_MODULE_DEFAULT_URLS.LINDA_BASE,
     'LINDA_MODULE_BASE_URL'
   );
 }
 
 function getHenryBaseUrl(): string {
   return ensureUrl(
-    process.env.HENRY_MODULE_BASE_URL || 'http://127.0.0.1:5100',
+    process.env.HENRY_MODULE_BASE_URL || EXTERNAL_MODULE_DEFAULT_URLS.HENRY_BASE,
     'HENRY_MODULE_BASE_URL'
   );
 }

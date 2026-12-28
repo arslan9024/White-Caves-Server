@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { google, type drive_v3 } from 'googleapis';
+import { GOOGLE_DRIVE_SCOPES, GOOGLE_DRIVE_URLS } from './driveInventory.constants.js';
 import { AppError } from '../../middleware/errorHandler.js';
 import { CENTRAL_SECRETS_DIR } from '../../config/env.js';
 import {
@@ -56,7 +57,7 @@ export function createInventoryDriveClient(): { drive: drive_v3.Drive; email: st
   const credentials = loadCentralGorahaCredentials();
   const auth = new google.auth.GoogleAuth({
     credentials,
-    scopes: ['https://www.googleapis.com/auth/drive'],
+    scopes: [...GOOGLE_DRIVE_SCOPES],
   });
   return {
     drive: google.drive({ version: 'v3', auth }),
@@ -100,7 +101,7 @@ export async function verifyInventoryRootAccess(
       canAddChildren: false,
       canListChildren: false,
       canRename: false,
-      actionRequired: `Share Google Drive folder https://drive.google.com/drive/folders/${rootFolderId} with ${email} as Editor.`,
+      actionRequired: `Share Google Drive folder ${GOOGLE_DRIVE_URLS.FOLDER_BASE}/${rootFolderId} with ${email} as Editor.`,
     };
   }
 }

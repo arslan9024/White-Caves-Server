@@ -1,4 +1,5 @@
 import { google } from 'googleapis';
+import { GOOGLE_CONTACTS_SCOPES } from './gorahaContactCheckService.constants.js';
 
 interface GorahaCheckResult {
   isConfigured: boolean;
@@ -94,7 +95,7 @@ export async function checkPhoneSavedInGoraha(phoneNumber: string): Promise<Gora
   try {
     const auth = new google.auth.GoogleAuth({
       credentials,
-      scopes: ['https://www.googleapis.com/auth/contacts.readonly'],
+      scopes: [...GOOGLE_CONTACTS_SCOPES],
     });
 
     const people = google.people({ version: 'v1', auth });

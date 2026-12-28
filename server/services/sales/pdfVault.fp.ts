@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { PDF_VAULT_API_BASE } from './pdfVault.constants';
 
 export interface SignedVaultUrlResult {
   readonly ok: boolean;
@@ -32,7 +33,7 @@ export function buildSignedVaultUrl(
     status: 'SIGNED',
     data: {
       key,
-      url: `/api/secondary-sales/vault/${encodeURIComponent(safeName)}?exp=${expiresAtSec}&sig=${sig}`,
+      url: `${PDF_VAULT_API_BASE}/${encodeURIComponent(safeName)}?exp=${expiresAtSec}&sig=${sig}`,
       expiresAtIso: new Date(expiresAtSec * 1000).toISOString(),
     },
   };

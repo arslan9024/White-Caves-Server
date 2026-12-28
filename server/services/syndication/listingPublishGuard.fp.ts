@@ -2,7 +2,7 @@
  * listingPublishGuard.fp.ts — Pure FP module (AEG-046 & AEG-043-P)
  *
  * Canonical statutory publishability gate for White-Caves-Web public endpoints
- * and `/api/feeds/portals.xml` (Property Finder, Bayut, Dubizzle).
+ * and the portal XML feed endpoint (Property Finder, Bayut, Dubizzle).
  *
  * A unit may publish ONLY when ALL three conditions hold:
  *   1. `status` resolves to `'AVAILABLE'` (not RESERVED, LEASED, RENTED, SOLD, OFF_MARKET)

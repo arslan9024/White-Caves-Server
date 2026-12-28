@@ -1,4 +1,5 @@
 import type { drive_v3 } from 'googleapis';
+import { GOOGLE_DRIVE_URLS } from './driveInventory.constants.js';
 import { AppError } from '../../middleware/errorHandler.js';
 import {
   DEFAULT_INVENTORY_ROOT_ID,
@@ -125,7 +126,7 @@ export async function queryPropertyUnit(input: {
       .map(
         (f: any) =>
           f.thumbnailLink?.replace(/=s\d+$/, '=s1200') ||
-          `https://drive.google.com/uc?export=view&id=${f.id}`
+          `${GOOGLE_DRIVE_URLS.UC_EXPORT_VIEW}${f.id}`
       ),
   };
 }

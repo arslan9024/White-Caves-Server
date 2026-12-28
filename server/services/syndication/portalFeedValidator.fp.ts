@@ -1,6 +1,6 @@
 /**
  * portalFeedValidator.fp.ts — Pure FP (AEG-046)
- * Trakheesi & Form-A Watchdog for `/api/feeds/portals.xml` and Morning Briefing.
+ * Trakheesi & Form-A Watchdog for the portal XML feed and Morning Briefing.
  * - Excludes listings missing valid RERA Trakheesi permits.
  * - Flags Trakheesi permits and Form A agreements expiring within 14 days.
  * Zero I/O imports.
@@ -50,7 +50,7 @@ export function hasValidTrakheesiPermit(
 }
 
 /**
- * Filters listings for `/api/feeds/portals.xml` and collects 14-day expiry alerts
+ * Filters listings for the portal XML feed and collects 14-day expiry alerts
  * for both RERA Trakheesi permits and Form A agreements.
  */
 export function validatePortalFeedListings<T extends PortalListingCandidate>(

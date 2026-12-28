@@ -1,7 +1,7 @@
 /**
  * offHoursInboundQueue.service.ts — OOP In-Memory + Prisma-Backed Off-Hours Inbound Queue
  * Holds replies for inbound WhatsApp messages received during Asia/Dubai GST curfew
- * and exposes queued counts for `/api/whatsapp/fleet/health`.
+ * and exposes queued counts for the WhatsApp fleet health endpoint.
  * AEG-042 (<350 lines) | AEG-043-P (masked phones) | AEG-046 (OOP service)
  */
 

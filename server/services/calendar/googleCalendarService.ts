@@ -1,4 +1,5 @@
 import { google } from 'googleapis';
+import { GOOGLE_CALENDAR_SCOPES } from './googleCalendarService.constants.js';
 
 export interface GoogleCalendarTokenSet {
   access_token?: string | null;
@@ -35,8 +36,7 @@ const buildOauthClient = () => {
 };
 
 const CALENDAR_SCOPES = [
-  'https://www.googleapis.com/auth/calendar.events',
-  'https://www.googleapis.com/auth/calendar.readonly',
+  ...GOOGLE_CALENDAR_SCOPES,
 ];
 
 export const getGoogleCalendarAuthUrl = (state = 'appointments-google-sync'): string => {
