@@ -1,3 +1,4 @@
+// sequenceIndex: 1.1.8.2.3.6 — Henry Legal & Compliance · IndexDrive · Service
 import { createHash, randomBytes } from 'node:crypto';
 import type { HenryDriveSource } from '@prisma/client';
 import { prisma } from '../../database.js';

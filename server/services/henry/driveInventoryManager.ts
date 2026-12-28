@@ -1,3 +1,4 @@
+// sequenceIndex: 1.1.8.2.3.7 — Henry Legal & Compliance · ManageDriveInventory · Service
 import { Readable } from 'node:stream';
 import type { drive_v3 } from 'googleapis';
 import { AppError } from '../../middleware/errorHandler.js';

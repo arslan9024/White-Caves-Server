@@ -1,3 +1,4 @@
+// sequenceIndex: 1.1.8.2.3.2 — Henry Legal & Compliance · VaultDocument · Service
 import { createHmac } from 'node:crypto';
 import { prisma } from '../../database.js';
 import { getEncryptionService, type EncryptedMessage } from '../../security/encryption.service.js';

@@ -1,3 +1,4 @@
+// sequenceIndex: 1.1.8.2.2.2 — Henry Legal & Compliance · RouteDossiers · Routes
 import { Router } from 'express';
 import { signatureDocumentTypes } from '../shared/henryDocumentRegistry.js';
 import { prisma } from '../database.js';

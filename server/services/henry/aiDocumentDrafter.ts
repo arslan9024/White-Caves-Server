@@ -1,3 +1,4 @@
+// sequenceIndex: 1.1.8.2.3.5 — Henry Legal & Compliance · DraftDocument · Service
 /**
  * AI Document Drafter — Powered by Groq (LLaMA 3.3 70B)
  *

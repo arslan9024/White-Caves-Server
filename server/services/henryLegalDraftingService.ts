@@ -1,3 +1,4 @@
+// sequenceIndex: 1.1.8.2.3.8 — Henry Legal & Compliance · DraftLegalDocument · Service
 /**
  * Henry Legal Document Generator Engine
  * White Caves Ecosystem — Autonomous Legal Drafting (DEPT-11 / MGR-11-9)

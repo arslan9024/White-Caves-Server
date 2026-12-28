@@ -1,3 +1,4 @@
+// sequenceIndex: 1.1.8.2.3.4 — Henry Legal & Compliance · RegisterEjari · Service
 import { ejariCertUrl, ejariQrUrl } from './ejariService.constants.js';
 /**
  * Ejari / DLD Auto-Submission Service

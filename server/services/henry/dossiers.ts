@@ -1,3 +1,4 @@
+// sequenceIndex: 1.1.8.2.3.3 — Henry Legal & Compliance · AssembleDossier · Service
 import { prisma } from '../../database.js';
 import { AppError } from '../../middleware/errorHandler.js';
 import { activeDocumentFilter, decodeDocument, documentId, validateDocumentLinks, vaultKey } from './documentVault.js';

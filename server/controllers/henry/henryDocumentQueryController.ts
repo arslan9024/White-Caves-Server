@@ -1,3 +1,4 @@
+// sequenceIndex: 1.1.8.2.1.5 — Henry Legal & Compliance · QueryDocument · Controller
 import { Response } from 'express';
 import { prisma } from '../../database.js';
 import { AuthRequest } from '../../middleware/auth.js';

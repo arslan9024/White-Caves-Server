@@ -1,3 +1,4 @@
+// sequenceIndex: 1.1.8.2.5.1 — Henry Legal & Compliance · ValidateDocument · Registry
 export type GenericDocumentType = 'ejari' | 'trade_licence' | 'company_document' | 'noc' |
   'agency_form' | 'sale_agreement' | 'invoice' | 'receipt' | 'cheque';
 export interface DocumentField {

@@ -1,3 +1,4 @@
+// sequenceIndex: 1.1.8.2.3.1 — Henry Legal & Compliance · EvaluateCompliance · Service
 /**
  * Henry Compliance Engine
  *
@@ -21,6 +22,7 @@ export { COMPLIANCE_RULES };
 
 // ─── Evaluation engine ───────────────────────────────────────────────────────
 
+// sequenceIndex: 1.1.8.2.3.1 — Henry Legal & Compliance · EvaluateCompliance · Service
 /**
  * Evaluate compliance for a document against the applicable rule set.
  *
@@ -69,6 +71,7 @@ export function evaluateCompliance(
   };
 }
 
+// sequenceIndex: 1.1.8.2.3.1 — Henry Legal & Compliance · EvaluateCompliance · Service
 /**
  * Return all rules applicable to a given template (without running checks).
  */
@@ -78,6 +81,7 @@ export function getRulesForTemplate(templateKey: TemplateKey): ComplianceRule[] 
   );
 }
 
+// sequenceIndex: 1.1.8.2.3.1 — Henry Legal & Compliance · EvaluateCompliance · Service
 /**
  * Return a summary of all available templates and their rule counts.
  */

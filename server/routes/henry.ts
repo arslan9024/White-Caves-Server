@@ -1,3 +1,4 @@
+// sequenceIndex: 1.1.8.2.2.1 — Henry Legal & Compliance · RouteCore · Routes
 import { Router } from 'express';
 import { requireMinRole } from '../middleware/rbac.js';
 import dossierRouter from './henry.dossiers.js';

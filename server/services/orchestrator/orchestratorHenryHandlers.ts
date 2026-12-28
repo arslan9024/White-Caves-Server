@@ -1,5 +1,25 @@
-export function registerHenryHandlersHelper(orch: any): void {
+// sequenceIndex: 1.1.8.2.4.1 — Henry Legal & Compliance · Orchestrate · Protocol
+
+export const HENRY_ORCHESTRATOR_ONTOLOGY = {
+  object: 'LegalDocument',
+  actor: 'Henry',
+  action: 'OrchestrateComplianceAndDrafting',
+} as const;
+
+export interface HenryHandlerRegistrationResult {
+  ok: boolean;
+  status: 'registered';
+  actor: typeof HENRY_ORCHESTRATOR_ONTOLOGY.actor;
+  registeredEvents: readonly string[];
+}
+
+export function registerHenryHandlersHelper(orch: any): HenryHandlerRegistrationResult {
     orch.registeredAssistants.add('henry');
+    const registeredEvents = [
+      'cross:viewing_booked',
+      'cross:offer_accepted',
+      'nadia:lead_scored',
+    ] as const;
 
     orch.onEvent('cross:viewing_booked', (payload: any) => {
       console.info(
@@ -25,4 +45,10 @@ export function registerHenryHandlersHelper(orch: any): void {
     });
 
     console.info('[Orchestrator] Henry handlers registered.');
+    return {
+      ok: true,
+      status: 'registered',
+      actor: HENRY_ORCHESTRATOR_ONTOLOGY.actor,
+      registeredEvents,
+    };
 }
