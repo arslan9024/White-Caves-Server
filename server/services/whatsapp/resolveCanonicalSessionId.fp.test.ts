@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import path from 'node:path';
-import {
 import { FLEET_MASTER_DISK_SESSION_ID, FLEET_MASTER_PHONE_DIGITS, FLEET_MASTER_SESSION_ID } from './fleet.constants.js';
+import {
   maskSessionIdForTelemetry,
   resolveCanonicalSessionDir,
   resolveCanonicalSessionId,
