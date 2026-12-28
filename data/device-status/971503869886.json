@@ -1,8 +1,6 @@
 {
-  "number": "+971503869886",
+  "phoneNumber": "971503869886",
   "deviceLinked": true,
-  "isActive": false,
-  "linkedAt": "2026-11-03T07:44:55.986Z",
-  "lastConnected": "2026-11-03T07:44:55.986Z",
-  "authMethod": "restore"
+  "linkedAt": "2026-12-28T08:27:09.571Z",
+  "sessionId": "session-sim-3"
 }

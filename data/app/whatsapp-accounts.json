@@ -89,11 +89,31 @@
       "role": "servant",
       "simTier": "HUNTER_OUTREACH",
       "hourlyLimit": 18
+    },
+    {
+      "id": "sim-3",
+      "simIndex": 3,
+      "phoneNumber": "+971503869886",
+      "sessionId": "session-sim-3",
+      "displayName": "WhatsApp SIM ***9886",
+      "role": "servant",
+      "simTier": "HUNTER_OUTREACH",
+      "hourlyLimit": 18
+    },
+    {
+      "id": "sim-4",
+      "simIndex": 4,
+      "phoneNumber": "+971505110636",
+      "sessionId": "session-sim-4",
+      "displayName": "WhatsApp SIM ***0636",
+      "role": "servant",
+      "simTier": "HUNTER_OUTREACH",
+      "hourlyLimit": 18
     }
   ],
   "masterAccount": "sim-0",
-  "totalAccounts": 9,
+  "totalAccounts": 11,
   "policy": "Multi-Role White Caves WhatsApp Pool (Master / Employee / Servant / Hunter)",
-  "lastUpdated": "2026-12-26T16:02:29.732Z",
+  "lastUpdated": "2026-12-28T09:37:54.489Z",
   "version": "3.1.0"
 }
