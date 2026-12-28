@@ -148,6 +148,27 @@ export async function getDirSizeBytes(dirPath: string): Promise<number> {
   return total;
 }
 
+/**
+ * Kills any orphaned Chromium/Chrome process whose command line references
+ * the given `session-<sessionId>` userDataDir so fresh pairing/boot never
+ * hits `SESSION_CONFLICT` ("The browser is already running").
+ */
+export async function killOrphanedSessionBrowser(sessionId: string): Promise<void> {
+  const folderToken = `session-${sessionId.replace(/^session-/, '')}`;
+  try {
+    if (process.platform === 'win32') {
+      const psScript = `Get-CimInstance Win32_Process -Filter "Name like '%chrome%'" | Where-Object { $_.CommandLine -like '*${folderToken}*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`;
+      await execFileAsync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', psScript], {
+        timeout: 5000,
+      });
+    } else {
+      await execFileAsync('pkill', ['-f', folderToken], { timeout: 5000 });
+    }
+  } catch {
+    // No matching process or already exited
+  }
+}
+
 export async function cleanScopedSessionLocks(
   authRoot: string,
   sessionId: string,

@@ -18,7 +18,7 @@ import {
   SOVEREIGN_MASTER_SIM_INDEX,
 } from './fleet/fleetRoles.constants.js';
 import { fleetRolePolicyService } from './fleet/fleetRolePolicy.service.js';
-import { cleanScopedSessionLocks } from './chromiumLockHygiene.service.js';
+import { cleanScopedSessionLocks, killOrphanedSessionBrowser } from './chromiumLockHygiene.service.js';
 import { isSimUnderReview } from './fleet/fleetTelemetryPayload.fp.js';
 import { persistCanonicalReadySnapshot } from './engine/pairingReadyBackup.js';
 import {
@@ -196,6 +196,7 @@ export class PairingHandshakeService {
     this.emitStage(canonicalSimId, 'CLEANING_LOCKS', digits, emitSocket);
     const existing = this.activeClients.get(canonicalSimId) ?? this.activeClients.get(simId) ?? null;
     await this.teardownService.teardown(canonicalSimId, existing, forceFreshPair);
+    await killOrphanedSessionBrowser(canonicalSimId);
     await cleanScopedSessionLocks(this.authBaseDir, canonicalSimId).catch(() => undefined);
     this.activeClients.delete(canonicalSimId);
     this.activeClients.delete(simId);

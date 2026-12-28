@@ -65,7 +65,7 @@ export function validatePairingPayload(
     };
   }
 
-  const rawRole = String(input.rolePool ?? input.role ?? '').trim().toUpperCase();
+  const rawRole = String(input.rolePool ?? input.role ?? 'HUNTER').trim().toUpperCase() || 'HUNTER';
   if (rawRole !== 'MASTER' && rawRole !== 'HUNTER' && rawRole !== 'EMPLOYEE') {
     return {
       ok: false,

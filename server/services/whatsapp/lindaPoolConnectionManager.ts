@@ -141,6 +141,21 @@ export class LindaPoolConnectionManager {
         };
       }
     }
+    if (!account) {
+      const normalizedDigits = String(idOrPhone).replace(/\D/g, '');
+      if (normalizedDigits.length >= 8) {
+        const e164 = normalizedDigits.startsWith('+') ? normalizedDigits : `+${normalizedDigits}`;
+        account = {
+          id: e164,
+          phoneNumber: e164,
+          sessionId: `session-${normalizedDigits}`,
+          displayName: e164,
+          role: 'servant',
+          simTier: 'HUNTER_OUTREACH',
+          hourlyLimit: 25,
+        };
+      }
+    }
     if (!account) throw new Error(`WhatsApp account "${maskMsisdnAeg043p(idOrPhone)}" not found in SIM pool`);
     const maskedPhone = maskMsisdnAeg043p(account.phoneNumber);
 
