@@ -4,6 +4,7 @@
  */
 
 import { Router, type Request, type Response } from 'express';
+import { db } from '../db.js';
 import path from 'node:path';
 import { LINDA_SESSIONS_PATH } from '../config/env.js';
 import { evaluateThreeWaySimTruth, probeLiveSocketStateWithTimeout } from '../services/whatsapp/fleet/fleetTruthProbe.fp.js';
@@ -91,6 +92,28 @@ router.get('/snapshot', (_req: Request, res: Response) => {
  */
 router.get('/health', async (req: Request, res: Response) => {
   const entries = buildCurrentFleetEntries();
+  try {
+    const dbSessions = await db.whatsAppFleetSession.findMany({
+      select: { simId: true, state: true },
+    });
+    const existingIds = new Set(entries.map((e) => e.simId));
+    for (const row of dbSessions) {
+      if (!row.simId || existingIds.has(row.simId)) continue;
+      existingIds.add(row.simId);
+      entries.push({
+        simId: row.simId,
+        maskedPhone: row.simId,
+        status: row.state === 'READY' ? 'READY' : 'DISCONNECTED',
+        cooldownUntil: null,
+        dailyOutboundCount: 0,
+        consecutiveErrors: 0,
+        healthScore: 100,
+        vault: { lastSnapshotAt: null, generationCount: 0, checksumValid: false },
+      });
+    }
+  } catch {
+    // Fallback to in-memory entries if DB is unavailable
+  }
   const snapshot = fleetTelemetryBroadcaster.emitFleetHealth(entries, true);
   const masterEntry = entries.find((e) => e.simId === 'sim-0');
   let threeWayVerified = false;
