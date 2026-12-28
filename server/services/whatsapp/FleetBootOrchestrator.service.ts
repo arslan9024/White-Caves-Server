@@ -20,6 +20,9 @@ import { fleetBootSemaphore } from './fleetBootSemaphore.service.js';
 import { chromiumProcessGuardService } from './hygiene/chromiumProcessGuard.service.js';
 import { fleetBootSemaphoreService } from './pool/fleetBootSemaphore.service.js';
 import { fleetAutoHealWatchdogService } from './watchdog/fleetAutoHealWatchdog.service.js';
+import { runBoundedFleetBootPool } from './fleetBootPool.fp.js';
+import { fleetLifecycleTracker } from './lifecycle/fleetLifecycle.js';
+import { resolveFleetLifecycleAction } from './lifecycle/fleetLifecycleSwitch.fp.js';
 import {
   formatCanonicalSimId,
   isReservedSovereignMasterDigits,
@@ -223,10 +226,12 @@ export class FleetBootOrchestratorService {
         });
 
         if (vaultRes.status === 'QUARANTINED') {
+          fleetLifecycleTracker.recordStage(sim.simId, '2.VAULT_RESTORE', 'FAIL', vaultRes.reason ?? 'QUARANTINED');
           log.warn(`[${masked}] Snapshot quarantined (${vaultRes.reason}); failing fast to NEEDS_PAIRING`);
           this.emitProgress(sim, 'NEEDS_PAIRING', 1, vaultRes.reason ?? 'SHA256_MISMATCH_QUARANTINED');
           return 'NEEDS_PAIRING';
         }
+        fleetLifecycleTracker.recordStage(sim.simId, '2.VAULT_RESTORE', 'OK', vaultRes.restored ? 'Restored' : 'Verified');
         if (vaultRes.restored) {
           log.info(`[${masked}] Restored canonical snapshot ${vaultRes.simId}.tar.gz`);
         }
@@ -236,19 +241,36 @@ export class FleetBootOrchestratorService {
       await chromiumProcessGuardService
         .cleanAndVerifySessionLocks(path.join(this.deps.authDir, lockTargetId))
         .catch(() => undefined);
+      fleetLifecycleTracker.recordStage(sim.simId, '3.LOCK_HYGIENE', 'OK', 'Locks cleaned');
       const launchRes = await fleetBootSemaphore.acquireAndLaunch(sim.simId, () =>
         this.deps.connectSim(sim),
       );
       if (launchRes.circuitBroken) {
+        fleetLifecycleTracker.recordStage(sim.simId, '5.AUTH_OR_PAIR', 'FAIL', 'Auth expired — circuit broken');
         this.emitProgress(sim, 'NEEDS_PAIRING', 1, 'Auth expired — circuit broken');
         return 'NEEDS_PAIRING';
       }
       if (!launchRes.ok) {
         const errMsg = launchRes.error ?? 'Semaphore boot launch failed';
+        fleetLifecycleTracker.recordStage(sim.simId, '4.ENGINE_LAUNCH', 'FAIL', errMsg.slice(0, 120));
+        const decision = resolveFleetLifecycleAction('4.ENGINE_LAUNCH', 'FAIL');
+        if (decision.data?.shouldRetry) {
+          await defaultSleep(1500);
+          const retryRes = await fleetBootSemaphore.acquireAndLaunch(sim.simId, () =>
+            this.deps.connectSim(sim),
+          );
+          if (retryRes.ok && retryRes.value === 'READY') {
+            fleetLifecycleTracker.recordStage(sim.simId, '5.AUTH_OR_PAIR', 'OK', 'Session READY after transient retry');
+            this.emitProgress(sim, 'READY', 1);
+            return 'READY';
+          }
+        }
         this.emitProgress(sim, 'NEEDS_PAIRING', 1, errMsg.slice(0, 120));
         return 'NEEDS_PAIRING';
       }
+      fleetLifecycleTracker.recordStage(sim.simId, '4.ENGINE_LAUNCH', 'OK', 'Engine launched');
       if (launchRes.value === 'READY') {
+        fleetLifecycleTracker.recordStage(sim.simId, '5.AUTH_OR_PAIR', 'OK', 'Session READY');
         const snapshotId = simIndex !== null ? formatCanonicalSimId(simIndex) : sim.simId;
         this.persistSessionSnapshot(snapshotId);
         void whatsAppFleetPersistenceService
@@ -320,20 +342,7 @@ export class FleetBootOrchestratorService {
       }
 
       // 2. Boot remaining SIMs with bounded concurrency (2 workers) + staggered launch
-      const remaining = ordered.slice(1);
-      if (remaining.length > 0) {
-        let cursor = 0;
-        const poolSize = Math.min(2, remaining.length);
-        const runWorker = async (workerIdx: number) => {
-          if (workerIdx > 0 && staggerMs > 0) await sleep(staggerMs);
-          while (cursor < remaining.length) {
-            const sim = remaining[cursor++];
-            await recordBoot(sim);
-            if (cursor < remaining.length && staggerMs > 0) await sleep(staggerMs);
-          }
-        };
-        await Promise.all(Array.from({ length: poolSize }, (_, idx) => runWorker(idx)));
-      }
+      await runBoundedFleetBootPool(ordered.slice(1), 2, staggerMs, sleep, recordBoot);
 
       return { total: ordered.length, ready, needsPairing };
     } finally {
