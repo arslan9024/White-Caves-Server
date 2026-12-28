@@ -40,7 +40,6 @@ import { FleetPairingService } from '../services/whatsapp/fleet/fleetPairing.ser
 import { buildFleetViewModel } from '../services/whatsapp/fleet/fleetViewModel.fp.js';
 import { fleetBootSemaphore } from '../services/whatsapp/fleetBootSemaphore.service.js';
 import { lindaMultiSimPool } from '../services/whatsapp/LindaMultiSimPoolService.js';
-import { loadPoolAccountsConfig } from '../services/whatsapp/lindaPoolAccountsConfig.js';
 import { isSimUnderReview } from '../services/whatsapp/fleet/fleetTelemetryPayload.fp.js';
 import { buildCurrentFleetEntries } from './whatsappFleetControl.fp.js';
 import { pairingSingleFlightService } from '../services/whatsapp/pairingSingleFlight.service.js';
