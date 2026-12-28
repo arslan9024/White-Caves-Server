@@ -129,13 +129,29 @@ class FleetSimCrudService {
 
     const accounts = loadPoolAccountsConfig(opts?.configPath);
     const duplicate = findDuplicateFleetSim(accounts, phoneCheck.digits);
+    const role: FleetSimRole = input.role === 'master' ? 'hunter' : (input.role ?? 'hunter');
+    const authRoot = this.getAuthRoot(opts);
+
     if (duplicate) {
-      return { ok: false, statusCode: 409, error: `Phone number ${maskMsisdnAeg043p(phoneCheck.digits)} is already assigned to ${duplicate.displayName} (${duplicate.id}).`, code: 'DUPLICATE_PHONE_NUMBER' };
+      const updatedSim: PoolAccountConfig = {
+        ...duplicate,
+        phoneNumber: phoneCheck.e164,
+        displayName: String(input.label ?? '').trim() || duplicate.displayName,
+        role: input.role !== undefined ? resolvePoolRole(role) : duplicate.role,
+        simTier: input.pacingProfile !== undefined || input.role !== undefined ? resolveSimTier(role, input.pacingProfile) : duplicate.simTier,
+        hourlyLimit: input.pacingProfile !== undefined || input.role !== undefined ? resolveHourlyLimit(role, input.pacingProfile) : duplicate.hourlyLimit,
+      };
+      fs.mkdirSync(resolveCanonicalAuthDir(authRoot, duplicate.simIndex), { recursive: true });
+      cleanStaleChromiumLocks(authRoot, duplicate.id);
+      const updated = accounts.map((acc) => (acc.id === duplicate.id ? updatedSim : acc));
+      savePoolAccountsConfig(updated, opts?.configPath);
+      lindaMultiSimPool.upsertPoolAccount(updatedSim);
+      this.broadcastFleetSnapshot(updated);
+      return { ok: true, statusCode: 200, data: { simIndex: duplicate.simIndex, newSim: updatedSim, digits: phoneCheck.digits } };
     }
 
     const simIndex = this.allocateNextCanonicalSimIndex(accounts, extraIndices);
     const simId = formatCanonicalSimId(simIndex);
-    const role: FleetSimRole = input.role === 'master' ? 'hunter' : (input.role ?? 'hunter');
     const newSim: PoolAccountConfig = {
       id: simId,
       simIndex,
@@ -147,7 +163,6 @@ class FleetSimCrudService {
       hourlyLimit: resolveHourlyLimit(role, input.pacingProfile),
     };
 
-    const authRoot = this.getAuthRoot(opts);
     fs.mkdirSync(resolveCanonicalAuthDir(authRoot, simIndex), { recursive: true });
     cleanStaleChromiumLocks(authRoot, simId);
     const updated = [...accounts, newSim];
