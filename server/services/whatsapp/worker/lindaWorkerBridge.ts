@@ -3,6 +3,7 @@ import {
   LINDA_WORKER_DEFAULT_TIMEOUT_MS,
   LINDA_WORKER_LONG_TIMEOUT_MS,
   LINDA_WORKER_POLL_DELAY_MS,
+  LINDA_WORKER_SSE_RECONNECT_DELAY_MS,
 } from './lindaWorkerBridge.constants.js';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
@@ -223,7 +224,7 @@ function scheduleSseReconnect(): void {
   sseReconnectTimer = setTimeout(() => {
     sseReconnectTimer = null;
     connectSseStream();
-  }, 1500);
+  }, LINDA_WORKER_SSE_RECONNECT_DELAY_MS);
   sseReconnectTimer.unref?.();
 }
 
