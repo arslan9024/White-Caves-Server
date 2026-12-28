@@ -30,6 +30,7 @@ import {
   type CampaignPartState,
 } from '../../services/campaigns/campaignStateMachine.fp.js';
 import { evaluateNinaConversationRules } from '../../services/nina/ninaConversationRules.fp.js';
+import { setLindaOutreachPaused } from '../../services/whatsapp/lindaOutreachPauseState.js';
 import { OutboundIdempotencyGuard } from '../../services/nina/leadToDealPipeline.js';
 
 const dh2OutboundIdempotencyGuard = new OutboundIdempotencyGuard();
@@ -50,7 +51,7 @@ router.post(
     };
 
     if (!dryRun) {
-      process.env.LINDA_OUTREACH_PAUSED = 'false';
+      await setLindaOutreachPaused(false);
     }
     campaignTelemetryCollector.updatePart(telemetryKey, { status: 'RUNNING' });
 

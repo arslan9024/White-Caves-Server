@@ -20,6 +20,7 @@ import { NinaConversationAuditor } from './ninaConversationAuditor.js';
 
 import { NinaMessageVariationGenerator } from './ninaMessageVariationGenerator.js';
 import { sessionRecoveryService } from '../whatsapp/recovery/sessionRecovery.service.js';
+import { isLindaOutreachPaused } from '../whatsapp/lindaOutreachPauseState.js';
 
 export interface LandlordCampaignDraft {
   draftId: string;
@@ -224,8 +225,8 @@ export class NinaLandlordCampaignService {
     const part = String(params.partId || '').toLowerCase();
     const recipient = String(params.recipientIdentifier || '').trim();
 
-    // 1. Audit Check: Global Campaign Freeze (cleared when env unpaused OR explicit MD-approved Part 1 running state)
-    if (process.env.LINDA_OUTREACH_PAUSED !== 'false' && !params.mdApprovedRunning) {
+    // 1. Audit Check: Global Campaign Freeze (cleared when unpaused OR explicit MD-approved Part 1 running state)
+    if (isLindaOutreachPaused() && !params.mdApprovedRunning) {
       return {
         authorized: false,
         reason: 'BLOCKED by Nina Need-To-Know Protocol: Global outreach campaign freeze is ACTIVE.',

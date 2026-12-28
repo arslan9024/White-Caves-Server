@@ -18,6 +18,7 @@ import { startRERAExpiryScheduler } from '../services/compliance/reraExpirySched
 import { startAutoRouting } from '../services/ai/leadAutoRouter.js';
 import { schedulerService } from '../services/SchedulerService.js';
 import { startLindaCampaignScheduler } from '../services/whatsapp/lindaCampaignService.js';
+import { hydrateLindaOutreachPauseState } from '../services/whatsapp/lindaOutreachPauseState.js';
 import { startDh2Part1LiveRunner } from '../services/nina/dh2Part1LiveRunner.js';
 import { startOldConversationAuditScheduler } from '../services/nina/oldConversationAuditService.js';
 import { startLeasingQueueScheduler } from '../services/leasing/leasingQueueWorkerService.js';
@@ -105,6 +106,7 @@ const startServer = async (app: Express, runtime: ServerRuntime) => {
   startRERAExpiryScheduler(); // Phase 3D: RERA BRN expiry checks daily
   startAutoRouting(); // Phase 4A: auto-route hot leads to best agents
   schedulerService.start(); // Wave 12: cron automation engine
+  await hydrateLindaOutreachPauseState();
   startLindaCampaignScheduler(); // Linda WhatsApp Campaign & Outreach engine
   startDh2Part1LiveRunner(); // AI Nina DH2 Part 1 Paced Live Dispatcher + Real-Time Google Sheets Sync
   startOldConversationAuditScheduler(); // Periodic Nina/Linda Old-Conversation Quality & Intent Audit

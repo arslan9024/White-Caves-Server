@@ -4,6 +4,7 @@ import { lindaMultiSimPool } from './LindaMultiSimPoolService.js';
 import { getOutboxSummary } from './campaignOutbox.service.js';
 import { campaignTelemetryCollector } from './campaignTelemetryCollector.service.js';
 import { isRetryableDh2Entry } from './dh2FailureClassifier.fp.js';
+import { isLindaOutreachPaused } from './lindaOutreachPauseState.js';
 
 export type Dh2PartNumber = '1' | '2' | '6' | '7' | '8' | '9' | '10';
 
@@ -78,7 +79,7 @@ export async function diagnoseDh2Parts(parts: Dh2PartNumber[]): Promise<{
   const todayGst = getTodayGstDate();
   const accounts = lindaMultiSimPool.listPoolAccounts();
   const connectedSims = accounts.filter((a: any) => a.isConnected);
-  const globalOutreachPaused = process.env.LINDA_OUTREACH_PAUSED !== 'false';
+  const globalOutreachPaused = isLindaOutreachPaused();
   const resultParts: Record<string, Dh2PartDiagnostic> = {};
 
   for (const part of parts) {

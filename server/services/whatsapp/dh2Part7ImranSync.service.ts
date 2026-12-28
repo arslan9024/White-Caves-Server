@@ -5,6 +5,7 @@ import { lindaMultiSimPool } from './LindaMultiSimPoolService.js';
 import { executeLindaOutreachHelper } from './lindaCampaignExecutor.js';
 import { campaignTelemetryCollector } from './campaignTelemetryCollector.service.js';
 import { formatOutreachWithLearnedStyle } from '../cobroke/ninaStyleLearner.service.js';
+import { setLindaOutreachPaused } from './lindaOutreachPauseState.js';
 
 export const DH2_PART7_MASTER_PHONE = '+971589969886';
 export const DH2_PART7_IMRAN_PHONE = '+971554206562';
@@ -169,7 +170,7 @@ export async function runDh2Part7ImranSync(options: {
   }
 
   if (!dryRun) {
-    process.env.LINDA_OUTREACH_PAUSED = 'false';
+    await setLindaOutreachPaused(false);
   }
   campaignTelemetryCollector.updatePart('part7', {
     status: 'RUNNING',

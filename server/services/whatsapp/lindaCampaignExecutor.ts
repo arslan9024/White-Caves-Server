@@ -11,6 +11,7 @@ import {
   simulateTyping,
 } from './anti-ban/index.js';
 import { NinaLandlordCampaignService } from '../nina/ninaLandlordCampaignService.js';
+import { isLindaOutreachPaused } from './lindaOutreachPauseState.js';
 import { computeSimWarmupPolicy, isPhoneSuppressed, scheduleHunter3TouchCadence } from './dh2OutreachGovernanceService.js';
 import {
   computeAdaptiveJitterDelayMs,
@@ -95,7 +96,7 @@ export async function executeLindaOutreachHelper(pool: any, input: {
     if (shutdownPaused) {
       return { total: 0, sent: 0, dryRunCount: 0, dncSuppressedCount: 0, dispatched: 0, scheduled: 0, suppressed: input.recipients.length, failed: 0, activeSimCount: 0, policyViolations: ['SIGTERM_CAMPAIGN_PAUSED'], primaryMasterProtected: PRIMARY_MASTER_PHONE, plan: [] };
     }
-    if (!input.dryRun && process.env.LINDA_OUTREACH_PAUSED !== 'false') {
+    if (!input.dryRun && isLindaOutreachPaused()) {
       log.warn('[CIRCUIT BREAKER] All outreach campaigns are currently paused by MD.');
       return { total: 0, sent: 0, dryRunCount: 0, dncSuppressedCount: 0, dispatched: 0, scheduled: 0, suppressed: input.recipients.length, failed: 0, activeSimCount: 0, policyViolations: ['GLOBAL_OUTREACH_PAUSED'], primaryMasterProtected: PRIMARY_MASTER_PHONE, plan: [] };
     }
