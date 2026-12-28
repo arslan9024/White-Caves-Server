@@ -117,10 +117,22 @@ export const SANCTUM_OPERATIONAL_SUPERVISORS: AgentNode[] = [
     slaResponseMinutes: 5,
   },
   {
-    // sequenceIndex: 1.1.8.4.1 — Daisy Residential Leasing · Seat Confirmed (SUP-05-2-01-1)
     id: 'daisy-leasing',
+    sequenceIndex: '1.1.8.4.1',
     code: 'SUP-05-2-01-1',
-    name: 'AI Daisy Supervisor',
+    name: 'Daisy Elena Vance',
+    profile: {
+      firstName: 'Daisy',
+      middleName: 'Elena',
+      lastName: 'Vance',
+      jobTitle: 'Residential Leasing Supervisor',
+      jobRole: 'Leasing Operations & Ejari Lifecycle',
+      jobResponsibilities: [
+        'Manage tenant applications, viewings, and lease onboarding',
+        'Prepare and track Ejari contracts and DLD registrations',
+        'Oversee 90-day RERA renewal notices and rent-cap compliance',
+      ],
+    },
     gender: 'Female',
     tier: 'SUPERVISOR',
     roleTitle: 'Supervisor — Residential Leasing Pipeline, Viewings & Ejari Lifecycle',
@@ -133,10 +145,22 @@ export const SANCTUM_OPERATIONAL_SUPERVISORS: AgentNode[] = [
     slaResponseMinutes: 5,
   },
   {
-    // sequenceIndex: 1.1.8.3.1 — Mary Master Inventory · Seat Confirmed (SUP-06-1-01-1)
     id: 'mary-inventory',
+    sequenceIndex: '1.1.8.3.1',
     code: 'SUP-06-1-01-1',
-    name: 'AI Mary Supervisor',
+    name: 'Maryam Noor Al-Mansoori',
+    profile: {
+      firstName: 'Maryam',
+      middleName: 'Noor',
+      lastName: 'Al-Mansoori',
+      jobTitle: 'Master Inventory Supervisor',
+      jobRole: 'DAMAC Hills 2 Portfolio & Unit Matching',
+      jobResponsibilities: [
+        'Verify villa and townhouse availability across DAMAC Hills 2',
+        'Maintain landlord unit records and rent/sale valuations',
+        'Match qualified tenants and buyers to active inventory',
+      ],
+    },
     gender: 'Female',
     tier: 'SUPERVISOR',
     roleTitle: 'Supervisor — DAMAC Hills 2 Master Inventory Vault & Unit Matching',
@@ -164,10 +188,22 @@ export const SANCTUM_OPERATIONAL_SUPERVISORS: AgentNode[] = [
     slaResponseMinutes: 1,
   },
   {
-    // sequenceIndex: 1.1.8.2.1 — Henry Chief Document Controller · Seat Confirmed (SUP-11-1-01-1)
     id: 'henry',
+    sequenceIndex: '1.1.8.2.1',
     code: 'SUP-11-1-01-1',
-    name: 'AI Henry Supervisor',
+    name: 'Henry Thomas Sterling',
+    profile: {
+      firstName: 'Henry',
+      middleName: 'Thomas',
+      lastName: 'Sterling',
+      jobTitle: 'Chief Document Controller',
+      jobRole: 'The Record Keeper & Statutory Document Vault',
+      jobResponsibilities: [
+        'Maintain encrypted statutory document vault and audit trails',
+        'Seal and verify Form A, Tenancy Contracts, and Ejari records',
+        'Run Passport and Emirates ID MRZ OCR extraction and KYC checks',
+      ],
+    },
     gender: 'Male',
     tier: 'SUPERVISOR',
     roleTitle: 'Supervisor — Chief Document Controller & The Record Keeper (Sole Male AI Officer)',
@@ -180,10 +216,22 @@ export const SANCTUM_OPERATIONAL_SUPERVISORS: AgentNode[] = [
     slaResponseMinutes: 5,
   },
   {
-    // sequenceIndex: 1.1.8.2.2 — Lara Google Drive Specialist · Seat Confirmed (SUP-11-1-01-2)
     id: 'lara-drive',
+    sequenceIndex: '1.1.8.2.2',
     code: 'SUP-11-1-01-2',
-    name: 'AI Lara Drive Supervisor',
+    name: 'Lara Nadia Al-Hashimi',
+    profile: {
+      firstName: 'Lara',
+      middleName: 'Nadia',
+      lastName: 'Al-Hashimi',
+      jobTitle: 'Google Drive Specialist',
+      jobRole: 'Cloud Drive Archival & Folder Taxonomy',
+      jobResponsibilities: [
+        'Organize and enforce canonical Google Drive folder structures',
+        'Sync property, landlord, and tenant document inventories',
+        'Maintain archival provenance and bounded Drive indexing',
+      ],
+    },
     gender: 'Female',
     tier: 'SUPERVISOR',
     roleTitle: 'Supervisor — Sovereign Google Drive Archival & Inventory Sync',

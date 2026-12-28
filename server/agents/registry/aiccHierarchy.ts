@@ -21,8 +21,19 @@ export {
 
 export type AgentTier = 'COO' | 'DIRECTOR' | 'MANAGER' | 'ASSISTANT_MANAGER' | 'SUPERVISOR' | 'STANDBY';
 
+export interface AgentProfile {
+  firstName: string;
+  middleName: string;
+  lastName: string;
+  jobTitle: string;
+  jobRole: string;
+  jobResponsibilities: string[];
+}
+
 export interface AgentNode {
   id: string;
+  sequenceIndex?: string;
+  profile?: AgentProfile;
   code: string;
   name: string;
   gender: 'Female' | 'Male';
