@@ -36,6 +36,8 @@ import { buildSessionRecoveryEvent, isSimUnderReview } from './fleet/fleetTeleme
 import { SOVEREIGN_MASTER_SIM_INDEX } from './fleet/fleetRoles.constants.js';
 import { whatsAppFleetPersistenceService } from './WhatsAppFleetPersistenceService.js';
 
+const NON_SIM_CONTROL_IDS = new Set(['linda-broadcast', 'linda-outreach-control']);
+
 const log = createLogger('FleetBootOrchestrator');
 
 export type FleetBootStage =
@@ -296,7 +298,10 @@ export class FleetBootOrchestratorService {
 
     try {
       const activeSims = (await this.deps.listActiveSims()).filter(
-        (s) => s.isActive !== false && !this.isEntryUnderReview(s),
+        (s) =>
+          s.isActive !== false &&
+          !this.isEntryUnderReview(s) &&
+          !NON_SIM_CONTROL_IDS.has(s.simId.trim().toLowerCase()),
       );
       const ordered = sortFleetSimsMasterFirst(activeSims);
       log.info(`Starting Master-First single-attempt fleet boot for ${ordered.length} SIM(s)`);
