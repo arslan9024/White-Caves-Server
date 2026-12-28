@@ -98,7 +98,7 @@ router.get('/health', async (req: Request, res: Response) => {
     });
     const existingIds = new Set(entries.map((e) => e.simId));
     for (const row of dbSessions) {
-      if (!row.simId || existingIds.has(row.simId)) continue;
+      if (!row.simId || !/^\+\d{8,15}$/.test(row.simId) || existingIds.has(row.simId)) continue;
       existingIds.add(row.simId);
       entries.push({
         simId: row.simId,
