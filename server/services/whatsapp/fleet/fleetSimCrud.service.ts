@@ -133,21 +133,23 @@ class FleetSimCrudService {
     const authRoot = this.getAuthRoot(opts);
 
     if (duplicate) {
+      const resolvedSimIndex = duplicate.simIndex ?? this.allocateNextCanonicalSimIndex(accounts, extraIndices);
       const updatedSim: PoolAccountConfig = {
         ...duplicate,
+        simIndex: resolvedSimIndex,
         phoneNumber: phoneCheck.e164,
         displayName: String(input.label ?? '').trim() || duplicate.displayName,
         role: input.role !== undefined ? resolvePoolRole(role) : duplicate.role,
         simTier: input.pacingProfile !== undefined || input.role !== undefined ? resolveSimTier(role, input.pacingProfile) : duplicate.simTier,
         hourlyLimit: input.pacingProfile !== undefined || input.role !== undefined ? resolveHourlyLimit(role, input.pacingProfile) : duplicate.hourlyLimit,
       };
-      fs.mkdirSync(resolveCanonicalAuthDir(authRoot, duplicate.simIndex), { recursive: true });
+      fs.mkdirSync(resolveCanonicalAuthDir(authRoot, resolvedSimIndex), { recursive: true });
       cleanStaleChromiumLocks(authRoot, duplicate.id);
       const updated = accounts.map((acc) => (acc.id === duplicate.id ? updatedSim : acc));
       savePoolAccountsConfig(updated, opts?.configPath);
       lindaMultiSimPool.upsertPoolAccount(updatedSim);
       this.broadcastFleetSnapshot(updated);
-      return { ok: true, statusCode: 200, data: { simIndex: duplicate.simIndex, newSim: updatedSim, digits: phoneCheck.digits } };
+      return { ok: true, statusCode: 200, data: { simIndex: resolvedSimIndex, newSim: updatedSim, digits: phoneCheck.digits } };
     }
 
     const simIndex = this.allocateNextCanonicalSimIndex(accounts, extraIndices);
