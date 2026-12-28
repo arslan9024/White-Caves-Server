@@ -10,6 +10,7 @@ import { whatsAppFleetPersistenceService } from './WhatsAppFleetPersistenceServi
 import { toDigitsOnly, toE164 } from '../../../shared/contracts/phoneNumber.fp.js';
 import { sessionRecoveryService } from './recovery/sessionRecovery.service.js';
 import { sessionVaultService } from './recovery/sessionVault.service.js';
+import { fleetLifecycleTracker } from './lifecycle/fleetLifecycle.js';
 import {
   formatCanonicalSessionId,
   isReservedUnderReviewDigits,
@@ -316,6 +317,12 @@ export class LindaPoolConnectionManager {
         if (snap.ok && snap.sha256) {
           await fleetRolePolicyService.updateSnapshotDigest(simIndex, snap.sha256).catch(() => undefined);
         }
+        fleetLifecycleTracker.recordStage(
+          account.id,
+          '7.GRACEFUL_SHUTDOWN',
+          snap.ok ? 'OK' : 'WARN',
+          snap.ok ? 'PERSIST_SNAPSHOT_AND_CLOSE' : `PERSIST_SNAPSHOT_AND_CLOSE:${snap.reason ?? 'SKIPPED'}`,
+        );
       } else {
         const digits = toCanonicalDigits(account.phoneNumber);
         const legacyDir = path.resolve(LINDA_SESSIONS_PATH, `session-${digits}`);
@@ -323,6 +330,7 @@ export class LindaPoolConnectionManager {
           const msg = err instanceof Error ? err.message : String(err);
           log.warn(`Pre-shutdown snapshot skipped for ${sessionId}: ${msg}`);
         });
+        fleetLifecycleTracker.recordStage(account.id, '7.GRACEFUL_SHUTDOWN', 'OK', 'PERSIST_SNAPSHOT_AND_CLOSE');
       }
     }
     sessionVaultService.pruneQuarantine();

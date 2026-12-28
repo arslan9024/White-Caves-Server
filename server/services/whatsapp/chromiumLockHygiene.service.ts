@@ -68,16 +68,23 @@ export async function readScopedLockPid(sessionDir: string): Promise<number | nu
     const target = await fs.readlink(lockPath);
     const match = target.match(/-(\d+)$/);
     if (match) return Number(match[1]);
-  } catch (err) {
-    // Not a symlink or missing; try reading plain text PID if present
-    log.warn('readlink failed for SingletonLock', { lockPath, err });
+  } catch (err: unknown) {
+    const code = (err as NodeJS.ErrnoException)?.code;
+    if (code === 'ENOENT') return null;
+    // Not a symlink (e.g. EINVAL on Windows); try reading plain text PID if present
+    if (code !== 'EINVAL' && code !== 'ENOTSUP') {
+      log.warn('readlink failed for SingletonLock', { lockPath, err });
+    }
   }
   try {
     const raw = await fs.readFile(lockPath, 'utf8');
     const parsed = Number(raw.trim());
     return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
-  } catch (err) {
-    log.warn('readFile failed for SingletonLock', { lockPath, err });
+  } catch (err: unknown) {
+    const code = (err as NodeJS.ErrnoException)?.code;
+    if (code !== 'ENOENT') {
+      log.warn('readFile failed for SingletonLock', { lockPath, err });
+    }
     return null;
   }
 }

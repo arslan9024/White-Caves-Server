@@ -77,7 +77,7 @@ export function stopPreConversationGateCleanup(): void {
   clearInterval(gateBlockCleanupInterval);
 }
 
-function recordGateBlock(gate: string, phone: string, reason: string): GateResult {
+function recordGateBlock(gate: string, phone: string, reason: string, detail?: string): GateResult {
   const cacheKey = `${gate}:${phone}:${reason}`;
   if (reason === 'invalid_uae_mobile_format') {
     if (permanentInvalidFormatPhones.has(cacheKey)) {
@@ -92,7 +92,8 @@ function recordGateBlock(gate: string, phone: string, reason: string): GateResul
   }
   telemetry.blocked += 1;
   telemetry.blockReasons[reason] = (telemetry.blockReasons[reason] || 0) + 1;
-  log.warn(`[GATE:BLOCK:${reason}] gate=${gate} target=${maskJidForLog(phone)}`);
+  const detailSuffix = detail ? ` ${detail}` : '';
+  log.warn(`[GATE:BLOCK:${reason}] gate=${gate} target=${maskJidForLog(phone)}${detailSuffix}`);
   const result: GateResult = { passed: false, gate, reason };
   recentGateBlocks.set(cacheKey, { expiresAt: now + GATE_BLOCK_DEDUP_TTL_MS, result });
   if (recentGateBlocks.size > 500) {
@@ -126,10 +127,12 @@ export async function validateAndNormalizeUaeJid(
   const validated = classifyPhoneTarget(targetPhone);
   if (!validated.isWhatsappCallable || !validated.digits) {
     const reason =
-      validated.classification === 'UAE_LANDLINE'
+      validated.rejectionReason ??
+      (validated.classification === 'UAE_LANDLINE'
         ? 'uae_landline_not_mobile'
-        : 'invalid_uae_mobile_format';
-    return recordGateBlock('validateAndNormalizeUaeJid', targetPhone, reason);
+        : 'invalid_uae_mobile_format');
+    const detail = `classification=${validated.classification} len=${targetPhone.trim().length}`;
+    return recordGateBlock('validateAndNormalizeUaeJid', targetPhone, reason, detail);
   }
   const digits = validated.digits;
   const jid = validated.whatsappNetJid ?? toWhatsAppJid(digits, '@s.whatsapp.net') ?? `${digits}@s.whatsapp.net`;

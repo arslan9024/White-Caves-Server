@@ -16,10 +16,34 @@ describe('preConversationGates', () => {
       expect(res.jid).toBe('971503869886@s.whatsapp.net');
     });
 
-    it('blocks invalid UAE mobile format', async () => {
+    it('blocks invalid phone format', async () => {
       const res = await validateAndNormalizeUaeJid('12345');
       expect(res.passed).toBe(false);
+      expect(res.reason).toBe('invalid_phone_format');
+    });
+
+    it('blocks invalid UAE mobile format', async () => {
+      const res = await validateAndNormalizeUaeJid('97150123991');
+      expect(res.passed).toBe(false);
       expect(res.reason).toBe('invalid_uae_mobile_format');
+    });
+
+    it('blocks UAE landline with uae_landline_not_mobile', async () => {
+      const res = await validateAndNormalizeUaeJid('+97148009448');
+      expect(res.passed).toBe(false);
+      expect(res.reason).toBe('uae_landline_not_mobile');
+    });
+
+    it('blocks group JIDs with group_or_broadcast_jid', async () => {
+      const res = await validateAndNormalizeUaeJid('120363012345@g.us');
+      expect(res.passed).toBe(false);
+      expect(res.reason).toBe('group_or_broadcast_jid');
+    });
+
+    it('blocks empty phone with empty_phone', async () => {
+      const res = await validateAndNormalizeUaeJid('   ');
+      expect(res.passed).toBe(false);
+      expect(res.reason).toBe('empty_phone');
     });
 
     it('blocks numbers not registered on WhatsApp when onWhatsAppCheck returns false', async () => {

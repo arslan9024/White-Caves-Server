@@ -22,6 +22,7 @@ import { buildFleetViewModel } from '../services/whatsapp/fleet/fleetViewModel.f
 import { masterScheduleGuard } from '../services/whatsapp/masterScheduleGuard.service.js';
 import { offHoursInboundQueueService } from '../services/whatsapp/offHoursInboundQueue.service.js';
 import { isSimBlockedFromAutoReconnect } from '../services/whatsapp/fleet/fleetReviewGuard.fp.js';
+import { fleetLifecycleTracker } from '../services/whatsapp/lifecycle/fleetLifecycle.js';
 import { maskPhoneLast4 } from '../services/whatsapp/fleet/fleetTelemetryPayload.fp.js';
 import {
   buildCurrentFleetEntries,
@@ -157,6 +158,7 @@ router.get('/health', async (req: Request, res: Response) => {
       threeWayVerified,
       masterSchedule: masterScheduleGuard.getScheduleStatusSnapshot(),
       queuedInboundReplies: offHoursInboundQueueService.getQueuedCount(),
+      lifecycleStages: fleetLifecycleTracker.getFleetStageSummary(),
     },
   });
 });

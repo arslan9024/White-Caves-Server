@@ -310,6 +310,14 @@ export async function runDh2Part1Tick(deps: Part1RunnerDeps = {}): Promise<Part1
     } catch (err: any) {
       const rawErr = (err instanceof Error ? err.message : String(err || '')).split('\n')[0].trim().slice(0, 120);
       const errMsg = rawErr || 'transport_send_failed';
+      if (/no lid for user/i.test(errMsg)) {
+        const reason = 'No WhatsApp account / LID for number';
+        ledger.entries.push({ phoneDigits: cleanTo, recipientPhone: draft.recipientPhone, senderSim: engine.phone, ownerName: draft.ownerName, cluster: draft.cluster, stage: draft.lifecycleStage, status: 'no_whatsapp', dateGst: todayGst, timestampIso: now.toISOString(), error: reason });
+        saveSentLedger(ledger, sentLogPath);
+        await recordLog(buildPart1DeliveryEntry(now, cleanTo, draft, engine.phone, 'no_whatsapp', reason));
+        log.info(`[DH2 Part 1] ⊘ SKIPPED ${draft.recipientPhone} (${draft.ownerName}) — ${reason}`);
+        continue;
+      }
       ledger.entries.push({ phoneDigits: cleanTo, recipientPhone: draft.recipientPhone, senderSim: engine.phone, ownerName: draft.ownerName, cluster: draft.cluster, stage: draft.lifecycleStage, status: 'failed', dateGst: todayGst, timestampIso: now.toISOString(), error: errMsg, reason: errMsg });
       saveSentLedger(ledger, sentLogPath);
       await recordLog(buildPart1DeliveryEntry(now, cleanTo, draft, engine.phone, 'error', errMsg));
