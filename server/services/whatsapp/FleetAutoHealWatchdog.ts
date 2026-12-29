@@ -9,40 +9,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createLogger } from '../../utils/logger.js';
 import { fleetStateBroadcaster } from './fleetStateBroadcaster.service.js';
-import {
-  isMasterSimEntry,
-  purgeStaleChromiumLocks,
-  shouldAutoHealSim,
-  sortFleetSimsMasterFirst,
-  validateSessionDirIntegrity,
-} from './sessionRecovery.service.js';
-import {
-  selectValidSnapshotWithRollback,
-} from './snapshotChecksum.service.js';
+import { isMasterSimEntry, purgeStaleChromiumLocks, shouldAutoHealSim, sortFleetSimsMasterFirst, validateSessionDirIntegrity } from './sessionRecovery.service.js';
+import { selectValidSnapshotWithRollback } from './snapshotChecksum.service.js';
 import { maskPhoneLast4 } from './fleet/fleetTelemetryPayload.fp.js';
 import { getSocketServer } from '../socketServer.js';
-import {
-  evaluateHeartbeatEscalation,
-  MAX_HEARTBEAT_CONCURRENCY,
-  probeFleetHeartbeatsBounded,
-} from './sessionHeartbeat.fp.js';
+import { evaluateHeartbeatEscalation, MAX_HEARTBEAT_CONCURRENCY, probeFleetHeartbeatsBounded } from './sessionHeartbeat.fp.js';
 import { whatsAppFleetPersistenceService } from './WhatsAppFleetPersistenceService.js';
-import {
-  buildHeartbeatProbes,
-  buildVaultRollbackEvent,
-  createOrResetAttemptState,
-  evaluateEntryShiftWindow,
-  resolveWatchdogSessionDir,
-  sanitizeVaultKey,
-} from './fleetAutoHealWatchdog.fp.js';
+import { buildHeartbeatProbes, buildVaultRollbackEvent, createOrResetAttemptState, evaluateEntryShiftWindow, resolveWatchdogSessionDir, sanitizeVaultKey } from './fleetAutoHealWatchdog.fp.js';
 import { writeAndPruneRotatingSnapshot } from './fleetAutoHealWatchdog.io.service.js';
-import type {
-  WatchdogSimEntry,
-  VaultRollbackEvent,
-  WatchdogDeps,
-  SimAttemptState,
-  RecoverMasterResult,
-} from './FleetAutoHealWatchdog.types.js';
+import { evaluateSimHibernation } from './lifecycle/simHibernationPolicy.fp.js';
+import type { WatchdogSimEntry, VaultRollbackEvent, WatchdogDeps, SimAttemptState, RecoverMasterResult } from './FleetAutoHealWatchdog.types.js';
 import { MAX_RETAINED_SNAPSHOTS, PROBE_TIMEOUT_MS } from './FleetAutoHealWatchdog.constants.js';
 
 const log = createLogger('FleetAutoHealWatchdog');
@@ -148,6 +124,14 @@ export class FleetAutoHealWatchdog {
               `[FleetAutoHealWatchdog] Off-shift teardown for ${maskPhoneLast4(entry.phoneDigits)} (${shift.reason})`,
             );
             await this.deps.teardownOffShiftSim(entry.phoneDigits).catch(() => undefined);
+            continue;
+          }
+        }
+        if (!isMasterSimEntry(entry) && this.deps.hibernateIdleSim && entry.lastActivityAtMs !== undefined) {
+          const hib = evaluateSimHibernation({ isMaster: false, status: entry.status, lastActivityAtMs: entry.lastActivityAtMs, nowMs });
+          if (hib.hibernate) {
+            this.deps.onLog?.(`[FleetAutoHealWatchdog] Hibernating idle SIM ${maskPhoneLast4(entry.phoneDigits)} (idle ${Math.round(hib.idleMs / 1000)}s)`);
+            await this.deps.hibernateIdleSim(entry.phoneDigits, hib.idleMs).catch(() => undefined);
             continue;
           }
         }

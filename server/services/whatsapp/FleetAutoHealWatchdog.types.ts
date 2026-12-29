@@ -8,6 +8,7 @@ export interface WatchdogSimEntry {
   status: string;
   underReview?: boolean;
   pairingCode?: string | null;
+  lastActivityAtMs?: number;
 }
 
 export interface VaultRollbackEvent {
@@ -23,6 +24,7 @@ export interface WatchdogDeps {
   getFleetEntries: () => WatchdogSimEntry[];
   reconnectSim: (phoneDigits: string, useBackup: boolean) => Promise<{ status: string; pairingCode?: string | null }>;
   teardownOffShiftSim?: (phoneDigits: string) => Promise<void>;
+  hibernateIdleSim?: (phoneDigits: string, idleMs: number) => Promise<void>;
   probeSimHeartbeat?: (phoneDigits: string) => Promise<boolean>;
   onSimStaleHeartbeat?: (phoneDigits: string) => void;
   onVaultRollback?: (event: VaultRollbackEvent) => void;

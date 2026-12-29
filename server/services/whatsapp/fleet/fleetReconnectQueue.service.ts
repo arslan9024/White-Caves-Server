@@ -5,6 +5,8 @@
  * AEG-042 (<350 lines) | AEG-046 (OOP service)
  */
 
+import type { FleetReconnectCoordinator } from '../linda-core/FleetReconnectCoordinator.service.js';
+
 export type ReconnectSimStatus =
   | 'READY'
   | 'SYNCING'
@@ -22,6 +24,7 @@ export interface ReconnectQueueDeps {
   getFleetSims: () => Promise<ReconnectQueueItem[]>;
   recoverSim: (phoneDigits: string) => Promise<ReconnectSimStatus>;
   emitFleetUpdate: (payload: { phoneDigits: string; status: ReconnectSimStatus }) => void;
+  coordinator?: FleetReconnectCoordinator;
   jitterRangeMs?: [number, number];
 }
 
@@ -56,10 +59,25 @@ export class FleetReconnectQueueService {
           continue;
         }
 
-        this.deps.emitFleetUpdate({ phoneDigits: sim.phoneDigits, status: 'RECOVERING' });
-        const finalStatus = await this.deps.recoverSim(sim.phoneDigits);
-        this.deps.emitFleetUpdate({ phoneDigits: sim.phoneDigits, status: finalStatus });
-        processed.push(sim.phoneDigits);
+        if (this.deps.coordinator) {
+          const decision = await this.deps.coordinator.reconnectAccount(sim.phoneDigits);
+          if (decision.action.startsWith('SKIP_')) {
+            skipped.push(sim.phoneDigits);
+            continue;
+          }
+          if (decision.action === 'ESCALATE_PAIRING') {
+            this.deps.emitFleetUpdate({ phoneDigits: sim.phoneDigits, status: 'NEEDS_PAIRING' });
+            skipped.push(sim.phoneDigits);
+            continue;
+          }
+          this.deps.emitFleetUpdate({ phoneDigits: sim.phoneDigits, status: 'RECOVERING' });
+          processed.push(sim.phoneDigits);
+        } else {
+          this.deps.emitFleetUpdate({ phoneDigits: sim.phoneDigits, status: 'RECOVERING' });
+          const finalStatus = await this.deps.recoverSim(sim.phoneDigits);
+          this.deps.emitFleetUpdate({ phoneDigits: sim.phoneDigits, status: finalStatus });
+          processed.push(sim.phoneDigits);
+        }
 
         const delayMs = minMs + Math.floor(Math.random() * Math.max(1, maxMs - minMs));
         await sleep(delayMs);
