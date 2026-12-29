@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, it, expect, vi } from 'vitest';
 import { runDh2Part1Tick } from './dh2Part1LiveRunner.js';
+import { masterScheduleGuard } from '../whatsapp/masterScheduleGuard.service.js';
 
 function createTempFiles(drafts: any[]) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dh2-p1-runner-'));
@@ -13,8 +14,9 @@ function createTempFiles(drafts: any[]) {
 }
 
 describe('dh2Part1LiveRunner — Live MD-Approved Part 1 Dispatch & Google Sheets Sync', () => {
-  // Monday 12:00 PM Dubai GST = 08:00 UTC
-  const dubaiDaytime = () => new Date('2026-11-30T08:00:00.000Z');
+  // Monday 11:30 AM Dubai GST = 07:30 UTC
+  const dubaiDaytime = () => new Date('2026-11-30T07:30:00.000Z');
+  vi.spyOn(masterScheduleGuard, 'canSendOutbound').mockReturnValue(true);
 
   it('does not send anything when Part 1 status is paused', async () => {
     const { dir, draftsPath, sentLogPath } = createTempFiles([]);
