@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { beforeAll, describe, it, expect, vi } from 'vitest';
 import express from 'express';
 import request from 'supertest';
 import jwt from 'jsonwebtoken';
@@ -29,6 +29,7 @@ vi.mock('../../database.js', () => ({
 import akoyaPromotionRouter from '../../routes/akoyaPromotionRoutes.js';
 import publicLeasingRouter from '../../routes/publicLeasing.js';
 import { processLandlordAvailabilityReply } from './dh2LandlordReplyVaultSync.js';
+import { getAllSimLines, registerEmployeeHunterSim } from './leasingSimOutreachFormula.js';
 import { sanitizePublicProperty } from '../leasing/publicLeasingSanitizer.js';
 
 const app = express();
@@ -58,6 +59,17 @@ function signMdToken(): string {
 }
 
 describe('GorahaBot Akoya Promotion & Public Rentals Hydration', () => {
+  beforeAll(() => {
+    if (!getAllSimLines().some((s) => s.phoneNumber === '+971503869886')) {
+      registerEmployeeHunterSim({
+        phoneNumber: '+971503869886',
+        displayName: 'Test Hunter SIM',
+        assignedUserId: 'test-hunter-1',
+        actorRole: 'MANAGING_DIRECTOR',
+      });
+    }
+  });
+
   it('auto-triggers GorahaAkoyaPromotionService on landlord confirmation reply and persists Int Akoya codes', async () => {
     const updateMock = vi.fn().mockResolvedValue({ id: 'prop-vd-142' });
     const createMock = vi.fn().mockResolvedValue({ id: 'prop-vd-142' });

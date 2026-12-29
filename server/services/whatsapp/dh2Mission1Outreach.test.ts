@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../database.js', () => ({
   prisma: {
@@ -39,14 +39,53 @@ vi.mock('./WhatsAppEngine.js', () => ({
 }));
 
 import { lindaMultiSimPool } from './LindaMultiSimPoolService.js';
-import { PRIMARY_MASTER_PHONE } from './leasingSimOutreachFormula.js';
+import {
+  getAllSimLines,
+  PRIMARY_MASTER_PHONE,
+  registerEmployeeHunterSim,
+} from './leasingSimOutreachFormula.js';
 import { ingestAkoyaOxygenLandlords } from './dh2AkoyaSheetIngestor.js';
 import {
   parseLandlordAvailabilityReply,
   processLandlordAvailabilityReply,
 } from './dh2LandlordReplyVaultSync.js';
 
+const TEST_HUNTER_PHONES = [
+  '+971503869886',
+  '+971505110636',
+  '+971553633595',
+  '+971559156636',
+  '+971589969886',
+  '+971501000011',
+  '+971501000012',
+  '+971501000013',
+  '+971501000014',
+];
+
 describe('Priority 2: 10-SIM Hunter/Closer Fleet, Akoya Ingestion & Mary Vault Sync', () => {
+  beforeAll(() => {
+    for (const phone of TEST_HUNTER_PHONES) {
+      const digits = phone.replace(/\D/g, '');
+      lindaMultiSimPool.upsertPoolAccount({
+        id: digits,
+        phoneNumber: phone,
+        sessionId: `session-${digits}`,
+        displayName: `Hunter ${digits.slice(-4)}`,
+        role: 'servant',
+        simTier: 'HUNTER_OUTREACH',
+        hourlyLimit: 18,
+      });
+      if (!getAllSimLines().some((s) => s.phoneNumber === phone)) {
+        registerEmployeeHunterSim({
+          phoneNumber: phone,
+          displayName: `Hunter ${digits.slice(-4)}`,
+          assignedUserId: `test-hunter-${digits.slice(-4)}`,
+          actorRole: 'MANAGING_DIRECTOR',
+        });
+      }
+    }
+  });
+
   it('enforces Multi-SIM fleet with 9 Hunter SIMs and protects Primary Master (+971505760056) from cold outreach', async () => {
     const telemetry = lindaMultiSimPool.getPoolTelemetry();
     expect(telemetry.poolSize).toBeGreaterThanOrEqual(10);

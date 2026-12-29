@@ -125,7 +125,7 @@ export function enforceSimDispatchPolicy(input: {
 }): { allowed: true; sim: SimLinePolicyRecord } {
   const normalized = normalizePhone(input.simPhone);
   const sim = getAllSimLines().find((s) => normalizePhone(s.phoneNumber) === normalized);
-  if (!sim) throw new Error(`WhatsApp SIM ${input.simPhone} is not registered in the 10-SIM fleet`);
+  if (!sim) throw new Error(`WhatsApp SIM ${input.simPhone} is not registered in the active WhatsApp fleet`);
 
   if (input.mission === 'MISSION_1_LANDLORD_AVAILABILITY_OUTREACH') {
     assertTaskClearance(input.actorRole, 'RUN_HUNTER_OUTREACH_CAMPAIGN');

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import {
   computeAntiBanDelayMs,
   DH2_CLUSTERS,
@@ -6,7 +6,34 @@ import {
 } from './LindaMultiSimPoolService.js';
 import { PRIMARY_MASTER_PHONE } from './leasingSimOutreachFormula.js';
 
+const TEST_HUNTER_PHONES = [
+  '+971503869886',
+  '+971505110636',
+  '+971553633595',
+  '+971559156636',
+  '+971589969886',
+  '+971501000011',
+  '+971501000012',
+  '+971501000013',
+  '+971501000014',
+];
+
 describe('LindaMultiSimPoolService (10-SIM Fleet Rotation & DH2 Inbound Routing)', () => {
+  beforeAll(() => {
+    for (const phone of TEST_HUNTER_PHONES) {
+      const digits = phone.replace(/\D/g, '');
+      lindaMultiSimPool.upsertPoolAccount({
+        id: digits,
+        phoneNumber: phone,
+        sessionId: `session-${digits}`,
+        displayName: `Hunter ${digits.slice(-4)}`,
+        role: 'servant',
+        simTier: 'HUNTER_OUTREACH',
+        hourlyLimit: 18,
+      });
+    }
+  });
+
   it('registers all 10 canonical White Caves WhatsApp lines (1 Primary Master + 9 Hunter SIMs)', () => {
     const accounts = lindaMultiSimPool.listPoolAccounts();
     expect(accounts.length).toBeGreaterThanOrEqual(10);

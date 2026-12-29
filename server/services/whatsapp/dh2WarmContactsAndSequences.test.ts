@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   clearMemoryDncCacheForTests,
   isPhoneSuppressed,
@@ -13,9 +13,34 @@ import {
   runEndToEndDispatchAndTriageTest,
   sanitizeAndAuditOutboundMessage,
 } from './dh2CampaignSequencesService.js';
-import { PRIMARY_MASTER_PHONE } from './leasingSimOutreachFormula.js';
+import {
+  getAllSimLines,
+  PRIMARY_MASTER_PHONE,
+  registerEmployeeHunterSim,
+} from './leasingSimOutreachFormula.js';
+import { lindaMultiSimPool } from './LindaMultiSimPoolService.js';
 
 describe('AI Linda — DH2 Warm Contacts, Privacy/DLD Sequences & E2E Triage', () => {
+  beforeAll(() => {
+    lindaMultiSimPool.upsertPoolAccount({
+      id: '971503869886',
+      phoneNumber: '+971503869886',
+      sessionId: 'session-971503869886',
+      displayName: 'Test Hunter SIM',
+      role: 'servant',
+      simTier: 'HUNTER_OUTREACH',
+      hourlyLimit: 18,
+    });
+    if (!getAllSimLines().some((s) => s.phoneNumber === '+971503869886')) {
+      registerEmployeeHunterSim({
+        phoneNumber: '+971503869886',
+        displayName: 'Test Hunter SIM',
+        assignedUserId: 'test-hunter-1',
+        actorRole: 'MANAGING_DIRECTOR',
+      });
+    }
+  });
+
   beforeEach(() => {
     clearMemoryDncCacheForTests();
   });

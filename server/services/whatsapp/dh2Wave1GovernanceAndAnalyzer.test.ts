@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { isDubaiBusinessHours, isFridayPrayerPause } from './anti-ban/dubaiBusinessHoursGuard.js';
 import {
   clearMemoryDncCacheForTests,
@@ -16,9 +16,30 @@ import {
   recordWhatsAppConversationTurn,
 } from './aiConversationAnalyzerService.js';
 import { processLandlordAvailabilityReply } from './dh2LandlordReplyVaultSync.js';
+import { getAllSimLines, registerEmployeeHunterSim } from './leasingSimOutreachFormula.js';
 import { lindaMultiSimPool } from './LindaMultiSimPoolService.js';
 
 describe('Wave 1 — Global DNC, 7-Day SIM Warmup, Friday Pause, 3-Touch Cadence & AI Analyzer', () => {
+  beforeAll(() => {
+    lindaMultiSimPool.upsertPoolAccount({
+      id: '971503869886',
+      phoneNumber: '+971503869886',
+      sessionId: 'session-971503869886',
+      displayName: 'Test Hunter SIM',
+      role: 'servant',
+      simTier: 'HUNTER_OUTREACH',
+      hourlyLimit: 18,
+    });
+    if (!getAllSimLines().some((s) => s.phoneNumber === '+971503869886')) {
+      registerEmployeeHunterSim({
+        phoneNumber: '+971503869886',
+        displayName: 'Test Hunter SIM',
+        assignedUserId: 'test-hunter-1',
+        actorRole: 'MANAGING_DIRECTOR',
+      });
+    }
+  });
+
   beforeEach(() => {
     clearMemoryDncCacheForTests();
   });

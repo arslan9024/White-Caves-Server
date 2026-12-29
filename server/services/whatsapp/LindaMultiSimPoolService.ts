@@ -100,6 +100,12 @@ class LindaMultiSimPoolService {
     );
     if (idx >= 0) this.accounts[idx] = account;
     else this.accounts.push(account);
+    this.switcher.registerAccount({
+      id: account.id,
+      name: account.displayName,
+      phone: account.phoneNumber,
+      status: 'DISCONNECTED',
+    });
     savePoolAccountsConfig(this.accounts);
   }
 
