@@ -46,7 +46,7 @@ router.get('/', async (req: Request, res: Response) => {
       id: row.id,
       leadName: row.lead?.name || row.user?.name || 'Client',
       propertyName: row.property?.title || row.property?.location || 'Dubai Property',
-      scheduledAt: row.scheduledAt.toISOString(),
+      scheduledAt: row.scheduledAt instanceof Date ? row.scheduledAt.toISOString() : String(row.scheduledAt ?? ''),
       status: row.status,
       dubaiAreaId: row.property?.dubaiAreaId ?? null,
     }));
@@ -103,7 +103,7 @@ router.patch('/:id', async (req: Request, res: Response) => {
       id: row.id,
       leadName: row.lead?.name || row.user?.name || 'Client',
       propertyName: row.property?.title || row.property?.location || 'Dubai Property',
-      scheduledAt: row.scheduledAt.toISOString(),
+      scheduledAt: row.scheduledAt instanceof Date ? row.scheduledAt.toISOString() : String(row.scheduledAt ?? ''),
       status: row.status,
       dubaiAreaId: row.property?.dubaiAreaId ?? null,
     };

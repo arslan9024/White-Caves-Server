@@ -4,11 +4,14 @@
 
 import type {
   AnnualLeaveRule,
+  CandidateTrack,
   WorkSupportPackage,
   WorkingSchedule,
 } from './jobOffer.types.js';
 
 export const DEFAULT_PROBATION_MONTHS = 6;
+export const DEFAULT_CANDIDATE_TRACK: CandidateTrack = 'FRESHER';
+export const DEFAULT_REQUIRED_DEALS_EXPERIENCED = 1;
 export const DEFAULT_SPONSORSHIP_REVIEW_MONTHS = 12;
 export const MIN_APPLICANT_VISA_COVERAGE_MONTHS = 12;
 

@@ -19,6 +19,8 @@ export type JobOfferStatus =
 
 export type RemunerationModel = 'COMMISSION_ONLY' | 'BASIC_PLUS_COMMISSION';
 
+export type CandidateTrack = 'EXPERIENCED' | 'FRESHER';
+
 export type OfferTransitionAction =
   | 'SUBMIT_FOR_APPROVAL'
   | 'APPROVE'
@@ -73,6 +75,8 @@ export interface JobOfferPayload {
   readonly commissionSlabs: readonly CommissionSlabTier[];
   readonly workSupport: WorkSupportPackage;
   readonly probationMonths: number; // default 6
+  readonly candidateTrack?: CandidateTrack; // EXPERIENCED (deal gate) | FRESHER (training gate)
+  readonly requiredDealsInProbation?: number; // default 1 for EXPERIENCED
   readonly sponsorshipReviewMonths: number; // default 12
   readonly annualLeaveRule: AnnualLeaveRule;
   readonly proposedJoiningDate: string; // ISO date

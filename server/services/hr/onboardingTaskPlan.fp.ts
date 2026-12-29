@@ -11,7 +11,11 @@
  *   - DEPT-03 / DIV-03-3 (Merit & KPI: 6-Month Probation Check-In + 12-Month Sponsorship Review)
  */
 
-import { OFFER_DIVISION_ROUTING } from './jobOffer.constants.js';
+import {
+  DEFAULT_CANDIDATE_TRACK,
+  DEFAULT_REQUIRED_DEALS_EXPERIENCED,
+  OFFER_DIVISION_ROUTING,
+} from './jobOffer.constants.js';
 import type { JobOfferPayload, OnboardingTaskSpec } from './jobOffer.types.js';
 
 function addDaysIso(baseIso: string, days: number): string {
@@ -112,7 +116,40 @@ export function buildAcceptedOfferTaskPlan(offer: JobOfferPayload): readonly Onb
     });
   }
 
+  const track = offer.candidateTrack ?? DEFAULT_CANDIDATE_TRACK;
+  const requiredDeals = offer.requiredDealsInProbation ?? DEFAULT_REQUIRED_DEALS_EXPERIENCED;
   const criteriaSummary = offer.reviewCriteria.join(', ');
+
+  if (track === 'EXPERIENCED') {
+    tasks.push({
+      taskCodeSuffix: 'EXPERIENCED-DEAL-GATE',
+      title: `Verify ${requiredDeals} Closed Deal(s) in Probation — ${candidateLabel}`,
+      category: 'PERFORMANCE',
+      priority: 'CRITICAL',
+      action: `EXPERIENCED track gate: ${candidateLabel} must close at least ${requiredDeals} verified deal(s) within ${offer.probationMonths} months.`,
+      departmentCode: OFFER_DIVISION_ROUTING.MERIT_KPI.departmentCode,
+      divisionCode: OFFER_DIVISION_ROUTING.MERIT_KPI.divisionCode,
+      supervisorCode: OFFER_DIVISION_ROUTING.MERIT_KPI.supervisorCode,
+      supervisorChain: OFFER_DIVISION_ROUTING.MERIT_KPI.supervisorChain,
+      statutoryAuthority: 'HR / MD Governance',
+      dueDateIso: addMonthsIso(joinIso, offer.probationMonths),
+    });
+  } else {
+    tasks.push({
+      taskCodeSuffix: 'FRESHER-TRAINING-GATE',
+      title: `Complete Mandatory Fresher Training Program — ${candidateLabel}`,
+      category: 'HR',
+      priority: 'CRITICAL',
+      action: `FRESHER track gate: ${candidateLabel} must complete all mandatory onboarding training modules before independent deal allocation.`,
+      departmentCode: OFFER_DIVISION_ROUTING.MERIT_KPI.departmentCode,
+      divisionCode: OFFER_DIVISION_ROUTING.MERIT_KPI.divisionCode,
+      supervisorCode: OFFER_DIVISION_ROUTING.MERIT_KPI.supervisorCode,
+      supervisorChain: OFFER_DIVISION_ROUTING.MERIT_KPI.supervisorChain,
+      statutoryAuthority: 'HR / Training Governance',
+      dueDateIso: addDaysIso(joinIso, 30),
+    });
+  }
+
   tasks.push(
     {
       taskCodeSuffix: 'PROBATION-6M',

@@ -112,6 +112,8 @@ export class JobOfferService {
         commissionSlabs: slabs as unknown as object,
         workSupport: (input.workSupport || DEFAULT_WORK_SUPPORT) as unknown as object,
         probationMonths: input.probationMonths ?? DEFAULT_PROBATION_MONTHS,
+        candidateTrack: input.candidateTrack ?? 'FRESHER',
+        requiredDealsInProbation: input.requiredDealsInProbation ?? 1,
         sponsorshipReviewMonths:
           input.sponsorshipReviewMonths ?? DEFAULT_SPONSORSHIP_REVIEW_MONTHS,
         annualLeaveRule: (input.annualLeaveRule || DEFAULT_ANNUAL_LEAVE_RULE) as unknown as object,
@@ -189,6 +191,10 @@ export class JobOfferService {
           workSupport: patch.workSupport as unknown as object,
         }),
         ...(patch.probationMonths !== undefined && { probationMonths: patch.probationMonths }),
+        ...(patch.candidateTrack !== undefined && { candidateTrack: patch.candidateTrack }),
+        ...(patch.requiredDealsInProbation !== undefined && {
+          requiredDealsInProbation: patch.requiredDealsInProbation,
+        }),
         ...(patch.sponsorshipReviewMonths !== undefined && {
           sponsorshipReviewMonths: patch.sponsorshipReviewMonths,
         }),

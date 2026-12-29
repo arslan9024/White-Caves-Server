@@ -24,6 +24,12 @@ vi.mock('firebase-admin', () => ({
   },
 }));
 
+vi.mock('../services/firebase/firebaseAdmin.adapter.js', () => ({
+  firebaseAuth: {
+    verifyIdToken: mockVerifyIdToken,
+  },
+}));
+
 vi.mock('../services/zoeAIService.js', () => ({
   default: {
     processQuery: vi.fn().mockResolvedValue({

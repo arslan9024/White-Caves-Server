@@ -2091,8 +2091,9 @@ model Candidate {
   resume_url   String?
   resume_text  String?
   source       String? // linkedin, indeed, manual_upload, etc.
-  status       String  @default("new") // new, under_review, rejected, selected, hired
-  notes        String?
+  status           String  @default("new") // new, under_review, rejected, selected, hired
+  candidateTrack   CandidateTrack @default(FRESHER)
+  notes            String?
 
   // Phase 1C Part 3 Fields
   conversation_score Float     @default(0) // 0-100
@@ -3602,6 +3603,11 @@ enum RemunerationModel {
   BASIC_PLUS_COMMISSION
 }
 
+enum CandidateTrack {
+  EXPERIENCED
+  FRESHER
+}
+
 enum CommissionMode {
   PROGRESSIVE
   FLAT
@@ -3632,6 +3638,8 @@ model JobOffer {
   commissionRuleId        String?           @db.ObjectId
   workSupport             Json
   probationMonths         Int               @default(6)
+  candidateTrack          CandidateTrack    @default(FRESHER)
+  requiredDealsInProbation Int              @default(1)
   sponsorshipReviewMonths Int               @default(12)
   annualLeaveRule         Json
   proposedJoiningDate     DateTime

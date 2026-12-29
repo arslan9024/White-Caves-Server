@@ -84,7 +84,7 @@ describe('offerLifecycle.fp & onboardingTaskPlan.fp', () => {
     };
 
     const plan = buildAcceptedOfferTaskPlan(offer);
-    expect(plan.length).toBe(7);
+    expect(plan.length).toBe(8);
     expect(plan.some((t) => t.departmentCode === 'DEPT-03' && t.divisionCode === 'DIV-03-5')).toBe(true);
     expect(plan.some((t) => t.departmentCode === 'DEPT-11' && t.divisionCode === 'DIV-11-1')).toBe(true);
     expect(plan.some((t) => t.departmentCode === 'DEPT-04' && t.divisionCode === 'DIV-04-1')).toBe(true);

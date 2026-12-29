@@ -39,6 +39,8 @@ export interface PrismaJobOfferRow {
   commissionSlabs: unknown;
   workSupport: unknown;
   probationMonths: number;
+  candidateTrack?: 'EXPERIENCED' | 'FRESHER';
+  requiredDealsInProbation?: number;
   sponsorshipReviewMonths: number;
   annualLeaveRule: unknown;
   proposedJoiningDate: Date;
@@ -76,6 +78,8 @@ export function mapJobOfferRowToPayload(record: PrismaJobOfferRow): JobOfferPayl
     commissionSlabs: record.commissionSlabs as CommissionSlabTier[],
     workSupport: record.workSupport as WorkSupportPackage,
     probationMonths: record.probationMonths,
+    candidateTrack: record.candidateTrack ?? 'FRESHER',
+    requiredDealsInProbation: record.requiredDealsInProbation ?? 1,
     sponsorshipReviewMonths: record.sponsorshipReviewMonths,
     annualLeaveRule: record.annualLeaveRule as AnnualLeaveRule,
     proposedJoiningDate: record.proposedJoiningDate.toISOString().slice(0, 10),

@@ -22,6 +22,9 @@ const { mockPrisma, mockFirebaseAdmin } = vi.hoisted(() => {
 
 vi.mock('../database.js', () => ({ prisma: mockPrisma }));
 vi.mock('firebase-admin', () => ({ default: mockFirebaseAdmin }));
+vi.mock('./firebase/firebaseAdmin.adapter.js', () => ({
+  firebaseMessaging: mockFirebaseAdmin.messaging(),
+}));
 
 import { PushNotificationService } from './PushNotificationService.js';
 
