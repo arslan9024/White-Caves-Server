@@ -65,4 +65,18 @@ describe('xpPromotionGate.fp', () => {
     expect(swap.data?.newHigherSeatHolderId).toBe('EMP-2');
     expect(swap.data?.newLowerSeatHolderId).toBe('EMP-1');
   });
+
+  it('evaluates AI employees uniformly under the same XP promotion rules', () => {
+    const aiRes = evaluateXpPromotionOrDemotion({
+      actorType: 'AI',
+      track: 'EXPERIENCED',
+      entryGateCleared: true,
+      currentLevel: 'SUPERVISOR',
+      currentXp: 12000,
+      demotionFloorXp: 500,
+    });
+    expect(aiRes.ok).toBe(true);
+    expect(aiRes.data?.actorType).toBe('AI');
+    expect(aiRes.data?.decision).toBe('PROMOTE');
+  });
 });

@@ -39,7 +39,10 @@ export interface XpGateResult<T> {
   readonly error?: string;
 }
 
+export type EmployeeActorType = 'HUMAN' | 'AI';
+
 export interface XpEvaluationInput {
+  readonly actorType?: EmployeeActorType;
   readonly track: CandidateTrack;
   readonly entryGateCleared: boolean;
   readonly currentLevel: JobRoleLevel;
@@ -48,6 +51,7 @@ export interface XpEvaluationInput {
 }
 
 export interface XpEvaluationData {
+  readonly actorType: EmployeeActorType;
   readonly currentLevel: JobRoleLevel;
   readonly currentXp: number;
   readonly nextLevelThresholdXp: number;
@@ -62,6 +66,7 @@ export function calculateActionXp(action: XpActionType, multiplier = 1): number 
 export function evaluateXpPromotionOrDemotion(
   input: XpEvaluationInput
 ): XpGateResult<XpEvaluationData> {
+  const actorType: EmployeeActorType = input.actorType ?? 'HUMAN';
   const threshold = LEVEL_PROMOTION_XP_THRESHOLDS[input.currentLevel];
 
   if (!input.entryGateCleared) {
@@ -69,6 +74,7 @@ export function evaluateXpPromotionOrDemotion(
       ok: false,
       status: 'ENTRY_GATE_LOCKED',
       data: {
+        actorType,
         currentLevel: input.currentLevel,
         currentXp: input.currentXp,
         nextLevelThresholdXp: threshold,
@@ -83,6 +89,7 @@ export function evaluateXpPromotionOrDemotion(
       ok: true,
       status: 'PROMOTION_ELIGIBLE',
       data: {
+        actorType,
         currentLevel: input.currentLevel,
         currentXp: input.currentXp,
         nextLevelThresholdXp: threshold,
@@ -96,6 +103,7 @@ export function evaluateXpPromotionOrDemotion(
       ok: false,
       status: 'DEMOTION_FLAGGED',
       data: {
+        actorType,
         currentLevel: input.currentLevel,
         currentXp: input.currentXp,
         nextLevelThresholdXp: threshold,
@@ -109,6 +117,7 @@ export function evaluateXpPromotionOrDemotion(
     ok: true,
     status: 'HOLD_CURRENT_RANK',
     data: {
+      actorType,
       currentLevel: input.currentLevel,
       currentXp: input.currentXp,
       nextLevelThresholdXp: threshold,
