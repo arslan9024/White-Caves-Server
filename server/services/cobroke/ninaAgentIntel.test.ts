@@ -6,7 +6,7 @@ vi.mock('../google/googleSheetsLogger.js', () => ({
 vi.mock('../whatsapp/lindaMultiSimPool.js', () => ({
   lindaMultiSimPool: {
     getPrimaryAccount: vi.fn().mockReturnValue({ displayName: 'Primary Master', phoneNumber: '+971505760056' }),
-    getEngineForAccount: vi.fn().mockReturnValue({ isConnected: () => false, sendMessage: vi.fn() }),
+    getEngineForAccount: vi.fn().mockReturnValue({ isConnected: () => true, sendMessage: vi.fn().mockResolvedValue(true) }),
   },
 }));
 import {
