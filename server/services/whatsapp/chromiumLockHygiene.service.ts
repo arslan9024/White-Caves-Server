@@ -343,12 +343,5 @@ export async function cleanStaleChromiumLocks(
     });
   }
 
-  return {
-    ok: errors.length === 0,
-    sessionDir,
-    maskedSessionId,
-    removedLocks,
-    killedPids,
-    errors,
-  };
+  return { ok: errors.length === 0, sessionDir, maskedSessionId, removedLocks, killedPids, errors };
 }

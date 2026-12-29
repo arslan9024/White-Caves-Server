@@ -1,5 +1,5 @@
 import express from 'express';
-import admin from 'firebase-admin';
+import { firebaseAuth } from '../services/firebase/firebaseAdmin.adapter.js';
 import ZoeAIService from '../services/zoeAIService.js';
 import ZoeConversation from '../models/ZoeConversation.js';
 import crypto from 'crypto';
@@ -21,7 +21,7 @@ const requireExecutive = async (req: any, res: any, next: any) => {
     }
 
     const token = authHeader.split('Bearer ')[1];
-    const decodedToken = await admin.auth().verifyIdToken(token);
+    const decodedToken = await firebaseAuth.verifyIdToken(token);
     const userEmail = decodedToken.email;
 
     if (!userEmail || !EXECUTIVE_EMAILS.includes(userEmail)) {

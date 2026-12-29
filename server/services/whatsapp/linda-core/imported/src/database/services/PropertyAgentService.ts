@@ -392,8 +392,8 @@ class PropertyAgentService {
       const [total, active, sold, closed] = await Promise.all([
         PropertyAgent.countDocuments(),
         PropertyAgent.countDocuments({ status: 'active' }),
-        PropertyAgent.countDocuments({ status: 'sold' }),
-        PropertyAgent.countDocuments({ status: 'closed' })
+        PropertyAgent.countDocuments({ status: 'inactive' }),
+        PropertyAgent.countDocuments({ status: 'inactive' })
       ]);
 
       const commissions = await PropertyAgent.aggregate([

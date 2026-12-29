@@ -439,7 +439,7 @@ class PropertyBuyingService {
       const [total, completed, pending, cancelled] = await Promise.all([
         PropertyBuying.countDocuments(),
         PropertyBuying.countDocuments({ status: 'completed' }),
-        PropertyBuying.countDocuments({ status: 'pending' }),
+        PropertyBuying.countDocuments({ status: { $in: ['negotiating', 'offer', 'agreed'] } }),
         PropertyBuying.countDocuments({ status: 'cancelled' })
       ]);
 

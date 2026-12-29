@@ -15,7 +15,7 @@
  * @agent @Mira — Wave 23 (W23-005, W23-006, W23-007)
  */
 
-import admin from 'firebase-admin';
+import { firebaseMessaging } from './firebase/firebaseAdmin.adapter.js';
 import { prisma } from '../database.js';
 
 interface PushPayload {
@@ -58,7 +58,7 @@ export class PushNotificationService {
       }));
 
       try {
-        const response = await admin.messaging().sendEach(messages);
+        const response = await firebaseMessaging.sendEach(messages);
 
         // Remove stale tokens
         const staleTokens: string[] = [];
@@ -115,7 +115,7 @@ export class PushNotificationService {
       }));
 
       try {
-        const response = await admin.messaging().sendEach(messages);
+        const response = await firebaseMessaging.sendEach(messages);
 
         const staleTokens: string[] = [];
         response.responses.forEach((res: any, idx: any) => {

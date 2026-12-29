@@ -1,7 +1,7 @@
 import PDFDocument from 'pdfkit';
 import * as pdfLib from 'pdf-lib';
 import fs from 'fs';
-import admin from 'firebase-admin';
+import { firebaseStorage } from '../firebase/firebaseAdmin.adapter.js';
 
 export function validateTenancyContractData(contract: any) {
   const errors: any[] = [];
@@ -146,7 +146,7 @@ export async function fillEjariTemplate(templatePath: any, contract: any) {
 
 export async function uploadTenancyPdfToFirebase(pdfBuffer: any, fileName: any) {
   try {
-    const bucket = admin.storage().bucket();
+    const bucket = firebaseStorage.bucket();
     const file = bucket.file(fileName);
     await file.save(pdfBuffer, { metadata: { contentType: 'application/pdf' } });
     const [url] = await file.getSignedUrl({

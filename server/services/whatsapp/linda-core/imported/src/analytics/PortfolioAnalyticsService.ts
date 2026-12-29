@@ -21,6 +21,12 @@
  * @since Phase 5 - February 2026
  */
 
+import type {
+  LeanPropertyDoc,
+  LeanTenancyDoc,
+  LeanCommissionDoc,
+  LeanDealDoc,
+} from './portfolioAnalytics.types.js';
 import mongoose from 'mongoose';
 import {
   DailySnapshot,
@@ -279,7 +285,7 @@ class PortfolioAnalyticsService {
       if (options.propertyId) query.propertyId = options.propertyId;
       if (options.clusterId) query.clusterId = options.clusterId;
 
-      const properties = await Property.find(query).limit(options.limit || 50).lean();
+      const properties = await Property.find(query).limit(options.limit || 50).lean<LeanPropertyDoc[]>();
       const Tenancy = this._model('PropertyTenancy');
 
       const analytics: any[] = [];
@@ -293,14 +299,14 @@ class PortfolioAnalyticsService {
           occupancyStatus: p.occupancyStatusId || 'unknown',
           availability: p.availabilityStatusIds || [],
           currentRent: 0,
-          leaseExpiry: null,
+          leaseExpiry: null as Date | null,
           totalTenancies: 0,
           avgLeaseDurationMonths: 0
         };
 
         if (Tenancy) {
           const tenancies = await Tenancy.find({ propertyId: p.propertyId })
-            .sort({ contractStartDate: -1 }).limit(10).lean();
+            .sort({ contractStartDate: -1 }).limit(10).lean<LeanTenancyDoc[]>();
           const act = tenancies.find((t: any) => t.status === 'active');
           item.currentRent = act?.contractAmount || 0;
           item.leaseExpiry = act?.contractExpiryDate || null;
@@ -356,7 +362,7 @@ class PortfolioAnalyticsService {
       if (!Tenancy) return { success: true, summary: this._emptyTenantSummary(), totalRecords: 0 };
 
       const now = new Date();
-      const tenancies = await Tenancy.find({}).lean();
+      const tenancies = await Tenancy.find({}).lean<LeanTenancyDoc[]>();
       const active = tenancies.filter((t: any) => t.status === 'active');
       const ended = tenancies.filter((t: any) => ['ended', 'terminated', 'expired'].includes(t.status));
 
@@ -451,7 +457,7 @@ class PortfolioAnalyticsService {
       if (Commission) {
         const comms = await Commission.find({
           earnedDate: { $gte: startDate, $lte: endDate }
-        }).lean();
+        }).lean<LeanCommissionDoc[]>();
 
         result.commissions.earned = comms.reduce((s: any, c: any) => s + (c.commissionAmount || 0), 0);
         result.commissions.paid = comms
@@ -487,7 +493,7 @@ class PortfolioAnalyticsService {
       if (Deal) {
         const deals = await Deal.find({
           'timeline.createdAt': { $gte: startDate, $lte: endDate }
-        }).lean();
+        }).lean<LeanDealDoc[]>();
         result.deals.count = deals.length;
         result.deals.totalValue = deals.reduce((s: any, d: any) => s + (d.salePrice || 0), 0);
         result.deals.avgValue = deals.length ? Math.round(result.deals.totalValue / deals.length) : 0;

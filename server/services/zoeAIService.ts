@@ -58,13 +58,31 @@ class ZoeAIService {
     const responseTime = Date.now() - startTime;
     const confidence = this.calculateConfidence(intent, matchedItems);
 
+const ZOE_INTENTS = [
+  'metrics',
+  'general',
+  'unknown',
+  'department_query',
+  'service_query',
+  'process_query',
+  'contact_query',
+  'briefing',
+] as const;
+
+type ZoeIntent = (typeof ZOE_INTENTS)[number];
+
+const parseZoeIntent = (rawIntent?: string): ZoeIntent =>
+  ZOE_INTENTS.includes(rawIntent as ZoeIntent)
+    ? (rawIntent as ZoeIntent)
+    : 'unknown';
+
     try {
       await ZoeConversation.create({
         userId,
         sessionId,
         query,
         response,
-        intent,
+        intent: parseZoeIntent(intent),
         entities,
         metadata: { responseTime, confidence, sourcesUsed, matchedItems },
       });
