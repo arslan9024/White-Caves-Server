@@ -51,6 +51,9 @@ function emitSocketSnapshot(snapshot: FleetSnapshotDTO): void {
 }
 
 function safeGetVaultStatus(sessionId: string) {
+  if (!sessionId || !CANONICAL_PHONE_SESSION_REGEX.test(sessionId)) {
+    return { hasGolden: false, hasPrevious: false, hasLatest: false, golden: null, previous: null, latest: null };
+  }
   try {
     return sessionVaultService.getVaultStatus(sessionId);
   } catch (err) {
@@ -157,10 +160,13 @@ export class FleetStateBroadcasterService {
         acc.sessionId === FLEET_MASTER_SESSION_ID ||
         isSovereignMasterPhone(digits);
 
+      const rawSessionId = policy?.sessionId ?? acc.sessionId ?? '';
       const sessionId =
-        policy?.sessionId ??
-        acc.sessionId ??
-        `session-${digits}`;
+        CANONICAL_PHONE_SESSION_REGEX.test(rawSessionId)
+          ? rawSessionId
+          : isValidPhoneDigits(digits)
+            ? `session-${digits}`
+            : rawSessionId;
 
       const live = liveAccounts.find((la) => normalizePhoneDigits(la.phoneNumber) === digits);
       const inCooldown = lindaMultiSimPool.isSimInCooldown(acc.phoneNumber);

@@ -209,6 +209,9 @@ export function validateControlMutationProtection(params: {
 }
 
 function safeGetVaultStatus(sessionId: string) {
+  if (!sessionId || /^(?:session-)?sim-/i.test(sessionId)) {
+    return { hasGolden: false, hasPrevious: false, hasLatest: false, golden: null, previous: null, latest: null };
+  }
   try {
     return sessionVaultService.getVaultStatus(sessionId);
   } catch (err) {
@@ -229,7 +232,10 @@ function buildSingleFleetEntry(
     fleetRolePolicyService.getPolicyBySimSync(digits) ??
     fleetRolePolicyService.getPolicyBySimSync(acc.id) ??
     fleetRolePolicyService.getPolicyBySimSync(acc.phoneNumber);
-  const sessionId = policy?.sessionId || acc.sessionId || `session-${digits}`;
+  const sessionId =
+    resolveFleetSessionId(policy?.sessionId ?? '') ||
+    resolveFleetSessionId(acc.sessionId ?? '') ||
+    (digits ? `session-${digits}` : '');
   const vault = safeGetVaultStatus(sessionId);
   const generationCount = [vault.hasGolden, vault.hasPrevious, vault.hasLatest].filter(Boolean).length;
   const inCooldown = lindaMultiSimPool.isSimInCooldown(acc.phoneNumber);
