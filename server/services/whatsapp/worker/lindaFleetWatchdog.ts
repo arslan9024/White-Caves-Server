@@ -14,6 +14,9 @@ import { sanitizeSessionLocks } from '../engine/localAuthLockSanitizer.js';
 import { fleetCircuitBreaker } from '../engine/simCircuitBreaker.js';
 import { WhatsAppEngineStatus } from '../engine/whatsAppEngineTypes.js';
 import { CANONICAL_AUTH_ROOT_DIR } from '../fleet/fleetRoles.constants.js';
+import { normalizePhoneDigits } from '../fleet/fleetCanonicalIndex.fp.js';
+import { FLEET_MASTER_PHONE_DIGITS } from '../fleet.constants.js';
+import { maskPhoneLast4 } from '../fleet/fleetTelemetryPayload.fp.js';
 import { BACKUP_ROOT_DIR } from '../sessionPersistence.constants.js';
 import { LINDA_SESSIONS_PATH } from '../../../config/env.js';
 import { isWorkerSessionUnderReview } from './lindaWorkerAutoRestore.js';
@@ -54,16 +57,19 @@ export function restoreMissingBackupsFromVault(canonicalAuthRoot: string): void 
 
   for (const entry of fs.readdirSync(backupsRoot, { withFileTypes: true })) {
     if (!entry.isFile() || !entry.name.endsWith('.tar.gz')) continue;
-    const simId = entry.name.slice(0, -'.tar.gz'.length);
-    if (!simId || isWorkerSessionUnderReview(simId)) continue;
+    const rawKey = entry.name.slice(0, -'.tar.gz'.length);
+    const phoneDigits = normalizePhoneDigits(rawKey, FLEET_MASTER_PHONE_DIGITS);
+    if (!phoneDigits || isWorkerSessionUnderReview(phoneDigits)) continue;
 
-    const sessionDir = path.join(canonicalAuthRoot, `session-${simId}`);
+    const sessionDir = path.join(canonicalAuthRoot, `session-${phoneDigits}`);
     if (fs.existsSync(path.join(sessionDir, 'Default'))) continue;
 
     const archivePath = path.join(backupsRoot, entry.name);
     try {
       execFileSync('tar', ['-xzf', archivePath, '-C', canonicalAuthRoot], { stdio: 'ignore' });
-      console.log(`[FleetWatchdog] Auto-restored missing profile session-${simId} from ${entry.name}`);
+      console.log(
+        `[FleetWatchdog] Auto-restored missing profile session-${maskPhoneLast4(phoneDigits)} from ${entry.name}`,
+      );
     } catch (err: unknown) {
       console.warn(`[FleetWatchdog] Failed to extract ${entry.name}:`, err);
     }

@@ -29,7 +29,7 @@ export class FleetSecondaryRecoveryService {
     const launch = await this.deps.launcher.launch(sessionId, authTimeoutMs);
 
     this.deps.emitFleetStatus?.('whatsapp:fleet_health', {
-      simId: maskedId,
+      phoneDigits: maskedId,
       status: launch.status,
       ...(launch.errorDetail ? { errorDetail: launch.errorDetail } : {}),
     });

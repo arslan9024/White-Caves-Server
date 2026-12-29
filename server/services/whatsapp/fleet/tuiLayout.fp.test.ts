@@ -11,6 +11,7 @@ import {
   computeSplitDimensions,
   maskE164Phone,
   renderSplitScreen,
+  type TuiSimRow,
 } from '../../../../scripts/tui/tuiLayout.fp.js';
 
 describe('tuiKeypadNav.fp & tuiLayout.fp (Wave 2)', () => {
@@ -59,9 +60,9 @@ describe('tuiKeypadNav.fp & tuiLayout.fp (Wave 2)', () => {
         summary: { total: 2, ready: 1, syncing: 0, needsPairing: 1, underReview: 0, disconnected: 0 },
         masterStatus: 'READY',
         sims: [
-          { simId: '+971501230056', role: 'MASTER', status: 'READY' },
-          { simId: '+971509996136', role: 'WORKER', status: 'UNDER_REVIEW', reviewGuardReason: '2X_PROBATION' },
-        ],
+          { phoneDigits: '971501230056', maskedPhone: '***0056', role: 'MASTER', status: 'READY' },
+          { phoneDigits: '971509996136', maskedPhone: '***6136', role: 'WORKER', status: 'UNDER_REVIEW', reviewGuardReason: '2X_PROBATION' },
+        ] as unknown as TuiSimRow[],
         logs: ['Booted cleanly'],
         promptMode: null,
       },
@@ -86,7 +87,7 @@ describe('tuiKeypadNav.fp & tuiLayout.fp (Wave 2)', () => {
           nextTransitionAtGst: '15:00 GST',
           queuedOffHoursInboundCount: 4,
         },
-        sims: [{ simId: '+971501230056', role: 'MASTER', status: 'READY' }],
+        sims: [{ phoneDigits: '971501230056', maskedPhone: '***0056', role: 'MASTER', status: 'READY' }] as unknown as TuiSimRow[],
         logs: [],
         promptMode: null,
       },

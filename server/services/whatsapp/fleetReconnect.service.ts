@@ -1,6 +1,6 @@
 /**
- * fleetReconnect.service.ts — Teardown-First Reconnect Orchestrator for WhatsApp SIMs.
- * Enforces per-SIM mutex, graceful browser close with 5s timeout, stale Chromium
+ * fleetReconnect.service.ts — Teardown-First Reconnect Orchestrator for WhatsApp lines.
+ * Enforces per-line mutex, graceful browser close with 5s timeout, stale Chromium
  * lockfile cleanup, AUTH_EXPIRED detection, and automatic Vault Snapshot on READY.
  * AEG-042 (<350 lines) | AEG-043-P (No raw credentials/PII in logs)
  */
@@ -27,11 +27,11 @@ import {
 export interface ReconnectOptions {
   forceFreshPair?: boolean;
   backupsRoot?: string;
-  emitTransition?: (payload: { simId: string; state: string; timestamp: string }) => void;
+  emitTransition?: (payload: { phoneDigits: string; state: string; timestamp: string }) => void;
 }
 
 export interface ReconnectResult {
-  simId: string;
+  phoneDigits: string;
   state: FleetRuntimeState;
   cleanedLocks: string[];
   vaultSnapshotted: boolean;
@@ -53,12 +53,12 @@ export class FleetReconnectService {
   private readonly activeLocks = new Set<string>();
   private readonly simStates = new Map<string, FleetRuntimeState>();
 
-  public getSimState(simId: string): FleetRuntimeState {
-    return this.simStates.get(simId) ?? FLEET_RUNTIME_STATES.DISCONNECTED;
+  public getSimState(phoneDigits: string): FleetRuntimeState {
+    return this.simStates.get(phoneDigits) ?? FLEET_RUNTIME_STATES.DISCONNECTED;
   }
 
   public reconcileState(
-    simId: string,
+    phoneDigits: string,
     params: {
       dbPaired: boolean;
       liveSocketReady: boolean;
@@ -67,31 +67,31 @@ export class FleetReconnectService {
     },
   ): FleetRuntimeState {
     const state = reconcileSimRuntimeState(params);
-    this.simStates.set(simId, state);
+    this.simStates.set(phoneDigits, state);
     return state;
   }
 
   public async reconnectSim(
-    simId: string,
+    phoneDigits: string,
     authRoot: string,
     worker: SimWorkerHandle,
     options: ReconnectOptions = {},
   ): Promise<ReconnectResult> {
     const startedAt = Date.now();
-    if (this.activeLocks.has(simId)) {
+    if (this.activeLocks.has(phoneDigits)) {
       return {
-        simId,
+        phoneDigits,
         state: FLEET_RUNTIME_STATES.RECONNECTING,
         cleanedLocks: [],
         vaultSnapshotted: false,
         durationMs: 0,
         pairingRequired: false,
-        error: 'Reconnect already in progress for this SIM',
+        error: 'Reconnect already in progress for this line',
       };
     }
 
-    this.activeLocks.add(simId);
-    this.simStates.set(simId, FLEET_RUNTIME_STATES.RECONNECTING);
+    this.activeLocks.add(phoneDigits);
+    this.simStates.set(phoneDigits, FLEET_RUNTIME_STATES.RECONNECTING);
 
     try {
       if (worker.closeBrowser) {
@@ -103,7 +103,7 @@ export class FleetReconnectService {
         ]).catch(() => undefined);
       }
 
-      const sessionDir = buildSessionDirPath(authRoot, simId);
+      const sessionDir = buildSessionDirPath(authRoot, phoneDigits);
       terminateOrphanedChromiumForSession(sessionDir);
       const lockResult = purgeStaleChromiumLocks(sessionDir);
 
@@ -111,7 +111,7 @@ export class FleetReconnectService {
         const integrity = validateSessionDirIntegrity(sessionDir);
         if (!integrity.valid) {
           const backupsRoot = options.backupsRoot ?? path.resolve(authRoot, '..', '.wwebjs_auth_backups');
-          const snapshot = selectNewestValidBackupSnapshot(backupsRoot, simId);
+          const snapshot = selectNewestValidBackupSnapshot(backupsRoot, phoneDigits);
           if (snapshot) {
             copySnapshotWithRetry(snapshot.fullPath, sessionDir);
             purgeStaleChromiumLocks(sessionDir);
@@ -120,7 +120,7 @@ export class FleetReconnectService {
       }
 
       options.emitTransition?.({
-        simId,
+        phoneDigits,
         state: 'INITIALIZING',
         timestamp: new Date().toISOString(),
       });
@@ -130,14 +130,14 @@ export class FleetReconnectService {
       });
 
       if (initResult.phoneUnlinked) {
-        this.simStates.set(simId, FLEET_RUNTIME_STATES.AUTH_EXPIRED);
+        this.simStates.set(phoneDigits, FLEET_RUNTIME_STATES.AUTH_EXPIRED);
         options.emitTransition?.({
-          simId,
+          phoneDigits,
           state: 'NEEDS_PAIRING',
           timestamp: new Date().toISOString(),
         });
         return {
-          simId,
+          phoneDigits,
           state: FLEET_RUNTIME_STATES.AUTH_EXPIRED,
           cleanedLocks: lockResult.removed,
           vaultSnapshotted: false,
@@ -148,13 +148,13 @@ export class FleetReconnectService {
 
       if (initResult.ready) {
         options.emitTransition?.({
-          simId,
+          phoneDigits,
           state: 'AUTHENTICATED',
           timestamp: new Date().toISOString(),
         });
-        this.simStates.set(simId, FLEET_RUNTIME_STATES.READY);
+        this.simStates.set(phoneDigits, FLEET_RUNTIME_STATES.READY);
         options.emitTransition?.({
-          simId,
+          phoneDigits,
           state: 'READY',
           timestamp: new Date().toISOString(),
         });
@@ -162,7 +162,7 @@ export class FleetReconnectService {
           ? await worker.snapshotVault().catch(() => false)
           : false;
         return {
-          simId,
+          phoneDigits,
           state: FLEET_RUNTIME_STATES.READY,
           cleanedLocks: lockResult.removed,
           vaultSnapshotted,
@@ -171,14 +171,14 @@ export class FleetReconnectService {
         };
       }
 
-      this.simStates.set(simId, FLEET_RUNTIME_STATES.PAIRING);
+      this.simStates.set(phoneDigits, FLEET_RUNTIME_STATES.PAIRING);
       options.emitTransition?.({
-        simId,
+        phoneDigits,
         state: 'NEEDS_PAIRING',
         timestamp: new Date().toISOString(),
       });
       return {
-        simId,
+        phoneDigits,
         state: FLEET_RUNTIME_STATES.PAIRING,
         cleanedLocks: lockResult.removed,
         vaultSnapshotted: false,
@@ -186,9 +186,9 @@ export class FleetReconnectService {
         pairingRequired: true,
       };
     } catch (err) {
-      this.simStates.set(simId, FLEET_RUNTIME_STATES.PAIRED_STALE);
+      this.simStates.set(phoneDigits, FLEET_RUNTIME_STATES.PAIRED_STALE);
       return {
-        simId,
+        phoneDigits,
         state: FLEET_RUNTIME_STATES.PAIRED_STALE,
         cleanedLocks: [],
         vaultSnapshotted: false,
@@ -197,7 +197,7 @@ export class FleetReconnectService {
         error: err instanceof Error ? err.message : 'Reconnect failed',
       };
     } finally {
-      this.activeLocks.delete(simId);
+      this.activeLocks.delete(phoneDigits);
     }
   }
 }

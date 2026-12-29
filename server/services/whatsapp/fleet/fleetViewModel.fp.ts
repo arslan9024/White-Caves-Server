@@ -2,9 +2,10 @@
  * fleetViewModel.fp.ts — Pure server-side view-model builder for WhatsApp Fleet.
  * Centralizes sorting, badge/tone derivation, backup age formatting, cooldown math,
  * and primary-master extraction so the frontend remains 100% presentational.
- * AEG-042 (<350 lines) | AEG-043-P (masked) | AEG-046 (pure FP)
+ * AEG-042 (<350 lines) | AEG-043-P (masked display + canonical phoneDigits key) | AEG-046 (pure FP)
  */
 
+import { isSovereignMasterPhone, normalizePhoneDigits } from './fleetCanonicalIndex.fp.js';
 import { maskPhoneLast4, type FleetSimHealthEntry, type FleetSimStatus } from './fleetTelemetryPayload.fp.js';
 import {
   resolveFleetDispatchStatus,
@@ -12,7 +13,6 @@ import {
 } from './fleetDispatchMode.fp.js';
 import { SimAccountStack } from './simAccountStack.class.js';
 import type { SimAccountStackEntry, SimAccountStatus } from './simAccountStack.types.js';
-import { FLEET_MASTER_SESSION_ID } from '../fleet.constants.js';
 
 export type FleetBadgeTone = 'emerald' | 'sky' | 'amber' | 'rose' | 'indigo' | 'slate';
 
@@ -56,7 +56,7 @@ export interface FleetAvailableActions {
 export interface FleetPairingState {
   masterNeedsPairing: boolean;
   masterPairingCode: string | null;
-  activePairingSimIds: string[];
+  activePairingPhoneDigits: string[];
 }
 
 export interface FleetViewModel {
@@ -72,27 +72,25 @@ export interface FleetViewModel {
 }
 
 export function isPrimaryMasterSim(entry: {
-  simId: string;
+  phoneDigits: string;
   role?: string;
   tier?: string;
 }): boolean {
   return (
     entry.role?.toUpperCase() === 'MASTER' ||
     entry.tier?.toUpperCase() === 'PRIMARY_MASTER' ||
-    entry.simId.endsWith('0056') ||
-    entry.simId === FLEET_MASTER_SESSION_ID ||
-    entry.simId === 'master'
+    isSovereignMasterPhone(entry.phoneDigits)
   );
 }
 
-export function sortFleetSimsMasterFirst<T extends { simId: string; role?: string; tier?: string }>(
+export function sortFleetSimsMasterFirst<T extends { phoneDigits: string; role?: string; tier?: string }>(
   entries: readonly T[],
 ): T[] {
   return [...entries].sort((a, b) => {
     const aMaster = isPrimaryMasterSim(a) ? 0 : 1;
     const bMaster = isPrimaryMasterSim(b) ? 0 : 1;
     if (aMaster !== bMaster) return aMaster - bMaster;
-    return a.simId.localeCompare(b.simId);
+    return a.phoneDigits.localeCompare(b.phoneDigits);
   });
 }
 
@@ -190,12 +188,13 @@ export function buildFleetViewModel(
       syncProgress?: number | null;
       pairingCode?: string | null;
     };
-    const safeMaskedPhone = maskPhoneLast4(safeEntry.maskedPhone || safeEntry.simId);
-    const safeSimId =
-      /^sim-(0|[1-9]\d*)$/.test(safeEntry.simId) ? safeEntry.simId : maskPhoneLast4(safeEntry.simId);
+    const canonicalDigits =
+      normalizePhoneDigits(safeEntry.phoneDigits) ??
+      (safeEntry.phoneDigits.replace(/\D/g, '') || safeEntry.phoneDigits);
+    const safeMaskedPhone = maskPhoneLast4(safeEntry.maskedPhone || canonicalDigits);
     return {
       ...safeEntry,
-      simId: safeSimId,
+      phoneDigits: canonicalDigits,
       maskedPhone: safeMaskedPhone,
       isPrimaryMaster: master,
       stackPosition: 0,
@@ -228,7 +227,7 @@ export function buildFleetViewModel(
             ? 'AUTHENTICATING'
             : 'DISCONNECTED';
     accountStack.push({
-      accountKey: sim.maskedPhone,
+      accountKey: sim.phoneDigits,
       maskedPhone: sim.maskedPhone,
       displayName: sim.label,
       roleTier: sim.isPrimaryMaster ? 'SOVEREIGN_MASTER' : 'HUNTER',
@@ -238,9 +237,9 @@ export function buildFleetViewModel(
   }
 
   const stackOrder = accountStack.toArray();
-  const posByPhone = new Map(stackOrder.map((s) => [s.accountKey, s.stackPosition]));
+  const posByKey = new Map(stackOrder.map((s) => [s.accountKey, s.stackPosition]));
   const enriched = mapped.map((sim) => {
-    const pos = posByPhone.get(sim.maskedPhone) ?? 1;
+    const pos = posByKey.get(sim.phoneDigits) ?? 1;
     return {
       ...sim,
       stackPosition: pos,
@@ -276,16 +275,16 @@ export function buildFleetViewModel(
   const pairingState: FleetPairingState = {
     masterNeedsPairing: masterAccount?.status === 'NEEDS_PAIRING',
     masterPairingCode: masterAccount?.pairingCode ?? null,
-    activePairingSimIds: enriched.filter((s) => s.status === 'NEEDS_PAIRING').map((s) => s.simId),
+    activePairingPhoneDigits: enriched.filter((s) => s.status === 'NEEDS_PAIRING').map((s) => s.phoneDigits),
   };
 
   const accountsByKey: Record<string, FleetSimViewModel> = {};
   for (const sim of enriched) {
-    const key = sim.maskedPhone || sim.simId;
+    const key = sim.phoneDigits;
     accountsByKey[key] = sim;
   }
-  const masterKey = masterAccount ? (masterAccount.maskedPhone || masterAccount.simId) : null;
-  const secondaryKeys = secondarySims.map((s) => s.maskedPhone || s.simId);
+  const masterKey = masterAccount ? masterAccount.phoneDigits : null;
+  const secondaryKeys = secondarySims.map((s) => s.phoneDigits);
 
   return {
     accountsByKey,

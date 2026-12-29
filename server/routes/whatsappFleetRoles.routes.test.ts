@@ -18,7 +18,6 @@ import { errorHandler } from '../middleware/errorHandler.js';
 import {
   NINA_CAMPAIGN_FEATURES,
   SOVEREIGN_MASTER_DIGITS,
-  UNDER_REVIEW_RESERVED_DIGITS,
 } from '../services/whatsapp/fleet/fleetRoles.constants.js';
 import { fleetRolePolicyService } from '../services/whatsapp/fleet/fleetRolePolicy.service.js';
 import whatsappFleetControlRouter from './whatsappFleetControl.routes.js';
@@ -93,9 +92,9 @@ describe('WhatsApp Fleet Roles & Control REST API (M4 Acceptance)', () => {
     }
   });
 
-  it('GET /api/whatsapp/fleet/roles returns sim-0..N, presets, 8-switch catalog, and AEG-043-P masked MSISDNs only', async () => {
+  it('GET /api/whatsapp/fleet/roles returns canonical phoneDigits entries, presets, 8-switch catalog, and AEG-043-P masked MSISDNs', async () => {
     await fleetRolePolicyService.registerPairedSim({
-      simIndex: 2,
+      phoneDigits: '971501234567',
       rawPhone: '+971501234567',
       displayName: 'Hunter Two',
     });
@@ -108,8 +107,10 @@ describe('WhatsApp Fleet Roles & Control REST API (M4 Acceptance)', () => {
 
     const { sims, presets, featureCatalog, roleTiers, approvalStatuses } = res.body.data;
     expect(Array.isArray(sims)).toBe(true);
-    expect(sims.map((s: { simId: string }) => s.simId)).toContain('sim-0');
-    expect(sims.map((s: { simId: string }) => s.simId)).toContain('sim-2');
+    expect(sims.map((s: { phoneDigits: string }) => s.phoneDigits)).toContain(SOVEREIGN_MASTER_DIGITS);
+    expect(sims.map((s: { phoneDigits: string }) => s.phoneDigits)).toContain('971501234567');
+    expect(sims.map((s: { maskedMsisdn: string }) => s.maskedMsisdn)).toContain('***0056');
+    expect(sims.map((s: { maskedMsisdn: string }) => s.maskedMsisdn)).toContain('***4567');
     expect(presets.length).toBeGreaterThanOrEqual(4);
     expect(featureCatalog.map((f: { key: string }) => f.key)).toEqual([...NINA_CAMPAIGN_FEATURES]);
     expect(roleTiers).toEqual(['SOVEREIGN_MASTER', 'MASTER_HELPER', 'SERVANT', 'HUNTER']);
@@ -118,98 +119,96 @@ describe('WhatsApp Fleet Roles & Control REST API (M4 Acceptance)', () => {
     const serialized = JSON.stringify(res.body);
     expect(serialized).toContain('***0056');
     expect(serialized).toContain('***4567');
-    expect(serialized).not.toContain(SOVEREIGN_MASTER_DIGITS);
-    expect(serialized).not.toContain('971501234567');
     expect(serialized).not.toContain('+971');
   });
 
-  it('PATCH /api/whatsapp/fleet/:simIndex/role enforces index validation, sim-0 lock, AEG-043-P, SERVANT preservation, and Socket.IO broadcasts', async () => {
+  it('PATCH /api/whatsapp/fleet/:phoneDigits/role enforces validation, Sovereign Master lock, AEG-043-P, SERVANT preservation, and Socket.IO broadcasts', async () => {
     await fleetRolePolicyService.registerPairedSim({
-      simIndex: 2,
+      phoneDigits: '971501234567',
       rawPhone: '+971501234567',
       displayName: 'Line Two',
     });
     const app = createMountedApp(() => activeUser);
 
     // Invalid params & double-prefix rejection
-    const badIdx = await request(app).patch('/api/whatsapp/fleet/not-a-sim/role').send({ approvalStatus: 'APPROVED' });
+    const badIdx = await request(app).patch('/api/whatsapp/fleet/not-a-phone/role').send({ approvalStatus: 'APPROVED' });
     expect(badIdx.status).toBe(400);
-    expect(badIdx.body.code).toBe('INVALID_SIM_INDEX');
+    expect(badIdx.body.code).toBe('INVALID_PHONE_DIGITS');
 
     const doublePrefix = await request(app)
-      .patch('/api/whatsapp/fleet/session-session-sim-2/role')
+      .patch('/api/whatsapp/fleet/session-session-971501234567/role')
       .send({ approvalStatus: 'APPROVED' });
     expect(doublePrefix.status).toBe(400);
     expect(doublePrefix.body.code).toBe('DOUBLE_PREFIX_FORBIDDEN');
 
-    // sim-0 permanent lock (tested with both "0" and "sim-0")
-    expect((await request(app).patch('/api/whatsapp/fleet/0/role').send({ roleTier: 'SERVANT' })).status).toBe(403);
-    const sim0Lock = await request(app)
-      .patch('/api/whatsapp/fleet/sim-0/role')
+    // Sovereign Master permanent lock (tested with both "master" and master phoneDigits)
+    expect((await request(app).patch('/api/whatsapp/fleet/master/role').send({ roleTier: 'SERVANT' })).status).toBe(403);
+    const masterLock = await request(app)
+      .patch(`/api/whatsapp/fleet/${SOVEREIGN_MASTER_DIGITS}/role`)
       .send({ approvalStatus: 'SUSPENDED', features: { COLD_LEAD_OUTREACH: false } });
-    expect(sim0Lock.status).toBe(403);
-    expect(sim0Lock.body.code).toBe('SOVEREIGN_MASTER_LOCKED');
+    expect(masterLock.status).toBe(403);
+    expect(masterLock.body.code).toBe('SOVEREIGN_MASTER_LOCKED');
 
-    // Non-sim-0 cannot become SOVEREIGN_MASTER or hold FLEET_ADMIN_OVERRIDE
+    // Non-master cannot become SOVEREIGN_MASTER or hold FLEET_ADMIN_OVERRIDE
     const nonMasterTier = await request(app)
-      .patch('/api/whatsapp/fleet/sim-2/role')
+      .patch('/api/whatsapp/fleet/971501234567/role')
       .send({ roleTier: 'SOVEREIGN_MASTER' });
     expect(nonMasterTier.status).toBe(403);
-    expect(nonMasterTier.body.code).toBe('SOVEREIGN_MASTER_RESERVED_FOR_SIM_0');
+    expect(nonMasterTier.body.code).toBe('SOVEREIGN_MASTER_RESERVED');
 
     const adminOverride = await request(app)
-      .patch('/api/whatsapp/fleet/2/role')
+      .patch('/api/whatsapp/fleet/971501234567/role')
       .send({ features: { FLEET_ADMIN_OVERRIDE: true } });
     expect(adminOverride.status).toBe(400);
     expect(adminOverride.body.code).toBe('FLEET_ADMIN_OVERRIDE_FORBIDDEN');
 
     // HUNTER cannot hold OWNER_CONTACT_UNMASK
     const hunterUnmask = await request(app)
-      .patch('/api/whatsapp/fleet/2/role')
+      .patch('/api/whatsapp/fleet/971501234567/role')
       .send({ roleTier: 'HUNTER', features: { OWNER_CONTACT_UNMASK: true } });
     expect(hunterUnmask.status).toBe(400);
     expect(hunterUnmask.body.code).toBe('HUNTER_OWNER_UNMASK_FORBIDDEN');
 
-    // Approve PENDING sim-2 -> 200 + broadcasts whatsapp:fleet:roles:update & whatsapp:fleet:snapshot
+    // Approve PENDING 971501234567 -> 200 + broadcasts whatsapp:fleet:roles:update & whatsapp:fleet:snapshot
     socketEmitSpy.mockClear();
     const approveRes = await request(app)
-      .patch('/api/whatsapp/fleet/sim-2/role')
+      .patch('/api/whatsapp/fleet/971501234567/role')
       .send({ approvalStatus: 'APPROVED' });
     expect(approveRes.status).toBe(200);
     expect(approveRes.body.data.approvalStatus).toBe('APPROVED');
+    expect(approveRes.body.data.phoneDigits).toBe('971501234567');
     expect(approveRes.body.data.maskedMsisdn).toBe('***4567');
-    expect(JSON.stringify(approveRes.body)).not.toContain('971501234567');
+    expect(JSON.stringify(approveRes.body)).not.toContain('+971');
 
     const emittedEvents = socketEmitSpy.mock.calls.map((c) => c[0]);
     expect(emittedEvents).toContain('whatsapp:fleet:roles:update');
     expect(emittedEvents).toContain('whatsapp:fleet:snapshot');
 
     const roleUpdatePayload = socketEmitSpy.mock.calls.find((c) => c[0] === 'whatsapp:fleet:roles:update')?.[1];
-    expect(roleUpdatePayload).toMatchObject({ simIndex: 2, simId: 'sim-2', maskedMsisdn: '***4567' });
-    expect(JSON.stringify(roleUpdatePayload)).not.toContain('971501234567');
+    expect(roleUpdatePayload).toMatchObject({ phoneDigits: '971501234567', maskedMsisdn: '***4567' });
 
     // SERVANT: explicit toggle enables OWNER_CONTACT_UNMASK, partial update preserves it, explicit false disables it
     const toServant = await request(app)
-      .patch('/api/whatsapp/fleet/2/role')
+      .patch('/api/whatsapp/fleet/971501234567/role')
       .send({ roleTier: 'SERVANT' });
     expect(toServant.status).toBe(200);
     expect(toServant.body.data.features.OWNER_CONTACT_UNMASK).toBe(false);
 
     const enableUnmask = await request(app)
-      .patch('/api/whatsapp/fleet/2/role')
+      .patch('/api/whatsapp/fleet/971501234567/role')
       .send({ features: { OWNER_CONTACT_UNMASK: true } });
     expect(enableUnmask.status).toBe(200);
     expect(enableUnmask.body.data.features.OWNER_CONTACT_UNMASK).toBe(true);
 
     const unrelatedPartial = await request(app)
-      .patch('/api/whatsapp/fleet/2/role')
+      .patch('/api/whatsapp/fleet/971501234567/role')
       .send({ features: { DOCUMENT_COLLECTION: true } });
     expect(unrelatedPartial.status).toBe(200);
     expect(unrelatedPartial.body.data.features.DOCUMENT_COLLECTION).toBe(true);
     expect(unrelatedPartial.body.data.features.OWNER_CONTACT_UNMASK).toBe(true);
 
     const disableUnmask = await request(app)
-      .patch('/api/whatsapp/fleet/2/role')
+      .patch('/api/whatsapp/fleet/971501234567/role')
       .send({ features: { OWNER_CONTACT_UNMASK: false } });
     expect(disableUnmask.status).toBe(200);
     expect(disableUnmask.body.data.features.OWNER_CONTACT_UNMASK).toBe(false);
@@ -284,19 +283,19 @@ describe('WhatsApp Fleet Roles & Control REST API (M4 Acceptance)', () => {
     );
   });
 
-  it('enforces sim-0 protections on whatsappFleetControl.routes.ts (cooldown/reset, reconnect, PATCH /:simId)', async () => {
+  it('enforces Sovereign Master protections on whatsappFleetControl.routes.ts (cooldown/reset, reconnect, PATCH /:phoneDigits)', async () => {
     await fleetRolePolicyService.ensureBootstrapped();
     const app = createMountedApp(() => activeUser);
 
-    // sim-0 downgrade / phone reassignment blocked with 403 SOVEREIGN_MASTER_LOCKED
+    // Sovereign Master downgrade / phone reassignment blocked with 403 SOVEREIGN_MASTER_LOCKED
     const downgradeMaster = await request(app)
-      .patch('/api/whatsapp/fleet/sim-0')
+      .patch(`/api/whatsapp/fleet/${SOVEREIGN_MASTER_DIGITS}`)
       .send({ role: 'servant' });
     expect(downgradeMaster.status).toBe(403);
     expect(downgradeMaster.body.code).toBe('SOVEREIGN_MASTER_LOCKED');
 
     const reassignMaster = await request(app)
-      .patch('/api/whatsapp/fleet/sim-0')
+      .patch(`/api/whatsapp/fleet/${SOVEREIGN_MASTER_DIGITS}`)
       .send({ phoneNumber: '+971509999999' });
     expect(reassignMaster.status).toBe(403);
     expect(reassignMaster.body.code).toBe('SOVEREIGN_MASTER_LOCKED');

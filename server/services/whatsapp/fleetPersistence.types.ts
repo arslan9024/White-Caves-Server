@@ -3,14 +3,50 @@
  * AEG-042 (<350 lines, 12-Way Wilkes types slice)
  */
 
-import type {
-  FleetPersistenceEventType,
-  WhatsAppSessionStateValue,
-} from './fleetPersistence.fp.js';
+export type WhatsAppSessionStateValue =
+  | 'INITIALIZING'
+  | 'QR_PENDING'
+  | 'AUTHENTICATED'
+  | 'READY'
+  | 'RATE_LIMITED'
+  | 'DISCONNECTED'
+  | 'AUTH_FAILURE';
+
+export type FleetPersistenceEventType =
+  | 'BOOT'
+  | 'QR_ISSUED'
+  | 'AUTHENTICATED'
+  | 'READY'
+  | 'RATE_LIMIT_DETECTED'
+  | 'RATE_LIMIT_429'
+  | 'DISCONNECTED'
+  | 'DISCONNECT'
+  | 'AUTH_FAILURE'
+  | 'MANUAL_LOGOUT'
+  | 'BACKUP_SYNCED'
+  | 'VAULT_BACKUP'
+  | 'HEARTBEAT_TRANSITION';
+
+export interface NormalizedFleetSessionKeys {
+  readonly phoneDigits: string | null;
+  readonly sessionId: string;
+  readonly authDirPath: string;
+}
+
+export interface SanitizedEventPayload {
+  readonly sessionId: string;
+  readonly phoneDigits: string | null;
+  readonly authDirPath: string;
+  readonly eventType: string;
+  readonly stateBefore: string | null;
+  readonly stateAfter: string | null;
+  readonly reason: string | null;
+  readonly metadata: Record<string, unknown> | null;
+}
 
 export interface FleetSessionRecord {
   id?: string;
-  simId: string;
+  phoneDigits: string | null;
   sessionId: string;
   state: WhatsAppSessionStateValue | string;
   authDirPath: string;
@@ -25,7 +61,7 @@ export interface FleetSessionRecord {
 }
 
 export interface HydratedFleetSession {
-  readonly simId: string;
+  readonly phoneDigits: string | null;
   readonly sessionId: string;
   readonly state: string;
   readonly authDirPath: string;
@@ -53,7 +89,7 @@ export interface FleetPersistencePrismaLike {
 
 export interface RecordLifecycleEventParams {
   sessionId: string;
-  simId: string;
+  phoneDigits?: string | null;
   eventType: FleetPersistenceEventType;
   state?: string;
   authDirPath?: string;
@@ -66,7 +102,7 @@ export interface RecordLifecycleEventParams {
 
 export interface RecordHeartbeatParams {
   sessionId: string;
-  simId: string;
+  phoneDigits?: string | null;
   state: string;
   authDirPath?: string;
   nowMs?: number;

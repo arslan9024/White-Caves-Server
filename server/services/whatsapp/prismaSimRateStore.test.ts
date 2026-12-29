@@ -11,10 +11,10 @@ describe('PrismaSimRateStore & SimRateGovernorService persistence', () => {
   it('persists and restores cooldown and quota state across simulated restarts', async () => {
     const store = new PrismaSimRateStore();
     const governor1 = new SimRateGovernorService(store);
-    const simId = `sim-test-${Date.now()}`;
+    const phoneDigits = `97150${String(Date.now()).slice(-7)}`;
 
     const completedAt = new Date('2026-12-15T10:00:00Z');
-    const updated = await governor1.recordSequenceCompleted(simId, 'EMPLOYEE', completedAt, 12345);
+    const updated = await governor1.recordSequenceCompleted(phoneDigits, 'HUNTER', completedAt, 12345);
 
     expect(updated.sentThisHour).toBe(1);
     expect(updated.sentToday).toBe(1);
@@ -22,11 +22,11 @@ describe('PrismaSimRateStore & SimRateGovernorService persistence', () => {
 
     // Simulate server restart with a fresh governor instance backed by the same store
     const governor2 = new SimRateGovernorService(store);
-    const restored = await store.load(simId);
+    const restored = await store.load(phoneDigits);
     expect(restored?.sentThisHour).toBe(1);
     expect(restored?.sentToday).toBe(1);
     expect(restored?.nextAvailableAt?.getTime()).toBe(updated.nextAvailableAt?.getTime());
-    await governor2.canDispatch(simId, 'EMPLOYEE', new Date('2026-12-15T10:00:10Z'));
+    await governor2.canDispatch(phoneDigits, 'HUNTER', new Date('2026-12-15T10:00:10Z'));
   }, 15_000);
 
   it('blocks MASTER cold-blast outreach', async () => {
@@ -34,7 +34,7 @@ describe('PrismaSimRateStore & SimRateGovernorService persistence', () => {
     const governor = new SimRateGovernorService(store);
 
     const result = await governor.dispatchThreeBubbles({
-      simId: 'master-sim',
+      phoneDigits: FLEET_MASTER_PHONE_DIGITS,
       tier: 'MASTER',
       phoneNumber: '+971505760056',
       jid: '971501234567@c.us',

@@ -11,7 +11,7 @@ export async function handleDispatchBatch(
   leads: readonly Dh2LeadItem[],
   sims: readonly Dh2SimSlot[],
   body: { dryRun?: boolean; batchSize?: number },
-  sendFn: (simId: string, phone: string, text: string) => Promise<{ ack: number }>
+  sendFn: (phoneDigits: string, phone: string, text: string) => Promise<{ ack: number }>
 ) {
   const result = await dispatcher.dispatchBatch(
     leads,

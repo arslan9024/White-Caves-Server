@@ -50,8 +50,8 @@ export class FleetLockHygieneService {
     }
   }
 
-  public terminateScopedChromium(simId?: string): number[] {
-    const pids = filterScopedChromiumPids(this.listChromeProcesses(), simId);
+  public terminateScopedChromium(phoneDigits?: string): number[] {
+    const pids = filterScopedChromiumPids(this.listChromeProcesses(), phoneDigits);
     const killed: number[] = [];
     for (const pid of pids) {
       try {
@@ -70,7 +70,7 @@ export class FleetLockHygieneService {
 
   public purgeLocksWithRetry(
     sessionDir: string,
-    simId?: string,
+    phoneDigits?: string,
     maxRetries: number = 4
   ): { removed: string[]; errors: string[] } {
     const removed: string[] = [];
@@ -91,7 +91,7 @@ export class FleetLockHygieneService {
         } catch (err) {
           const code = (err as NodeJS.ErrnoException)?.code ?? '';
           if (code === 'EPERM' || code === 'EBUSY') {
-            this.terminateScopedChromium(simId);
+            this.terminateScopedChromium(phoneDigits);
             sleepSync(computeLockRetryBackoffMs(attempt));
             continue;
           }

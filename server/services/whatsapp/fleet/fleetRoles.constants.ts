@@ -1,6 +1,6 @@
 /**
  * fleetRoles.constants.ts — Single Source of Truth for White Caves WhatsApp
- * Fleet Role Tiers, 8 Nina Campaign Feature Switches, canonical sim-0..N rules,
+ * Fleet Role Tiers, 8 Nina Campaign Feature Switches, canonical phoneDigits rules,
  * reserved identities, and system presets.
  * AEG-042 (<350 lines, 12-Way Constants) | Zero hardcoded values
  */
@@ -24,8 +24,8 @@ export const FLEET_SIM_ROLE_TIERS: readonly FleetSimRoleTier[] = [
 
 /**
  * 1.1.8.1.1.1419.1 — Linda's WhatsApp Fleet Role Pool Sequence Index SSOT
- * 1.1.8.1.1.1419.1.1 — MASTER pool (e.g. sim-0 = 1.1.8.1.1.1419.1.1.1)
- * 1.1.8.1.1.1419.1.2 — HUNTER pool (e.g. sim-1 = 1.1.8.1.1.1419.1.2.1)
+ * 1.1.8.1.1.1419.1.1 — MASTER pool (SOVEREIGN_MASTER = 1.1.8.1.1.1419.1.1.1)
+ * 1.1.8.1.1.1419.1.2 — HUNTER pool (e.g. primary hunter = 1.1.8.1.1.1419.1.2.1)
  * 1.1.8.1.1.1419.1.3 — EMPLOYEE pool (e.g. first employee SIM = 1.1.8.1.1.1419.1.3.1)
  */
 export const FLEET_ROLE_POOL_SEQUENCE_INDEX = {
@@ -99,15 +99,14 @@ export const NINA_FEATURE_CATALOG: readonly NinaFeatureCatalogItem[] = [
   {
     key: 'FLEET_ADMIN_OVERRIDE',
     label: 'Fleet Admin Override',
-    description: 'Sovereign fleet override authority (locked exclusively to sim-0).',
+    description: 'Sovereign fleet override authority (locked exclusively to SOVEREIGN_MASTER).',
     sensitive: true,
   },
 ] as const;
 
-export const SOVEREIGN_MASTER_SIM_INDEX = 0 as const;
-export const SOVEREIGN_MASTER_SIM_ID = 'sim-0' as const;
 export const SOVEREIGN_MASTER_SESSION_ID = FLEET_MASTER_SESSION_ID;
 export const SOVEREIGN_MASTER_DIGITS = FLEET_MASTER_PHONE_DIGITS;
+export const SOVEREIGN_MASTER_DISK_SESSION_ID = FLEET_MASTER_DISK_SESSION_ID;
 export const SOVEREIGN_MASTER_PHONE_E164 = '+971505760056' as const;
 export const SOVEREIGN_MASTER_DISPLAY_NAME = 'Primary Master Closer — Arslan Malik (MD)' as const;
 export const SOVEREIGN_MASTER_LOCKED_REASON = 'SOVEREIGN_MASTER_PERMANENT_LOCK' as const;
@@ -120,12 +119,9 @@ export const CANONICAL_BACKUPS_ROOT_DIR = '.wwebjs_auth_backups' as const;
 export const QUARANTINE_SUBDIR_NAME = '.quarantine' as const;
 export const RETIRED_DOUBLE_PREFIX_DIR = '.retired-double-prefix' as const;
 
-export const CANONICAL_SIM_ID_PREFIX = 'sim-' as const;
 export const CANONICAL_SESSION_ID_PREFIX = 'session-' as const;
-export const CANONICAL_SESSION_SIM_PREFIX = 'session-sim-' as const;
-
-export const CANONICAL_SIM_ID_REGEX = /^sim-(0|[1-9]\d*)$/;
-export const CANONICAL_SESSION_ID_REGEX = /^session-sim-(0|[1-9]\d*)$/;
+export const CANONICAL_PHONE_DIGITS_REGEX = /^[1-9]\d{6,14}$/;
+export const CANONICAL_PHONE_SESSION_REGEX = /^session-([1-9]\d{6,14})$/;
 export const DOUBLE_PREFIX_REGEX = /^session-session-/i;
 
 export const MASKED_MSISDN_FALLBACK = '***0000' as const;
@@ -139,8 +135,6 @@ export const MASTER_ALIASES_LOWER = new Set<string>([
   FLEET_MASTER_SESSION_ID,
   'primary',
   'session-primary',
-  'sim-0',
-  'sim-01-master',
   FLEET_MASTER_DISK_SESSION_ID,
   FLEET_MASTER_PHONE_DIGITS,
   '+971505760056',
@@ -244,6 +238,6 @@ export const SYSTEM_ROLE_PRESETS: readonly FleetPresetSeedDefinition[] = [
 
 export const FLEET_INDEX_ERROR_CODES = {
   DOUBLE_PREFIX_FORBIDDEN: 'DOUBLE_PREFIX_FORBIDDEN',
-  INVALID_SIM_INDEX: 'INVALID_SIM_INDEX',
+  INVALID_PHONE_DIGITS: 'INVALID_PHONE_DIGITS',
   INVALID_SESSION_ID: 'INVALID_SESSION_ID',
 } as const;

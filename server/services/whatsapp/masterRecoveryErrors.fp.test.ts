@@ -26,8 +26,8 @@ afterEach(() => {
 describe('fleetLockHygiene.fp & masterRecoveryErrors.fp', () => {
   it('cleans stale Chromium lockfiles in both root session dir and nested Default/ profile dir', () => {
     const authDir = createTempDir('wa-lock-hygiene-');
-    const simId = FLEET_MASTER_PHONE_DIGITS;
-    const sessionDir = path.join(authDir, `session-${simId}`);
+    const phoneDigits = FLEET_MASTER_PHONE_DIGITS;
+    const sessionDir = path.join(authDir, `session-${phoneDigits}`);
     const defaultDir = path.join(sessionDir, 'Default');
     fs.mkdirSync(defaultDir, { recursive: true });
 
@@ -36,8 +36,8 @@ describe('fleetLockHygiene.fp & masterRecoveryErrors.fp', () => {
     fs.writeFileSync(path.join(defaultDir, 'SingletonCookie'), '2');
     fs.writeFileSync(path.join(defaultDir, 'LOCK'), '3');
 
-    const result = cleanStaleChromiumLocks(authDir, simId);
-    expect(result.maskedSimId).toBe('***0056');
+    const result = cleanStaleChromiumLocks(authDir, phoneDigits);
+    expect(result.maskedPhone).toBe('***0056');
     expect(result.errors).toEqual([]);
     expect(result.removed).toContain('SingletonLock');
     expect(result.removed).toContain('DevToolsActivePort');
@@ -51,7 +51,7 @@ describe('fleetLockHygiene.fp & masterRecoveryErrors.fp', () => {
       ok: false,
       code: 'AUTH_FAILURE',
       message: 'Session revoked by WhatsApp for ***0056',
-      simId: '***0056',
+      phoneDigits: '***0056',
       httpStatus: 409,
     });
 

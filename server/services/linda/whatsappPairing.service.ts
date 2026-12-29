@@ -61,11 +61,11 @@ export class WhatsAppPairingService {
   }
 
   private getSessionId(normalizedPhone: string): string {
-    return `sim-${normalizedPhone}`;
+    return `session-${normalizedPhone}`;
   }
 
-  private getUserDataDir(sessionId: string): string {
-    return path.resolve(process.cwd(), '.wwebjs_auth', `session-${sessionId}`);
+  private getUserDataDir(phoneDigits: string): string {
+    return path.resolve(process.cwd(), '.wwebjs_auth', `session-${phoneDigits}`);
   }
 
   private async runWithMutex<T>(phone: string, fn: () => Promise<T>): Promise<T> {
@@ -114,10 +114,10 @@ export class WhatsAppPairingService {
     }
   }
 
-  private async snapshotAuthBackup(sessionId: string): Promise<void> {
+  private async snapshotAuthBackup(phoneDigits: string): Promise<void> {
     try {
-      const src = this.getUserDataDir(sessionId);
-      const dest = path.resolve(process.cwd(), '.wwebjs_auth_backups', `${sessionId}-${Date.now()}`);
+      const src = this.getUserDataDir(phoneDigits);
+      const dest = path.resolve(process.cwd(), '.wwebjs_auth_backups', `${phoneDigits}-${Date.now()}`);
       await fs.mkdir(path.dirname(dest), { recursive: true });
       await fs.cp(src, dest, { recursive: true, force: true }).catch(() => undefined);
     } catch {
@@ -128,7 +128,7 @@ export class WhatsAppPairingService {
   public async teardownPreviousPairing(rawPhone: string): Promise<void> {
     const phone = normalizePairingPhone(rawPhone);
     const sessionId = this.getSessionId(phone);
-    const userDataDir = this.getUserDataDir(sessionId);
+    const userDataDir = this.getUserDataDir(phone);
 
     const prevController = this.activeAbortControllers.get(phone);
     if (prevController && !prevController.signal.aborted) {
@@ -162,10 +162,10 @@ export class WhatsAppPairingService {
     this.emitSocket('linda:pairing-reset', { phone });
   }
 
-  private createFreshClient(sessionId: string, userDataDir: string): WhatsAppClient {
+  private createFreshClient(phoneDigits: string, userDataDir: string): WhatsAppClient {
     const customWaWebVersionUrl = process.env.WA_WEB_VERSION_URL?.trim();
     return new Client({
-      authStrategy: new LocalAuth({ clientId: sessionId, dataPath: path.dirname(userDataDir) }),
+      authStrategy: new LocalAuth({ clientId: phoneDigits, dataPath: path.dirname(userDataDir) }),
       webVersionCache: customWaWebVersionUrl
         ? { type: 'remote', remotePath: customWaWebVersionUrl }
         : { type: 'local' },
@@ -181,11 +181,11 @@ export class WhatsAppPairingService {
     return this.runWithMutex(phone, async () => {
       await this.teardownPreviousPairing(phone);
       const sessionId = this.getSessionId(phone);
-      const userDataDir = this.getUserDataDir(sessionId);
+      const userDataDir = this.getUserDataDir(phone);
       const controller = new AbortController();
       this.activeAbortControllers.set(phone, controller);
 
-      const client = this.createFreshClient(sessionId, userDataDir);
+      const client = this.createFreshClient(phone, userDataDir);
       this.activeClients.set(phone, client);
 
       client.on('qr', (qr: string) => {
@@ -201,12 +201,12 @@ export class WhatsAppPairingService {
       });
 
       client.on('authenticated', () => {
-        void this.snapshotAuthBackup(sessionId);
+        void this.snapshotAuthBackup(phone);
       });
 
       client.on('ready', () => {
         this.cachedQr.delete(phone);
-        void this.snapshotAuthBackup(sessionId);
+        void this.snapshotAuthBackup(phone);
         this.emitSocket('linda:session-ready', { sessionId, phone, engineStatus: 'READY' });
       });
 
@@ -256,17 +256,17 @@ export class WhatsAppPairingService {
     return this.runWithMutex(phone, async () => {
       await this.teardownPreviousPairing(phone);
       const sessionId = this.getSessionId(phone);
-      const userDataDir = this.getUserDataDir(sessionId);
+      const userDataDir = this.getUserDataDir(phone);
       const controller = new AbortController();
       this.activeAbortControllers.set(phone, controller);
 
-      const client = this.createFreshClient(sessionId, userDataDir);
+      const client = this.createFreshClient(phone, userDataDir);
       this.activeClients.set(phone, client);
 
-      client.on('authenticated', () => void this.snapshotAuthBackup(sessionId));
+      client.on('authenticated', () => void this.snapshotAuthBackup(phone));
       client.on('ready', () => {
         this.cachedPairingCode.delete(phone);
-        void this.snapshotAuthBackup(sessionId);
+        void this.snapshotAuthBackup(phone);
         this.emitSocket('linda:session-ready', { sessionId, phone, engineStatus: 'READY' });
       });
 
@@ -312,18 +312,19 @@ export class WhatsAppPairingService {
   }
 
   /**
-   * Returns active cached QR / pairing codes per simId so newly connected
+   * Returns active cached QR / pairing codes per phoneDigits so newly connected
    * Socket.io clients receive the active pairing state immediately on room join.
    */
-  public getReplayCache(): Array<{ simId: string; phone: string; qr?: string; pairingCode?: string }> {
+  public getReplayCache(): Array<{ phoneDigits: string; sessionId: string; phone: string; qr?: string; pairingCode?: string }> {
     const phones = new Set<string>([
       ...this.cachedQr.keys(),
       ...this.cachedPairingCode.keys(),
     ]);
-    const entries: Array<{ simId: string; phone: string; qr?: string; pairingCode?: string }> = [];
+    const entries: Array<{ phoneDigits: string; sessionId: string; phone: string; qr?: string; pairingCode?: string }> = [];
     for (const phone of phones) {
       entries.push({
-        simId: this.getSessionId(phone),
+        phoneDigits: phone,
+        sessionId: this.getSessionId(phone),
         phone,
         qr: this.cachedQr.get(phone),
         pairingCode: this.cachedPairingCode.get(phone),

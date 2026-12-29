@@ -5,6 +5,7 @@ import {
   segmentDh2Rows,
 } from './dh2PmsCampaignSync.js';
 import { triageIncomingDh2Reply } from './dh2ReplyTriage.js';
+import { FLEET_MASTER_PHONE_DIGITS } from './fleet.constants.js';
 
 describe('DH2 PMS Campaign Sync & Segmentation', () => {
   it('segments landlords and tenants while filtering invalid and opted-out numbers', () => {
@@ -49,12 +50,12 @@ describe('DH2 PMS Campaign Sync & Segmentation', () => {
 });
 
 describe('DH2 Incoming Reply Triage', () => {
-  it('classifies hot leads and auto-escalates to sim-01-master', () => {
+  it('classifies hot leads and auto-escalates to Primary Master phoneDigits', () => {
     const triage = triageIncomingDh2Reply('971501234567', 'Yes, interested in viewing and renewal');
     expect(triage.intent).toBe('RENEWAL_INTEREST');
     expect(triage.sentiment).toBe('positive');
     expect(triage.escalateToMaster).toBe(true);
-    expect(triage.escalationTarget).toBe('sim-01-master');
+    expect(triage.escalationTarget).toBe(FLEET_MASTER_PHONE_DIGITS);
   });
 
   it('handles opt-out replies without escalation', () => {

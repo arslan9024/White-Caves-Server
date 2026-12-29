@@ -19,7 +19,8 @@ describe('pairingHelpers.fp', () => {
     expect(rl.isRateLimited).toBe(true);
     expect(rl.retryAfterSeconds).toBe(60);
 
-    const entry = formatPairingCacheEntry('SIM-1', '12345678', 60_000, 0);
+    const entry = formatPairingCacheEntry('971505760056', '12345678', 60_000, 0);
+    expect(entry.phoneDigits).toBe('971505760056');
     expect(entry.pairingCode).toBe('12345678');
     expect(entry.expiresAtIso).toBe('1970-01-01T00:01:00.000Z');
   });

@@ -3,18 +3,17 @@
  * Single Source of Truth for WhatsApp Fleet constants (AEG-042 / TURING-SSOT-021).
  *
  * Bijective Identity & Path Invariants:
- * - simId(N)      = `sim-${N}`
- * - sessionId(N)  = `session-sim-${N}`
- * - sessionDir(N) = `${FLEET_AUTH_DIR}/session-sim-${N}` (.wwebjs_auth/session-sim-${N})
- * - resolve(x)    -> preMatchedAccount(x) -> N -> (simId(N), sessionId(N), sessionDir(N))
+ * - phoneDigits   = canonical E.164 digits without `+` (e.g. `971505760056`)
+ * - sessionId     = `session-${phoneDigits}`
+ * - sessionDir    = `${FLEET_AUTH_DIR}/session-${phoneDigits}` (.wwebjs_auth/session-${phoneDigits})
+ * - backupArchive = `${FLEET_BACKUP_DIR}/${phoneDigits}.tar.gz`
  *
  * Fleet Lifecycle State Machine:
- * - Cold:      !exists(sessionDir(N)) -> DISCONNECTED
+ * - Cold:      !exists(sessionDir) -> DISCONNECTED
  * - Pair Once: DISCONNECTED -> CLEANING_LOCKS -> CODE_READY (8-digit) -> READY (writes LocalAuth)
- * - Reconnect: exists(sessionDir(N)) -> boot(sessionDir(N)) -> READY (zero re-pairing)
+ * - Reconnect: exists(sessionDir) -> boot(sessionDir) -> READY (zero re-pairing)
  */
 export const FLEET_MASTER_SESSION_ID = 'session-master' as const;
-export const FLEET_MASTER_SIM_ALIAS = 'sim-0' as const;
 export const FLEET_MASTER_CLIENT_ID = 'master' as const;
 export const FLEET_MASTER_PHONE_DIGITS = '971505760056' as const;
 export const FLEET_MASTER_DISK_SESSION_ID = `session-${FLEET_MASTER_PHONE_DIGITS}` as const;

@@ -29,9 +29,9 @@ export interface ProcessCmdlineEntry {
  */
 export function resolveCanonicalSessionDir(
   workspaceRoot: string,
-  simId: string
+  phoneDigits: string
 ): string {
-  const sanitized = simId.replace(/[^a-zA-Z0-9_-]/g, '');
+  const sanitized = phoneDigits.replace(/[^a-zA-Z0-9_-]/g, '');
   const folderName = sanitized.startsWith('session-') ? sanitized : `session-${sanitized}`;
   return path.resolve(workspaceRoot, CANONICAL_AUTH_ROOT_DIR, folderName);
 }
@@ -44,14 +44,14 @@ export function buildSessionLockPaths(sessionDir: string): string[] {
 }
 
 /**
- * Strictly matches Chromium/Chrome command lines belonging to `.wwebjs_auth` or `session-<simId>`.
+ * Strictly matches Chromium/Chrome command lines belonging to `.wwebjs_auth` or `session-<phoneDigits>`.
  * Never matches arbitrary `chrome.exe` processes.
  */
 export function isOrphanChromiumCmdlineForSession(
   commandLine: string,
-  sessionDirOrSimId: string
+  sessionDirOrPhoneDigits: string
 ): boolean {
-  if (!commandLine || !sessionDirOrSimId) return false;
+  if (!commandLine || !sessionDirOrPhoneDigits) return false;
   const lowerCmd = commandLine.toLowerCase();
   const isBrowser =
     lowerCmd.includes('chrome.exe') ||
@@ -59,7 +59,7 @@ export function isOrphanChromiumCmdlineForSession(
     lowerCmd.includes('headless_shell');
   if (!isBrowser) return false;
 
-  const normTarget = sessionDirOrSimId.toLowerCase().replace(/\\/g, '/');
+  const normTarget = sessionDirOrPhoneDigits.toLowerCase().replace(/\\/g, '/');
   const normCmd = lowerCmd.replace(/\\/g, '/');
   const hasAuthRoot = normCmd.includes('.wwebjs_auth');
   const hasSessionToken = normCmd.includes(normTarget) || normCmd.includes(`session-${normTarget}`);
@@ -72,10 +72,10 @@ export function isOrphanChromiumCmdlineForSession(
  */
 export function filterOrphanChromiumPids(
   entries: readonly ProcessCmdlineEntry[],
-  sessionDirOrSimId: string
+  sessionDirOrPhoneDigits: string
 ): number[] {
   return entries
-    .filter((e) => Number.isInteger(e.pid) && e.pid > 0 && isOrphanChromiumCmdlineForSession(e.commandLine, sessionDirOrSimId))
+    .filter((e) => Number.isInteger(e.pid) && e.pid > 0 && isOrphanChromiumCmdlineForSession(e.commandLine, sessionDirOrPhoneDigits))
     .map((e) => e.pid);
 }
 

@@ -25,7 +25,7 @@ describe('fleetResilience.fp', () => {
     const snapshots: VaultMeta[] = [
       {
         generation: 1,
-        archivePath: '.wwebjs_vault/sim1/gen-1',
+        archivePath: '.wwebjs_vault/971505110636/gen-1',
         checksum: 'bad',
         expectedChecksum: 'good1',
         sizeBytes: 1024,
@@ -33,7 +33,7 @@ describe('fleetResilience.fp', () => {
       },
       {
         generation: 2,
-        archivePath: '.wwebjs_vault/sim1/gen-2',
+        archivePath: '.wwebjs_vault/971505110636/gen-2',
         checksum: 'good2',
         expectedChecksum: 'good2',
         sizeBytes: 1024,
@@ -44,11 +44,11 @@ describe('fleetResilience.fp', () => {
   });
 
   it('builds deterministic 12-second staggered boot schedule', () => {
-    const schedule = buildStaggeredBootSchedule(['sim-1', 'sim-2', 'sim-3']);
+    const schedule = buildStaggeredBootSchedule(['971505760056', '971505110636', '971563616136']);
     expect(schedule).toEqual([
-      { simId: 'sim-1', delayMs: 0 },
-      { simId: 'sim-2', delayMs: 12000 },
-      { simId: 'sim-3', delayMs: 24000 },
+      { phoneDigits: '971505760056', delayMs: 0 },
+      { phoneDigits: '971505110636', delayMs: 12000 },
+      { phoneDigits: '971563616136', delayMs: 24000 },
     ]);
   });
 });

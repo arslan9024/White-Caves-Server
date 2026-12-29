@@ -31,7 +31,7 @@ export interface SplitDimensions {
 }
 
 export interface TuiSimRow {
-  simId: string;
+  phoneDigits: string;
   role?: string;
   status: string;
   maskedPhone?: string;
@@ -199,7 +199,7 @@ export function renderRightPanelLines(
 
   if (tab === 'FLEET') {
     sims.slice(0, 8).forEach((sim) => {
-      const masked = maskE164Phone(sim.maskedPhone ?? sim.simId);
+      const masked = maskE164Phone(sim.maskedPhone ?? sim.phoneDigits);
       const roleTag = sim.role?.toUpperCase() === 'MASTER' ? '[MASTER]' : '[WORKER]';
       const pairTag = sim.pairingCode ? ` Code:${ANSI.cyan}${sim.pairingCode}${ANSI.reset}` : '';
       const revTag = sim.reviewGuardReason ? ` ${ANSI.amber}(${sim.reviewGuardReason})${ANSI.reset}` : '';

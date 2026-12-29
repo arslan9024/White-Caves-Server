@@ -9,13 +9,13 @@ import { createLogger } from '../../utils/logger.js';
 const log = createLogger('SimBootQueue');
 
 export interface SimBootConfig {
-  simId: string;
+  phoneDigits: string;
   label: string;
   isPrimary: boolean;
 }
 
 export interface SimBootResult {
-  simId: string;
+  phoneDigits: string;
   label: string;
   status: 'READY' | 'FAILED';
   bootedAtMs: number;
@@ -35,9 +35,9 @@ function randomJitter(): number {
  */
 export async function bootSimsStaggered(
   sims: SimBootConfig[],
-  healthCheck: (simId: string) => Promise<boolean>,
+  healthCheck: (phoneDigits: string) => Promise<boolean>,
 ): Promise<SimBootResult[]> {
-  const sorted = [...sims].sort((a: any, b: any) => (a.isPrimary ? -1 : b.isPrimary ? 1 : 0));
+  const sorted = [...sims].sort((a, b) => (a.isPrimary ? -1 : b.isPrimary ? 1 : 0));
   const results: SimBootResult[] = [];
 
   for (let i = 0; i < sorted.length; i++) {
@@ -45,29 +45,29 @@ export async function bootSimsStaggered(
     const delay = i === 0 ? 0 : i * BASE_DELAY_MS + randomJitter();
 
     if (delay > 0) {
-      log.info(`Waiting ${delay}ms before booting SIM ${sim.label} (${sim.simId})...`);
-      await new Promise((resolve: any) => setTimeout(resolve, delay));
+      log.info(`Waiting ${delay}ms before booting SIM ${sim.label} (${sim.phoneDigits})...`);
+      await new Promise((resolve) => setTimeout(resolve, delay));
     }
 
     const bootStart = Date.now();
     try {
-      log.info(`Booting SIM ${sim.label} (${sim.simId})...`);
-      const healthy = await healthCheck(sim.simId);
+      log.info(`Booting SIM ${sim.label} (${sim.phoneDigits})...`);
+      const healthy = await healthCheck(sim.phoneDigits);
       if (!healthy) {
-        throw new Error(`Health check failed for SIM ${sim.simId}`);
+        throw new Error(`Health check failed for SIM ${sim.phoneDigits}`);
       }
       results.push({
-        simId: sim.simId,
+        phoneDigits: sim.phoneDigits,
         label: sim.label,
         status: 'READY',
         bootedAtMs: Date.now() - bootStart,
       });
       log.info(`SIM ${sim.label} booted successfully in ${Date.now() - bootStart}ms`);
-    } catch (err: any) {
+    } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : String(err);
       log.error(`SIM ${sim.label} boot FAILED: ${errorMessage}`);
       results.push({
-        simId: sim.simId,
+        phoneDigits: sim.phoneDigits,
         label: sim.label,
         status: 'FAILED',
         bootedAtMs: Date.now() - bootStart,
@@ -77,7 +77,7 @@ export async function bootSimsStaggered(
     }
   }
 
-  const readyCount = results.filter((r: any) => r.status === 'READY').length;
+  const readyCount = results.filter((r) => r.status === 'READY').length;
   log.info(`SIM Boot Complete: ${readyCount}/${sorted.length} SIMs READY`);
   return results;
 }

@@ -5,7 +5,8 @@ import { fleetStateBroadcaster } from '../fleetStateBroadcaster.service.js';
 import { campaignTelemetryCollector } from '../campaignTelemetryCollector.service.js';
 import { isDncOptOutKeyword } from '../campaignGuardrails.fp.js';
 import { whatsAppFleetPersistenceService } from '../WhatsAppFleetPersistenceService.js';
-import { maskSessionIdForLog } from '../sessionIdCodec.fp.js';
+import { maskSessionIdForLog, normalizePhoneDigits } from '../sessionIdCodec.fp.js';
+import { SOVEREIGN_MASTER_PHONE_E164 } from '../fleet/fleetRoles.constants.js';
 
 export { getConversationsHelper, getConversationHistoryHelper } from './whatsAppConversations.helper.js';
 export async function disconnectHelper(engine: any): Promise<void> {
@@ -28,7 +29,7 @@ export async function disconnectHelper(engine: any): Promise<void> {
       }
       void whatsAppFleetPersistenceService.recordLifecycleEvent({
         sessionId: engine.config.clientId,
-        simId: engine.config.clientId,
+        phoneDigits: normalizePhoneDigits(String(engine.config.clientId ?? '')) ?? engine.config.clientId,
         eventType: 'DISCONNECT',
         state: WhatsAppEngineStatus.DISCONNECTED,
         authDirPath: engine.config?.sessionPath ?? '',
@@ -55,7 +56,7 @@ export async function disconnectHelper(engine: any): Promise<void> {
     engine.emit('disconnected', 'manual');
     void whatsAppFleetPersistenceService.recordLifecycleEvent({
       sessionId: engine.config.clientId,
-      simId: engine.config.clientId,
+      phoneDigits: normalizePhoneDigits(String(engine.config.clientId ?? '')) ?? engine.config.clientId,
       eventType: 'DISCONNECT',
       state: WhatsAppEngineStatus.DISCONNECTED,
       authDirPath: engine.config?.sessionPath ?? '',
@@ -77,7 +78,7 @@ export function setStatusHelper(engine: any, newStatus: WhatsAppEngineStatus): v
           newStatus === WhatsAppEngineStatus.AUTHENTICATING ? 'BOOT' : 'READY';
         void whatsAppFleetPersistenceService.recordLifecycleEvent({
           sessionId: engine.config.clientId,
-          simId: engine.config.clientId,
+          phoneDigits: normalizePhoneDigits(String(engine.config.clientId ?? '')) ?? engine.config.clientId,
           eventType,
           state: newStatus,
           authDirPath: engine.config?.sessionPath ?? '',
@@ -99,7 +100,7 @@ export function setStatusHelper(engine: any, newStatus: WhatsAppEngineStatus): v
                 : 'disconnected';
 
         getSocketServer()?.emitLindaConnectionState({
-          account: engine.config.clientId || '+971505760056',
+          account: engine.config.clientId || SOVEREIGN_MASTER_PHONE_E164,
           status: normalizedStatus,
           isConnected: isConn,
           timestamp: Date.now(),

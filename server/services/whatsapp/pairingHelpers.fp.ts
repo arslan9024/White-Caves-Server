@@ -6,7 +6,7 @@ export interface PairingRateLimitInfo {
 }
 
 export interface PairingCacheEntry {
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly pairingCode: string;
   readonly expiresAtIso: string;
 }
@@ -48,13 +48,13 @@ export function parsePairingRateLimitError(err: unknown): PairingRateLimitInfo {
 }
 
 export function formatPairingCacheEntry(
-  simId: string,
+  phoneDigits: string,
   pairingCode: string,
   ttlMs: number,
   nowMs: number = Date.now()
 ): PairingCacheEntry {
   return Object.freeze({
-    simId,
+    phoneDigits,
     pairingCode,
     expiresAtIso: new Date(nowMs + ttlMs).toISOString(),
   });

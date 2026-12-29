@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { FLEET_MASTER_DISK_SESSION_ID, FLEET_MASTER_PHONE_DIGITS } from '../fleet.constants.js';
 import {
-import { FLEET_MASTER_DISK_SESSION_ID } from '../fleet.constants.js';
   buildFleetHealthSnapshot,
   buildSessionRecoveryEvent,
   isNewerPairingGeneration,
@@ -14,7 +14,7 @@ describe('fleetTelemetryPayload.fp (AEG-043-P)', () => {
     expect(maskPhoneLast4('971563616136@c.us')).toBe('***6136');
   });
 
-  it('does not force UNDER_REVIEW lock on SIM ***6136', () => {
+  it('preserves phoneDigits as canonical key while masking display fields', () => {
     expect(isSimUnderReview('+971563616136')).toBe(false);
     expect(isSimUnderReview('***6136')).toBe(false);
     expect(isSimUnderReview('+971505760056')).toBe(false);
@@ -22,7 +22,7 @@ describe('fleetTelemetryPayload.fp (AEG-043-P)', () => {
     const snapshot = buildFleetHealthSnapshot(
       [
         {
-          simId: '+971563616136',
+          phoneDigits: '971563616136',
           maskedPhone: '+971563616136',
           status: 'READY',
           cooldownUntil: null,
@@ -32,20 +32,21 @@ describe('fleetTelemetryPayload.fp (AEG-043-P)', () => {
           vault: { lastSnapshotAt: null, generationCount: 3, checksumValid: true },
         },
       ],
-      1
+      1,
     );
     expect(snapshot.sims[0].status).toBe('READY');
     expect(snapshot.sims[0].maskedPhone).toBe('***6136');
-    expect(snapshot.sims[0].simId).toBe('***6136');
+    expect(snapshot.sims[0].phoneDigits).toBe('971563616136');
+    expect(JSON.stringify(snapshot)).not.toContain('phoneE164');
   });
 
   it('builds masked recovery events and enforces monotonic pairingGeneration', () => {
     const ev = buildSessionRecoveryEvent({
-      simId: FLEET_MASTER_DISK_SESSION_ID,
+      phoneDigits: FLEET_MASTER_DISK_SESSION_ID,
       tier: 'VAULT_RESTORE_GEN1',
       pairingGeneration: 4,
     });
-    expect(ev.simId).toBe('***0056');
+    expect(ev.phoneDigits).toBe(FLEET_MASTER_PHONE_DIGITS);
     expect(ev.maskedPhone).toBe('***0056');
     expect(isNewerPairingGeneration(4, 3)).toBe(true);
     expect(isNewerPairingGeneration(3, 4)).toBe(false);

@@ -11,6 +11,7 @@ import {
   canonicalizeMasterSessionId,
   getCanonicalMasterDigits,
   MASTER_SESSION_ID,
+  normalizePhoneDigits,
 } from './sessionIdCodec.fp.js';
 import { whatsAppFleetPersistenceService } from './WhatsAppFleetPersistenceService.js';
 import { sessionSnapshotVaultService } from './lifecycle/sessionSnapshotVault.service.js';
@@ -21,15 +22,18 @@ import type { ReconcileSessionResult } from './fleet.types.js';
  * whenever HTTP 429 or PairingRateLimitError occurs.
  */
 export async function persistSimRateLimitCooldown(
-  rawSimId: string,
+  rawPhoneOrSession: string,
   retryAfterSeconds: number,
 ): Promise<number> {
-  const sessionId = canonicalizeMasterSessionId(rawSimId);
+  const sessionId = canonicalizeMasterSessionId(rawPhoneOrSession);
   const isMaster = sessionId === MASTER_SESSION_ID;
+  const masterDigits = getCanonicalMasterDigits();
+  const phoneDigits = isMaster
+    ? masterDigits
+    : (normalizePhoneDigits(sessionId, masterDigits) ?? sessionId.replace(/^session-/, ''));
   const retryAfterUntil = Date.now() + Math.max(1, Math.ceil(retryAfterSeconds)) * 1000;
 
   if (isMaster) {
-    const masterDigits = getCanonicalMasterDigits();
     const statusPath = path.resolve(process.cwd(), FLEET_DEVICE_STATUS_DIR, `${masterDigits}.json`);
     try {
       const existingRaw = await fs.readFile(statusPath, 'utf8').catch(() => '{}');
@@ -48,7 +52,7 @@ export async function persistSimRateLimitCooldown(
   await whatsAppFleetPersistenceService
     .recordLifecycleEvent({
       sessionId,
-      simId: isMaster ? 'sim-0' : sessionId,
+      phoneDigits,
       eventType: 'DISCONNECTED',
       state: 'RATE_LIMITED',
       reason: `429 cooldown until ${new Date(retryAfterUntil).toISOString()}`,

@@ -14,7 +14,7 @@ export interface HeartbeatHealthEvaluation {
 }
 
 export interface SimHeartbeatRecord {
-  simId: string;
+  phoneDigits: string;
   lastHeartbeatMs: number | null;
   status?: string;
 }
@@ -59,18 +59,18 @@ export function evaluateHeartbeatHealth(
 }
 
 /**
- * Non-blocking watchdog sweep planner: selects stale SIM IDs without mutating input map.
+ * Non-blocking watchdog sweep planner: selects stale SIM phoneDigits without mutating input map.
  */
 export function selectStaleSimsForProbe(
   simsMap: ReadonlyMap<string, SimHeartbeatRecord>,
   nowMs: number = Date.now(),
 ): string[] {
-  const staleIds: string[] = [];
-  for (const [simId, record] of simsMap.entries()) {
+  const stalePhoneDigits: string[] = [];
+  for (const [phoneDigits, record] of simsMap.entries()) {
     const evalResult = evaluateHeartbeatHealth(record.lastHeartbeatMs, nowMs);
     if (evalResult.isStale) {
-      staleIds.push(simId);
+      stalePhoneDigits.push(phoneDigits);
     }
   }
-  return staleIds;
+  return stalePhoneDigits;
 }

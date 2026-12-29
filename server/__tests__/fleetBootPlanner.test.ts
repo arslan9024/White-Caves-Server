@@ -11,24 +11,24 @@ import {
 describe('fleetBootPlanner.fp & fleetBootLock.fp', () => {
   it('partitions master and sorts 9 secondary SIMs by priority tier', () => {
     const sims = [
-      { simId: 'sim-10-hunter', role: 'HUNTER' },
-      { simId: 'sim-03-agent', role: 'AGENT' },
-      { simId: 'session-master', role: 'MASTER', isPrimaryMaster: true },
-      { simId: 'sim-02-closer', phoneNumber: '+971563616136', role: 'CLOSER' },
-      { simId: 'sim-04-agent', role: 'EMPLOYEE' },
-      { simId: 'sim-05-hunter', role: 'HUNTER' },
-      { simId: 'sim-06-hunter', role: 'HUNTER' },
-      { simId: 'sim-07-hunter', role: 'HUNTER' },
-      { simId: 'sim-08-hunter', role: 'HUNTER' },
-      { simId: 'sim-09-hunter', role: 'HUNTER' },
+      { phoneDigits: '971501112210', role: 'HUNTER' },
+      { phoneDigits: '971501112203', role: 'AGENT' },
+      { phoneDigits: '971505760056', role: 'MASTER', isPrimaryMaster: true },
+      { phoneDigits: '971563616136', phoneNumber: '+971563616136', role: 'CLOSER' },
+      { phoneDigits: '971501112204', role: 'EMPLOYEE' },
+      { phoneDigits: '971501112205', role: 'HUNTER' },
+      { phoneDigits: '971501112206', role: 'HUNTER' },
+      { phoneDigits: '971501112207', role: 'HUNTER' },
+      { phoneDigits: '971501112208', role: 'HUNTER' },
+      { phoneDigits: '971501112209', role: 'HUNTER' },
     ];
 
     const { master, secondary } = partitionMasterAndSecondary(sims);
-    expect(master?.simId).toBe('session-master');
+    expect(master?.phoneDigits).toBe('971505760056');
     expect(secondary).toHaveLength(9);
 
     const sorted = sortSecondaryByPriority(secondary);
-    expect(sorted[0].simId).toBe('sim-02-closer');
+    expect(sorted[0].phoneDigits).toBe('971563616136');
     expect(sorted[1].role).toBe('AGENT');
     expect(sorted[2].role).toBe('EMPLOYEE');
 

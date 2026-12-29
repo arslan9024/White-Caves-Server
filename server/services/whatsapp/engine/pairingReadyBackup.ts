@@ -2,9 +2,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import {
+  formatPhoneSessionId,
   isReservedSovereignMasterDigits,
   isReservedUnderReviewDigits,
-  parseCanonicalSimIndex,
+  normalizePhoneDigits,
 } from '../fleet/fleetCanonicalIndex.fp.js';
 import {
   createCanonicalSimSnapshot,
@@ -14,7 +15,7 @@ import { fleetRolePolicyService } from '../fleet/fleetRolePolicy.service.js';
 import {
   CANONICAL_AUTH_ROOT_DIR,
   CANONICAL_BACKUPS_ROOT_DIR,
-  SOVEREIGN_MASTER_SIM_INDEX,
+  SOVEREIGN_MASTER_DIGITS,
 } from '../fleet/fleetRoles.constants.js';
 import { whatsAppFleetPersistenceService } from '../WhatsAppFleetPersistenceService.js';
 
@@ -55,12 +56,13 @@ function collectFilesRecursive(dir: string, baseDir: string, out: string[] = [])
   return out.sort();
 }
 
-function resolveCanonicalIndexForReady(simIdentifier: string | number): number | null {
-  const direct = parseCanonicalSimIndex(simIdentifier);
-  if (direct !== null) return direct;
-  const raw = String(simIdentifier ?? '').trim();
-  if (isReservedSovereignMasterDigits(raw)) return SOVEREIGN_MASTER_SIM_INDEX;
-  return fleetRolePolicyService.getPolicyBySimSync(raw)?.simIndex ?? null;
+function resolvePhoneDigitsForReady(phoneOrSessionId: string): string | null {
+  const raw = String(phoneOrSessionId ?? '').trim();
+  if (!raw) return null;
+  if (isReservedSovereignMasterDigits(raw)) return SOVEREIGN_MASTER_DIGITS;
+  const direct = normalizePhoneDigits(raw);
+  if (direct) return direct;
+  return fleetRolePolicyService.getPolicyBySimSync(raw)?.phoneDigits ?? null;
 }
 
 /**
@@ -69,23 +71,22 @@ function resolveCanonicalIndexForReady(simIdentifier: string | number): number |
  * Never mutates disk for `UNDER_REVIEW` SIMs.
  */
 export function persistCanonicalReadySnapshot(
-  simIdentifier: string | number,
+  phoneOrSessionId: string,
   authRoot: string = path.resolve(process.cwd(), CANONICAL_AUTH_ROOT_DIR),
   backupsRoot: string = path.resolve(process.cwd(), CANONICAL_BACKUPS_ROOT_DIR),
 ): CreateCanonicalSnapshotResult | null {
-  const raw = String(simIdentifier ?? '').trim();
+  const raw = String(phoneOrSessionId ?? '').trim();
   const isUnderReview =
-    isReservedUnderReviewDigits(raw) || fleetRolePolicyService.isSimUnderReviewSync(simIdentifier);
+    isReservedUnderReviewDigits(raw) || fleetRolePolicyService.isSimUnderReviewSync(raw);
 
-  const simIndex = resolveCanonicalIndexForReady(simIdentifier);
-  if (simIndex === null) {
+  const phoneDigits = resolvePhoneDigitsForReady(raw);
+  if (!phoneDigits) {
     if (isUnderReview) {
       return {
         ok: false,
         skipped: true,
         reason: 'UNDER_REVIEW_READ_ONLY',
-        simIndex: -1,
-        simId: raw,
+        phoneDigits: raw,
         sessionId: raw,
         archivePath: '',
         sha256Path: '',
@@ -96,14 +97,14 @@ export function persistCanonicalReadySnapshot(
   }
 
   const snap = createCanonicalSimSnapshot({
-    simIndex,
+    phoneDigits,
     authRoot,
     backupsRoot,
     isUnderReview,
   });
 
   if (snap.ok && snap.sha256) {
-    void fleetRolePolicyService.updateSnapshotDigest(simIndex, snap.sha256).catch(() => undefined);
+    void fleetRolePolicyService.updateSnapshotDigest(phoneDigits, snap.sha256).catch(() => undefined);
   }
   return snap;
 }
@@ -184,9 +185,14 @@ export function persistAuthBackupSnapshot(
   fs.writeFileSync(`${shaManifestPath}.tmp`, JSON.stringify(manifest, null, 2), 'utf-8');
   fs.renameSync(`${shaManifestPath}.tmp`, shaManifestPath);
 
+  const resolvedDigits = resolvePhoneDigitsForReady(clientId) ?? safeId;
+  const resolvedSessionId = normalizePhoneDigits(clientId)
+    ? formatPhoneSessionId(resolvedDigits)
+    : safeId;
+
   void whatsAppFleetPersistenceService.recordLifecycleEvent({
-    sessionId: clientId,
-    simId: clientId,
+    sessionId: resolvedSessionId,
+    phoneDigits: resolvedDigits,
     eventType: 'VAULT_BACKUP',
     authDirPath: sourceDir,
     reason: 'ready_backup_snapshot',

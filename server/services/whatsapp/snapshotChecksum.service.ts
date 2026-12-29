@@ -113,9 +113,9 @@ export function validateSnapshotManifest(snapshotDir: string): SnapshotValidatio
 
 export function selectValidSnapshotWithRollback(
   backupsRoot: string,
-  simId: string,
+  phoneDigits: string,
 ): SnapshotRollbackSelection {
-  const safeId = simId.replace(/[^a-zA-Z0-9_-]/g, '');
+  const safeId = phoneDigits.replace(/[^a-zA-Z0-9_-]/g, '');
   const simBackupDir = path.join(backupsRoot, safeId);
   if (!safeId || !fs.existsSync(simBackupDir)) {
     return { selected: null, rolledBackFrom: [] };

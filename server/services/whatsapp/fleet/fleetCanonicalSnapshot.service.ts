@@ -1,6 +1,6 @@
 /**
- * fleetCanonicalSnapshot.fp.ts — Pure FP / injectable-root helpers for atomic
- * `.tar.gz` + `.tar.gz.sha256` canonical SIM snapshots, SHA-256 verification before
+ * fleetCanonicalSnapshot.service.ts — Pure FP / injectable-root helpers for atomic
+ * `.tar.gz` + `.tar.gz.sha256` canonical phoneDigits snapshots, SHA-256 verification before
  * extraction, `.quarantine/` isolation on mismatch, and `UNDER_REVIEW` read-only protection.
  * AEG-042 (<350 lines) | AEG-046 (Pure FP) | TURING-HARDWARE-FAILFAST-020
  */
@@ -10,12 +10,16 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { CANONICAL_AUTH_ROOT_DIR, CANONICAL_BACKUPS_ROOT_DIR } from './fleetRoles.constants.js';
-import { isReservedUnderReviewDigits, resolveCanonicalSimPaths } from './fleetCanonicalIndex.fp.js';
+import {
+  isReservedUnderReviewDigits,
+  maskMsisdnAeg043p,
+  resolveCanonicalSimPaths,
+} from './fleetCanonicalIndex.fp.js';
 import { fleetRolePolicyService } from './fleetPolicyRuntime.js';
 import { SNAPSHOT_LOCK_NAMES, TAR_EXCLUDE_ARGS } from './fleetCanonicalSnapshot.constants.js';
 
 export interface CreateCanonicalSnapshotParams {
-  readonly simIndex: number | string;
+  readonly phoneDigits: string;
   readonly authRoot?: string;
   readonly backupsRoot?: string;
   readonly isUnderReview?: boolean;
@@ -25,8 +29,7 @@ export interface CreateCanonicalSnapshotResult {
   readonly ok: boolean;
   readonly skipped: boolean;
   readonly reason: string;
-  readonly simIndex: number;
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly sessionId: string;
   readonly archivePath: string;
   readonly sha256Path: string;
@@ -36,13 +39,14 @@ export interface CreateCanonicalSnapshotResult {
 export type CanonicalRestoreStatus = 'RESTORED' | 'SKIPPED_UNDER_REVIEW' | 'MISSING_ARCHIVE' | 'QUARANTINED';
 
 export interface CanonicalRecoveryHookEvent {
-  readonly simId: string;
+  readonly phoneDigits: string;
+  readonly maskedPhone: string;
   readonly tier: 'RECOVERED' | 'FAILED';
   readonly detail: string;
 }
 
 export interface VerifyRestoreCanonicalSnapshotParams {
-  readonly simIndex: number | string;
+  readonly phoneDigits: string;
   readonly authRoot?: string;
   readonly backupsRoot?: string;
   readonly isUnderReview?: boolean;
@@ -53,8 +57,8 @@ export interface VerifyRestoreCanonicalSnapshotParams {
 export interface VerifyRestoreCanonicalSnapshotResult {
   readonly status: CanonicalRestoreStatus;
   readonly restored: boolean;
-  readonly simIndex: number;
-  readonly simId: string;
+  readonly phoneDigits: string;
+  readonly maskedPhone: string;
   readonly authDir?: string;
   readonly sha256?: string;
   readonly removedLocks?: readonly string[];
@@ -114,10 +118,9 @@ export function validateCanonicalSessionDir(sessionDir: string): { readonly vali
 export function createCanonicalSimSnapshot(params: CreateCanonicalSnapshotParams): CreateCanonicalSnapshotResult {
   const authRoot = path.resolve(params.authRoot ?? CANONICAL_AUTH_ROOT_DIR);
   const backupsRoot = path.resolve(params.backupsRoot ?? CANONICAL_BACKUPS_ROOT_DIR);
-  const paths = resolveCanonicalSimPaths({ simIndexOrId: params.simIndex, authRoot, backupsRoot });
+  const paths = resolveCanonicalSimPaths({ phoneDigits: params.phoneDigits, authRoot, backupsRoot });
   const base = {
-    simIndex: paths.simIndex,
-    simId: paths.simId,
+    phoneDigits: paths.phoneDigits,
     sessionId: paths.sessionId,
     archivePath: paths.archivePath,
     sha256Path: paths.sha256Path,
@@ -125,8 +128,8 @@ export function createCanonicalSimSnapshot(params: CreateCanonicalSnapshotParams
 
   if (
     params.isUnderReview ||
-    isReservedUnderReviewDigits(String(params.simIndex)) ||
-    fleetRolePolicyService.isSimUnderReviewSync(params.simIndex)
+    isReservedUnderReviewDigits(paths.phoneDigits) ||
+    fleetRolePolicyService.isSimUnderReviewSync(paths.phoneDigits)
   ) {
     return { ...base, ok: false, skipped: true, reason: 'UNDER_REVIEW_READ_ONLY', sha256: null };
   }
@@ -148,10 +151,20 @@ export function createCanonicalSimSnapshot(params: CreateCanonicalSnapshotParams
   } catch (err) {
     for (const tmp of [archiveTmpPath, sha256TmpPath]) {
       if (fs.existsSync(tmp)) {
-        try { fs.rmSync(tmp, { force: true }); } catch { /* ignore */ }
+        try {
+          fs.rmSync(tmp, { force: true });
+        } catch {
+          /* ignore */
+        }
       }
     }
-    return { ...base, ok: false, skipped: false, reason: `SNAPSHOT_ERROR:${err instanceof Error ? err.message : String(err)}`, sha256: null };
+    return {
+      ...base,
+      ok: false,
+      skipped: false,
+      reason: `SNAPSHOT_ERROR:${err instanceof Error ? err.message : String(err)}`,
+      sha256: null,
+    };
   }
 }
 
@@ -164,26 +177,33 @@ function quarantineMismatchedArchive(params: {
   onRecoveryEvent?: (event: CanonicalRecoveryHookEvent) => void;
 }): VerifyRestoreCanonicalSnapshotResult {
   const { paths, reason, expectedSha256, actualSha256, nowMs, onRecoveryEvent } = params;
+  const maskedPhone = maskMsisdnAeg043p(paths.phoneDigits);
   fs.mkdirSync(paths.quarantineDir, { recursive: true });
   fs.renameSync(paths.archivePath, paths.quarantineArchivePath);
   if (fs.existsSync(paths.sha256Path)) {
     fs.renameSync(paths.sha256Path, paths.quarantineSha256Path);
   }
   const meta = {
-    simIndex: paths.simIndex,
-    simId: paths.simId,
+    phoneDigits: paths.phoneDigits,
+    maskedPhone,
+    sessionId: paths.sessionId,
     reason,
     expectedSha256,
     actualSha256,
     quarantinedAt: new Date(nowMs).toISOString(),
   };
   fs.writeFileSync(paths.quarantineMetaPath, JSON.stringify(meta, null, 2), 'utf8');
-  onRecoveryEvent?.({ simId: paths.simId, tier: 'FAILED', detail: 'SHA256_MISMATCH_QUARANTINED' });
+  onRecoveryEvent?.({
+    phoneDigits: paths.phoneDigits,
+    maskedPhone,
+    tier: 'FAILED',
+    detail: 'SHA256_MISMATCH_QUARANTINED',
+  });
   return {
     status: 'QUARANTINED',
     restored: false,
-    simIndex: paths.simIndex,
-    simId: paths.simId,
+    phoneDigits: paths.phoneDigits,
+    maskedPhone,
     quarantinePath: paths.quarantineArchivePath,
     quarantineMetaPath: paths.quarantineMetaPath,
     reason,
@@ -198,64 +218,118 @@ export function verifyAndRestoreCanonicalSimSnapshot(
   const authRoot = path.resolve(params.authRoot ?? CANONICAL_AUTH_ROOT_DIR);
   const backupsRoot = path.resolve(params.backupsRoot ?? CANONICAL_BACKUPS_ROOT_DIR);
   const nowMs = params.nowMs ?? Date.now();
-  const paths = resolveCanonicalSimPaths({ simIndexOrId: params.simIndex, authRoot, backupsRoot, timestamp: nowMs });
+  const paths = resolveCanonicalSimPaths({ phoneDigits: params.phoneDigits, authRoot, backupsRoot, timestamp: nowMs });
+  const maskedPhone = maskMsisdnAeg043p(paths.phoneDigits);
 
   if (
     params.isUnderReview ||
-    isReservedUnderReviewDigits(String(params.simIndex)) ||
-    fleetRolePolicyService.isSimUnderReviewSync(params.simIndex)
+    isReservedUnderReviewDigits(paths.phoneDigits) ||
+    fleetRolePolicyService.isSimUnderReviewSync(paths.phoneDigits)
   ) {
-    return { status: 'SKIPPED_UNDER_REVIEW', restored: false, simIndex: paths.simIndex, simId: paths.simId, reason: 'UNDER_REVIEW_READ_ONLY' };
+    return {
+      status: 'SKIPPED_UNDER_REVIEW',
+      restored: false,
+      phoneDigits: paths.phoneDigits,
+      maskedPhone,
+      reason: 'UNDER_REVIEW_READ_ONLY',
+    };
   }
   if (!fs.existsSync(paths.archivePath)) {
-    return { status: 'MISSING_ARCHIVE', restored: false, simIndex: paths.simIndex, simId: paths.simId, reason: 'MISSING_ARCHIVE' };
+    return {
+      status: 'MISSING_ARCHIVE',
+      restored: false,
+      phoneDigits: paths.phoneDigits,
+      maskedPhone,
+      reason: 'MISSING_ARCHIVE',
+    };
   }
 
   const actualSha256 = computeFileSha256(paths.archivePath);
   if (!fs.existsSync(paths.sha256Path)) {
-    return quarantineMismatchedArchive({ paths, reason: 'MISSING_SHA256_SIDECAR', expectedSha256: null, actualSha256, nowMs, onRecoveryEvent: params.onRecoveryEvent });
+    return quarantineMismatchedArchive({
+      paths,
+      reason: 'MISSING_SHA256_SIDECAR',
+      expectedSha256: null,
+      actualSha256,
+      nowMs,
+      onRecoveryEvent: params.onRecoveryEvent,
+    });
   }
   const expectedSha256 = parseSha256DigestFile(fs.readFileSync(paths.sha256Path, 'utf8'));
   if (!expectedSha256) {
-    return quarantineMismatchedArchive({ paths, reason: 'MALFORMED_SHA256_SIDECAR', expectedSha256: null, actualSha256, nowMs, onRecoveryEvent: params.onRecoveryEvent });
+    return quarantineMismatchedArchive({
+      paths,
+      reason: 'MALFORMED_SHA256_SIDECAR',
+      expectedSha256: null,
+      actualSha256,
+      nowMs,
+      onRecoveryEvent: params.onRecoveryEvent,
+    });
   }
   if (expectedSha256 !== actualSha256) {
-    return quarantineMismatchedArchive({ paths, reason: 'SHA256_MISMATCH', expectedSha256, actualSha256, nowMs, onRecoveryEvent: params.onRecoveryEvent });
+    return quarantineMismatchedArchive({
+      paths,
+      reason: 'SHA256_MISMATCH',
+      expectedSha256,
+      actualSha256,
+      nowMs,
+      onRecoveryEvent: params.onRecoveryEvent,
+    });
   }
 
   try {
     fs.mkdirSync(authRoot, { recursive: true });
     execFileSync('tar', ['-xzf', paths.archivePath, '-C', authRoot], { stdio: 'pipe' });
   } catch {
-    return quarantineMismatchedArchive({ paths, reason: 'CORRUPT_ARCHIVE_EXTRACTION_FAILED', expectedSha256, actualSha256, nowMs, onRecoveryEvent: params.onRecoveryEvent });
+    return quarantineMismatchedArchive({
+      paths,
+      reason: 'CORRUPT_ARCHIVE_EXTRACTION_FAILED',
+      expectedSha256,
+      actualSha256,
+      nowMs,
+      onRecoveryEvent: params.onRecoveryEvent,
+    });
   }
   const removedLocks = stripStaleLocksInSessionDir(paths.authDir);
-  params.onRecoveryEvent?.({ simId: paths.simId, tier: 'RECOVERED', detail: 'CANONICAL_SNAPSHOT_RESTORED' });
-  return { status: 'RESTORED', restored: true, simIndex: paths.simIndex, simId: paths.simId, authDir: paths.authDir, sha256: actualSha256, removedLocks };
+  params.onRecoveryEvent?.({
+    phoneDigits: paths.phoneDigits,
+    maskedPhone,
+    tier: 'RECOVERED',
+    detail: 'CANONICAL_SNAPSHOT_RESTORED',
+  });
+  return {
+    status: 'RESTORED',
+    restored: true,
+    phoneDigits: paths.phoneDigits,
+    maskedPhone,
+    authDir: paths.authDir,
+    sha256: actualSha256,
+    removedLocks,
+  };
 }
 
 export function archiveCanonicalSnapshotToRetired(params: {
-  readonly simIndex: number | string;
+  readonly phoneDigits: string;
   readonly backupsRoot?: string;
   readonly nowMs?: number;
   readonly isUnderReview?: boolean;
 }): { readonly archived: boolean; readonly retiredArchivePath: string | null } {
+  const backupsRoot = path.resolve(params.backupsRoot ?? CANONICAL_BACKUPS_ROOT_DIR);
+  const nowMs = params.nowMs ?? Date.now();
+  const paths = resolveCanonicalSimPaths({ phoneDigits: params.phoneDigits, backupsRoot, timestamp: nowMs });
   if (
     params.isUnderReview ||
-    isReservedUnderReviewDigits(String(params.simIndex)) ||
-    fleetRolePolicyService.isSimUnderReviewSync(params.simIndex)
+    isReservedUnderReviewDigits(paths.phoneDigits) ||
+    fleetRolePolicyService.isSimUnderReviewSync(paths.phoneDigits)
   ) {
     return { archived: false, retiredArchivePath: null };
   }
-  const backupsRoot = path.resolve(params.backupsRoot ?? CANONICAL_BACKUPS_ROOT_DIR);
-  const nowMs = params.nowMs ?? Date.now();
-  const paths = resolveCanonicalSimPaths({ simIndexOrId: params.simIndex, backupsRoot, timestamp: nowMs });
   if (!fs.existsSync(paths.archivePath) && !fs.existsSync(paths.sha256Path)) {
     return { archived: false, retiredArchivePath: null };
   }
   const retiredDir = path.join(backupsRoot, '.retired');
   fs.mkdirSync(retiredDir, { recursive: true });
-  const retiredArchivePath = path.join(retiredDir, `${paths.simId}-${nowMs}.tar.gz`);
+  const retiredArchivePath = path.join(retiredDir, `${paths.phoneDigits}-${nowMs}.tar.gz`);
   if (fs.existsSync(paths.archivePath)) fs.renameSync(paths.archivePath, retiredArchivePath);
   if (fs.existsSync(paths.sha256Path)) fs.renameSync(paths.sha256Path, `${retiredArchivePath}.sha256`);
   return { archived: true, retiredArchivePath };

@@ -9,7 +9,7 @@ export type WhatsAppFaultCode =
   | 'LOCK_CONFLICT';
 
 export interface MaskedFaultPayload {
-  simId: string;
+  phoneDigits: string;
   maskedPhone: string | null;
   faultCode?: WhatsAppFaultCode;
   requiresRelink?: boolean;
@@ -84,13 +84,13 @@ export function sanitizeFaultMessage(rawMessage?: string): string | undefined {
  * Produces a PII-safe fault payload for Socket.IO and REST telemetry.
  */
 export function maskFaultPayload(
-  simId: string,
+  phoneDigits: string,
   rawPhone?: string | null,
-  extras?: Partial<Omit<MaskedFaultPayload, 'simId' | 'maskedPhone' | 'timestamp'>>,
+  extras?: Partial<Omit<MaskedFaultPayload, 'phoneDigits' | 'maskedPhone' | 'timestamp'>>,
   timestampIso: string = '',
 ): MaskedFaultPayload {
   return {
-    simId,
+    phoneDigits,
     maskedPhone: maskPhoneNumber(rawPhone),
     faultCode: extras?.faultCode,
     requiresRelink: extras?.requiresRelink,

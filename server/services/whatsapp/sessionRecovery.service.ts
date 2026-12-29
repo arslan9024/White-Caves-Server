@@ -160,7 +160,7 @@ export function validateLocalAuthIntegrity(sessionDir: string): LocalAuthIntegri
 
 /**
  * Normalizes `tar` extraction root directory names so `canonicalAuthSessionId`
- * (e.g. `session-master` or `session-sim-0`) and `session-${digits}` always
+ * (e.g. `session-master` or `session-971505760056`) and `session-${digits}` always
  * resolve to the exact directory expected by Puppeteer `LocalAuth` on first boot.
  */
 export function normalizeTarExtractionRoot(
@@ -251,7 +251,7 @@ export function terminateOrphanedChromiumForSession(sessionDir: string): boolean
 
 
 export interface FleetSimSortable {
-  simId: string;
+  phoneDigits: string;
   role?: string;
   tier?: string;
   isPrimary?: boolean;
@@ -283,7 +283,7 @@ export function sortFleetSimsMasterFirst<T extends FleetSimSortable>(sims: reado
 }
 
 export interface SimAutoHealHealthInput {
-  simId: string;
+  phoneDigits: string;
   status: string;
   underReview?: boolean;
   lastAttemptMs?: number;

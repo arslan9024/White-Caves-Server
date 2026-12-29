@@ -209,8 +209,8 @@ export async function processDueQueueBatch(limit = 25, dbOverride?: any) {
       const connectedAccounts: PoolAccount[] = [];
       for (const a of allAccounts) {
         const acc = a as { phoneNumber?: string; phone?: string; id: string };
-        const simIdOrPhone = acc.phoneNumber || acc.phone || acc.id;
-        if (lindaMultiSimPool.getEngineForAccount(a)?.isConnected() && (await fleetRolePolicyService.canDispatchWithFeature(simIdOrPhone, 'WARM_NURTURE_FOLLOWUP')).allowed) {
+        const targetPhoneDigits = acc.phoneNumber || acc.phone || acc.id;
+        if (lindaMultiSimPool.getEngineForAccount(a)?.isConnected() && (await fleetRolePolicyService.canDispatchWithFeature(targetPhoneDigits, 'WARM_NURTURE_FOLLOWUP')).allowed) {
           connectedAccounts.push(a);
         }
       }
@@ -227,8 +227,8 @@ export async function processDueQueueBatch(limit = 25, dbOverride?: any) {
     }
 
     const accRecord = account as { phoneNumber?: string; phone?: string; id?: string } | null | undefined;
-    const activeSimId = accRecord?.phoneNumber || accRecord?.phone || (primaryPolicyOk ? senderSimPhone : accRecord?.id);
-    if (!engine || !engine.isConnected() || !activeSimId || !(await fleetRolePolicyService.canDispatchWithFeature(activeSimId, 'WARM_NURTURE_FOLLOWUP')).allowed) {
+    const activePhoneDigits = accRecord?.phoneNumber || accRecord?.phone || (primaryPolicyOk ? senderSimPhone : accRecord?.id);
+    if (!engine || !engine.isConnected() || !activePhoneDigits || !(await fleetRolePolicyService.canDispatchWithFeature(activePhoneDigits, 'WARM_NURTURE_FOLLOWUP')).allowed) {
       deferredOffline++;
       const prev = simBackoffMap.get(senderSimPhone);
       const consecutiveOffline = (prev?.consecutiveOffline || 0) + 1;

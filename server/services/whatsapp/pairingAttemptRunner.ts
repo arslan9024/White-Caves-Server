@@ -34,8 +34,8 @@ export interface PairingAttemptClientLike extends EventEmitter {
 const activePairingPromises = new Map<string, Promise<unknown>>();
 const activePairingClients = new Map<string, PairingAttemptClientLike>();
 
-export async function waitForActivePairing(simId: string): Promise<void> {
-  const active = activePairingPromises.get(simId);
+export async function waitForActivePairing(phoneDigits: string): Promise<void> {
+  const active = activePairingPromises.get(phoneDigits);
   if (active) {
     await active.catch(() => undefined);
   }
@@ -49,25 +49,26 @@ export async function waitForAnyActivePairing(): Promise<void> {
 
 export function runSingleAttemptPair(params: {
   client: PairingAttemptClientLike;
-  simId: string;
+  phoneDigits: string;
   digits: string;
   method: PairingMethod;
   emitSocket?: (event: string, payload: unknown) => void;
   emitStage: (
-    simId: string,
+    phoneDigits: string,
     stage: PairingSessionStage,
     digits: string,
     emitSocket?: (event: string, payload: unknown) => void,
     opts?: BuildPairingStageOptions,
   ) => void;
 }): Promise<PairingHandshakeResult> {
-  const { client, simId, digits, method, emitSocket, emitStage } = params;
-  const prevClient = activePairingClients.get(params.simId);
+  const { client, phoneDigits, digits, method, emitSocket, emitStage } = params;
+  const maskedLogId = maskMsisdnAeg043p(digits || phoneDigits);
+  const prevClient = activePairingClients.get(phoneDigits);
   if (prevClient) {
     void prevClient.destroy?.().catch(() => undefined);
-    activePairingClients.delete(params.simId);
+    activePairingClients.delete(phoneDigits);
   }
-  activePairingClients.set(params.simId, params.client);
+  activePairingClients.set(phoneDigits, client);
 
   let softReloadTimer: ReturnType<typeof setTimeout> | undefined;
   const attemptPromise = new Promise<PairingHandshakeResult>((resolve, reject) => {
@@ -77,7 +78,7 @@ export function runSingleAttemptPair(params: {
       if (!settled) {
         settled = true;
         void client.destroy?.().catch(() => undefined);
-        reject(new Error(`Browser launch timed out after ${PAIRING_BROWSER_LAUNCH_TIMEOUT_MS / 1000}s for ${simId}`));
+        reject(new Error(`Browser launch timed out after ${PAIRING_BROWSER_LAUNCH_TIMEOUT_MS / 1000}s for ${maskedLogId}`));
       }
     }, PAIRING_BROWSER_LAUNCH_TIMEOUT_MS);
 
@@ -90,17 +91,17 @@ export function runSingleAttemptPair(params: {
           if (label === 'WhatsApp Web DOM load') {
             // Self-heal: clear incomplete LocalAuth profile so next pairing attempt starts clean
             void Promise.allSettled([
-              fs.rm(path.resolve(process.cwd(), '.wwebjs_auth', `session-${simId}`), {
+              fs.rm(path.resolve(process.cwd(), '.wwebjs_auth', `session-${phoneDigits}`), {
                 recursive: true,
                 force: true,
               }),
-              fs.rm(path.resolve(process.cwd(), `.linda-sessions-${simId}`), {
+              fs.rm(path.resolve(process.cwd(), `.linda-sessions-${phoneDigits}`), {
                 recursive: true,
                 force: true,
               }),
             ]);
           }
-          reject(new Error(`${label} timed out after ${ms / 1000}s for ${simId} (${maskMsisdnAeg043p(digits)})`));
+          reject(new Error(`${label} timed out after ${ms / 1000}s for ${maskedLogId}`));
         }
       }, ms);
     };
@@ -119,15 +120,15 @@ export function runSingleAttemptPair(params: {
       reject(err);
     };
 
-    emitStage(simId, 'LOADING_WA_WEB', digits, emitSocket);
+    emitStage(phoneDigits, 'LOADING_WA_WEB', digits, emitSocket);
     resetStageTimer(PAIRING_WA_WEB_LOAD_TIMEOUT_MS, 'WhatsApp Web DOM load');
 
     client.once('qr', async (qr: string) => {
       qrSeen = true;
       if (method === 'qr') {
-        emitStage(simId, 'QR_READY', digits, emitSocket, { qrDataUrl: qr });
+        emitStage(phoneDigits, 'QR_READY', digits, emitSocket, { qrDataUrl: qr });
         finish({
-          simId,
+          phoneDigits,
           status: 'QR_READY',
           method: 'qr',
           code: null,
@@ -138,7 +139,7 @@ export function runSingleAttemptPair(params: {
       }
       try {
         const cleanDigits = sanitizePairingPhoneDigits(digits);
-        emitStage(simId, 'REQUESTING_CODE', cleanDigits, emitSocket);
+        emitStage(phoneDigits, 'REQUESTING_CODE', cleanDigits, emitSocket);
         resetStageTimer(PAIRING_CODE_GEN_TIMEOUT_MS, 'Pairing code generation');
         const code = await withPairingTimeout(
           requestPairingCodeWithRetry(
@@ -154,15 +155,15 @@ export function runSingleAttemptPair(params: {
           'Pairing code generation',
         );
         const expiresAt = new Date(Date.now() + PAIRING_CODE_TTL_MS).toISOString();
-        emitStage(simId, 'CODE_READY', cleanDigits, emitSocket, { pairingCode: code });
+        emitStage(phoneDigits, 'CODE_READY', cleanDigits, emitSocket, { pairingCode: code });
         emitSocket?.('whatsapp:pairing:code', {
-          simId,
+          phoneDigits,
           code,
           maskedPhone: maskMsisdnAeg043p(cleanDigits),
           expiresAt,
         });
         const payload: PairingHandshakeResult = {
-          simId,
+          phoneDigits,
           status: 'CODE_READY',
           method: 'code',
           code,
@@ -175,15 +176,15 @@ export function runSingleAttemptPair(params: {
         const errMsg = err instanceof Error ? err.message : String(err ?? 'PAIRING_CODE_FAILED');
         const isRecoverable = isMinifiedPairingRejectionError(err) || isPairingRateLimitOrContextError(err);
         if (isRecoverable && qr) {
-          emitStage(simId, 'ERROR', digits, emitSocket, {
+          emitStage(phoneDigits, 'ERROR', digits, emitSocket, {
             error: errMsg,
             errorCode: errMsg.toLowerCase().includes('429') ? 'RATE_LIMIT_429' : 'PAIRING_CODE_TIMEOUT',
             retryAfterSeconds: 60,
             fallbackToQr: true,
           });
-          emitStage(simId, 'QR_READY', digits, emitSocket, { qrDataUrl: qr, fallbackToQr: true });
+          emitStage(phoneDigits, 'QR_READY', digits, emitSocket, { qrDataUrl: qr, fallbackToQr: true });
           const fallbackPayload: PairingHandshakeResult = {
-            simId,
+            phoneDigits,
             status: 'QR_FALLBACK',
             method: 'qr',
             code: null,
@@ -199,25 +200,25 @@ export function runSingleAttemptPair(params: {
     });
 
     client.on('loading_screen', (percent: unknown, message: unknown) => {
-      console.info(`[pairingAttemptRunner:${simId}] loading_screen`, { percent, message });
+      console.info(`[pairingAttemptRunner:${maskedLogId}] loading_screen`, { percent, message });
       const numericPct = typeof percent === 'number' && Number.isFinite(percent)
         ? Math.max(0, Math.min(100, percent))
         : 0;
       const detail = typeof message === 'string' && message.trim()
         ? `Loading WhatsApp Web (${numericPct}% — ${message.trim()})...`
         : `Loading WhatsApp Web (${numericPct}%)...`;
-      emitStage(simId, 'LOADING_WA_WEB', digits, emitSocket, {
+      emitStage(phoneDigits, 'LOADING_WA_WEB', digits, emitSocket, {
         message: detail,
       });
     });
     client.on('change_state', (state: unknown) => {
-      console.info(`[pairingAttemptRunner:${simId}] change_state`, { state });
+      console.info(`[pairingAttemptRunner:${maskedLogId}] change_state`, { state });
     });
     client.once('authenticated', () => {
-      console.info(`[pairingAttemptRunner:${simId}] authenticated`);
+      console.info(`[pairingAttemptRunner:${maskedLogId}] authenticated`);
     });
     client.once('ready', () => {
-      finish({ simId, status: 'READY', method, code: null, qr: null, expiresAt: null });
+      finish({ phoneDigits, status: 'READY', method, code: null, qr: null, expiresAt: null });
     });
     client.once('disconnected', (reason: string) => {
       if (!qrSeen) fail(new Error(reason || 'DISCONNECTED_BEFORE_QR'));
@@ -226,7 +227,7 @@ export function runSingleAttemptPair(params: {
     let frameDetachRetried = false;
     softReloadTimer = setTimeout(() => {
       if (!qrSeen && !settled) {
-        console.warn(`[pairingAttemptRunner:${simId}] WhatsApp Web DOM load stalled at 45s; triggering soft page reload`);
+        console.warn(`[pairingAttemptRunner:${maskedLogId}] WhatsApp Web DOM load stalled at 45s; triggering soft page reload`);
         void (client as unknown as { pupPage?: { reload?: (opts?: { waitUntil?: string }) => Promise<unknown> } }).pupPage
           ?.reload?.({ waitUntil: 'domcontentloaded' })
           .catch(() => undefined);
@@ -241,7 +242,7 @@ export function runSingleAttemptPair(params: {
           /frame got detached|execution context was destroyed|target closed/i.test(msg);
         if (isFrameDetach) {
           frameDetachRetried = true;
-          console.warn(`[pairingAttemptRunner:${simId}] Transient frame detach during initialize; retrying once in 1500ms`);
+          console.warn(`[pairingAttemptRunner:${maskedLogId}] Transient frame detach during initialize; retrying once in 1500ms`);
           setTimeout(startInitialize, SOFT_RELOAD_RETRY_DELAY_MS);
           return;
         }
@@ -250,14 +251,14 @@ export function runSingleAttemptPair(params: {
     };
     startInitialize();
   });
-  activePairingPromises.set(params.simId, attemptPromise);
+  activePairingPromises.set(phoneDigits, attemptPromise);
   attemptPromise.finally(() => {
     clearTimeout(softReloadTimer);
-    if (activePairingPromises.get(params.simId) === attemptPromise) {
-      activePairingPromises.delete(params.simId);
+    if (activePairingPromises.get(phoneDigits) === attemptPromise) {
+      activePairingPromises.delete(phoneDigits);
     }
-    if (activePairingClients.get(params.simId) === params.client) {
-      activePairingClients.delete(params.simId);
+    if (activePairingClients.get(phoneDigits) === client) {
+      activePairingClients.delete(phoneDigits);
     }
   });
   return attemptPromise;

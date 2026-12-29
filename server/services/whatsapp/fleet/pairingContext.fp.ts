@@ -6,7 +6,7 @@
 export type PairingModalView = 'ONBOARDING' | 'RECOVERY' | 'HEALTH';
 
 export interface PairingContextInput {
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly phoneMasked: string;
   readonly status: string;
   readonly lastHeartbeatAt: string | null;

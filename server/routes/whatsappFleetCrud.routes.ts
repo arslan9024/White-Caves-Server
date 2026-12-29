@@ -37,19 +37,19 @@ router.post('/', (req: Request, res: Response) => {
 });
 
 /**
- * PATCH /api/whatsapp/fleet/:simId (and PUT alias)
+ * PATCH /api/whatsapp/fleet/:phoneDigits (and PUT alias)
  * Updates an existing SIM's phoneNumber, label, role, or pacingProfile.
- * Enforces UNDER_REVIEW (409) and sim-0 SOVEREIGN_MASTER_LOCKED (403) protection.
+ * Enforces UNDER_REVIEW (409) and SOVEREIGN_MASTER_LOCKED (403) protection.
  */
 const handleUpdateSim = async (req: Request, res: Response) => {
-  const simId = String(req.params.simId ?? '').trim();
-  if (!simId) {
-    res.status(400).json({ success: false, error: 'simId is required' });
+  const phoneDigits = String(req.params.phoneDigits ?? '').trim();
+  if (!phoneDigits) {
+    res.status(400).json({ success: false, code: 'INVALID_PHONE_DIGITS', error: 'phoneDigits is required' });
     return;
   }
 
   const guard = await resolveControlMutationProtection({
-    simId,
+    phoneDigits,
     role: req.body?.role,
     phoneNumber: req.body?.phoneNumber,
     confirmPrimaryMasterChange: Boolean(req.body?.confirmPrimaryMasterChange),
@@ -63,7 +63,7 @@ const handleUpdateSim = async (req: Request, res: Response) => {
     return;
   }
 
-  const result = await fleetSimCrudService.updateSim(simId, {
+  const result = await fleetSimCrudService.updateSim(phoneDigits, {
     phoneNumber: req.body?.phoneNumber !== undefined ? String(req.body.phoneNumber) : undefined,
     label: req.body?.label !== undefined ? String(req.body.label) : undefined,
     role: req.body?.role,
@@ -87,7 +87,7 @@ const handleUpdateSim = async (req: Request, res: Response) => {
   });
 };
 
-router.patch('/:simId', handleUpdateSim);
-router.put('/:simId', handleUpdateSim);
+router.patch('/:phoneDigits', handleUpdateSim);
+router.put('/:phoneDigits', handleUpdateSim);
 
 export default router;

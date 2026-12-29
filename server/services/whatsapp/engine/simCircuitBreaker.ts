@@ -8,7 +8,7 @@
 export type CircuitState = 'CLOSED' | 'OPEN' | 'HALF_OPEN';
 
 export interface SimCircuitSnapshot {
-  simId: string;
+  phoneDigits: string;
   state: CircuitState;
   failuresInWindow: number;
   openedAtMs: number | null;
@@ -37,18 +37,18 @@ export class SimCircuitBreaker {
     this.cooldownMs = config.cooldownMs ?? DEFAULT_COOLDOWN_MS;
   }
 
-  private getOrCreate(simId: string) {
-    let entry = this.circuits.get(simId);
+  private getOrCreate(phoneDigits: string) {
+    let entry = this.circuits.get(phoneDigits);
     if (!entry) {
       entry = { state: 'CLOSED', failures: [], openedAt: null };
-      this.circuits.set(simId, entry);
+      this.circuits.set(phoneDigits, entry);
     }
     return entry;
   }
 
   /** Returns true if the SIM is allowed to attempt a boot/reconnect. */
-  canAttempt(simId: string, nowMs: number = Date.now()): boolean {
-    const entry = this.getOrCreate(simId);
+  canAttempt(phoneDigits: string, nowMs: number = Date.now()): boolean {
+    const entry = this.getOrCreate(phoneDigits);
     if (entry.state === 'CLOSED') return true;
     if (entry.state === 'OPEN' && entry.openedAt !== null && nowMs - entry.openedAt >= this.cooldownMs) {
       entry.state = 'HALF_OPEN';
@@ -58,8 +58,8 @@ export class SimCircuitBreaker {
   }
 
   /** Record a failure; trips to OPEN if threshold is reached within the window. */
-  recordFailure(simId: string, nowMs: number = Date.now()): CircuitState {
-    const entry = this.getOrCreate(simId);
+  recordFailure(phoneDigits: string, nowMs: number = Date.now()): CircuitState {
+    const entry = this.getOrCreate(phoneDigits);
     const cutoff = nowMs - this.windowMs;
     entry.failures = entry.failures.filter((ts) => ts >= cutoff);
     entry.failures.push(nowMs);
@@ -72,19 +72,19 @@ export class SimCircuitBreaker {
   }
 
   /** Record a successful ready/heartbeat; resets circuit to CLOSED. */
-  recordSuccess(simId: string): void {
-    const entry = this.getOrCreate(simId);
+  recordSuccess(phoneDigits: string): void {
+    const entry = this.getOrCreate(phoneDigits);
     entry.state = 'CLOSED';
     entry.failures = [];
     entry.openedAt = null;
   }
 
-  getSnapshot(simId: string, nowMs: number = Date.now()): SimCircuitSnapshot {
-    const entry = this.getOrCreate(simId);
+  getSnapshot(phoneDigits: string, nowMs: number = Date.now()): SimCircuitSnapshot {
+    const entry = this.getOrCreate(phoneDigits);
     const cutoff = nowMs - this.windowMs;
     const recent = entry.failures.filter((ts) => ts >= cutoff);
     return {
-      simId,
+      phoneDigits,
       state: entry.state,
       failuresInWindow: recent.length,
       openedAtMs: entry.openedAt,

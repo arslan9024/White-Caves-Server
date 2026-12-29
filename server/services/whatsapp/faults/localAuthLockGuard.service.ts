@@ -36,20 +36,20 @@ export function defaultIsPidAlive(pid: number): boolean {
 }
 
 /**
- * Prevents concurrent initialize() calls on the same simId via an in-flight mutex map.
+ * Prevents concurrent initialize() calls on the same phoneDigits via an in-flight mutex map.
  */
 export async function withSimInitMutex<T>(
-  simId: string,
+  phoneDigits: string,
   task: () => Promise<T>,
 ): Promise<{ ok: boolean; status: 'EXECUTED' | 'CONCURRENT_LOCKED'; data?: T }> {
-  if (inFlightInitMutex.has(simId)) {
+  if (inFlightInitMutex.has(phoneDigits)) {
     return { ok: false, status: 'CONCURRENT_LOCKED' };
   }
 
   const promise = task().finally(() => {
-    inFlightInitMutex.delete(simId);
+    inFlightInitMutex.delete(phoneDigits);
   });
-  inFlightInitMutex.set(simId, promise);
+  inFlightInitMutex.set(phoneDigits, promise);
   const data = await promise;
   return { ok: true, status: 'EXECUTED', data };
 }
@@ -76,14 +76,15 @@ async function unlinkWithRetry(
 }
 
 /**
- * Safely removes only scoped SingletonLock/Cookie/Socket inside target `session-<id>` directory.
+ * Safely removes only scoped SingletonLock/Cookie/Socket inside target `session-<phoneDigits>` directory.
  */
 export async function clearScopedLocalAuthLocks(
   authRootDir: string,
-  simId: string,
+  phoneDigits: string,
   deps: LockGuardDeps = {},
 ): Promise<LockCleanupResult> {
-  const sessionDir = path.join(authRootDir, `session-${simId}`);
+  const folder = phoneDigits.startsWith('session-') ? phoneDigits : `session-${phoneDigits}`;
+  const sessionDir = path.join(authRootDir, folder);
   const isPidAlive = deps.isPidAlive ?? defaultIsPidAlive;
   const sleep = deps.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
 
@@ -94,7 +95,7 @@ export async function clearScopedLocalAuthLocks(
         ok: false,
         status: 'ACTIVE_PID_BLOCKED',
         removedFiles: [],
-        error: `Active Chromium PID ${pid} still holds lock for ${simId}`,
+        error: `Active Chromium PID ${pid} still holds lock for ${phoneDigits}`,
       };
     }
   }

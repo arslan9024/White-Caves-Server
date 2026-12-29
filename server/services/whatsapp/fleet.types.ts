@@ -5,7 +5,7 @@
 export interface PromoteSimReadyResult {
   ok: boolean;
   status: 'READY';
-  simId: string;
+  phoneDigits: string;
   sessionId: string;
   deviceLinked: boolean;
   updatedAt: string;

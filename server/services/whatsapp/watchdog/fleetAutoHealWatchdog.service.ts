@@ -1,4 +1,5 @@
 import { createLogger } from '../../../utils/logger.js';
+import { maskPhoneLast4 } from '../fleet/fleetTelemetryPayload.fp.js';
 import {
   classifyBootErrorCode,
   shouldAutoHealSim,
@@ -7,7 +8,7 @@ import {
 const log = createLogger('FleetAutoHealWatchdog');
 
 export interface WatchdogSimEntry {
-  simId: string;
+  phoneDigits: string;
   status: string;
   attemptCount: number;
   lastAttemptAtMs: number;
@@ -16,9 +17,9 @@ export interface WatchdogSimEntry {
 
 export interface WatchdogHooks {
   getSims: () => Promise<WatchdogSimEntry[]>;
-  reconnectSim: (simId: string) => Promise<void>;
-  pauseSession: (simId: string, reason: string) => Promise<void>;
-  isLocked: (simId: string) => boolean;
+  reconnectSim: (phoneDigits: string) => Promise<void>;
+  pauseSession: (phoneDigits: string, reason: string) => Promise<void>;
+  isLocked: (phoneDigits: string) => boolean;
 }
 
 /**
@@ -58,28 +59,28 @@ export class FleetAutoHealWatchdogService {
       if (sim.status === 'READY' || sim.status === 'CONNECTED') continue;
 
       if (sim.status === 'AUTH_EXPIRED' || sim.status === 'NEEDS_PAIRING') {
-        await hooks.pauseSession(sim.simId, `Circuit breaker tripped: ${sim.status}`);
+        await hooks.pauseSession(sim.phoneDigits, `Circuit breaker tripped: ${sim.status}`);
         continue;
       }
 
       const decision = shouldAutoHealSim({
-        simId: sim.simId,
+        phoneDigits: sim.phoneDigits,
         status: sim.status,
         attemptCount: sim.attemptCount,
         lastAttemptAtMs: sim.lastAttemptAtMs,
         nowMs,
         isPaused: sim.isPaused,
-        isLocked: hooks.isLocked(sim.simId),
+        isLocked: hooks.isLocked(sim.phoneDigits),
       });
 
       if (!decision.shouldHeal) continue;
 
-      const task = hooks.reconnectSim(sim.simId).catch(async (err) => {
+      const task = hooks.reconnectSim(sim.phoneDigits).catch(async (err) => {
         const msg = err instanceof Error ? err.message : String(err);
         const code = classifyBootErrorCode(msg);
-        log.error(`Auto-heal failed for ${sim.simId} [${code}]: ${msg}`);
+        log.error(`Auto-heal failed for ${maskPhoneLast4(sim.phoneDigits)} [${code}]: ${msg}`);
         if (code === 'AUTH_EXPIRED') {
-          await hooks.pauseSession(sim.simId, `Circuit breaker tripped: ${code}`);
+          await hooks.pauseSession(sim.phoneDigits, `Circuit breaker tripped: ${code}`);
         }
       });
 

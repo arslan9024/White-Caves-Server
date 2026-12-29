@@ -3,6 +3,8 @@
  * AEG-042 (<350 lines) | AEG-046 (Pure FP)
  */
 
+import { CANONICAL_PHONE_DIGITS_REGEX } from '../fleet/fleetRoles.constants.js';
+
 export type BootErrorCode =
   | 'LOCK_BUSY'
   | 'VAULT_CORRUPT'
@@ -10,7 +12,7 @@ export type BootErrorCode =
   | 'AUTH_EXPIRED';
 
 export interface AutoHealDecisionInput {
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly status: string;
   readonly attemptCount: number;
   readonly lastAttemptAtMs: number;
@@ -26,13 +28,12 @@ export interface AutoHealDecision {
 }
 
 /**
- * Parses canonical SIM index from `sim-0`, `session-sim-0`, `sim-12`, etc.
- * Returns null if not a canonical indexed SIM identifier.
+ * Extracts canonical E.164 phoneDigits (`[1-9]\d{6,14}`) from raw or `session-<digits>` input.
+ * Returns null if not a valid phoneDigits identifier.
  */
-export function parseCanonicalSimIndex(simId: string): number | null {
-  const match = /^(?:session-)?sim-(0|[1-9]\d*)$/.exec(simId.trim());
-  if (!match) return null;
-  return Number(match[1]);
+export function parseCanonicalPhoneDigits(raw: string): string | null {
+  const stripped = raw.trim().replace(/^session-/i, '');
+  return CANONICAL_PHONE_DIGITS_REGEX.test(stripped) ? stripped : null;
 }
 
 /**

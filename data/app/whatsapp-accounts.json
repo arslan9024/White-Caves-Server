@@ -1,50 +1,45 @@
 {
   "accounts": [
     {
-      "id": "sim-0",
-      "simIndex": 0,
+      "id": "971505760056",
       "phoneNumber": "971505760056",
-      "sessionId": "session-sim-0",
+      "sessionId": "session-971505760056",
       "displayName": "***0056",
       "role": "master",
       "simTier": "PRIMARY_MASTER_CLOSER",
       "hourlyLimit": 40
     },
     {
-      "id": "sim-1",
-      "simIndex": 1,
+      "id": "971503869886",
       "phoneNumber": "+971503869886",
-      "sessionId": "session-sim-1",
+      "sessionId": "session-971503869886",
       "displayName": "Hunter SIM (***9886)",
       "role": "servant",
       "simTier": "HUNTER_OUTREACH",
       "hourlyLimit": 18
     },
     {
-      "id": "sim-2",
-      "simIndex": 2,
+      "id": "971505110636",
       "phoneNumber": "+971505110636",
-      "sessionId": "session-sim-2",
+      "sessionId": "session-971505110636",
       "displayName": "Hunter SIM (***0636)",
       "role": "servant",
       "simTier": "HUNTER_OUTREACH",
       "hourlyLimit": 18
     },
     {
-      "id": "sim-5",
-      "simIndex": 5,
+      "id": "971553633595",
       "phoneNumber": "+971553633595",
-      "sessionId": "session-sim-5",
+      "sessionId": "session-971553633595",
       "displayName": "Hunter SIM (***3595)",
       "role": "servant",
       "simTier": "HUNTER_OUTREACH",
       "hourlyLimit": 18
     },
     {
-      "id": "sim-6",
-      "simIndex": 6,
+      "id": "971559156636",
       "phoneNumber": "+971559156636",
-      "sessionId": "session-sim-6",
+      "sessionId": "session-971559156636",
       "displayName": "Hunter SIM (***6636)",
       "role": "servant",
       "simTier": "HUNTER_OUTREACH",

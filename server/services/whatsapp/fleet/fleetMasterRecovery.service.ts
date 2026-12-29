@@ -5,27 +5,27 @@
  * AEG-042 (<350 lines) | AEG-046 (OOP service)
  */
 
-import path from 'node:path';
 import { LINDA_SESSIONS_PATH } from '../../../config/env.js';
-import { resolveFleetSessionId } from '../../../routes/whatsappFleetControl.fp.js';
+import { formatPhoneSessionId, normalizePhoneDigits } from './fleetCanonicalIndex.fp.js';
 import {
   cleanSessionLockFiles,
   cleanupSimChromiumHygiene,
   resolveSimSessionDir,
 } from './fleetChromiumHygiene.service.js';
 import { FleetSessionQuarantineService } from './fleetSessionQuarantine.service.js';
-import { FLEET_MASTER_SESSION_ID } from '../fleet.constants.js';
+import { FLEET_MASTER_PHONE_DIGITS } from '../fleet.constants.js';
 
 export interface MasterRecoveryDeps {
-  masterSimId?: string;
+  masterPhoneDigits?: string;
   authRoot?: string;
-  restoreLatestSnapshot: (simId: string) => Promise<boolean>;
-  bootSim: (simId: string, opts: { authTimeoutMs: number }) => Promise<'READY' | 'NEEDS_PAIRING' | 'FAILED'>;
+  restoreLatestSnapshot: (sessionIdOrDigits: string) => Promise<boolean>;
+  bootSim: (sessionIdOrDigits: string, opts: { authTimeoutMs: number }) => Promise<'READY' | 'NEEDS_PAIRING' | 'FAILED'>;
   quarantineService?: FleetSessionQuarantineService;
 }
 
 export interface MasterRecoveryOutcome {
-  simId: string;
+  phoneDigits: string;
+  sessionId: string;
   status: 'READY' | 'NEEDS_PAIRING' | 'FAILED';
   restoredFromSnapshot: boolean;
   quarantined: boolean;
@@ -35,27 +35,30 @@ export interface MasterRecoveryOutcome {
 const MASTER_AUTH_TIMEOUT_MS = 120_000;
 
 export class FleetMasterRecoveryService {
-  private readonly masterSimId: string;
+  private readonly masterPhoneDigits: string;
+  private readonly masterSessionId: string;
   private readonly quarantineService: FleetSessionQuarantineService;
 
   constructor(private readonly deps: MasterRecoveryDeps) {
-    this.masterSimId = resolveFleetSessionId(deps.masterSimId ?? FLEET_MASTER_SESSION_ID);
+    this.masterPhoneDigits =
+      normalizePhoneDigits(deps.masterPhoneDigits ?? FLEET_MASTER_PHONE_DIGITS) ?? FLEET_MASTER_PHONE_DIGITS;
+    this.masterSessionId = formatPhoneSessionId(this.masterPhoneDigits);
     this.quarantineService =
       deps.quarantineService ?? new FleetSessionQuarantineService(deps.authRoot);
   }
 
   async recoverMaster(): Promise<MasterRecoveryOutcome> {
     const authRoot = this.deps.authRoot ?? LINDA_SESSIONS_PATH;
-    await cleanupSimChromiumHygiene(this.masterSimId, authRoot);
-    const restoredFromSnapshot = await this.deps.restoreLatestSnapshot(this.masterSimId);
+    await cleanupSimChromiumHygiene(this.masterPhoneDigits, authRoot);
+    const restoredFromSnapshot = await this.deps.restoreLatestSnapshot(this.masterSessionId);
     if (restoredFromSnapshot) {
-      await cleanSessionLockFiles(resolveSimSessionDir(authRoot, this.masterSimId));
+      await cleanSessionLockFiles(resolveSimSessionDir(authRoot, this.masterSessionId));
     }
 
     let bootStatus: 'READY' | 'NEEDS_PAIRING' | 'FAILED';
     let lastErrorDetail: string | undefined;
     try {
-      bootStatus = await this.deps.bootSim(this.masterSimId, {
+      bootStatus = await this.deps.bootSim(this.masterSessionId, {
         authTimeoutMs: MASTER_AUTH_TIMEOUT_MS,
       });
     } catch (err: unknown) {
@@ -65,11 +68,12 @@ export class FleetMasterRecoveryService {
 
     if (bootStatus === 'NEEDS_PAIRING' || bootStatus === 'FAILED') {
       const q = await this.quarantineService.quarantineExpiredSession(
-        this.masterSimId,
+        this.masterPhoneDigits,
         `master_recovery_${bootStatus.toLowerCase()}`,
       );
       return {
-        simId: this.masterSimId,
+        phoneDigits: this.masterPhoneDigits,
+        sessionId: this.masterSessionId,
         status: 'NEEDS_PAIRING',
         restoredFromSnapshot,
         quarantined: q.quarantined,
@@ -78,7 +82,8 @@ export class FleetMasterRecoveryService {
     }
 
     return {
-      simId: this.masterSimId,
+      phoneDigits: this.masterPhoneDigits,
+      sessionId: this.masterSessionId,
       status: 'READY',
       restoredFromSnapshot,
       quarantined: false,

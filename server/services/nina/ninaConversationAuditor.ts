@@ -29,6 +29,7 @@ import {
 import { NinaAccountAffinityRouter } from './ninaAccountAffinityRouter.js';
 import { normalizePhoneDigits } from '../whatsapp/lindaPoolAccountsConfig.js';
 import { PRIMARY_MASTER_PHONE } from '../whatsapp/leasingSimOutreachFormula.js';
+import { FLEET_MASTER_PHONE_DIGITS } from '../whatsapp/fleet.constants.js';
 
 export interface WhatsAppAuditTargetLine {
   accountId: string;
@@ -45,37 +46,37 @@ export interface WhatsAppAuditTargetLine {
  */
 export const LIVE_WHATSAPP_AUDIT_LINES: WhatsAppAuditTargetLine[] = [
   {
-    accountId: 'sim-03-hunter',
+    accountId: FLEET_MASTER_PHONE_DIGITS,
     phoneNumber: '+971505760056',
     role: 'MASTER',
     sessionName: 'session-971505760056',
   },
   {
-    accountId: 'sim-04-hunter',
+    accountId: '971589969886',
     phoneNumber: '+971589969886',
     role: 'HUNTER',
     sessionName: 'session-971589969886',
   },
   {
-    accountId: 'master-11',
+    accountId: '971563616136',
     phoneNumber: '+971563616136',
     role: 'MASTER',
     sessionName: 'session-971563616136',
   },
   {
-    accountId: 'sim-05-hunter',
+    accountId: '971553633595',
     phoneNumber: '+971553633595',
     role: 'EMPLOYEE',
     sessionName: 'session-971553633595',
   },
   {
-    accountId: 'sim-06-hunter',
+    accountId: '971559156636',
     phoneNumber: '+971559156636',
     role: 'EMPLOYEE',
     sessionName: 'session-971559156636',
   },
   {
-    accountId: 'sim-01-master',
+    accountId: FLEET_MASTER_PHONE_DIGITS,
     phoneNumber: '+971505760056',
     role: 'PRIMARY_MASTER',
     sessionName: 'session-971505760056',
@@ -256,7 +257,7 @@ export class NinaConversationAuditor {
     }
 
     // Default to Primary Master if historic thread was logged or fallback
-    const accountId = matchedLine ? matchedLine.accountId : 'sim-01-master';
+    const accountId = matchedLine ? matchedLine.accountId : FLEET_MASTER_PHONE_DIGITS;
     const accountPhone = matchedLine ? matchedLine.phoneNumber : PRIMARY_MASTER_PHONE;
     const found = Boolean(matchedLine);
 

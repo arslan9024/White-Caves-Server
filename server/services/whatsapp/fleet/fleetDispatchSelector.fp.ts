@@ -9,7 +9,8 @@ import { isWithinGstCurfew, type PacingMode } from './fleetPacingProbation.fp.js
 export const DEFAULT_RESERVATION_TTL_MS = 15_000;
 
 export interface DispatchSimCandidate {
-  readonly simId: string;
+  readonly phoneDigits: string;
+  readonly maskedPhone?: string;
   readonly status?: string;
   readonly isPrimary?: boolean;
   readonly pacingMode: PacingMode;
@@ -105,7 +106,7 @@ export function selectHealthyDispatchSim<T extends DispatchSimCandidate>(
     ok: true,
     sim: chosen,
     utilization: chosen.sentToday / chosen.dailyLimit,
-    reservationToken: `res_${chosen.simId}_${nowMs}`,
+    reservationToken: `res_${chosen.phoneDigits}_${nowMs}`,
     reservedUntilMs: nowMs + reservationTtlMs,
   };
 }
@@ -122,11 +123,11 @@ export function reserveHealthyDispatchSim<T extends DispatchSimCandidate>(
 ): DispatchSelectionResult<T> {
   const effectiveCandidates = candidates.map((c) => ({
     ...c,
-    nextEligibleAtMs: Math.max(c.nextEligibleAtMs, reservations.get(c.simId) ?? 0),
+    nextEligibleAtMs: Math.max(c.nextEligibleAtMs, reservations.get(c.phoneDigits) ?? 0),
   }));
   const result = selectHealthyDispatchSim(effectiveCandidates, nowMs, reservationTtlMs);
   if (result.ok) {
-    reservations.set(result.sim.simId, result.reservedUntilMs);
+    reservations.set(result.sim.phoneDigits, result.reservedUntilMs);
   }
   return result;
 }

@@ -1,6 +1,6 @@
 /**
- * fleetChromiumHygiene.fp.ts — Scoped Chromium lock & orphaned PID cleanup.
- * Targets strictly `.wwebjs_auth/session-<simId>` without touching sibling SIMs.
+ * fleetChromiumHygiene.service.ts — Scoped Chromium lock & orphaned PID cleanup.
+ * Targets strictly `.wwebjs_auth/session-<phoneDigits>` without touching sibling SIMs.
  * AEG-042 (<350 lines) | AEG-046 (pure FP/IO helper)
  */
 
@@ -21,18 +21,20 @@ const LOCK_FILES = [
 const RETRY_DELAYS_MS = [120, 250, 500] as const;
 
 export interface HygieneCleanupResult {
-  simId: string;
+  phoneDigits: string;
   killedPids: number[];
   removedLocks: string[];
   errors: string[];
 }
 
 function sleep(ms: number): Promise<void> {
-  return new Promise(resolve => setTimeout(resolve, ms));
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-export function resolveSimSessionDir(authRoot: string, simId: string): string {
-  const folderName = simId.startsWith('session-') ? simId : `session-${simId}`;
+export function resolveSimSessionDir(authRoot: string, phoneDigitsOrSession: string): string {
+  const folderName = phoneDigitsOrSession.startsWith('session-')
+    ? phoneDigitsOrSession
+    : `session-${phoneDigitsOrSession}`;
   return path.join(authRoot, folderName);
 }
 
@@ -62,8 +64,8 @@ export async function findOrphanedSimPids(sessionDir: string): Promise<number[]>
     const { stdout } = await execFileAsync('pgrep', ['-f', sessionDir]);
     return stdout
       .split(/\r?\n/)
-      .map(s => Number(s.trim()))
-      .filter(n => Number.isInteger(n) && n > 0);
+      .map((s) => Number(s.trim()))
+      .filter((n) => Number.isInteger(n) && n > 0);
   } catch {
     return [];
   }
@@ -113,10 +115,10 @@ async function killPid(pid: number): Promise<void> {
 }
 
 export async function cleanupSimChromiumHygiene(
-  simId: string,
+  phoneDigits: string,
   authRoot = path.resolve(process.cwd(), '.wwebjs_auth'),
 ): Promise<HygieneCleanupResult> {
-  const sessionDir = resolveSimSessionDir(authRoot, simId);
+  const sessionDir = resolveSimSessionDir(authRoot, phoneDigits);
   const killedPids: number[] = [];
   const errors: string[] = [];
 
@@ -133,5 +135,5 @@ export async function cleanupSimChromiumHygiene(
   const lockRes = await cleanSessionLockFiles(sessionDir);
   errors.push(...lockRes.errors);
 
-  return { simId, killedPids, removedLocks: lockRes.removedLocks, errors };
+  return { phoneDigits, killedPids, removedLocks: lockRes.removedLocks, errors };
 }

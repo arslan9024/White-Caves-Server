@@ -5,7 +5,7 @@ import { maskFaultPayload, type MaskedFaultPayload } from './faultTaxonomy.fp.js
 export interface SessionInvalidationDeps {
   authRootDir?: string;
   retiredRootDir?: string;
-  updateSimState?: (simId: string, state: 'NEEDS_PAIRING') => Promise<void>;
+  updateSimState?: (phoneDigits: string, state: 'NEEDS_PAIRING') => Promise<void>;
   emitSocket?: (event: string, payload: MaskedFaultPayload & { state: 'NEEDS_PAIRING' }) => void;
 }
 
@@ -13,7 +13,7 @@ export interface SessionInvalidationResult {
   ok: boolean;
   status: 'ARCHIVED_AND_NEEDS_PAIRING' | 'NEEDS_PAIRING_NO_SESSION_DIR' | 'ERROR';
   data?: {
-    simId: string;
+    phoneDigits: string;
     archivedTo?: string;
     requiresRelink: true;
   };
@@ -29,7 +29,7 @@ const DEFAULT_RETIRED_ROOT = path.resolve(process.cwd(), '.wwebjs_auth_backups',
 export class SessionInvalidationService {
   private readonly authRootDir: string;
   private readonly retiredRootDir: string;
-  private readonly updateSimState?: (simId: string, state: 'NEEDS_PAIRING') => Promise<void>;
+  private readonly updateSimState?: (phoneDigits: string, state: 'NEEDS_PAIRING') => Promise<void>;
   private readonly emitSocket?: (
     event: string,
     payload: MaskedFaultPayload & { state: 'NEEDS_PAIRING' },
@@ -43,11 +43,12 @@ export class SessionInvalidationService {
   }
 
   async handleInvalidation(
-    simId: string,
+    phoneDigits: string,
     reason: string,
     rawPhone?: string | null,
   ): Promise<SessionInvalidationResult> {
-    const sessionDir = path.join(this.authRootDir, `session-${simId}`);
+    const folder = phoneDigits.startsWith('session-') ? phoneDigits : `session-${phoneDigits}`;
+    const sessionDir = path.join(this.authRootDir, folder);
     let archivedTo: string | undefined;
 
     try {
@@ -59,15 +60,15 @@ export class SessionInvalidationService {
       if (exists) {
         await fs.mkdir(this.retiredRootDir, { recursive: true });
         const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-        archivedTo = path.join(this.retiredRootDir, `session-${simId}-${stamp}`);
+        archivedTo = path.join(this.retiredRootDir, `${folder}-${stamp}`);
         await fs.rename(sessionDir, archivedTo);
       }
 
       if (this.updateSimState) {
-        await this.updateSimState(simId, 'NEEDS_PAIRING');
+        await this.updateSimState(phoneDigits, 'NEEDS_PAIRING');
       }
 
-      const masked = maskFaultPayload(simId, rawPhone, {
+      const masked = maskFaultPayload(phoneDigits, rawPhone, {
         faultCode: 'SESSION_INVALIDATED',
         requiresRelink: true,
         message: `Session invalidated (${reason}). Relink required.`,
@@ -82,7 +83,7 @@ export class SessionInvalidationService {
         ok: true,
         status: archivedTo ? 'ARCHIVED_AND_NEEDS_PAIRING' : 'NEEDS_PAIRING_NO_SESSION_DIR',
         data: {
-          simId,
+          phoneDigits,
           archivedTo,
           requiresRelink: true,
         },

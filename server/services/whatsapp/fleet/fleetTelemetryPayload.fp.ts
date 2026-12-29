@@ -1,8 +1,10 @@
 /**
  * fleetTelemetryPayload.fp.ts — Pure FP helpers for AEG-043-P masked fleet telemetry.
+ * Carries canonical `phoneDigits` key + `maskedPhone` (`***XXXX`) display, never leaking `phoneE164`.
  * AEG-042 (<350 lines) | AEG-046 (OOP/FP separation)
  */
 
+import { normalizePhoneDigits } from './fleetCanonicalIndex.fp.js';
 import {
   buildFleetViewModel,
   type FleetAvailableActions,
@@ -38,7 +40,7 @@ export interface VaultBackupSummary {
 }
 
 export interface FleetSimHealthEntry {
-  simId: string;
+  phoneDigits: string;
   maskedPhone: string;
   status: FleetSimStatus;
   cooldownUntil: string | null;
@@ -75,7 +77,7 @@ export interface FleetHealthSnapshot {
 }
 
 export interface WhatsAppSessionRecoveryEvent {
-  simId: string;
+  phoneDigits: string;
   maskedPhone: string;
   tier: RecoveryTierEvent;
   pairingGeneration: number;
@@ -89,54 +91,60 @@ const UNDER_REVIEW_DIGITS_SUFFIX = '';
  * Masks any phone number, JID, or session ID to `***XXXX` format (AEG-043-P).
  */
 export function maskPhoneLast4(raw: string): string {
-  const value = String(raw ?? '').trim();
-  return value || '***0000';
+  const digits = String(raw ?? '').replace(/\D/g, '');
+  if (digits.length >= 4) {
+    return `***${digits.slice(-4)}`;
+  }
+  return '***0000';
 }
 
 /**
  * Returns true if the SIM is locked under review.
  */
-export function isSimUnderReview(simIdOrPhone: string): boolean {
+export function isSimUnderReview(phoneOrSession: string): boolean {
   if (!UNDER_REVIEW_DIGITS_SUFFIX) return false;
-  const digits = String(simIdOrPhone ?? '').replace(/\D/g, '');
+  const digits = String(phoneOrSession ?? '').replace(/\D/g, '');
   return digits.endsWith(UNDER_REVIEW_DIGITS_SUFFIX);
 }
 
 /**
- * Resolves effective SIM status, enforcing UNDER_REVIEW lock on `***6136`.
+ * Resolves effective SIM status, enforcing UNDER_REVIEW lock when applicable.
  */
 export function resolveEffectiveSimStatus(
-  simIdOrPhone: string,
-  rawStatus: FleetSimStatus
+  phoneOrSession: string,
+  rawStatus: FleetSimStatus,
 ): FleetSimStatus {
-  if (isSimUnderReview(simIdOrPhone)) {
+  if (isSimUnderReview(phoneOrSession)) {
     return 'UNDER_REVIEW';
   }
   return rawStatus;
 }
 
 /**
- * Builds a pure, AEG-043-P masked `FleetHealthSnapshot`.
+ * Builds a pure, AEG-043-P masked `FleetHealthSnapshot` keyed by `phoneDigits`.
  */
 export function buildFleetHealthSnapshot(
   entries: FleetSimHealthEntry[],
   generation: number,
-  nowIso = new Date(Date.now()).toISOString()
+  nowIso = new Date(Date.now()).toISOString(),
 ): FleetHealthSnapshot {
-  const sanitizedSims: FleetSimHealthEntry[] = entries.map((entry) => ({
-    simId: maskPhoneLast4(entry.simId),
-    maskedPhone: maskPhoneLast4(entry.maskedPhone || entry.simId),
-    status: resolveEffectiveSimStatus(entry.simId, entry.status),
-    cooldownUntil: entry.cooldownUntil ?? null,
-    dailyOutboundCount: Math.max(0, entry.dailyOutboundCount),
-    consecutiveErrors: Math.max(0, entry.consecutiveErrors),
-    healthScore: Math.max(0, Math.min(100, entry.healthScore)),
-    vault: {
-      lastSnapshotAt: entry.vault.lastSnapshotAt ?? null,
-      generationCount: Math.max(0, entry.vault.generationCount),
-      checksumValid: Boolean(entry.vault.checksumValid),
-    },
-  }));
+  const sanitizedSims: FleetSimHealthEntry[] = entries.map((entry) => {
+    const digits = normalizePhoneDigits(entry.phoneDigits) ?? (entry.phoneDigits.replace(/\D/g, '') || entry.phoneDigits);
+    return {
+      phoneDigits: digits,
+      maskedPhone: maskPhoneLast4(entry.maskedPhone || digits),
+      status: resolveEffectiveSimStatus(digits, entry.status),
+      cooldownUntil: entry.cooldownUntil ?? null,
+      dailyOutboundCount: Math.max(0, entry.dailyOutboundCount),
+      consecutiveErrors: Math.max(0, entry.consecutiveErrors),
+      healthScore: Math.max(0, Math.min(100, entry.healthScore)),
+      vault: {
+        lastSnapshotAt: entry.vault.lastSnapshotAt ?? null,
+        generationCount: Math.max(0, entry.vault.generationCount),
+        checksumValid: Boolean(entry.vault.checksumValid),
+      },
+    };
+  });
 
   const viewModel = buildFleetViewModel(sanitizedSims, Date.parse(nowIso) || Date.now());
   return {
@@ -151,15 +159,16 @@ export function buildFleetHealthSnapshot(
  * Builds a pure, AEG-043-P masked `WhatsAppSessionRecoveryEvent`.
  */
 export function buildSessionRecoveryEvent(params: {
-  simId: string;
+  phoneDigits: string;
   tier: RecoveryTierEvent;
   pairingGeneration: number;
   detail?: string;
   nowIso?: string;
 }): WhatsAppSessionRecoveryEvent {
+  const digits = normalizePhoneDigits(params.phoneDigits) ?? (params.phoneDigits.replace(/\D/g, '') || params.phoneDigits);
   return {
-    simId: maskPhoneLast4(params.simId),
-    maskedPhone: maskPhoneLast4(params.simId),
+    phoneDigits: digits,
+    maskedPhone: maskPhoneLast4(digits),
     tier: params.tier,
     pairingGeneration: params.pairingGeneration,
     timestamp: params.nowIso ?? new Date(Date.now()).toISOString(),
@@ -172,7 +181,7 @@ export function buildSessionRecoveryEvent(params: {
  */
 export function isNewerPairingGeneration(
   incomingGen: number,
-  currentGen: number
+  currentGen: number,
 ): boolean {
   return Number.isFinite(incomingGen) && incomingGen > currentGen;
 }

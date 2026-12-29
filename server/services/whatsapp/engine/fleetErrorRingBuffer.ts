@@ -21,12 +21,12 @@ export class FleetErrorRingBuffer {
     this.maxEntries = maxEntries;
   }
 
-  record(simId: string, rawMessage: string, nowMs: number = Date.now()): RingErrorEntry {
+  record(phoneDigits: string, rawMessage: string, nowMs: number = Date.now()): RingErrorEntry {
     const message = rawMessage.trim() || 'Unknown error';
-    let list = this.buffers.get(simId);
+    let list = this.buffers.get(phoneDigits);
     if (!list) {
       list = [];
-      this.buffers.set(simId, list);
+      this.buffers.set(phoneDigits, list);
     }
 
     const existing = list.find((e) => e.message === message);
@@ -49,16 +49,16 @@ export class FleetErrorRingBuffer {
     return entry;
   }
 
-  getErrors(simId: string): RingErrorEntry[] {
-    return [...(this.buffers.get(simId) ?? [])];
+  getErrors(phoneDigits: string): RingErrorEntry[] {
+    return [...(this.buffers.get(phoneDigits) ?? [])];
   }
 
-  formatForTui(simId: string): string[] {
-    return this.getErrors(simId).map((e) => (e.count > 1 ? `[x${e.count}] ${e.message}` : e.message));
+  formatForTui(phoneDigits: string): string[] {
+    return this.getErrors(phoneDigits).map((e) => (e.count > 1 ? `[x${e.count}] ${e.message}` : e.message));
   }
 
-  clear(simId: string): void {
-    this.buffers.delete(simId);
+  clear(phoneDigits: string): void {
+    this.buffers.delete(phoneDigits);
   }
 }
 

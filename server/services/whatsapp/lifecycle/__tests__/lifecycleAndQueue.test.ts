@@ -19,8 +19,8 @@ import {
   verifyLocalAuthArtifacts,
 } from '../postPairingStabilizer.service.js';
 import { SessionSnapshotVaultService } from '../sessionSnapshotVault.service.js';
+import { FLEET_MASTER_PHONE_DIGITS, FLEET_MASTER_SESSION_ID } from '../../fleet.constants.js';
 import {
-import { FLEET_MASTER_SESSION_ID } from '../../fleet.constants.js';
   SimHydrationQueueService,
   type SimQueueTelemetryEvent,
 } from '../simHydrationQueue.service.js';
@@ -120,32 +120,32 @@ describe('SimHydrationQueueService', () => {
     vi.restoreAllMocks();
   });
 
-  it('strictly blocks Priority 1 secondary SIMs until session-master finishes hydrating', async () => {
+  it('strictly blocks Priority 1 secondary SIMs until master finishes hydrating', async () => {
     const queue = new SimHydrationQueueService(0);
     const events: SimQueueTelemetryEvent[] = [];
     const executionOrder: string[] = [];
     queue.setEmitter((ev) => events.push(ev));
 
     // Enqueue secondary SIMs before master
-    const p1 = queue.enqueue('sim-2', 1, async () => {
-      executionOrder.push('sim-2');
+    const p1 = queue.enqueue('971505110636', 1, async () => {
+      executionOrder.push('971505110636');
     });
-    const p2 = queue.enqueue('sim-3', 1, async () => {
-      executionOrder.push('sim-3');
+    const p2 = queue.enqueue('971563616136', 1, async () => {
+      executionOrder.push('971563616136');
     });
 
     // Neither secondary SIM should have executed yet
     await new Promise((r) => setTimeout(r, 20));
     expect(executionOrder).toEqual([]);
 
-    // Enqueue session-master with Priority 0
-    const pMaster = queue.enqueue(FLEET_MASTER_SESSION_ID, 0, async () => {
-      executionOrder.push(FLEET_MASTER_SESSION_ID);
+    // Enqueue master with Priority 0
+    const pMaster = queue.enqueue(FLEET_MASTER_PHONE_DIGITS, 0, async () => {
+      executionOrder.push(FLEET_MASTER_PHONE_DIGITS);
     });
 
     await Promise.all([pMaster, p1, p2]);
-    expect(executionOrder).toEqual([FLEET_MASTER_SESSION_ID, 'sim-2', 'sim-3']);
+    expect(executionOrder).toEqual([FLEET_MASTER_PHONE_DIGITS, '971505110636', '971563616136']);
     expect(events.some((e) => e.status === 'QUEUED_BEHIND_MASTER')).toBe(true);
-    expect(events.some((e) => e.status === 'LAUNCHING' && e.simId === FLEET_MASTER_SESSION_ID)).toBe(true);
+    expect(events.some((e) => e.status === 'LAUNCHING' && e.phoneDigits === FLEET_MASTER_PHONE_DIGITS)).toBe(true);
   });
 });

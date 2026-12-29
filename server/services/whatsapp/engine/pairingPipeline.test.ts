@@ -22,7 +22,7 @@ describe('WhatsApp Pairing Pipeline', () => {
     const onAttemptReconnect = vi.fn();
 
     wireWhatsAppEngineEvents(client, {
-      clientId: 'sim-02-hunter',
+      clientId: '971503869886',
       getClient: () => client,
       isSessionActive: () => sessionActive,
       isClientAuthenticated: () => clientAuthenticated,
@@ -74,15 +74,15 @@ describe('WhatsApp Pairing Pipeline', () => {
     const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'wa-backup-test-'));
     const sessionPath = path.join(tmpRoot, 'sessions');
     const backupsRoot = path.join(tmpRoot, '.wwebjs_auth_backups');
-    const clientSessionDir = path.join(sessionPath, 'session-sim-02-hunter');
+    const clientSessionDir = path.join(sessionPath, 'session-971503869886');
     fs.mkdirSync(clientSessionDir, { recursive: true });
     fs.writeFileSync(path.join(clientSessionDir, 'creds.json'), '{"me":"971503869886"}', 'utf-8');
 
-    const manifest = persistAuthBackupSnapshot('sim-02-hunter', sessionPath, backupsRoot);
+    const manifest = persistAuthBackupSnapshot('971503869886', sessionPath, backupsRoot);
     expect(manifest).not.toBeNull();
     expect(manifest?.fileCount).toBe(1);
 
-    const verified = verifyAuthBackupSnapshot('sim-02-hunter', backupsRoot);
+    const verified = verifyAuthBackupSnapshot('971503869886', backupsRoot);
     expect(verified.valid).toBe(true);
     expect(verified.manifest?.overallSha256).toBe(manifest?.overallSha256);
 

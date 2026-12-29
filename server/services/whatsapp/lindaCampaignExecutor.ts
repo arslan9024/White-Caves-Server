@@ -102,8 +102,8 @@ export async function executeLindaOutreachHelper(pool: any, input: {
     }
     await fleetRolePolicyService.ensureBootstrapped();
     const ninaFeature: NinaCampaignFeature = input.ninaFeature ?? 'COLD_LEAD_OUTREACH';
-    const isSimPolicyAllowed = (simIdOrPhone: string): boolean =>
-      fleetRolePolicyService.evaluateCampaignDispatchGateSync(simIdOrPhone, ninaFeature, {
+    const isSimPolicyAllowed = (phoneDigitsOrPhone: string): boolean =>
+      fleetRolePolicyService.evaluateCampaignDispatchGateSync(phoneDigitsOrPhone, ninaFeature, {
         enforceFleetPolicy: input.enforceFleetPolicy,
         explicitFeature: Boolean(input.ninaFeature),
       }).allowed;

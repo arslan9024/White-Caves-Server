@@ -1,7 +1,7 @@
 /**
  * simAccountStack.class.ts — LIFO Stack data structure for WhatsApp SIM accounts.
- * Eliminates confusing zero-based `sim-0`/`sim-1` aliases by keying every account
- * by its canonical phone number, with SOVEREIGN_MASTER permanently pinned at the base.
+ * Keys every account by its canonical `phoneDigits`, with SOVEREIGN_MASTER permanently
+ * pinned at the base (index 0 / stackPosition 1).
  * AEG-042 (OOP class slice, <350 lines) | AEG-043-P (masked phone identity)
  */
 

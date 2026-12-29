@@ -66,23 +66,24 @@ export class WhatsAppFleetPersistenceService {
   private async findSessionByKeys(
     client: FleetPersistencePrismaLike,
     sessionId: string,
-    simId: string,
+    phoneDigits: string | null,
   ): Promise<FleetSessionRecord | null> {
     if (typeof client.whatsAppFleetSession.findFirst === 'function') {
-      return client.whatsAppFleetSession.findFirst({ where: { OR: [{ sessionId }, { simId }] } });
+      const orClauses: Array<Record<string, unknown>> = [{ sessionId }];
+      if (phoneDigits) {
+        orClauses.push({ phoneDigits });
+      }
+      return client.whatsAppFleetSession.findFirst({ where: { OR: orClauses } });
     }
     if (typeof client.whatsAppFleetSession.findUnique === 'function') {
-      return (
-        (await client.whatsAppFleetSession.findUnique({ where: { sessionId } })) ??
-        (await client.whatsAppFleetSession.findUnique({ where: { simId } }))
-      );
+      return await client.whatsAppFleetSession.findUnique({ where: { sessionId } });
     }
     return null;
   }
 
   private async upsertSessionSafe(
     client: FleetPersistencePrismaLike,
-    keys: { simId: string; sessionId: string; authDirPath: string },
+    keys: { phoneDigits: string | null; sessionId: string; authDirPath: string },
     updateData: Record<string, unknown>,
     createData: Record<string, unknown>,
   ): Promise<FleetSessionRecord> {
@@ -95,14 +96,14 @@ export class WhatsAppFleetPersistenceService {
           data: cleanUpdate,
         });
 
-      const existing = await this.findSessionByKeys(client, keys.sessionId, keys.simId);
+      const existing = await this.findSessionByKeys(client, keys.sessionId, keys.phoneDigits);
       if (existing) return applyUpdate(existing);
 
       try {
         return await client.whatsAppFleetSession.create({ data: createData });
       } catch (err) {
         if (!isUniqueConstraintError(err)) throw err;
-        const raced = await this.findSessionByKeys(client, keys.sessionId, keys.simId);
+        const raced = await this.findSessionByKeys(client, keys.sessionId, keys.phoneDigits);
         if (!raced) throw err;
         return applyUpdate(raced);
       }
@@ -113,8 +114,8 @@ export class WhatsAppFleetPersistenceService {
     const client = this.getClient();
     if (!client) return null;
     try {
-      const keys = normalizeFleetSessionKeys({ sessionId, simId: sessionId });
-      const record = await this.findSessionByKeys(client, keys.sessionId, keys.simId);
+      const keys = normalizeFleetSessionKeys({ sessionId });
+      const record = await this.findSessionByKeys(client, keys.sessionId, keys.phoneDigits);
       if (!record) return null;
 
       const cacheEntry: HeartbeatCacheEntry = {
@@ -125,7 +126,7 @@ export class WhatsAppFleetPersistenceService {
       this.heartbeatCache.set(keys.sessionId, cacheEntry);
 
       return {
-        simId: record.simId,
+        phoneDigits: record.phoneDigits ?? null,
         sessionId: record.sessionId,
         state: String(record.state),
         authDirPath: record.authDirPath ?? '',
@@ -156,7 +157,7 @@ export class WhatsAppFleetPersistenceService {
         };
         this.heartbeatCache.set(record.sessionId, cacheEntry);
         return {
-          simId: record.simId,
+          phoneDigits: record.phoneDigits ?? null,
           sessionId: record.sessionId,
           state: String(record.state),
           authDirPath: record.authDirPath ?? '',
@@ -183,7 +184,7 @@ export class WhatsAppFleetPersistenceService {
       const targetState = params.state ? mapEngineStatusToSessionState(params.state) : undefined;
       const sanitized = sanitizeEventPayload({
         sessionId: params.sessionId,
-        simId: params.simId,
+        phoneDigits: params.phoneDigits,
         eventType: params.eventType,
         stateAfter: targetState ?? null,
         reason: params.reason,
@@ -191,7 +192,7 @@ export class WhatsAppFleetPersistenceService {
         authDirPath: params.authDirPath,
       });
 
-      const existing = await this.findSessionByKeys(client, sanitized.sessionId, sanitized.simId);
+      const existing = await this.findSessionByKeys(client, sanitized.sessionId, sanitized.phoneDigits);
       const stateBefore = existing ? String(existing.state) : null;
       const stateAfter = targetState ?? (existing ? String(existing.state) : 'DISCONNECTED');
       const now = new Date();
@@ -206,20 +207,20 @@ export class WhatsAppFleetPersistenceService {
         now,
       });
       const createData: Record<string, unknown> = {
-        simId: sanitized.simId,
+        phoneDigits: sanitized.phoneDigits,
         sessionId: sanitized.sessionId,
         authDirPath: sanitized.authDirPath,
         reconnectAttempts: params.reconnectAttempts ?? 0,
         ...updateData,
       };
 
-      const keys = { simId: sanitized.simId, sessionId: sanitized.sessionId, authDirPath: sanitized.authDirPath };
+      const keys = { phoneDigits: sanitized.phoneDigits, sessionId: sanitized.sessionId, authDirPath: sanitized.authDirPath };
       const persisted = await this.upsertSessionSafe(client, keys, updateData, createData);
 
       await client.whatsAppSessionEventLog.create({
         data: {
           sessionId: persisted.sessionId,
-          simId: persisted.simId,
+          phoneDigits: persisted.phoneDigits ?? null,
           eventType: sanitized.eventType,
           stateBefore,
           stateAfter,
@@ -251,30 +252,34 @@ export class WhatsAppFleetPersistenceService {
     try {
       const keys = normalizeFleetSessionKeys({
         sessionId: params.sessionId,
-        simId: params.simId,
+        phoneDigits: params.phoneDigits,
         authDirPath: params.authDirPath,
       });
       const nextState = mapEngineStatusToSessionState(params.state);
       const nowMs = params.nowMs ?? Date.now();
-      const cached = this.heartbeatCache.get(keys.sessionId) ?? this.heartbeatCache.get(keys.simId);
+      const cached =
+        this.heartbeatCache.get(keys.sessionId) ??
+        (keys.phoneDigits ? this.heartbeatCache.get(keys.phoneDigits) : undefined);
 
       if (!shouldRecordHeartbeat({ prevState: cached?.state ?? null, nextState, lastHeartbeatAtMs: cached?.lastHeartbeatAtMs ?? null, nowMs })) {
         return false;
       }
 
-      const existing = await this.findSessionByKeys(client, keys.sessionId, keys.simId);
+      const existing = await this.findSessionByKeys(client, keys.sessionId, keys.phoneDigits);
       const prevState = existing ? String(existing.state) : (cached?.state ?? null);
       const stateChanged = prevState !== null && prevState !== nextState;
       const now = new Date(nowMs);
 
       this.heartbeatCache.set(keys.sessionId, { state: nextState, lastHeartbeatAtMs: nowMs });
-      this.heartbeatCache.set(keys.simId, { state: nextState, lastHeartbeatAtMs: nowMs });
+      if (keys.phoneDigits) {
+        this.heartbeatCache.set(keys.phoneDigits, { state: nextState, lastHeartbeatAtMs: nowMs });
+      }
 
       const persisted = await this.upsertSessionSafe(
         client,
         keys,
         { state: nextState, lastHeartbeatAt: now, ...(keys.authDirPath ? { authDirPath: keys.authDirPath } : {}) },
-        { simId: keys.simId, sessionId: keys.sessionId, state: nextState, authDirPath: keys.authDirPath, lastHeartbeatAt: now, reconnectAttempts: 0 },
+        { phoneDigits: keys.phoneDigits, sessionId: keys.sessionId, state: nextState, authDirPath: keys.authDirPath, lastHeartbeatAt: now, reconnectAttempts: 0 },
       );
 
       this.heartbeatCache.set(persisted.sessionId, { state: nextState, lastHeartbeatAtMs: nowMs });
@@ -283,7 +288,7 @@ export class WhatsAppFleetPersistenceService {
         await client.whatsAppSessionEventLog.create({
           data: {
             sessionId: persisted.sessionId,
-            simId: persisted.simId,
+            phoneDigits: persisted.phoneDigits ?? null,
             eventType: 'HEARTBEAT_TRANSITION',
             stateBefore: prevState,
             stateAfter: nextState,

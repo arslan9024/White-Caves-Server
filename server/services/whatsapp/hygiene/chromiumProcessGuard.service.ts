@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { createLogger } from '../../../utils/logger.js';
+import { isSovereignMasterPhone, maskMsisdnAeg043p } from '../fleet/fleetCanonicalIndex.fp.js';
 import {
   buildSessionLockPaths,
   filterOrphanChromiumPids,
@@ -22,7 +23,7 @@ export interface LockCleanupResult {
  * cleans and verifies lockfile removal (fail-fast if held), and monitors RSS/heap per PID.
  */
 export class ChromiumProcessGuardService {
-  private readonly trackedPids = new Map<number, { simIndex: number; rssLimitMb: number }>();
+  private readonly trackedPids = new Map<number, { phoneDigits: string; rssLimitMb: number }>();
   private watchdogTimer: NodeJS.Timeout | null = null;
 
   public async listWindowsChromiumProcesses(): Promise<ProcessCmdlineEntry[]> {
@@ -89,8 +90,8 @@ export class ChromiumProcessGuardService {
     return { ok: true, terminatedPids, remainingLocks: [] };
   }
 
-  public registerPidForRssWatchdog(pid: number, simIndex: number, rssLimitMb = 1200): void {
-    this.trackedPids.set(pid, { simIndex, rssLimitMb });
+  public registerPidForRssWatchdog(pid: number, phoneDigits: string, rssLimitMb = 1200): void {
+    this.trackedPids.set(pid, { phoneDigits, rssLimitMb });
   }
 
   public unregisterPid(pid: number): void {
@@ -100,13 +101,18 @@ export class ChromiumProcessGuardService {
   public startRssWatchdog(intervalMs = 60_000): void {
     if (this.watchdogTimer) return;
     this.watchdogTimer = setInterval(() => {
-      const sorted = [...this.trackedPids.entries()].sort((a, b) => a[1].simIndex - b[1].simIndex);
+      const sorted = [...this.trackedPids.entries()].sort((a, b) => {
+        const aMaster = isSovereignMasterPhone(a[1].phoneDigits) ? 0 : 1;
+        const bMaster = isSovereignMasterPhone(b[1].phoneDigits) ? 0 : 1;
+        if (aMaster !== bMaster) return aMaster - bMaster;
+        return a[1].phoneDigits.localeCompare(b[1].phoneDigits);
+      });
       for (const [pid, meta] of sorted) {
         try {
           process.kill(pid, 0);
         } catch {
           this.trackedPids.delete(pid);
-          log.warn(`Tracked Chromium PID ${pid} (sim-${meta.simIndex}) exited unexpectedly`);
+          log.warn(`Tracked Chromium PID ${pid} (${maskMsisdnAeg043p(meta.phoneDigits)}) exited unexpectedly`);
         }
       }
     }, intervalMs);

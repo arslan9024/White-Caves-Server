@@ -17,13 +17,13 @@ import { FLEET_MASTER_PHONE_DIGITS } from '../fleet.constants.js';
 
 function makePolicy(overrides: Partial<FleetSimPolicyRecord> = {}): FleetSimPolicyRecord {
   const now = new Date().toISOString();
+  const phoneDigits = overrides.phoneDigits ?? '971501232233';
   return {
-    simIndex: 2,
-    simId: 'sim-2',
-    sessionId: 'session-sim-2',
-    msisdnHash: 'hash-sim-2',
+    phoneDigits,
+    sessionId: `session-${phoneDigits}`,
+    msisdnHash: `hash-${phoneDigits}`,
     maskedMsisdn: '***2233',
-    displayName: 'Test SIM 2',
+    displayName: 'Test SIM 971501232233',
     roleTier: 'HUNTER',
     approvalStatus: 'APPROVED',
     features: {
@@ -63,9 +63,9 @@ describe('M2: Nina Permission Engine (fleetRolePermissions.fp & FleetRolePolicyS
   }
 
   describe('Pure FP Permission Matrix & Sanitization', () => {
-    it('locks sim-0 to all 8 features true and UNDER_REVIEW to all 8 features false', () => {
+    it('locks SOVEREIGN_MASTER to all 8 features true and UNDER_REVIEW to all 8 features false', () => {
       const masterFeatures = sanitizeRoleFeaturesForTier({
-        simIndex: 0,
+        phoneDigits: SOVEREIGN_MASTER_DIGITS,
         roleTier: 'SOVEREIGN_MASTER',
         approvalStatus: 'APPROVED',
         requestedFeatures: { COLD_LEAD_OUTREACH: false, FLEET_ADMIN_OVERRIDE: false },
@@ -75,7 +75,7 @@ describe('M2: Nina Permission Engine (fleetRolePermissions.fp & FleetRolePolicyS
       }
 
       const reviewFeatures = sanitizeRoleFeaturesForTier({
-        simIndex: 11,
+        phoneDigits: '971563616136',
         roleTier: 'MASTER_HELPER',
         approvalStatus: 'UNDER_REVIEW',
         requestedFeatures: { WARM_NURTURE_FOLLOWUP: true, OWNER_CONTACT_UNMASK: true },
@@ -86,9 +86,9 @@ describe('M2: Nina Permission Engine (fleetRolePermissions.fp & FleetRolePolicyS
       }
     });
 
-    it('blocks FLEET_ADMIN_OVERRIDE on non-sim-0 (including SOVEREIGN_MASTER tier) and OWNER_CONTACT_UNMASK on HUNTER', () => {
+    it('blocks FLEET_ADMIN_OVERRIDE on non-master phoneDigits and OWNER_CONTACT_UNMASK on HUNTER', () => {
       const hunter = sanitizeRoleFeaturesForTier({
-        simIndex: 3,
+        phoneDigits: '971501110003',
         roleTier: 'HUNTER',
         approvalStatus: 'APPROVED',
         requestedFeatures: { FLEET_ADMIN_OVERRIDE: true, OWNER_CONTACT_UNMASK: true },
@@ -97,17 +97,17 @@ describe('M2: Nina Permission Engine (fleetRolePermissions.fp & FleetRolePolicyS
       expect(hunter.FLEET_ADMIN_OVERRIDE).toBe(false);
       expect(hunter.OWNER_CONTACT_UNMASK).toBe(false);
 
-      const nonZeroMaster = sanitizeRoleFeaturesForTier({
-        simIndex: 2,
+      const nonMasterTier = sanitizeRoleFeaturesForTier({
+        phoneDigits: '971501110002',
         roleTier: 'SOVEREIGN_MASTER',
         approvalStatus: 'APPROVED',
       });
-      expect(nonZeroMaster.FLEET_ADMIN_OVERRIDE).toBe(false);
+      expect(nonMasterTier.FLEET_ADMIN_OVERRIDE).toBe(false);
     });
 
     it('preserves SERVANT OWNER_CONTACT_UNMASK on unrelated partial updates and requires explicitAdminToggle to enable', () => {
       const withoutExplicitToggle = sanitizeRoleFeaturesForTier({
-        simIndex: 4,
+        phoneDigits: '971501110004',
         roleTier: 'SERVANT',
         approvalStatus: 'APPROVED',
         requestedFeatures: { OWNER_CONTACT_UNMASK: true },
@@ -116,7 +116,7 @@ describe('M2: Nina Permission Engine (fleetRolePermissions.fp & FleetRolePolicyS
       expect(withoutExplicitToggle.OWNER_CONTACT_UNMASK).toBe(false);
 
       const granted = sanitizeRoleFeaturesForTier({
-        simIndex: 4,
+        phoneDigits: '971501110004',
         roleTier: 'SERVANT',
         approvalStatus: 'APPROVED',
         requestedFeatures: { OWNER_CONTACT_UNMASK: true },
@@ -125,7 +125,7 @@ describe('M2: Nina Permission Engine (fleetRolePermissions.fp & FleetRolePolicyS
       expect(granted.OWNER_CONTACT_UNMASK).toBe(true);
 
       const partialPatch = sanitizeRoleFeaturesForTier({
-        simIndex: 4,
+        phoneDigits: '971501110004',
         roleTier: 'SERVANT',
         approvalStatus: 'APPROVED',
         requestedFeatures: { DOCUMENT_COLLECTION: true },
@@ -135,7 +135,7 @@ describe('M2: Nina Permission Engine (fleetRolePermissions.fp & FleetRolePolicyS
       expect(partialPatch.OWNER_CONTACT_UNMASK).toBe(true);
 
       const switchedIntoServant = sanitizeRoleFeaturesForTier({
-        simIndex: 4,
+        phoneDigits: '971501110004',
         roleTier: 'SERVANT',
         approvalStatus: 'APPROVED',
         existingPolicy: { roleTier: 'MASTER_HELPER', features: { ...granted, OWNER_CONTACT_UNMASK: true } },
@@ -143,18 +143,23 @@ describe('M2: Nina Permission Engine (fleetRolePermissions.fp & FleetRolePolicyS
       expect(switchedIntoServant.OWNER_CONTACT_UNMASK).toBe(false);
     });
 
-    it('validates sim-0 locks, UNDER_REVIEW locks, reserved tiers, and forbidden flags', () => {
-      const sim0 = makePolicy({ simIndex: 0, simId: 'sim-0', roleTier: 'SOVEREIGN_MASTER', isLocked: true });
-      expect(validateRoleMutationPolicy(sim0, { roleTier: 'SERVANT' })).toMatchObject({ ok: false, statusCode: 403, code: 'SOVEREIGN_MASTER_LOCKED' });
-      expect(validateRoleMutationPolicy(sim0, { approvalStatus: 'SUSPENDED' })).toMatchObject({ ok: false, statusCode: 403, code: 'SOVEREIGN_MASTER_LOCKED' });
-      expect(validateRoleMutationPolicy(sim0, { features: { COLD_LEAD_OUTREACH: false } })).toMatchObject({ ok: false, statusCode: 403, code: 'SOVEREIGN_MASTER_LOCKED' });
-      expect(validateRoleMutationPolicy(sim0, { deleteRequested: true })).toMatchObject({ ok: false, statusCode: 403, code: 'SOVEREIGN_MASTER_LOCKED' });
+    it('validates SOVEREIGN_MASTER locks, UNDER_REVIEW locks, reserved tiers, and forbidden flags', () => {
+      const master = makePolicy({
+        phoneDigits: SOVEREIGN_MASTER_DIGITS,
+        sessionId: `session-${SOVEREIGN_MASTER_DIGITS}`,
+        roleTier: 'SOVEREIGN_MASTER',
+        isLocked: true,
+      });
+      expect(validateRoleMutationPolicy(master, { roleTier: 'SERVANT' })).toMatchObject({ ok: false, statusCode: 403, code: 'SOVEREIGN_MASTER_LOCKED' });
+      expect(validateRoleMutationPolicy(master, { approvalStatus: 'SUSPENDED' })).toMatchObject({ ok: false, statusCode: 403, code: 'SOVEREIGN_MASTER_LOCKED' });
+      expect(validateRoleMutationPolicy(master, { features: { COLD_LEAD_OUTREACH: false } })).toMatchObject({ ok: false, statusCode: 403, code: 'SOVEREIGN_MASTER_LOCKED' });
+      expect(validateRoleMutationPolicy(master, { deleteRequested: true })).toMatchObject({ ok: false, statusCode: 403, code: 'SOVEREIGN_MASTER_LOCKED' });
 
-      const underReview = makePolicy({ simIndex: 11, approvalStatus: 'UNDER_REVIEW', isLocked: true });
+      const underReview = makePolicy({ phoneDigits: '971563616136', approvalStatus: 'UNDER_REVIEW', isLocked: true });
       expect(validateRoleMutationPolicy(underReview, { approvalStatus: 'APPROVED' })).toMatchObject({ ok: false, statusCode: 409, code: 'SIM_UNDER_REVIEW' });
 
-      const hunter = makePolicy({ simIndex: 2, roleTier: 'HUNTER' });
-      expect(validateRoleMutationPolicy(hunter, { roleTier: 'SOVEREIGN_MASTER' })).toMatchObject({ ok: false, statusCode: 403, code: 'SOVEREIGN_MASTER_RESERVED_FOR_SIM_0' });
+      const hunter = makePolicy({ phoneDigits: '971501110002', roleTier: 'HUNTER' });
+      expect(validateRoleMutationPolicy(hunter, { roleTier: 'SOVEREIGN_MASTER' })).toMatchObject({ ok: false, statusCode: 403, code: 'SOVEREIGN_MASTER_RESERVED' });
       expect(validateRoleMutationPolicy(hunter, { features: { FLEET_ADMIN_OVERRIDE: true } })).toMatchObject({ ok: false, statusCode: 400, code: 'FLEET_ADMIN_OVERRIDE_FORBIDDEN' });
       expect(validateRoleMutationPolicy(hunter, { features: { OWNER_CONTACT_UNMASK: true } })).toMatchObject({ ok: false, statusCode: 400, code: 'HUNTER_OWNER_UNMASK_FORBIDDEN' });
     });
@@ -177,25 +182,26 @@ describe('M2: Nina Permission Engine (fleetRolePermissions.fp & FleetRolePolicyS
       expect(resolveNinaFeatureForCampaign({ sequenceKey: 'LANDLORD_RETENTION_RENEWAL' })).toBe('WARM_NURTURE_FOLLOWUP');
       expect(resolveNinaFeatureForCampaign({ campaignId: 'dh2-part-1', isColdOutreach: true })).toBe('COLD_LEAD_OUTREACH');
 
-      const dto = toFleetSimRoleDTO(makePolicy({ maskedMsisdn: '+971505760056', roleTier: 'HUNTER' }));
-      expect(dto.maskedMsisdn).toBe('***0056');
+      const dto = toFleetSimRoleDTO(makePolicy({ phoneDigits: '971501232233', maskedMsisdn: '+971501232233', roleTier: 'HUNTER' }));
+      expect(dto.phoneDigits).toBe('971501232233');
+      expect(dto.maskedMsisdn).toBe('***2233');
       expect(dto.disabledFeatures).toEqual(['FLEET_ADMIN_OVERRIDE', 'OWNER_CONTACT_UNMASK']);
-      expect(computeDisabledFeaturesForPolicy(0, 'SOVEREIGN_MASTER', 'APPROVED')).toHaveLength(8);
+      expect(computeDisabledFeaturesForPolicy(SOVEREIGN_MASTER_DIGITS, 'SOVEREIGN_MASTER', 'APPROVED')).toHaveLength(8);
     });
   });
 
   describe('FleetRolePolicyService', () => {
-    it('bootstraps sim-0 and 4 system presets without hardcoding ***6136 as UNDER_REVIEW', async () => {
+    it('bootstraps SOVEREIGN_MASTER and 4 system presets cleanly keyed by phoneDigits', async () => {
       const svc = new FleetRolePolicyService();
       svc.setPoolConfigPathForTests(makeTempPoolPath());
       await svc.ensureBootstrapped();
 
       const roles = await svc.listSimRoles();
-      const sim0 = roles.find((r) => r.simIndex === 0);
+      const master = roles.find((r) => r.phoneDigits === SOVEREIGN_MASTER_DIGITS);
       const review = roles.find((r) => r.maskedMsisdn === '***6136');
-      expect(sim0?.roleTier).toBe('SOVEREIGN_MASTER');
-      expect(sim0?.approvalStatus).toBe('APPROVED');
-      expect(sim0?.isLocked).toBe(true);
+      expect(master?.roleTier).toBe('SOVEREIGN_MASTER');
+      expect(master?.approvalStatus).toBe('APPROVED');
+      expect(master?.isLocked).toBe(true);
       expect(review).toBeUndefined();
       expect(UNDER_REVIEW_RESERVED_DIGITS).toHaveLength(0);
       expect(await svc.isSimUnderReview(SOVEREIGN_MASTER_DIGITS)).toBe(false);
@@ -205,25 +211,36 @@ describe('M2: Nina Permission Engine (fleetRolePermissions.fp & FleetRolePolicyS
       expect(presets.every((p) => p.isSystem)).toBe(true);
     });
 
-    it('registers newly paired non-sim-0 as HUNTER/PENDING, blocks outbound until APPROVED, and applies presets', async () => {
+    it('registers newly paired non-master as HUNTER/PENDING, orders Master first, and applies presets', async () => {
       const svc = new FleetRolePolicyService();
-      const poolPath = makeTempPoolPath();
-      svc.setPoolConfigPathForTests(poolPath);
+      svc.resetForTests();
 
-      const paired = await svc.registerPairedSim({ simIndex: 2, rawPhone: '+971501234567', displayName: 'New Line 2' });
+      const paired = await svc.registerPairedSim({ rawPhone: '+971501234567', displayName: 'New Line' });
+      expect(paired.phoneDigits).toBe('971501234567');
+      expect(paired.sessionId).toBe('session-971501234567');
       expect(paired.roleTier).toBe('HUNTER');
       expect(paired.approvalStatus).toBe('PENDING');
       expect(paired.maskedMsisdn).toBe('***4567');
 
-      // Bare MSISDN digits (without leading '+') must resolve cleanly to sim-0 and sim-2
-      expect((await svc.getPolicyBySim(FLEET_MASTER_PHONE_DIGITS))?.simId).toBe('sim-0');
-      expect((await svc.getPolicyBySim('971501234567'))?.simId).toBe('sim-2');
-      await expect(svc.assertCanDispatch(FLEET_MASTER_PHONE_DIGITS, 'COLD_LEAD_OUTREACH')).resolves.toMatchObject({ simId: 'sim-0' });
+      await svc.registerPairedSim({ rawPhone: '+971500001111', displayName: 'Earlier Digits Line' });
+      const listed = await svc.listSimRoles();
+      expect(listed[0]?.phoneDigits).toBe(SOVEREIGN_MASTER_DIGITS);
+      expect(listed[1]?.phoneDigits).toBe('971500001111');
+      expect(listed[2]?.phoneDigits).toBe('971501234567');
+
+      expect((await svc.getPolicyBySim(FLEET_MASTER_PHONE_DIGITS))?.phoneDigits).toBe(FLEET_MASTER_PHONE_DIGITS);
+      expect((await svc.getPolicyBySim('971501234567'))?.phoneDigits).toBe('971501234567');
+      await expect(svc.assertCanDispatch(FLEET_MASTER_PHONE_DIGITS, 'COLD_LEAD_OUTREACH')).resolves.toMatchObject({
+        phoneDigits: FLEET_MASTER_PHONE_DIGITS,
+      });
       await expect(svc.assertCanDispatch('971501234567', 'COLD_LEAD_OUTREACH')).rejects.toThrowError(/APPROVAL_STATUS_BLOCKED:PENDING/);
 
-      await expect(svc.assertCanDispatch('sim-2', 'COLD_LEAD_OUTREACH')).rejects.toThrowError(FleetPolicyError);
-      await expect(svc.assertCanDispatch('sim-99', 'COLD_LEAD_OUTREACH')).rejects.toThrowError(/POLICY_BLOCKED:POLICY_NOT_FOUND/);
-      expect(svc.evaluateCampaignDispatchGateSync('sim-99', 'COLD_LEAD_OUTREACH')).toMatchObject({ allowed: false, reason: 'POLICY_NOT_FOUND' });
+      await expect(svc.assertCanDispatch('971501234567', 'COLD_LEAD_OUTREACH')).rejects.toThrowError(FleetPolicyError);
+      await expect(svc.assertCanDispatch('971509999999', 'COLD_LEAD_OUTREACH')).rejects.toThrowError(/POLICY_BLOCKED:POLICY_NOT_FOUND/);
+      expect(svc.evaluateCampaignDispatchGateSync('971509999999', 'COLD_LEAD_OUTREACH')).toMatchObject({
+        allowed: false,
+        reason: 'POLICY_NOT_FOUND',
+      });
 
       const prevVitest = process.env.VITEST;
       const prevEnv = process.env.NODE_ENV;
@@ -231,7 +248,10 @@ describe('M2: Nina Permission Engine (fleetRolePermissions.fp & FleetRolePolicyS
         delete process.env.VITEST;
         process.env.NODE_ENV = 'production';
         const prodSvc = new FleetRolePolicyService();
-        expect(prodSvc.evaluateCampaignDispatchGateSync('sim-99', 'COLD_LEAD_OUTREACH')).toMatchObject({ allowed: false, reason: 'POLICY_NOT_FOUND' });
+        expect(prodSvc.evaluateCampaignDispatchGateSync('971509999999', 'COLD_LEAD_OUTREACH')).toMatchObject({
+          allowed: false,
+          reason: 'POLICY_NOT_FOUND',
+        });
       } finally {
         if (prevVitest === undefined) delete process.env.VITEST;
         else process.env.VITEST = prevVitest;
@@ -239,8 +259,7 @@ describe('M2: Nina Permission Engine (fleetRolePermissions.fp & FleetRolePolicyS
         else process.env.NODE_ENV = prevEnv;
       }
 
-      // Promote via Staff Servant + Owner Unmask preset & approve
-      const servantPresetRes = await svc.updateSimRole('sim-2', {
+      const servantPresetRes = await svc.updateSimRole('971501234567', {
         presetId: 'staff-servant-owner-unmask',
         approvalStatus: 'APPROVED',
       }, 'admin-1');
@@ -249,17 +268,15 @@ describe('M2: Nina Permission Engine (fleetRolePermissions.fp & FleetRolePolicyS
       expect(servantPresetRes.data?.approvalStatus).toBe('APPROVED');
       expect(servantPresetRes.data?.features.OWNER_CONTACT_UNMASK).toBe(true);
 
-      // Partial patch preserves SERVANT OWNER_CONTACT_UNMASK
-      const partialRes = await svc.updateSimRole('sim-2', { features: { DOCUMENT_COLLECTION: true } }, 'admin-1');
+      const partialRes = await svc.updateSimRole('971501234567', { features: { DOCUMENT_COLLECTION: true } }, 'admin-1');
       expect(partialRes.ok).toBe(true);
       expect(partialRes.data?.features.OWNER_CONTACT_UNMASK).toBe(true);
       expect(partialRes.data?.features.DOCUMENT_COLLECTION).toBe(true);
 
-      // Digest update & removal work on unlocked SIM, rejected on sim-0 and UNDER_REVIEW
-      const digestUpdated = await svc.updateSnapshotDigest('sim-2', 'abc123');
+      const digestUpdated = await svc.updateSnapshotDigest('971501234567', 'abc123');
       expect(digestUpdated?.snapshotSha256).toBe('abc123');
-      expect((await svc.removeUnlockedSimPolicy('sim-0')).statusCode).toBe(403);
-      expect((await svc.removeUnlockedSimPolicy('sim-2')).statusCode).toBe(200);
+      expect((await svc.removeUnlockedSimPolicy(FLEET_MASTER_PHONE_DIGITS)).statusCode).toBe(403);
+      expect((await svc.removeUnlockedSimPolicy('971501234567')).statusCode).toBe(200);
     });
 
     it('creates and deletes custom presets while protecting system presets and enforcing AEG-043-P', async () => {

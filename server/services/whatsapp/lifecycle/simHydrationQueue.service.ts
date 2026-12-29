@@ -1,4 +1,5 @@
-import { FLEET_MASTER_SESSION_ID } from '../fleet.constants.js';
+import { FLEET_MASTER_PHONE_DIGITS } from '../fleet.constants.js';
+import { isSovereignMasterPhone } from '../sessionIdCodec.fp.js';
 // ============================================================================
 // FILE: server/services/whatsapp/lifecycle/simHydrationQueue.service.ts
 // AEGIS V6.0 | Master-First Concurrency-1 SIM Hydration Queue (OOP, AEG-042)
@@ -6,19 +7,19 @@ import { FLEET_MASTER_SESSION_ID } from '../fleet.constants.js';
 
 export const MAX_CONCURRENT_BROWSER_BOOTS = 1;
 export const INTER_SIM_STAGGER_MS = 4_000;
-export const MASTER_SESSION_KEY = FLEET_MASTER_SESSION_ID;
+export const MASTER_SESSION_KEY = FLEET_MASTER_PHONE_DIGITS;
 
 export type SimQueueStage = 'QUEUED_BEHIND_MASTER' | 'LAUNCHING' | 'COMPLETED';
 
 export interface SimQueueTelemetryEvent {
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly position: number;
   readonly totalQueued: number;
   readonly status: SimQueueStage;
 }
 
 export interface QueuedSimTask {
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly priority: 0 | 1;
   readonly run: () => Promise<void>;
   readonly resolve: () => void;
@@ -55,7 +56,7 @@ export class SimHydrationQueueService {
 
   public getQueueSnapshot(): readonly SimQueueTelemetryEvent[] {
     return this.queue.map((task, idx) => ({
-      simId: task.simId,
+      phoneDigits: task.phoneDigits,
       position: idx + 1,
       totalQueued: this.queue.length,
       status: 'QUEUED_BEHIND_MASTER',
@@ -63,22 +64,22 @@ export class SimHydrationQueueService {
   }
 
   public enqueue(
-    simId: string,
+    phoneDigits: string,
     priority: 0 | 1,
     run: () => Promise<void>,
   ): Promise<void> {
     if (this.shuttingDown) {
-      return Promise.reject(new Error(`Queue shutting down; rejected ${simId}`));
+      return Promise.reject(new Error(`Queue shutting down; rejected ${phoneDigits}`));
     }
 
-    const existing = this.queue.find((t) => t.simId === simId && !t.cancelled);
+    const existing = this.queue.find((t) => t.phoneDigits === phoneDigits && !t.cancelled);
     if (existing) {
       return Promise.resolve();
     }
 
     return new Promise<void>((resolve, reject) => {
       const task: QueuedSimTask = {
-        simId,
+        phoneDigits,
         priority,
         run,
         resolve,
@@ -86,7 +87,7 @@ export class SimHydrationQueueService {
         cancelled: false,
       };
 
-      if (priority === 0 || simId === MASTER_SESSION_KEY) {
+      if (priority === 0 || isSovereignMasterPhone(phoneDigits)) {
         this.queue.unshift(task);
       } else {
         this.queue.push(task);
@@ -97,8 +98,8 @@ export class SimHydrationQueueService {
     });
   }
 
-  public cancelQueuedSim(simId: string): boolean {
-    const idx = this.queue.findIndex((t) => t.simId === simId);
+  public cancelQueuedSim(phoneDigits: string): boolean {
+    const idx = this.queue.findIndex((t) => t.phoneDigits === phoneDigits);
     if (idx === -1) return false;
     const [removed] = this.queue.splice(idx, 1);
     if (removed) {
@@ -125,7 +126,7 @@ export class SimHydrationQueueService {
     const total = this.queue.length;
     this.queue.forEach((task, idx) => {
       this.emitter?.({
-        simId: task.simId,
+        phoneDigits: task.phoneDigits,
         position: idx + 1,
         totalQueued: total,
         status: 'QUEUED_BEHIND_MASTER',
@@ -141,7 +142,7 @@ export class SimHydrationQueueService {
     const next = this.queue[0];
     if (!next) return;
 
-    // Priority 1 secondary SIMs must wait until session-master has hydrated
+    // Priority 1 secondary SIMs must wait until Master has hydrated
     if (next.priority === 1 && !this.masterHydrated) {
       this.emitPositions();
       return;
@@ -150,7 +151,7 @@ export class SimHydrationQueueService {
     this.queue.shift();
     this.activeTask = next;
     this.emitter?.({
-      simId: next.simId,
+      phoneDigits: next.phoneDigits,
       position: 0,
       totalQueued: this.queue.length,
       status: 'LAUNCHING',
@@ -158,18 +159,18 @@ export class SimHydrationQueueService {
 
     try {
       await next.run();
-      if (next.priority === 0 || next.simId === MASTER_SESSION_KEY) {
+      if (next.priority === 0 || isSovereignMasterPhone(next.phoneDigits)) {
         this.masterHydrated = true;
       }
       this.emitter?.({
-        simId: next.simId,
+        phoneDigits: next.phoneDigits,
         position: 0,
         totalQueued: this.queue.length,
         status: 'COMPLETED',
       });
       next.resolve();
     } catch (err) {
-      if (next.priority === 0 || next.simId === MASTER_SESSION_KEY) {
+      if (next.priority === 0 || isSovereignMasterPhone(next.phoneDigits)) {
         this.masterHydrated = true;
       }
       next.reject(err);

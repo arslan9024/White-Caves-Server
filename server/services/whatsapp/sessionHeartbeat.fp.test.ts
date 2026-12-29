@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
 import { FLEET_MASTER_PHONE_DIGITS } from './fleet.constants.js';
+import {
   evaluateHeartbeatEscalation,
   probeFleetHeartbeatsBounded,
   probeSimHeartbeat,
@@ -12,16 +12,16 @@ describe('sessionHeartbeat.fp', () => {
     const res = await probeSimHeartbeat('971505110636', hung, 40);
     expect(res.ok).toBe(false);
     expect(res.timedOut).toBe(true);
-    expect(res.simId).toBe('***0636');
+    expect(res.phoneDigits).toBe('***0636');
   });
 
   it('probes fleet heartbeats with bounded concurrency without stalling healthy SIMs', async () => {
     const results = await probeFleetHeartbeatsBounded(
       [
-        { simId: '971505110636', getState: () => new Promise<string | null>(() => {}) },
-        { simId: '971559156636', getState: async () => 'CONNECTED' },
-        { simId: '971589969886', getState: async () => 'CONNECTED' },
-        { simId: FLEET_MASTER_PHONE_DIGITS, getState: async () => 'OPENING' },
+        { phoneDigits: '971505110636', getState: () => new Promise<string | null>(() => {}) },
+        { phoneDigits: '971559156636', getState: async () => 'CONNECTED' },
+        { phoneDigits: '971589969886', getState: async () => 'CONNECTED' },
+        { phoneDigits: FLEET_MASTER_PHONE_DIGITS, getState: async () => 'OPENING' },
       ],
       3,
       40,

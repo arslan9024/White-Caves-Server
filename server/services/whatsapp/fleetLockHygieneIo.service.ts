@@ -1,11 +1,15 @@
 /**
- * fleetLockHygiene.fp.ts — Pure functional helpers for WhatsApp fleet lock cleanup,
- * Master-First SIM sorting, and AEG-043-P SIM phone masking.
+ * fleetLockHygieneIo.service.ts — Pure functional helpers for WhatsApp fleet lock cleanup,
+ * Master-First sorting, and AEG-043-P phone masking.
  * AEG-042 (<350 lines) | AEG-046 (pure *.fp.ts) | AEG-043-P (masked IDs)
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { maskSimPhone } from './masterRecoveryErrors.fp.js';
+import { FLEET_MASTER_PHONE_DIGITS } from './fleet.constants.js';
+
+export { maskSimPhone };
 
 export const CHROMIUM_SINGLETON_LOCKS = [
   'SingletonLock',
@@ -18,44 +22,40 @@ export const CHROMIUM_SINGLETON_LOCKS = [
 export const PRIMARY_MASTER_DIGITS = FLEET_MASTER_PHONE_DIGITS;
 
 export interface CleanLocksResult {
-  simId: string;
-  maskedSimId: string;
+  phoneDigits: string;
+  maskedPhone: string;
   sessionDir: string;
   removed: string[];
   errors: string[];
 }
 
 export interface FleetSimSortable {
-  simId?: string;
+  phoneDigits?: string;
   phoneNumber?: string;
   isPrimaryMaster?: boolean;
   role?: string;
 }
 
-import { maskSimPhone } from './masterRecoveryErrors.fp.js';
-import { FLEET_MASTER_PHONE_DIGITS } from './fleet.constants.js';
-export { maskSimPhone };
-
 /**
- * Resolves the LocalAuth session directory for a SIM ID.
+ * Resolves the LocalAuth session directory for a canonical `phoneDigits` identifier.
  */
-export function resolveSimSessionDir(authDir: string, simId: string): string {
-  const safeId = simId.replace(/[^a-zA-Z0-9_-]/g, '');
+export function resolveSimSessionDir(authDir: string, phoneDigits: string): string {
+  const safeId = phoneDigits.replace(/[^a-zA-Z0-9_-]/g, '');
   return path.join(authDir, `session-${safeId}`);
 }
 
 /**
  * Removes stale Chromium `SingletonLock`, `SingletonCookie`, `SingletonSocket`,
- * and `LOCK` files from `<authDir>/session-<simId>` prior to client launch.
+ * and `LOCK` files from `<authDir>/session-<phoneDigits>` prior to client launch.
  */
-export function cleanStaleChromiumLocks(authDir: string, simId: string): CleanLocksResult {
-  const sessionDir = resolveSimSessionDir(authDir, simId);
-  const maskedSimId = maskSimPhone(simId);
+export function cleanStaleChromiumLocks(authDir: string, phoneDigits: string): CleanLocksResult {
+  const sessionDir = resolveSimSessionDir(authDir, phoneDigits);
+  const maskedPhone = maskSimPhone(phoneDigits);
   const removed: string[] = [];
   const errors: string[] = [];
 
   if (!sessionDir || !fs.existsSync(sessionDir)) {
-    return { simId, maskedSimId, sessionDir, removed, errors };
+    return { phoneDigits, maskedPhone, sessionDir, removed, errors };
   }
 
   const candidateDirs = [sessionDir, path.join(sessionDir, 'Default')];
@@ -76,25 +76,26 @@ export function cleanStaleChromiumLocks(authDir: string, simId: string): CleanLo
     }
   }
 
-  return { simId, maskedSimId, sessionDir, removed, errors };
+  return { phoneDigits, maskedPhone, sessionDir, removed, errors };
 }
 
-function isMasterSim(sim: FleetSimSortable): boolean {
+function isMasterLine(sim: FleetSimSortable): boolean {
   if (sim.isPrimaryMaster === true) return true;
   if (sim.role?.toUpperCase() === 'MASTER') return true;
-  const digits = (sim.phoneNumber ?? sim.simId ?? '').replace(/\D/g, '');
+  const digits = (sim.phoneNumber ?? sim.phoneDigits ?? '').replace(/\D/g, '');
   return digits === PRIMARY_MASTER_DIGITS;
 }
 
 /**
- * Sorts fleet SIMs so the Primary Master SIM always boots first,
- * followed by remaining SIMs in deterministic order.
+ * Sorts fleet lines so the Primary Master always boots first,
+ * followed by remaining lines in deterministic `phoneDigits` order.
  */
 export function sortFleetSimsMasterFirst<T extends FleetSimSortable>(sims: readonly T[]): T[] {
   return [...sims].sort((a, b) => {
-    const aMaster = isMasterSim(a) ? 0 : 1;
-    const bMaster = isMasterSim(b) ? 0 : 1;
-    return aMaster - bMaster;
+    const aMaster = isMasterLine(a) ? 0 : 1;
+    const bMaster = isMasterLine(b) ? 0 : 1;
+    if (aMaster !== bMaster) return aMaster - bMaster;
+    return (a.phoneDigits ?? '').localeCompare(b.phoneDigits ?? '');
   });
 }
 
@@ -106,11 +107,11 @@ export interface ChromeProcessEntry {
 export const DEFAULT_LOCK_BACKOFF_BASE_MS = 150;
 export const DEFAULT_LOCK_BACKOFF_MAX_MS = 2_400;
 
-export function isScopedWhatsAppChromeProcess(commandLine: string, simId?: string): boolean {
+export function isScopedWhatsAppChromeProcess(commandLine: string, phoneDigits?: string): boolean {
   if (!commandLine) return false;
   const normalized = commandLine.toLowerCase();
-  if (simId) {
-    const safeId = simId.replace(/[^a-zA-Z0-9_-]/g, '').toLowerCase();
+  if (phoneDigits) {
+    const safeId = phoneDigits.replace(/[^a-zA-Z0-9_-]/g, '').toLowerCase();
     if (!safeId) return false;
     return normalized.includes(`session-${safeId}`);
   }
@@ -119,14 +120,14 @@ export function isScopedWhatsAppChromeProcess(commandLine: string, simId?: strin
 
 export function filterScopedChromiumPids(
   processes: readonly ChromeProcessEntry[],
-  simId?: string
+  phoneDigits?: string
 ): number[] {
   const pids: number[] = [];
   for (const proc of processes) {
     if (
       Number.isInteger(proc.pid) &&
       proc.pid > 0 &&
-      isScopedWhatsAppChromeProcess(proc.commandLine, simId)
+      isScopedWhatsAppChromeProcess(proc.commandLine, phoneDigits)
     ) {
       pids.push(proc.pid);
     }
@@ -158,14 +159,14 @@ export interface ProcessCommandEntry {
 
 export function matchScopedChromePids(
   processes: readonly ProcessCommandEntry[],
-  simId?: string,
+  phoneDigits?: string,
 ): number[] {
-  const scopeToken = simId ? `session-${simId}` : '.wwebjs_auth';
+  const scopeToken = phoneDigits ? `session-${phoneDigits}` : '.wwebjs_auth';
   const pids: number[] = [];
   for (const proc of processes) {
     const cmd = proc.commandLine || '';
     if (!/chrome(\.exe)?|chromium/i.test(cmd)) continue;
-    if (cmd.includes('.wwebjs_auth') && (!simId || cmd.includes(scopeToken))) {
+    if (cmd.includes('.wwebjs_auth') && (!phoneDigits || cmd.includes(scopeToken))) {
       pids.push(proc.pid);
     }
   }

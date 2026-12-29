@@ -52,9 +52,9 @@ export class FleetTelemetryBroadcaster {
   private readonly pairingGenerations = new Map<string, number>();
   private lastSnapshot: FleetHealthSnapshot | null = null;
 
-  public nextPairingGeneration(simId: string): number {
-    const next = (this.pairingGenerations.get(simId) ?? 0) + 1;
-    this.pairingGenerations.set(simId, next);
+  public nextPairingGeneration(phoneDigits: string): number {
+    const next = (this.pairingGenerations.get(phoneDigits) ?? 0) + 1;
+    this.pairingGenerations.set(phoneDigits, next);
     return next;
   }
 
@@ -92,13 +92,13 @@ export class FleetTelemetryBroadcaster {
    * Emits a structured `whatsapp:session:recovery` event with monotonic pairingGeneration.
    */
   public emitSessionRecovery(params: {
-    simId: string;
+    phoneDigits: string;
     tier: RecoveryTierEvent;
     detail?: string;
   }): void {
-    const pairingGeneration = this.nextPairingGeneration(params.simId);
+    const pairingGeneration = this.nextPairingGeneration(params.phoneDigits);
     const event = buildSessionRecoveryEvent({
-      simId: params.simId,
+      phoneDigits: params.phoneDigits,
       tier: params.tier,
       pairingGeneration,
       detail: params.detail,
@@ -112,19 +112,17 @@ export class FleetTelemetryBroadcaster {
    */
   public emitFleetRoleUpdate(role: FleetSimRoleDTO): {
     readonly sim: FleetSimRoleDTO;
-    readonly simIndex: number;
-    readonly simId: string;
+    readonly phoneDigits: string;
     readonly maskedMsisdn: string;
     readonly updatedAt: string;
   } {
     const safeRole: FleetSimRoleDTO = {
       ...role,
-      maskedMsisdn: maskMsisdnAeg043p(role.maskedMsisdn),
+      maskedMsisdn: maskMsisdnAeg043p(role.maskedMsisdn || role.phoneDigits),
     };
     const payload = {
       sim: safeRole,
-      simIndex: safeRole.simIndex,
-      simId: safeRole.simId,
+      phoneDigits: safeRole.phoneDigits,
       maskedMsisdn: safeRole.maskedMsisdn,
       updatedAt: safeRole.updatedAt,
     };

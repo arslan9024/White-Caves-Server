@@ -9,6 +9,7 @@ import { createLogger } from '../../utils/logger.js';
 import {
   buildOffHoursQueuedReply,
   enqueueOffHoursReplyPure,
+  maskRecipientPhone,
   partitionDueOffHoursReplies,
   type BuildOffHoursReplyInput,
   type QueuedOffHoursReply,
@@ -28,7 +29,7 @@ export class OffHoursInboundQueueService {
     this.queue = res.queue;
     if (res.added) {
       log.info(
-        `Queued off-hours reply for ${item.maskedRecipient} on ${item.simId} -> scheduled ${item.scheduledForIso} (${item.reason})`,
+        `Queued off-hours reply for ${item.maskedRecipient} on ${maskRecipientPhone(item.phoneDigits)} -> scheduled ${item.scheduledForIso} (${item.reason})`,
       );
     }
     return { item, added: res.added };

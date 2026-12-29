@@ -162,13 +162,16 @@ export class NinaLandlordCampaignService {
    */
   public requeueInFlightLeadsForRecoveringSim(
     drafts: LandlordCampaignDraft[],
-    recoveringSimId: string
+    recoveringPhoneDigits: string
   ): { requeuedCount: number; drafts: LandlordCampaignDraft[]; isRecovering: boolean } {
-    const isRecovering = sessionRecoveryService.isSessionRecovering(recoveringSimId);
+    const normalizedTarget = recoveringPhoneDigits.replace(/\D/g, '');
+    const isRecovering = sessionRecoveryService.isSessionRecovering(recoveringPhoneDigits);
     let requeuedCount = 0;
     const updated = drafts.map((draft) => {
       const matchesSim =
-        draft.senderAccountId === recoveringSimId || draft.senderAccountPhone === recoveringSimId;
+        draft.senderAccountId === recoveringPhoneDigits ||
+        draft.senderAccountPhone === recoveringPhoneDigits ||
+        (normalizedTarget.length > 0 && draft.senderAccountPhone.replace(/\D/g, '') === normalizedTarget);
       if (!matchesSim) return draft;
       requeuedCount += 1;
       return {

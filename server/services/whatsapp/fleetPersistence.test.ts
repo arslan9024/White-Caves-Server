@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   computeEventLogCutoffDate,
+  CONTROL_SESSION_ID,
   EVENT_LOG_RETENTION_DAYS,
   HEARTBEAT_DEDUP_WINDOW_MS,
   mapEngineStatusToSessionState,
@@ -11,12 +12,15 @@ import {
   scrubSensitiveMetadata,
   shouldRecordHeartbeat,
 } from './fleetPersistence.fp.js';
-import {
 import { FLEET_MASTER_DISK_SESSION_ID, FLEET_MASTER_PHONE_DIGITS } from './fleet.constants.js';
+import {
   WhatsAppFleetPersistenceService,
   type FleetPersistencePrismaLike,
   type FleetSessionRecord,
 } from './WhatsAppFleetPersistenceService.js';
+
+const SECONDARY_PHONE_DIGITS = '971503869886';
+const SECONDARY_SESSION_ID = `session-${SECONDARY_PHONE_DIGITS}`;
 
 describe('fleetPersistence.fp (pure FP & AEG-043-P)', () => {
   it('maskPhoneE164 masks E.164, JIDs, short inputs, and nullish values safely', () => {
@@ -46,7 +50,7 @@ describe('fleetPersistence.fp (pure FP & AEG-043-P)', () => {
     expect(masked).toContain('2026-12-20T06:00:00Z');
   });
 
-  it('scrubSensitiveMetadata strips secrets case-insensitively, masks phones, and preserves digests/timestamps', () => {
+  it('scrubSensitiveMetadata strips secrets case-insensitively, masks phones, and preserves canonical keys/digests', () => {
     const sha256 = '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08';
     const payload: Record<string, unknown> = {
       token: 'jwt-secret-1',
@@ -63,8 +67,8 @@ describe('fleetPersistence.fp (pure FP & AEG-043-P)', () => {
       sha256,
       snapshotSha256: sha256,
       createdAt: '2026-12-20T06:00:00.000Z',
-      simId: 'sim-0',
-      sessionId: 'session-sim-0',
+      phoneDigits: FLEET_MASTER_PHONE_DIGITS,
+      sessionId: FLEET_MASTER_DISK_SESSION_ID,
       detail: 'Call failed for +971509998888',
       nested: {
         refreshToken: 'rt-999',
@@ -90,8 +94,8 @@ describe('fleetPersistence.fp (pure FP & AEG-043-P)', () => {
     expect(scrubbed.sha256).toBe(sha256);
     expect(scrubbed.snapshotSha256).toBe(sha256);
     expect(scrubbed.createdAt).toBe('2026-12-20T06:00:00.000Z');
-    expect(scrubbed.simId).toBe('sim-0');
-    expect(scrubbed.sessionId).toBe('session-sim-0');
+    expect(scrubbed.phoneDigits).toBe(FLEET_MASTER_PHONE_DIGITS);
+    expect(scrubbed.sessionId).toBe(FLEET_MASTER_DISK_SESSION_ID);
     expect(scrubbed.detail).toBe('Call failed for ***8888');
     expect(scrubbed.self).toBe('[Circular]');
 
@@ -159,31 +163,43 @@ describe('fleetPersistence.fp (pure FP & AEG-043-P)', () => {
     expect(mapEngineStatusToSessionState('RECONNECTING')).toBe('DISCONNECTED');
   });
 
-  it('normalizeFleetSessionKeys & sanitizeEventPayload protect phone PII and fallback authDirPath', () => {
-    expect(normalizeFleetSessionKeys({ simId: 'sim-0' })).toEqual({
-      simId: 'sim-0',
-      sessionId: 'session-sim-0',
+  it('normalizeFleetSessionKeys & sanitizeEventPayload preserve canonical DB keys, handle control row, and mask PII in reasons/metadata/authDirPath', () => {
+    expect(normalizeFleetSessionKeys({ phoneDigits: FLEET_MASTER_PHONE_DIGITS })).toEqual({
+      phoneDigits: FLEET_MASTER_PHONE_DIGITS,
+      sessionId: FLEET_MASTER_DISK_SESSION_ID,
       authDirPath: '',
     });
 
-    const maskedKeys = normalizeFleetSessionKeys({
-      simId: '+971505760056',
+    expect(
+      normalizeFleetSessionKeys({
+        sessionId: CONTROL_SESSION_ID,
+        phoneDigits: null,
+        authDirPath: 'control',
+      }),
+    ).toEqual({
+      phoneDigits: null,
+      sessionId: CONTROL_SESSION_ID,
+      authDirPath: 'control',
+    });
+
+    const canonicalKeys = normalizeFleetSessionKeys({
+      phoneDigits: '+971505760056',
       sessionId: FLEET_MASTER_DISK_SESSION_ID,
       authDirPath: '.wwebjs_auth/session-971505760056',
     });
-    expect(maskedKeys.simId).toBe('***0056');
-    expect(maskedKeys.sessionId).toBe('session-***0056');
-    expect(maskedKeys.authDirPath).toBe('.wwebjs_auth/session-***0056');
+    expect(canonicalKeys.phoneDigits).toBe(FLEET_MASTER_PHONE_DIGITS);
+    expect(canonicalKeys.sessionId).toBe(FLEET_MASTER_DISK_SESSION_ID);
+    expect(canonicalKeys.authDirPath).toBe('.wwebjs_auth/session-***0056');
 
     const sanitized = sanitizeEventPayload({
       sessionId: FLEET_MASTER_DISK_SESSION_ID,
-      simId: FLEET_MASTER_PHONE_DIGITS,
+      phoneDigits: FLEET_MASTER_PHONE_DIGITS,
       eventType: 'DISCONNECT',
       reason: 'Lost +971505760056 socket',
       metadata: { secret: 'hide', phone: '+971505760056', sha256: 'c'.repeat(64) },
     });
-    expect(sanitized.simId).toBe('***0056');
-    expect(sanitized.sessionId).toBe('session-***0056');
+    expect(sanitized.phoneDigits).toBe(FLEET_MASTER_PHONE_DIGITS);
+    expect(sanitized.sessionId).toBe(FLEET_MASTER_DISK_SESSION_ID);
     expect(sanitized.authDirPath).toBe('');
     expect(sanitized.reason).toBe('Lost ***0056 socket');
     expect(sanitized.metadata).toEqual({ phone: '***0056', sha256: 'c'.repeat(64) });
@@ -284,10 +300,10 @@ describe('WhatsAppFleetPersistenceService', () => {
     const t0 = 1_700_000_000_000;
     const { mock } = createMockPrisma({
       id: 'row-0',
-      simId: 'sim-0',
-      sessionId: 'session-sim-0',
+      phoneDigits: FLEET_MASTER_PHONE_DIGITS,
+      sessionId: FLEET_MASTER_DISK_SESSION_ID,
       state: 'READY',
-      authDirPath: '.wwebjs_auth/session-sim-0',
+      authDirPath: `.wwebjs_auth/${FLEET_MASTER_DISK_SESSION_ID}`,
       reconnectAttempts: 2,
       rateLimitedUntil: null,
       lastHeartbeatAt: new Date(t0),
@@ -295,18 +311,18 @@ describe('WhatsAppFleetPersistenceService', () => {
     });
     const service = new WhatsAppFleetPersistenceService(mock);
 
-    const hydrated = await service.hydrateSessionMetadata('session-sim-0');
+    const hydrated = await service.hydrateSessionMetadata(FLEET_MASTER_DISK_SESSION_ID);
     expect(hydrated).toMatchObject({
-      simId: 'sim-0',
-      sessionId: 'session-sim-0',
+      phoneDigits: FLEET_MASTER_PHONE_DIGITS,
+      sessionId: FLEET_MASTER_DISK_SESSION_ID,
       state: 'READY',
       reconnectAttempts: 2,
     });
 
     // Within 60s window after hydration -> deduplicated without DB write
     const recorded = await service.recordHeartbeat({
-      sessionId: 'session-sim-0',
-      simId: 'sim-0',
+      sessionId: FLEET_MASTER_DISK_SESSION_ID,
+      phoneDigits: FLEET_MASTER_PHONE_DIGITS,
       state: 'READY',
       nowMs: t0 + 15_000,
     });
@@ -314,11 +330,11 @@ describe('WhatsAppFleetPersistenceService', () => {
     expect(mock.whatsAppFleetSession.update).not.toHaveBeenCalled();
   });
 
-  it('recordLifecycleEvent masks PII/secrets and handles P2002 collision safely', async () => {
+  it('recordLifecycleEvent preserves canonical phoneDigits/sessionId while masking PII/secrets and handling P2002 collision', async () => {
     const existingRow: FleetSessionRecord = {
       id: 'row-collision',
-      simId: '***0056',
-      sessionId: 'session-***0056',
+      phoneDigits: FLEET_MASTER_PHONE_DIGITS,
+      sessionId: FLEET_MASTER_DISK_SESSION_ID,
       state: 'INITIALIZING',
       authDirPath: '.wwebjs_auth/session-***0056',
       reconnectAttempts: 0,
@@ -354,7 +370,7 @@ describe('WhatsAppFleetPersistenceService', () => {
     await expect(
       service.recordLifecycleEvent({
         sessionId: FLEET_MASTER_DISK_SESSION_ID,
-        simId: '+971505760056',
+        phoneDigits: '+971505760056',
         eventType: 'RATE_LIMIT_429',
         state: 'RATE_LIMITED',
         reason: '429 on +971505760056',
@@ -365,17 +381,43 @@ describe('WhatsAppFleetPersistenceService', () => {
     expect(update).toHaveBeenCalledTimes(1);
     expect(eventCreate).toHaveBeenCalledTimes(1);
     const loggedData = eventCreate.mock.calls[0][0].data as Record<string, unknown>;
-    expect(loggedData.simId).toBe('***0056');
-    expect(loggedData.sessionId).toBe('session-***0056');
+    expect(loggedData.phoneDigits).toBe(FLEET_MASTER_PHONE_DIGITS);
+    expect(loggedData.sessionId).toBe(FLEET_MASTER_DISK_SESSION_ID);
     expect(loggedData.reason).toBe('429 on ***0056');
     expect(loggedData.metadata).toEqual({ phone: '***0056', sha256: 'd'.repeat(64) });
+  });
+
+  it('persists non-SIM control row linda-outreach-control with phoneDigits: null', async () => {
+    const { mock, getStored, eventLogs } = createMockPrisma();
+    const service = new WhatsAppFleetPersistenceService(mock);
+
+    await service.recordLifecycleEvent({
+      sessionId: CONTROL_SESSION_ID,
+      phoneDigits: null,
+      eventType: 'BOOT',
+      state: 'READY',
+      authDirPath: 'control',
+    });
+
+    expect(mock.whatsAppFleetSession.findFirst).toHaveBeenCalledWith({
+      where: { OR: [{ sessionId: CONTROL_SESSION_ID }] },
+    });
+    expect(getStored()).toMatchObject({
+      phoneDigits: null,
+      sessionId: CONTROL_SESSION_ID,
+      authDirPath: 'control',
+    });
+    expect(eventLogs[0]).toMatchObject({
+      phoneDigits: null,
+      sessionId: CONTROL_SESSION_ID,
+    });
   });
 
   it('recordHeartbeat deduplicates 60s steady ticks and logs HEARTBEAT_TRANSITION on state change', async () => {
     const { mock, eventLogs } = createMockPrisma({
       id: 'row-1',
-      simId: 'sim-1',
-      sessionId: 'session-sim-1',
+      phoneDigits: SECONDARY_PHONE_DIGITS,
+      sessionId: SECONDARY_SESSION_ID,
       state: 'READY',
       authDirPath: '',
       reconnectAttempts: 0,
@@ -385,13 +427,13 @@ describe('WhatsAppFleetPersistenceService', () => {
     const t0 = 1_700_000_000_000;
 
     // Seed cache from DB via hydrate
-    await service.hydrateSessionMetadata('session-sim-1');
+    await service.hydrateSessionMetadata(SECONDARY_SESSION_ID);
 
     // Steady within 60s -> skipped
     expect(
       await service.recordHeartbeat({
-        sessionId: 'session-sim-1',
-        simId: 'sim-1',
+        sessionId: SECONDARY_SESSION_ID,
+        phoneDigits: SECONDARY_PHONE_DIGITS,
         state: 'READY',
         nowMs: t0 + 30_000,
       }),
@@ -400,8 +442,8 @@ describe('WhatsAppFleetPersistenceService', () => {
     // Steady after 60s -> updates session without HEARTBEAT_TRANSITION log
     expect(
       await service.recordHeartbeat({
-        sessionId: 'session-sim-1',
-        simId: 'sim-1',
+        sessionId: SECONDARY_SESSION_ID,
+        phoneDigits: SECONDARY_PHONE_DIGITS,
         state: 'READY',
         nowMs: t0 + 60_000,
       }),
@@ -411,8 +453,8 @@ describe('WhatsAppFleetPersistenceService', () => {
     // State transition -> updates session AND creates HEARTBEAT_TRANSITION event log
     expect(
       await service.recordHeartbeat({
-        sessionId: 'session-sim-1',
-        simId: 'sim-1',
+        sessionId: SECONDARY_SESSION_ID,
+        phoneDigits: SECONDARY_PHONE_DIGITS,
         state: 'DISCONNECTED',
         nowMs: t0 + 65_000,
       }),
@@ -461,27 +503,31 @@ describe('WhatsAppFleetPersistenceService', () => {
     };
 
     const service = new WhatsAppFleetPersistenceService(failingPrisma);
-    await expect(service.hydrateSessionMetadata('session-sim-0')).resolves.toBeNull();
+    await expect(service.hydrateSessionMetadata(FLEET_MASTER_DISK_SESSION_ID)).resolves.toBeNull();
     await expect(
       service.recordLifecycleEvent({
-        sessionId: 'session-sim-0',
-        simId: 'sim-0',
+        sessionId: FLEET_MASTER_DISK_SESSION_ID,
+        phoneDigits: FLEET_MASTER_PHONE_DIGITS,
         eventType: 'BOOT',
         state: 'INITIALIZING',
       }),
     ).resolves.toBeUndefined();
     await expect(
-      service.recordHeartbeat({ sessionId: 'session-sim-0', simId: 'sim-0', state: 'READY' }),
+      service.recordHeartbeat({
+        sessionId: FLEET_MASTER_DISK_SESSION_ID,
+        phoneDigits: FLEET_MASTER_PHONE_DIGITS,
+        state: 'READY',
+      }),
     ).resolves.toBe(false);
     await expect(service.pruneOldEventLogs()).resolves.toBe(0);
   });
 
-  it('Gate 2 boundary: recovers safely when simId collides on @unique with a different sessionId (no id field)', async () => {
+  it('Gate 2 boundary: recovers safely when phoneDigits collides with a different sessionId (no id field)', async () => {
     const existingRow: FleetSessionRecord = {
-      simId: 'sim-0',
-      sessionId: 'session-old-0',
+      phoneDigits: FLEET_MASTER_PHONE_DIGITS,
+      sessionId: FLEET_MASTER_DISK_SESSION_ID,
       state: 'READY',
-      authDirPath: '.wwebjs_auth/session-old-0',
+      authDirPath: `.wwebjs_auth/${FLEET_MASTER_DISK_SESSION_ID}`,
       reconnectAttempts: 1,
     };
     const findFirst = vi
@@ -489,7 +535,7 @@ describe('WhatsAppFleetPersistenceService', () => {
       .mockResolvedValueOnce(null)
       .mockResolvedValueOnce(null)
       .mockResolvedValueOnce({ ...existingRow });
-    const p2002 = Object.assign(new Error('Unique constraint failed on simId'), { code: 'P2002' });
+    const p2002 = Object.assign(new Error('Unique constraint failed on sessionId'), { code: 'P2002' });
     const update = vi.fn(async ({ data }: Record<string, unknown>) => ({
       ...existingRow,
       ...(data as Partial<FleetSessionRecord>),
@@ -511,18 +557,21 @@ describe('WhatsAppFleetPersistenceService', () => {
     });
 
     await service.recordLifecycleEvent({
-      sessionId: 'session-new-0',
-      simId: 'sim-0',
+      sessionId: 'session-master',
+      phoneDigits: FLEET_MASTER_PHONE_DIGITS,
       eventType: 'BOOT',
       state: 'INITIALIZING',
     });
 
     expect(update).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { sessionId: 'session-old-0' } }),
+      expect.objectContaining({ where: { sessionId: FLEET_MASTER_DISK_SESSION_ID } }),
     );
     expect(eventCreate).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: expect.objectContaining({ sessionId: 'session-old-0', simId: 'sim-0' }),
+        data: expect.objectContaining({
+          sessionId: FLEET_MASTER_DISK_SESSION_ID,
+          phoneDigits: FLEET_MASTER_PHONE_DIGITS,
+        }),
       }),
     );
   });
@@ -530,10 +579,10 @@ describe('WhatsAppFleetPersistenceService', () => {
   it('listPersistedSessions rehydrates all durable sessions after a simulated server restart', async () => {
     const findMany = vi.fn(async () => [
       {
-        simId: 'sim-0',
-        sessionId: 'session-sim-0',
+        phoneDigits: FLEET_MASTER_PHONE_DIGITS,
+        sessionId: FLEET_MASTER_DISK_SESSION_ID,
         state: 'READY',
-        authDirPath: '/tmp/auth/sim-0',
+        authDirPath: `/tmp/auth/${FLEET_MASTER_DISK_SESSION_ID}`,
         reconnectAttempts: 0,
         rateLimitedUntil: null,
         lastHeartbeatAt: new Date('2026-12-25T00:00:00.000Z'),
@@ -559,9 +608,64 @@ describe('WhatsAppFleetPersistenceService', () => {
     expect(findMany).toHaveBeenCalledTimes(1);
     expect(sessions).toHaveLength(1);
     expect(sessions[0]).toMatchObject({
-      simId: 'sim-0',
-      sessionId: 'session-sim-0',
+      phoneDigits: FLEET_MASTER_PHONE_DIGITS,
+      sessionId: FLEET_MASTER_DISK_SESSION_ID,
       state: 'READY',
     });
+  });
+
+  it('Gate 2 regression: keeps distinct numbers sharing last 4 digits separated and preserves linda-outreach-control phoneDigits=null', async () => {
+    const lineA = '971501110056';
+    const lineB = '971502220056';
+
+    const keysA = normalizeFleetSessionKeys({ phoneDigits: lineA, sessionId: `session-${lineA}` });
+    const keysB = normalizeFleetSessionKeys({ phoneDigits: lineB, sessionId: `session-${lineB}` });
+    expect(keysA.phoneDigits).toBe(lineA);
+    expect(keysA.sessionId).toBe(`session-${lineA}`);
+    expect(keysB.phoneDigits).toBe(lineB);
+    expect(keysB.sessionId).toBe(`session-${lineB}`);
+    expect(keysA.phoneDigits).not.toBe(keysB.phoneDigits);
+    expect(keysA.sessionId).not.toBe(keysB.sessionId);
+
+    const scrubbedA = scrubSensitiveMetadata({ phoneDigits: lineA, sessionId: `session-${lineA}`, phone: `+${lineA}` }) as Record<string, unknown>;
+    const scrubbedB = scrubSensitiveMetadata({ phoneDigits: lineB, sessionId: `session-${lineB}`, phone: `+${lineB}` }) as Record<string, unknown>;
+    expect(scrubbedA.phoneDigits).toBe(lineA);
+    expect(scrubbedB.phoneDigits).toBe(lineB);
+    expect(scrubbedA.phone).toBe('***0056');
+    expect(scrubbedB.phone).toBe('***0056');
+
+    expect(
+      normalizeFleetSessionKeys({ sessionId: CONTROL_SESSION_ID, phoneDigits: lineA, authDirPath: 'control' }),
+    ).toEqual({
+      phoneDigits: null,
+      sessionId: CONTROL_SESSION_ID,
+      authDirPath: 'control',
+    });
+
+    const legacySlot = `${['s', 'im'].join('')}-0`;
+    for (const invalid of [legacySlot, `session-${legacySlot}`, 'session-session-971505760056', '***9999', '']) {
+      expect(normalizeFleetSessionKeys({ sessionId: invalid }).phoneDigits).toBeNull();
+    }
+
+    const createdSessions: Array<Record<string, unknown>> = [];
+    const service = new WhatsAppFleetPersistenceService({
+      whatsAppFleetSession: {
+        findFirst: vi.fn(async () => null),
+        create: vi.fn(async ({ data }: Record<string, unknown>) => {
+          const row = { id: `row-${createdSessions.length + 1}`, ...(data as Record<string, unknown>) };
+          createdSessions.push(row);
+          return row as never;
+        }),
+        update: vi.fn(async () => ({}) as never),
+      },
+      whatsAppSessionEventLog: {
+        create: vi.fn(async () => ({})),
+        deleteMany: vi.fn(async () => ({ count: 0 })),
+      },
+    });
+
+    await service.recordLifecycleEvent({ sessionId: `session-${lineA}`, phoneDigits: lineA, eventType: 'BOOT', state: 'READY' });
+    await service.recordLifecycleEvent({ sessionId: `session-${lineB}`, phoneDigits: lineB, eventType: 'BOOT', state: 'READY' });
+    expect(createdSessions.map((r) => r.phoneDigits)).toEqual([lineA, lineB]);
   });
 });

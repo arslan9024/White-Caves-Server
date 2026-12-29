@@ -27,7 +27,7 @@ export interface FleetSimEntity {
 
 export interface LiveSessionInput {
   sessionId: string;
-  simId?: string;
+  phoneDigits?: string;
   phoneE164?: string;
   phoneMasked?: string;
   phoneHash?: string;
@@ -89,17 +89,17 @@ export function maskPhoneFromSuffix(suffix: string): string {
   return `***${suffix.slice(-4)}`;
 }
 
-function findMatchingSimId(
+function findMatchingPhoneKey(
   map: Map<string, FleetSimEntity>,
   session: LiveSessionInput,
 ): string | null {
-  if (session.simId && map.has(session.simId)) {
-    return session.simId;
+  if (session.phoneDigits && map.has(session.phoneDigits)) {
+    return session.phoneDigits;
   }
   const suffix =
     normalizeE164Suffix(session.phoneE164) ||
     normalizeE164Suffix(session.phoneMasked) ||
-    normalizeE164Suffix(session.simId);
+    normalizeE164Suffix(session.phoneDigits);
   if (!suffix || suffix === '0000') return null;
 
   for (const [id, entity] of map.entries()) {
@@ -178,25 +178,25 @@ export function reconcileFleetRegistry(
   });
 
   for (const session of liveSessions) {
-    const targetSimId = findMatchingSimId(nextMap, session);
-    if (!targetSimId) {
+    const targetKey = findMatchingPhoneKey(nextMap, session);
+    if (!targetKey) {
       // Never emit a synthetic ***0000 or DISCONNECTED orphan row
       continue;
     }
-    const current = nextMap.get(targetSimId);
+    const current = nextMap.get(targetKey);
     if (!current) continue;
 
     const suffix =
       normalizeE164Suffix(session.phoneE164) ||
       normalizeE164Suffix(session.phoneMasked) ||
-      normalizeE164Suffix(targetSimId);
+      normalizeE164Suffix(targetKey);
     const nextLinked =
       session.deviceLinked ?? (session.status === 'READY' || current.deviceLinked);
 
-    nextMap.set(targetSimId, {
+    nextMap.set(targetKey, {
       ...current,
       phoneMasked:
-        session.phoneMasked && !isGhostSimEntry(targetSimId, session.phoneMasked)
+        session.phoneMasked && !isGhostSimEntry(targetKey, session.phoneMasked)
           ? session.phoneMasked
           : current.phoneMasked || maskPhoneFromSuffix(suffix),
       phoneHash: session.phoneHash ?? current.phoneHash,

@@ -16,8 +16,8 @@ import { simFleetOrchestrator } from './fleet/simFleetOrchestrator.service.js';
 import type { WhatsAppEngine } from './WhatsAppEngine.js';
 import type { PoolAccountLiveStatus } from './lindaPoolTypes.js';
 import { LINDA_SESSIONS_PATH } from '../../config/env.js';
-import { parseCanonicalSimIndex, resolveCanonicalAuthDir } from './fleet/fleetCanonicalIndex.fp.js';
-import { CANONICAL_AUTH_ROOT_DIR, SOVEREIGN_MASTER_SIM_INDEX } from './fleet/fleetRoles.constants.js';
+import { isValidPhoneDigits, resolveCanonicalAuthDir } from './fleet/fleetCanonicalIndex.fp.js';
+import { CANONICAL_AUTH_ROOT_DIR } from './fleet/fleetRoles.constants.js';
 
 export type EngineLookup = (account: PoolAccountConfig) => WhatsAppEngine;
 
@@ -41,13 +41,8 @@ export function listPoolAccountsStatus(
     const engine = getEngine(account);
     const stats = engine.getStats();
     const hourlySent = rotator.getHourlyCount(account.phoneNumber);
-    const simIndex =
-      account.simIndex ??
-      parseCanonicalSimIndex(account.id) ??
-      parseCanonicalSimIndex(account.sessionId) ??
-      (isPrimaryMasterAccount(account) ? SOVEREIGN_MASTER_SIM_INDEX : null);
     const canonicalDirExists =
-      simIndex !== null && fs.existsSync(resolveCanonicalAuthDir(authRoot, simIndex));
+      isValidPhoneDigits(digits) && fs.existsSync(resolveCanonicalAuthDir(authRoot, digits));
     const legacyDirExists =
       Boolean(digits) && fs.existsSync(path.join(sessionsBase, `session-${digits}`));
     const sessionDirExists = canonicalDirExists || legacyDirExists;

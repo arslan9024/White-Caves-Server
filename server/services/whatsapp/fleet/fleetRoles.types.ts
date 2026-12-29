@@ -1,6 +1,6 @@
 /**
  * fleetRoles.types.ts — Canonical types & fail-closed DTO contracts for
- * White Caves WhatsApp Fleet Roles, Nina Permissions, and sim-0..N indexing.
+ * White Caves WhatsApp Fleet Roles, Nina Permissions, and phoneDigits identity.
  * AEG-042 (<350 lines, 12-Way Types) | AEG-043-P (Masked MSISDNs) | AEG-051
  */
 
@@ -36,8 +36,7 @@ export interface NinaFeatureCatalogItem {
 }
 
 export interface FleetSimPolicyRecord {
-  simIndex: number;
-  simId: string;
+  phoneDigits: string;
   sessionId: string;
   msisdnHash: string;
   maskedMsisdn: string;
@@ -55,8 +54,7 @@ export interface FleetSimPolicyRecord {
 }
 
 export interface FleetSimRoleDTO {
-  simIndex: number;
-  simId: string;
+  phoneDigits: string;
   sessionId: string;
   maskedMsisdn: string;
   displayName: string;
@@ -114,8 +112,7 @@ export interface FleetPresetCreateInput {
 }
 
 export interface CanonicalSimAuthPaths {
-  readonly simIndex: number;
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly sessionId: string;
   readonly localAuthClientId: string;
   readonly authDir: string;
@@ -148,8 +145,7 @@ export type LegacyMigrationFsAction =
   | 'NO_SOURCE_DIR';
 
 export interface LegacyMigrationPlanItem {
-  readonly simIndex: number | null;
-  readonly simId: string | null;
+  readonly phoneDigits: string | null;
   readonly sessionId: string | null;
   readonly sourceDirName: string | null;
   readonly targetDirName: string | null;

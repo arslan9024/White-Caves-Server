@@ -1,14 +1,15 @@
 import { describe, it, expect } from 'vitest';
 import { LindaFleetGatewayService } from '../services/lindaFleetGatewayService.js';
+import { FLEET_MASTER_PHONE_DIGITS } from '../services/whatsapp/fleet.constants.js';
 
 describe('LindaFleetGatewayService Fleet Operations', () => {
   it('lists all 10 canonical multi-SIM lines in Linda fleet (1 Primary Master + 9 Hunters)', () => {
     const lines = LindaFleetGatewayService.listFleetLines();
     expect(lines).toHaveLength(10);
-    expect(lines[0].lineId).toBe('sim-01-master');
+    expect(lines[0].lineId).toBe(FLEET_MASTER_PHONE_DIGITS);
     expect(lines[0].phoneNumber).toBe('+971505760056');
     expect(lines[0].simTier).toBe('PRIMARY_MASTER_CLOSER');
-    expect(lines.filter((l: any) => l.simTier === 'HUNTER_OUTREACH')).toHaveLength(9);
+    expect(lines.filter((l) => l.simTier === 'HUNTER_OUTREACH')).toHaveLength(9);
   });
 
   it('selects a healthy Hunter Outreach SIM and protects Primary Master (+971505760056) from cold blasts', () => {
@@ -19,7 +20,7 @@ describe('LindaFleetGatewayService Fleet Operations', () => {
     expect(line.phoneNumber).not.toBe('+971505760056');
 
     // Requesting Primary Master without allowMasterCloser falls back to a Hunter line
-    const fallback = LindaFleetGatewayService.selectBestDispatchLine('sim-01-master', false);
+    const fallback = LindaFleetGatewayService.selectBestDispatchLine(FLEET_MASTER_PHONE_DIGITS, false);
     expect(fallback.simTier).toBe('HUNTER_OUTREACH');
   });
 

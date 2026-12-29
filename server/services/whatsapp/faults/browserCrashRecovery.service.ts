@@ -5,7 +5,7 @@ export type BrowserRecoveryStage = 'INITIALIZING' | 'SYNCING' | 'READY' | 'FAILE
 export interface BrowserCrashRecoveryDeps {
   maxAttempts?: number;
   baseDelayMs?: number;
-  relaunchClient: (simId: string) => Promise<void>;
+  relaunchClient: (phoneDigits: string) => Promise<void>;
   emitSocket?: (event: string, payload: Record<string, unknown>) => void;
   sleep?: (ms: number) => Promise<void>;
 }
@@ -26,7 +26,7 @@ const DEFAULT_BASE_DELAY_MS = 1000;
 export class BrowserCrashRecoveryService {
   private readonly maxAttempts: number;
   private readonly baseDelayMs: number;
-  private readonly relaunchClient: (simId: string) => Promise<void>;
+  private readonly relaunchClient: (phoneDigits: string) => Promise<void>;
   private readonly emitSocket?: (event: string, payload: Record<string, unknown>) => void;
   private readonly sleep: (ms: number) => Promise<void>;
   private readonly inFlight = new Set<string>();
@@ -39,25 +39,25 @@ export class BrowserCrashRecoveryService {
     this.sleep = deps.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
   }
 
-  isRecovering(simId: string): boolean {
-    return this.inFlight.has(simId);
+  isRecovering(phoneDigits: string): boolean {
+    return this.inFlight.has(phoneDigits);
   }
 
   async recoverFromCrash(
-    simId: string,
+    phoneDigits: string,
     rawPhone?: string | null,
     err?: Error,
   ): Promise<BrowserCrashRecoveryResult> {
-    if (this.inFlight.has(simId)) {
+    if (this.inFlight.has(phoneDigits)) {
       return { ok: true, status: 'IN_FLIGHT_SKIPPED', attempts: 0 };
     }
 
-    this.inFlight.add(simId);
+    this.inFlight.add(phoneDigits);
     let lastError: string | undefined;
 
     try {
       this.emitSocket?.('whatsapp:fleet:fault', {
-        ...maskFaultPayload(simId, rawPhone, {
+        ...maskFaultPayload(phoneDigits, rawPhone, {
           faultCode: 'BROWSER_CRASH',
           requiresRelink: false,
           message: err?.message ?? 'Headless browser disconnected',
@@ -70,23 +70,23 @@ export class BrowserCrashRecoveryService {
       for (let attempt = 1; attempt <= this.maxAttempts; attempt++) {
         try {
           this.emitSocket?.('whatsapp:fleet:update', {
-            simId,
+            phoneDigits,
             stage: 'INITIALIZING' satisfies BrowserRecoveryStage,
             attempt,
             maxAttempts: this.maxAttempts,
           });
 
-          await this.relaunchClient(simId);
+          await this.relaunchClient(phoneDigits);
 
           this.emitSocket?.('whatsapp:fleet:update', {
-            simId,
+            phoneDigits,
             stage: 'SYNCING' satisfies BrowserRecoveryStage,
             attempt,
             maxAttempts: this.maxAttempts,
           });
 
           this.emitSocket?.('whatsapp:fleet:recovered', {
-            ...maskFaultPayload(simId, rawPhone, {
+            ...maskFaultPayload(phoneDigits, rawPhone, {
               faultCode: 'BROWSER_CRASH',
               requiresRelink: false,
               message: `Browser recovered on attempt ${attempt}/${this.maxAttempts}`,
@@ -106,7 +106,7 @@ export class BrowserCrashRecoveryService {
       }
 
       this.emitSocket?.('whatsapp:fleet:fault', {
-        ...maskFaultPayload(simId, rawPhone, {
+        ...maskFaultPayload(phoneDigits, rawPhone, {
           faultCode: 'BROWSER_CRASH',
           requiresRelink: false,
           message: lastError ?? 'Browser crash recovery exhausted',
@@ -123,7 +123,7 @@ export class BrowserCrashRecoveryService {
         error: lastError,
       };
     } finally {
-      this.inFlight.delete(simId);
+      this.inFlight.delete(phoneDigits);
     }
   }
 }

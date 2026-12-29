@@ -11,7 +11,7 @@ export type FleetLifecycleState =
   | 'ERROR';
 
 export interface FleetLifecycleEvent {
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly state: FleetLifecycleState;
   readonly stage: string;
   readonly maskedMsisdn?: string;
@@ -72,7 +72,7 @@ export function isFleetStateReady(state: FleetLifecycleState): boolean {
 }
 
 export function buildFleetLifecycleEvent(
-  simId: string,
+  phoneDigits: string,
   state: FleetLifecycleState,
   stage: string,
   rawPhone?: string,
@@ -81,7 +81,7 @@ export function buildFleetLifecycleEvent(
 ): FleetLifecycleEvent {
   const maskedMsisdn = rawPhone ? maskMsisdnAeg043p(rawPhone) : undefined;
   return {
-    simId,
+    phoneDigits,
     state,
     stage,
     ...(maskedMsisdn ? { maskedMsisdn } : {}),

@@ -115,8 +115,8 @@ export function listOutreachJobs(limit = 20): LindaOutreachJobRecord[] {
 /**
  * Checks whether a SIM is currently in vault recovery; if so, emits paused telemetry.
  */
-export function pauseOutreachIfRecovering(simId: string, campaignId = 'linda-outreach'): boolean {
-  if (!sessionRecoveryService.isSessionRecovering(simId)) return false;
+export function pauseOutreachIfRecovering(phoneDigits: string, campaignId = 'linda-outreach'): boolean {
+  if (!sessionRecoveryService.isSessionRecovering(phoneDigits)) return false;
   getSocketServer()?.emitLindaCampaignTelemetry({
     campaignId,
     campaignName: 'Linda Outreach (Paused for Vault Recovery)',
@@ -164,7 +164,7 @@ export function startDh2PmsSegmentedOutreachJob(
  * Detect whether a LocalAuth profile folder has an existing Chromium Default profile
  * indicating the SIM was previously initialized/paired.
  */
-function hasSavedLocalAuthProfile(phoneNumber: string, simIndex?: number): boolean {
+function hasSavedLocalAuthProfile(phoneNumber: string): boolean {
   const digits = normalizePhoneDigits(phoneNumber);
   const sessionsBase = path.resolve(
     process.cwd(),
@@ -177,11 +177,6 @@ function hasSavedLocalAuthProfile(phoneNumber: string, simIndex?: number): boole
     process.cwd(),
     process.env.WWEBJS_AUTH_ROOT || CANONICAL_AUTH_ROOT_DIR
   );
-  if (typeof simIndex === 'number' && Number.isFinite(simIndex)) {
-    if (fs.existsSync(path.join(canonicalAuthRoot, `session-sim-${simIndex}`, 'Default'))) {
-      return true;
-    }
-  }
   return fs.existsSync(path.join(canonicalAuthRoot, `session-${digits}`, 'Default'));
 }
 
@@ -258,7 +253,7 @@ export async function runPrimaryMasterKeepAliveTick(): Promise<boolean> {
             clientId: acc.phoneNumber,
             isConnected: Boolean(acc.isConnected),
             engineStatus: acc.engineStatus,
-            sessionDirExists: hasSavedLocalAuthProfile(acc.phoneNumber, acc.simIndex),
+            sessionDirExists: hasSavedLocalAuthProfile(acc.phoneNumber),
           })),
         connectAccount: async (clientId) => {
           if (!isIsolatedWorkerMode()) cleanStaleChromiumLocks(clientId);
@@ -302,7 +297,7 @@ export function startLindaPairedSessionAutoReconnect(): void {
   const candidates = accounts.filter((acc: any) => {
     if (normalizePhoneDigits(acc.phoneNumber) === normalizePhoneDigits(PRIMARY_MASTER_PHONE)) return true;
     if (acc.status === 'UNDER_REVIEW' || acc.underReview) return false;
-    return autoReconnectAll && hasSavedLocalAuthProfile(acc.phoneNumber, acc.simIndex) && !acc.isConnected;
+    return autoReconnectAll && hasSavedLocalAuthProfile(acc.phoneNumber) && !acc.isConnected;
   });
 
   if (candidates.length === 0) {

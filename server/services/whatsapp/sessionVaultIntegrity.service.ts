@@ -18,7 +18,7 @@ export const VAULT_GENERATIONS = ['gen-1', 'gen-2', 'gen-3'] as const;
 
 export interface SnapshotSha256Manifest {
   version: 1;
-  simId: string;
+  phoneDigits: string;
   generatedAtMs: number;
   files: Record<string, string>;
   rootSha256: string;
@@ -44,8 +44,8 @@ export interface SimVaultStatusSummary {
   lastVerifiedAtMs: number | null;
 }
 
-function sanitizeSimId(simId: string): string {
-  return simId.replace(/[^a-zA-Z0-9_-]/g, '');
+function sanitizePhoneDigits(phoneDigits: string): string {
+  return phoneDigits.replace(/[^a-zA-Z0-9_-]/g, '');
 }
 
 function collectFilesRecursively(baseDir: string, currentDir: string, out: string[]): void {
@@ -71,7 +71,7 @@ function collectFilesRecursively(baseDir: string, currentDir: string, out: strin
 
 export function computeSnapshotSha256(
   snapshotDir: string,
-  simId: string,
+  phoneDigits: string,
   nowMs: number = Date.now(),
 ): SnapshotSha256Manifest {
   const relFiles: string[] = [];
@@ -91,7 +91,7 @@ export function computeSnapshotSha256(
 
   return {
     version: 1,
-    simId: sanitizeSimId(simId),
+    phoneDigits: sanitizePhoneDigits(phoneDigits),
     generatedAtMs: nowMs,
     files,
     rootSha256: rootHash.digest('hex'),
@@ -100,10 +100,10 @@ export function computeSnapshotSha256(
 
 export function writeSnapshotSha256Atomic(
   snapshotDir: string,
-  simId: string,
+  phoneDigits: string,
   nowMs: number = Date.now(),
 ): SnapshotSha256Manifest {
-  const manifest = computeSnapshotSha256(snapshotDir, simId, nowMs);
+  const manifest = computeSnapshotSha256(snapshotDir, phoneDigits, nowMs);
   const finalPath = path.join(snapshotDir, SNAPSHOT_SHA256_FILENAME);
   const tmpPath = path.join(snapshotDir, `${SNAPSHOT_SHA256_FILENAME}.tmp`);
   fs.writeFileSync(tmpPath, JSON.stringify(manifest, null, 2), 'utf8');
@@ -128,7 +128,7 @@ export function validateSnapshotSha256(snapshotDir: string): SnapshotValidationR
     return { valid: false, reason: 'INVALID_SHA256_SCHEMA' };
   }
 
-  const actual = computeSnapshotSha256(snapshotDir, parsed.simId || 'unknown', parsed.generatedAtMs);
+  const actual = computeSnapshotSha256(snapshotDir, parsed.phoneDigits || 'unknown', parsed.generatedAtMs);
   if (actual.rootSha256 !== parsed.rootSha256) {
     return { valid: false, reason: 'SHA256_MISMATCH', manifest: parsed };
   }
@@ -154,11 +154,11 @@ export function stripChromiumLocksFromDir(targetDir: string): string[] {
 
 export function quarantineCorruptSnapshot(
   quarantineRoot: string,
-  simId: string,
+  phoneDigits: string,
   snapshotDir: string,
   nowMs: number = Date.now(),
 ): string {
-  const safeId = sanitizeSimId(simId) || 'unknown';
+  const safeId = sanitizePhoneDigits(phoneDigits) || 'unknown';
   const destDir = path.join(quarantineRoot, safeId, String(nowMs));
   fs.mkdirSync(path.dirname(destDir), { recursive: true });
   fs.cpSync(snapshotDir, destDir, { recursive: true, force: true });
@@ -169,12 +169,12 @@ export function quarantineCorruptSnapshot(
 export function restoreWithThreeGenFallback(options: {
   backupsRoot: string;
   quarantineRoot: string;
-  simId: string;
+  phoneDigits: string;
   targetSessionDir: string;
   generations?: readonly string[];
   nowMs?: number;
 }): ThreeGenRestoreResult {
-  const safeId = sanitizeSimId(options.simId);
+  const safeId = sanitizePhoneDigits(options.phoneDigits);
   const gens = options.generations ?? VAULT_GENERATIONS;
   const nowMs = options.nowMs ?? Date.now();
   let quarantinedCount = 0;
@@ -216,9 +216,9 @@ export function restoreWithThreeGenFallback(options: {
 export function inspectSimVaultStatus(
   backupsRoot: string,
   quarantineRoot: string,
-  simId: string,
+  phoneDigits: string,
 ): SimVaultStatusSummary {
-  const safeId = sanitizeSimId(simId);
+  const safeId = sanitizePhoneDigits(phoneDigits);
   let verifiedSnapshots = 0;
   let lastVerifiedAtMs: number | null = null;
 

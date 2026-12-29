@@ -1,9 +1,11 @@
-import { FLEET_MASTER_SESSION_ID } from './fleet.constants.js';
 /**
  * fleetBootPolicy.fp.ts — Pure boot priority, jittered cooldown, host admission,
- * and per-SIM exponential backoff policy for 24/7 serial fleet boot.
+ * and per-line exponential backoff policy for 24/7 serial fleet boot.
  * AEG-042 (<350 lines) | AEG-046 (Pure FP)
  */
+
+import { isSovereignMasterPhone } from './fleet/fleetCanonicalIndex.fp.js';
+import { FLEET_MASTER_SESSION_ID } from './fleet.constants.js';
 
 export const MASTER_SESSION_ID = FLEET_MASTER_SESSION_ID;
 export const BASE_BOOT_COOLDOWN_MS = 8_000;
@@ -14,7 +16,7 @@ export const DEFAULT_BACKOFF_BASE_MS = 5_000;
 export const DEFAULT_BACKOFF_MAX_MS = 300_000;
 
 export interface BootCandidate {
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly priority?: number;
   readonly consecutiveFailures?: number;
 }
@@ -34,17 +36,19 @@ export interface HostAdmissionResult {
 }
 
 /**
- * Sorts boot candidates master-first (`session-master` = 0), then by explicit
- * priority ascending, then lexicographically by `simId`.
+ * Sorts boot candidates master-first (`session-master` / `FLEET_MASTER_PHONE_DIGITS` = 0),
+ * then by explicit priority ascending, then lexicographically by `phoneDigits`.
  */
 export function sortBootCandidatesMasterFirst<T extends BootCandidate>(
   candidates: readonly T[],
 ): T[] {
   return [...candidates].sort((a, b) => {
-    const aRank = a.simId === MASTER_SESSION_ID ? 0 : (a.priority ?? 10);
-    const bRank = b.simId === MASTER_SESSION_ID ? 0 : (b.priority ?? 10);
+    const aMaster = a.phoneDigits === MASTER_SESSION_ID || isSovereignMasterPhone(a.phoneDigits);
+    const bMaster = b.phoneDigits === MASTER_SESSION_ID || isSovereignMasterPhone(b.phoneDigits);
+    const aRank = aMaster ? 0 : (a.priority ?? 10);
+    const bRank = bMaster ? 0 : (b.priority ?? 10);
     if (aRank !== bRank) return aRank - bRank;
-    return a.simId.localeCompare(b.simId);
+    return a.phoneDigits.localeCompare(b.phoneDigits);
   });
 }
 
@@ -93,7 +97,7 @@ export function evaluateHostBootAdmission(
 }
 
 /**
- * Computes per-SIM exponential backoff with cap and optional jitter.
+ * Computes per-line exponential backoff with cap and optional jitter.
  */
 export function computeSimExponentialBackoffMs(
   attempt: number,

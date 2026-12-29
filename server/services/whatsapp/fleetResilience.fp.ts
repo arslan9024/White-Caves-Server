@@ -17,7 +17,7 @@ export interface VaultMeta {
 }
 
 export interface StaggeredBootEntry {
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly delayMs: number;
 }
 
@@ -52,12 +52,12 @@ export function selectBestVaultSnapshot(snapshots: readonly VaultMeta[]): VaultM
 }
 
 export function buildStaggeredBootSchedule(
-  simIds: readonly string[],
+  phoneDigitsList: readonly string[],
   intervalMs: number = 12_000
 ): readonly StaggeredBootEntry[] {
   return Object.freeze(
-    simIds.map((simId, index) => ({
-      simId,
+    phoneDigitsList.map((phoneDigits, index) => ({
+      phoneDigits,
       delayMs: index * intervalMs,
     }))
   );

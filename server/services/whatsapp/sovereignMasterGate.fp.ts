@@ -14,7 +14,7 @@ export const PROTECTED_ROLE_TIERS: ReadonlySet<string> = new Set(['SOVEREIGN_MAS
 export const SESSION_DIR_PREFIX = 'session-';
 
 export interface ProtectedPolicySnapshot {
-  simId: string;
+  phoneDigits: string;
   sessionId: string;
   maskedMsisdn: string;
   roleTier: string;
@@ -57,7 +57,7 @@ export const buildProtectedTargetSet = (
   const protectedIds = new Set<string>();
   for (const policy of policies) {
     if (!isPolicyProtected(policy, protectedSuffixes)) continue;
-    for (const raw of [policy.simId, policy.sessionId, policy.maskedMsisdn]) {
+    for (const raw of [policy.phoneDigits, policy.sessionId, policy.maskedMsisdn]) {
       if (!raw) continue;
       protectedIds.add(normalizeId(raw));
       protectedIds.add(stripSessionPrefix(raw));

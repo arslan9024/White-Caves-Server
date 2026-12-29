@@ -12,12 +12,12 @@ export const MAX_HEARTBEAT_CONCURRENCY = 3;
 export const CONSECUTIVE_TIMEOUT_ESCALATION_THRESHOLD = 2;
 
 export interface SimHeartbeatProbeInput {
-  simId: string;
+  phoneDigits: string;
   getState: () => Promise<string | null>;
 }
 
 export interface SimHeartbeatProbeResult {
-  simId: string;
+  phoneDigits: string;
   ok: boolean;
   state: string | null;
   latencyMs: number;
@@ -30,12 +30,12 @@ export interface HeartbeatEscalationDecision {
 }
 
 export async function probeSimHeartbeat(
-  simId: string,
+  phoneDigits: string,
   getStateFn: () => Promise<string | null>,
   timeoutMs: number = HEARTBEAT_TIMEOUT_MS,
 ): Promise<SimHeartbeatProbeResult> {
   const startedAt = Date.now();
-  const maskedId = maskPhoneLast4(simId);
+  const maskedId = maskPhoneLast4(phoneDigits);
   let timer: ReturnType<typeof setTimeout> | undefined;
 
   const timeoutPromise = new Promise<{ timedOut: true }>((resolve) => {
@@ -51,7 +51,7 @@ export async function probeSimHeartbeat(
     const latencyMs = Math.max(0, Date.now() - startedAt);
     if (raceResult.timedOut) {
       return {
-        simId: maskedId,
+        phoneDigits: maskedId,
         ok: false,
         state: null,
         latencyMs,
@@ -60,7 +60,7 @@ export async function probeSimHeartbeat(
     }
 
     return {
-      simId: maskedId,
+      phoneDigits: maskedId,
       ok: raceResult.state === 'CONNECTED',
       state: raceResult.state,
       latencyMs,
@@ -68,7 +68,7 @@ export async function probeSimHeartbeat(
     };
   } catch {
     return {
-      simId: maskedId,
+      phoneDigits: maskedId,
       ok: false,
       state: null,
       latencyMs: Math.max(0, Date.now() - startedAt),
@@ -95,14 +95,14 @@ export async function probeFleetHeartbeatsBounded(
       const idx = cursor++;
       const item = probes[idx];
       const settled = await Promise.allSettled([
-        probeSimHeartbeat(item.simId, item.getState, timeoutMs),
+        probeSimHeartbeat(item.phoneDigits, item.getState, timeoutMs),
       ]);
       const first = settled[0];
       results[idx] =
         first.status === 'fulfilled'
           ? first.value
           : {
-              simId: maskPhoneLast4(item.simId),
+              phoneDigits: maskPhoneLast4(item.phoneDigits),
               ok: false,
               state: null,
               latencyMs: timeoutMs,

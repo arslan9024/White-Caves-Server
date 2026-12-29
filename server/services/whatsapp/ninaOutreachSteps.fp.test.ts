@@ -15,8 +15,8 @@ describe('ninaOutreachSteps.fp', () => {
   it('classifies NEVER_CONTACTED vs PREVIOUSLY_CONTACTED across fleet SIMs', () => {
     expect(classifyFleetContactHistory([]).relationship).toBe('NEVER_CONTACTED');
     const returning = classifyFleetContactHistory([
-      { simId: 'sim-1', lastContactAtIso: '2026-12-10T10:00:00Z', messageCount: 2 },
-      { simId: 'sim-2', lastContactAtIso: '2026-12-12T10:00:00Z', messageCount: 1 },
+      { phoneDigits: '971501111111', lastContactAtIso: '2026-12-10T10:00:00Z', messageCount: 2 },
+      { phoneDigits: '971502222222', lastContactAtIso: '2026-12-12T10:00:00Z', messageCount: 1 },
     ]);
     expect(returning.relationship).toBe('PREVIOUSLY_CONTACTED');
     expect(returning.priorSimCount).toBe(2);

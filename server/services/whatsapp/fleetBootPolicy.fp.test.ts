@@ -12,11 +12,15 @@ import {
 describe('fleetBootPolicy.fp', () => {
   it('sorts session-master first regardless of input order', () => {
     const sorted = sortBootCandidatesMasterFirst([
-      { simId: 'sim-02', priority: 1 },
-      { simId: MASTER_SESSION_ID, priority: 99 },
-      { simId: 'sim-01', priority: 2 },
+      { phoneDigits: '971563616136', priority: 1 },
+      { phoneDigits: MASTER_SESSION_ID, priority: 99 },
+      { phoneDigits: '971505110636', priority: 2 },
     ]);
-    expect(sorted.map((c) => c.simId)).toEqual([MASTER_SESSION_ID, 'sim-02', 'sim-01']);
+    expect(sorted.map((c) => c.phoneDigits)).toEqual([
+      MASTER_SESSION_ID,
+      '971563616136',
+      '971505110636',
+    ]);
   });
 
   it('computes jittered boot cooldown within 8s..12s', () => {

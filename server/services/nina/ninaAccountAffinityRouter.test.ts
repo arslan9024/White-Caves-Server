@@ -114,7 +114,7 @@ describe('Nina Lifecycle Policies & Account Affinity Router', () => {
       ownerPhone: '+971501112233',
       normalizedDigits: '971501112233',
       hasHistoricThread: true,
-      historicAccountId: 'sim-04-hunter',
+      historicAccountId: '971589969886',
       historicPhoneNumber: '+971589969886',
       engagementTier: 'TIER_1_ACTIVE_REPLIED',
       lifecycleStage: 'STAGE_6_LOST_CLIENT_WINBACK',
@@ -127,7 +127,7 @@ describe('Nina Lifecycle Policies & Account Affinity Router', () => {
       requiresManualApproval: true,
     });
 
-    expect(existingRoute.targetAccountId).toBe('sim-04-hunter');
+    expect(existingRoute.targetAccountId).toBe('971589969886');
     expect(existingRoute.targetPhoneNumber).toBe('+971589969886');
     expect(existingRoute.isExistingClient).toBe(true);
     expect(existingRoute.campaignTrack).toBe('TRACK_WINBACK_PREVIOUS_HAPPY_CLIENT');
@@ -148,7 +148,7 @@ describe('Nina Lifecycle Policies & Account Affinity Router', () => {
       requiresManualApproval: true,
     });
 
-    expect(newRoute.targetAccountId).toBe('sim-01-master');
+    expect(newRoute.targetAccountId).toBe('971505760056');
     expect(newRoute.targetPhoneNumber).toBe('+971505760056');
     expect(newRoute.isExistingClient).toBe(false);
     expect(newRoute.campaignTrack).toBe('TRACK_NEW_OWNER_DH2_MARKET_UPDATE');
@@ -159,7 +159,7 @@ describe('Nina Lifecycle Policies & Account Affinity Router', () => {
       ownerPhone: '+971501112233',
       normalizedDigits: '971501112233',
       hasHistoricThread: true,
-      historicAccountId: 'sim-04-hunter',
+      historicAccountId: '971589969886',
       historicPhoneNumber: '+971589969886',
       engagementTier: 'TIER_1_ACTIVE_REPLIED',
       lifecycleStage: 'STAGE_2_DOCS_PHOTOS_SHARED',

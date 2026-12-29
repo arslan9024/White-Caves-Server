@@ -21,7 +21,7 @@ describe('Dh2CampaignDispatcherService', () => {
 
     const res = await dispatcher.dispatchBatch(
       [{ leadId: 'lead-1', queueName: 'Vardon', phone: '+971501112223', messageText: 'Hi there' }],
-      [{ simId: 'sim-2', status: 'READY', remainingDailyQuota: 10, phoneNumber: '+971502223334' }],
+      [{ phoneDigits: '971502223334', status: 'READY', remainingDailyQuota: 10, phoneNumber: '+971502223334' }],
       { dryRun: false, batchSize: 1, nowUtc: new Date('2026-12-15T08:00:00Z') },
       sendFn
     );
@@ -29,7 +29,7 @@ describe('Dh2CampaignDispatcherService', () => {
     expect(res.ok).toBe(true);
     expect(res.dispatchedCount).toBe(1);
     expect(spy).toHaveBeenCalledTimes(1);
-    expect(spy.mock.calls[0][0].simId).toBe('sim-2');
+    expect(spy.mock.calls[0][0].phoneDigits).toBe('971502223334');
     expect(spy.mock.calls[0][0].jid).toBe('971501112223@c.us');
   });
 });

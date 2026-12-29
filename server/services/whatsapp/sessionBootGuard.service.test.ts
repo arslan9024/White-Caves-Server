@@ -20,7 +20,7 @@ describe('sessionBootGuard.service', () => {
     fs.writeFileSync(lockPath, 'stale');
     const initFn = vi.fn().mockResolvedValue(undefined);
 
-    const res = await bootSessionWithAutoHeal('sim-1', tmpDir, initFn);
+    const res = await bootSessionWithAutoHeal('session-971505110636', tmpDir, initFn);
     expect(res.ok).toBe(true);
     expect(res.attempts).toBe(1);
     expect(res.healedLocks).toEqual([lockPath]);
@@ -33,7 +33,7 @@ describe('sessionBootGuard.service', () => {
       .mockRejectedValueOnce(new Error('The browser is already running'))
       .mockResolvedValueOnce(undefined);
 
-    const res = await bootSessionWithAutoHeal('sim-2', tmpDir, initFn);
+    const res = await bootSessionWithAutoHeal('session-971559156636', tmpDir, initFn);
     expect(res.ok).toBe(true);
     expect(res.attempts).toBe(2);
     expect(initFn).toHaveBeenCalledTimes(2);
@@ -42,7 +42,7 @@ describe('sessionBootGuard.service', () => {
   it('fails fast on non-lock error without retrying', async () => {
     const initFn = vi.fn().mockRejectedValueOnce(new Error('Invalid QR state'));
 
-    const res = await bootSessionWithAutoHeal('sim-3', tmpDir, initFn);
+    const res = await bootSessionWithAutoHeal('session-971589969886', tmpDir, initFn);
     expect(res.ok).toBe(false);
     expect(res.attempts).toBe(1);
     expect(res.error).toContain('Invalid QR state');

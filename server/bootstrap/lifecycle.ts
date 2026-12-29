@@ -36,6 +36,10 @@ import { lindaMultiSimPool } from '../services/whatsapp/LindaMultiSimPoolService
 import type { Server as SocketIOServer } from 'socket.io';
 import { createSocketServer, getSocketServer } from '../services/socketServer.js';
 import { buildCurrentFleetEntries } from '../routes/whatsappFleetControl.fp.js';
+import {
+  isSovereignMasterPhone,
+  normalizePhoneDigits,
+} from '../services/whatsapp/fleet/fleetCanonicalIndex.fp.js';
 import type { ServerRuntime } from './runtime.js';
 import { PREFERRED_PORT, parsePort, listenWithPortFallback } from './listener.js';
 const startServer = async (app: Express, runtime: ServerRuntime) => {
@@ -87,7 +91,7 @@ const startServer = async (app: Express, runtime: ServerRuntime) => {
       const message = error instanceof Error ? error.message : String(error);
       const firstLine = message
         .split('\n')
-        .map((line: any) => line.trim())
+        .map((line: string) => line.trim())
         .find(Boolean);
       logger.warn(`Database connection failed: ${firstLine ?? message}`);
       logger.warn('Server will start without Prisma — Prisma-backed API calls may return errors');
@@ -117,7 +121,7 @@ const startServer = async (app: Express, runtime: ServerRuntime) => {
   });
 
   import('../services/orchestrator/AssistantOrchestrator.js')
-    .then(({ assistantOrchestrator }: any) => {
+    .then(({ assistantOrchestrator }) => {
       assistantOrchestrator.registerLindaHandlers();
       assistantOrchestrator.registerNadiaHandlers();
       assistantOrchestrator.registerNinaHandlers();
@@ -162,12 +166,12 @@ export function startApplication(app: Express, runtime: ServerRuntime): void {
     .then((s: unknown) => {
       runtime.httpServer = s as typeof runtime.httpServer;
       const fleetAutoRecovery = new FleetAutoRecoveryService({
-        recoverSim: async (simId) => {
-          lindaMultiSimPool.clearSimErrorCooldown(simId);
+        recoverSim: async (phoneDigits) => {
+          lindaMultiSimPool.clearSimErrorCooldown(phoneDigits);
           const pool = lindaMultiSimPool as unknown as {
             reconnectSim?: (id: string) => Promise<{ status?: string }>;
           };
-          const res = await pool.reconnectSim?.(simId);
+          const res = await pool.reconnectSim?.(phoneDigits);
           return res?.status === 'READY';
         },
         logger: {
@@ -181,35 +185,35 @@ export function startApplication(app: Express, runtime: ServerRuntime): void {
         listActiveSims: async () => {
           const { whatsAppFleetPersistenceService } = await import('../services/whatsapp/WhatsAppFleetPersistenceService.js');
           const seen = new Set<string>();
-          const sims: Array<{ simId: string; phoneNumber: string; role: string }> = [];
+          const sims: Array<{ phoneDigits: string; phoneNumber: string; role: string }> = [];
           for (const acc of lindaMultiSimPool.listPoolAccounts()) {
-            const simId = acc.id;
-            if (!seen.has(simId)) {
-              seen.add(simId);
-              sims.push({ simId, phoneNumber: acc.phoneNumber, role: acc.role });
+            const phoneDigits = normalizePhoneDigits(acc.phoneNumber || acc.id) ?? acc.id;
+            if (!seen.has(phoneDigits)) {
+              seen.add(phoneDigits);
+              sims.push({ phoneDigits, phoneNumber: acc.phoneNumber, role: acc.role });
             }
           }
           const persisted = await whatsAppFleetPersistenceService.listPersistedSessions();
           for (const s of persisted) {
-            if (!seen.has(s.simId)) {
-              seen.add(s.simId);
-              sims.push({
-                simId: s.simId,
-                phoneNumber: s.simId,
-                role: s.simId === 'sim-0' ? 'master' : 'servant',
-              });
-            }
+            const rawDigits = (s as { phoneDigits?: string | null }).phoneDigits ?? '';
+            if (!rawDigits || seen.has(rawDigits)) continue;
+            seen.add(rawDigits);
+            sims.push({
+              phoneDigits: rawDigits,
+              phoneNumber: `+${rawDigits}`,
+              role: isSovereignMasterPhone(rawDigits) ? 'master' : 'servant',
+            });
           }
           return sims;
         },
-        connectSim: async (sim) => {
-          lindaMultiSimPool.clearSimErrorCooldown(sim.simId);
+        connectSim: async (sim: { phoneDigits: string; phoneNumber?: string }) => {
+          lindaMultiSimPool.clearSimErrorCooldown(sim.phoneDigits);
           const pool = lindaMultiSimPool as unknown as {
             reconnectSim?: (id: string) => Promise<{ status?: string }>;
           };
-          const res = await pool.reconnectSim?.(sim.phoneNumber || sim.simId);
+          const res = await pool.reconnectSim?.(sim.phoneNumber || sim.phoneDigits);
           if (res?.status === 'READY') return 'READY';
-          fleetAutoRecovery.onFaultEvent(sim.phoneNumber || sim.simId, 'LOCK_CONFLICT');
+          fleetAutoRecovery.onFaultEvent(sim.phoneNumber || sim.phoneDigits, 'LOCK_CONFLICT');
           return 'NEEDS_PAIRING';
         },
         emitSocketEvent: (event, payload) => {
@@ -240,7 +244,7 @@ export function startApplication(app: Express, runtime: ServerRuntime): void {
       }, 3000);
       sanctumPulseTimer.unref();
     })
-    .catch((err: any) => {
+    .catch((err: unknown) => {
       logger.error('Failed to start server', {
         error: err instanceof Error ? err.message : String(err),
       });
@@ -315,7 +319,7 @@ export function startApplication(app: Express, runtime: ServerRuntime): void {
     // In production keep a longer drain window; in dev/test keep shutdown fast
     // so nodemon restarts do not race and re-bind errors (EADDRINUSE) are avoided.
     const shutdownDrainMs = IS_PRODUCTION ? 10_000 : 500;
-    await new Promise((resolve: any) => setTimeout(resolve, shutdownDrainMs));
+    await new Promise<void>((resolve) => setTimeout(resolve, shutdownDrainMs));
     // 4. Disconnect Redis / CacheService
     try {
       const { default: cacheService } = await import('../services/CacheService.js');

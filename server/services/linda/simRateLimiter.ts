@@ -5,6 +5,7 @@
  */
 
 import { createLogger } from '../../utils/logger.js';
+import { FLEET_MASTER_PHONE_DIGITS } from '../whatsapp/fleet.constants.js';
 
 const log = createLogger('SimRateLimiter');
 
@@ -16,7 +17,7 @@ const SIM_HOURLY_QUOTA = {
 
 export interface SimQuotaResult {
   allowed: boolean;
-  simId: string;
+  phoneDigits: string;
   currentCount: number;
   limit: number;
   remainingInWindow: number;
@@ -25,14 +26,15 @@ export interface SimQuotaResult {
 /** In-memory fallback when Redis is unavailable */
 const inMemoryCounters = new Map<string, { count: number; expiresAt: number }>();
 
-function getHourKey(simId: string): string {
+function getHourKey(phoneDigits: string): string {
   const now = new Date();
   const hour = `${now.getUTCFullYear()}${String(now.getUTCMonth() + 1).padStart(2, '0')}${String(now.getUTCDate()).padStart(2, '0')}${String(now.getUTCHours()).padStart(2, '0')}`;
-  return `sim:${simId}:hour:${hour}`;
+  return `sim:${phoneDigits}:hour:${hour}`;
 }
 
-function getQuotaLimit(simId: string): number {
-  if (simId === '+971505760056' || simId === 'primary-master') {
+function getQuotaLimit(phoneDigits: string): number {
+  const digits = phoneDigits.replace(/\D/g, '');
+  if (digits === FLEET_MASTER_PHONE_DIGITS || phoneDigits === 'primary-master') {
     return SIM_HOURLY_QUOTA.PRIMARY_MASTER;
   }
   return SIM_HOURLY_QUOTA.HUNTER;
@@ -43,11 +45,11 @@ function getQuotaLimit(simId: string): number {
  * Uses Redis INCR + EXPIRE atomically when available; falls back to in-memory.
  */
 export async function checkSimQuota(
-  simId: string,
+  phoneDigits: string,
   redisClient?: { incr: (key: string) => Promise<number>; expire: (key: string, ttl: number) => Promise<number>; get: (key: string) => Promise<string | null> } | null,
 ): Promise<SimQuotaResult> {
-  const limit = getQuotaLimit(simId);
-  const key = getHourKey(simId);
+  const limit = getQuotaLimit(phoneDigits);
+  const key = getHourKey(phoneDigits);
 
   if (redisClient) {
     try {
@@ -57,11 +59,11 @@ export async function checkSimQuota(
       }
       const allowed = currentCount <= limit;
       if (!allowed) {
-        log.warn(`SIM ${simId} exceeded hourly quota: ${currentCount}/${limit}`);
+        log.warn(`SIM ${phoneDigits} exceeded hourly quota: ${currentCount}/${limit}`);
       }
-      return { allowed, simId, currentCount, limit, remainingInWindow: Math.max(0, limit - currentCount) };
-    } catch (err: any) {
-      log.warn(`Redis SIM quota check failed for ${simId}, falling back to memory`, err);
+      return { allowed, phoneDigits, currentCount, limit, remainingInWindow: Math.max(0, limit - currentCount) };
+    } catch (err: unknown) {
+      log.warn(`Redis SIM quota check failed for ${phoneDigits}, falling back to memory`, err);
     }
   }
 
@@ -70,12 +72,12 @@ export async function checkSimQuota(
   const entry = inMemoryCounters.get(key);
   if (!entry || now > entry.expiresAt) {
     inMemoryCounters.set(key, { count: 1, expiresAt: now + 3_600_000 });
-    return { allowed: true, simId, currentCount: 1, limit, remainingInWindow: limit - 1 };
+    return { allowed: true, phoneDigits, currentCount: 1, limit, remainingInWindow: limit - 1 };
   }
   entry.count++;
   const allowed = entry.count <= limit;
   if (!allowed) {
-    log.warn(`SIM ${simId} exceeded hourly quota (memory fallback): ${entry.count}/${limit}`);
+    log.warn(`SIM ${phoneDigits} exceeded hourly quota (memory fallback): ${entry.count}/${limit}`);
   }
-  return { allowed, simId, currentCount: entry.count, limit, remainingInWindow: Math.max(0, limit - entry.count) };
+  return { allowed, phoneDigits, currentCount: entry.count, limit, remainingInWindow: Math.max(0, limit - entry.count) };
 }

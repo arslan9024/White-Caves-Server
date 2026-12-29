@@ -3,7 +3,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { SessionVaultService } from './sessionVault.service.js';
-import { FLEET_MASTER_DISK_SESSION_ID, FLEET_MASTER_PHONE_DIGITS } from './fleet.constants.js';
+import {
+  FLEET_MASTER_DISK_SESSION_ID,
+  FLEET_MASTER_PHONE_DIGITS,
+  FLEET_MASTER_SESSION_ID,
+} from './fleet.constants.js';
 
 describe('SessionVaultService', () => {
   let tmpDir: string;
@@ -58,20 +62,20 @@ describe('SessionVaultService', () => {
     expect(restored.reason).toBe('SHA256_MISMATCH');
   });
 
-  it('migrates legacy session-sim-0 folder and device-status JSON to session-971505760056', async () => {
-    const legacyDir = path.join(tmpDir, '.wwebjs_auth', 'session-sim-0');
+  it('migrates legacy session-master folder and device-status JSON to session-971505760056', async () => {
+    const legacyDir = path.join(tmpDir, '.wwebjs_auth', FLEET_MASTER_SESSION_ID);
     const deviceStatusDir = path.join(tmpDir, 'data', 'device-status');
     await fs.mkdir(legacyDir, { recursive: true });
     await fs.mkdir(deviceStatusDir, { recursive: true });
     await fs.writeFile(path.join(legacyDir, 'marker.txt'), 'master', 'utf8');
     await fs.writeFile(
       path.join(deviceStatusDir, '971505760056.json'),
-      JSON.stringify({ phoneNumber: FLEET_MASTER_PHONE_DIGITS, sessionId: 'session-sim-0' }),
+      JSON.stringify({ phoneNumber: FLEET_MASTER_PHONE_DIGITS, sessionId: FLEET_MASTER_SESSION_ID }),
       'utf8',
     );
 
     const res = await vault.migrateLegacyAliasSessions([
-      { phoneNumber: '+971505760056', legacySessionIds: ['session-sim-0'] },
+      { phoneNumber: '+971505760056', legacySessionIds: [FLEET_MASTER_SESSION_ID] },
     ]);
 
     expect(res.migratedCount).toBe(1);

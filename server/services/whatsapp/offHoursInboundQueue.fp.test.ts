@@ -13,7 +13,7 @@ describe('offHoursInboundQueue.fp', () => {
 
   it('schedules off-hours inbound replies for 08:00 AM GST and masks recipient', () => {
     const item = buildOffHoursQueuedReply({
-      simId: '***0056',
+      phoneDigits: '971505760056',
       recipientJid: '971501234567@c.us',
       inboundBody: 'Who is this?',
       replyText: 'Locked identity reply',
@@ -28,7 +28,7 @@ describe('offHoursInboundQueue.fp', () => {
 
   it('deduplicates repeated inbound message IDs', () => {
     const item = buildOffHoursQueuedReply({
-      simId: '***0056',
+      phoneDigits: '971505760056',
       recipientJid: '971501234567@c.us',
       inboundBody: 'Hello',
       replyText: 'Reply',
@@ -48,7 +48,7 @@ describe('offHoursInboundQueue.fp', () => {
 
   it('holds queued replies during curfew and releases them at 08:00 AM GST', () => {
     const item = buildOffHoursQueuedReply({
-      simId: '***0056',
+      phoneDigits: '971505760056',
       recipientJid: '971501234567@c.us',
       inboundBody: 'Available?',
       replyText: 'Reply',

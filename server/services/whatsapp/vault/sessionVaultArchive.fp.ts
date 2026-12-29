@@ -28,7 +28,7 @@ export const VAULT_TAR_EXCLUDES: readonly string[] = [
 
 export interface SnapshotSidecarMeta {
   readonly schemaVersion: string;
-  readonly simIndex: number;
+  readonly phoneDigits: string;
   readonly maskedE164: string;
   readonly waVersion: string;
   readonly createdAt: string;
@@ -97,7 +97,7 @@ export function isTarListingValid(stdout: string): boolean {
  * Builds the `.meta.json` sidecar payload with masked E.164 digits.
  */
 export function buildSnapshotSidecarMeta(input: {
-  simIndex: number;
+  phoneDigits: string;
   e164Digits?: string | null;
   waVersion?: string;
   createdAt?: string;
@@ -105,8 +105,8 @@ export function buildSnapshotSidecarMeta(input: {
 }): SnapshotSidecarMeta {
   return {
     schemaVersion: VAULT_SIDECAR_SCHEMA_VERSION,
-    simIndex: input.simIndex,
-    maskedE164: maskE164Digits(input.e164Digits),
+    phoneDigits: input.phoneDigits,
+    maskedE164: maskE164Digits(input.e164Digits ?? input.phoneDigits),
     waVersion: input.waVersion ?? 'unknown',
     createdAt: input.createdAt ?? '',
     ...(input.sha256 ? { sha256: input.sha256 } : {}),

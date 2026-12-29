@@ -1,11 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createLogger } from '../../../utils/logger.js';
+import { normalizePhoneDigits } from '../sessionIdCodec.fp.js';
 
 const log = createLogger('SimRateLimitStore');
 
 export interface SimRateLimitRecord {
-  simId: string;
+  phoneDigits: string;
   simErrorCooldownUntil: number;
   dailyPairingCount: number;
   pairingDateKey: string;
@@ -13,13 +14,17 @@ export interface SimRateLimitRecord {
 
 /**
  * Persists simErrorCooldownUntil and per-SIM dailyPairingCount across restarts
- * per TURING-HARDWARE-FAILFAST-020.
+ * keyed strictly by `phoneDigits` per TURING-HARDWARE-FAILFAST-020.
  */
 export class SimRateLimitStoreService {
   private readonly storePath: string;
 
   constructor(storePath = path.resolve(process.cwd(), '.linda-vault', 'sim-rate-limits.json')) {
     this.storePath = storePath;
+  }
+
+  private resolveKey(phoneOrSession: string): string {
+    return normalizePhoneDigits(phoneOrSession) ?? String(phoneOrSession ?? '').trim();
   }
 
   private readAll(): Record<string, SimRateLimitRecord> {
@@ -39,31 +44,44 @@ export class SimRateLimitStoreService {
     fs.renameSync(tmp, this.storePath);
   }
 
-  public getRecord(simId: string): SimRateLimitRecord {
+  public getRecord(phoneDigitsInput: string): SimRateLimitRecord {
+    const key = this.resolveKey(phoneDigitsInput);
     const all = this.readAll();
     const today = new Date().toISOString().slice(0, 10);
-    const existing = all[simId];
+    const existing = all[key];
     if (!existing) {
-      return { simId, simErrorCooldownUntil: 0, dailyPairingCount: 0, pairingDateKey: today };
+      return { phoneDigits: key, simErrorCooldownUntil: 0, dailyPairingCount: 0, pairingDateKey: today };
     }
     if (existing.pairingDateKey !== today) {
-      return { ...existing, dailyPairingCount: 0, pairingDateKey: today };
+      return {
+        phoneDigits: existing.phoneDigits ?? key,
+        simErrorCooldownUntil: existing.simErrorCooldownUntil,
+        dailyPairingCount: 0,
+        pairingDateKey: today,
+      };
     }
-    return existing;
+    return {
+      phoneDigits: existing.phoneDigits ?? key,
+      simErrorCooldownUntil: existing.simErrorCooldownUntil,
+      dailyPairingCount: existing.dailyPairingCount,
+      pairingDateKey: existing.pairingDateKey,
+    };
   }
 
-  public setCooldownUntil(simId: string, cooldownUntilMs: number): void {
+  public setCooldownUntil(phoneDigitsInput: string, cooldownUntilMs: number): void {
+    const key = this.resolveKey(phoneDigitsInput);
     const all = this.readAll();
-    const current = this.getRecord(simId);
-    all[simId] = { ...current, simErrorCooldownUntil: cooldownUntilMs };
+    const current = this.getRecord(key);
+    all[key] = { ...current, phoneDigits: key, simErrorCooldownUntil: cooldownUntilMs };
     this.writeAll(all);
   }
 
-  public incrementDailyPairingCount(simId: string): number {
+  public incrementDailyPairingCount(phoneDigitsInput: string): number {
+    const key = this.resolveKey(phoneDigitsInput);
     const all = this.readAll();
-    const current = this.getRecord(simId);
+    const current = this.getRecord(key);
     const nextCount = current.dailyPairingCount + 1;
-    all[simId] = { ...current, dailyPairingCount: nextCount };
+    all[key] = { ...current, phoneDigits: key, dailyPairingCount: nextCount };
     this.writeAll(all);
     return nextCount;
   }

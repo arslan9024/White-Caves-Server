@@ -820,7 +820,7 @@
         ]
       }
     },
-    "/whatsapp/fleet/{simId}/pair": {
+    "/whatsapp/fleet/{phoneDigits}/pair": {
       "post": {
         "summary": "Request 8-Digit Pairing Code for SIM",
         "tags": [
@@ -829,7 +829,7 @@
         "operationId": "pairWhatsAppFleetSim",
         "parameters": [
           {
-            "name": "simId",
+            "name": "phoneDigits",
             "in": "path",
             "required": true,
             "schema": {
@@ -855,7 +855,7 @@
         ]
       }
     },
-    "/whatsapp/fleet/{simId}/reconnect": {
+    "/whatsapp/fleet/{phoneDigits}/reconnect": {
       "post": {
         "summary": "Reconnect Specific Fleet SIM",
         "tags": [
@@ -864,7 +864,7 @@
         "operationId": "reconnectWhatsAppFleetSim",
         "parameters": [
           {
-            "name": "simId",
+            "name": "phoneDigits",
             "in": "path",
             "required": true,
             "schema": {
@@ -1608,7 +1608,7 @@
         ]
       }
     },
-    "/api/whatsapp/fleet/{id}/pair": {
+    "/api/whatsapp/fleet/{phoneDigits}/pair": {
       "post": {
         "summary": "Pair WhatsApp Fleet SIM",
         "tags": [
@@ -1617,7 +1617,7 @@
         "operationId": "pairWhatsAppFleetSimApi",
         "parameters": [
           {
-            "name": "id",
+            "name": "phoneDigits",
             "in": "path",
             "required": true,
             "schema": {
@@ -2009,12 +2009,32 @@
         ]
       }
     },
+    "/api/md/sanctum-telemetry": {
+      "get": {
+        "summary": "Sanctum telemetry"
+      }
+    },
+    "/api/md/hub-overview": {
+      "get": {
+        "summary": "MD Hub overview"
+      }
+    },
     "/api/finance/ebitda": {
       "get": {
         "summary": "Floor 10 EBITDA Enforcement Report",
         "responses": {
           "200": {
             "description": "EBITDA report payload"
+          }
+        }
+      }
+    },
+    "/api/governance/lifecycle": {
+      "get": {
+        "summary": "DEPT-09 Root-to-Leaf Connected Lifecycle Topology (Lyra Vance)",
+        "responses": {
+          "200": {
+            "description": "Lifecycle topology nodes"
           }
         }
       }
@@ -2025,7 +2045,7 @@
       "WhatsAppFleetSimDTO": {
         "type": "object",
         "properties": {
-          "simId": {
+          "phoneDigits": {
             "type": "string"
           },
           "maskedPhone": {

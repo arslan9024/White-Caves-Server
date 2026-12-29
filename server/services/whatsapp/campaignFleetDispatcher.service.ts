@@ -25,13 +25,13 @@ export interface OutboundCampaignJob {
 export interface CampaignDispatchOutcome {
   readonly dispatched: boolean;
   readonly reason: string;
-  readonly simId?: string;
+  readonly phoneDigits?: string;
 }
 
 export class CampaignFleetDispatcherService {
   constructor(
     private readonly prisma: PrismaClient,
-    private readonly sendViaWorker: (simId: string, to: string, body: string) => Promise<void>
+    private readonly sendViaWorker: (phoneDigits: string, to: string, body: string) => Promise<void>
   ) {}
 
   /** Builds live O(1) DispatchCandidateSim Map from Prisma excluding ghost rows */
@@ -40,10 +40,10 @@ export class CampaignFleetDispatcherService {
     const map = new Map<string, DispatchCandidateSim>();
 
     for (const r of rows) {
-      if (r.simId.includes('00000') || r.phoneE164.endsWith('00000')) continue;
+      if (r.phoneDigits.includes('00000') || r.phoneE164.endsWith('00000')) continue;
       const isReady = r.status === 'READY';
-      map.set(r.simId, {
-        simId: r.simId,
+      map.set(r.phoneDigits, {
+        phoneDigits: r.phoneDigits,
         phoneNumber: r.phoneE164,
         role: (r.role as DispatchRole) || 'AGENT',
         status: r.status,
@@ -78,12 +78,12 @@ export class CampaignFleetDispatcherService {
     }
 
     const chosen = selection.selectedSim;
-    await this.sendViaWorker(chosen.simId, job.recipientPhone, job.messageBody);
+    await this.sendViaWorker(chosen.phoneDigits, job.recipientPhone, job.messageBody);
 
     return {
       dispatched: true,
-      reason: `[${job.managerId}] Sent via ${chosen.simId} (${chosen.role})`,
-      simId: chosen.simId,
+      reason: `[${job.managerId}] Sent via ${chosen.phoneDigits} (${chosen.role})`,
+      phoneDigits: chosen.phoneDigits,
     };
   }
 }

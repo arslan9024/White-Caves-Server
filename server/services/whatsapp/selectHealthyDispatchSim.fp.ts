@@ -6,7 +6,7 @@
 export type DispatchRole = 'MASTER' | 'CAPTAIN' | 'HUNTER' | 'AGENT';
 
 export interface DispatchCandidateSim {
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly phoneNumber: string;
   readonly role: DispatchRole;
   readonly status: string;
@@ -68,7 +68,7 @@ export const selectHealthyDispatchSim = (
   const eligible: DispatchCandidateSim[] = [];
 
   for (const sim of fleetMap.values()) {
-    if (sim.simId.includes('00000') || sim.phoneNumber.endsWith('00000')) continue;
+    if (sim.phoneDigits.includes('00000') || sim.phoneNumber.endsWith('00000')) continue;
     if (sim.status !== 'READY' || !sim.deviceLinked || !sim.threeWayVerified) continue;
     if (sim.healthScore < minHealth) continue;
     if (sim.dailySentCount >= sim.dailyQuotaLimit) continue;

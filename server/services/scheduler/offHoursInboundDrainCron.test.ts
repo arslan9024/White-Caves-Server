@@ -31,7 +31,7 @@ describe('offHoursInboundDrainCron', () => {
     // 2026-12-19 21:00 GST = 17:00 UTC (curfew) -> scheduled for 2026-12-20 08:00 GST (04:00 UTC)
     const curfewTime = new Date('2026-12-19T17:00:00.000Z');
     offHoursInboundQueueService.enqueue({
-      simId: 'linda-master-0056',
+      phoneDigits: '971505760056',
       recipientJid: '971501234567@c.us',
       inboundBody: 'Who is this?',
       replyText: 'White Caves Real Estate LLC',

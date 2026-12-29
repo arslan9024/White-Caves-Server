@@ -4,6 +4,7 @@
 // ============================================================================
 
 import { describe, it, expect } from 'vitest';
+import { FLEET_MASTER_PHONE_DIGITS } from '../fleet.constants.js';
 import {
   buildPairingContextSnapshot,
   computeHeartbeatAgeMs,
@@ -40,7 +41,7 @@ describe('pairingContext.fp', () => {
     const now = 1_700_000_010_000;
     const snap = buildPairingContextSnapshot(
       {
-        simId: 'sim-0',
+        phoneDigits: FLEET_MASTER_PHONE_DIGITS,
         phoneMasked: '***0056',
         status: 'READY',
         lastHeartbeatAt: new Date(1_700_000_000_000).toISOString(),

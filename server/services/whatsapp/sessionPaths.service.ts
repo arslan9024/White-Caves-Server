@@ -1,13 +1,13 @@
 /**
  * sessionPaths.fp.ts — Single canonical source of truth for WhatsApp session directories.
- * Preserves canonical `.wwebjs_auth/session-sim-<N>` and `UNDER_REVIEW` folders in `.wwebjs_auth`,
+ * Preserves canonical `.wwebjs_auth/session-<phoneDigits>` and `UNDER_REVIEW` folders in `.wwebjs_auth`,
  * while migrating legacy stray `.wwebjs_auth/session-*` folders into `.linda-sessions*`.
  * AEG-042 (<350 lines) | AEG-046 (Pure FP)
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { CANONICAL_SESSION_ID_REGEX } from './fleet/fleetRoles.constants.js';
+import { CANONICAL_PHONE_SESSION_REGEX } from './fleet/fleetRoles.constants.js';
 import { isReservedUnderReviewDigits } from './fleet/fleetCanonicalIndex.fp.js';
 import { normalizeFleetDiskSessionId } from './sessionIdCodec.fp.js';
 
@@ -102,7 +102,7 @@ export interface LegacyMigrationResult {
 }
 
 function isProtectedWwebjsDir(entryName: string): boolean {
-  if (CANONICAL_SESSION_ID_REGEX.test(entryName)) {
+  if (CANONICAL_PHONE_SESSION_REGEX.test(entryName)) {
     return true;
   }
   const suffix = entryName.startsWith('session-') ? entryName.slice('session-'.length) : entryName;
@@ -111,7 +111,7 @@ function isProtectedWwebjsDir(entryName: string): boolean {
 
 /**
  * Auto-migrates stray legacy `.wwebjs_auth/session-*` folders into `.linda-sessions/` on boot.
- * Canonical `.wwebjs_auth/session-sim-<N>` and `UNDER_REVIEW` folders remain authoritative in `.wwebjs_auth`.
+ * Canonical `.wwebjs_auth/session-<phoneDigits>` and `UNDER_REVIEW` folders remain authoritative in `.wwebjs_auth`.
  * If the target folder already exists in `.linda-sessions/`, the stray folder is moved to `.linda-sessions-retired/`.
  */
 export function migrateLegacyWwebjsAuthDirs(baseDir: string = process.cwd()): LegacyMigrationResult {

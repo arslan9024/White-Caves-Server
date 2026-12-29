@@ -1535,7 +1535,7 @@ model WhatsAppConsent {
 
 model WhatsAppFleetSim {
   id              String           @id @default(auto()) @map("_id") @db.ObjectId
-  simId           String           @unique
+  phoneDigits     String           @unique
   phoneE164       String           @unique
   label           String?
   role            String           @default("hunter") // master | hunter | probation
@@ -1571,8 +1571,7 @@ enum FleetSimApprovalStatus {
 
 model FleetSimPolicy {
   id                String                 @id @default(auto()) @map("_id") @db.ObjectId
-  simIndex          Int                    @unique
-  simId             String                 @unique
+  phoneDigits       String                 @unique
   sessionId         String                 @unique
   msisdnHash        String                 @unique
   maskedMsisdn      String
@@ -1586,7 +1585,7 @@ model FleetSimPolicy {
   snapshotUpdatedAt DateTime?
   approvedByUserId  String?
   approvedAt        DateTime?
-  sim               WhatsAppFleetSim?      @relation(fields: [simId], references: [simId])
+  sim               WhatsAppFleetSim?      @relation(fields: [phoneDigits], references: [phoneDigits])
   createdAt         DateTime               @default(now())
   updatedAt         DateTime               @updatedAt
 
@@ -1637,7 +1636,7 @@ enum WhatsAppSessionEventType {
 
 model WhatsAppFleetSession {
   id                String                    @id @default(auto()) @map("_id") @db.ObjectId
-  simId             String
+  phoneDigits       String?
   sessionId         String                    @unique
   state             WhatsAppSessionState      @default(DISCONNECTED)
   authDirPath       String
@@ -1649,12 +1648,12 @@ model WhatsAppFleetSession {
   disconnectReason  String?
   rateLimitedUntil  DateTime?
   reconnectAttempts Int                       @default(0)
-  sim               WhatsAppFleetSim?         @relation(fields: [simId], references: [simId])
+  sim               WhatsAppFleetSim?         @relation(fields: [phoneDigits], references: [phoneDigits])
   events            WhatsAppSessionEventLog[]
   createdAt         DateTime                  @default(now())
   updatedAt         DateTime                  @updatedAt
 
-  @@index([simId])
+  @@index([phoneDigits])
   @@index([state, updatedAt])
   @@index([hostNodeId, state])
 }
@@ -1662,7 +1661,7 @@ model WhatsAppFleetSession {
 model WhatsAppSessionEventLog {
   id          String                   @id @default(auto()) @map("_id") @db.ObjectId
   sessionId   String
-  simId       String
+  phoneDigits String?
   eventType   WhatsAppSessionEventType
   stateBefore WhatsAppSessionState?
   stateAfter  WhatsAppSessionState?
@@ -1672,7 +1671,7 @@ model WhatsAppSessionEventLog {
   createdAt   DateTime                 @default(now())
 
   @@index([sessionId, createdAt])
-  @@index([simId, eventType, createdAt])
+  @@index([phoneDigits, eventType, createdAt])
   @@index([createdAt])
 }
 
@@ -3524,7 +3523,7 @@ model NinaScrubbedTrainingLog {
 
 model SimRateLimitState {
   id                     String    @id @default(auto()) @map("_id") @db.ObjectId
-  simId                  String    @unique
+  phoneDigits            String    @unique
   phoneNumber            String?
   tier                   String    @default("EMPLOYEE")
   probationDay           Int       @default(1)

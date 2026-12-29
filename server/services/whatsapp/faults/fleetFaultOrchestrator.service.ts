@@ -16,8 +16,8 @@ export const WATCHDOG_INTERVAL_MS = 30_000;
 
 export interface FleetFaultOrchestratorDeps {
   authRootDir?: string;
-  relaunchClient: (simId: string) => Promise<void>;
-  updateSimState?: (simId: string, state: 'NEEDS_PAIRING') => Promise<void>;
+  relaunchClient: (phoneDigits: string) => Promise<void>;
+  updateSimState?: (phoneDigits: string, state: 'NEEDS_PAIRING') => Promise<void>;
   emitSocket?: (event: string, payload: Record<string, unknown>) => void;
   getSimsMap?: () => ReadonlyMap<string, SimHeartbeatRecord>;
 }
@@ -73,38 +73,38 @@ export class FleetFaultOrchestratorService {
 
   async runWatchdogSweep(nowMs: number = Date.now()): Promise<string[]> {
     if (!this.getSimsMap) return [];
-    const staleIds = selectStaleSimsForProbe(this.getSimsMap(), nowMs);
-    for (const simId of staleIds) {
+    const stalePhoneDigits = selectStaleSimsForProbe(this.getSimsMap(), nowMs);
+    for (const phoneDigits of stalePhoneDigits) {
       this.emitSocket?.('whatsapp:fleet:fault', {
-        ...maskFaultPayload(simId, null, {
+        ...maskFaultPayload(phoneDigits, null, {
           faultCode: 'STALE_HEARTBEAT',
           requiresRelink: false,
           message: 'Heartbeat exceeded 60s threshold',
         }),
       });
     }
-    return staleIds;
+    return stalePhoneDigits;
   }
 
   async handleDisconnect(
-    simId: string,
+    phoneDigits: string,
     reason: string | number,
     err?: Error,
     rawPhone?: string | null,
   ): Promise<RecoverSimResult> {
     const faultCode = classifyDisconnectReason(reason, err);
-    return this.recoverSim(simId, faultCode, rawPhone, err);
+    return this.recoverSim(phoneDigits, faultCode, rawPhone, err);
   }
 
   async recoverSim(
-    simId: string,
+    phoneDigits: string,
     faultCode: WhatsAppFaultCode,
     rawPhone?: string | null,
     err?: Error,
   ): Promise<RecoverSimResult> {
     if (faultCode === 'SESSION_INVALIDATED') {
       const res = await this.invalidationService.handleInvalidation(
-        simId,
+        phoneDigits,
         err?.message ?? 'SESSION_INVALIDATED',
         rawPhone,
       );
@@ -112,12 +112,12 @@ export class FleetFaultOrchestratorService {
     }
 
     if (faultCode === 'LOCK_CONFLICT') {
-      const lockRes = await clearScopedLocalAuthLocks(this.authRootDir, simId);
+      const lockRes = await clearScopedLocalAuthLocks(this.authRootDir, phoneDigits);
       if (!lockRes.ok) {
         return { ok: false, status: lockRes.status, faultCode, error: lockRes.error };
       }
-      const mutexRes = await withSimInitMutex(simId, () =>
-        this.crashRecoveryService.recoverFromCrash(simId, rawPhone, err),
+      const mutexRes = await withSimInitMutex(phoneDigits, () =>
+        this.crashRecoveryService.recoverFromCrash(phoneDigits, rawPhone, err),
       );
       return {
         ok: mutexRes.ok,
@@ -126,7 +126,7 @@ export class FleetFaultOrchestratorService {
       };
     }
 
-    const crashRes = await this.crashRecoveryService.recoverFromCrash(simId, rawPhone, err);
+    const crashRes = await this.crashRecoveryService.recoverFromCrash(phoneDigits, rawPhone, err);
     return {
       ok: crashRes.ok,
       status: crashRes.status,

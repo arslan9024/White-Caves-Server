@@ -1,18 +1,21 @@
 /**
  * lindaPoolAccountsConfig.ts — Pool account loader, persistence, and policy sync
- * for White Caves WhatsApp SIM pool (`whatsapp-accounts.json`).
- * AEG-042 (<350 lines) | AEG-047 (Zero unsafe any)
+ * for White Caves WhatsApp fleet (`whatsapp-accounts.json`), keyed by canonical `phoneDigits`.
+ * AEG-042 (<350 lines) | AEG-047 (Zero unsafe any) | TURING-SSOT-021
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { CANONICAL_10_SIM_FLEET, PRIMARY_MASTER_PHONE, type SimTier } from './leasingSimOutreachFormula.js';
 import { deduplicatePoolAccountsByPhone } from './lindaPoolAccountsConfig.fp.js';
-import { parseCanonicalSimIndex } from './fleet/fleetCanonicalIndex.fp.js';
 import {
-  SOVEREIGN_MASTER_PHONE_E164,
-  SOVEREIGN_MASTER_SIM_ID,
-  SOVEREIGN_MASTER_SIM_INDEX,
+  isSovereignMasterPhone,
+  normalizePhoneDigits as normalizeCanonicalPhoneDigits,
+} from './fleet/fleetCanonicalIndex.fp.js';
+import { FLEET_MASTER_PHONE_DIGITS } from './fleet.constants.js';
+import {
+  CANONICAL_PHONE_DIGITS_REGEX,
+  SOVEREIGN_MASTER_DIGITS,
 } from './fleet/fleetRoles.constants.js';
 import type { FleetSimPolicyRecord, FleetSimRoleTier } from './fleet/fleetRoles.types.js';
 import { createLogger } from '../../utils/logger.js';
@@ -21,7 +24,6 @@ const log = createLogger('LindaPoolConfig');
 
 export interface PoolAccountConfig {
   id: string;
-  simIndex?: number;
   phoneNumber: string;
   sessionId: string;
   displayName: string;
@@ -37,15 +39,18 @@ export const isPrimaryMasterAccount = (account: Pick<PoolAccountConfig, 'phoneNu
   normalizePhoneDigits(account.phoneNumber) === normalizePhoneDigits(PRIMARY_MASTER_PHONE);
 
 const DEFAULT_10_SIM_ACCOUNTS: PoolAccountConfig[] = deduplicatePoolAccountsByPhone(
-  CANONICAL_10_SIM_FLEET.map((s) => ({
-    id: s.id,
-    phoneNumber: s.phoneNumber,
-    sessionId: s.sessionId,
-    displayName: s.displayName,
-    role: (s.tier === 'PRIMARY_MASTER_CLOSER' ? 'master' : 'servant') as PoolAccountConfig['role'],
-    simTier: s.tier,
-    hourlyLimit: s.hourlyCap,
-  })),
+  CANONICAL_10_SIM_FLEET.map((s) => {
+    const digits = normalizePhoneDigits(s.phoneNumber);
+    return {
+      id: digits,
+      phoneNumber: s.phoneNumber,
+      sessionId: `session-${digits}`,
+      displayName: s.displayName,
+      role: (s.tier === 'PRIMARY_MASTER_CLOSER' ? 'master' : 'servant') as PoolAccountConfig['role'],
+      simTier: s.tier,
+      hourlyLimit: s.hourlyCap,
+    };
+  }),
 );
 
 function getDefaultConfigPath(): string {
@@ -53,6 +58,17 @@ function getDefaultConfigPath(): string {
 }
 
 let inMemoryPoolAccounts: PoolAccountConfig[] | null = null;
+
+function resolveCanonicalPoolDigits(raw: unknown): string | null {
+  const str = String(raw ?? '').trim();
+  if (!str) return null;
+  const canonical = normalizeCanonicalPhoneDigits(str);
+  if (canonical && CANONICAL_PHONE_DIGITS_REGEX.test(canonical)) {
+    return canonical;
+  }
+  const rawDigits = normalizePhoneDigits(str);
+  return CANONICAL_PHONE_DIGITS_REGEX.test(rawDigits) ? rawDigits : null;
+}
 
 export function savePoolAccountsConfig(
   accounts: PoolAccountConfig[],
@@ -66,13 +82,15 @@ export function savePoolAccountsConfig(
   try {
     const dir = path.dirname(configPath);
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    const masterAcc = deduped.find((a) => a.role === 'master');
+    const masterDigits = masterAcc ? normalizePhoneDigits(masterAcc.phoneNumber) : FLEET_MASTER_PHONE_DIGITS;
     const payload = {
       accounts: deduped,
-      masterAccount: deduped.find((a) => a.role === 'master')?.id || SOVEREIGN_MASTER_SIM_ID,
+      masterAccount: masterDigits || FLEET_MASTER_PHONE_DIGITS,
       totalAccounts: deduped.length,
       policy: 'Multi-Role White Caves WhatsApp Pool (Master / Employee / Servant / Hunter)',
       lastUpdated: new Date().toISOString(),
-      version: '3.1.0',
+      version: '3.2.0',
     };
     fs.writeFileSync(configPath, JSON.stringify(payload, null, 2), 'utf8');
   } catch (err: unknown) {
@@ -90,33 +108,46 @@ export function loadPoolAccountsConfig(configPath?: string): PoolAccountConfig[]
         accounts?: Array<Record<string, unknown>>;
       };
       if (Array.isArray(parsed?.accounts) && parsed.accounts.length > 0) {
-        const mapped: PoolAccountConfig[] = parsed.accounts.map((a, idx) => {
-          const phoneNumber = String(a.phoneNumber ?? '');
+        let skippedUnresolvable = 0;
+        const mapped: PoolAccountConfig[] = [];
+        for (const a of parsed.accounts) {
+          const digits =
+            resolveCanonicalPoolDigits(a.phoneNumber) ??
+            resolveCanonicalPoolDigits(a.id) ??
+            resolveCanonicalPoolDigits(a.sessionId);
+          if (!digits) {
+            skippedUnresolvable += 1;
+            log.warn('Quarantining unresolvable pool account entry without valid phoneDigits', {
+              displayName: String(a.displayName ?? ''),
+            });
+            continue;
+          }
+          const rawPhone = String(a.phoneNumber ?? '').trim();
+          const phoneNumber = rawPhone.startsWith('+') ? rawPhone : `+${digits}`;
           const isMaster =
             a.simTier === 'PRIMARY_MASTER_CLOSER' ||
-            normalizePhoneDigits(phoneNumber) === normalizePhoneDigits(PRIMARY_MASTER_PHONE);
-          const rawSimIndex = typeof a.simIndex === 'number' ? a.simIndex : parseCanonicalSimIndex(a.id);
-          return {
-            id: String(a.id || `sim-${String(idx + 1).padStart(2, '0')}`),
-            ...(rawSimIndex !== null ? { simIndex: rawSimIndex } : {}),
+            digits === SOVEREIGN_MASTER_DIGITS ||
+            digits === normalizePhoneDigits(PRIMARY_MASTER_PHONE);
+          mapped.push({
+            id: digits,
             phoneNumber,
-            sessionId: String(a.sessionId || `session-${normalizePhoneDigits(phoneNumber)}`),
+            sessionId: `session-${digits}`,
             displayName: String(a.displayName || phoneNumber),
             role: isMaster ? 'master' : a.role === 'employee' ? 'employee' : 'servant',
             simTier: isMaster ? 'PRIMARY_MASTER_CLOSER' : 'HUNTER_OUTREACH',
             hourlyLimit: Number(a.hourlyLimit || (isMaster ? 25 : 18)),
-          };
-        });
+          });
+        }
         const deduped = deduplicatePoolAccountsByPhone(mapped);
-        if (deduped.length < mapped.length) {
-          log.warn(`Auto-healing ${mapped.length - deduped.length} duplicate SIM entry(ies) in ${path.basename(configPath)}`);
+        if (skippedUnresolvable > 0 || deduped.length < mapped.length) {
+          log.warn(`Auto-healing ${skippedUnresolvable + (mapped.length - deduped.length)} invalid/duplicate entry(ies) in ${path.basename(configPath)}`);
           savePoolAccountsConfig(deduped, configPath);
         }
         return deduped;
       }
     }
   } catch (err: unknown) {
-    log.warn('Failed reading whatsapp-accounts.json, using canonical 10-SIM defaults', err);
+    log.warn('Failed reading whatsapp-accounts.json, using canonical 10-account defaults', err);
   }
   return deduplicatePoolAccountsByPhone(DEFAULT_10_SIM_ACCOUNTS);
 }
@@ -141,37 +172,41 @@ function mapRoleTierToPoolFields(roleTier: FleetSimRoleTier): {
 export function syncPoolAccountFromPolicy(
   policy: Pick<
     FleetSimPolicyRecord,
-    'simIndex' | 'simId' | 'sessionId' | 'displayName' | 'roleTier'
+    'phoneDigits' | 'sessionId' | 'displayName' | 'roleTier'
   >,
   opts?: { phoneNumber?: string; configPath?: string },
 ): PoolAccountConfig[] {
   const configPath = opts?.configPath ?? getDefaultConfigPath();
   const accounts = loadPoolAccountsConfig(configPath);
   const mapped = mapRoleTierToPoolFields(policy.roleTier);
-  const providedDigits = opts?.phoneNumber ? normalizePhoneDigits(opts.phoneNumber) : '';
+  const resolvedDigits =
+    resolveCanonicalPoolDigits(policy.phoneDigits) ??
+    resolveCanonicalPoolDigits(opts?.phoneNumber) ??
+    resolveCanonicalPoolDigits(policy.sessionId);
+
+  if (!resolvedDigits) {
+    log.warn('Skipping syncPoolAccountFromPolicy for unresolvable phoneDigits');
+    return accounts;
+  }
 
   const matchIdx = accounts.findIndex(
     (a) =>
-      a.id === policy.simId ||
-      a.simIndex === policy.simIndex ||
+      a.id === resolvedDigits ||
       a.sessionId === policy.sessionId ||
-      (policy.simIndex === SOVEREIGN_MASTER_SIM_INDEX && isPrimaryMasterAccount(a)) ||
-      (providedDigits && normalizePhoneDigits(a.phoneNumber) === providedDigits),
+      normalizePhoneDigits(a.phoneNumber) === resolvedDigits ||
+      (isSovereignMasterPhone(resolvedDigits) && isPrimaryMasterAccount(a)),
   );
 
   const existing = matchIdx >= 0 ? accounts[matchIdx] : undefined;
   const resolvedPhone =
-    opts?.phoneNumber ||
-    existing?.phoneNumber ||
-    (policy.simIndex === SOVEREIGN_MASTER_SIM_INDEX
-      ? SOVEREIGN_MASTER_PHONE_E164
-      : `+000000${String(policy.simIndex).padStart(4, '0')}`);
+    (opts?.phoneNumber && normalizePhoneDigits(opts.phoneNumber) ? opts.phoneNumber : undefined) ??
+    existing?.phoneNumber ??
+    `+${resolvedDigits}`;
 
   const updatedEntry: PoolAccountConfig = {
-    id: policy.simId,
-    simIndex: policy.simIndex,
+    id: resolvedDigits,
     phoneNumber: resolvedPhone,
-    sessionId: policy.sessionId,
+    sessionId: `session-${resolvedDigits}`,
     displayName: policy.displayName,
     role: mapped.role,
     simTier: mapped.simTier,
@@ -191,25 +226,30 @@ export function syncPoolAccountFromPolicy(
 }
 
 /**
- * Removes a deleted SIM from `whatsapp-accounts.json` while permanently protecting `sim-0`.
+ * Removes a deleted account from `whatsapp-accounts.json` while permanently protecting Sovereign Master.
  */
 export function removePoolAccountBySim(
-  simIdOrIndex: string | number,
+  phoneIdentifier: string,
   opts?: { configPath?: string },
 ): PoolAccountConfig[] {
   const configPath = opts?.configPath ?? getDefaultConfigPath();
   const accounts = loadPoolAccountsConfig(configPath);
-  const parsedIndex = parseCanonicalSimIndex(simIdOrIndex);
-  if (parsedIndex === SOVEREIGN_MASTER_SIM_INDEX) {
+  if (isSovereignMasterPhone(phoneIdentifier)) {
     return accounts;
   }
 
-  const rawKey = String(simIdOrIndex).trim();
+  const rawKey = String(phoneIdentifier).trim();
+  const targetDigits = resolveCanonicalPoolDigits(rawKey);
+  if (targetDigits && targetDigits === FLEET_MASTER_PHONE_DIGITS) {
+    return accounts;
+  }
+
   const filtered = accounts.filter((acc) => {
-    if (isPrimaryMasterAccount(acc) || acc.simIndex === SOVEREIGN_MASTER_SIM_INDEX) {
+    if (isPrimaryMasterAccount(acc)) {
       return true;
     }
-    if (parsedIndex !== null && acc.simIndex === parsedIndex) {
+    const accDigits = normalizePhoneDigits(acc.phoneNumber);
+    if (targetDigits && (accDigits === targetDigits || acc.id === targetDigits)) {
       return false;
     }
     return (

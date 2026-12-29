@@ -8,7 +8,7 @@ export type OutreachStep =
   | 'STEP_3_INQUIRY_READY';
 
 export interface CrossSimThreadSummary {
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly lastContactAtIso: string;
   readonly messageCount: number;
 }
@@ -48,7 +48,7 @@ export function classifyFleetContactHistory(
   if (active.length === 0) {
     return { relationship: 'NEVER_CONTACTED', priorSimCount: 0, lastContactAtIso: null };
   }
-  const uniqueSims = new Set(active.map((t) => t.simId));
+  const uniqueSims = new Set(active.map((t) => t.phoneDigits));
   const sorted = [...active].sort((a, b) => b.lastContactAtIso.localeCompare(a.lastContactAtIso));
   return {
     relationship: 'PREVIOUSLY_CONTACTED',

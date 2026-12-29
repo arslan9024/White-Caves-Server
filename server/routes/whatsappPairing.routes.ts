@@ -13,7 +13,7 @@ export async function handlePostSimPairing(
       status: 200,
       body: {
         ok: true,
-        simId: outcome.entry.simId,
+        phoneDigits: outcome.entry.phoneDigits,
         pairingCode: outcome.entry.pairingCode,
         expiresAt: outcome.entry.expiresAtIso,
       },

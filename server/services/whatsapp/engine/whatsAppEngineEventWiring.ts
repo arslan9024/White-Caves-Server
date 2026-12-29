@@ -1,7 +1,7 @@
 import { startReadyWatchdog } from './engineReadyWatchdog.js';
 import { classifyPairingFailure } from './pairingFailureClassifier.service.js';
 import { PairingHandshakeGuard } from './pairingHandshakeGuard.js';
-import { maskSessionIdForLog } from '../sessionIdCodec.fp.js';
+import { maskSessionIdForLog, normalizePhoneDigits } from '../sessionIdCodec.fp.js';
 import { WhatsAppEngineStatus } from './whatsAppEngineTypes.js';
 import { whatsAppFleetPersistenceService } from '../WhatsAppFleetPersistenceService.js';
 import { promoteSimReadyState } from '../promoteSimReadyState.js';
@@ -89,7 +89,7 @@ export function wireWhatsAppEngineEvents(client: any, ctx: EngineEventWiringCont
     ctx.onAuthFailure(msg, classified.targetStatus, classified.shouldHaltReconnect);
     void whatsAppFleetPersistenceService.recordLifecycleEvent({
       sessionId: ctx.clientId,
-      simId: ctx.clientId,
+      phoneDigits: normalizePhoneDigits(ctx.clientId) ?? ctx.clientId,
       eventType: classified.kind === 'RATE_LIMIT' ? 'RATE_LIMIT_429' : 'DISCONNECT',
       state: classified.kind === 'RATE_LIMIT' ? 'RATE_LIMITED' : classified.targetStatus,
       reason: msg,
@@ -121,7 +121,7 @@ export function wireWhatsAppEngineEvents(client: any, ctx: EngineEventWiringCont
     ctx.onDisconnected(reason, classified.targetStatus, classified.shouldHaltReconnect);
     void whatsAppFleetPersistenceService.recordLifecycleEvent({
       sessionId: ctx.clientId,
-      simId: ctx.clientId,
+      phoneDigits: normalizePhoneDigits(ctx.clientId) ?? ctx.clientId,
       eventType: classified.kind === 'RATE_LIMIT' ? 'RATE_LIMIT_429' : 'DISCONNECT',
       state: classified.kind === 'RATE_LIMIT' ? 'RATE_LIMITED' : classified.targetStatus,
       reason,

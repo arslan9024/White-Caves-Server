@@ -1,8 +1,10 @@
 // ============================================================================
 // FILE: server/services/whatsapp/fleetRegistry.fp.ts
-// AEGIS V6.0 | Pure FP Dynamic SIM Identity Binding, Ghost Purge & Allocation
+// AEGIS V6.0 | Pure FP Dynamic phoneDigits Identity Binding, Ghost Purge & Ordering
 // Governance: AEG-042 (< 350 lines), AEG-046 (Pure FP), AEG-043-P (Phone masking)
 // ============================================================================
+
+import { isSovereignMasterPhone } from './fleet/fleetCanonicalIndex.fp.js';
 
 export type FleetSimStatus =
   | 'INITIALIZING'
@@ -15,7 +17,7 @@ export type FleetSimStatus =
   | 'UNDER_REVIEW';
 
 export interface FleetRegistryEntry {
-  simId: string;
+  phoneDigits: string;
   phone: string;
   msisdn?: string;
   status: FleetSimStatus | string;
@@ -55,23 +57,23 @@ export function formatMaskedPhone(msisdn: string): string {
 }
 
 /**
- * Atomically binds an authenticated WhatsApp session to a target SIM ID,
- * purging any ***0000 ghost rows or duplicate MSISDN entries under other SIM IDs.
+ * Atomically binds an authenticated WhatsApp session to a target `phoneDigits` key,
+ * purging any ***0000 ghost rows or duplicate MSISDN entries under other keys.
  */
 export function bindAuthenticatedSessionToSim<T extends FleetRegistryEntry>(
   fleetMap: ReadonlyMap<string, T>,
-  simId: string,
+  phoneDigits: string,
   whatsappClientInfo?: WhatsAppClientInfoLike | null,
 ): Map<string, T> {
   const msisdn = extractNormalizedMsisdn(whatsappClientInfo);
-  const maskedPhone = formatMaskedPhone(msisdn);
+  const maskedPhone = formatMaskedPhone(msisdn || phoneDigits);
   const nowMs = Date.now();
   const nowIso = String(nowMs);
 
   const nextMap = new Map<string, T>();
 
   for (const [key, entry] of fleetMap.entries()) {
-    if (key === simId || entry.simId === simId) {
+    if (key === phoneDigits || entry.phoneDigits === phoneDigits) {
       continue;
     }
 
@@ -90,10 +92,10 @@ export function bindAuthenticatedSessionToSim<T extends FleetRegistryEntry>(
     nextMap.set(key, entry);
   }
 
-  const existingTarget = fleetMap.get(simId);
+  const existingTarget = fleetMap.get(phoneDigits);
   const updatedTarget: T = {
-    ...(existingTarget ?? ({ simId } as T)),
-    simId,
+    ...(existingTarget ?? ({ phoneDigits } as T)),
+    phoneDigits,
     status: 'READY',
     deviceLinked: true,
     phone: maskedPhone,
@@ -102,49 +104,28 @@ export function bindAuthenticatedSessionToSim<T extends FleetRegistryEntry>(
     lastEventAt: nowMs,
   };
 
-  nextMap.set(simId, updatedTarget);
+  nextMap.set(phoneDigits, updatedTarget);
   return nextMap;
 }
 
 /**
- * Dynamically allocates the next non-colliding `sim-<N>` ID from the live fleet map
- * and optional active `.wwebjs_auth` folder names.
+ * Deterministically orders registry entries (Master first, then ascending `phoneDigits`)
+ * and resolves 0-based positional slot index via `findIndex(phoneDigits)`.
  */
-export function allocateNextDynamicSimId<T extends FleetRegistryEntry>(
+export function sortFleetRegistryEntries<T extends FleetRegistryEntry>(
   fleetMap: ReadonlyMap<string, T>,
-  activeAuthFolders: readonly string[] = [],
-): string {
-  let maxIndex = 0;
-  const usedIds = new Set<string>();
+): T[] {
+  return Array.from(fleetMap.values()).sort((a, b) => {
+    const aMaster = a.role === 'MASTER' || isSovereignMasterPhone(a.phoneDigits) ? 0 : 1;
+    const bMaster = b.role === 'MASTER' || isSovereignMasterPhone(b.phoneDigits) ? 0 : 1;
+    if (aMaster !== bMaster) return aMaster - bMaster;
+    return a.phoneDigits.localeCompare(b.phoneDigits);
+  });
+}
 
-  const inspectId = (rawId: string) => {
-    const trimmed = String(rawId || '').trim();
-    if (!trimmed) return;
-    usedIds.add(trimmed);
-    const match = /^sim-(\d+)$/i.exec(trimmed);
-    if (match) {
-      const parsed = Number.parseInt(match[1], 10);
-      if (Number.isFinite(parsed) && parsed > maxIndex) {
-        maxIndex = parsed;
-      }
-    }
-  };
-
-  for (const [key, entry] of fleetMap.entries()) {
-    inspectId(key);
-    inspectId(entry.simId);
-  }
-
-  for (const folder of activeAuthFolders) {
-    inspectId(folder);
-  }
-
-  let candidateIndex = Math.max(maxIndex + 1, fleetMap.size);
-  let candidateId = `sim-${candidateIndex}`;
-  while (usedIds.has(candidateId)) {
-    candidateIndex += 1;
-    candidateId = `sim-${candidateIndex}`;
-  }
-
-  return candidateId;
+export function resolveRegistrySlotIndex<T extends FleetRegistryEntry>(
+  fleetMap: ReadonlyMap<string, T>,
+  phoneDigits: string,
+): number {
+  return sortFleetRegistryEntries(fleetMap).findIndex((e) => e.phoneDigits === phoneDigits);
 }

@@ -21,9 +21,9 @@ export interface PairingGateEvaluation {
 
 const cooldownStore = new Map<string, PairingCooldownRecord>();
 
-export function recordPairAttempt(simId: string, nowMs: number = Date.now()): void {
-  const existing = cooldownStore.get(simId);
-  cooldownStore.set(simId, {
+export function recordPairAttempt(phoneDigits: string, nowMs: number = Date.now()): void {
+  const existing = cooldownStore.get(phoneDigits);
+  cooldownStore.set(phoneDigits, {
     lastPairAttemptAt: nowMs,
     cooldownUntilMs: existing?.cooldownUntilMs ?? 0,
     reason: existing?.reason,
@@ -31,7 +31,7 @@ export function recordPairAttempt(simId: string, nowMs: number = Date.now()): vo
 }
 
 export function recordPairingCooldown429(
-  simId: string,
+  phoneDigits: string,
   retryAfterSeconds: number,
   nowMs: number = Date.now(),
   reason = 'HTTP_429_RATE_LIMIT',
@@ -40,21 +40,21 @@ export function recordPairingCooldown429(
   const totalWaitMs = (safeRetry + PAIRING_SAFETY_BUFFER_SECONDS) * 1000;
   const cooldownUntilMs = nowMs + totalWaitMs;
 
-  const existing = cooldownStore.get(simId);
-  cooldownStore.set(simId, {
+  const existing = cooldownStore.get(phoneDigits);
+  cooldownStore.set(phoneDigits, {
     lastPairAttemptAt: existing?.lastPairAttemptAt ?? nowMs,
     cooldownUntilMs,
     reason,
   });
 
-  return evaluatePairingGate(simId, nowMs);
+  return evaluatePairingGate(phoneDigits, nowMs);
 }
 
 export function evaluatePairingGate(
-  simId: string,
+  phoneDigits: string,
   nowMs: number = Date.now(),
 ): PairingGateEvaluation {
-  const record = cooldownStore.get(simId);
+  const record = cooldownStore.get(phoneDigits);
   if (!record || record.cooldownUntilMs <= nowMs) {
     return {
       allowed: true,
@@ -73,6 +73,6 @@ export function evaluatePairingGate(
   };
 }
 
-export function clearPairingCooldown(simId: string): void {
-  cooldownStore.delete(simId);
+export function clearPairingCooldown(phoneDigits: string): void {
+  cooldownStore.delete(phoneDigits);
 }

@@ -27,11 +27,11 @@ const REQUIRED_SUBDIRS = [
 
 export function selectNewestValidBackupSnapshot(
   backupsRoot: string,
-  simId: string,
+  phoneDigits: string,
 ): BackupSnapshotCandidate | null {
-  const simBackupDir = fs.existsSync(path.join(backupsRoot, simId))
-    ? path.join(backupsRoot, simId)
-    : path.join(backupsRoot, `session-${simId}`);
+  const simBackupDir = fs.existsSync(path.join(backupsRoot, phoneDigits))
+    ? path.join(backupsRoot, phoneDigits)
+    : path.join(backupsRoot, `session-${phoneDigits}`);
   if (!fs.existsSync(simBackupDir)) return null;
 
   if (REQUIRED_SUBDIRS.every(sub => fs.existsSync(path.join(simBackupDir, sub)))) {
@@ -75,9 +75,9 @@ export function copySnapshotWithRetry(
 export function verifyAndRestoreSessionVault(
   authDir: string,
   backupsRoot: string,
-  simId: string,
+  phoneDigits: string,
 ): VaultRestoreResult {
-  const liveSessionDir = path.join(authDir, `session-${simId}`);
+  const liveSessionDir = path.join(authDir, `session-${phoneDigits}`);
   const liveValid =
     fs.existsSync(liveSessionDir) &&
     REQUIRED_SUBDIRS.every(sub => fs.existsSync(path.join(liveSessionDir, sub)));
@@ -86,7 +86,7 @@ export function verifyAndRestoreSessionVault(
     return { restored: false, sourcePath: liveSessionDir, reason: 'LIVE_SESSION_VALID' };
   }
 
-  const candidate = selectNewestValidBackupSnapshot(backupsRoot, simId);
+  const candidate = selectNewestValidBackupSnapshot(backupsRoot, phoneDigits);
   if (!candidate) {
     return { restored: false, sourcePath: null, reason: 'NO_VALID_BACKUP' };
   }

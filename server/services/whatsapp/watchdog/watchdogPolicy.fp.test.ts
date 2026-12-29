@@ -2,15 +2,15 @@ import { describe, expect, it } from 'vitest';
 import {
   classifyBootErrorCode,
   computeReconnectBackoffMs,
-  parseCanonicalSimIndex,
+  parseCanonicalPhoneDigits,
   shouldAutoHealSim,
 } from './watchdogPolicy.fp.js';
 
 describe('watchdogPolicy.fp', () => {
-  it('parses canonical SIM indices', () => {
-    expect(parseCanonicalSimIndex('sim-0')).toBe(0);
-    expect(parseCanonicalSimIndex('session-sim-12')).toBe(12);
-    expect(parseCanonicalSimIndex('invalid-sim')).toBeNull();
+  it('parses canonical phoneDigits', () => {
+    expect(parseCanonicalPhoneDigits('971505760056')).toBe('971505760056');
+    expect(parseCanonicalPhoneDigits('session-971505110636')).toBe('971505110636');
+    expect(parseCanonicalPhoneDigits('invalid-entry')).toBeNull();
   });
 
   it('computes exponential backoff with ±20% jitter', () => {
@@ -29,7 +29,7 @@ describe('watchdogPolicy.fp', () => {
   it('evaluates shouldAutoHealSim with circuit breaker and locks', () => {
     expect(
       shouldAutoHealSim({
-        simId: 'sim-1',
+        phoneDigits: '971505110636',
         status: 'AUTH_EXPIRED',
         attemptCount: 0,
         lastAttemptAtMs: 0,
@@ -41,7 +41,7 @@ describe('watchdogPolicy.fp', () => {
 
     expect(
       shouldAutoHealSim({
-        simId: 'sim-1',
+        phoneDigits: '971505110636',
         status: 'DISCONNECTED',
         attemptCount: 0,
         lastAttemptAtMs: 0,

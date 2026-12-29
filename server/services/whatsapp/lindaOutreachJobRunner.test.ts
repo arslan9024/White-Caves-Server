@@ -20,17 +20,17 @@ describe('lindaOutreachJobRunner keep-alive & safety guards', () => {
   const setupMasterPool = (engineStatus = WhatsAppEngineStatus.DISCONNECTED, isConnected = false) => {
     vi.spyOn(fs, 'existsSync').mockReturnValue(true);
     const lstatSpy = vi.spyOn(fs, 'lstatSync').mockImplementation(() => { throw Object.assign(new Error('ENOENT'), { code: 'ENOENT' }); });
-    const listSpy = vi.spyOn(lindaMultiSimPool, 'listPoolAccounts').mockReturnValue([{ id: 'sim-01-master', displayName: 'Master', phoneNumber: PRIMARY_MASTER_PHONE, isConnected, isActive: true, engineStatus } as never]);
+    const listSpy = vi.spyOn(lindaMultiSimPool, 'listPoolAccounts').mockReturnValue([{ id: '971505760056', displayName: 'Master', phoneNumber: PRIMARY_MASTER_PHONE, isConnected, isActive: true, engineStatus } as never]);
     return { lstatSpy, listSpy };
   };
 
-  it('runPrimaryMasterKeepAliveTick recovers DISCONNECTED sim-01-master even with isActive=true and skips AUTHENTICATING', async () => {
+  it('runPrimaryMasterKeepAliveTick recovers DISCONNECTED primary master even with isActive=true and skips AUTHENTICATING', async () => {
     const { listSpy } = setupMasterPool();
     const connectSpy = vi.spyOn(lindaMultiSimPool, 'connectAccount').mockResolvedValue({} as never);
     await expect(runPrimaryMasterKeepAliveTick()).resolves.toBe(true);
     expect(connectSpy).toHaveBeenCalledWith(PRIMARY_MASTER_PHONE);
 
-    listSpy.mockReturnValueOnce([{ id: 'sim-01-master', phoneNumber: PRIMARY_MASTER_PHONE, isConnected: false, isActive: false, engineStatus: WhatsAppEngineStatus.AUTHENTICATING } as never]);
+    listSpy.mockReturnValueOnce([{ id: '971505760056', phoneNumber: PRIMARY_MASTER_PHONE, isConnected: false, isActive: false, engineStatus: WhatsAppEngineStatus.AUTHENTICATING } as never]);
     await expect(runPrimaryMasterKeepAliveTick()).resolves.toBe(false);
     expect(connectSpy).toHaveBeenCalledTimes(1);
   });
@@ -100,8 +100,8 @@ describe('lindaOutreachJobRunner keep-alive & safety guards', () => {
     vi.spyOn(fs, 'existsSync').mockReturnValue(true);
     vi.spyOn(fs, 'lstatSync').mockImplementation(() => { throw Object.assign(new Error('ENOENT'), { code: 'ENOENT' }); });
     vi.spyOn(lindaMultiSimPool, 'listPoolAccounts').mockReturnValue([
-      { id: 'sim-01-master', phoneNumber: PRIMARY_MASTER_PHONE, isConnected: true, engineStatus: WhatsAppEngineStatus.READY } as never,
-      { id: 'sim-02-hunter', phoneNumber: '+971500000002', isConnected: false, engineStatus: WhatsAppEngineStatus.DISCONNECTED } as never,
+      { id: '971505760056', phoneNumber: PRIMARY_MASTER_PHONE, isConnected: true, engineStatus: WhatsAppEngineStatus.READY } as never,
+      { id: '971500000002', phoneNumber: '+971500000002', isConnected: false, engineStatus: WhatsAppEngineStatus.DISCONNECTED } as never,
     ]);
     const connectSpy = vi.spyOn(lindaMultiSimPool, 'connectAccount').mockResolvedValue({} as never);
     const recoverySpy = vi.spyOn(pairedHunterRecovery, 'runPairedHunterRecoveryTick');
@@ -115,8 +115,8 @@ describe('lindaOutreachJobRunner keep-alive & safety guards', () => {
     vi.stubEnv('LINDA_AUTO_RECONNECT_HUNTERS', 'false');
     vi.spyOn(fs, 'existsSync').mockReturnValue(true);
     vi.spyOn(lindaMultiSimPool, 'listPoolAccounts').mockReturnValue([
-      { id: 'sim-01-master', phoneNumber: PRIMARY_MASTER_PHONE, isConnected: true, engineStatus: WhatsAppEngineStatus.READY } as never,
-      { id: 'sim-02-hunter', phoneNumber: '+971500000002', isConnected: false, engineStatus: WhatsAppEngineStatus.DISCONNECTED } as never,
+      { id: '971505760056', phoneNumber: PRIMARY_MASTER_PHONE, isConnected: true, engineStatus: WhatsAppEngineStatus.READY } as never,
+      { id: '971500000002', phoneNumber: '+971500000002', isConnected: false, engineStatus: WhatsAppEngineStatus.DISCONNECTED } as never,
     ]);
     const connectSpy = vi.spyOn(lindaMultiSimPool, 'connectAccount').mockResolvedValue({} as never);
     const recoverySpy = vi.spyOn(pairedHunterRecovery, 'runPairedHunterRecoveryTick');

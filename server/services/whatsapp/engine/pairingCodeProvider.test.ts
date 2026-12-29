@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import {
 import { FLEET_MASTER_PHONE_DIGITS } from '../fleet.constants.js';
+import {
   normalizePairingPhone,
   requestPairingCode,
   resetPairingRateLimitsForTest,

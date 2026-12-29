@@ -1,7 +1,7 @@
 /**
  * FleetMasterRecoveryService.ts — Thin OOP orchestrator for Master SIM recovery.
  * Orchestrates winLockScrubber.fp.ts -> vaultArchive.fp.ts -> pairingCooldown.fp.ts
- * with an in-flight mutex per simId, Socket.IO cooldown telemetry, and atomic READY snapshots.
+ * with an in-flight mutex per phoneDigits, Socket.IO cooldown telemetry, and atomic READY snapshots.
  * AEG-042 (<350 lines) | AEG-046 (OOP orchestrator) | AEG-043-P (Masked logs)
  */
 
@@ -39,13 +39,12 @@ export interface MasterRecoveryOrchestratorDeps {
 
 export const RECOVERY_STAGE_TIMEOUT_MS = 25_000;
 
-export function canonicalizeMasterTarget(simIdOrPhone: string): string {
-  const raw = String(simIdOrPhone ?? '').trim();
+export function canonicalizeMasterTarget(phoneOrSession: string): string {
+  const raw = String(phoneOrSession ?? '').trim();
   const digits = raw.replace(/\D/g, '');
   if (
     !raw ||
     raw === 'master' ||
-    raw === 'sim-0' ||
     raw === FLEET_MASTER_SESSION_ID ||
     digits === FLEET_MASTER_PHONE_DIGITS ||
     digits === '0056'
@@ -93,7 +92,7 @@ export class FleetMasterRecoveryService {
     const maskedId = maskSessionIdForLog(this.sessionId);
     const gate = recordPairingCooldown429(this.sessionId, retryAfterSeconds);
     this.deps.emitFleetStatus?.('whatsapp:pairing:cooldown', {
-      simId: maskedId,
+      phoneDigits: maskedId,
       remainingSeconds: gate.remainingSeconds,
       nextEligibleAtIso: gate.nextEligibleAtIso,
       reason: gate.reason ?? 'HTTP_429_RATE_LIMIT',
@@ -115,7 +114,7 @@ export class FleetMasterRecoveryService {
 
     if (!gate.allowed) {
       this.deps.emitFleetStatus?.('whatsapp:pairing:cooldown', {
-        simId: maskedId,
+        phoneDigits: maskedId,
         remainingSeconds: gate.remainingSeconds,
         nextEligibleAtIso: gate.nextEligibleAtIso,
         reason: gate.reason ?? 'COOLDOWN_ACTIVE',
@@ -133,7 +132,7 @@ export class FleetMasterRecoveryService {
     const nowIso = new Date().toISOString();
     this.deps.emitFleetStatus?.('whatsapp:session:stage', {
       sessionId: this.sessionId,
-      simId: maskedId,
+      phoneDigits: maskedId,
       stage: 'RECOVERING',
       progress: 10,
       lastHeartbeatAt: nowIso,
@@ -148,7 +147,7 @@ export class FleetMasterRecoveryService {
 
     this.deps.emitFleetStatus?.('whatsapp:session:stage', {
       sessionId: this.sessionId,
-      simId: maskedId,
+      phoneDigits: maskedId,
       stage: 'LOCK_HYGIENE_COMPLETE',
       progress: 35,
       lastHeartbeatAt: new Date().toISOString(),
@@ -161,7 +160,7 @@ export class FleetMasterRecoveryService {
         this.deps.legacyAuthCandidates ?? [],
       );
       this.deps.emitFleetStatus?.('whatsapp:vault_warmup', {
-        simId: maskedId,
+        phoneDigits: maskedId,
         fallbackAction: warmup.fallbackAction,
         reason: warmup.reason,
       });
@@ -174,7 +173,7 @@ export class FleetMasterRecoveryService {
 
     this.deps.emitFleetStatus?.('whatsapp:session:stage', {
       sessionId: this.sessionId,
-      simId: maskedId,
+      phoneDigits: maskedId,
       stage: 'LAUNCHING_BROWSER',
       progress: 70,
       lastHeartbeatAt: new Date().toISOString(),
@@ -202,9 +201,9 @@ export class FleetMasterRecoveryService {
         try {
           fs.mkdirSync(backupsRoot, { recursive: true });
           fs.renameSync(this.deps.sessionDirs[0], archivePath);
-          log.warn('Archived corrupt session folder after recovery failure', { simId: maskedId, reason: msg });
+          log.warn('Archived corrupt session folder after recovery failure', { phoneDigits: maskedId, reason: msg });
         } catch (archiveErr) {
-          log.warn('Failed to archive corrupt session folder', { simId: maskedId, archiveErr });
+          log.warn('Failed to archive corrupt session folder', { phoneDigits: maskedId, archiveErr });
         }
       }
       launch = { status: 'NEEDS_PAIRING', errorDetail: msg };
@@ -217,14 +216,14 @@ export class FleetMasterRecoveryService {
         try {
           captureAtomicVaultSnapshot(this.deps.sessionDirs[0], this.deps.vaultDir);
         } catch (err) {
-          log.warn('Failed to capture atomic vault snapshot after READY', { err, simId: maskedId });
+          log.warn('Failed to capture atomic vault snapshot after READY', { err, phoneDigits: maskedId });
         }
       }
     }
 
     this.deps.emitFleetStatus?.('whatsapp:session:stage', {
       sessionId: this.sessionId,
-      simId: maskedId,
+      phoneDigits: maskedId,
       stage: launch.status,
       progress: 100,
       lastHeartbeatAt: heartbeatAt,
@@ -232,7 +231,7 @@ export class FleetMasterRecoveryService {
     });
 
     this.deps.emitFleetStatus?.('whatsapp:fleet_health', {
-      simId: maskedId,
+      phoneDigits: maskedId,
       status: launch.status,
       restoredFromSnapshot,
       lastHeartbeatAt: heartbeatAt,

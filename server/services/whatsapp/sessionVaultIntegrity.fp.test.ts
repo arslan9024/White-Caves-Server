@@ -38,7 +38,7 @@ describe('sessionVaultIntegrity.service', () => {
     const snap = path.join(root, 'gen-1');
     createValidSessionTree(snap, 'clean-v1');
 
-    const manifest = writeSnapshotSha256Atomic(snap, 'sim-1234', 1_700_000_000_000);
+    const manifest = writeSnapshotSha256Atomic(snap, '971500001234', 1_700_000_000_000);
     expect(manifest.rootSha256).toHaveLength(64);
     expect(fs.existsSync(path.join(snap, SNAPSHOT_SHA256_FILENAME))).toBe(true);
     expect(fs.existsSync(path.join(snap, `${SNAPSHOT_SHA256_FILENAME}.tmp`))).toBe(false);
@@ -67,7 +67,7 @@ describe('sessionVaultIntegrity.service', () => {
     const result = restoreWithThreeGenFallback({
       backupsRoot,
       quarantineRoot,
-      simId: '971500001234',
+      phoneDigits: '971500001234',
       targetSessionDir: targetDir,
       nowMs: 5000,
     });
@@ -101,7 +101,7 @@ describe('sessionVaultIntegrity.service', () => {
     const result = restoreWithThreeGenFallback({
       backupsRoot,
       quarantineRoot,
-      simId: '971500009999',
+      phoneDigits: '971500009999',
       targetSessionDir: targetDir,
       nowMs: 9000,
     });

@@ -44,7 +44,7 @@ export interface HunterAccount {
 /** All 7 legacy/live WhatsApp accounts (length preserved for scheduler tests) */
 export const NINA_HUNTER_FLEET: HunterAccount[] = [
   {
-    id: 'sim-01-master',
+    id: '971505760056',
     phoneNumber: '+971505760056',
     digits: '971505760056',
     displayName: 'Primary Master Closer — Arslan Malik (MD)',
@@ -55,7 +55,7 @@ export const NINA_HUNTER_FLEET: HunterAccount[] = [
     dailyNewConvLimit: 12,
   },
   {
-    id: 'sim-03-hunter',
+    id: normalizeMsisdnDigits(DUPLICATE_SIM03_REPLACEMENT_PHONE),
     phoneNumber: DUPLICATE_SIM03_REPLACEMENT_PHONE,
     digits: normalizeMsisdnDigits(DUPLICATE_SIM03_REPLACEMENT_PHONE),
     displayName: 'Hunter SIM 03 — DH2 Discovery',
@@ -66,7 +66,7 @@ export const NINA_HUNTER_FLEET: HunterAccount[] = [
     dailyNewConvLimit: 12,
   },
   {
-    id: 'master-11',
+    id: '971563616136',
     phoneNumber: '+971563616136',
     digits: '971563616136',
     displayName: 'Master Closer SIM 11 — DH2 Closer',
@@ -78,7 +78,7 @@ export const NINA_HUNTER_FLEET: HunterAccount[] = [
     dailyNewConvLimit: 12,
   },
   {
-    id: 'sim-04-hunter',
+    id: '971589969886',
     phoneNumber: '+971589969886',
     digits: '971589969886',
     displayName: 'Hunter SIM 04 — DH2 Discovery',
@@ -89,7 +89,7 @@ export const NINA_HUNTER_FLEET: HunterAccount[] = [
     dailyNewConvLimit: 12,
   },
   {
-    id: 'sim-06-hunter',
+    id: '971559156636',
     phoneNumber: '+971559156636',
     digits: '971559156636',
     displayName: 'Hunter SIM 06 — DH2 Discovery',
@@ -100,7 +100,7 @@ export const NINA_HUNTER_FLEET: HunterAccount[] = [
     dailyNewConvLimit: 12,
   },
   {
-    id: 'sim-05-hunter',
+    id: '971553633595',
     phoneNumber: '+971553633595',
     digits: '971553633595',
     displayName: 'Hunter SIM 05 — DH2 Discovery (Warming Up)',
@@ -111,7 +111,7 @@ export const NINA_HUNTER_FLEET: HunterAccount[] = [
     dailyNewConvLimit: 5,
   },
   {
-    id: 'sim-02-hunter',
+    id: '971503869886',
     phoneNumber: '+971503869886',
     digits: '971503869886',
     displayName: 'Hunter SIM 02 — DH2 Discovery (Warming Up)',

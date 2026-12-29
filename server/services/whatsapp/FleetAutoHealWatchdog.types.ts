@@ -1,7 +1,7 @@
 // FleetAutoHealWatchdog.types.ts — Types for FleetAutoHealWatchdog (12-Way AEG-042)
 
 export interface WatchdogSimEntry {
-  simId: string;
+  phoneDigits: string;
   role?: string;
   tier?: string;
   isPrimary?: boolean;
@@ -11,7 +11,7 @@ export interface WatchdogSimEntry {
 }
 
 export interface VaultRollbackEvent {
-  simId: string;
+  phoneDigits: string;
   rolledBackFrom: string[];
   restoredSnapshot: string | null;
   timestamp: string;
@@ -21,10 +21,10 @@ export interface WatchdogDeps {
   sessionsRoot: string;
   backupsRoot: string;
   getFleetEntries: () => WatchdogSimEntry[];
-  reconnectSim: (simId: string, useBackup: boolean) => Promise<{ status: string; pairingCode?: string | null }>;
-  teardownOffShiftSim?: (simId: string) => Promise<void>;
-  probeSimHeartbeat?: (simId: string) => Promise<boolean>;
-  onSimStaleHeartbeat?: (simId: string) => void;
+  reconnectSim: (phoneDigits: string, useBackup: boolean) => Promise<{ status: string; pairingCode?: string | null }>;
+  teardownOffShiftSim?: (phoneDigits: string) => Promise<void>;
+  probeSimHeartbeat?: (phoneDigits: string) => Promise<boolean>;
+  onSimStaleHeartbeat?: (phoneDigits: string) => void;
   onVaultRollback?: (event: VaultRollbackEvent) => void;
   onLog?: (msg: string) => void;
 }
@@ -37,4 +37,11 @@ export interface SimAttemptState {
   dailyPairingCount: number;
   dailyResetDay: string;
   lastSnapshotAtMs?: number;
+}
+
+export interface RecoverMasterResult {
+  found: boolean;
+  phoneDigits?: string;
+  status?: string;
+  pairingCode?: string | null;
 }

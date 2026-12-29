@@ -82,18 +82,18 @@ export function evaluateGstScheduleGuard(
 
 /**
  * Pure alternating-hour shift guard so secondary SIMs run in staggered shifts
- * to bound Chromium RAM usage, while Master (simIndex 0) stays always active.
+ * to bound Chromium RAM usage, while Master (slotIndex 0) stays always active.
  */
 export function evaluateAlternatingHourShift(
-  simIndex: number,
+  slotIndex: number,
   nowMs: number = Date.now(),
   totalShifts = 2,
 ): { readonly allowed: boolean; readonly shiftIndex: number; readonly activeShift: number; readonly reason: string } {
-  if (simIndex <= 0 || totalShifts <= 1) {
+  if (slotIndex <= 0 || totalShifts <= 1) {
     return { allowed: true, shiftIndex: 0, activeShift: 0, reason: 'Primary Master SIM always active' };
   }
   const gstHour = new Date(nowMs + GST_OFFSET_MS).getUTCHours();
-  const shiftIndex = (simIndex - 1) % totalShifts;
+  const shiftIndex = (slotIndex - 1) % totalShifts;
   const activeShift = gstHour % totalShifts;
   const allowed = shiftIndex === activeShift;
   return {

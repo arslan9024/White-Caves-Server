@@ -7,6 +7,7 @@
 
 import { STAGGER_DELAY_MS } from './fleetAutoRecovery.constants.js';
 import { evaluateAutoRecoveryDecision } from './fleetAutoRecovery.fp.js';
+import { maskPhoneLast4 } from '../fleet/fleetTelemetryPayload.fp.js';
 import type {
   AutoRecoveryAttemptState,
   AutoRecoveryDeps,
@@ -26,31 +27,33 @@ export class FleetAutoRecoveryService {
 
   constructor(private readonly deps: AutoRecoveryDeps) {}
 
-  public onBoot(pairedSimIds: readonly string[]): void {
-    for (const simId of pairedSimIds) {
-      this.enqueue(simId, 'SERVER_BOOT');
+  public onBoot(pairedPhoneDigits: readonly string[]): void {
+    for (const phoneDigits of pairedPhoneDigits) {
+      this.enqueue(phoneDigits, 'SERVER_BOOT');
     }
   }
 
-  public onFaultEvent(simId: string, trigger: AutoRecoveryTrigger): EnqueueRecoveryResult {
-    return this.enqueue(simId, trigger);
+  public onFaultEvent(phoneDigits: string, trigger: AutoRecoveryTrigger): EnqueueRecoveryResult {
+    return this.enqueue(phoneDigits, trigger);
   }
 
-  public resetSim(simId: string): void {
-    this.states.delete(simId);
+  public resetSim(phoneDigits: string): void {
+    this.states.delete(phoneDigits);
   }
 
-  public enqueue(simId: string, trigger: AutoRecoveryTrigger): EnqueueRecoveryResult {
-    if (this.queuedSet.has(simId)) {
+  public enqueue(phoneDigits: string, trigger: AutoRecoveryTrigger): EnqueueRecoveryResult {
+    if (this.queuedSet.has(phoneDigits)) {
       return { ok: true, status: 'ALREADY_QUEUED' };
     }
-    const decision = evaluateAutoRecoveryDecision(this.states.get(simId));
+    const decision = evaluateAutoRecoveryDecision(this.states.get(phoneDigits));
     if (!decision.shouldRecover) {
-      this.deps.logger?.warn(`[AutoRecovery] Skipping ${simId} (${trigger}): ${decision.reason}`);
+      this.deps.logger?.warn(
+        `[AutoRecovery] Skipping ${maskPhoneLast4(phoneDigits)} (${trigger}): ${decision.reason}`,
+      );
       return { ok: false, status: 'SKIPPED_CIRCUIT_OPEN' };
     }
-    this.queuedSet.add(simId);
-    this.queue.push(simId);
+    this.queuedSet.add(phoneDigits);
+    this.queue.push(phoneDigits);
     void this.drainQueue();
     return { ok: true, status: 'QUEUED' };
   }
@@ -60,11 +63,11 @@ export class FleetAutoRecoveryService {
     this.draining = true;
     try {
       while (this.queue.length > 0) {
-        const simId = this.queue.shift();
-        if (!simId) continue;
-        this.queuedSet.delete(simId);
+        const phoneDigits = this.queue.shift();
+        if (!phoneDigits) continue;
+        this.queuedSet.delete(phoneDigits);
 
-        const prev = this.states.get(simId);
+        const prev = this.states.get(phoneDigits);
         const decision = evaluateAutoRecoveryDecision(prev);
         if (!decision.shouldRecover) continue;
 
@@ -72,13 +75,15 @@ export class FleetAutoRecoveryService {
           await new Promise((r) => setTimeout(r, decision.delayMs));
         }
 
-        const recovered = await this.deps.recoverSim(simId).catch(() => false);
+        const recovered = await this.deps.recoverSim(phoneDigits).catch(() => false);
         if (recovered) {
-          this.states.delete(simId);
-          this.deps.logger?.info(`[AutoRecovery] Recovered ${simId} on attempt ${decision.nextAttempt}`);
+          this.states.delete(phoneDigits);
+          this.deps.logger?.info(
+            `[AutoRecovery] Recovered ${maskPhoneLast4(phoneDigits)} on attempt ${decision.nextAttempt}`,
+          );
         } else {
           const nextAttempts = decision.nextAttempt;
-          this.states.set(simId, {
+          this.states.set(phoneDigits, {
             attempts: nextAttempts,
             lastAttemptAtMs: Date.now(),
             circuitOpen: nextAttempts >= 2,

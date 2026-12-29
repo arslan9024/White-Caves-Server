@@ -1,9 +1,10 @@
 // server/services/whatsapp/fleetBootPlanner.fp.ts (< 350 lines | AEG-042 & AEG-046)
 
 import { SECONDARY_BATCH_SIZE } from './fleetBoot.constants.js';
+import { isSovereignMasterPhone } from './fleet/fleetCanonicalIndex.fp.js';
 
 export interface FleetBootSortableSim {
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly phoneNumber?: string;
   readonly role?: string;
   readonly isPrimaryMaster?: boolean;
@@ -15,7 +16,9 @@ const INACTIVE_BOOT_STATUSES = new Set(['DISCONNECTED', 'RETIRED', 'LOGGED_OUT',
 
 export function filterActiveBootSims<T extends FleetBootSortableSim>(sims: readonly T[]): readonly T[] {
   return sims.filter((sim) => {
-    if (sim.isPrimaryMaster || sim.role?.toUpperCase() === 'MASTER') return true;
+    if (sim.isPrimaryMaster || sim.role?.toUpperCase() === 'MASTER' || isSovereignMasterPhone(sim.phoneDigits)) {
+      return true;
+    }
     const status = (sim.status ?? '').toUpperCase();
     if (status && INACTIVE_BOOT_STATUSES.has(status)) return false;
     return !sim.disconnectedAt;
@@ -29,7 +32,7 @@ export interface PartitionedFleet<T extends FleetBootSortableSim> {
 
 function getSecondaryTierWeight(sim: FleetBootSortableSim): number {
   const role = (sim.role ?? '').toUpperCase();
-  const phone = sim.phoneNumber ?? sim.simId;
+  const phone = sim.phoneNumber ?? sim.phoneDigits;
   if (phone.endsWith('6136') || role === 'CLOSER') return 0;
   if (role === 'AGENT' || role === 'EMPLOYEE') return 1;
   return 2;
@@ -41,7 +44,10 @@ export function partitionMasterAndSecondary<T extends FleetBootSortableSim>(
   let master: T | null = null;
   const secondary: T[] = [];
   for (const sim of sims) {
-    if (!master && (sim.isPrimaryMaster || sim.role?.toUpperCase() === 'MASTER')) {
+    if (
+      !master &&
+      (sim.isPrimaryMaster || sim.role?.toUpperCase() === 'MASTER' || isSovereignMasterPhone(sim.phoneDigits))
+    ) {
       master = sim;
     } else {
       secondary.push(sim);
@@ -53,7 +59,26 @@ export function partitionMasterAndSecondary<T extends FleetBootSortableSim>(
 export function sortSecondaryByPriority<T extends FleetBootSortableSim>(
   sims: readonly T[],
 ): readonly T[] {
-  return [...sims].sort((a, b) => getSecondaryTierWeight(a) - getSecondaryTierWeight(b));
+  return [...sims].sort((a, b) => {
+    const weightDiff = getSecondaryTierWeight(a) - getSecondaryTierWeight(b);
+    if (weightDiff !== 0) return weightDiff;
+    return a.phoneDigits.localeCompare(b.phoneDigits);
+  });
+}
+
+export function orderBootFleetDeterministic<T extends FleetBootSortableSim>(
+  sims: readonly T[],
+): readonly T[] {
+  const { master, secondary } = partitionMasterAndSecondary(sims);
+  const sortedSecondary = [...secondary].sort((a, b) => a.phoneDigits.localeCompare(b.phoneDigits));
+  return master ? [master, ...sortedSecondary] : sortedSecondary;
+}
+
+export function resolveBootSlotIndex<T extends { readonly phoneDigits: string }>(
+  orderedSims: readonly T[],
+  phoneDigits: string,
+): number {
+  return orderedSims.findIndex((item) => item.phoneDigits === phoneDigits);
 }
 
 export function chunkSecondaryBatches<T>(

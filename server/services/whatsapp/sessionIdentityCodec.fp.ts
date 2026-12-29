@@ -1,13 +1,18 @@
-import { FLEET_MASTER_SESSION_ID } from './fleet.constants.js';
+import {
+  FLEET_MASTER_DISK_SESSION_ID,
+  FLEET_MASTER_PHONE_DIGITS,
+  FLEET_MASTER_SESSION_ID,
+} from './fleet.constants.js';
 /**
- * sessionIdentityCodec.fp.ts — Pure FP identity normalizer for WhatsApp SIMs.
- * Normalizes any phone format (`050...`, `+97150...`, `97150...`), `simId`, or `session-master`
- * alias into a single `canonicalSimKey` and `canonicalFolderName` to prevent duplicate sessions.
+ * sessionIdentityCodec.fp.ts — Pure FP identity normalizer for WhatsApp Fleet accounts.
+ * Normalizes any phone format (`050...`, `+97150...`, `97150...`) or `session-master`
+ * alias into a single `canonicalSimKey` and `canonicalFolderName` (`session-<phoneDigits>`)
+ * to prevent duplicate sessions.
  * AEG-042 (<350 lines) | AEG-046 (Pure FP)
  */
 
-export const MASTER_CANONICAL_KEY = FLEET_MASTER_SESSION_ID;
-export const MASTER_CLIENT_ID = 'master' as const;
+export const MASTER_CANONICAL_KEY = FLEET_MASTER_DISK_SESSION_ID;
+export const MASTER_CLIENT_ID = FLEET_MASTER_PHONE_DIGITS;
 
 export interface CanonicalSessionIdentity {
   readonly canonicalSimKey: string;
@@ -41,8 +46,8 @@ export function normalizePhoneDigits(raw: string): string | null {
 
 /**
  * Resolves any raw identifier (`session-master`, `master`, `0505760056`, `+971505760056`,
- * `session-971505760056`, `sim-1`) into a single canonical identity.
- * If `masterPhone` is provided and matches the normalized phone digits, it aliases to `session-master`.
+ * `session-971505760056`) into a single canonical identity (`session-${phoneDigits}`).
+ * Master aliases and matching `masterPhone` resolve to `session-971505760056` / `971505760056`.
  */
 export function resolveCanonicalIdentity(
   rawIdentifier: string,
@@ -54,7 +59,7 @@ export function resolveCanonicalIdentity(
   }
 
   const lower = trimmed.toLowerCase();
-  if (lower === 'master' || lower === MASTER_CANONICAL_KEY) {
+  if (lower === 'master' || lower === FLEET_MASTER_SESSION_ID || lower === MASTER_CANONICAL_KEY) {
     return {
       canonicalSimKey: MASTER_CANONICAL_KEY,
       canonicalFolderName: MASTER_CANONICAL_KEY,
@@ -64,7 +69,7 @@ export function resolveCanonicalIdentity(
   }
 
   const phoneDigits = normalizePhoneDigits(trimmed);
-  const masterDigits = masterPhone ? normalizePhoneDigits(masterPhone) : null;
+  const masterDigits = masterPhone ? normalizePhoneDigits(masterPhone) : FLEET_MASTER_PHONE_DIGITS;
 
   if (phoneDigits && masterDigits && phoneDigits === masterDigits) {
     return {
@@ -97,7 +102,7 @@ export function resolveCanonicalIdentity(
 
 /**
  * Deduplicates an array of items by `canonicalSimKey`, preserving the first occurrence
- * and pinning `session-master` first.
+ * and pinning `session-971505760056` (master) first.
  */
 export function deduplicateByCanonicalKey<T>(
   items: readonly T[],

@@ -1,13 +1,13 @@
 import { describe, it, expect } from 'vitest';
-import {
 import { FLEET_MASTER_PHONE_DIGITS } from './fleet.constants.js';
+import {
   computeLockRetryBackoffMs,
   filterScopedChromiumPids,
   isScopedWhatsAppChromeProcess,
 } from './fleetLockHygieneIo.service.js';
 
 describe('fleetLockHygieneIo.service', () => {
-  it('matches only chrome processes scoped to .wwebjs_auth or session-<simId>', () => {
+  it('matches only chrome processes scoped to .wwebjs_auth or session-<phoneDigits>', () => {
     expect(
       isScopedWhatsAppChromeProcess(
         '"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe" --user-data-dir=C:\\app\\.wwebjs_auth\\session-971505760056'

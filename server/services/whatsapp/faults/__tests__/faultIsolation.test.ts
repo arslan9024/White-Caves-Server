@@ -21,10 +21,11 @@ describe('WhatsApp Fleet Fault Isolation (Server)', () => {
   });
 
   it('masks phone numbers and redacts paths/tokens per AEG-043-P', () => {
-    const masked = maskFaultPayload('sim-1', '+971501234567', {
+    const masked = maskFaultPayload('971501234567', '+971501234567', {
       faultCode: 'SESSION_INVALIDATED',
-      message: 'Failed at C:\\Users\\test\\.wwebjs_auth\\session-sim-1 with Bearer secret123',
+      message: 'Failed at C:\\Users\\test\\.wwebjs_auth\\session-971501234567 with Bearer secret123',
     });
+    expect(masked.phoneDigits).toBe('971501234567');
     expect(masked.maskedPhone).toBe('***4567');
     expect(masked.message).not.toContain('C:\\Users');
     expect(masked.message).not.toContain('secret123');
@@ -45,19 +46,19 @@ describe('WhatsApp Fleet Fault Isolation (Server)', () => {
     });
 
     const sims = new Map([
-      ['sim-ok', { simId: 'sim-ok', lastHeartbeatMs: now - 5_000 }],
-      ['sim-stale', { simId: 'sim-stale', lastHeartbeatMs: now - 75_000 }],
+      ['971505110636', { phoneDigits: '971505110636', lastHeartbeatMs: now - 5_000 }],
+      ['971563616136', { phoneDigits: '971563616136', lastHeartbeatMs: now - 75_000 }],
     ]);
-    expect(selectStaleSimsForProbe(sims, now)).toEqual(['sim-stale']);
+    expect(selectStaleSimsForProbe(sims, now)).toEqual(['971563616136']);
   });
 
   it('clears scoped LocalAuth locks and blocks concurrent initialize() via mutex', async () => {
     const tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'wa-lock-test-'));
-    const sessionDir = path.join(tmpRoot, 'session-sim-9');
+    const sessionDir = path.join(tmpRoot, 'session-971559156636');
     await fs.mkdir(sessionDir, { recursive: true });
     await fs.writeFile(path.join(sessionDir, 'SingletonLock'), '12345');
 
-    const res = await clearScopedLocalAuthLocks(tmpRoot, 'sim-9', {
+    const res = await clearScopedLocalAuthLocks(tmpRoot, '971559156636', {
       readLockPid: async () => 999999,
       isPidAlive: () => false,
     });
@@ -68,8 +69,8 @@ describe('WhatsApp Fleet Fault Isolation (Server)', () => {
     const gate = new Promise<void>((r) => {
       release = r;
     });
-    const first = withSimInitMutex('sim-9', () => gate);
-    const second = await withSimInitMutex('sim-9', async () => {});
+    const first = withSimInitMutex('971559156636', () => gate);
+    const second = await withSimInitMutex('971559156636', async () => {});
     expect(second.ok).toBe(false);
     expect(second.status).toBe('CONCURRENT_LOCKED');
     release();
@@ -85,12 +86,12 @@ describe('WhatsApp Fleet Fault Isolation (Server)', () => {
       emitSocket,
     });
 
-    const result = await orchestrator.recoverSim('sim-2', 'BROWSER_CRASH', '+971509998888');
+    const result = await orchestrator.recoverSim('971509998888', 'BROWSER_CRASH', '+971509998888');
     expect(result.ok).toBe(true);
-    expect(relaunchClient).toHaveBeenCalledWith('sim-2');
+    expect(relaunchClient).toHaveBeenCalledWith('971509998888');
     expect(emitSocket).toHaveBeenCalledWith(
       'whatsapp:fleet:recovered',
-      expect.objectContaining({ simId: 'sim-2', maskedPhone: '***8888', stage: 'READY' }),
+      expect.objectContaining({ phoneDigits: '971509998888', maskedPhone: '***8888', stage: 'READY' }),
     );
   });
 });

@@ -12,8 +12,12 @@ import { createLogger } from '../utils/logger.js';
 const log = createLogger('whatsappFleetMaster');
 import {
   CANONICAL_AUTH_ROOT_DIR,
-  SOVEREIGN_MASTER_SIM_ID,
+  SOVEREIGN_MASTER_DIGITS,
 } from '../services/whatsapp/fleet/fleetRoles.constants.js';
+import {
+  isSovereignMasterPhone,
+  normalizePhoneDigits,
+} from '../services/whatsapp/fleet/fleetCanonicalIndex.fp.js';
 import { resolveVaultKeyForSim } from '../services/whatsapp/recovery/vaultAliasResolver.fp.js';
 import { lindaMultiSimPool } from '../services/whatsapp/LindaMultiSimPoolService.js';
 import { fleetTelemetryBroadcaster } from '../services/whatsapp/fleet/fleetTelemetryBroadcaster.service.js';
@@ -45,11 +49,12 @@ const quarantineService = new FleetSessionQuarantineService(AUTH_ROOT, {
 });
 
 const masterRecoveryService = new FleetMasterRecoveryService({
-  masterSimId: SOVEREIGN_MASTER_SIM_ID,
+  masterPhoneDigits: SOVEREIGN_MASTER_DIGITS,
   authRoot: AUTH_ROOT,
   quarantineService,
-  restoreLatestSnapshot: async (simId: string) => {
-    const canonicalId = resolveFleetSessionId(simId);
+  restoreLatestSnapshot: async (sessionIdOrDigits: string) => {
+    const canonicalId = resolveFleetSessionId(sessionIdOrDigits) || `session-${SOVEREIGN_MASTER_DIGITS}`;
+    const digits = normalizePhoneDigits(sessionIdOrDigits) ?? SOVEREIGN_MASTER_DIGITS;
     const sessionDir = path.join(AUTH_ROOT, canonicalId);
     const integrity = validateSessionDirIntegrity(sessionDir);
     if (integrity.valid) {
@@ -63,15 +68,17 @@ const masterRecoveryService = new FleetMasterRecoveryService({
           .map((e) => e.name)
       : [];
     const fleetEntry = buildCurrentFleetEntries().find(
-      (e) => e.simId === simId || (e as { role?: string }).role?.toUpperCase() === 'MASTER',
+      (e) =>
+        e.phoneDigits === digits ||
+        isSovereignMasterPhone(e.phoneDigits) ||
+        (e as { role?: string }).role?.toUpperCase() === 'MASTER',
     );
     const aliasMatch = resolveVaultKeyForSim({
-      simId,
+      phoneDigits: digits,
       sessionId: canonicalId,
-      phoneE164: (fleetEntry as { phoneNumber?: string } | undefined)?.phoneNumber,
-      maskedMsisdn: (fleetEntry as { maskedPhone?: string } | undefined)?.maskedPhone,
+      maskedMsisdn: fleetEntry?.maskedPhone,
       availableBackupKeys,
-    });
+    } as unknown as Parameters<typeof resolveVaultKeyForSim>[0]);
     const vaultKey = aliasMatch.resolvedKey ?? canonicalId;
     const vault = sessionVaultService.getVaultStatus(vaultKey);
     const tiers = (['latest', 'previous', 'golden'] as const).filter((tier) =>
@@ -88,7 +95,8 @@ const masterRecoveryService = new FleetMasterRecoveryService({
     }
     return false;
   },
-  bootSim: async (simId: string) => {
+  bootSim: async (sessionIdOrDigits: string) => {
+    const digits = normalizePhoneDigits(sessionIdOrDigits) ?? SOVEREIGN_MASTER_DIGITS;
     const pool = lindaMultiSimPool as unknown as {
       clearSimErrorCooldown: (id: string) => void;
       destroySimClient?: (id: string) => Promise<void>;
@@ -96,15 +104,18 @@ const masterRecoveryService = new FleetMasterRecoveryService({
       connectAccount?: (id: string) => Promise<{ status?: string; isConnected?: boolean }>;
     };
     try {
-      await pool.destroySimClient?.(simId);
+      await pool.destroySimClient?.(digits);
     } catch (err) {
       // Safe destroy
-      log.warn('destroySimClient failed during master recovery', { simId, err });
+      log.warn('destroySimClient failed during master recovery', {
+        phoneDigits: maskPhoneLast4(digits),
+        err,
+      });
     }
-    pool.clearSimErrorCooldown(simId);
+    pool.clearSimErrorCooldown(digits);
     if (pool.reconnectSim) {
-      const launchRes = await fleetBootSemaphore.acquireAndLaunch(simId, () =>
-        withRecoveryTimeout(pool.reconnectSim!(simId), MASTER_RECOVERY_TIMEOUT_MS),
+      const launchRes = await fleetBootSemaphore.acquireAndLaunch(digits, () =>
+        withRecoveryTimeout(pool.reconnectSim!(digits), MASTER_RECOVERY_TIMEOUT_MS),
       );
       const res = launchRes.ok ? launchRes.value : undefined;
       if (res?.status === 'READY') return 'READY';
@@ -112,15 +123,20 @@ const masterRecoveryService = new FleetMasterRecoveryService({
       return 'FAILED';
     }
     if (pool.connectAccount) {
-      const launchRes = await fleetBootSemaphore.acquireAndLaunch(simId, () =>
-        withRecoveryTimeout(pool.connectAccount!(simId), MASTER_RECOVERY_TIMEOUT_MS),
+      const launchRes = await fleetBootSemaphore.acquireAndLaunch(digits, () =>
+        withRecoveryTimeout(pool.connectAccount!(digits), MASTER_RECOVERY_TIMEOUT_MS),
       );
       if (!launchRes.ok) return 'FAILED';
       const res = launchRes.value;
       if (res?.isConnected || res?.status === 'READY' || res?.status === 'CONNECTED') return 'READY';
       return 'NEEDS_PAIRING';
     }
-    const match = buildCurrentFleetEntries().find((e) => e.simId === simId || (e as { role?: string }).role?.toUpperCase() === 'MASTER');
+    const match = buildCurrentFleetEntries().find(
+      (e) =>
+        e.phoneDigits === digits ||
+        isSovereignMasterPhone(e.phoneDigits) ||
+        (e as { role?: string }).role?.toUpperCase() === 'MASTER',
+    );
     return match?.status === 'READY' ? 'READY' : 'NEEDS_PAIRING';
   },
 });
@@ -144,22 +160,25 @@ router.post('/recover', async (_req: Request, res: Response) => {
       success: true,
       data: {
         ...result,
-        simId: maskPhoneLast4(result.simId),
+        phoneDigits: result.phoneDigits,
+        maskedPhone: maskPhoneLast4(result.phoneDigits),
         snapshot,
         ...viewModel,
       },
     });
   } catch (err) {
     const masterEntry = buildCurrentFleetEntries().find(
-      (e) => (e as { role?: string }).role?.toUpperCase() === 'MASTER',
+      (e) => isSovereignMasterPhone(e.phoneDigits) || (e as { role?: string }).role?.toUpperCase() === 'MASTER',
     );
-    const structured = classifyMasterRecoveryError(err, masterEntry?.simId ?? 'master');
+    const targetDigits = masterEntry?.phoneDigits ?? SOVEREIGN_MASTER_DIGITS;
+    const structured = classifyMasterRecoveryError(err, targetDigits);
     res.status(structured.httpStatus).json({
       ok: false,
       success: false,
       code: structured.code,
       message: structured.message,
-      simId: structured.simId,
+      phoneDigits: targetDigits,
+      maskedPhone: maskPhoneLast4(targetDigits),
     });
   }
 });

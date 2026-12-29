@@ -1,4 +1,5 @@
 import { WHITE_CAVES_AE_URL } from './dh2Urls.constants.js';
+import { FLEET_MASTER_PHONE_DIGITS } from './fleet.constants.js';
 /**
  * dh2ReplyTriage.ts
  * White Caves Real Estate LLC — Incoming Webhook / Message Triage & Hot-Lead Escalation
@@ -13,7 +14,7 @@ export interface ReplyTriageResult {
   intent: ReplyIntent;
   sentiment: ReplySentiment;
   escalateToMaster: boolean;
-  escalationTarget: 'sim-01-master' | null;
+  escalationTarget: typeof FLEET_MASTER_PHONE_DIGITS | null;
   optedOut: boolean;
   ctaUrl: string;
 }
@@ -44,7 +45,7 @@ export function triageIncomingDh2Reply(phone: string, messageText: string): Repl
       intent: isRenewal ? 'RENEWAL_INTEREST' : 'HOT_LEAD',
       sentiment: 'positive',
       escalateToMaster: true,
-      escalationTarget: 'sim-01-master',
+      escalationTarget: FLEET_MASTER_PHONE_DIGITS,
       optedOut: false,
       ctaUrl: WHITE_CAVES_AE_URL,
     };

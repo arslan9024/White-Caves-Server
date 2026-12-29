@@ -155,7 +155,7 @@ describe('leasingQueueWorkerService', () => {
 
   describe('dead-lettering and batchUpdateStatus', () => {
     it('dead-letters non-retryable send errors immediately without waiting for MAX_DELIVERY_RETRIES', async () => {
-      vi.spyOn(lindaMultiSimPool, 'findAccount').mockReturnValue({ id: 'sim-1' } as any);
+      vi.spyOn(lindaMultiSimPool, 'findAccount').mockReturnValue({ id: '971505760056' } as unknown as ReturnType<typeof lindaMultiSimPool.findAccount>);
       vi.spyOn(lindaMultiSimPool, 'getEngineForAccount').mockReturnValue({
         isConnected: () => true,
         sendMessage: vi.fn(async () => {
@@ -202,7 +202,7 @@ describe('leasingQueueWorkerService', () => {
     });
 
     it('uses updateMany for batchUpdateStatus when available, and falls back to per-item update', async () => {
-      vi.spyOn(lindaMultiSimPool, 'findAccount').mockReturnValue({ id: 'sim-1' } as any);
+      vi.spyOn(lindaMultiSimPool, 'findAccount').mockReturnValue({ id: '971505760056' } as unknown as ReturnType<typeof lindaMultiSimPool.findAccount>);
       vi.spyOn(lindaMultiSimPool, 'getEngineForAccount').mockReturnValue({
         isConnected: () => true,
         sendMessage: vi.fn(async () => 'msg-id-1'),

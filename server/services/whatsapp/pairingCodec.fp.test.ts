@@ -19,15 +19,16 @@ describe('pairingCodec.fp', () => {
     expect(maskPhoneNumber('123')).toBe('***');
   });
 
-  it('validates pairing payload for sim-02-hunter', () => {
+  it('validates pairing payload for canonical phoneDigits', () => {
     const res = validatePairingPayload({
-      simId: 'sim-02-hunter',
+      phoneDigits: '971503869886',
       phone: '+971503869886',
       method: 'code',
       forceFreshPair: true,
     });
     expect(res.ok).toBe(true);
     if (res.ok) {
+      expect(res.value.phoneDigits).toBe('971503869886');
       expect(res.value.digits).toBe('971503869886');
       expect(res.value.forceFreshPair).toBe(true);
     }

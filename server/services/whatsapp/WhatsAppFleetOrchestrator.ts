@@ -25,71 +25,71 @@ export interface FleetSocketBroadcaster {
 
 export interface AtomicPairingLockResult {
   ok: boolean;
-  simId: string;
+  phoneDigits: string;
   sessionId: string;
   error?: string;
 }
 
 export class WhatsAppFleetOrchestrator {
   private registryMap = new Map<string, FleetSimEntity>();
-  private readonly simToSession = new Map<string, string>();
-  private readonly sessionToSim = new Map<string, string>();
+  private readonly phoneToSession = new Map<string, string>();
+  private readonly sessionToPhone = new Map<string, string>();
   public readonly faultOrchestrator: FleetFaultOrchestratorService;
 
   constructor(
     private readonly broadcaster?: FleetSocketBroadcaster,
-    relaunchClient: (simId: string) => Promise<void> = async () => {},
+    relaunchClient: (phoneDigits: string) => Promise<void> = async () => {},
   ) {
     this.faultOrchestrator = new FleetFaultOrchestratorService({
       relaunchClient,
       emitSocket: (event, payload) => this.broadcaster?.emit(event, payload),
-      getSimsMap: () => {
-        const map = new Map<string, { simId: string; lastHeartbeatMs: number | null; status?: string }>();
+      getSimsMap: (() => {
+        const map = new Map<string, { phoneDigits: string; lastHeartbeatMs: number | null; status?: string }>();
         for (const [id, sim] of this.registryMap.entries()) {
           map.set(id, {
-            simId: id,
+            phoneDigits: id,
             lastHeartbeatMs: sim.lastHeartbeatAt ?? null,
             status: sim.status,
           });
         }
         return map;
-      },
+      }) as unknown as ConstructorParameters<typeof FleetFaultOrchestratorService>[0]['getSimsMap'],
     });
   }
 
   public async handleSessionDisconnect(
-    simId: string,
+    phoneDigits: string,
     reason: string | number,
     err?: Error,
   ): Promise<RecoverSimResult> {
-    return this.faultOrchestrator.handleDisconnect(simId, reason, err);
+    return this.faultOrchestrator.handleDisconnect(phoneDigits, reason, err);
   }
 
   public async recoverSim(
-    simId: string,
+    phoneDigits: string,
     faultCode: WhatsAppFaultCode,
   ): Promise<RecoverSimResult> {
-    return this.faultOrchestrator.recoverSim(simId, faultCode);
+    return this.faultOrchestrator.recoverSim(phoneDigits, faultCode);
   }
 
   public bindPairingLock(
-    simId: string,
+    phoneDigits: string,
     sessionId: string,
     nowMs: number = Date.now(),
   ): AtomicPairingLockResult {
-    if (isGhostSimEntry(simId)) {
-      return { ok: false, simId, sessionId, error: 'INVALID_SIM_ID' };
+    if (isGhostSimEntry(phoneDigits)) {
+      return { ok: false, phoneDigits, sessionId, error: 'INVALID_PHONE_DIGITS' };
     }
-    const existingSession = this.simToSession.get(simId);
+    const existingSession = this.phoneToSession.get(phoneDigits);
     if (existingSession && existingSession !== sessionId) {
-      this.sessionToSim.delete(existingSession);
+      this.sessionToPhone.delete(existingSession);
     }
-    this.simToSession.set(simId, sessionId);
-    this.sessionToSim.set(sessionId, simId);
+    this.phoneToSession.set(phoneDigits, sessionId);
+    this.sessionToPhone.set(sessionId, phoneDigits);
 
-    const existing = this.registryMap.get(simId);
+    const existing = this.registryMap.get(phoneDigits);
     if (existing) {
-      this.registryMap.set(simId, {
+      this.registryMap.set(phoneDigits, {
         ...existing,
         status: 'PAIRING',
         lastHeartbeatAt: nowMs,
@@ -97,7 +97,7 @@ export class WhatsAppFleetOrchestrator {
       this.broadcastSnapshot(nowMs);
     }
 
-    return { ok: true, simId, sessionId };
+    return { ok: true, phoneDigits, sessionId };
   }
 
   public markSessionReady(
@@ -105,10 +105,10 @@ export class WhatsAppFleetOrchestrator {
     phoneMasked?: string,
     nowMs: number = Date.now(),
   ): FleetSimEntity | null {
-    const simId = this.sessionToSim.get(sessionId);
-    if (!simId) return null;
+    const phoneDigits = this.sessionToPhone.get(sessionId);
+    if (!phoneDigits) return null;
 
-    const current = this.registryMap.get(simId);
+    const current = this.registryMap.get(phoneDigits);
     if (!current) return null;
 
     const updated: FleetSimEntity = {
@@ -116,14 +116,14 @@ export class WhatsAppFleetOrchestrator {
       status: 'READY',
       deviceLinked: true,
       phoneMasked:
-        phoneMasked && !isGhostSimEntry(simId, phoneMasked)
+        phoneMasked && !isGhostSimEntry(phoneDigits, phoneMasked)
           ? phoneMasked
           : current.phoneMasked,
       connectedAt: nowMs,
       lastHeartbeatAt: nowMs,
     };
 
-    this.registryMap.set(simId, updated);
+    this.registryMap.set(phoneDigits, updated);
     this.broadcastSnapshot(nowMs);
     return updated;
   }
@@ -135,7 +135,7 @@ export class WhatsAppFleetOrchestrator {
   ): FleetSnapshotPayload {
     const hydratedSessions = liveSessions.map((session) => ({
       ...session,
-      simId: session.simId ?? this.sessionToSim.get(session.sessionId),
+      phoneDigits: session.phoneDigits ?? this.sessionToPhone.get(session.sessionId),
     }));
 
     const result = reconcileFleetRegistry(

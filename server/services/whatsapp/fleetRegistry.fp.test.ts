@@ -1,21 +1,23 @@
 // ============================================================================
 // FILE: server/services/whatsapp/fleetRegistry.fp.test.ts
-// AEGIS V6.0 | Unit Tests for Dynamic SIM Identity Binding & Ghost Purge
+// AEGIS V6.0 | Unit Tests for Dynamic phoneDigits Identity Binding & Ghost Purge
 // ============================================================================
 import { describe, it, expect } from 'vitest';
+import { FLEET_MASTER_PHONE_DIGITS } from './fleet.constants.js';
 import {
-  allocateNextDynamicSimId,
   bindAuthenticatedSessionToSim,
+  resolveRegistrySlotIndex,
+  sortFleetRegistryEntries,
   type FleetRegistryEntry,
 } from './fleetRegistry.fp';
 
 describe('fleetRegistry.fp', () => {
-  it('binds sim-5 (+971553633595) in-place to READY and purges sim-4 (***0000) ghost', () => {
+  it('binds 971553633595 in-place to READY and purges ghost ***0000 entry', () => {
     const fleetMap = new Map<string, FleetRegistryEntry>([
       [
-        'sim-4',
+        '0000000000',
         {
-          simId: 'sim-4',
+          phoneDigits: '0000000000',
           phone: '***0000',
           msisdn: '0000',
           status: 'DISCONNECTED',
@@ -23,9 +25,9 @@ describe('fleetRegistry.fp', () => {
         },
       ],
       [
-        'sim-5',
+        '971553633595',
         {
-          simId: 'sim-5',
+          phoneDigits: '971553633595',
           phone: '***3595',
           msisdn: '971553633595',
           status: 'NEEDS_PAIRING',
@@ -35,30 +37,38 @@ describe('fleetRegistry.fp', () => {
       ],
     ]);
 
-    const nextMap = bindAuthenticatedSessionToSim(fleetMap, 'sim-5', {
+    const nextMap = bindAuthenticatedSessionToSim(fleetMap, '971553633595', {
       info: { wid: { user: '971553633595' } },
     });
 
-    expect(nextMap.has('sim-4')).toBe(false);
+    expect(nextMap.has('0000000000')).toBe(false);
     expect(nextMap.size).toBe(1);
 
-    const sim5 = nextMap.get('sim-5');
-    expect(sim5).toBeDefined();
-    expect(sim5?.status).toBe('READY');
-    expect(sim5?.deviceLinked).toBe(true);
-    expect(sim5?.phone).toBe('***3595');
-    expect(sim5?.role).toBe('OUTREACH');
-    expect(typeof sim5?.connectedAt).toBe('string');
-    expect(typeof sim5?.lastEventAt).toBe('number');
+    const bound = nextMap.get('971553633595');
+    expect(bound).toBeDefined();
+    expect(bound?.status).toBe('READY');
+    expect(bound?.deviceLinked).toBe(true);
+    expect(bound?.phone).toBe('***3595');
+    expect(bound?.role).toBe('OUTREACH');
+    expect(typeof bound?.connectedAt).toBe('string');
+    expect(typeof bound?.lastEventAt).toBe('number');
   });
 
-  it('allocates next dynamic SIM ID cleanly without colliding with active auth folders', () => {
+  it('orders Master first then phoneDigits ascending and resolves slot index via findIndex(phoneDigits)', () => {
     const fleetMap = new Map<string, FleetRegistryEntry>([
-      ['sim-0', { simId: 'sim-0', phone: '***1111', status: 'READY', deviceLinked: true }],
-      ['sim-3', { simId: 'sim-3', phone: '***2222', status: 'READY', deviceLinked: true }],
+      ['971563616136', { phoneDigits: '971563616136', phone: '***6136', status: 'READY', deviceLinked: true }],
+      [FLEET_MASTER_PHONE_DIGITS, { phoneDigits: FLEET_MASTER_PHONE_DIGITS, phone: '***0056', role: 'MASTER', status: 'READY', deviceLinked: true }],
+      ['971505110636', { phoneDigits: '971505110636', phone: '***0636', status: 'READY', deviceLinked: true }],
     ]);
 
-    expect(allocateNextDynamicSimId(fleetMap)).toBe('sim-4');
-    expect(allocateNextDynamicSimId(fleetMap, ['sim-4', 'sim-5'])).toBe('sim-6');
+    const ordered = sortFleetRegistryEntries(fleetMap);
+    expect(ordered.map((e) => e.phoneDigits)).toEqual([
+      FLEET_MASTER_PHONE_DIGITS,
+      '971505110636',
+      '971563616136',
+    ]);
+    expect(resolveRegistrySlotIndex(fleetMap, FLEET_MASTER_PHONE_DIGITS)).toBe(0);
+    expect(resolveRegistrySlotIndex(fleetMap, '971505110636')).toBe(1);
+    expect(resolveRegistrySlotIndex(fleetMap, '971563616136')).toBe(2);
   });
 });

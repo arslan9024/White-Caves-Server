@@ -126,10 +126,10 @@ describe('IDOR & RBAC Negative Security Tests (AEG-043-P)', () => {
 
   describe('WhatsApp Fleet IDOR isolation (cooldown/reset, vault/verify, qr/reset, status)', () => {
     const FLEET_ENDPOINTS = [
-      '/api/whatsapp/fleet/:simId/cooldown/reset',
-      '/api/whatsapp/fleet/:simId/vault/verify',
-      '/api/whatsapp/fleet/:simId/qr/reset',
-      '/api/whatsapp/fleet/:simId/status',
+      '/api/whatsapp/fleet/:phoneDigits/cooldown/reset',
+      '/api/whatsapp/fleet/:phoneDigits/vault/verify',
+      '/api/whatsapp/fleet/:phoneDigits/qr/reset',
+      '/api/whatsapp/fleet/:phoneDigits/status',
     ];
     const ALLOWED_FLEET_ROLES = ['ADMIN', 'MD', 'DIRECTOR'];
     const UNAUTHORIZED_ROLES = ['AGENT', 'VIEWER', 'EXTERNAL_LEAD', 'GUEST'];

@@ -13,12 +13,8 @@
  */
 
 import { assertTaskClearance, type OrgJobRole } from '../rbac/leasingRoleClearanceMatrix.js';
-import {
-  DUPLICATE_SIM03_REPLACEMENT_PHONE,
-  DUPLICATE_SIM03_REPLACEMENT_SESSION,
-  SOVEREIGN_MASTER_PHONE_E164,
-} from './fleet/fleetRoles.constants.js';
-import { FLEET_MASTER_DISK_SESSION_ID } from './fleet.constants.js';
+import { SOVEREIGN_MASTER_PHONE_E164 } from './fleet/fleetRoles.constants.js';
+import { FLEET_MASTER_DISK_SESSION_ID, FLEET_MASTER_PHONE_DIGITS } from './fleet.constants.js';
 
 export type SimTier = 'PRIMARY_MASTER_CLOSER' | 'HUNTER_OUTREACH';
 
@@ -45,7 +41,7 @@ export const PRIMARY_MASTER_PHONE = SOVEREIGN_MASTER_PHONE_E164;
 
 export const CANONICAL_10_SIM_FLEET: SimLinePolicyRecord[] = [
   {
-    id: 'sim-01-master',
+    id: FLEET_MASTER_PHONE_DIGITS,
     phoneNumber: PRIMARY_MASTER_PHONE,
     sessionId: FLEET_MASTER_DISK_SESSION_ID,
     displayName: 'Primary Master Closer — Arslan Malik (MD)',
@@ -101,7 +97,7 @@ export function registerEmployeeHunterSim(input: {
   }
   const digits = normalized.replace(/\D/g, '');
   const record: SimLinePolicyRecord = {
-    id: `sim-agent-${digits.slice(-6)}`,
+    id: digits,
     phoneNumber: normalized,
     sessionId: `session-${digits}`,
     displayName: input.displayName.trim(),

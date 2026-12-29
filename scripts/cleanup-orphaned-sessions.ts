@@ -1,14 +1,14 @@
 /**
  * ============================================================================
- * AEGIS V6.0 — ORPHANED `sim-0` QUARANTINE & CLEANUP SCRIPT
+ * AEGIS V6.0 — ORPHANED SESSION QUARANTINE & CLEANUP SCRIPT
  * ============================================================================
- * Run dry-run first:  npx tsx scripts/cleanup-orphaned-sim0.ts
- * Execute cleanup:    npx tsx scripts/cleanup-orphaned-sim0.ts --apply
+ * Run dry-run first:  npx tsx scripts/cleanup-orphaned-sessions.ts
+ * Execute cleanup:    npx tsx scripts/cleanup-orphaned-sessions.ts --apply
  *
  * Rules Enforced:
  *  - AEG-042   : Strictly < 350 lines, 12-Way separation (constants + fp + runner)
  *  - AEG-043-P : Never logs full MSISDNs (masks all phone numbers to ***XXXX)
- *  - Guardrail : Never touches SIM ***6136 (UNDER_REVIEW) or Master ***0056
+ *  - Guardrail : Never touches UNDER_REVIEW policies, Master ***0056, or linda-outreach-control
  *  - Safety    : Quarantines orphaned .wwebjs_auth dirs instead of hard rmSync
  * ============================================================================
  */
@@ -17,7 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import dotenv from 'dotenv';
 import { PrismaClient } from '@prisma/client';
-import { QUARANTINE_DIR_NAME } from '../server/services/whatsapp/sessionVaultIntegrity.fp.js';
+import { QUARANTINE_DIR_NAME } from '../server/services/whatsapp/sessionVaultIntegrity.service.js';
 import {
   assertNotProtectedFleetTarget,
   buildProtectedTargetSet,
@@ -26,13 +26,13 @@ import {
   APPLY_FLAG,
   AUTH_BASE_DIR_NAME,
   SECRETS_ENV_RELATIVE_PATH,
-} from './cleanupOrphanedSim0.constants.js';
+} from './cleanupOrphanedSessions.constants.js';
 import {
+  collectProtectedSessionIds,
   isOrphanedAuthDirName,
   isOrphanedSessionRecord,
-  isProtectedSessionRecord,
   maskPhone,
-} from './cleanupOrphanedSim0.fp.js';
+} from './cleanupOrphanedSessions.fp.js';
 
 if (!process.env.DATABASE_URL) {
   dotenv.config({ path: path.resolve(process.cwd(), SECRETS_ENV_RELATIVE_PATH) });
@@ -44,20 +44,20 @@ async function run(): Promise<void> {
   const authBaseDir = path.resolve(process.cwd(), AUTH_BASE_DIR_NAME);
   const quarantineDir = path.resolve(process.cwd(), QUARANTINE_DIR_NAME);
 
-  console.log(`[sim0-cleanup] Mode: ${apply ? 'APPLY (LIVE)' : 'DRY-RUN (READ-ONLY)'}`);
+  console.log(`[session-cleanup] Mode: ${apply ? 'APPLY (LIVE)' : 'DRY-RUN (READ-ONLY)'}`);
 
   try {
     const [sessions, policies] = await Promise.all([
       prisma.whatsAppFleetSession.findMany({
         select: {
           id: true,
-          simId: true,
+          phoneDigits: true,
           sessionId: true,
           state: true,
           authDirPath: true,
           sim: {
             select: {
-              simId: true,
+              phoneDigits: true,
               phoneE164: true,
             },
           },
@@ -65,38 +65,40 @@ async function run(): Promise<void> {
       }),
       prisma.fleetSimPolicy.findMany({
         select: {
-          simId: true,
+          phoneDigits: true,
           sessionId: true,
           maskedMsisdn: true,
           roleTier: true,
+          approvalStatus: true,
           isLocked: true,
         },
       }),
     ]);
 
-    const protectedSessionIds = new Set<string>([
-      ...buildProtectedTargetSet(policies),
-      ...sessions
-        .filter(isProtectedSessionRecord)
-        .map((s) => s.sessionId.trim().toLowerCase()),
-    ]);
+    const protectedSessionIds = collectProtectedSessionIds(
+      policies,
+      sessions,
+      buildProtectedTargetSet(policies),
+    );
 
     const orphaned = sessions.filter(
       (s) =>
         !protectedSessionIds.has(s.sessionId.trim().toLowerCase()) &&
-        !protectedSessionIds.has(s.simId.trim().toLowerCase()) &&
+        !(s.phoneDigits && protectedSessionIds.has(s.phoneDigits.trim().toLowerCase())) &&
         isOrphanedSessionRecord(s),
     );
     console.log(
-      `[sim0-cleanup] Scanned ${sessions.length} DB session(s) (${policies.length} policy guard(s)); found ${orphaned.length} orphaned.`,
+      `[session-cleanup] Scanned ${sessions.length} DB session(s) (${policies.length} policy guard(s)); found ${orphaned.length} orphaned.`,
     );
 
     for (const record of orphaned) {
       assertNotProtectedFleetTarget(record.sessionId, policies, 'db-delete');
-      assertNotProtectedFleetTarget(record.simId, policies, 'db-delete');
-      const masked = maskPhone(record.sim?.phoneE164);
+      if (record.phoneDigits) {
+        assertNotProtectedFleetTarget(record.phoneDigits, policies, 'db-delete');
+      }
+      const masked = maskPhone(record.sim?.phoneE164 ?? record.phoneDigits);
       console.log(
-        `  -> Target DB Record: id=${record.id} simId="${record.simId}" sessionId="${record.sessionId}" phone=${masked} state=${record.state}`,
+        `  -> Target DB Record: id=${record.id} phone=${masked} sessionId="${record.sessionId}" state=${record.state}`,
       );
 
       if (apply) {
@@ -132,7 +134,7 @@ async function run(): Promise<void> {
     }
 
     if (!apply && (orphaned.length > 0 || orphanedDirCount > 0)) {
-      console.log(`\n[sim0-cleanup] Re-run with \`${APPLY_FLAG}\` to execute cleanup.`);
+      console.log(`\n[session-cleanup] Re-run with \`${APPLY_FLAG}\` to execute cleanup.`);
     }
   } finally {
     await prisma.$disconnect();
@@ -140,6 +142,6 @@ async function run(): Promise<void> {
 }
 
 run().catch((err: unknown) => {
-  console.error('[sim0-cleanup] Fatal error:', err instanceof Error ? err.message : String(err));
+  console.error('[session-cleanup] Fatal error:', err instanceof Error ? err.message : String(err));
   process.exit(1);
 });

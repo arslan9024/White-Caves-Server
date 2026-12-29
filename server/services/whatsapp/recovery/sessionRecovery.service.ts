@@ -23,6 +23,8 @@ function mapRecoveryTierToEvent(tier: RecoveryTier, status: string): RecoveryTie
   return 'STAGGERED_REBOOT';
 }
 
+import { normalizePhoneDigits } from '../fleet/fleetCanonicalIndex.fp.js';
+
 function emitRecoveryProgress(sessionId: string, tier: RecoveryTier, status: string): void {
   try {
     const sock = getSocketServer() as unknown as { emit?: (ev: string, data: unknown) => void } | null;
@@ -35,8 +37,9 @@ function emitRecoveryProgress(sessionId: string, tier: RecoveryTier, status: str
   } catch {
     // Socket server may not be initialized in unit tests
   }
+  const phoneDigits = normalizePhoneDigits(sessionId) ?? sessionId.replace(/^session-/, '');
   fleetTelemetryBroadcaster.emitSessionRecovery({
-    simId: sessionId,
+    phoneDigits,
     tier: mapRecoveryTierToEvent(tier, status),
     detail: status,
   });

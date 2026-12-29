@@ -29,7 +29,7 @@ import { resolveNinaFeatureForCampaign } from './fleet/fleetRolePermissions.fp';
 import type { NinaCampaignFeature } from './fleet/fleetRoles.types';
 
 export interface SimRateStateStore {
-  load(simId: string): Promise<SimPacingState | null>;
+  load(phoneDigits: string): Promise<SimPacingState | null>;
   save(state: SimPacingState): Promise<void>;
 }
 
@@ -50,12 +50,12 @@ export interface ThreeBubbleDispatchResult {
 class InMemorySimRateStore implements SimRateStateStore {
   private readonly map = new Map<string, SimPacingState>();
 
-  async load(simId: string): Promise<SimPacingState | null> {
-    return this.map.get(simId) ?? null;
+  async load(phoneDigits: string): Promise<SimPacingState | null> {
+    return this.map.get(phoneDigits) ?? null;
   }
 
   async save(state: SimPacingState): Promise<void> {
-    this.map.set(state.simId, state);
+    this.map.set(state.phoneDigits, state);
   }
 }
 
@@ -73,21 +73,21 @@ export class SimRateGovernorService {
   }
 
   private async getOrInitState(
-    simId: string,
+    phoneDigits: string,
     tier: SimAccountTier,
     phoneNumber?: string
   ): Promise<SimPacingState> {
-    const cached = this.cache.get(simId);
+    const cached = this.cache.get(phoneDigits);
     if (cached) return cached;
 
-    const loaded = await this.store.load(simId);
+    const loaded = await this.store.load(phoneDigits);
     if (loaded) {
-      this.cache.set(simId, loaded);
+      this.cache.set(phoneDigits, loaded);
       return loaded;
     }
 
     const initial: SimPacingState = {
-      simId,
+      phoneDigits,
       phoneNumber,
       tier: resolveSimTier(tier, phoneNumber),
       probationDay: 1,
@@ -99,13 +99,13 @@ export class SimRateGovernorService {
       isPaused: false,
       pauseReason: null,
     };
-    this.cache.set(simId, initial);
+    this.cache.set(phoneDigits, initial);
     await this.store.save(initial);
     return initial;
   }
 
   public async canDispatch(
-    simId: string,
+    phoneDigits: string,
     tier: SimAccountTier,
     nowDubai: Date = new Date(),
     options?: {
@@ -114,12 +114,12 @@ export class SimRateGovernorService {
       ninaFeature?: NinaCampaignFeature;
     }
   ): Promise<DispatchEligibility> {
-    const simIdentifier = options?.phoneNumber || simId;
+    const phoneIdentifier = options?.phoneNumber || phoneDigits;
     const feature =
       options?.ninaFeature ??
       resolveNinaFeatureForCampaign({ trafficType: options?.trafficType ?? 'COLD_CAMPAIGN' });
     await fleetRolePolicyService.ensureBootstrapped();
-    const resolvedId = fleetRolePolicyService.getPolicyBySimSync(simId) ? simId : simIdentifier;
+    const resolvedId = fleetRolePolicyService.getPolicyBySimSync(phoneDigits) ? phoneDigits : phoneIdentifier;
     const gate = fleetRolePolicyService.evaluateCampaignDispatchGateSync(resolvedId, feature, {
       explicitFeature: Boolean(options?.ninaFeature),
     });
@@ -129,20 +129,20 @@ export class SimRateGovernorService {
         reason: `POLICY_BLOCKED:${gate.reason}`,
         canSendColdCampaign: false,
         retryAfterMs: 0,
-        maskedPhone: maskPhoneNumber(options?.phoneNumber ?? simId),
+        maskedPhone: maskPhoneNumber(options?.phoneNumber ?? phoneDigits),
       };
     }
-    const state = await this.getOrInitState(simId, tier, options?.phoneNumber);
+    const state = await this.getOrInitState(phoneDigits, tier, options?.phoneNumber);
     return evaluateSimDispatch(state, options?.trafficType ?? 'COLD_CAMPAIGN', nowDubai);
   }
 
   public async recordSequenceCompleted(
-    simId: string,
+    phoneDigits: string,
     tier: SimAccountTier,
     completedAt: Date = new Date(),
     seed = Date.now()
   ): Promise<SimPacingState> {
-    const current = await this.getOrInitState(simId, tier);
+    const current = await this.getOrInitState(phoneDigits, tier);
     const effectiveTier = resolveSimTier(current.tier, current.phoneNumber);
     const cooldown = computeNextCooldown(
       effectiveTier,
@@ -158,13 +158,13 @@ export class SimRateGovernorService {
       sentToday: current.sentToday + 1,
       batchStreakCount: cooldown.batchStreakCount,
     };
-    this.cache.set(simId, updated);
+    this.cache.set(phoneDigits, updated);
     await this.store.save(updated);
     return updated;
   }
 
-  public async recordAckResult(simId: string, tier: SimAccountTier, ack: number): Promise<void> {
-    const current = await this.getOrInitState(simId, tier);
+  public async recordAckResult(phoneDigits: string, tier: SimAccountTier, ack: number): Promise<void> {
+    const current = await this.getOrInitState(phoneDigits, tier);
     const nextFailures = ack < 1 ? current.consecutiveAckFailures + 1 : 0;
     const pauseCheck = shouldAutoPauseSim({ consecutiveAckFailures: nextFailures });
 
@@ -174,18 +174,18 @@ export class SimRateGovernorService {
       isPaused: pauseCheck.pause ? true : current.isPaused,
       pauseReason: pauseCheck.pause ? pauseCheck.reason : current.pauseReason,
     };
-    this.cache.set(simId, updated);
+    this.cache.set(phoneDigits, updated);
     await this.store.save(updated);
   }
 
-  public async pauseSim(simId: string, tier: SimAccountTier, reason: string): Promise<void> {
-    const current = await this.getOrInitState(simId, tier);
+  public async pauseSim(phoneDigits: string, tier: SimAccountTier, reason: string): Promise<void> {
+    const current = await this.getOrInitState(phoneDigits, tier);
     const updated: SimPacingState = {
       ...current,
       isPaused: true,
       pauseReason: reason,
     };
-    this.cache.set(simId, updated);
+    this.cache.set(phoneDigits, updated);
     await this.store.save(updated);
   }
 
@@ -195,7 +195,7 @@ export class SimRateGovernorService {
    * Immediately records `nextAvailableAt` upon completion.
    */
   public async dispatchThreeBubbles(params: {
-    simId: string;
+    phoneDigits: string;
     tier: SimAccountTier;
     phoneNumber?: string;
     jid: string;
@@ -206,7 +206,7 @@ export class SimRateGovernorService {
     nowDubai?: Date;
   }): Promise<ThreeBubbleDispatchResult> {
     const now = params.nowDubai ?? new Date();
-    const eligibility = await this.canDispatch(params.simId, params.tier, now, {
+    const eligibility = await this.canDispatch(params.phoneDigits, params.tier, now, {
       phoneNumber: params.phoneNumber,
       trafficType: params.trafficType ?? 'COLD_CAMPAIGN',
       ninaFeature: params.ninaFeature,
@@ -231,7 +231,7 @@ export class SimRateGovernorService {
         await sleepMs(bubble.delayBeforeSendMs);
         const replied = await params.transport.hasLeadRepliedSince(params.jid, startedAt);
         if (replied) {
-          const updated = await this.recordSequenceCompleted(params.simId, params.tier, new Date());
+          const updated = await this.recordSequenceCompleted(params.phoneDigits, params.tier, new Date());
           return {
             completed: false,
             abortedEarly: true,
@@ -247,7 +247,7 @@ export class SimRateGovernorService {
       bubblesSent += 1;
     }
 
-    const updated = await this.recordSequenceCompleted(params.simId, params.tier, new Date());
+    const updated = await this.recordSequenceCompleted(params.phoneDigits, params.tier, new Date());
     return {
       completed: true,
       abortedEarly: false,

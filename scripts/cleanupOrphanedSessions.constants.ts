@@ -1,7 +1,9 @@
 /**
- * cleanupOrphanedSim0.constants.ts — Typed constants for orphaned sim-0 quarantine & cleanup.
+ * cleanupOrphanedSessions.constants.ts — Typed constants for orphaned session quarantine & cleanup.
  * AEG-042 (constants slice, zero hardcoded values) | AEG-043-P (masked MSISDN guardrails)
  */
+
+import { FLEET_MASTER_PHONE_DIGITS } from '../server/services/whatsapp/fleet.constants.js';
 
 export const INVALID_SESSION_IDS: ReadonlySet<string> = new Set([
   'undefined',
@@ -9,8 +11,11 @@ export const INVALID_SESSION_IDS: ReadonlySet<string> = new Set([
   '',
 ]);
 
+export const CONTROL_SESSION_ID = 'linda-outreach-control' as const;
+export const UNDER_REVIEW_STATUS = 'UNDER_REVIEW' as const;
+
 export const PROTECTED_PHONE_SUFFIXES: ReadonlySet<string> = new Set([
-  '0056',
+  FLEET_MASTER_PHONE_DIGITS.slice(-4),
   '6136',
 ]);
 

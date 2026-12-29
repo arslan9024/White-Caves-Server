@@ -115,12 +115,12 @@ router.post(
   requirePermission('manage_marketing'),
   asyncHandler(async (req: Request, res: Response) => {
     const body = (req.body || {}) as {
-      simId?: string;
+      phoneDigits?: string;
       messagePayload?: string;
       nowMs?: number;
     };
-    const simId = String(body.simId || 'default-sim');
-    const simState = fleetProbationService.getSimState(simId);
+    const phoneDigits = String(body.phoneDigits || '').trim();
+    const simState = fleetProbationService.getSimState(phoneDigits);
     const result = evaluateCampaignDryRun({
       simState,
       messagePayload: String(body.messagePayload || ''),

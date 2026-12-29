@@ -29,16 +29,19 @@ export interface OffHoursDrainDeps {
 
 async function defaultDispatchReply(item: QueuedOffHoursReply): Promise<'DISPATCHED' | 'SKIPPED'> {
   const pool = lindaMultiSimPool as unknown as {
-    accounts?: ReadonlyArray<{ id: string }>;
-    getEngineForAccount?: (account: { id: string }) => {
+    accounts?: ReadonlyArray<{ id: string; phoneNumber?: string }>;
+    getEngineForAccount?: (account: { id: string; phoneNumber?: string }) => {
       sendMessage?: (jid: string, text: string) => Promise<unknown>;
     } | null;
   };
-  const account = pool.accounts?.find((acc) => acc.id === item.simId);
+  const itemDigits = String(item.phoneDigits ?? '').replace(/\D/g, '');
+  const account = pool.accounts?.find(
+    (acc) => acc.id === item.phoneDigits || acc.phoneNumber?.replace(/\D/g, '') === itemDigits,
+  );
   const engine = account ? pool.getEngineForAccount?.(account) : null;
   if (!engine?.sendMessage) {
     logger.warn(
-      `[OffHoursDrainCron] Engine unavailable for ${item.simId}; skipped reply to ${item.maskedRecipient}`,
+      `[OffHoursDrainCron] Engine unavailable for ${item.phoneDigits}; skipped reply to ${item.maskedRecipient}`,
     );
     return 'SKIPPED';
   }
@@ -64,7 +67,7 @@ export async function drainOffHoursInboundQueue(
       if (outcome === 'DISPATCHED') {
         dispatchedCount += 1;
         logger.info(
-          `[OffHoursDrainCron] Dispatched queued ${item.category} reply to ${item.maskedRecipient} on ${item.simId}`,
+          `[OffHoursDrainCron] Dispatched queued ${item.category} reply to ${item.maskedRecipient} on ${item.phoneDigits}`,
         );
       } else {
         skippedCount += 1;
@@ -73,7 +76,7 @@ export async function drainOffHoursInboundQueue(
       failedCount += 1;
       const msg = err instanceof Error ? err.message : String(err);
       logger.warn(
-        `[OffHoursDrainCron] Failed dispatching reply to ${item.maskedRecipient} on ${item.simId}: ${msg}`,
+        `[OffHoursDrainCron] Failed dispatching reply to ${item.maskedRecipient} on ${item.phoneDigits}: ${msg}`,
       );
     }
   }

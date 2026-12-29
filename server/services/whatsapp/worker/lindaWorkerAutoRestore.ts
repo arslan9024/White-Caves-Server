@@ -11,9 +11,8 @@ import { LINDA_SESSIONS_PATH } from '../../../config/env.js';
 import { getWhatsAppEngine } from '../WhatsAppEngine.js';
 import type { WhatsAppEngine } from '../engine/whatsAppEngineCore.js';
 import { sanitizeSessionLocks } from '../engine/localAuthLockSanitizer.js';
-import { isReservedUnderReviewDigits, parseCanonicalSimIndex } from '../fleet/fleetCanonicalIndex.fp.js';
+import { isReservedUnderReviewDigits, normalizePhoneDigits } from '../fleet/fleetCanonicalIndex.fp.js';
 import { fleetRolePolicyService } from '../fleet/fleetRolePolicy.service.js';
-import { CANONICAL_AUTH_ROOT_DIR } from '../fleet/fleetRoles.constants.js';
 import { isSimUnderReview } from '../fleet/fleetTelemetryPayload.fp.js';
 import { loadPoolAccountsConfig } from '../lindaPoolAccountsConfig.js';
 import { isPidAlive } from '../chromiumLockHygiene.service.js';
@@ -28,12 +27,12 @@ export function isWorkerSessionUnderReview(clientId: string): boolean {
   ) {
     return true;
   }
-  const simIndex = parseCanonicalSimIndex(clientId);
+  const digits = normalizePhoneDigits(clientId);
   const matched = loadPoolAccountsConfig().find(
     (acc) =>
       acc.id === clientId ||
       acc.sessionId === `session-${clientId}` ||
-      (simIndex !== null && acc.simIndex === simIndex),
+      (digits !== null && acc.phoneNumber.replace(/\D/g, '') === digits),
   );
   if (!matched) return false;
   return (

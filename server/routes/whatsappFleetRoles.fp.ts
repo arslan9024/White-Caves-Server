@@ -11,9 +11,9 @@ import {
   NINA_FEATURE_CATALOG,
 } from '../services/whatsapp/fleet/fleetRoles.constants.js';
 import {
-  formatCanonicalSimId,
   isDoublePrefixedSessionId,
   maskMsisdnAeg043p,
+  normalizePhoneDigits,
 } from '../services/whatsapp/fleet/fleetCanonicalIndex.fp.js';
 import type {
   AssignableFleetSimRoleTier,
@@ -26,7 +26,6 @@ import type {
   WhatsAppFleetRolePresetDTO,
 } from '../services/whatsapp/fleet/fleetRoles.types.js';
 
-const CANONICAL_ROLE_PARAM_REGEX = /^(?:sim-)?(0|[1-9]\d*)$/;
 const PRESET_ID_PARAM_REGEX = /^[a-zA-Z0-9._-]{1,120}$/;
 
 const ninaFeaturePermissionsPartialSchema = z
@@ -80,8 +79,7 @@ export interface FleetRolesOverviewPayload {
 
 export interface FleetRoleSocketUpdatePayload {
   readonly sim: FleetSimRoleDTO;
-  readonly simIndex: number;
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly maskedMsisdn: string;
   readonly updatedAt: string;
 }
@@ -100,16 +98,16 @@ function formatZodErrorMessage(issues: readonly z.ZodIssue[]): string {
     .join('; ');
 }
 
-export function parseFleetSimIndexParam(
+export function parseFleetPhoneDigitsParam(
   raw: unknown,
-): FleetRolesParseResult<{ readonly simIndex: number; readonly simId: string }> {
+): FleetRolesParseResult<{ readonly phoneDigits: string }> {
   const trimmed = typeof raw === 'number' ? String(raw) : typeof raw === 'string' ? raw.trim() : '';
   if (!trimmed) {
     return {
       ok: false,
       statusCode: 400,
-      code: 'INVALID_SIM_INDEX',
-      error: 'simIndex parameter is required (expected 0..N or sim-0..N).',
+      code: 'INVALID_PHONE_DIGITS',
+      error: 'phoneDigits parameter is required.',
     };
   }
   if (isDoublePrefixedSessionId(trimmed)) {
@@ -120,21 +118,19 @@ export function parseFleetSimIndexParam(
       error: 'Double-prefixed session-session-* identifier is forbidden.',
     };
   }
-  const match = trimmed.match(CANONICAL_ROLE_PARAM_REGEX);
-  if (!match) {
+  const phoneDigits = normalizePhoneDigits(trimmed);
+  if (!phoneDigits) {
     return {
       ok: false,
       statusCode: 400,
-      code: 'INVALID_SIM_INDEX',
-      error: `Invalid simIndex "${trimmed}". Expected 0..N or sim-0..N.`,
+      code: 'INVALID_PHONE_DIGITS',
+      error: `Invalid phoneDigits "${trimmed}". Expected E.164 digits or master alias.`,
     };
   }
-  const simIndex = Number(match[1]);
   return {
     ok: true,
     data: {
-      simIndex,
-      simId: formatCanonicalSimId(simIndex),
+      phoneDigits,
     },
   };
 }
@@ -205,7 +201,7 @@ export function parseCreateFleetRolePresetBody(
     return {
       ok: false,
       statusCode: 403,
-      code: 'SOVEREIGN_MASTER_RESERVED_FOR_SIM_0',
+      code: 'SOVEREIGN_MASTER_RESERVED',
       error: 'Presets cannot target SOVEREIGN_MASTER.',
     };
   }
@@ -224,7 +220,7 @@ export function parseCreateFleetRolePresetBody(
 export function sanitizeFleetSimRoleDtoAeg043p(role: FleetSimRoleDTO): FleetSimRoleDTO {
   return {
     ...role,
-    maskedMsisdn: maskMsisdnAeg043p(role.maskedMsisdn),
+    maskedMsisdn: maskMsisdnAeg043p(role.maskedMsisdn || role.phoneDigits),
   };
 }
 
@@ -247,8 +243,7 @@ export function buildRoleUpdateSocketPayload(
   const safeRole = sanitizeFleetSimRoleDtoAeg043p(role);
   return {
     sim: safeRole,
-    simIndex: safeRole.simIndex,
-    simId: safeRole.simId,
+    phoneDigits: safeRole.phoneDigits,
     maskedMsisdn: safeRole.maskedMsisdn,
     updatedAt: safeRole.updatedAt,
   };

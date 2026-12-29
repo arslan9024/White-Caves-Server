@@ -2,8 +2,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import {
 import { FLEET_MASTER_DISK_SESSION_ID, FLEET_MASTER_SESSION_ID } from './fleet.constants.js';
+import {
   BACKUP_ROOT_DIR,
   LEGACY_WWEBJS_DIR,
   QUARANTINE_ROOT_DIR,
@@ -15,7 +15,7 @@ import { FLEET_MASTER_DISK_SESSION_ID, FLEET_MASTER_SESSION_ID } from './fleet.c
   resolveRetiredFolder,
   resolveSessionFolder,
   resolveSessionRoots,
-} from './sessionPaths.service';
+} from './sessionPaths.service.js';
 
 describe('sessionPaths.service', () => {
   const tempDirs: string[] = [];
@@ -51,7 +51,7 @@ describe('sessionPaths.service', () => {
     );
   });
 
-  it('auto-migrates stray .wwebjs_auth/session-* folders and retires duplicates', () => {
+  it('keeps canonical session-<phoneDigits> folders in .wwebjs_auth and retires legacy session-master duplicates', () => {
     const base = fs.mkdtempSync(path.join(os.tmpdir(), 'wc-migrate-'));
     tempDirs.push(base);
 
@@ -59,11 +59,8 @@ describe('sessionPaths.service', () => {
     fs.mkdirSync(path.join(legacyRoot, FLEET_MASTER_SESSION_ID), { recursive: true });
     fs.mkdirSync(path.join(legacyRoot, FLEET_MASTER_DISK_SESSION_ID), { recursive: true });
 
-    // Pre-existing session-master in .linda-sessions should cause the legacy one to be retired
-    fs.mkdirSync(path.join(base, SESSION_ROOT_DIR, FLEET_MASTER_SESSION_ID), { recursive: true });
-
     const result = migrateLegacyWwebjsAuthDirs(base);
-    expect(result.migratedSessions).toEqual([FLEET_MASTER_DISK_SESSION_ID]);
+    expect(result.migratedSessions).toEqual([]);
     expect(result.retiredDuplicates).toEqual([FLEET_MASTER_SESSION_ID]);
     expect(fs.existsSync(path.join(base, SESSION_ROOT_DIR, FLEET_MASTER_DISK_SESSION_ID))).toBe(true);
   });

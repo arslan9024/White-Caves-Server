@@ -2,8 +2,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
+import { FLEET_MASTER_DISK_SESSION_ID, FLEET_MASTER_PHONE_DIGITS, FLEET_MASTER_SESSION_ID } from './fleet.constants.js';
 import {
-import { FLEET_MASTER_DISK_SESSION_ID } from './fleet.constants.js';
   computeExponentialBackoffMs,
   computeStaggeredBootDelayMs,
   identifyStaleChromiumLocks,
@@ -72,12 +72,12 @@ describe('sessionRecovery.service', () => {
     expect(validateSessionDirIntegrity(validDir).valid).toBe(true);
   });
 
-  it('selects the newest valid backup snapshot from .wwebjs_auth_backups/<simId>/', () => {
+  it('selects the newest valid backup snapshot from .wwebjs_auth_backups/<phoneDigits>/', () => {
     const backupsRoot = createTempDir('wa-backups-');
-    const simId = '971500000001';
-    const olderSnap = path.join(backupsRoot, simId, 'snap-older');
-    const newerSnap = path.join(backupsRoot, simId, 'snap-newer');
-    const corruptSnap = path.join(backupsRoot, simId, 'snap-corrupt');
+    const phoneDigits = '971500000001';
+    const olderSnap = path.join(backupsRoot, phoneDigits, 'snap-older');
+    const newerSnap = path.join(backupsRoot, phoneDigits, 'snap-newer');
+    const corruptSnap = path.join(backupsRoot, phoneDigits, 'snap-corrupt');
 
     createValidSessionTree(olderSnap);
     createValidSessionTree(newerSnap);
@@ -87,7 +87,7 @@ describe('sessionRecovery.service', () => {
     fs.utimesSync(olderSnap, nowSec - 120, nowSec - 120);
     fs.utimesSync(newerSnap, nowSec - 10, nowSec - 10);
 
-    const selected = selectNewestValidBackupSnapshot(backupsRoot, simId);
+    const selected = selectNewestValidBackupSnapshot(backupsRoot, phoneDigits);
     expect(selected).not.toBeNull();
     expect(selected?.name).toBe('snap-newer');
     expect(selected?.valid).toBe(true);
@@ -120,39 +120,43 @@ describe('sessionRecovery.service', () => {
 
   it('sorts fleet SIMs master-first so primary SIM runs at delayMs=0', () => {
     const ordered = sortFleetSimsMasterFirst([
-      { simId: 'hunter-1', role: 'SERVANT' },
-      { simId: 'master-1', role: 'MASTER' },
-      { simId: 'hunter-2', role: 'SERVANT' },
+      { phoneDigits: '971505110636', role: 'SERVANT' },
+      { phoneDigits: FLEET_MASTER_PHONE_DIGITS, role: 'MASTER' },
+      { phoneDigits: '971559156636', role: 'SERVANT' },
     ]);
-    expect(ordered.map((s) => s.simId)).toEqual(['master-1', 'hunter-1', 'hunter-2']);
+    expect(ordered.map((s) => s.phoneDigits)).toEqual([
+      FLEET_MASTER_PHONE_DIGITS,
+      '971505110636',
+      '971559156636',
+    ]);
     expect(computeStaggeredBootDelayMs(0)).toBe(0);
   });
 
   it('shouldAutoHealSim respects UNDER_REVIEW, daily cap, and backoff cooldowns', () => {
     const now = 1_000_000;
-    expect(shouldAutoHealSim({ simId: 's1', status: 'UNDER_REVIEW' }, now)).toEqual({
+    expect(shouldAutoHealSim({ phoneDigits: '971505110636', status: 'UNDER_REVIEW' }, now)).toEqual({
       shouldHeal: false,
       reason: 'UNDER_REVIEW',
     });
-    expect(shouldAutoHealSim({ simId: 's1', status: 'READY' }, now)).toEqual({
+    expect(shouldAutoHealSim({ phoneDigits: '971505110636', status: 'READY' }, now)).toEqual({
       shouldHeal: false,
       reason: 'ALREADY_READY',
     });
     expect(
-      shouldAutoHealSim({ simId: 's1', status: 'DISCONNECTED', dailyPairingCount: 5 }, now),
+      shouldAutoHealSim({ phoneDigits: '971505110636', status: 'DISCONNECTED', dailyPairingCount: 5 }, now),
     ).toEqual({
       shouldHeal: false,
       reason: 'DAILY_PAIRING_CAP',
     });
     const cooldown = shouldAutoHealSim(
-      { simId: 's1', status: 'DISCONNECTED', attemptCount: 1, lastAttemptMs: now - 1_000 },
+      { phoneDigits: '971505110636', status: 'DISCONNECTED', attemptCount: 1, lastAttemptMs: now - 1_000 },
       now,
     );
     expect(cooldown.shouldHeal).toBe(false);
     expect(cooldown.reason).toBe('COOLDOWN_ACTIVE');
     expect(
       shouldAutoHealSim(
-        { simId: 's1', status: 'DISCONNECTED', attemptCount: 1, lastAttemptMs: now - 10_000 },
+        { phoneDigits: '971505110636', status: 'DISCONNECTED', attemptCount: 1, lastAttemptMs: now - 10_000 },
         now,
       ),
     ).toEqual({
@@ -176,11 +180,11 @@ describe('sessionRecovery.service', () => {
 
   it('normalizes tar extraction root to canonicalAuthSessionId and masks phone numbers', () => {
     const authRoot = createTempDir('wa-tar-');
-    const extracted = path.join(authRoot, FLEET_MASTER_DISK_SESSION_ID);
+    const extracted = path.join(authRoot, FLEET_MASTER_SESSION_ID);
     createValidSessionTree(extracted);
-    const res = normalizeTarExtractionRoot(authRoot, 'session-sim-0', [FLEET_MASTER_DISK_SESSION_ID]);
+    const res = normalizeTarExtractionRoot(authRoot, FLEET_MASTER_DISK_SESSION_ID, [FLEET_MASTER_SESSION_ID]);
     expect(res.aligned).toBe(true);
-    expect(fs.existsSync(path.join(authRoot, 'session-sim-0', 'Default'))).toBe(true);
+    expect(fs.existsSync(path.join(authRoot, FLEET_MASTER_DISK_SESSION_ID, 'Default'))).toBe(true);
     expect(maskPhoneNumber('+971505760056')).toBe('***0056');
   });
 });

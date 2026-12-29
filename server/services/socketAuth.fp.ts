@@ -28,7 +28,7 @@ const EXEMPT_NON_PHONE_KEYS = new Set([
   'snapshotsha256',
   'msisdnhash',
   'id',
-  'simid',
+  'phonedigits',
   'sessionid',
   'timestamp',
   'createdat',

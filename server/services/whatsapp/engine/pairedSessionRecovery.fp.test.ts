@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { FLEET_MASTER_PHONE_DIGITS } from '../fleet.constants.js';
 import {
   classifyPairedStall,
   isEngineOnline,
@@ -16,7 +17,7 @@ describe('pairedSessionRecovery.fp', () => {
   it('flags saved sessions that are not online or actively authenticating', () => {
     expect(
       needsPairedReconnect({
-        clientId: 'sim-02',
+        clientId: '971505110636',
         isConnected: false,
         engineStatus: 'DISCONNECTED',
         sessionDirExists: true,
@@ -25,7 +26,7 @@ describe('pairedSessionRecovery.fp', () => {
 
     expect(
       needsPairedReconnect({
-        clientId: 'sim-02',
+        clientId: '971505110636',
         isConnected: false,
         engineStatus: 'AUTHENTICATING',
         sessionDirExists: true,
@@ -36,7 +37,7 @@ describe('pairedSessionRecovery.fp', () => {
   it('classifies handshake vs stalled-after-pair', () => {
     expect(
       classifyPairedStall({
-        clientId: 'sim-02',
+        clientId: '971505110636',
         isConnected: false,
         engineStatus: 'AUTHENTICATING',
         sessionDirExists: true,
@@ -46,7 +47,7 @@ describe('pairedSessionRecovery.fp', () => {
 
     expect(
       classifyPairedStall({
-        clientId: 'sim-02',
+        clientId: '971505110636',
         isConnected: false,
         engineStatus: 'DISCONNECTED',
         sessionDirExists: true,
@@ -57,13 +58,13 @@ describe('pairedSessionRecovery.fp', () => {
   it('batches paired recovery up to maxBatchSize', () => {
     const batch = planPairedRecovery(
       [
-        { clientId: 'sim-01', isConnected: true, engineStatus: 'READY', sessionDirExists: true },
-        { clientId: 'sim-02', isConnected: false, engineStatus: 'DISCONNECTED', sessionDirExists: true },
-        { clientId: 'sim-03', isConnected: false, engineStatus: 'OFFLINE', sessionDirExists: true },
-        { clientId: 'sim-04', isConnected: false, engineStatus: 'OFFLINE', sessionDirExists: true },
+        { clientId: FLEET_MASTER_PHONE_DIGITS, isConnected: true, engineStatus: 'READY', sessionDirExists: true },
+        { clientId: '971505110636', isConnected: false, engineStatus: 'DISCONNECTED', sessionDirExists: true },
+        { clientId: '971563616136', isConnected: false, engineStatus: 'OFFLINE', sessionDirExists: true },
+        { clientId: '971589969886', isConnected: false, engineStatus: 'OFFLINE', sessionDirExists: true },
       ],
       2
     );
-    expect(batch).toEqual(['sim-02', 'sim-03']);
+    expect(batch).toEqual(['971505110636', '971563616136']);
   });
 });

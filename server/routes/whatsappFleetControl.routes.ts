@@ -13,7 +13,16 @@ import { loadPoolAccountsConfig } from '../services/whatsapp/lindaPoolAccountsCo
 import { sessionVaultService } from '../services/whatsapp/recovery/sessionVault.service.js';
 import { verifyAuthBackupSnapshot } from '../services/whatsapp/recovery/authBackupVerifier.service.js';
 import { simReconnectFlowService } from '../services/whatsapp/recovery/simReconnectFlow.service.js';
-import { resolveCanonicalSessionId, SessionIdValidationError } from '../services/whatsapp/recovery/sessionIdCodec.fp.js';
+import {
+  getCanonicalMasterDigits,
+  resolveCanonicalPhoneDigits,
+  tryNormalizeSessionId,
+} from '../services/whatsapp/sessionIdCodec.fp.js';
+import {
+  isSovereignMasterPhone,
+  normalizePhoneDigits,
+} from '../services/whatsapp/fleet/fleetCanonicalIndex.fp.js';
+import { CANONICAL_PHONE_DIGITS_REGEX } from '../services/whatsapp/fleet/fleetRoles.constants.js';
 import { fleetTelemetryBroadcaster } from '../services/whatsapp/fleet/fleetTelemetryBroadcaster.service.js';
 import { fleetStateBroadcaster } from '../services/whatsapp/fleetStateBroadcaster.service.js';
 import whatsappFleetCrudRouter from './whatsappFleetCrud.routes.js';
@@ -55,24 +64,35 @@ router.use(requireClassification('INTERNAL'));
 router.use('/', whatsappFleetRouter);
 router.use('/master', whatsappFleetMasterRouter);
 router.use('/sims', whatsappFleetSimsRouter);
-// Mount Fleet Roles & Presets router BEFORE /:simId parameterized routes
+// Mount Fleet Roles & Presets router BEFORE /:phoneDigits parameterized routes
 router.use('/', createWhatsAppFleetRolesRouter());
+
+function resolveControlPhoneDigits(rawInput: string): string | null {
+  const fleetDigits = loadPoolAccountsConfig()
+    .map((a) => normalizePhoneDigits(a.phoneNumber))
+    .filter((d): d is string => Boolean(d));
+  return resolveCanonicalPhoneDigits(rawInput, fleetDigits, getCanonicalMasterDigits());
+}
 
 const fleetReconnectQueueService = new FleetReconnectQueueService({
   getFleetSims: async () =>
     buildCurrentFleetEntries().map((entry) => ({
-      simId: entry.simId,
-      status: isSimBlockedFromAutoReconnect({ simId: entry.simId, status: entry.status })
+      phoneDigits: entry.phoneDigits,
+      status: isSimBlockedFromAutoReconnect({ phoneDigits: entry.phoneDigits, status: entry.status })
         ? 'UNDER_REVIEW'
         : (entry.status as 'READY' | 'SYNCING' | 'NEEDS_PAIRING' | 'UNDER_REVIEW' | 'RECOVERING' | 'DISCONNECTED'),
     })),
-  recoverSim: async (simId: string) => {
-    const matched = loadPoolAccountsConfig().find((a) => maskPhoneLast4(a.phoneNumber) === simId);
-    const phoneOrId = matched?.phoneNumber ?? simId;
-    purgeStaleChromiumLocks(path.resolve(LINDA_SESSIONS_PATH, matched?.sessionId || resolveFleetSessionId(phoneOrId)));
+  recoverSim: async (phoneDigits: string) => {
+    const matched = loadPoolAccountsConfig().find(
+      (a) => normalizePhoneDigits(a.phoneNumber) === phoneDigits || a.id === phoneDigits,
+    );
+    const phoneOrId = matched?.phoneNumber ?? phoneDigits;
+    const targetSessionId = matched?.sessionId || resolveFleetSessionId(phoneOrId);
+    if (!targetSessionId) return 'DISCONNECTED';
+    purgeStaleChromiumLocks(path.resolve(LINDA_SESSIONS_PATH, targetSessionId));
     lindaMultiSimPool.clearSimErrorCooldown(phoneOrId);
     await fleetBootSemaphore.acquireAndLaunch(phoneOrId, () => lindaMultiSimPool.connectAccount(phoneOrId));
-    const updated = buildCurrentFleetEntries().find((e) => e.simId === simId);
+    const updated = buildCurrentFleetEntries().find((e) => e.phoneDigits === phoneDigits);
     return (updated?.status ?? 'DISCONNECTED') as 'READY' | 'SYNCING' | 'NEEDS_PAIRING' | 'UNDER_REVIEW' | 'RECOVERING' | 'DISCONNECTED';
   },
   emitFleetUpdate: () => { fleetTelemetryBroadcaster.emitFleetHealth(buildCurrentFleetEntries(), true); },
@@ -95,15 +115,15 @@ router.get('/health', async (req: Request, res: Response) => {
   const entries = buildCurrentFleetEntries();
   try {
     const dbSessions = await db.whatsAppFleetSession.findMany({
-      select: { simId: true, state: true },
+      select: { phoneDigits: true, state: true },
     });
-    const existingIds = new Set(entries.map((e) => e.simId));
+    const existingIds = new Set(entries.map((e) => e.phoneDigits));
     for (const row of dbSessions) {
-      if (!row.simId || !/^\+\d{8,15}$/.test(row.simId) || existingIds.has(row.simId)) continue;
-      existingIds.add(row.simId);
+      if (!row.phoneDigits || !CANONICAL_PHONE_DIGITS_REGEX.test(row.phoneDigits) || existingIds.has(row.phoneDigits)) continue;
+      existingIds.add(row.phoneDigits);
       entries.push({
-        simId: row.simId,
-        maskedPhone: row.simId,
+        phoneDigits: row.phoneDigits,
+        maskedPhone: maskPhoneLast4(row.phoneDigits),
         status: row.state === 'READY' ? 'READY' : 'DISCONNECTED',
         cooldownUntil: null,
         dailyOutboundCount: 0,
@@ -116,7 +136,7 @@ router.get('/health', async (req: Request, res: Response) => {
     // Fallback to in-memory entries if DB is unavailable
   }
   const snapshot = fleetTelemetryBroadcaster.emitFleetHealth(entries, true);
-  const masterEntry = entries.find((e) => e.simId === 'sim-0');
+  const masterEntry = entries.find((e) => isSovereignMasterPhone(e.phoneDigits));
   let threeWayVerified = false;
   if (masterEntry) {
     const client = (lindaMultiSimPool as unknown as { getClient?: (id: string) => { getState: () => Promise<string | null> } | undefined }).getClient?.(FLEET_MASTER_SESSION_ID);
@@ -135,13 +155,10 @@ router.get('/health', async (req: Request, res: Response) => {
   const isMdOrAdmin = ['owner', 'md', 'admin', 'super_admin', 'managing_director'].includes(userRole);
   const viewModel = buildFleetViewModel(entries);
   const poolAccounts = isMdOrAdmin ? loadPoolAccountsConfig() : [];
-  const enrichSimPhone = <T extends { simId: string; maskedPhone?: string; isPrimaryMaster?: boolean }>(sim: T): T & { phoneNumber?: string } => {
+  const enrichSimPhone = <T extends { phoneDigits: string; maskedPhone?: string; isPrimaryMaster?: boolean }>(sim: T): T & { phoneNumber?: string } => {
     if (!isMdOrAdmin) return sim;
     const match = poolAccounts.find(
-      (acc) =>
-        acc.id === sim.simId ||
-        maskPhoneLast4(acc.phoneNumber) === (sim.maskedPhone ?? sim.simId) ||
-        (sim.isPrimaryMaster && acc.role === 'master'),
+      (acc) => normalizePhoneDigits(acc.phoneNumber) === sim.phoneDigits || (sim.isPrimaryMaster && acc.role === 'master'),
     );
     const normalizedPhone = match?.phoneNumber
       ? (match.phoneNumber.startsWith('+') ? match.phoneNumber : `+${match.phoneNumber}`)
@@ -164,36 +181,38 @@ router.get('/health', async (req: Request, res: Response) => {
 });
 
 /**
- * POST /api/whatsapp/fleet/:simId/cooldown/reset
- * Clears rate-limit / circuit-breaker cooldown timers for simId, resets failure counters,
- * emits an immediate fleet:health refresh, and returns 409 Conflict if UNDER_REVIEW (***6136).
+ * POST /api/whatsapp/fleet/:phoneDigits/cooldown/reset
+ * Clears rate-limit / circuit-breaker cooldown timers for phoneDigits, resets failure counters,
+ * emits an immediate fleet:health refresh, and returns 409 Conflict if UNDER_REVIEW.
  */
-router.post('/:simId/cooldown/reset', async (req: Request, res: Response) => {
-  const simId = String(req.params.simId ?? '').trim();
-  if (!simId) {
-    res.status(400).json({ success: false, error: 'simId is required' });
+router.post('/:phoneDigits/cooldown/reset', async (req: Request, res: Response) => {
+  const rawPhoneDigits = String(req.params.phoneDigits ?? '').trim();
+  const phoneDigits = rawPhoneDigits ? resolveControlPhoneDigits(rawPhoneDigits) : null;
+  if (!phoneDigits) {
+    res.status(400).json({ success: false, code: 'INVALID_PHONE_DIGITS', error: 'Valid phoneDigits is required' });
     return;
   }
 
-  if (await isUnderReviewControlTargetAsync(simId)) {
+  if (await isUnderReviewControlTargetAsync(phoneDigits)) {
     res.status(409).json({
       success: false,
       code: 'SIM_UNDER_REVIEW',
-      error: `SIM ${maskPhoneLast4(simId)} is UNDER_REVIEW and locked`,
+      error: `SIM ${maskPhoneLast4(phoneDigits)} is UNDER_REVIEW and locked`,
     });
     return;
   }
 
-  lindaMultiSimPool.clearSimErrorCooldown(simId);
-  simRateLimitStoreService.setCooldownUntil(simId, 0);
-  const reconnectLocked = fleetReconnectService.hasActiveLock(simId);
-  const vaultProbe = unifiedSessionVaultService.probeLiveWaWebAuth(simId);
+  lindaMultiSimPool.clearSimErrorCooldown(phoneDigits);
+  simRateLimitStoreService.setCooldownUntil(phoneDigits, 0);
+  const reconnectLocked = fleetReconnectService.hasActiveLock(phoneDigits);
+  const vaultProbe = unifiedSessionVaultService.probeLiveWaWebAuth(phoneDigits);
   const entries = buildCurrentFleetEntries();
   const snapshot = fleetTelemetryBroadcaster.emitFleetHealth(entries, true);
   res.status(200).json({
     success: true,
     data: {
-      simId: maskPhoneLast4(simId),
+      phoneDigits,
+      maskedPhone: maskPhoneLast4(phoneDigits),
       cooldownCleared: true,
       reconnectLocked,
       vaultAuthPresent: Boolean((vaultProbe as { hasCreds?: boolean; isAuthenticated?: boolean }).hasCreds ?? (vaultProbe as { isAuthenticated?: boolean }).isAuthenticated),
@@ -203,26 +222,34 @@ router.post('/:simId/cooldown/reset', async (req: Request, res: Response) => {
 });
 
 /**
- * POST /api/whatsapp/fleet/:simId/vault/verify
- * Inspects the 3-generation .wwebjs_auth vault archive for simId without mutating active sessions.
+ * POST /api/whatsapp/fleet/:phoneDigits/vault/verify
+ * Inspects the 3-generation .wwebjs_auth vault archive for phoneDigits without mutating active sessions.
  */
-router.post('/:simId/vault/verify', (req: Request, res: Response) => {
-  const simId = String(req.params.simId ?? '').trim();
-  if (!simId) {
-    res.status(400).json({ success: false, error: 'simId is required' });
+router.post('/:phoneDigits/vault/verify', (req: Request, res: Response) => {
+  const rawPhoneDigits = String(req.params.phoneDigits ?? '').trim();
+  const phoneDigits = rawPhoneDigits ? resolveControlPhoneDigits(rawPhoneDigits) : null;
+  if (!phoneDigits) {
+    res.status(400).json({ success: false, code: 'INVALID_PHONE_DIGITS', error: 'Valid phoneDigits is required' });
     return;
   }
 
-  const sessionId = resolveFleetSessionId(simId);
+  const sessionId = resolveFleetSessionId(phoneDigits);
+  if (!sessionId) {
+    res.status(400).json({ success: false, code: 'INVALID_PHONE_DIGITS', error: 'Valid phoneDigits is required' });
+    return;
+  }
   let vault = sessionVaultService.getVaultStatus(sessionId);
   let resolvedVaultSessionId = sessionId;
   if (!vault.hasLatest && !vault.hasPrevious && !vault.hasGolden) {
     const matched = loadPoolAccountsConfig().find(
-      (a) => a.id === simId || a.sessionId === sessionId || maskPhoneLast4(a.phoneNumber) === simId,
+      (a) =>
+        a.id === phoneDigits ||
+        normalizePhoneDigits(a.phoneNumber) === phoneDigits ||
+        a.sessionId === sessionId,
     );
-    const phoneDigits = matched?.phoneNumber ? matched.phoneNumber.replace(/\D/g, '') : '';
-    if (phoneDigits) {
-      const phoneSessionId = `session-${phoneDigits}`;
+    const matchedDigits = matched?.phoneNumber ? normalizePhoneDigits(matched.phoneNumber) : phoneDigits;
+    if (matchedDigits) {
+      const phoneSessionId = `session-${matchedDigits}`;
       const phoneVault = sessionVaultService.getVaultStatus(phoneSessionId);
       if (phoneVault.hasLatest || phoneVault.hasPrevious || phoneVault.hasGolden) {
         vault = phoneVault;
@@ -238,47 +265,44 @@ router.post('/:simId/vault/verify', (req: Request, res: Response) => {
 
   res.status(200).json({
     success: true,
-    data: formatVaultVerifyResponse(resolvedVaultSessionId, generationsAvailable, issues, latestVerifiedAt, backup.exists),
+    data: formatVaultVerifyResponse(phoneDigits, generationsAvailable, issues, latestVerifiedAt, backup.exists),
   });
 });
 
 /**
- * POST /api/whatsapp/fleet/:simId/reconnect
+ * POST /api/whatsapp/fleet/:phoneDigits/reconnect
  * Cleans up hung Chromium/locks and restores valid LocalAuth/vault snapshots into READY
  * before falling back to PAIRING. Separates Resume Saved Session (forceNewPairing: false)
  * from Force Fresh QR (forceNewPairing: true).
  */
-router.post('/:simId/reconnect', async (req: Request, res: Response) => {
-  const rawSimId = String(req.params.simId ?? '').trim();
-  if (!rawSimId) {
-    res.status(400).json({ ok: false, success: false, code: 'INVALID_SESSION_ID', message: 'simId is required' });
+router.post('/:phoneDigits/reconnect', async (req: Request, res: Response) => {
+  const rawPhoneDigits = String(req.params.phoneDigits ?? '').trim();
+  if (!rawPhoneDigits) {
+    res.status(400).json({ ok: false, success: false, code: 'INVALID_SESSION_ID', message: 'phoneDigits is required' });
     return;
   }
 
-  let canonicalSessionId: string;
-  try {
-    canonicalSessionId = resolveCanonicalSessionId(rawSimId);
-  } catch (err) {
-    if (err instanceof SessionIdValidationError) {
-      res.status(400).json({
-        ok: false,
-        success: false,
-        code: 'INVALID_SESSION_ID',
-        message: err.message,
-      });
-      return;
-    }
-    throw err;
+  const normalizedSession = tryNormalizeSessionId(rawPhoneDigits);
+  if (!normalizedSession.ok) {
+    res.status(400).json({
+      ok: false,
+      success: false,
+      code: normalizedSession.code === 'DOUBLE_PREFIX_FORBIDDEN' ? 'DOUBLE_PREFIX_FORBIDDEN' : 'INVALID_SESSION_ID',
+      message: normalizedSession.error,
+    });
+    return;
   }
+  const canonicalSessionId = normalizedSession.sessionId;
+  const phoneDigits = normalizePhoneDigits(canonicalSessionId) ?? rawPhoneDigits;
 
   if (
-    (await isUnderReviewControlTargetAsync(rawSimId)) ||
-    (await isUnderReviewControlTargetAsync(canonicalSessionId))
+    (await isUnderReviewControlTargetAsync(rawPhoneDigits)) ||
+    (await isUnderReviewControlTargetAsync(phoneDigits))
   ) {
     res.status(409).json({
       success: false,
       code: 'SIM_UNDER_REVIEW',
-      error: `SIM ${maskPhoneLast4(canonicalSessionId)} is UNDER_REVIEW and locked`,
+      error: `SIM ${maskPhoneLast4(phoneDigits)} is UNDER_REVIEW and locked`,
     });
     return;
   }
@@ -291,13 +315,15 @@ router.post('/:simId/reconnect', async (req: Request, res: Response) => {
       fleetTelemetryBroadcaster.emitFleetHealth(entries, true);
     })
     .catch((err) => {
-      console.error(`[WhatsAppFleet] Async reconnect failed for ${maskPhoneLast4(canonicalSessionId)}:`, err);
+      console.error(`[WhatsAppFleet] Async reconnect failed for ${maskPhoneLast4(phoneDigits)}:`, err);
     });
 
   res.status(202).json({
     success: true,
     data: {
-      simId: canonicalSessionId,
+      phoneDigits,
+      maskedPhone: maskPhoneLast4(phoneDigits),
+      sessionId: canonicalSessionId,
       mode: forceNewPairing ? 'FORCE_FRESH_QR' : 'RECONNECTING',
       status: 'RECONNECTING',
       orphanedDeviceWarning: null,

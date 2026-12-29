@@ -3,9 +3,8 @@
  * AEG-042 (<350 lines) | AEG-043-P (Masked MSISDNs) | AEG-046 (OOP/FP)
  *
  * Gathers live engine states, pool config, FleetRolePolicyService metadata,
- * canonical .wwebjs_auth/session-sim-<N> disk profiles, and
- * .wwebjs_auth_backups/sim-<N>.tar.gz + .sha256 / .quarantine metadata
- * (falling back to LINDA_SESSIONS_PATH only for unmigrated legacy IDs),
+ * canonical .wwebjs_auth/session-<phoneDigits> disk profiles, and
+ * .wwebjs_auth_backups/<phoneDigits>.tar.gz + .sha256 / .quarantine metadata,
  * builds an AEG-043-P masked FleetSnapshotDTO, and broadcasts `whatsapp:fleet:snapshot`.
  */
 
@@ -21,8 +20,9 @@ import { loadPoolAccountsConfig } from './lindaPoolAccountsConfig.js';
 import { sessionVaultService } from './recovery/sessionVault.service.js';
 import { fleetProbationService } from './fleet/fleetProbation.service.js';
 import {
+  isSovereignMasterPhone,
+  isValidPhoneDigits,
   maskMsisdnAeg043p,
-  parseCanonicalSimIndex,
   resolveCanonicalSimPaths,
 } from './fleet/fleetCanonicalIndex.fp.js';
 import { parseSha256DigestFile } from './fleet/fleetCanonicalSnapshot.service.js';
@@ -30,9 +30,8 @@ import { fleetRolePolicyService } from './fleet/fleetRolePolicy.service.js';
 import {
   CANONICAL_AUTH_ROOT_DIR,
   CANONICAL_BACKUPS_ROOT_DIR,
-  CANONICAL_SESSION_ID_REGEX,
+  CANONICAL_PHONE_SESSION_REGEX,
   SOVEREIGN_MASTER_DIGITS,
-  SOVEREIGN_MASTER_SIM_INDEX,
 } from './fleet/fleetRoles.constants.js';
 import { resolveEffectiveSimStatus } from './fleet/fleetTelemetryPayload.fp.js';
 import { inspectSimVaultStatus, QUARANTINE_DIR_NAME } from './sessionVaultIntegrity.service.js';
@@ -61,13 +60,13 @@ function safeGetVaultStatus(sessionId: string) {
 }
 
 function readCanonicalBackupTelemetry(
-  simIndex: number,
+  phoneDigits: string,
   authRoot: string,
   backupsRoot: string,
   policySha256: string | null,
   policyUpdatedAt: string | null,
 ): { hasDiskProfile: boolean; hasSingletonLock: boolean; vault: Partial<FleetSimVaultDTO> } {
-  const paths = resolveCanonicalSimPaths({ simIndexOrId: simIndex, authRoot, backupsRoot });
+  const paths = resolveCanonicalSimPaths({ phoneDigits, authRoot, backupsRoot });
   const hasDiskProfile = fs.existsSync(paths.authDir);
   const hasSingletonLock = hasDiskProfile && fs.existsSync(path.join(paths.authDir, 'SingletonLock'));
   const archiveExists = fs.existsSync(paths.archivePath);
@@ -76,7 +75,7 @@ function readCanonicalBackupTelemetry(
     try {
       diskSha256 = parseSha256DigestFile(fs.readFileSync(paths.sha256Path, 'utf8'));
     } catch (err) {
-      log.warn('Failed to parse canonical sha256 digest', { err, simId: paths.simId, sha256Path: paths.sha256Path });
+      log.warn('Failed to parse canonical sha256 digest', { err, phoneDigits: paths.phoneDigits, sha256Path: paths.sha256Path });
       diskSha256 = null;
     }
   }
@@ -85,7 +84,7 @@ function readCanonicalBackupTelemetry(
     try {
       archiveCreatedAt = fs.statSync(paths.archivePath).mtime.toISOString();
     } catch (err) {
-      log.warn('Failed to stat canonical archive', { err, simId: paths.simId, archivePath: paths.archivePath });
+      log.warn('Failed to stat canonical archive', { err, phoneDigits: paths.phoneDigits, archivePath: paths.archivePath });
     }
   }
 
@@ -95,7 +94,7 @@ function readCanonicalBackupTelemetry(
     try {
       const qFiles = fs
         .readdirSync(paths.quarantineDir)
-        .filter((f) => f.startsWith(`${paths.simId}-`) && f.endsWith('.quarantine.json'))
+        .filter((f) => f.startsWith(`${paths.phoneDigits}-`) && f.endsWith('.quarantine.json'))
         .sort();
       if (qFiles.length > 0) {
         quarantined = true;
@@ -104,7 +103,7 @@ function readCanonicalBackupTelemetry(
         quarantineReason = meta.reason ?? 'QUARANTINED';
       }
     } catch (err) {
-      log.warn('Failed to read quarantine metadata', { err, simId: paths.simId, quarantineDir: paths.quarantineDir });
+      log.warn('Failed to read quarantine metadata', { err, phoneDigits: paths.phoneDigits, quarantineDir: paths.quarantineDir });
     }
   }
 
@@ -145,28 +144,23 @@ export class FleetStateBroadcasterService {
     const legacyQuarantineRoot = path.resolve(LINDA_SESSIONS_PATH, '..', QUARANTINE_DIR_NAME);
 
     return configured.map((acc) => {
-      const digits = normalizePhoneDigits(acc.phoneNumber);
+      const digits = normalizePhoneDigits(acc.phoneNumber) || normalizePhoneDigits(acc.id);
       const policy =
-        (acc.simIndex !== undefined ? fleetRolePolicyService.getPolicyBySimSync(acc.simIndex) : null) ??
+        fleetRolePolicyService.getPolicyBySimSync(digits) ??
         fleetRolePolicyService.getPolicyBySimSync(acc.id) ??
         fleetRolePolicyService.getPolicyBySimSync(acc.phoneNumber) ??
         fleetRolePolicyService.getPolicyBySimSync(acc.sessionId);
 
       const isMaster =
-        policy?.simIndex === SOVEREIGN_MASTER_SIM_INDEX ||
+        policy?.roleTier === 'SOVEREIGN_MASTER' ||
         digits === SOVEREIGN_MASTER_DIGITS ||
         acc.sessionId === FLEET_MASTER_SESSION_ID ||
-        acc.id === 'sim-0';
-
-      const simIndex =
-        policy?.simIndex ??
-        acc.simIndex ??
-        (isMaster ? SOVEREIGN_MASTER_SIM_INDEX : parseCanonicalSimIndex(acc.id) ?? undefined);
+        isSovereignMasterPhone(digits);
 
       const sessionId =
         policy?.sessionId ??
         acc.sessionId ??
-        (simIndex !== undefined ? `session-sim-${simIndex}` : `session-${digits}`);
+        `session-${digits}`;
 
       const live = liveAccounts.find((la) => normalizePhoneDigits(la.phoneNumber) === digits);
       const inCooldown = lindaMultiSimPool.isSimInCooldown(acc.phoneNumber);
@@ -179,9 +173,9 @@ export class FleetStateBroadcasterService {
         if (!connected) return false;
         const cid = typeof e.getClientId === 'function' ? String((e.getClientId as () => string)()) : String(e.clientId ?? '');
         if (!cid) return false;
-        if (cid === sessionId || cid === acc.id || (simIndex !== undefined && cid === `sim-${simIndex}`)) return true;
+        if (cid === sessionId || cid === acc.id || (digits && cid === digits)) return true;
         if (digits && cid.includes(digits)) return true;
-        return isMaster && (cid === 'master' || cid === FLEET_MASTER_SESSION_ID || cid === 'sim-0');
+        return isMaster && (cid === 'master' || cid === FLEET_MASTER_SESSION_ID);
       });
       const isLiveConnected = Boolean(
         live?.isConnected ||
@@ -212,9 +206,9 @@ export class FleetStateBroadcasterService {
       let hasSingletonLock = false;
       let vaultPayload: Partial<FleetSimVaultDTO>;
 
-      if (simIndex !== undefined && CANONICAL_SESSION_ID_REGEX.test(sessionId)) {
+      if (isValidPhoneDigits(digits) && CANONICAL_PHONE_SESSION_REGEX.test(sessionId)) {
         const canonicalInfo = readCanonicalBackupTelemetry(
-          simIndex,
+          digits,
           authRoot,
           backupsRoot,
           policy?.snapshotSha256 ?? null,
@@ -224,9 +218,8 @@ export class FleetStateBroadcasterService {
         hasSingletonLock = canonicalInfo.hasSingletonLock;
         vaultPayload = canonicalInfo.vault;
 
-        // Fallback to phone-keyed .linda-vault/session-<digits> when canonical .wwebjs_auth_backups/sim-<N> has no archive yet
-        const phoneSessionId = digits ? `session-${digits}` : null;
-        if (!vaultPayload.hasLatest && phoneSessionId) {
+        const phoneSessionId = `session-${digits}`;
+        if (!vaultPayload.hasLatest) {
           const phoneVault = safeGetVaultStatus(phoneSessionId);
           if (phoneVault.hasLatest || phoneVault.hasPrevious || phoneVault.hasGolden) {
             vaultPayload = {
@@ -289,8 +282,7 @@ export class FleetStateBroadcasterService {
       }
 
       return {
-        simIndex,
-        simId: policy?.simId ?? (simIndex !== undefined ? `sim-${simIndex}` : acc.id),
+        phoneDigits: digits,
         sessionId,
         phoneNumber: acc.phoneNumber,
         maskedMsisdn: policy?.maskedMsisdn ?? maskMsisdnAeg043p(acc.phoneNumber),

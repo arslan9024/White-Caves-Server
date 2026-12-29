@@ -20,7 +20,7 @@ export interface AutoRecoveryDecision {
 }
 
 export interface AutoRecoveryDeps {
-  readonly recoverSim: (simId: string) => Promise<boolean>;
+  readonly recoverSim: (phoneDigits: string) => Promise<boolean>;
   readonly logger?: {
     info: (msg: string) => void;
     warn: (msg: string) => void;

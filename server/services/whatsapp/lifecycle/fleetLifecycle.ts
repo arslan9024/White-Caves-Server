@@ -18,7 +18,7 @@ export type FleetStageOutcome = 'OK' | 'WARN' | 'FAIL';
 
 export interface FleetLifecycleEvent {
   readonly sequenceIndex: number;
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly stage: FleetLifecycleStage;
   readonly outcome: FleetStageOutcome;
   readonly detail: string;
@@ -42,36 +42,36 @@ export class FleetLifecycleTracker {
    * 1. Record a deterministic stage transition for a SIM.
    */
   public recordStage(
-    simId: string,
+    phoneDigits: string,
     stage: FleetLifecycleStage,
     outcome: FleetStageOutcome,
     detail: string,
   ): FleetLifecycleResult<FleetLifecycleEvent> {
-    if (!simId.trim()) {
-      return { ok: false, status: 'INVALID_SIM_ID', error: 'simId is required' };
+    if (!phoneDigits.trim()) {
+      return { ok: false, status: 'INVALID_PHONE_DIGITS', error: 'phoneDigits is required' };
     }
     const event: FleetLifecycleEvent = {
       sequenceIndex: ++this.globalSeq,
-      simId,
+      phoneDigits,
       stage,
       outcome,
       detail,
       timestampIso: new Date().toISOString(),
     };
-    const list = this.eventsBySim.get(simId) ?? [];
+    const list = this.eventsBySim.get(phoneDigits) ?? [];
     list.push(event);
     if (list.length > MAX_EVENTS_PER_SIM) {
       list.shift();
     }
-    this.eventsBySim.set(simId, list);
+    this.eventsBySim.set(phoneDigits, list);
     return { ok: true, status: `${stage}:${outcome}`, data: event };
   }
 
   /**
    * 2. Return the latest stage & full recent trail for one SIM.
    */
-  public getSimTrail(simId: string): FleetLifecycleResult<readonly FleetLifecycleEvent[]> {
-    const trail = this.eventsBySim.get(simId) ?? [];
+  public getSimTrail(phoneDigits: string): FleetLifecycleResult<readonly FleetLifecycleEvent[]> {
+    const trail = this.eventsBySim.get(phoneDigits) ?? [];
     return { ok: true, status: trail.length > 0 ? 'FOUND' : 'EMPTY', data: trail };
   }
 
@@ -80,8 +80,8 @@ export class FleetLifecycleTracker {
    */
   public getFleetStageSummary(): Record<string, FleetLifecycleEvent | null> {
     const summary: Record<string, FleetLifecycleEvent | null> = {};
-    for (const [simId, list] of this.eventsBySim.entries()) {
-      summary[simId] = list.length > 0 ? list[list.length - 1] : null;
+    for (const [phoneDigits, list] of this.eventsBySim.entries()) {
+      summary[phoneDigits] = list.length > 0 ? list[list.length - 1] : null;
     }
     return summary;
   }

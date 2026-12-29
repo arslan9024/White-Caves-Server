@@ -13,16 +13,16 @@ const MAX_GENERATIONS = 3;
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
 /**
- * Snapshots a healthy session directory into `.wwebjs_auth_backups/<simId>/snap-<ts>`
+ * Snapshots a healthy session directory into `.wwebjs_auth_backups/<phoneDigits>/snap-<ts>`
  * while skipping Chromium lockfiles, retaining only the latest 3 generations.
  */
 export function snapshotSessionVault(
   sessionDir: string,
   backupsRoot: string,
-  simId: string,
+  phoneDigits: string,
   nowMs = Date.now(),
 ): string | null {
-  const safeId = simId.replace(/[^a-zA-Z0-9_-]/g, '');
+  const safeId = phoneDigits.replace(/[^a-zA-Z0-9_-]/g, '');
   if (!safeId || !sessionDir || !fs.existsSync(sessionDir)) {
     return null;
   }
@@ -54,15 +54,15 @@ export function snapshotSessionVault(
 }
 
 /**
- * Moves the latest snapshot for `simId` into `.wwebjs_auth_backups/.retired/<simId>-<ts>/`
+ * Moves the latest snapshot for `phoneDigits` into `.wwebjs_auth_backups/.retired/<phoneDigits>-<ts>/`
  * and prunes `.retired` archives older than 30 days.
  */
 export function archiveToRetiredVault(
   backupsRoot: string,
-  simId: string,
+  phoneDigits: string,
   nowMs = Date.now(),
 ): string | null {
-  const safeId = simId.replace(/[^a-zA-Z0-9_-]/g, '');
+  const safeId = phoneDigits.replace(/[^a-zA-Z0-9_-]/g, '');
   const simBackupDir = path.join(backupsRoot, safeId);
   const retiredRoot = path.join(backupsRoot, '.retired');
   fs.mkdirSync(retiredRoot, { recursive: true });

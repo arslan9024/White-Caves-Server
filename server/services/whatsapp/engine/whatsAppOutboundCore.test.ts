@@ -38,7 +38,7 @@ describe('whatsAppOutboundCore', () => {
     mockBridge.callWorkerRpc.mockResolvedValue('rpc-msg-1');
     const emit = vi.fn();
     const engine = {
-      config: { clientId: 'sim-1' },
+      config: { clientId: '971505110636' },
       sessionActive: true,
       messagesSent: 0,
       emit,
@@ -59,7 +59,7 @@ describe('whatsAppOutboundCore', () => {
       reason: 'NOT_REGISTERED_ON_WHATSAPP',
     });
     const engine = {
-      config: { clientId: 'sim-2' },
+      config: { clientId: '971563616136' },
       sessionActive: true,
       client: { sendMessage: vi.fn() },
       messagesSent: 0,
@@ -75,7 +75,7 @@ describe('whatsAppOutboundCore', () => {
   it('sends message locally when session is active', async () => {
     const emit = vi.fn();
     const engine = {
-      config: { clientId: 'sim-2' },
+      config: { clientId: '971563616136' },
       sessionActive: true,
       client: {
         sendMessage: vi.fn().mockResolvedValue({ id: { id: 'wa-msg-42' } }),

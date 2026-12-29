@@ -13,7 +13,7 @@ const DAYTIME_DUBAI = new Date('2026-12-15T10:00:00.000Z');
 
 function makeState(overrides: Partial<SimPacingState> = {}): SimPacingState {
   return {
-    simId: 'sim-hunter-1',
+    phoneDigits: '971521112233',
     phoneNumber: '+971521112233',
     tier: 'HUNTER',
     probationDay: 1,
@@ -31,7 +31,7 @@ function makeState(overrides: Partial<SimPacingState> = {}): SimPacingState {
 describe('antiBanPacing.fp', () => {
   it('blocks MASTER (+971505760056) from cold bulk campaign blasts', () => {
     const masterState = makeState({
-      simId: 'sim-master',
+      phoneDigits: '971505760056',
       phoneNumber: '+971505760056',
       tier: 'MASTER',
     });
@@ -47,7 +47,7 @@ describe('antiBanPacing.fp', () => {
 
   it('enforces PROBATION (+971563616136) Day-1 6/day and 2/hr limits', () => {
     const probationHourlyCap = makeState({
-      simId: 'sim-probation',
+      phoneDigits: '971563616136',
       phoneNumber: '+971563616136',
       tier: 'PROBATION',
       probationDay: 1,
@@ -60,7 +60,7 @@ describe('antiBanPacing.fp', () => {
     expect(hrBlocked.reason).toBe('PROBATION_HOURLY_CAP_REACHED');
 
     const probationDailyCap = makeState({
-      simId: 'sim-probation',
+      phoneDigits: '971563616136',
       phoneNumber: '+971563616136',
       tier: 'PROBATION',
       probationDay: 1,

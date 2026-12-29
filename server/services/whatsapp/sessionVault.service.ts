@@ -20,6 +20,15 @@ import {
   resolveCanonicalSessionId,
   resolveSessionPaths,
 } from './sessionPathCodec.fp.js';
+import { FLEET_MASTER_PHONE_DIGITS, FLEET_MASTER_SESSION_ID } from './fleet.constants.js';
+
+function resolveMasterAliasOrPhone(raw: string): string {
+  const trimmed = String(raw ?? '').trim().toLowerCase();
+  if (trimmed === 'master' || trimmed === FLEET_MASTER_SESSION_ID) {
+    return FLEET_MASTER_PHONE_DIGITS;
+  }
+  return raw;
+}
 
 const execFileAsync = promisify(execFile);
 
@@ -81,7 +90,7 @@ export class SessionVaultService {
   }
 
   /**
-   * Migrates legacy slot folders (e.g. `session-sim-0`, `sim-0.tar.gz`) to canonical
+   * Migrates legacy slot folders (e.g. `session-master`, `master.tar.gz`) to canonical
    * `session-<e164>` / `<e164>.tar.gz` and synchronizes device-status & whatsapp-accounts JSONs.
    */
   async migrateLegacyAliasSessions(
@@ -180,7 +189,7 @@ export class SessionVaultService {
    * Creates an atomic `.tar.gz` + `.sha256` snapshot excluding transient Chromium lockfiles.
    */
   async createAtomicSnapshot(e164: string): Promise<SnapshotResult> {
-    const paths = resolveSessionPaths(this.baseDir, e164);
+    const paths = resolveSessionPaths(this.baseDir, resolveMasterAliasOrPhone(e164));
     const maskedPhone = maskPhoneAeg043p(paths.e164Digits);
 
     if (!(await this.exists(paths.activeDir))) {
@@ -242,7 +251,7 @@ export class SessionVaultService {
    * Verifies `.tar.gz` against `.sha256` and restores `.wwebjs_auth/session-<e164>`.
    */
   async restoreFromVaultIfValid(e164: string): Promise<RestoreResult> {
-    const paths = resolveSessionPaths(this.baseDir, e164);
+    const paths = resolveSessionPaths(this.baseDir, resolveMasterAliasOrPhone(e164));
     const maskedPhone = maskPhoneAeg043p(paths.e164Digits);
 
     if (!(await this.exists(paths.backupArchive)) || !(await this.exists(paths.backupChecksum))) {
@@ -289,7 +298,7 @@ export class SessionVaultService {
 
   async hasValidBackup(e164: string): Promise<boolean> {
     try {
-      const paths = resolveSessionPaths(this.baseDir, e164);
+      const paths = resolveSessionPaths(this.baseDir, resolveMasterAliasOrPhone(e164));
       if (!(await this.exists(paths.backupArchive)) || !(await this.exists(paths.backupChecksum))) {
         return false;
       }

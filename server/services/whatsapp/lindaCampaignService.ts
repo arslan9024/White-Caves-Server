@@ -20,6 +20,7 @@ import {
 import { triageIncomingDh2Reply } from './dh2ReplyTriage.js';
 import { fleetRolePolicyService } from './fleet/fleetRolePolicy.service.js';
 import type { NinaCampaignFeature } from './fleet/fleetRoles.types.js';
+import { FLEET_MASTER_PHONE_DIGITS } from './fleet.constants.js';
 
 export {
   buildCompliantDh2BroadcastMessage,
@@ -70,11 +71,11 @@ async function getOrInitLindaForCampaigns() {
 
 export async function dispatchLindaCampaign(
   campaignId: string,
-  options?: { simId?: string; ninaFeature?: NinaCampaignFeature }
+  options?: { phoneDigits?: string; ninaFeature?: NinaCampaignFeature }
 ) {
-  const simId = options?.simId ?? 'sim-0';
+  const phoneDigits = options?.phoneDigits ?? FLEET_MASTER_PHONE_DIGITS;
   const feature: NinaCampaignFeature = options?.ninaFeature ?? 'COLD_LEAD_OUTREACH';
-  await fleetRolePolicyService.assertCanDispatch(simId, feature);
+  await fleetRolePolicyService.assertCanDispatch(phoneDigits, feature);
 
   const campaign = await db.lindaBroadcastCampaign.findUnique({ where: { id: campaignId } });
   if (!campaign) throw new Error('Campaign not found');
@@ -214,7 +215,7 @@ export async function runLindaCampaignSchedulerTick(
   if (candidates && candidates.length > 0) {
     await fleetRolePolicyService.ensureBootstrapped();
     const eligibleCandidates = candidates.filter((c) =>
-      fleetRolePolicyService.canDispatchWithFeatureSync(c.simId, 'COLD_LEAD_OUTREACH').allowed
+      fleetRolePolicyService.canDispatchWithFeatureSync(c.phoneDigits, 'COLD_LEAD_OUTREACH').allowed
     );
     const { reserveHealthyDispatchSim } = await import('./fleet/fleetDispatchSelector.fp.js');
     const reservation = reserveHealthyDispatchSim(eligibleCandidates, lindaSimReservations);

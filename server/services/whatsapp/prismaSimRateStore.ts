@@ -9,7 +9,7 @@ import { maskPhoneNumber, type SimAccountTier, type SimPacingState } from './ant
 import type { SimRateStateStore } from './simRateGovernor.service.js';
 
 interface SimRateLimitRecord {
-  simId: string;
+  phoneDigits: string;
   phoneNumber: string | null;
   tier: string;
   probationDay: number;
@@ -27,9 +27,9 @@ interface SimRateLimitRecord {
 }
 
 interface SimRateLimitDelegate {
-  findUnique(args: { where: { simId: string } }): Promise<SimRateLimitRecord | null>;
+  findUnique(args: { where: { phoneDigits: string } }): Promise<SimRateLimitRecord | null>;
   upsert(args: {
-    where: { simId: string };
+    where: { phoneDigits: string };
     create: Record<string, unknown>;
     update: Record<string, unknown>;
   }): Promise<SimRateLimitRecord>;
@@ -43,18 +43,18 @@ function getDelegate(): SimRateLimitDelegate | null {
 export class PrismaSimRateStore implements SimRateStateStore {
   private readonly fallback = new Map<string, SimPacingState>();
 
-  async load(simId: string): Promise<SimPacingState | null> {
+  async load(phoneDigits: string): Promise<SimPacingState | null> {
     const delegate = getDelegate();
     if (!delegate) {
-      return this.fallback.get(simId) ?? null;
+      return this.fallback.get(phoneDigits) ?? null;
     }
 
     try {
-      const row = await delegate.findUnique({ where: { simId } });
-      if (!row) return null;
+      const row = await delegate.findUnique({ where: { phoneDigits } });
+      if (!row) return this.fallback.get(phoneDigits) ?? null;
 
       return {
-        simId: row.simId,
+        phoneDigits: row.phoneDigits,
         phoneNumber: row.phoneNumber ?? undefined,
         tier: row.tier as SimAccountTier,
         probationDay: row.probationDay,
@@ -67,12 +67,12 @@ export class PrismaSimRateStore implements SimRateStateStore {
         pauseReason: row.pauseReason,
       };
     } catch {
-      return this.fallback.get(simId) ?? null;
+      return this.fallback.get(phoneDigits) ?? null;
     }
   }
 
   async save(state: SimPacingState): Promise<void> {
-    this.fallback.set(state.simId, state);
+    this.fallback.set(state.phoneDigits, state);
     const delegate = getDelegate();
     if (!delegate) return;
 
@@ -96,8 +96,8 @@ export class PrismaSimRateStore implements SimRateStateStore {
 
     try {
       await delegate.upsert({
-        where: { simId: state.simId },
-        create: { simId: state.simId, ...data },
+        where: { phoneDigits: state.phoneDigits },
+        create: { phoneDigits: state.phoneDigits, ...data },
         update: data,
       });
     } catch {

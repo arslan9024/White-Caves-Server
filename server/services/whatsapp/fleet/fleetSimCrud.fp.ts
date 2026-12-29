@@ -89,16 +89,19 @@ export function normalizeAndValidateE164(raw: string): E164ValidationResult {
 
 /**
  * Checks whether a normalized E.164 phone number already exists in the fleet
- * (excluding `excludeSimId` when updating an existing SIM).
+ * (excluding `excludePhoneDigits` when updating an existing SIM).
  */
 export function findDuplicateFleetSim(
   accounts: PoolAccountConfig[],
   digits: string,
-  excludeSimId?: string
+  excludePhoneDigits?: string,
 ): PoolAccountConfig | undefined {
+  const excludeDigits = excludePhoneDigits ? String(excludePhoneDigits).replace(/\D/g, '') : '';
   return accounts.find((acc) => {
-    if (excludeSimId && acc.id === excludeSimId) return false;
     const accDigits = String(acc.phoneNumber || '').replace(/\D/g, '');
+    if (excludePhoneDigits && (acc.id === excludePhoneDigits || (excludeDigits && accDigits === excludeDigits))) {
+      return false;
+    }
     return accDigits === digits;
   });
 }
@@ -111,7 +114,7 @@ export function resolvePoolRole(role?: string): PoolAccountConfig['role'] {
 
 export function resolveSimTier(
   role?: FleetSimRole,
-  pacingProfile?: FleetPacingProfile
+  pacingProfile?: FleetPacingProfile,
 ): SimTier {
   if (pacingProfile === 'PRIMARY_MASTER_CLOSER' || role === 'master') {
     return 'PRIMARY_MASTER_CLOSER';
@@ -121,7 +124,7 @@ export function resolveSimTier(
 
 export function resolveHourlyLimit(
   role?: FleetSimRole,
-  pacingProfile?: FleetPacingProfile
+  pacingProfile?: FleetPacingProfile,
 ): number {
   if (pacingProfile === 'PROBATION_2X_STRICT' || role === 'probation') return 2;
   if (pacingProfile === 'PRIMARY_MASTER_CLOSER' || role === 'master') return 25;
@@ -136,16 +139,6 @@ export function isValidPacingProfile(profile: unknown): profile is FleetPacingPr
   return typeof profile === 'string' && VALID_PACING.has(profile as FleetPacingProfile);
 }
 
-export function generateNextSimId(accounts: PoolAccountConfig[], role: FleetSimRole): string {
-  const nextNum = accounts.length + 1;
-  const padded = String(nextNum).padStart(2, '0');
-  const suffix = role === 'master' ? 'master' : role === 'probation' ? 'probation' : 'hunter';
-  let candidate = `sim-${padded}-${suffix}`;
-  const existingIds = new Set(accounts.map((a) => a.id));
-  let counter = nextNum;
-  while (existingIds.has(candidate)) {
-    counter += 1;
-    candidate = `sim-${String(counter).padStart(2, '0')}-${suffix}`;
-  }
-  return candidate;
+export function formatPhoneAccountId(digits: string): string {
+  return String(digits ?? '').replace(/\D/g, '');
 }

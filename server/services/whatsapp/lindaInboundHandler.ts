@@ -211,8 +211,9 @@ export async function handleInboundWhatsAppMessage(
       // During Asia/Dubai GST curfew, queue the reply for the next 08:00 / 15:00 GST window instead of sending at night.
       if (classified.category === 'IDENTITY_QUERY' && classified.autoReplyText) {
         if (!scheduleDecision.allowed) {
+          const targetPhoneDigits = String(account.phoneNumber || account.id || '').replace(/\D/g, '') || account.id;
           const queued = offHoursInboundQueueService.enqueue({
-            simId: account.id,
+            phoneDigits: targetPhoneDigits,
             recipientJid: fromPhone,
             inboundBody: body,
             replyText: classified.autoReplyText,

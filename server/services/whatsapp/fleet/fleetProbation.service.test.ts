@@ -14,6 +14,7 @@ import { fleetProbationService } from './fleetProbation.service.js';
 
 describe('FleetProbationService', () => {
   const testSim = '+971501234567';
+  const testDigits = '971501234567';
 
   beforeEach(() => {
     mockEmit.mockClear();
@@ -32,7 +33,8 @@ describe('FleetProbationService', () => {
     expect(mockEmit).toHaveBeenCalledWith(
       'whatsapp:probation:transition',
       expect.objectContaining({
-        simId: '***4567',
+        phoneDigits: testDigits,
+        maskedPhone: '***4567',
         fromMode: 'UNDER_REVIEW',
         toMode: 'PROBATION_2X_STRICT',
         dailyLimit: 20,
@@ -50,7 +52,8 @@ describe('FleetProbationService', () => {
     expect(mockEmit).toHaveBeenCalledWith(
       'whatsapp:probation:transition',
       expect.objectContaining({
-        simId: '***4567',
+        phoneDigits: testDigits,
+        maskedPhone: '***4567',
         fromMode: 'PROBATION_2X_STRICT',
         toMode: 'STANDARD',
         dailyLimit: 40,

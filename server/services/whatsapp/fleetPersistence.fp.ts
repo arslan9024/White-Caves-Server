@@ -5,9 +5,25 @@
  */
 
 import {
-  CANONICAL_SESSION_ID_REGEX,
-  CANONICAL_SIM_ID_REGEX,
+  CANONICAL_PHONE_DIGITS_REGEX,
+  CANONICAL_PHONE_SESSION_REGEX,
 } from './fleet/fleetRoles.constants.js';
+import { normalizePhoneDigits } from './fleet/fleetCanonicalIndex.fp.js';
+import type {
+  FleetPersistenceEventType,
+  NormalizedFleetSessionKeys,
+  SanitizedEventPayload,
+  WhatsAppSessionStateValue,
+} from './fleetPersistence.types.js';
+
+export type {
+  FleetPersistenceEventType,
+  NormalizedFleetSessionKeys,
+  SanitizedEventPayload,
+  WhatsAppSessionStateValue,
+};
+
+export const CONTROL_SESSION_ID = 'linda-outreach-control' as const;
 
 export const HEARTBEAT_DEDUP_WINDOW_MS = 60_000;
 export const EVENT_LOG_RETENTION_DAYS = 14;
@@ -37,7 +53,7 @@ const EXEMPT_KEY_SET = new Set([
   'overallsha256',
   'msisdnhash',
   'id',
-  'simid',
+  'phonedigits',
   'sessionid',
   'timestamp',
   'createdat',
@@ -56,36 +72,6 @@ const EXEMPT_KEY_SET = new Set([
 
 const UUID_OR_HEX_OR_PHONE_RE =
   /(\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b|(?<![0-9a-fA-F])[0-9a-fA-F]{32}(?![0-9a-fA-F])|(?<![0-9a-fA-F])[0-9a-fA-F]{64}(?![0-9a-fA-F]))|((?<![0-9a-fA-F])(?:\+?\d{7,15}(?:@(?:c\.us|s\.whatsapp\.net))?)(?![0-9a-fA-F]))/gi;
-
-export type WhatsAppSessionStateValue =
-  | 'INITIALIZING'
-  | 'QR_PENDING'
-  | 'AUTHENTICATED'
-  | 'READY'
-  | 'RATE_LIMITED'
-  | 'DISCONNECTED'
-  | 'AUTH_FAILURE';
-
-export type FleetPersistenceEventType =
-  | 'BOOT'
-  | 'QR_ISSUED'
-  | 'AUTHENTICATED'
-  | 'READY'
-  | 'RATE_LIMIT_DETECTED'
-  | 'RATE_LIMIT_429'
-  | 'DISCONNECTED'
-  | 'DISCONNECT'
-  | 'AUTH_FAILURE'
-  | 'MANUAL_LOGOUT'
-  | 'BACKUP_SYNCED'
-  | 'VAULT_BACKUP'
-  | 'HEARTBEAT_TRANSITION';
-
-export interface NormalizedFleetSessionKeys {
-  readonly simId: string;
-  readonly sessionId: string;
-  readonly authDirPath: string;
-}
 
 export function maskPhoneE164(raw: unknown): string {
   if (raw === null || raw === undefined) return MASKED_PHONE_FALLBACK;
@@ -111,8 +97,16 @@ export function maskPhoneMentionsInText(text: string): string {
 function maskSessionIdentifier(raw: string): string {
   const trimmed = raw.trim();
   if (!trimmed) return '';
-  if (CANONICAL_SIM_ID_REGEX.test(trimmed) || CANONICAL_SESSION_ID_REGEX.test(trimmed)) {
+  if (
+    trimmed === CONTROL_SESSION_ID ||
+    CANONICAL_PHONE_DIGITS_REGEX.test(trimmed) ||
+    CANONICAL_PHONE_SESSION_REGEX.test(trimmed)
+  ) {
     return trimmed;
+  }
+  const normalizedDigits = normalizePhoneDigits(trimmed);
+  if (normalizedDigits) {
+    return /^session-/i.test(trimmed) ? `session-${normalizedDigits}` : normalizedDigits;
   }
   if (/^\+?\d{4,15}(?:@(?:c\.us|s\.whatsapp\.net))?$/i.test(trimmed)) {
     return maskPhoneE164(trimmed);
@@ -122,28 +116,47 @@ function maskSessionIdentifier(raw: string): string {
 
 export function normalizeFleetSessionKeys(input: {
   sessionId?: string;
-  simId?: string;
+  phoneDigits?: string | null;
   authDirPath?: string;
 }): NormalizedFleetSessionKeys {
-  const rawSim = typeof input.simId === 'string' ? input.simId.trim() : '';
+  const rawPhone = typeof input.phoneDigits === 'string' ? input.phoneDigits.trim() : '';
   const rawSession = typeof input.sessionId === 'string' ? input.sessionId.trim() : '';
   const rawAuthDir = typeof input.authDirPath === 'string' ? input.authDirPath.trim() : '';
-
-  let simId = maskSessionIdentifier(rawSim);
-  let sessionId = maskSessionIdentifier(rawSession);
-
-  if (!simId && CANONICAL_SESSION_ID_REGEX.test(sessionId)) {
-    simId = sessionId.slice('session-'.length);
-  }
-  if (!sessionId && CANONICAL_SIM_ID_REGEX.test(simId)) {
-    sessionId = `session-${simId}`;
-  }
-
-  if (!simId) simId = sessionId || MASKED_PHONE_FALLBACK;
-  if (!sessionId) sessionId = simId;
-
   const authDirPath = rawAuthDir ? maskPhoneMentionsInText(rawAuthDir) : '';
-  return { simId, sessionId, authDirPath };
+
+  if (rawSession === CONTROL_SESSION_ID || rawPhone === CONTROL_SESSION_ID) {
+    return {
+      phoneDigits: null,
+      sessionId: CONTROL_SESSION_ID,
+      authDirPath: authDirPath || (rawSession === CONTROL_SESSION_ID ? rawAuthDir : ''),
+    };
+  }
+
+  let phoneDigits = rawPhone ? normalizePhoneDigits(rawPhone) : null;
+  let sessionId = rawSession ? maskSessionIdentifier(rawSession) : '';
+
+  if (!phoneDigits && CANONICAL_PHONE_SESSION_REGEX.test(sessionId)) {
+    phoneDigits = sessionId.slice('session-'.length);
+  }
+  if (!phoneDigits && sessionId) {
+    phoneDigits = normalizePhoneDigits(sessionId);
+  }
+  if (
+    phoneDigits &&
+    (!sessionId ||
+      CANONICAL_PHONE_DIGITS_REGEX.test(sessionId) ||
+      sessionId.toLowerCase() === 'session-master')
+  ) {
+    sessionId = `session-${phoneDigits}`;
+  }
+  if (!sessionId && phoneDigits) {
+    sessionId = `session-${phoneDigits}`;
+  }
+  if (!sessionId) {
+    sessionId = MASKED_PHONE_FALLBACK;
+  }
+
+  return { phoneDigits, sessionId, authDirPath };
 }
 
 export function scrubSensitiveMetadata(
@@ -182,7 +195,7 @@ export function scrubSensitiveMetadata(
       out[key] = typeof val === 'string' || typeof val === 'number' ? maskPhoneE164(val) : scrubSensitiveMetadata(val, depth + 1, seen);
       continue;
     }
-    if (lowerKey === 'simid' || lowerKey === 'sessionid') {
+    if (lowerKey === 'phonedigits' || lowerKey === 'sessionid') {
       out[key] = typeof val === 'string' ? maskSessionIdentifier(val) : val;
       continue;
     }
@@ -242,20 +255,9 @@ export function computeEventLogCutoffDate(
   return new Date(now.getTime() - retentionDays * MS_PER_DAY);
 }
 
-export interface SanitizedEventPayload {
-  readonly sessionId: string;
-  readonly simId: string;
-  readonly authDirPath: string;
-  readonly eventType: string;
-  readonly stateBefore: string | null;
-  readonly stateAfter: string | null;
-  readonly reason: string | null;
-  readonly metadata: Record<string, unknown> | null;
-}
-
 export function sanitizeEventPayload(input: {
   sessionId: string;
-  simId: string;
+  phoneDigits?: string | null;
   eventType: string;
   stateBefore?: string | null;
   stateAfter?: string | null;
@@ -265,7 +267,7 @@ export function sanitizeEventPayload(input: {
 }): SanitizedEventPayload {
   const keys = normalizeFleetSessionKeys({
     sessionId: input.sessionId,
-    simId: input.simId,
+    phoneDigits: input.phoneDigits,
     authDirPath: input.authDirPath,
   });
   const reason =
@@ -278,7 +280,7 @@ export function sanitizeEventPayload(input: {
 
   return {
     sessionId: keys.sessionId,
-    simId: keys.simId,
+    phoneDigits: keys.phoneDigits,
     authDirPath: keys.authDirPath,
     eventType: input.eventType,
     stateBefore: input.stateBefore ?? null,

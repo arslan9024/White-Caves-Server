@@ -21,7 +21,7 @@ import type { FleetRolePolicyMutationResult } from '../services/whatsapp/fleet/f
 import {
   buildFleetRolesOverviewPayload,
   parseCreateFleetRolePresetBody,
-  parseFleetSimIndexParam,
+  parseFleetPhoneDigitsParam,
   parsePatchFleetSimRoleBody,
   parsePresetIdParam,
   resolveActorUserId,
@@ -31,7 +31,7 @@ export interface FleetRolesPolicyPort {
   listSimRoles(): Promise<FleetSimRoleDTO[]>;
   listPresets(): Promise<WhatsAppFleetRolePresetDTO[]>;
   updateSimRole(
-    simIdentifier: string | number,
+    phoneDigits: string,
     patch: FleetRoleMutationInput,
     actorUserId?: string,
   ): Promise<FleetRolePolicyMutationResult<FleetSimRoleDTO>>;
@@ -186,18 +186,18 @@ export function createWhatsAppFleetRolesRouter(
   );
 
   /**
-   * PATCH /api/whatsapp/fleet/:simIndex/role
-   * Updates roleTier, approvalStatus, features, presetId, or displayName for sim-0..N.
-   * Enforces sim-0 lock (403), UNDER_REVIEW lock (409), and AEG-043-P rules (400/403).
+   * PATCH /api/whatsapp/fleet/:phoneDigits/role
+   * Updates roleTier, approvalStatus, features, presetId, or displayName by canonical phoneDigits.
+   * Enforces Sovereign Master lock (403), UNDER_REVIEW lock (409), and AEG-043-P rules (400/403).
    */
-  router.patch('/:simIndex/role', async (req: AuthRequest, res: Response, next: NextFunction) => {
+  router.patch('/:phoneDigits/role', async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      const parsedIndex = parseFleetSimIndexParam(req.params.simIndex);
-      if (!parsedIndex.ok) {
-        res.status(parsedIndex.statusCode).json({
+      const parsedParam = parseFleetPhoneDigitsParam(req.params.phoneDigits);
+      if (!parsedParam.ok) {
+        res.status(parsedParam.statusCode).json({
           success: false,
-          code: parsedIndex.code,
-          error: parsedIndex.error,
+          code: parsedParam.code,
+          error: parsedParam.error,
         });
         return;
       }
@@ -213,7 +213,7 @@ export function createWhatsAppFleetRolesRouter(
       }
 
       const result = await policyService.updateSimRole(
-        parsedIndex.data.simIndex,
+        parsedParam.data.phoneDigits,
         parsedBody.data,
         resolveActorUserId(req.user),
       );

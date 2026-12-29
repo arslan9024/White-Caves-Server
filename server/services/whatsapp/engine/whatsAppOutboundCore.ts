@@ -1,5 +1,5 @@
 import type { WhatsAppBroadcastResult } from './whatsAppEngineTypes.js';
-import { maskSessionIdForLog } from '../sessionIdCodec.fp.js';
+import { maskSessionIdForLog, normalizePhoneDigits } from '../sessionIdCodec.fp.js';
 import { formatChatId } from './whatsAppMessageHelpers.js';
 import { isIsolatedWorkerMode, callWorkerRpc } from '../worker/lindaWorkerBridge.js';
 import { validateWhatsAppRecipient } from './recipientValidator.fp.js';
@@ -21,19 +21,20 @@ export async function sendMessageCore(
     enforceFleetPolicy?: boolean;
   }
 ): Promise<string> {
-  const simId = String(engine?.config?.clientId ?? '');
+  const rawClientId = String(engine?.config?.clientId ?? '');
+  const phoneDigits = normalizePhoneDigits(rawClientId) ?? rawClientId;
   if (options?.ninaFeature || options?.enforceFleetPolicy) {
     await fleetRolePolicyService.assertCanDispatch(
-      simId,
+      phoneDigits,
       options.ninaFeature ?? 'COLD_LEAD_OUTREACH'
     );
   } else {
     const feature: NinaCampaignFeature = options?.isColdOutreach
       ? 'COLD_LEAD_OUTREACH'
       : 'WARM_NURTURE_FOLLOWUP';
-    const registered = await fleetRolePolicyService.getPolicyBySim(simId);
+    const registered = await fleetRolePolicyService.getPolicyBySim(phoneDigits);
     if (registered || options?.isColdOutreach || options?.isAutoReply) {
-      const gate = fleetRolePolicyService.evaluateCampaignDispatchGateSync(simId, feature);
+      const gate = fleetRolePolicyService.evaluateCampaignDispatchGateSync(phoneDigits, feature);
       if (!gate.allowed) {
         throw new Error(`POLICY_BLOCKED:${gate.reason}`);
       }

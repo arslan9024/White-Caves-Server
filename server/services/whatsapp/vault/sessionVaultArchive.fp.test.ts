@@ -40,9 +40,13 @@ describe('sessionVaultArchive.fp', () => {
   it('validates tar -tzf listing and sidecar meta', () => {
     expect(isTarListingValid('./Default/Cookies\n')).toBe(true);
     expect(isTarListingValid('   \n')).toBe(false);
-    const meta = buildSnapshotSidecarMeta({ simIndex: 0, e164Digits: '+971505766136', waVersion: '2.3000.1' });
+    const meta = buildSnapshotSidecarMeta({
+      phoneDigits: '971505766136',
+      e164Digits: '+971505766136',
+      waVersion: '2.3000.1',
+    });
     expect(meta.maskedE164).toBe('***6136');
-    expect(meta.simIndex).toBe(0);
+    expect(meta.phoneDigits).toBe('971505766136');
   });
 
   it('computes bounded exponential retry delays and detects transient fs errors', () => {

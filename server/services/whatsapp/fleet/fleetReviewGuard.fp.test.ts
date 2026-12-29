@@ -10,19 +10,19 @@ import {
 
 describe('fleetReviewGuard.fp', () => {
   it('blocks UNDER_REVIEW SIMs from auto-reconnect', () => {
-    expect(isSimBlockedFromAutoReconnect({ simId: '***1234', status: 'UNDER_REVIEW' })).toBe(true);
+    expect(isSimBlockedFromAutoReconnect({ phoneDigits: '971501231234', status: 'UNDER_REVIEW' })).toBe(true);
     expect(
       isSimBlockedFromAutoReconnect({
-        simId: '***1234',
+        phoneDigits: '971501231234',
         status: 'DISCONNECTED',
         pacingMode: 'UNDER_REVIEW',
       }),
     ).toBe(true);
-    expect(isSimBlockedFromAutoReconnect({ simId: '***5678', status: 'DISCONNECTED' })).toBe(false);
+    expect(isSimBlockedFromAutoReconnect({ phoneDigits: '971501235678', status: 'DISCONNECTED' })).toBe(false);
   });
 
   it('exposes canManualClearReview and reviewGuardReason for UNDER_REVIEW SIMs', () => {
-    const res = evaluateReviewGuard({ simId: '***1234', status: 'UNDER_REVIEW' });
+    const res = evaluateReviewGuard({ phoneDigits: '971501231234', status: 'UNDER_REVIEW' });
     expect(res.blockedFromAutoReconnect).toBe(true);
     expect(res.canManualClearReview).toBe(true);
     expect(res.reviewGuardReason).toContain('auto-reconnect');

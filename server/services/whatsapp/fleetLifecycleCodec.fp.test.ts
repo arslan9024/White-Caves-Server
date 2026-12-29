@@ -6,6 +6,7 @@ import {
   mapPairingStageToFleetState,
   mapPoolStatusToFleetState,
 } from './fleetLifecycleCodec.fp.js';
+import { FLEET_MASTER_PHONE_DIGITS } from './fleet.constants.js';
 
 describe('fleetLifecycleCodec.fp', () => {
   it('maps pairing stages to canonical FleetLifecycleState', () => {
@@ -34,14 +35,14 @@ describe('fleetLifecycleCodec.fp', () => {
 
   it('masks E.164 phone numbers per AEG-043-P in lifecycle events', () => {
     const evt = buildFleetLifecycleEvent(
-      'sim-0',
+      FLEET_MASTER_PHONE_DIGITS,
       'RECOVERING',
       'ERROR',
       '971501230056',
       'Pool connect failed',
       '2026-12-26T12:00:00.000Z',
     );
-    expect(evt.simId).toBe('sim-0');
+    expect(evt.phoneDigits).toBe(FLEET_MASTER_PHONE_DIGITS);
     expect(evt.state).toBe('RECOVERING');
     expect(evt.maskedMsisdn).toBe('***0056');
     expect(evt.maskedMsisdn).not.toContain('97150');

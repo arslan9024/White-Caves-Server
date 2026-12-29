@@ -14,7 +14,7 @@ export const BLOCKED_SIM_STATUSES = new Set([
 ]);
 
 export interface DispatchSimCandidate {
-  simId: string;
+  phoneDigits: string;
   status: string;
   isPrimary?: boolean;
   role?: string;
@@ -26,7 +26,7 @@ export interface DispatchSimCandidate {
 }
 
 export interface DispatchRoutingOptions {
-  preferredSimId?: string;
+  preferredPhoneDigits?: string;
   nowMs?: number;
   allowMasterFallback?: boolean;
   enforceGstCurfew?: boolean;
@@ -35,7 +35,7 @@ export interface DispatchRoutingOptions {
 }
 
 export interface DispatchRoutingDecision {
-  selectedSimId: string | null;
+  selectedPhoneDigits: string | null;
   rerouted: boolean;
   reason:
     | 'PREFERRED_READY'
@@ -104,7 +104,7 @@ export function selectHealthyDispatchSim(
     )
   ) {
     return {
-      selectedSimId: null,
+      selectedPhoneDigits: null,
       rerouted: false,
       reason: 'CURFEW_ACTIVE',
       nextRetryAtMs: nowMs + 15 * 60_000,
@@ -114,18 +114,18 @@ export function selectHealthyDispatchSim(
   const readySims = candidates.filter((c) => c.status === 'READY');
   if (readySims.length === 0) {
     return {
-      selectedSimId: null,
+      selectedPhoneDigits: null,
       rerouted: false,
       reason: 'NO_READY_SIM',
       nextRetryAtMs: nowMs + 60_000,
     };
   }
 
-  if (options.preferredSimId) {
-    const preferred = candidates.find((c) => c.simId === options.preferredSimId);
+  if (options.preferredPhoneDigits) {
+    const preferred = candidates.find((c) => c.phoneDigits === options.preferredPhoneDigits);
     if (preferred && isSimEligible(preferred, nowMs)) {
       return {
-        selectedSimId: preferred.simId,
+        selectedPhoneDigits: preferred.phoneDigits,
         rerouted: false,
         reason: 'PREFERRED_READY',
       };
@@ -148,8 +148,10 @@ export function selectHealthyDispatchSim(
 
   if (eligiblePool.length > 0) {
     return {
-      selectedSimId: eligiblePool[0].simId,
-      rerouted: Boolean(options.preferredSimId && eligiblePool[0].simId !== options.preferredSimId),
+      selectedPhoneDigits: eligiblePool[0].phoneDigits,
+      rerouted: Boolean(
+        options.preferredPhoneDigits && eligiblePool[0].phoneDigits !== options.preferredPhoneDigits,
+      ),
       reason: 'FAILOVER_REROUTED',
     };
   }
@@ -159,7 +161,7 @@ export function selectHealthyDispatchSim(
     .sort((a, b) => a - b)[0];
 
   return {
-    selectedSimId: null,
+    selectedPhoneDigits: null,
     rerouted: false,
     reason: 'COOLDOWN_OR_CAP',
     nextRetryAtMs: earliestCooldown,

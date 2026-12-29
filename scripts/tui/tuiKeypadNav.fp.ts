@@ -38,11 +38,11 @@ export interface KeypadMenuItem {
   label: string;
   action: TuiActionId;
   targetScreen?: TuiScreenId;
-  simId?: string;
+  phoneDigits?: string;
 }
 
 export interface KeypadSimOption {
-  simId: string;
+  phoneDigits: string;
   maskedId?: string;
   status: string;
 }
@@ -114,17 +114,29 @@ export function getActiveScreen(state: KeypadNavState): TuiScreenId {
   return state.stack[state.stack.length - 1] ?? 'HOME';
 }
 
+export function resolveKeypadSimSlotIndex(
+  sims: readonly KeypadSimOption[],
+  phoneDigits: string,
+): number {
+  return sims.findIndex((item) => item.phoneDigits === phoneDigits);
+}
+
 export function getActiveMenuItems(state: KeypadNavState): readonly KeypadMenuItem[] {
   const screen = getActiveScreen(state);
   const sims = state.sims ?? [];
   if ((screen === 'BACKUPS' || screen === 'PAIRING') && sims.length > 0) {
     const action: TuiActionId = screen === 'BACKUPS' ? 'CLEAR_REVIEW_SIM' : 'PAIR_SIM';
-    const simItems: KeypadMenuItem[] = sims.slice(0, 9).map((s, idx) => ({
-      key: String(idx + 1),
-      label: `${s.maskedId ?? s.simId} (${s.status})`,
-      action,
-      simId: s.simId,
-    }));
+    const visibleSims = sims.slice(0, 9);
+    const simItems: KeypadMenuItem[] = visibleSims.map((s) => {
+      const slotIndex = resolveKeypadSimSlotIndex(visibleSims, s.phoneDigits);
+      const maskedLabel = s.maskedId ?? `***${s.phoneDigits.slice(-4)}`;
+      return {
+        key: String(slotIndex + 1),
+        label: `${maskedLabel} (${s.status})`,
+        action,
+        phoneDigits: s.phoneDigits,
+      };
+    });
     return [
       ...simItems,
       { key: '0', label: 'Back', action: 'BACK' },

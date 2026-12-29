@@ -10,7 +10,7 @@ import { evaluateLindaOutreachSchedule } from './campaigns/lindaOutreachSchedule
 export interface QueuedOffHoursReply {
   readonly id: string;
   readonly dedupeKey: string;
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly maskedRecipient: string;
   readonly recipientJid: string;
   readonly inboundBodyPreview: string;
@@ -22,7 +22,7 @@ export interface QueuedOffHoursReply {
 }
 
 export interface BuildOffHoursReplyInput {
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly recipientJid: string;
   readonly inboundBody: string;
   readonly replyText: string;
@@ -48,12 +48,12 @@ export function buildOffHoursQueuedReply(
   const maskedRecipient = maskRecipientPhone(input.recipientJid);
   const dedupeKey = input.messageId
     ? `msg:${input.messageId}`
-    : `${input.simId}:${maskedRecipient}:${input.category}:${decision.nextWindowIso}`;
+    : `${input.phoneDigits}:${maskedRecipient}:${input.category}:${decision.nextWindowIso}`;
 
   return {
     id: `ohq-${now.getTime()}-${maskedRecipient.slice(-4)}`,
     dedupeKey,
-    simId: input.simId,
+    phoneDigits: input.phoneDigits,
     maskedRecipient,
     recipientJid: input.recipientJid,
     inboundBodyPreview: String(input.inboundBody ?? '').trim().slice(0, 140),

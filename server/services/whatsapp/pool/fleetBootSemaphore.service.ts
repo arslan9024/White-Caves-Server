@@ -52,7 +52,7 @@ export class FleetBootSemaphoreService {
   }
 
   public async acquireAndLaunch<T>(
-    simId: string,
+    phoneDigits: string,
     fn: () => Promise<T>,
     timeoutMs = 45_000
   ): Promise<BootLaunchResult<T>> {
@@ -66,13 +66,13 @@ export class FleetBootSemaphoreService {
       const value = await Promise.race<T>([
         fn(),
         new Promise<never>((_, reject) =>
-          setTimeout(() => reject(new Error(`BROWSER_TIMEOUT: ${simId} exceeded ${timeoutMs}ms`)), timeoutMs)
+          setTimeout(() => reject(new Error(`BROWSER_TIMEOUT: ${phoneDigits} exceeded ${timeoutMs}ms`)), timeoutMs)
         ),
       ]);
       return { ok: true, value };
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
-      log.error(`acquireAndLaunch failed for ${simId}: ${message}`);
+      log.error(`acquireAndLaunch failed for ${phoneDigits}: ${message}`);
       return { ok: false, error: message };
     } finally {
       this.release();

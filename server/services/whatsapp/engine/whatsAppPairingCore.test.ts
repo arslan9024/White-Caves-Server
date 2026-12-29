@@ -16,7 +16,7 @@ describe('whatsAppPairingCore', () => {
 
   it('throws if engine is already connected and authenticated', async () => {
     const engine = {
-      config: { clientId: 'sim-1' },
+      config: { clientId: '971505110636' },
       sessionActive: true,
       clientAuthenticated: true,
     };
@@ -29,7 +29,7 @@ describe('whatsAppPairingCore', () => {
     mockBridge.isIsolatedWorkerMode.mockReturnValue(true);
     mockBridge.callWorkerRpc.mockResolvedValue('ABCD-1234');
     const engine = {
-      config: { clientId: 'sim-1' },
+      config: { clientId: '971505110636' },
       sessionActive: false,
       clientAuthenticated: false,
     };
@@ -38,7 +38,7 @@ describe('whatsAppPairingCore', () => {
     expect(code).toBe('ABCD-1234');
     expect(mockBridge.callWorkerRpc).toHaveBeenCalledWith(
       'requestPairingCode',
-      'sim-1',
+      '971505110636',
       { config: engine.config, phoneNumber: '+971501234567' },
       45_000
     );
@@ -46,7 +46,7 @@ describe('whatsAppPairingCore', () => {
 
   it('returns pairing code from local client when ready', async () => {
     const engine = {
-      config: { clientId: 'sim-2' },
+      config: { clientId: '971563616136' },
       sessionActive: false,
       clientAuthenticated: false,
       qrCode: 'qr-ready',
@@ -63,7 +63,7 @@ describe('whatsAppPairingCore', () => {
 
   it('surfaces window.require error with QR fallback guidance', async () => {
     const engine = {
-      config: { clientId: 'sim-3' },
+      config: { clientId: '971589969886' },
       sessionActive: false,
       clientAuthenticated: false,
       qrCode: 'qr-ready',
@@ -80,7 +80,7 @@ describe('whatsAppPairingCore', () => {
 
   it('detects WhatsApp rate-limiting ("Too many attempts") from pupPage', async () => {
     const engine = {
-      config: { clientId: 'sim-4' },
+      config: { clientId: '971559156636' },
       sessionActive: false,
       clientAuthenticated: false,
       qrCode: 'qr-ready',

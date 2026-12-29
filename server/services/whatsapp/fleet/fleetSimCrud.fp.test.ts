@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   findDuplicateFleetSim,
-  generateNextSimId,
+  formatPhoneAccountId,
   normalizeAndValidateE164,
   resolveHourlyLimit,
   resolvePoolRole,
@@ -31,7 +31,7 @@ describe('fleetSimCrud.fp', () => {
   it('detects duplicate phone numbers across fleet SIMs while excluding self on edit', () => {
     const accounts: PoolAccountConfig[] = [
       {
-        id: 'sim-01-master',
+        id: FLEET_MASTER_PHONE_DIGITS,
         phoneNumber: '+971505760056',
         sessionId: FLEET_MASTER_DISK_SESSION_ID,
         displayName: 'Primary Master',
@@ -40,27 +40,27 @@ describe('fleetSimCrud.fp', () => {
         hourlyLimit: 25,
       },
       {
-        id: 'sim-07-hunter',
+        id: '971505845825',
         phoneNumber: '+971505845825',
         sessionId: 'session-971505845825',
-        displayName: 'Hunter SIM 07 — DH2 Discovery',
+        displayName: 'Hunter SIM — DH2 Discovery',
         role: 'servant',
         simTier: 'HUNTER_OUTREACH',
         hourlyLimit: 18,
       },
     ];
 
-    expect(findDuplicateFleetSim(accounts, FLEET_MASTER_PHONE_DIGITS)?.id).toBe('sim-01-master');
-    expect(findDuplicateFleetSim(accounts, FLEET_MASTER_PHONE_DIGITS, 'sim-01-master')).toBeUndefined();
+    expect(findDuplicateFleetSim(accounts, FLEET_MASTER_PHONE_DIGITS)?.id).toBe(FLEET_MASTER_PHONE_DIGITS);
+    expect(findDuplicateFleetSim(accounts, FLEET_MASTER_PHONE_DIGITS, FLEET_MASTER_PHONE_DIGITS)).toBeUndefined();
     expect(findDuplicateFleetSim(accounts, '971509999999')).toBeUndefined();
   });
 
-  it('resolves probation pacing, roles, tiers, and next SIM IDs', () => {
+  it('resolves probation pacing, roles, tiers, and phoneDigits account IDs', () => {
     expect(resolveHourlyLimit('probation', 'PROBATION_2X_STRICT')).toBe(2);
     expect(resolveHourlyLimit('master', 'PRIMARY_MASTER_CLOSER')).toBe(25);
     expect(resolveHourlyLimit('hunter', 'HUNTER_OUTREACH')).toBe(18);
     expect(resolvePoolRole('hunter')).toBe('servant');
     expect(resolveSimTier('master')).toBe('PRIMARY_MASTER_CLOSER');
-    expect(generateNextSimId([], 'probation')).toBe('sim-01-probation');
+    expect(formatPhoneAccountId('+971501234567')).toBe('971501234567');
   });
 });

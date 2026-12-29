@@ -30,7 +30,7 @@ export type PairingSessionStage =
   | 'ERROR';
 
 export interface PairingStageEvent {
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly sessionId?: string;
   readonly stage: PairingSessionStage;
   readonly progressPct: number;
@@ -89,7 +89,7 @@ export interface BuildPairingStageOptions {
 }
 
 export function buildPairingStageEvent(
-  simId: string,
+  phoneDigits: string,
   stage: PairingSessionStage,
   rawPhone?: string,
   timestamp: string = '',
@@ -97,7 +97,7 @@ export function buildPairingStageEvent(
 ): PairingStageEvent {
   const maskedMsisdn = rawPhone ? maskMsisdnAeg043p(rawPhone) : undefined;
   return {
-    simId,
+    phoneDigits,
     ...(opts?.sessionId ? { sessionId: opts.sessionId } : {}),
     stage,
     progressPct: STAGE_PROGRESS[stage],

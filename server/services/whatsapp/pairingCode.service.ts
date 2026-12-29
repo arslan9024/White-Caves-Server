@@ -12,7 +12,7 @@ export interface PairingClientPort extends ActiveClientHandle {
 }
 
 export interface PairingRequest {
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly rawPhone: string;
   readonly simStatus: 'ACTIVE' | 'DISCONNECTED' | 'UNDER_REVIEW';
   readonly forceFreshPair?: boolean;
@@ -38,7 +38,7 @@ export class PairingCodeService {
       return {
         ok: false,
         status: 409,
-        error: `SIM ${req.simId} is UNDER_REVIEW; pairing disabled to prevent vendor ban.`,
+        error: `SIM ${req.phoneDigits} is UNDER_REVIEW; pairing disabled to prevent vendor ban.`,
       };
     }
 
@@ -54,14 +54,14 @@ export class PairingCodeService {
     }
 
     if (req.forceFreshPair) {
-      await this.teardownService.teardown(req.simId);
+      await this.teardownService.teardown(req.phoneDigits);
     }
 
     try {
       const client = await clientFactory();
       const code = await client.requestPairingCode(sanitizedPhone);
-      const entry = formatPairingCacheEntry(req.simId, code, this.ttlMs);
-      this.cache.set(req.simId, entry);
+      const entry = formatPairingCacheEntry(req.phoneDigits, code, this.ttlMs);
+      this.cache.set(req.phoneDigits, entry);
       return { ok: true, status: 200, entry };
     } catch (err) {
       const rateLimit = parsePairingRateLimitError(err);
@@ -81,7 +81,7 @@ export class PairingCodeService {
     }
   }
 
-  public getCachedCode(simId: string): PairingCacheEntry | null {
-    return this.cache.get(simId) ?? null;
+  public getCachedCode(phoneDigits: string): PairingCacheEntry | null {
+    return this.cache.get(phoneDigits) ?? null;
   }
 }

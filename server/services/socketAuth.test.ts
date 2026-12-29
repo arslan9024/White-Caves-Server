@@ -133,8 +133,8 @@ describe('socketAuth.fp (pure FP handshake auth & AEG-043-P)', () => {
     const sha256 = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
     const uuid = '550e8400-e29b-41d4-a716-446655440000';
     const scrubbed = scrubAdminFleetPayload({
-      simId: 'sim-0',
-      sessionId: 'session-sim-0',
+      phoneDigits: '971505760056',
+      sessionId: 'session-971505760056',
       phone: '+971505760056',
       msisdn: '971521234567',
       from: '971559990001@c.us',
@@ -153,6 +153,8 @@ describe('socketAuth.fp (pure FP handshake auth & AEG-043-P)', () => {
     expect(scrubbed).not.toHaveProperty('CLIENT_SECRET');
     expect(scrubbed).not.toHaveProperty('password');
     expect(scrubbed).not.toHaveProperty('apiKey');
+    expect(scrubbed.phoneDigits).toBe('971505760056');
+    expect(scrubbed.sessionId).toBe('session-971505760056');
     expect(scrubbed.phone).toBe('***0056');
     expect(scrubbed.msisdn).toBe('***4567');
     expect(scrubbed.from).toBe('***0001');
@@ -292,7 +294,7 @@ describe('SocketServer handshake auth & admin:fleet room isolation', () => {
     const adminFleetPromise = waitForEvent<Record<string, unknown>>(adminClient, 'fleet:health', 1000);
 
     socketServer.emitToAdminFleet('fleet:health', {
-      simId: 'sim-0',
+      phoneDigits: '971505760056',
       phone: '+971505760056',
       token: 'must-strip',
       secret: 'must-strip',

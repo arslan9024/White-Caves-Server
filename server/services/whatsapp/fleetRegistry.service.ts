@@ -11,13 +11,13 @@ import type { Server as SocketIOServer } from 'socket.io';
 export type FleetRole = 'MASTER' | 'CAPTAIN' | 'HUNTER' | 'AGENT';
 
 export interface UpsertSimDto {
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly phoneNumber: string;
   readonly role: FleetRole;
   readonly label?: string;
 }
 
-const GHOST_PATTERN = /(00000|placeholder|dummy|sim-0$)/i;
+const GHOST_PATTERN = /(00000|placeholder|dummy)/i;
 
 export class FleetRegistryService {
   constructor(
@@ -33,7 +33,7 @@ export class FleetRegistryService {
 
     for (const row of allSims) {
       const isGhost =
-        GHOST_PATTERN.test(row.simId) ||
+        GHOST_PATTERN.test(row.phoneDigits) ||
         GHOST_PATTERN.test(row.phoneE164) ||
         !/^\+[1-9]\d{6,14}$/.test(row.phoneE164);
 
@@ -48,9 +48,9 @@ export class FleetRegistryService {
   /** Dynamically registers a new number into the Fleet Map */
   public async addSim(dto: UpsertSimDto) {
     const cleanPhone = dto.phoneNumber.replace(/\s+/g, '');
-    const cleanId = dto.simId.trim().toLowerCase();
+    const cleanDigits = dto.phoneDigits.replace(/\D/g, '') || cleanPhone.replace(/\D/g, '');
 
-    if (GHOST_PATTERN.test(cleanId) || GHOST_PATTERN.test(cleanPhone)) {
+    if (GHOST_PATTERN.test(cleanDigits) || GHOST_PATTERN.test(cleanPhone)) {
       throw new Error('REJECTED_GHOST_IDENTIFIER: Placeholder 00000 values are forbidden.');
     }
     if (!/^\+[1-9]\d{6,14}$/.test(cleanPhone)) {
@@ -58,14 +58,14 @@ export class FleetRegistryService {
     }
 
     const created = await this.prisma.whatsAppFleetSim.upsert({
-      where: { simId: cleanId },
+      where: { phoneDigits: cleanDigits },
       update: {
         phoneE164: cleanPhone,
         role: dto.role,
         label: dto.label?.trim() || `${dto.role} (${cleanPhone.slice(-4)})`,
       },
       create: {
-        simId: cleanId,
+        phoneDigits: cleanDigits,
         phoneE164: cleanPhone,
         role: dto.role,
         label: dto.label?.trim() || `${dto.role} (${cleanPhone.slice(-4)})`,
@@ -73,14 +73,14 @@ export class FleetRegistryService {
       },
     });
 
-    this.io.emit('whatsapp:fleet:update', { action: 'UPSERT', simId: created.simId });
+    this.io.emit('whatsapp:fleet:update', { action: 'UPSERT', phoneDigits: created.phoneDigits });
     return created;
   }
 
-  /** Updates role, label, or status for an existing SIM */
-  public async updateSim(simId: string, patch: Partial<UpsertSimDto> & { status?: string }) {
+  /** Updates role, label, or status for an existing line */
+  public async updateSim(phoneDigits: string, patch: Partial<UpsertSimDto> & { status?: string }) {
     const updated = await this.prisma.whatsAppFleetSim.update({
-      where: { simId },
+      where: { phoneDigits },
       data: {
         ...(patch.role ? { role: patch.role } : {}),
         ...(patch.label ? { label: patch.label.trim() } : {}),
@@ -88,14 +88,14 @@ export class FleetRegistryService {
       },
     });
 
-    this.io.emit('whatsapp:fleet:update', { action: 'UPSERT', simId: updated.simId });
+    this.io.emit('whatsapp:fleet:update', { action: 'UPSERT', phoneDigits: updated.phoneDigits });
     return updated;
   }
 
-  /** Archives session folder to `.retired` and removes the SIM from the active fleet */
-  public async deleteSim(simId: string): Promise<void> {
-    const activeDir = path.join(this.authRootDir, `session-${simId}`);
-    const retiredDir = path.join(this.authRootDir, '.retired', `${simId}-${Date.now()}`);
+  /** Archives session folder to `.retired` and removes the line from the active fleet */
+  public async deleteSim(phoneDigits: string): Promise<void> {
+    const activeDir = path.join(this.authRootDir, `session-${phoneDigits}`);
+    const retiredDir = path.join(this.authRootDir, '.retired', `${phoneDigits}-${Date.now()}`);
 
     try {
       await fs.mkdir(path.dirname(retiredDir), { recursive: true });
@@ -104,7 +104,7 @@ export class FleetRegistryService {
       // Directory may not exist if never paired
     }
 
-    await this.prisma.whatsAppFleetSim.delete({ where: { simId } });
-    this.io.emit('whatsapp:fleet:update', { action: 'DELETE', simId });
+    await this.prisma.whatsAppFleetSim.delete({ where: { phoneDigits } });
+    this.io.emit('whatsapp:fleet:update', { action: 'DELETE', phoneDigits });
   }
 }

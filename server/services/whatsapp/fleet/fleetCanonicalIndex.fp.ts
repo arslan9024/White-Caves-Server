@@ -1,7 +1,7 @@
 /**
- * fleetCanonicalIndex.fp.ts — Pure FP codec for canonical sim-0..N indexing,
+ * fleetCanonicalIndex.fp.ts — Pure FP codec for canonical phoneDigits identity,
  * LocalAuth clientId resolution, .wwebjs_auth / .wwebjs_auth_backups path rules,
- * SHA-256 MSISDN hashing, and AEG-043-P masking.
+ * findIndex(phoneDigits) positional slot ordering, SHA-256 MSISDN hashing, and AEG-043-P masking.
  * AEG-042 (<350 lines) | AEG-046 (Pure FP) | AEG-043-P
  */
 
@@ -10,14 +10,12 @@ import path from 'node:path';
 import {
   CANONICAL_AUTH_ROOT_DIR,
   CANONICAL_BACKUPS_ROOT_DIR,
-  CANONICAL_SESSION_ID_REGEX,
-  CANONICAL_SESSION_SIM_PREFIX,
-  CANONICAL_SIM_ID_PREFIX,
-  CANONICAL_SIM_ID_REGEX,
+  CANONICAL_PHONE_DIGITS_REGEX,
+  CANONICAL_SESSION_ID_PREFIX,
   DOUBLE_PREFIX_REGEX,
   FLEET_INDEX_ERROR_CODES,
   MASKED_MSISDN_FALLBACK,
-  MASKED_MSISDN_PREFIX,
+  MASTER_ALIASES_LOWER,
   QUARANTINE_SUBDIR_NAME,
   SOVEREIGN_MASTER_DIGITS,
   UNDER_REVIEW_RESERVED_DIGITS,
@@ -52,12 +50,21 @@ export function isDoublePrefixedSessionId(raw: string): boolean {
   return typeof raw === 'string' && DOUBLE_PREFIX_REGEX.test(raw.trim());
 }
 
-export function isValidCanonicalSimIndex(simIndex: unknown): simIndex is number {
-  return typeof simIndex === 'number' && Number.isInteger(simIndex) && simIndex >= 0;
+export function isValidPhoneDigits(raw: unknown): raw is string {
+  return typeof raw === 'string' && CANONICAL_PHONE_DIGITS_REGEX.test(raw);
 }
 
 export function isReservedSovereignMasterDigits(raw: string): boolean {
-  return normalizeMsisdnDigits(raw) === SOVEREIGN_MASTER_DIGITS;
+  const normalized = normalizePhoneDigits(raw);
+  return normalized === SOVEREIGN_MASTER_DIGITS;
+}
+
+export function isSovereignMasterPhone(phoneDigits: string, masterDigits: string = SOVEREIGN_MASTER_DIGITS): boolean {
+  const trimmed = String(phoneDigits ?? '').trim().toLowerCase();
+  if (!trimmed) return false;
+  if (MASTER_ALIASES_LOWER.has(trimmed)) return true;
+  const normalized = normalizePhoneDigits(trimmed, masterDigits);
+  return normalized === masterDigits;
 }
 
 export function isReservedUnderReviewDigits(raw: string): boolean {
@@ -66,63 +73,111 @@ export function isReservedUnderReviewDigits(raw: string): boolean {
 }
 
 /**
- * Parses `0`, `'0'`, `'sim-0'`, or `'session-sim-0'` into integer `0..N`.
- * Rejects leading zeros (`sim-01`), negative numbers, and `session-session-*`.
+ * Normalizes a raw phone number, `+E164`, `session-<digits>`, or master alias into
+ * canonical E.164 digits without `+` (`[1-9]\d{6,14}`).
+ * Rejects `session-session-*`, unresolvable `***XXXX` masks, and non-digit legacy tokens.
  */
-export function parseCanonicalSimIndex(raw: unknown): number | null {
-  if (typeof raw === 'number') {
-    return isValidCanonicalSimIndex(raw) ? raw : null;
-  }
-  if (typeof raw !== 'string') {
-    return null;
-  }
-  const trimmed = raw.trim();
+export function normalizePhoneDigits(
+  raw: string,
+  masterDigits: string = SOVEREIGN_MASTER_DIGITS,
+): string | null {
+  const trimmed = String(raw ?? '').trim();
   if (!trimmed || isDoublePrefixedSessionId(trimmed)) {
     return null;
   }
-  if (/^(0|[1-9]\d*)$/.test(trimmed)) {
-    return Number(trimmed);
+
+  const lower = trimmed.toLowerCase();
+  if (lower === 'master' || lower === 'session-master' || lower === 'primary' || lower === 'session-primary') {
+    return masterDigits;
   }
-  const simMatch = trimmed.match(CANONICAL_SIM_ID_REGEX);
-  if (simMatch) {
-    return Number(simMatch[1]);
+  const masterLast4 = masterDigits.slice(-4);
+  if (masterLast4 && (lower === `***${masterLast4}` || lower === `session-***${masterLast4}`)) {
+    return masterDigits;
   }
-  const sessionMatch = trimmed.match(CANONICAL_SESSION_ID_REGEX);
-  if (sessionMatch) {
-    return Number(sessionMatch[1]);
+
+  if (trimmed.includes('*')) {
+    return null;
   }
-  return null;
+
+  const withoutPrefix = trimmed.replace(/^session-/i, '').trim();
+  if (!withoutPrefix || /^sim-/i.test(withoutPrefix)) {
+    return null;
+  }
+
+  const withoutJid = withoutPrefix.replace(/@(?:c\.us|s\.whatsapp\.net|lid)$/i, '');
+  if (/[a-z]/i.test(withoutJid)) {
+    return null;
+  }
+
+  let digits = withoutJid.replace(/\D/g, '');
+  if (!digits) {
+    return null;
+  }
+  if (digits.startsWith('00')) {
+    digits = digits.slice(2);
+  }
+  if (digits.length === 10 && digits.startsWith('05')) {
+    digits = `971${digits.slice(1)}`;
+  } else if (digits.length === 9 && digits.startsWith('5')) {
+    digits = `971${digits}`;
+  }
+
+  return CANONICAL_PHONE_DIGITS_REGEX.test(digits) ? digits : null;
 }
 
-export function assertCanonicalSimIndex(simIndexOrId: number | string): number {
-  if (typeof simIndexOrId === 'string' && isDoublePrefixedSessionId(simIndexOrId)) {
+export function assertCanonicalPhoneDigits(
+  raw: string,
+  masterDigits: string = SOVEREIGN_MASTER_DIGITS,
+): string {
+  const trimmed = String(raw ?? '').trim();
+  if (isDoublePrefixedSessionId(trimmed)) {
     throw new CanonicalIndexError(
       FLEET_INDEX_ERROR_CODES.DOUBLE_PREFIX_FORBIDDEN,
-      `Double-prefixed session ID forbidden: ${maskMsisdnAeg043p(simIndexOrId)}`,
+      `Double-prefixed session ID forbidden: ${maskMsisdnAeg043p(trimmed)}`,
     );
   }
-  const parsed = parseCanonicalSimIndex(simIndexOrId);
-  if (parsed === null) {
+  const parsed = normalizePhoneDigits(trimmed, masterDigits);
+  if (!parsed) {
     throw new CanonicalIndexError(
-      FLEET_INDEX_ERROR_CODES.INVALID_SIM_INDEX,
-      `Invalid canonical SIM index: ${String(simIndexOrId)}`,
+      FLEET_INDEX_ERROR_CODES.INVALID_PHONE_DIGITS,
+      `Invalid canonical phoneDigits: ${maskMsisdnAeg043p(trimmed)}`,
     );
   }
   return parsed;
 }
 
-export function formatCanonicalSimId(simIndex: number): string {
-  const index = assertCanonicalSimIndex(simIndex);
-  return `${CANONICAL_SIM_ID_PREFIX}${index}`;
-}
-
-export function formatCanonicalSessionId(simIndex: number): string {
-  const index = assertCanonicalSimIndex(simIndex);
-  return `${CANONICAL_SESSION_SIM_PREFIX}${index}`;
+export function formatPhoneSessionId(phoneDigits: string): string {
+  const digits = assertCanonicalPhoneDigits(phoneDigits);
+  return `${CANONICAL_SESSION_ID_PREFIX}${digits}`;
 }
 
 /**
- * Strips a single leading `session-` and enforces canonical `sim-<N>` LocalAuth `clientId`.
+ * Resolves 0-based positional slot index dynamically via `findIndex(phoneDigits)`.
+ */
+export function resolveSimSlotIndex<T extends { readonly phoneDigits: string }>(
+  items: readonly T[],
+  phoneDigits: string,
+): number {
+  const target = normalizePhoneDigits(phoneDigits) ?? phoneDigits.trim();
+  return items.findIndex((item) => item.phoneDigits === target);
+}
+
+/**
+ * Deterministic ordering: SOVEREIGN_MASTER first, then ascending `phoneDigits`.
+ */
+export function sortFleetByPhoneDigits<T extends { readonly phoneDigits: string; readonly roleTier?: string }>(
+  items: readonly T[],
+): T[] {
+  return [...items].sort((a, b) => {
+    const aMaster = a.roleTier === 'SOVEREIGN_MASTER' || isSovereignMasterPhone(a.phoneDigits) ? 0 : 1;
+    const bMaster = b.roleTier === 'SOVEREIGN_MASTER' || isSovereignMasterPhone(b.phoneDigits) ? 0 : 1;
+    if (aMaster !== bMaster) return aMaster - bMaster;
+    return a.phoneDigits.localeCompare(b.phoneDigits);
+  });
+}
+
+/**
+ * Strips a single leading `session-` and enforces canonical `<phoneDigits>` LocalAuth `clientId`.
  * Rejects empty, `session-session-*`, or malformed IDs.
  */
 export function toCanonicalLocalAuthClientId(raw: string): string {
@@ -133,55 +188,40 @@ export function toCanonicalLocalAuthClientId(raw: string): string {
       'Canonical LocalAuth clientId cannot be empty',
     );
   }
-  if (isDoublePrefixedSessionId(trimmed)) {
-    throw new CanonicalIndexError(
-      FLEET_INDEX_ERROR_CODES.DOUBLE_PREFIX_FORBIDDEN,
-      'Double-prefixed session-session-* identifier is forbidden',
-    );
-  }
-  const stripped = trimmed.startsWith('session-') ? trimmed.slice('session-'.length) : trimmed;
-  if (!CANONICAL_SIM_ID_REGEX.test(stripped)) {
-    throw new CanonicalIndexError(
-      FLEET_INDEX_ERROR_CODES.INVALID_SESSION_ID,
-      `Invalid canonical LocalAuth clientId: ${stripped}`,
-    );
-  }
-  return stripped;
+  return assertCanonicalPhoneDigits(trimmed);
 }
 
 /**
- * Resolves `<authRoot>/session-sim-<N>` and rejects `session-session-*`.
+ * Resolves `<authRoot>/session-<phoneDigits>` and rejects `session-session-*`.
  */
 export function resolveCanonicalAuthDir(
   authRoot: string,
-  simIndexOrId: number | string,
+  phoneDigitsOrSession: string,
 ): string {
-  const index = assertCanonicalSimIndex(simIndexOrId);
-  return path.join(authRoot, formatCanonicalSessionId(index));
+  const digits = assertCanonicalPhoneDigits(phoneDigitsOrSession);
+  return path.join(authRoot, formatPhoneSessionId(digits));
 }
 
 export function resolveCanonicalSimPaths(params: {
-  simIndexOrId: number | string;
+  phoneDigits: string;
   authRoot?: string;
   backupsRoot?: string;
   timestamp?: number;
 }): CanonicalSimAuthPaths {
-  const simIndex = assertCanonicalSimIndex(params.simIndexOrId);
-  const simId = formatCanonicalSimId(simIndex);
-  const sessionId = formatCanonicalSessionId(simIndex);
+  const phoneDigits = assertCanonicalPhoneDigits(params.phoneDigits);
+  const sessionId = formatPhoneSessionId(phoneDigits);
   const authRoot = params.authRoot ?? CANONICAL_AUTH_ROOT_DIR;
   const backupsRoot = params.backupsRoot ?? CANONICAL_BACKUPS_ROOT_DIR;
   const ts = params.timestamp ?? Date.now();
-  const archiveFileName = `${simId}.tar.gz`;
+  const archiveFileName = `${phoneDigits}.tar.gz`;
   const sha256FileName = `${archiveFileName}.sha256`;
   const quarantineDir = path.join(backupsRoot, QUARANTINE_SUBDIR_NAME);
-  const quarantineBase = `${simId}-${ts}`;
+  const quarantineBase = `${phoneDigits}-${ts}`;
 
   return {
-    simIndex,
-    simId,
+    phoneDigits,
     sessionId,
-    localAuthClientId: simId,
+    localAuthClientId: phoneDigits,
     authDir: path.join(authRoot, sessionId),
     archiveFileName,
     archivePath: path.join(backupsRoot, archiveFileName),

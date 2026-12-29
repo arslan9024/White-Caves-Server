@@ -14,11 +14,11 @@ export class SessionTeardownService {
   constructor(private readonly authBaseDir = '.linda-sessions') {}
 
   public async teardown(
-    simId: string,
+    phoneDigitsOrSession: string,
     activeClient?: ActiveClientHandle | null,
     deleteSessionDir = false
   ): Promise<{ fastPath: boolean }> {
-    const cleanId = simId.replace(/^session-/, '');
+    const cleanId = phoneDigitsOrSession.replace(/^session-/, '');
     const sessionDir = join(this.authBaseDir, `session-${cleanId}`);
     const hasSessionDir = existsSync(sessionDir);
 

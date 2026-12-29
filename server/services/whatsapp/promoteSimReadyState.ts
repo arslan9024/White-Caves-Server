@@ -1,10 +1,14 @@
 // server/services/whatsapp/promoteSimReadyState.ts
 import path from 'node:path';
 import {
-  canonicalizeMasterSessionId,
+  formatPhoneSessionId,
   getCanonicalMasterDigits,
+  isMasterAlias,
+  isSovereignMasterPhone,
   MASTER_SESSION_ID,
   maskSessionIdForLog,
+  normalizePhoneDigits,
+  tryNormalizeSessionId,
 } from './sessionIdCodec.fp.js';
 import { clearPairingCooldown } from './pairingCooldown.fp.js';
 import { emitFleetSocketEvent } from './fleet/fleetTelemetryBroadcaster.service.js';
@@ -12,6 +16,7 @@ import { persistCanonicalReadySnapshot } from './engine/pairingReadyBackup.js';
 import {
   CANONICAL_AUTH_ROOT_DIR,
   CANONICAL_BACKUPS_ROOT_DIR,
+  CANONICAL_PHONE_DIGITS_REGEX,
 } from './fleet/fleetRoles.constants.js';
 import { whatsAppFleetPersistenceService } from './WhatsAppFleetPersistenceService.js';
 import type { PromoteSimReadyResult } from './fleet.types.js';
@@ -21,19 +26,28 @@ import type { PromoteSimReadyResult } from './fleet.types.js';
  * Prisma persistence, Socket.IO broadcasts, and session vault backup.
  */
 export async function promoteSimReadyState(rawId: string): Promise<PromoteSimReadyResult> {
-  const sessionId = canonicalizeMasterSessionId(rawId);
-  const isMaster = sessionId === MASTER_SESSION_ID;
-  const simId = isMaster ? 'sim-0' : sessionId;
+  const masterDigits = getCanonicalMasterDigits();
+  const resolvedDigits = normalizePhoneDigits(rawId, masterDigits);
+  const masterMatched = isMasterAlias(rawId, masterDigits) || resolvedDigits === masterDigits;
+  const phoneDigits =
+    resolvedDigits ??
+    (masterMatched ? masterDigits : String(rawId ?? '').replace(/^session-/i, '').trim());
+  const normSession = tryNormalizeSessionId(phoneDigits || rawId, masterDigits);
+  const sessionId = CANONICAL_PHONE_DIGITS_REGEX.test(phoneDigits)
+    ? formatPhoneSessionId(phoneDigits)
+    : normSession.ok
+      ? normSession.sessionId
+      : phoneDigits
+        ? `session-${phoneDigits}`
+        : String(rawId ?? '').trim();
   const updatedAt = new Date().toISOString();
 
   let dbMutated = false;
-  const masterDigits = isMaster ? getCanonicalMasterDigits() : '';
 
   try {
-
     await whatsAppFleetPersistenceService.recordLifecycleEvent({
       sessionId,
-      simId,
+      phoneDigits,
       eventType: 'READY',
       state: 'READY',
       reason: undefined,
@@ -43,18 +57,18 @@ export async function promoteSimReadyState(rawId: string): Promise<PromoteSimRea
 
     const authRoot = path.resolve(process.cwd(), process.env.WWEBJS_AUTH_ROOT || CANONICAL_AUTH_ROOT_DIR);
     const backupsRoot = path.resolve(process.cwd(), process.env.WWEBJS_BACKUPS_ROOT || CANONICAL_BACKUPS_ROOT_DIR);
-    persistCanonicalReadySnapshot(simId, authRoot, backupsRoot);
+    persistCanonicalReadySnapshot(phoneDigits, authRoot, backupsRoot);
 
-    clearPairingCooldown(simId);
+    clearPairingCooldown(phoneDigits);
     clearPairingCooldown(sessionId);
-    if (masterDigits) {
-      clearPairingCooldown(masterDigits);
+    if (isSovereignMasterPhone(phoneDigits, masterDigits)) {
+      clearPairingCooldown(MASTER_SESSION_ID);
     }
 
     const payload = {
-      simId,
+      phoneDigits,
       sessionId,
-      maskedPhone: maskSessionIdForLog(isMaster ? masterDigits : sessionId),
+      maskedPhone: maskSessionIdForLog(phoneDigits || sessionId),
       status: 'READY' as const,
       stage: 'CONNECTED' as const,
       deviceLinked: true,
@@ -71,7 +85,7 @@ export async function promoteSimReadyState(rawId: string): Promise<PromoteSimRea
     return {
       ok: true,
       status: 'READY',
-      simId,
+      phoneDigits,
       sessionId,
       deviceLinked: true,
       updatedAt,
@@ -87,7 +101,7 @@ export async function promoteSimReadyState(rawId: string): Promise<PromoteSimRea
       await whatsAppFleetPersistenceService
         .recordLifecycleEvent({
           sessionId,
-          simId,
+          phoneDigits,
           eventType: 'DISCONNECTED',
           state: 'FAILED_PROMOTION',
           reason: errorMsg,
@@ -97,7 +111,7 @@ export async function promoteSimReadyState(rawId: string): Promise<PromoteSimRea
     }
 
     emitFleetSocketEvent('whatsapp:session:stage', {
-      simId,
+      phoneDigits,
       sessionId,
       status: 'FAILED_PROMOTION',
       stage: 'FAILED_PROMOTION',
@@ -109,7 +123,7 @@ export async function promoteSimReadyState(rawId: string): Promise<PromoteSimRea
     return {
       ok: false,
       status: 'FAILED_PROMOTION',
-      simId,
+      phoneDigits,
       sessionId,
       deviceLinked: false,
       updatedAt,

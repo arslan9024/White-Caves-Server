@@ -7,7 +7,12 @@ import {
   acquireSessionWriterLock,
   sanitizeSessionLocks,
 } from './localAuthLockSanitizer.js';
-import { isValidSessionId, maskSessionIdForLog } from '../sessionIdCodec.fp.js';
+import {
+  isSovereignMasterPhone,
+  isValidSessionId,
+  maskSessionIdForLog,
+  normalizePhoneDigits,
+} from '../sessionIdCodec.fp.js';
 import {
   attachFastWaWebInterception,
   probeWaWebMountWithFallback,
@@ -170,12 +175,13 @@ export async function initializeWhatsAppClient(
   setupListeners(client);
 
   const isMaster =
-    config.clientId === 'master' ||
-    config.clientId === 'sim-0' ||
+    isSovereignMasterPhone(config.clientId) ||
     config.clientId === MASTER_SESSION_KEY;
-  const queueSimId = isMaster ? MASTER_SESSION_KEY : config.clientId;
-  console.log(`[WhatsAppEngine:${maskedClientId}] Enqueueing client.initialize() (isMaster=${isMaster}, queueSimId=${queueSimId})`);
-  await simHydrationQueueService.enqueue(queueSimId, isMaster ? 0 : 1, async () => {
+  const queuePhoneDigits = isMaster
+    ? MASTER_SESSION_KEY
+    : (normalizePhoneDigits(config.clientId) ?? config.clientId);
+  console.log(`[WhatsAppEngine:${maskedClientId}] Enqueueing client.initialize() (isMaster=${isMaster}, queuePhoneDigits=${maskSessionIdForLog(queuePhoneDigits)})`);
+  await simHydrationQueueService.enqueue(queuePhoneDigits, isMaster ? 0 : 1, async () => {
     console.log(`[WhatsAppEngine:${maskedClientId}] Starting client.initialize()...`);
     await client.initialize();
     console.log(`[WhatsAppEngine:${maskedClientId}] client.initialize() resolved!`);

@@ -10,6 +10,7 @@
  */
 
 import { PRIMARY_MASTER_PHONE } from '../whatsapp/leasingSimOutreachFormula.js';
+import { FLEET_MASTER_PHONE_DIGITS } from '../whatsapp/fleet.constants.js';
 import {
   type NinaOwnerChatProfile,
   type AffinityRoutingDecision,
@@ -32,7 +33,7 @@ export class NinaAccountAffinityRouter {
 
     const targetAccountId = isExisting && profile.historicAccountId
       ? profile.historicAccountId
-      : 'sim-01-master';
+      : (primaryMasterPhone.replace(/\D/g, '') || FLEET_MASTER_PHONE_DIGITS);
 
     const campaignTrack = selectCampaignTrackForStage(profile.lifecycleStage);
 

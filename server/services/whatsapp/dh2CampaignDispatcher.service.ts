@@ -10,7 +10,7 @@ import { fleetRolePolicyService } from './fleet/fleetRolePolicy.service';
 import type { NinaCampaignFeature } from './fleet/fleetRoles.types';
 
 export interface Dh2SimSlot {
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly status: 'READY' | 'PROBATION' | 'UNDER_REVIEW' | 'PAUSED';
   readonly remainingDailyQuota: number;
   readonly phoneNumber?: string;
@@ -38,10 +38,10 @@ export class Dh2CampaignDispatcherService {
   ): boolean {
     const feature: NinaCampaignFeature = options?.ninaFeature ?? 'COLD_LEAD_OUTREACH';
     const gateOpts = { enforceFleetPolicy: options?.enforceFleetPolicy, explicitFeature: Boolean(options?.ninaFeature) };
-    if (fleetRolePolicyService.isSimUnderReviewSync(sim.simId)) return false;
-    const targetId = fleetRolePolicyService.getPolicyBySimSync(sim.simId)
-      ? sim.simId
-      : (sim.phoneNumber ?? sim.simId);
+    if (fleetRolePolicyService.isSimUnderReviewSync(sim.phoneDigits)) return false;
+    const targetId = fleetRolePolicyService.getPolicyBySimSync(sim.phoneDigits)
+      ? sim.phoneDigits
+      : (sim.phoneNumber ?? sim.phoneDigits);
     return fleetRolePolicyService.evaluateCampaignDispatchGateSync(targetId, feature, gateOpts).allowed;
   }
 
@@ -69,7 +69,7 @@ export class Dh2CampaignDispatcherService {
       ninaFeature?: NinaCampaignFeature;
       enforceFleetPolicy?: boolean;
     },
-    sendFn: (simId: string, phone: string, text: string) => Promise<{ ack: number }>
+    sendFn: (phoneDigits: string, phone: string, text: string) => Promise<{ ack: number }>
   ): Promise<DispatchBatchResult> {
     await fleetRolePolicyService.ensureBootstrapped();
     if (isWithinDubaiQuietHours(options.nowUtc)) {
@@ -101,7 +101,7 @@ export class Dh2CampaignDispatcherService {
         const tier: SimAccountTier = sim.status === 'PROBATION' ? 'PROBATION' : 'HUNTER';
         const jid = lead.phone.includes('@') ? lead.phone : `${lead.phone.replace(/\D/g, '')}@c.us`;
         const bubbleResult = await simRateGovernor.dispatchThreeBubbles({
-          simId: sim.simId,
+          phoneDigits: sim.phoneDigits,
           tier,
           phoneNumber: sim.phoneNumber,
           jid,
@@ -114,7 +114,7 @@ export class Dh2CampaignDispatcherService {
           transport: {
             sendStateTyping: async () => undefined,
             sendMessage: async (_targetJid, text) => {
-              const res = await sendFn(sim.simId, lead.phone, text);
+              const res = await sendFn(sim.phoneDigits, lead.phone, text);
               if (res.ack < 1) {
                 throw new Error('SEND_ACK_FAILED');
               }

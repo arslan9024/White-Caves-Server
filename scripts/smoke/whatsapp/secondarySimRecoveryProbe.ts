@@ -3,6 +3,11 @@
  * AEG-042 (<350 lines), AEG-046 (OOP service), AEG-043-P (zero hardcoded numbers).
  */
 
+import { FLEET_MASTER_PHONE_DIGITS } from '../../../server/services/whatsapp/fleet.constants.js';
+import {
+  maskMsisdnAeg043p,
+  normalizePhoneDigits,
+} from '../../../server/services/whatsapp/fleet/fleetCanonicalIndex.fp.js';
 import {
   assertFullSessionId,
   assertMaskedPhone,
@@ -12,14 +17,14 @@ import {
 
 export interface SecondarySimRecord {
   readonly id?: string;
-  readonly simId?: string;
+  readonly phoneDigits?: string;
   readonly sessionId?: string;
   readonly maskedPhone?: string;
   readonly status?: string;
 }
 
 export interface SecondaryProbeResult {
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly sessionId: string;
   readonly maskedPhone: string;
   readonly status: string;
@@ -39,33 +44,34 @@ export class SecondarySimRecoveryProbe {
 
     const results: SecondaryProbeResult[] = [];
     for (const sim of sims) {
-      const simId = sim.simId ?? sim.id ?? '';
-      if (!simId || simId === 'master' || simId === 'session-master') {
+      const rawDigits = sim.phoneDigits ?? sim.id ?? '';
+      const phoneDigits = normalizePhoneDigits(rawDigits) ?? '';
+      if (!phoneDigits || phoneDigits === FLEET_MASTER_PHONE_DIGITS) {
         continue;
       }
-      const sessionId = sim.sessionId ?? `session-${simId}`;
+      const sessionId = sim.sessionId ?? `session-${phoneDigits}`;
       assertFullSessionId(sessionId);
-      const maskedPhone = sim.maskedPhone ?? '***0000';
+      const maskedPhone = sim.maskedPhone ?? maskMsisdnAeg043p(phoneDigits);
       assertMaskedPhone(maskedPhone);
 
-      const recoverRes = await fetch(`${this.baseUrl}/api/whatsapp/fleet/${encodeURIComponent(simId)}/recover`, {
+      const recoverRes = await fetch(`${this.baseUrl}/api/whatsapp/fleet/${encodeURIComponent(phoneDigits)}/recover`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
       });
       const recoverBody = (await recoverRes.json().catch(() => ({}))) as Record<string, unknown>;
       const errorMsg = typeof recoverBody.error === 'string' ? recoverBody.error : '';
       if (errorMsg.includes('Invalid sessionId format: ses')) {
-        throw new Error(`Regression detected for ${simId}: ${errorMsg}`);
+        throw new Error(`Regression detected for ${maskedPhone}: ${errorMsg}`);
       }
 
       const status = typeof recoverBody.status === 'string' ? recoverBody.status : (sim.status ?? 'RECOVERING');
       console.info(`[SecondarySimRecoveryProbe] ${sessionId} (${maskedPhone}) recover status=${status}`);
 
       if (status === 'NEEDS_PAIRING') {
-        const pairResult = await this.requestSimPairing(simId, sessionId, maskedPhone, status);
+        const pairResult = await this.requestSimPairing(phoneDigits, sessionId, maskedPhone, status);
         results.push(pairResult);
       } else {
-        results.push({ simId, sessionId, maskedPhone, status, rateLimited: false });
+        results.push({ phoneDigits, sessionId, maskedPhone, status, rateLimited: false });
       }
     }
 
@@ -88,12 +94,12 @@ export class SecondarySimRecoveryProbe {
   }
 
   private async requestSimPairing(
-    simId: string,
+    phoneDigits: string,
     sessionId: string,
     maskedPhone: string,
     status: string,
   ): Promise<SecondaryProbeResult> {
-    const pairRes = await fetch(`${this.baseUrl}/api/whatsapp/fleet/${encodeURIComponent(simId)}/pair`, {
+    const pairRes = await fetch(`${this.baseUrl}/api/whatsapp/fleet/${encodeURIComponent(phoneDigits)}/pair`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
     });
@@ -102,10 +108,10 @@ export class SecondarySimRecoveryProbe {
 
     if (cooldown.isRateLimited) {
       console.info(`[SecondarySimRecoveryProbe] ${sessionId} (${maskedPhone}) HTTP 429 cooldown=${cooldown.retryAfterSeconds}s`);
-      return { simId, sessionId, maskedPhone, status, rateLimited: true };
+      return { phoneDigits, sessionId, maskedPhone, status, rateLimited: true };
     }
     if (!pairRes.ok) {
-      throw new Error(`POST /api/whatsapp/fleet/${simId}/pair failed with HTTP ${pairRes.status}`);
+      throw new Error(`POST /api/whatsapp/fleet/${maskedPhone}/pair failed with HTTP ${pairRes.status}`);
     }
 
     const code = typeof body.code === 'string'
@@ -115,6 +121,6 @@ export class SecondarySimRecoveryProbe {
         : '';
     assertPairingCodeFormat(code);
     console.info(`[SecondarySimRecoveryProbe] ${sessionId} (${maskedPhone}) pairingCode=******** (verified)`);
-    return { simId, sessionId, maskedPhone, status, rateLimited: false };
+    return { phoneDigits, sessionId, maskedPhone, status, rateLimited: false };
   }
 }

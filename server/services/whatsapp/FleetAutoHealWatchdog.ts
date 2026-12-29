@@ -9,7 +9,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createLogger } from '../../utils/logger.js';
 import { fleetStateBroadcaster } from './fleetStateBroadcaster.service.js';
-import { evaluateAlternatingHourShift } from './scheduleGuard.fp.js';
 import {
   isMasterSimEntry,
   purgeStaleChromiumLocks,
@@ -19,7 +18,6 @@ import {
 } from './sessionRecovery.service.js';
 import {
   selectValidSnapshotWithRollback,
-  writeSnapshotManifest,
 } from './snapshotChecksum.service.js';
 import { maskPhoneLast4 } from './fleet/fleetTelemetryPayload.fp.js';
 import { getSocketServer } from '../socketServer.js';
@@ -29,29 +27,27 @@ import {
   probeFleetHeartbeatsBounded,
 } from './sessionHeartbeat.fp.js';
 import { whatsAppFleetPersistenceService } from './WhatsAppFleetPersistenceService.js';
+import {
+  buildHeartbeatProbes,
+  buildVaultRollbackEvent,
+  createOrResetAttemptState,
+  evaluateEntryShiftWindow,
+  resolveWatchdogSessionDir,
+  sanitizeVaultKey,
+} from './fleetAutoHealWatchdog.fp.js';
+import { writeAndPruneRotatingSnapshot } from './fleetAutoHealWatchdog.io.service.js';
 import type {
   WatchdogSimEntry,
   VaultRollbackEvent,
   WatchdogDeps,
   SimAttemptState,
+  RecoverMasterResult,
 } from './FleetAutoHealWatchdog.types.js';
 import { MAX_RETAINED_SNAPSHOTS, PROBE_TIMEOUT_MS } from './FleetAutoHealWatchdog.constants.js';
 
 const log = createLogger('FleetAutoHealWatchdog');
 
-export type { WatchdogSimEntry, VaultRollbackEvent, WatchdogDeps };
-
-const TRANSIENT_SNAPSHOT_EXCLUDES = new Set([
-  'SingletonLock',
-  'SingletonSocket',
-  'SingletonCookie',
-  'Lockfile',
-  'DevToolsActivePort',
-  'GPUCache',
-  'Code Cache',
-  'Crashpad',
-  'ShaderCache',
-]);
+export type { WatchdogSimEntry, VaultRollbackEvent, WatchdogDeps, RecoverMasterResult };
 
 export class FleetAutoHealWatchdog {
   private readonly state = new Map<string, SimAttemptState>();
@@ -81,24 +77,21 @@ export class FleetAutoHealWatchdog {
     try {
       const entries = this.deps
         .getFleetEntries()
-        .filter((e) => !this.pausedSessions.has(e.simId));
-      const probes = entries.map((e) => ({
-        simId: e.simId,
-        getState: async () => ((await this.deps.probeSimHeartbeat!(e.simId)) ? 'CONNECTED' : 'DISCONNECTED'),
-      }));
+        .filter((e) => !this.pausedSessions.has(e.phoneDigits));
+      const probes = buildHeartbeatProbes(entries, this.deps.probeSimHeartbeat);
       const results = await probeFleetHeartbeatsBounded(
         probes,
         MAX_HEARTBEAT_CONCURRENCY,
         PROBE_TIMEOUT_MS,
       );
       for (let i = 0; i < entries.length; i++) {
-        const simId = entries[i].simId;
+        const phoneDigits = entries[i].phoneDigits;
         const failed = !results[i]?.ok;
-        const prev = this.consecutiveProbeFailures.get(simId) ?? 0;
+        const prev = this.consecutiveProbeFailures.get(phoneDigits) ?? 0;
         const decision = evaluateHeartbeatEscalation(prev, failed);
-        this.consecutiveProbeFailures.set(simId, decision.consecutiveTimeouts);
+        this.consecutiveProbeFailures.set(phoneDigits, decision.consecutiveTimeouts);
         if (decision.shouldEscalate) {
-          this.deps.onSimStaleHeartbeat?.(simId);
+          this.deps.onSimStaleHeartbeat?.(phoneDigits);
         }
       }
     } finally {
@@ -121,24 +114,13 @@ export class FleetAutoHealWatchdog {
     }
   }
 
-  private getOrInitState(simId: string, nowMs: number): SimAttemptState {
-    const today = new Date(nowMs).toISOString().slice(0, 10);
-    const existing = this.state.get(simId);
+  private getOrInitState(phoneDigits: string, nowMs: number): SimAttemptState {
+    const existing = this.state.get(phoneDigits);
+    const next = createOrResetAttemptState(existing, nowMs);
     if (!existing) {
-      const fresh: SimAttemptState = {
-        lastStatus: 'UNKNOWN',
-        attemptCount: 0,
-        dailyPairingCount: 0,
-        dailyResetDay: today,
-      };
-      this.state.set(simId, fresh);
-      return fresh;
+      this.state.set(phoneDigits, next);
     }
-    if (existing.dailyResetDay !== today) {
-      existing.dailyPairingCount = 0;
-      existing.dailyResetDay = today;
-    }
-    return existing;
+    return next;
   }
 
   async tick(nowMs = Date.now()): Promise<void> {
@@ -154,42 +136,46 @@ export class FleetAutoHealWatchdog {
   private async tickInternal(nowMs = Date.now()): Promise<void> {
     const entries = sortFleetSimsMasterFirst(this.deps.getFleetEntries());
     for (const entry of entries) {
-      const st = this.getOrInitState(entry.simId, nowMs);
+      const st = this.getOrInitState(entry.phoneDigits, nowMs);
       const prevStatus = st.lastStatus;
       st.lastStatus = entry.status;
 
       if (entry.status === 'READY') {
         if (!isMasterSimEntry(entry) && this.deps.teardownOffShiftSim) {
-          const simNumMatch = entry.simId.match(/(\d+)/);
-          const simIndex = simNumMatch ? Number.parseInt(simNumMatch[1], 10) : 1;
-          const shift = evaluateAlternatingHourShift(simIndex, nowMs);
+          const shift = evaluateEntryShiftWindow(entry, entries, nowMs);
           if (!shift.allowed) {
             this.deps.onLog?.(
-              `[FleetAutoHealWatchdog] Off-shift teardown for ${maskPhoneLast4(entry.simId)} (${shift.reason})`,
+              `[FleetAutoHealWatchdog] Off-shift teardown for ${maskPhoneLast4(entry.phoneDigits)} (${shift.reason})`,
             );
-            await this.deps.teardownOffShiftSim(entry.simId).catch(() => undefined);
+            await this.deps.teardownOffShiftSim(entry.phoneDigits).catch(() => undefined);
             continue;
           }
         }
         if (this.deps.probeSimHeartbeat) {
-          const alive = await this.deps.probeSimHeartbeat(entry.simId).catch(() => false);
+          const alive = await this.deps.probeSimHeartbeat(entry.phoneDigits).catch(() => false);
           if (!alive) {
             st.consecutiveProbeFailures = (st.consecutiveProbeFailures ?? 0) + 1;
             if (st.consecutiveProbeFailures < 3) {
               this.deps.onLog?.(
-                `[FleetAutoHealWatchdog] Heartbeat probe miss ${st.consecutiveProbeFailures}/3 for ${maskPhoneLast4(entry.simId)} (holding READY)`,
+                `[FleetAutoHealWatchdog] Heartbeat probe miss ${st.consecutiveProbeFailures}/3 for ${maskPhoneLast4(entry.phoneDigits)} (holding READY)`,
               );
               continue;
             }
             st.lastStatus = 'STALE_HEARTBEAT';
-            this.deps.onSimStaleHeartbeat?.(entry.simId);
-            void whatsAppFleetPersistenceService.recordLifecycleEvent({ sessionId: entry.simId, simId: entry.simId, eventType: 'DISCONNECT', state: 'DISCONNECTED', reason: 'stale_heartbeat' });
+            this.deps.onSimStaleHeartbeat?.(entry.phoneDigits);
+            void whatsAppFleetPersistenceService.recordLifecycleEvent({
+              sessionId: `session-${sanitizeVaultKey(entry.phoneDigits)}`,
+              phoneDigits: entry.phoneDigits,
+              eventType: 'DISCONNECT',
+              state: 'DISCONNECTED',
+              reason: 'stale_heartbeat',
+            });
             this.deps.onLog?.(
-              `[FleetAutoHealWatchdog] Heartbeat probe failed for ${maskPhoneLast4(entry.simId)} -> STALE_HEARTBEAT`,
+              `[FleetAutoHealWatchdog] Heartbeat probe failed for ${maskPhoneLast4(entry.phoneDigits)} -> STALE_HEARTBEAT`,
             );
             const decision = shouldAutoHealSim(
               {
-                simId: entry.simId,
+                phoneDigits: entry.phoneDigits,
                 status: 'STALE_HEARTBEAT',
                 underReview: entry.underReview,
                 lastAttemptMs: st.lastAttemptMs,
@@ -199,15 +185,20 @@ export class FleetAutoHealWatchdog {
               nowMs,
             );
             if (decision.shouldHeal) {
-              await this.triggerBackupFirstReconnect(entry.simId, st, nowMs);
+              await this.triggerBackupFirstReconnect(entry.phoneDigits, st, nowMs);
             }
             continue;
           }
         }
         st.attemptCount = 0;
         st.consecutiveProbeFailures = 0;
-        void whatsAppFleetPersistenceService.recordHeartbeat({ sessionId: entry.simId, simId: entry.simId, state: 'READY', nowMs });
-        this.saveRotatingSnapshot(entry.simId, nowMs, st);
+        void whatsAppFleetPersistenceService.recordHeartbeat({
+          sessionId: `session-${sanitizeVaultKey(entry.phoneDigits)}`,
+          phoneDigits: entry.phoneDigits,
+          state: 'READY',
+          nowMs,
+        });
+        this.saveRotatingSnapshot(entry.phoneDigits, nowMs, st);
         continue;
       }
 
@@ -220,18 +211,13 @@ export class FleetAutoHealWatchdog {
         continue;
       }
 
-      if (!isMaster) {
-        const simNumMatch = entry.simId.match(/(\d+)/);
-        const simIndex = simNumMatch ? Number.parseInt(simNumMatch[1], 10) : 1;
-        const shift = evaluateAlternatingHourShift(simIndex, nowMs);
-        if (!shift.allowed) {
-          continue;
-        }
+      if (!isMaster && !evaluateEntryShiftWindow(entry, entries, nowMs).allowed) {
+        continue;
       }
 
       const decision = shouldAutoHealSim(
         {
-          simId: entry.simId,
+          phoneDigits: entry.phoneDigits,
           status: entry.status,
           underReview: entry.underReview,
           lastAttemptMs: st.lastAttemptMs,
@@ -245,30 +231,29 @@ export class FleetAutoHealWatchdog {
         continue;
       }
 
-      await this.triggerBackupFirstReconnect(entry.simId, st, nowMs);
+      await this.triggerBackupFirstReconnect(entry.phoneDigits, st, nowMs);
     }
   }
 
   private async triggerBackupFirstReconnect(
-    simId: string,
+    phoneDigits: string,
     st: SimAttemptState,
     nowMs: number,
   ): Promise<{ status: string; pairingCode?: string | null }> {
-    const safeId = simId.replace(/[^a-zA-Z0-9_-]/g, '').replace(/^session-/, '');
-    const sessionDir = path.join(this.deps.sessionsRoot, `session-${safeId}`);
+    const sessionDir = resolveWatchdogSessionDir(this.deps.sessionsRoot, phoneDigits);
     purgeStaleChromiumLocks(sessionDir);
 
     const { selected: backup, rolledBackFrom } = selectValidSnapshotWithRollback(
       this.deps.backupsRoot,
-      simId,
+      phoneDigits,
     );
     if (rolledBackFrom.length > 0) {
-      const rollbackEvent: VaultRollbackEvent = {
-        simId: maskPhoneLast4(simId),
+      const rollbackEvent = buildVaultRollbackEvent(
+        phoneDigits,
         rolledBackFrom,
-        restoredSnapshot: backup?.name ?? null,
-        timestamp: new Date(nowMs).toISOString(),
-      };
+        backup?.name ?? null,
+        nowMs,
+      );
       this.deps.onVaultRollback?.(rollbackEvent);
       try {
         const sock = getSocketServer() as unknown as {
@@ -276,10 +261,13 @@ export class FleetAutoHealWatchdog {
         } | null;
         sock?.emit?.('whatsapp:vault:rollback', rollbackEvent);
       } catch (err) {
-        log.warn('Failed to emit whatsapp:vault:rollback socket event', { err, simId: maskPhoneLast4(simId) });
+        log.warn('Failed to emit whatsapp:vault:rollback socket event', {
+          err,
+          phoneDigits: maskPhoneLast4(phoneDigits),
+        });
       }
       this.deps.onLog?.(
-        `[FleetAutoHealWatchdog] Vault rollback for ${maskPhoneLast4(simId)}: skipped [${rolledBackFrom.join(', ')}], restored=${backup?.name ?? 'none'}`,
+        `[FleetAutoHealWatchdog] Vault rollback for ${maskPhoneLast4(phoneDigits)}: skipped [${rolledBackFrom.join(', ')}], restored=${backup?.name ?? 'none'}`,
       );
     }
 
@@ -291,25 +279,27 @@ export class FleetAutoHealWatchdog {
     st.lastAttemptMs = nowMs;
     st.attemptCount += 1;
 
-    const result = await this.deps.reconnectSim(simId, Boolean(backup));
+    const result = await this.deps.reconnectSim(phoneDigits, Boolean(backup));
     if (result.status === 'NEEDS_PAIRING') {
       st.dailyPairingCount += 1;
       try {
         fleetStateBroadcaster.broadcastSnapshot('watchdog_needs_pairing');
       } catch (err) {
-        log.warn('Failed to broadcast watchdog_needs_pairing fleet snapshot', { err, simId: maskPhoneLast4(simId) });
+        log.warn('Failed to broadcast watchdog_needs_pairing fleet snapshot', {
+          err,
+          phoneDigits: maskPhoneLast4(phoneDigits),
+        });
       }
     }
     this.deps.onLog?.(
-      `[FleetAutoHealWatchdog] Auto-heal ${maskPhoneLast4(simId)} -> ${result.status} (backup=${Boolean(backup)})`,
+      `[FleetAutoHealWatchdog] Auto-heal ${maskPhoneLast4(phoneDigits)} -> ${result.status} (backup=${Boolean(backup)})`,
     );
     return result;
   }
 
-  saveRotatingSnapshot(simId: string, nowMs = Date.now(), st?: SimAttemptState): string | null {
-    const safeId = simId.replace(/[^a-zA-Z0-9_-]/g, '').replace(/^session-/, '');
+  saveRotatingSnapshot(phoneDigits: string, nowMs = Date.now(), st?: SimAttemptState): string | null {
+    const safeId = sanitizeVaultKey(phoneDigits);
     if (!safeId) return null;
-
     if (st?.lastSnapshotAtMs && nowMs - st.lastSnapshotAtMs < 5 * 60_000) {
       return null;
     }
@@ -320,50 +310,37 @@ export class FleetAutoHealWatchdog {
     }
 
     const simBackupDir = path.join(this.deps.backupsRoot, safeId);
-    fs.mkdirSync(simBackupDir, { recursive: true });
-
     const snapName = `snap-${nowMs}`;
-    const snapPath = path.join(simBackupDir, snapName);
-    fs.cpSync(sessionDir, snapPath, {
-      recursive: true,
-      force: true,
-      filter: (src) => !TRANSIENT_SNAPSHOT_EXCLUDES.has(path.basename(src)),
+    const snapPath = writeAndPruneRotatingSnapshot({
+      sessionDir,
+      simBackupDir,
+      snapName,
+      maxRetained: MAX_RETAINED_SNAPSHOTS,
     });
-    writeSnapshotManifest(snapPath);
     if (st) st.lastSnapshotAtMs = nowMs;
 
-    const dirs = fs
-      .readdirSync(simBackupDir, { withFileTypes: true })
-      .filter((d) => d.isDirectory())
-      .map((d) => {
-        const full = path.join(simBackupDir, d.name);
-        return { full, mtimeMs: fs.statSync(full).mtimeMs };
-      })
-      .sort((a, b) => b.mtimeMs - a.mtimeMs);
-
-    for (const old of dirs.slice(MAX_RETAINED_SNAPSHOTS)) {
-      fs.rmSync(old.full, { recursive: true, force: true });
-    }
-    void whatsAppFleetPersistenceService.recordLifecycleEvent({ sessionId: simId, simId, eventType: 'VAULT_BACKUP', authDirPath: sessionDir, reason: 'rotating_snapshot', metadata: { snapName } });
+    void whatsAppFleetPersistenceService.recordLifecycleEvent({
+      sessionId: `session-${safeId}`,
+      phoneDigits: safeId,
+      eventType: 'VAULT_BACKUP',
+      authDirPath: sessionDir,
+      reason: 'rotating_snapshot',
+      metadata: { snapName },
+    });
 
     return snapPath;
   }
 
-  async recoverMasterNow(nowMs = Date.now()): Promise<{
-    found: boolean;
-    simId?: string;
-    status?: string;
-    pairingCode?: string | null;
-  }> {
+  async recoverMasterNow(nowMs = Date.now()): Promise<RecoverMasterResult> {
     const master = this.deps.getFleetEntries().find((e) => isMasterSimEntry(e));
     if (!master) {
       return { found: false };
     }
-    const st = this.getOrInitState(master.simId, nowMs);
-    const result = await this.triggerBackupFirstReconnect(master.simId, st, nowMs);
+    const st = this.getOrInitState(master.phoneDigits, nowMs);
+    const result = await this.triggerBackupFirstReconnect(master.phoneDigits, st, nowMs);
     return {
       found: true,
-      simId: maskPhoneLast4(master.simId),
+      phoneDigits: maskPhoneLast4(master.phoneDigits),
       status: result.status,
       pairingCode: result.pairingCode ?? master.pairingCode ?? null,
     };

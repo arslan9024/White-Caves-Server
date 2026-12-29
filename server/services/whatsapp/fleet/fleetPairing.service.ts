@@ -1,14 +1,14 @@
 /**
  * fleetPairing.service.ts — 8-Digit Pairing & Active Pairing State Tracker.
- * Manages `activePairingSimIds`, `masterPairingCode`, and HTTP 429 cooldown enforcement.
+ * Manages `activePairingPhoneDigits`, `masterPairingCode`, and HTTP 429 cooldown enforcement.
  * AEG-042 (<350 lines) | AEG-046 (OOP service)
  */
 
 import { whatsAppFleetPersistenceService } from '../WhatsAppFleetPersistenceService.js';
-import { FLEET_MASTER_SESSION_ID } from '../fleet.constants.js';
+import { formatPhoneSessionId, isSovereignMasterPhone, normalizePhoneDigits } from './fleetCanonicalIndex.fp.js';
 
 export interface PairingRequestResult {
-  simId: string;
+  phoneDigits: string;
   accepted: boolean;
   statusCode: 200 | 429;
   pairingCode: string | null;
@@ -16,42 +16,47 @@ export interface PairingRequestResult {
 }
 
 export class FleetPairingService {
-  private readonly activePairingSimIds = new Set<string>();
+  private readonly activePairingPhoneDigits = new Set<string>();
   private readonly cooldownUntilMs = new Map<string, number>();
   private masterPairingCode: string | null = null;
 
   constructor(private readonly cooldownMs = 30_000) {}
 
-  getActivePairingSimIds(): string[] {
-    return Array.from(this.activePairingSimIds);
+  getActivePairingPhoneDigits(): string[] {
+    return Array.from(this.activePairingPhoneDigits);
   }
 
   getMasterPairingCode(): string | null {
     return this.masterPairingCode;
   }
 
-  clearCooldown(simId: string): void {
-    this.cooldownUntilMs.delete(simId);
+  clearCooldown(phoneOrSession: string): void {
+    const digits = normalizePhoneDigits(phoneOrSession) ?? phoneOrSession;
+    this.cooldownUntilMs.delete(digits);
   }
 
   async requestPairing(
-    simId: string,
-    generateCode: (simId: string) => Promise<string | null>,
+    phoneOrSession: string,
+    generateCode: (phoneDigits: string) => Promise<string | null>,
     nowMs = Date.now(),
     forceRefresh = false,
   ): Promise<PairingRequestResult> {
+    const phoneDigits = normalizePhoneDigits(phoneOrSession) ?? phoneOrSession;
+    const sessionId = /^\d{7,15}$/.test(phoneDigits) ? formatPhoneSessionId(phoneDigits) : phoneOrSession;
+
     if (forceRefresh) {
-      this.cooldownUntilMs.delete(simId);
-    } else if (!this.cooldownUntilMs.has(simId)) {
-      const hydrated = await whatsAppFleetPersistenceService.hydrateSessionMetadata(simId).catch(() => null);
+      this.cooldownUntilMs.delete(phoneDigits);
+    } else if (!this.cooldownUntilMs.has(phoneDigits)) {
+      const hydrated = await whatsAppFleetPersistenceService.hydrateSessionMetadata(sessionId).catch(() => null);
       if (hydrated?.rateLimitedUntil && hydrated.rateLimitedUntil.getTime() > nowMs) {
-        this.cooldownUntilMs.set(simId, hydrated.rateLimitedUntil.getTime());
+        this.cooldownUntilMs.set(phoneDigits, hydrated.rateLimitedUntil.getTime());
       }
     }
-    const until = this.cooldownUntilMs.get(simId) ?? 0;
+
+    const until = this.cooldownUntilMs.get(phoneDigits) ?? 0;
     if (until > nowMs) {
       return {
-        simId,
+        phoneDigits,
         accepted: false,
         statusCode: 429,
         pairingCode: null,
@@ -59,32 +64,32 @@ export class FleetPairingService {
       };
     }
 
-    this.activePairingSimIds.add(simId);
+    this.activePairingPhoneDigits.add(phoneDigits);
     const nextCooldownUntil = nowMs + this.cooldownMs;
-    this.cooldownUntilMs.set(simId, nextCooldownUntil);
+    this.cooldownUntilMs.set(phoneDigits, nextCooldownUntil);
     void whatsAppFleetPersistenceService
       .recordLifecycleEvent({
-        sessionId: simId,
-        simId,
+        sessionId,
+        phoneDigits,
         eventType: 'QR_ISSUED',
         rateLimitedUntil: new Date(nextCooldownUntil),
-      })
+      } as Parameters<typeof whatsAppFleetPersistenceService.recordLifecycleEvent>[0])
       .catch(() => undefined);
 
     try {
-      const code = await generateCode(simId);
-      if (simId === FLEET_MASTER_SESSION_ID || simId.endsWith('0056')) {
+      const code = await generateCode(phoneDigits);
+      if (isSovereignMasterPhone(phoneDigits)) {
         this.masterPairingCode = code;
       }
       return {
-        simId,
+        phoneDigits,
         accepted: true,
         statusCode: 200,
         pairingCode: code,
         retryAfterSec: 0,
       };
     } finally {
-      this.activePairingSimIds.delete(simId);
+      this.activePairingPhoneDigits.delete(phoneDigits);
     }
   }
 }

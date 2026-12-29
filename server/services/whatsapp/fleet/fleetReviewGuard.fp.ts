@@ -8,7 +8,7 @@
 export type FleetPacingMode = 'STANDARD' | 'PROBATION_2X_STRICT' | 'UNDER_REVIEW';
 
 export interface ReviewGuardSimInput {
-  simId: string;
+  phoneDigits: string;
   status: string;
   pacingMode?: FleetPacingMode | string;
   consecutiveCleanSends?: number;

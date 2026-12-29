@@ -11,18 +11,25 @@ import { resolveSessionRoots } from '../services/whatsapp/sessionPaths.service.j
 import { cleanStaleChromiumLocks } from '../services/whatsapp/chromiumLockHygiene.service.js';
 import { resolveFleetSessionTarget } from '../services/whatsapp/fleet/fleetSessionTarget.fp.js';
 import { clearPairingCooldown, evaluatePairingGate } from '../services/whatsapp/pairingCooldown.fp.js';
-import { maskSessionIdForLog } from '../services/whatsapp/sessionIdCodec.fp.js';
+import { maskSessionIdForLog, normalizePhoneDigits } from '../services/whatsapp/sessionIdCodec.fp.js';
 import { lindaMultiSimPool } from '../services/whatsapp/LindaMultiSimPoolService.js';
 import { createLogger } from '../utils/logger.js';
 
 const log = createLogger('whatsappFleetRoutes');
 export const whatsappFleetRouter = Router();
 
-function emitStage(sessionId: string, stage: string, progress: number, extra?: Record<string, unknown>): void {
+function emitStage(
+  sessionId: string,
+  phoneDigits: string,
+  stage: string,
+  progress: number,
+  extra?: Record<string, unknown>,
+): void {
   try {
     getSocketServer()?.getIO()?.emit?.('whatsapp:session:stage', {
       sessionId,
-      simId: maskSessionIdForLog(sessionId),
+      phoneDigits,
+      maskedPhone: maskSessionIdForLog(sessionId),
       stage,
       progress,
       lastHeartbeatAt: new Date().toISOString(),
@@ -33,23 +40,23 @@ function emitStage(sessionId: string, stage: string, progress: number, extra?: R
   }
 }
 
-async function runAsyncRecovery(diskSessionId: string, accountKey: string): Promise<void> {
+async function runAsyncRecovery(diskSessionId: string, accountKey: string, phoneDigits: string): Promise<void> {
   const { sessionRoot } = resolveSessionRoots();
-  emitStage(diskSessionId, 'RECOVERING', 10);
+  emitStage(diskSessionId, phoneDigits, 'RECOVERING', 10);
   await cleanStaleChromiumLocks(sessionRoot, diskSessionId);
-  emitStage(diskSessionId, 'LOCK_HYGIENE_COMPLETE', 35);
-  emitStage(diskSessionId, 'LAUNCHING_BROWSER', 70);
+  emitStage(diskSessionId, phoneDigits, 'LOCK_HYGIENE_COMPLETE', 35);
+  emitStage(diskSessionId, phoneDigits, 'LAUNCHING_BROWSER', 70);
 
   try {
     await lindaMultiSimPool.reconnectSim(accountKey);
-    emitStage(diskSessionId, 'READY', 100);
+    emitStage(diskSessionId, phoneDigits, 'READY', 100);
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
     log.warn('Async recovery transitioned to NEEDS_PAIRING', {
       sessionId: maskSessionIdForLog(diskSessionId),
       error: msg,
     });
-    emitStage(diskSessionId, 'NEEDS_PAIRING', 100, { errorDetail: msg });
+    emitStage(diskSessionId, phoneDigits, 'NEEDS_PAIRING', 100, { errorDetail: msg });
   }
 }
 
@@ -59,10 +66,11 @@ async function runAsyncRecovery(diskSessionId: string, accountKey: string): Prom
  */
 whatsappFleetRouter.post('/master/recover', (_req: Request, res: Response) => {
   const target = resolveFleetSessionTarget('master');
-  void runAsyncRecovery(target.diskSessionId, target.accountKey);
+  void runAsyncRecovery(target.diskSessionId, target.accountKey, target.phoneDigits);
   res.status(202).json({
     ok: true,
     status: 'RECOVERING',
+    phoneDigits: target.phoneDigits,
     sessionId: target.diskSessionId,
     maskedId: target.maskedId,
     accountKey: target.accountKey,
@@ -71,15 +79,16 @@ whatsappFleetRouter.post('/master/recover', (_req: Request, res: Response) => {
 });
 
 /**
- * POST /api/whatsapp/fleet/:simId/recover
+ * POST /api/whatsapp/fleet/:phoneDigits/recover
  * Non-blocking HTTP 202 Accepted for dynamic SIM recovery.
  */
-whatsappFleetRouter.post('/:simId/recover', (req: Request, res: Response) => {
-  const target = resolveFleetSessionTarget(String(req.params.simId ?? ''));
-  void runAsyncRecovery(target.diskSessionId, target.accountKey);
+whatsappFleetRouter.post('/:phoneDigits/recover', (req: Request, res: Response) => {
+  const target = resolveFleetSessionTarget(String(req.params.phoneDigits ?? ''));
+  void runAsyncRecovery(target.diskSessionId, target.accountKey, target.phoneDigits);
   res.status(202).json({
     ok: true,
     status: 'RECOVERING',
+    phoneDigits: target.phoneDigits,
     sessionId: target.diskSessionId,
     maskedId: target.maskedId,
     accountKey: target.accountKey,
@@ -88,12 +97,12 @@ whatsappFleetRouter.post('/:simId/recover', (req: Request, res: Response) => {
 });
 
 /**
- * POST /api/whatsapp/fleet/:simId/force-unlink
+ * POST /api/whatsapp/fleet/:phoneDigits/force-unlink
  * Rotates a backup of the active LocalAuth directory, wipes it, clears expired 429 locks,
  * and immediately requests an 8-digit pairing code.
  */
-whatsappFleetRouter.post('/:simId/force-unlink', async (req: Request, res: Response) => {
-  const target = resolveFleetSessionTarget(String(req.params.simId ?? ''));
+whatsappFleetRouter.post('/:phoneDigits/force-unlink', async (req: Request, res: Response) => {
+  const target = resolveFleetSessionTarget(String(req.params.phoneDigits ?? ''));
   const { sessionRoot, backupRoot } = resolveSessionRoots();
   const activeDir = path.join(sessionRoot, target.diskSessionId);
 
@@ -103,20 +112,21 @@ whatsappFleetRouter.post('/:simId/force-unlink', async (req: Request, res: Respo
     const backupDir = path.join(backupRoot, `${target.diskSessionId}-${Date.now()}.unlinked`);
     fs.mkdirSync(backupRoot, { recursive: true });
     fs.renameSync(activeDir, backupDir);
-    log.info('Rotated LocalAuth backup before force-unlink', { simId: target.maskedId });
+    log.info('Rotated LocalAuth backup before force-unlink', { phoneDigits: target.maskedId });
   }
 
-  const gate = evaluatePairingGate(target.diskSessionId);
+  const gate = evaluatePairingGate(target.phoneDigits || normalizePhoneDigits(target.diskSessionId) || target.diskSessionId);
   if (gate.allowed) {
-    clearPairingCooldown(target.diskSessionId);
+    clearPairingCooldown(target.phoneDigits || target.diskSessionId);
   }
 
-  emitStage(target.diskSessionId, 'NEEDS_PAIRING', 100);
+  emitStage(target.diskSessionId, target.phoneDigits, 'NEEDS_PAIRING', 100);
   const pairingResult = await lindaMultiSimPool.reconnectSim(target.accountKey);
 
   res.status(200).json({
     ok: true,
     status: 'NEEDS_PAIRING',
+    phoneDigits: target.phoneDigits,
     sessionId: target.diskSessionId,
     maskedId: target.maskedId,
     accountKey: target.accountKey,

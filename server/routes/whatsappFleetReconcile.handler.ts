@@ -16,12 +16,12 @@ function getPoolClientStateProbe(sessionId: string): (() => Promise<string | nul
 }
 
 export async function handleSyncStatus(req: Request, res: Response) {
-  const rawSimId = String(req.params.simId ?? '').trim();
-  if (!rawSimId) {
-    return res.status(400).json({ success: false, error: 'simId is required' });
+  const rawPhoneDigits = String(req.params.phoneDigits ?? '').trim();
+  if (!rawPhoneDigits) {
+    return res.status(400).json({ success: false, code: 'INVALID_PHONE_DIGITS', error: 'phoneDigits is required' });
   }
-  const result = await promoteSimReadyState(rawSimId);
-  const liveState = await probeLiveSocketStateWithTimeout(getPoolClientStateProbe(result.simId));
+  const result = await promoteSimReadyState(rawPhoneDigits);
+  const liveState = await probeLiveSocketStateWithTimeout(getPoolClientStateProbe(result.phoneDigits));
   const threeWayTruth = evaluateThreeWaySimTruth(
     { deviceLinked: result.deviceLinked, status: result.status },
     { status: result.status },
@@ -31,17 +31,17 @@ export async function handleSyncStatus(req: Request, res: Response) {
 }
 
 export async function handleReconcileSim(req: Request, res: Response) {
-  const rawSimId = String(req.params.simId ?? '').trim();
-  if (!rawSimId) {
-    return res.status(400).json({ success: false, error: 'simId is required' });
+  const rawPhoneDigits = String(req.params.phoneDigits ?? '').trim();
+  if (!rawPhoneDigits) {
+    return res.status(400).json({ success: false, code: 'INVALID_PHONE_DIGITS', error: 'phoneDigits is required' });
   }
-  const result = await promoteSimReadyState(rawSimId);
-  let liveState = await probeLiveSocketStateWithTimeout(getPoolClientStateProbe(result.simId));
+  const result = await promoteSimReadyState(rawPhoneDigits);
+  let liveState = await probeLiveSocketStateWithTimeout(getPoolClientStateProbe(result.phoneDigits));
   if (liveState !== 'CONNECTED') {
-    await lindaMultiSimPool.connectAccount(rawSimId).catch(() => undefined);
+    await lindaMultiSimPool.connectAccount(rawPhoneDigits).catch(() => undefined);
     const deadline = Date.now() + 15_000;
     while (Date.now() < deadline) {
-      liveState = await probeLiveSocketStateWithTimeout(getPoolClientStateProbe(result.simId));
+      liveState = await probeLiveSocketStateWithTimeout(getPoolClientStateProbe(result.phoneDigits));
       if (liveState === 'CONNECTED') break;
       await new Promise((r) => setTimeout(r, 1_500));
     }

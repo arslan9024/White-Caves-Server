@@ -12,14 +12,14 @@ export class SimUnderReviewError extends Error {
   public readonly statusCode = 409;
   public readonly code = 'SIM_UNDER_REVIEW';
 
-  constructor(simIdentifier: string) {
-    super(`SIM ${maskMsisdnAeg043p(simIdentifier)} is UNDER_REVIEW and read-only (SIM_UNDER_REVIEW)`);
+  constructor(phoneIdentifier: string) {
+    super(`SIM ${maskMsisdnAeg043p(phoneIdentifier)} is UNDER_REVIEW and read-only (SIM_UNDER_REVIEW)`);
     this.name = 'SimUnderReviewError';
   }
 }
 
 export interface PairingHandshakeResult {
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly status: 'CODE_READY' | 'QR_READY' | 'QR_FALLBACK' | 'READY' | 'ERROR';
   readonly method: PairingMethod;
   readonly code: string | null;

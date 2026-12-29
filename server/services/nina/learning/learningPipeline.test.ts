@@ -24,7 +24,7 @@ describe('Nina Structured Learning & Pattern Extraction', () => {
 
   it('diagnoses SESSION_DISCONNECTED when SessionRecoveryService reports QUARANTINED_NEEDS_QR', () => {
     const diagnosis = diagnoseDropOff({
-      sessionId: 'sim-01',
+      sessionId: 'session-971505760056',
       recoveryTier: 'QUARANTINED_NEEDS_QR',
       consecutiveUnansweredOutbound: 0,
       repeatedTemplateCount: 0,

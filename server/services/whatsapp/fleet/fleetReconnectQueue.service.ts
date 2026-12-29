@@ -14,19 +14,19 @@ export type ReconnectSimStatus =
   | 'DISCONNECTED';
 
 export interface ReconnectQueueItem {
-  simId: string;
+  phoneDigits: string;
   status: ReconnectSimStatus;
 }
 
 export interface ReconnectQueueDeps {
   getFleetSims: () => Promise<ReconnectQueueItem[]>;
-  recoverSim: (simId: string) => Promise<ReconnectSimStatus>;
-  emitFleetUpdate: (payload: { simId: string; status: ReconnectSimStatus }) => void;
+  recoverSim: (phoneDigits: string) => Promise<ReconnectSimStatus>;
+  emitFleetUpdate: (payload: { phoneDigits: string; status: ReconnectSimStatus }) => void;
   jitterRangeMs?: [number, number];
 }
 
 function sleep(ms: number): Promise<void> {
-  return new Promise(resolve => setTimeout(resolve, ms));
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 export class FleetReconnectQueueService {
@@ -52,14 +52,14 @@ export class FleetReconnectQueueService {
 
       for (const sim of sims) {
         if (sim.status === 'UNDER_REVIEW' || sim.status !== 'DISCONNECTED') {
-          skipped.push(sim.simId);
+          skipped.push(sim.phoneDigits);
           continue;
         }
 
-        this.deps.emitFleetUpdate({ simId: sim.simId, status: 'RECOVERING' });
-        const finalStatus = await this.deps.recoverSim(sim.simId);
-        this.deps.emitFleetUpdate({ simId: sim.simId, status: finalStatus });
-        processed.push(sim.simId);
+        this.deps.emitFleetUpdate({ phoneDigits: sim.phoneDigits, status: 'RECOVERING' });
+        const finalStatus = await this.deps.recoverSim(sim.phoneDigits);
+        this.deps.emitFleetUpdate({ phoneDigits: sim.phoneDigits, status: finalStatus });
+        processed.push(sim.phoneDigits);
 
         const delayMs = minMs + Math.floor(Math.random() * Math.max(1, maxMs - minMs));
         await sleep(delayMs);

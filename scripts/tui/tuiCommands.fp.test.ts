@@ -8,16 +8,16 @@ import {
 } from './tuiCommands.fp.js';
 
 describe('tuiCommands.fp', () => {
-  it('exposes core TUI commands 1, 2, 3', () => {
-    expect(TUI_COMMANDS.map((c) => c.key)).toEqual(['1', '2', '3']);
-    expect(TUI_COMMANDS[0].path).toBe('/api/aegis/health');
-    expect(TUI_COMMANDS[1].path).toBe('/api/whatsapp/fleet/health');
-    expect(TUI_COMMANDS[2].path).toBe('/api/whatsapp/fleet/master/recover');
+  it('exposes core TUI commands 1, 2, 3, 4, 8, 9', () => {
+    expect(TUI_COMMANDS.map((c) => c.key)).toEqual(['1', '2', '3', '4', '8', '9']);
+    expect(TUI_COMMANDS[0].path).toBe('/api/whatsapp/fleet/health');
+    expect(TUI_COMMANDS[1].path).toBe('/api/campaigns');
+    expect(TUI_COMMANDS[2].path).toBe('/api/health');
   });
 
   it('masks sensitive AEG-043-P fields recursively', () => {
     const masked = maskSensitiveTelemetry({
-      simId: 'master',
+      phoneDigits: '971505760056',
       doorNumber: '1204',
       plotNumber: 'PLT-99',
       nested: {
@@ -26,7 +26,7 @@ describe('tuiCommands.fp', () => {
       },
     }) as Record<string, unknown>;
 
-    expect(masked.simId).toBe('master');
+    expect(masked.phoneDigits).toBe('971505760056');
     expect(masked.doorNumber).toBe('***MASKED***');
     expect(masked.plotNumber).toBe('***MASKED***');
     expect((masked.nested as Record<string, unknown>).dewaPremiseNo).toBe('***MASKED***');

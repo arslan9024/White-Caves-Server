@@ -5,7 +5,7 @@ export type PairingMethod = 'code' | 'qr';
 export type FleetRolePool = 'MASTER' | 'HUNTER' | 'EMPLOYEE';
 
 export interface PairingRequestInput {
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly rolePool?: string;
   readonly role?: string;
   readonly phone?: string;
@@ -15,7 +15,7 @@ export interface PairingRequestInput {
 }
 
 export interface NormalizedPairingRequest {
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly rolePool: FleetRolePool;
   readonly rolePoolSequenceIndex: string;
   readonly digits: string;
@@ -57,11 +57,11 @@ export function maskPhoneNumber(rawPhone: string): string {
 export function validatePairingPayload(
   input: PairingRequestInput
 ): { ok: true; value: NormalizedPairingRequest } | { ok: false; error: PairingErrorPayload } {
-  const simId = String(input.simId ?? '').trim();
-  if (!simId) {
+  const phoneDigits = String(input.phoneDigits ?? '').trim();
+  if (!phoneDigits) {
     return {
       ok: false,
-      error: { status: 400, code: 'MISSING_SIM_ID', message: 'simId is required' },
+      error: { status: 400, code: 'MISSING_PHONE_DIGITS', message: 'phoneDigits is required' },
     };
   }
 
@@ -96,7 +96,7 @@ export function validatePairingPayload(
   return {
     ok: true,
     value: {
-      simId,
+      phoneDigits,
       rolePool,
       rolePoolSequenceIndex,
       digits,

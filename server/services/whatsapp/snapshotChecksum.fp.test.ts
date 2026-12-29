@@ -36,9 +36,9 @@ afterEach(() => {
 describe('snapshotChecksum.fp & FleetAutoHealWatchdog', () => {
   it('generates SHA-256 manifest, detects corruption, and rolls back to next newest valid snapshot', () => {
     const backupsRoot = createTempDir('wa-rollback-');
-    const simId = '971500001111';
-    const olderSnap = path.join(backupsRoot, simId, 'snap-1000');
-    const newerSnap = path.join(backupsRoot, simId, 'snap-2000');
+    const phoneDigits = '971500001111';
+    const olderSnap = path.join(backupsRoot, phoneDigits, 'snap-1000');
+    const newerSnap = path.join(backupsRoot, phoneDigits, 'snap-2000');
 
     createValidSessionTree(olderSnap, 'good-older');
     writeSnapshotManifest(olderSnap);
@@ -60,7 +60,7 @@ describe('snapshotChecksum.fp & FleetAutoHealWatchdog', () => {
     expect(validateSnapshotManifest(newerSnap).valid).toBe(false);
     expect(validateSnapshotManifest(olderSnap).valid).toBe(true);
 
-    const selection = selectValidSnapshotWithRollback(backupsRoot, simId);
+    const selection = selectValidSnapshotWithRollback(backupsRoot, phoneDigits);
     expect(selection.selected?.name).toBe('snap-1000');
     expect(selection.rolledBackFrom).toEqual(['snap-2000']);
   });
@@ -68,11 +68,11 @@ describe('snapshotChecksum.fp & FleetAutoHealWatchdog', () => {
   it('detects zombie READY SIM via heartbeat probe, transitions out of READY, and emits vault rollback', async () => {
     const sessionsRoot = createTempDir('wa-sessions-');
     const backupsRoot = createTempDir('wa-backups-');
-    const simId = '971500009999';
+    const phoneDigits = '971500009999';
 
     // Create older valid snapshot and newer corrupted snapshot
-    const olderSnap = path.join(backupsRoot, simId, 'snap-1000');
-    const newerSnap = path.join(backupsRoot, simId, 'snap-2000');
+    const olderSnap = path.join(backupsRoot, phoneDigits, 'snap-1000');
+    const newerSnap = path.join(backupsRoot, phoneDigits, 'snap-2000');
     createValidSessionTree(olderSnap, 'valid-v1');
     writeSnapshotManifest(olderSnap);
     createValidSessionTree(newerSnap, 'valid-v2');
@@ -90,7 +90,7 @@ describe('snapshotChecksum.fp & FleetAutoHealWatchdog', () => {
     const watchdog = new FleetAutoHealWatchdog({
       sessionsRoot,
       backupsRoot,
-      getFleetEntries: () => [{ simId, role: 'MASTER', isPrimary: true, status: 'READY' }],
+      getFleetEntries: () => [{ phoneDigits, role: 'MASTER', isPrimary: true, status: 'READY' }],
       reconnectSim,
       probeSimHeartbeat: async () => false,
       onSimStaleHeartbeat: (id) => staleEvents.push(id),
@@ -98,12 +98,14 @@ describe('snapshotChecksum.fp & FleetAutoHealWatchdog', () => {
     });
 
     await watchdog.tick(Date.now());
+    await watchdog.tick(Date.now() + 1_000);
+    await watchdog.tick(Date.now() + 2_000);
 
-    expect(staleEvents).toEqual([simId]);
-    expect(reconnectSim).toHaveBeenCalledWith(simId, true);
+    expect(staleEvents).toEqual([phoneDigits]);
+    expect(reconnectSim).toHaveBeenCalledWith(phoneDigits, true);
     expect(rollbackEvents).toHaveLength(1);
     expect(rollbackEvents[0].rolledBackFrom).toEqual(['snap-2000']);
     expect(rollbackEvents[0].restoredSnapshot).toBe('snap-1000');
-    expect(rollbackEvents[0].simId).toBe('***9999');
+    expect(rollbackEvents[0].phoneDigits).toBe('***9999');
   });
 });

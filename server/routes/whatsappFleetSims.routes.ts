@@ -1,17 +1,16 @@
 /**
  * whatsappFleetSims.routes.ts — Canonical dynamic SIM add/remove endpoints.
  * POST   /api/whatsapp/fleet/sims
- * DELETE /api/whatsapp/fleet/sims/:simId
+ * DELETE /api/whatsapp/fleet/sims/:phoneDigits
  * AEG-042 (<350 lines) | AEG-043-P (masked phone numbers)
  */
 
 import { Router, type Request, type Response } from 'express';
 import path from 'node:path';
 import {
-  formatCanonicalSessionId,
-  formatCanonicalSimId,
+  formatPhoneSessionId,
   maskMsisdnAeg043p,
-  parseCanonicalSimIndex,
+  normalizePhoneDigits,
 } from '../services/whatsapp/fleet/fleetCanonicalIndex.fp.js';
 import { fleetRolePolicyService } from '../services/whatsapp/fleet/fleetRolePolicy.service.js';
 import {
@@ -22,8 +21,7 @@ import { fleetSimCrudService, type FleetCrudPathOptions } from '../services/what
 import type { FleetSimRole } from '../services/whatsapp/fleet/fleetSimCrud.fp.js';
 
 export interface DiskSimRuntimeRecord {
-  simIndex: number;
-  simId: string;
+  phoneDigits: string;
   sessionId: string;
   role: 'master' | 'worker';
   label: string;
@@ -43,7 +41,7 @@ export function createWhatsappFleetSimsRouter(opts?: FleetCrudPathOptions): Rout
 
   /**
    * POST /api/whatsapp/fleet/sims
-   * Allocates canonical `sim-<N>` (`.wwebjs_auth/session-sim-<N>`),
+   * Creates canonical `phoneDigits` (`.wwebjs_auth/session-${phoneDigits}`),
    * registers `FleetSimPolicy` (`HUNTER` / `PENDING`), and syncs `PoolAccountConfig`.
    */
   router.post('/', async (req: Request, res: Response) => {
@@ -76,15 +74,13 @@ export function createWhatsappFleetSimsRouter(opts?: FleetCrudPathOptions): Rout
       return;
     }
 
-    const simIndex = result.data.simIndex ?? parseCanonicalSimIndex(result.data.id) ?? 1;
-    const simId = formatCanonicalSimId(simIndex);
-    const sessionId = formatCanonicalSessionId(simIndex);
+    const phoneDigits = normalizePhoneDigits(result.data.phoneNumber) ?? result.data.id;
+    const sessionId = formatPhoneSessionId(phoneDigits);
     const maskedPhone = maskMsisdnAeg043p(result.data.phoneNumber);
-    const policy = await fleetRolePolicyService.getPolicyBySim(simIndex);
+    const policy = await fleetRolePolicyService.getPolicyBySim(phoneDigits);
 
     const record: DiskSimRuntimeRecord = {
-      simIndex,
-      simId,
+      phoneDigits,
       sessionId,
       role: body.role === 'master' ? 'master' : 'worker',
       label: result.data.displayName,
@@ -96,8 +92,7 @@ export function createWhatsappFleetSimsRouter(opts?: FleetCrudPathOptions): Rout
     res.status(201).json({
       success: true,
       data: {
-        simIndex,
-        simId,
+        phoneDigits,
         sessionId,
         role: record.role,
         roleTier: policy?.roleTier ?? 'HUNTER',
@@ -112,18 +107,18 @@ export function createWhatsappFleetSimsRouter(opts?: FleetCrudPathOptions): Rout
   });
 
   /**
-   * DELETE /api/whatsapp/fleet/sims/:simId
-   * Rejects `sim-0` (403) and `UNDER_REVIEW` (409), archives snapshot,
-   * cleans `.wwebjs_auth/session-sim-<N>`, removes policy + `PoolAccountConfig`, and emits update.
+   * DELETE /api/whatsapp/fleet/sims/:phoneDigits
+   * Rejects Sovereign Master (403) and `UNDER_REVIEW` (409), archives snapshot,
+   * cleans `.wwebjs_auth/session-${phoneDigits}`, removes policy + `PoolAccountConfig`, and emits update.
    */
-  router.delete('/:simId', async (req: Request, res: Response) => {
-    const rawSimId = String(req.params.simId ?? '').trim();
-    if (!rawSimId) {
-      res.status(400).json({ success: false, code: 'INVALID_SIM_ID', error: 'Invalid simId' });
+  router.delete('/:phoneDigits', async (req: Request, res: Response) => {
+    const rawPhoneDigits = String(req.params.phoneDigits ?? '').trim();
+    if (!rawPhoneDigits) {
+      res.status(400).json({ success: false, code: 'INVALID_PHONE_DIGITS', error: 'Invalid phoneDigits' });
       return;
     }
 
-    const result = await fleetSimCrudService.deleteSim(rawSimId, pathOpts);
+    const result = await fleetSimCrudService.deleteSim(rawPhoneDigits, pathOpts);
     if (!result.ok || !result.data) {
       res.status(result.statusCode).json({
         success: false,
@@ -136,8 +131,8 @@ export function createWhatsappFleetSimsRouter(opts?: FleetCrudPathOptions): Rout
     res.status(200).json({
       success: true,
       data: {
-        simIndex: result.data.simIndex,
-        simId: result.data.simId,
+        phoneDigits: result.data.phoneDigits,
+        maskedPhone: result.data.maskedPhone,
         archived: result.data.archived,
         removed: true,
       },

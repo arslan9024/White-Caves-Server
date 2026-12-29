@@ -11,7 +11,7 @@ import {
 } from '../services/whatsapp/selectHealthyDispatchSim.fp';
 
 const makeSim = (overrides: Partial<DispatchCandidateSim> = {}): DispatchCandidateSim => ({
-  simId: 'sim-02-agent',
+  phoneDigits: '971501112233',
   phoneNumber: '+971501112233',
   role: 'AGENT',
   status: 'READY',
@@ -34,7 +34,7 @@ describe('selectHealthyDispatchSim.fp (Dubai GST Curfew & Fleet Map)', () => {
   });
 
   it('allows inbound replies outside curfew when bypassCurfewForInboundReply is true', () => {
-    const fleet = new Map<string, DispatchCandidateSim>([['sim-02-agent', makeSim()]]);
+    const fleet = new Map<string, DispatchCandidateSim>([['971501112233', makeSim()]]);
     const blocked = selectHealthyDispatchSim(fleet, {
       now: new Date('2026-12-21T17:30:00Z'),
     });
@@ -45,40 +45,41 @@ describe('selectHealthyDispatchSim.fp (Dubai GST Curfew & Fleet Map)', () => {
       bypassCurfewForInboundReply: true,
     });
     expect(allowed.allowed).toBe(true);
-    expect(allowed.selectedSim?.simId).toBe('sim-02-agent');
+    expect(allowed.selectedSim?.phoneDigits).toBe('971501112233');
   });
 
   it('rejects 00000 ghost rows, unverified SIMs, cooldown SIMs, and exhausted quotas', () => {
     const validTime = new Date('2026-12-21T08:00:00Z');
     const fleet = new Map<string, DispatchCandidateSim>([
-      ['sim-00-ghost', makeSim({ simId: 'sim-00-ghost', phoneNumber: '+971500000000' })],
-      ['sim-unverified', makeSim({ simId: 'sim-unverified', threeWayVerified: false })],
-      ['sim-exhausted', makeSim({ simId: 'sim-exhausted', dailySentCount: 100, dailyQuotaLimit: 100 })],
+      ['971500000000', makeSim({ phoneDigits: '971500000000', phoneNumber: '+971500000000' })],
+      ['971501112244', makeSim({ phoneDigits: '971501112244', phoneNumber: '+971501112244', threeWayVerified: false })],
+      ['971501112255', makeSim({ phoneDigits: '971501112255', phoneNumber: '+971501112255', dailySentCount: 100, dailyQuotaLimit: 100 })],
       [
-        'sim-cooldown',
+        '971501112266',
         makeSim({
-          simId: 'sim-cooldown',
+          phoneDigits: '971501112266',
+          phoneNumber: '+971501112266',
           cooldownUntil: new Date('2026-12-21T09:00:00Z').toISOString(),
         }),
       ],
-      ['sim-01-linda', makeSim({ simId: 'sim-01-linda', phoneNumber: '+971505760056', role: 'MASTER' })],
+      ['971505760056', makeSim({ phoneDigits: '971505760056', phoneNumber: '+971505760056', role: 'MASTER' })],
     ]);
 
     const res = selectHealthyDispatchSim(fleet, { now: validTime });
     expect(res.allowed).toBe(true);
-    expect(res.selectedSim?.simId).toBe('sim-01-linda');
+    expect(res.selectedSim?.phoneDigits).toBe('971505760056');
   });
 
   it('balances load across AGENT SIMs before falling back to MASTER', () => {
     const validTime = new Date('2026-12-21T08:00:00Z');
     const fleet = new Map<string, DispatchCandidateSim>([
-      ['sim-master', makeSim({ simId: 'sim-master', role: 'MASTER', dailySentCount: 0 })],
-      ['sim-agent-busy', makeSim({ simId: 'sim-agent-busy', role: 'AGENT', dailySentCount: 60 })],
-      ['sim-agent-fresh', makeSim({ simId: 'sim-agent-fresh', role: 'AGENT', dailySentCount: 5 })],
+      ['971505760056', makeSim({ phoneDigits: '971505760056', phoneNumber: '+971505760056', role: 'MASTER', dailySentCount: 0 })],
+      ['971501112277', makeSim({ phoneDigits: '971501112277', phoneNumber: '+971501112277', role: 'AGENT', dailySentCount: 60 })],
+      ['971501112288', makeSim({ phoneDigits: '971501112288', phoneNumber: '+971501112288', role: 'AGENT', dailySentCount: 5 })],
     ]);
 
     const res = selectHealthyDispatchSim(fleet, { now: validTime });
     expect(res.allowed).toBe(true);
-    expect(res.selectedSim?.simId).toBe('sim-agent-fresh');
+    expect(res.selectedSim?.phoneDigits).toBe('971501112288');
   });
 });

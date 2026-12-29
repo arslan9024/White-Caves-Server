@@ -1,3 +1,8 @@
+import {
+  isSovereignMasterPhone,
+  resolveSimSlotIndex,
+} from '../fleet/fleetCanonicalIndex.fp.js';
+
 /**
  * Pure FP helpers for Asia/Dubai (GST) schedule guards, alternating hour shifts,
  * and ±20% jitter calculations.
@@ -44,15 +49,37 @@ export function evaluateGstScheduleGuard(
 }
 
 /**
- * Enforces alternating hour shift for secondary SIMs (simIndex > 0) so even/odd SIMs
- * alternate active hours, reducing simultaneous fleet footprint.
+ * Enforces alternating hour shift for secondary SIMs (slotIndex > 0, resolved via findIndex(phoneDigits))
+ * so even/odd slots alternate active hours, reducing simultaneous fleet footprint.
  */
 export function evaluateAlternatingHourShift(
-  simIndex: number,
+  slotIndex: number,
   gstHour: number
 ): boolean {
-  if (simIndex === 0) return true; // Master SIM always on-shift
-  return simIndex % 2 === gstHour % 2;
+  if (slotIndex <= 0) return true; // Master SIM (index 0) always on-shift
+  return slotIndex % 2 === gstHour % 2;
+}
+
+/**
+ * Evaluates alternating hour shift directly from the canonical ordered account list via findIndex(phoneDigits).
+ * Only treats Primary Master (`isSovereignMasterPhone`) as slot 0; if Master is absent from `orderedAccounts`,
+ * secondary slots shift to 1-based indices so the first secondary SIM is never treated as Master.
+ */
+export function evaluateAlternatingHourShiftByPhone(
+  orderedAccounts: readonly { readonly phoneDigits: string }[],
+  phoneDigits: string,
+  gstHour: number
+): boolean {
+  if (isSovereignMasterPhone(phoneDigits)) {
+    return true;
+  }
+  const rawIndex = resolveSimSlotIndex(orderedAccounts, phoneDigits);
+  if (rawIndex < 0) {
+    return false;
+  }
+  const hasMaster = orderedAccounts.some((acc) => isSovereignMasterPhone(acc.phoneDigits));
+  const effectiveSlotIndex = hasMaster ? rawIndex : rawIndex + 1;
+  return evaluateAlternatingHourShift(effectiveSlotIndex, gstHour);
 }
 
 /**

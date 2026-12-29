@@ -10,18 +10,19 @@ import {
   type LeadTemperatureTier,
 } from '../ai/leadTemperature.fp';
 import { canonicalizePhone, maskPhoneForLog } from '../ai/phoneNormalizer.fp';
-import { leadEscalationService, MASTER_SIM_ID } from './leadEscalation.service';
+import { FLEET_MASTER_PHONE_DIGITS } from './fleet.constants.js';
+import { leadEscalationService } from './leadEscalation.service';
 import { lindaMultiSimPool } from './LindaMultiSimPoolService.js';
 import { getSocketServer } from '../socketServer.js';
 
 export interface FleetChatSnapshot {
-  simId: string;
+  phoneDigits: string;
   chatId: string;
   messages: readonly ChatMessageSample[];
 }
 
 export interface FleetSimSession {
-  simId: string;
+  phoneDigits: string;
   status: 'CONNECTED' | 'DISCONNECTED' | 'QR_PENDING';
   fetchChats: () => Promise<FleetChatSnapshot[]>;
 }
@@ -72,12 +73,12 @@ export class FleetLeadReconcilerService {
     for (const session of sessions) {
       if (session.status !== 'CONNECTED') {
         summary.simsSkippedOffline += 1;
-        console.warn(`[FleetReconciler] Skipping offline SIM ${session.simId} (${session.status})`);
+        console.warn(`[FleetReconciler] Skipping offline line ${session.phoneDigits} (${session.status})`);
         continue;
       }
 
       summary.simsScanned += 1;
-      summary.perSimCounts[session.simId] = { ICE_COLD: 0, COLD: 0, WARM: 0, HOT: 0 };
+      summary.perSimCounts[session.phoneDigits] = { ICE_COLD: 0, COLD: 0, WARM: 0, HOT: 0 };
 
       const chats = await session.fetchChats();
       for (const chat of chats) {
@@ -106,7 +107,7 @@ export class FleetLeadReconcilerService {
         const tierLockedByHuman = breakdown.tierLockedByHuman === true;
 
         const result = classifyLeadTemperature(chat.messages, currentTier, tierLockedByHuman);
-        summary.perSimCounts[session.simId][result.nextTier] += 1;
+        summary.perSimCounts[session.phoneDigits][result.nextTier] += 1;
 
         if (result.nextTier !== currentTier) {
           if (result.nextTier === 'COLD') summary.promotedToCold += 1;
@@ -127,9 +128,11 @@ export class FleetLeadReconcilerService {
                 roles: nextRoles,
                 scoreBreakdown: {
                   ...breakdown,
-                  originSimId: breakdown.originSimId ?? session.simId,
-                  activeOwnerSimId:
-                    result.nextTier === 'HOT' ? MASTER_SIM_ID : (breakdown.activeOwnerSimId ?? session.simId),
+                  originPhoneDigits: breakdown.originPhoneDigits ?? session.phoneDigits,
+                  activeOwnerPhoneDigits:
+                    result.nextTier === 'HOT'
+                      ? FLEET_MASTER_PHONE_DIGITS
+                      : (breakdown.activeOwnerPhoneDigits ?? session.phoneDigits),
                   triggers: result.triggers,
                   confidence: result.confidence,
                   lastReconciledAt: new Date().toISOString(),
@@ -141,7 +144,7 @@ export class FleetLeadReconcilerService {
           if (result.nextTier === 'HOT') {
             await leadEscalationService.escalateToMaster(
               lead.id,
-              session.simId,
+              session.phoneDigits,
               result.triggers.join(',') || 'HOT_INTENT',
               { dryRun },
             );
@@ -154,7 +157,7 @@ export class FleetLeadReconcilerService {
               };
               socketSrv?.io?.to('crm').emit('fleet:lead:promoted', {
                 leadId: lead.id,
-                simId: session.simId,
+                phoneDigits: session.phoneDigits,
                 previousTier: currentTier,
                 nextTier: result.nextTier,
                 escalatedToMaster: result.nextTier === 'HOT',
@@ -166,7 +169,7 @@ export class FleetLeadReconcilerService {
           }
 
           console.info(
-            `[FleetReconciler] ${dryRun ? '[DRY-RUN] ' : ''}${maskPhoneForLog(canonicalPhone)} ${currentTier} -> ${result.nextTier} (${session.simId})`,
+            `[FleetReconciler] ${dryRun ? '[DRY-RUN] ' : ''}${maskPhoneForLog(canonicalPhone)} ${currentTier} -> ${result.nextTier} (${session.phoneDigits})`,
           );
         }
       }
@@ -200,7 +203,7 @@ export function buildLiveFleetSessions(): FleetSimSession[] {
         : 'DISCONNECTED';
 
     return {
-      simId: account.id,
+      phoneDigits: account.digits || account.id,
       status,
       fetchChats: async (): Promise<FleetChatSnapshot[]> => {
         if (!account.isConnected) return [];
@@ -227,7 +230,7 @@ export function buildLiveFleetSessions(): FleetSimSession[] {
           if (!chatId || chatId.endsWith('@g.us') || chatId === 'status@broadcast') continue;
           const rawMsgs = chat.fetchMessages ? await chat.fetchMessages({ limit: 25 }) : [];
           snapshots.push({
-            simId: account.id,
+            phoneDigits: account.digits || account.id,
             chatId,
             messages: rawMsgs.map((m) => ({
               fromMe: Boolean(m.fromMe),

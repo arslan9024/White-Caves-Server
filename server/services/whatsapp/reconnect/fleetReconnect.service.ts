@@ -5,45 +5,45 @@ const log = createLogger('FleetReconnect');
 
 export interface ReconcileResult {
   ok: boolean;
-  simId: string;
+  phoneDigits: string;
   skippedReason?: string;
   errorCode?: BootErrorCode;
 }
 
 /**
  * Reconnect orchestrator guarding reconcileState against activeLocks
- * and recovering secondary SIMs that failed initial boot.
+ * and recovering secondary lines that failed initial boot.
  */
 export class FleetReconnectService {
   private readonly activeLocks = new Set<string>();
 
-  public hasActiveLock(simId: string): boolean {
-    return this.activeLocks.has(simId);
+  public hasActiveLock(phoneDigits: string): boolean {
+    return this.activeLocks.has(phoneDigits);
   }
 
   public async reconcileState(
-    simId: string,
+    phoneDigits: string,
     wasBootFailure: boolean,
     reconnectFn: () => Promise<void>
   ): Promise<ReconcileResult> {
-    if (this.activeLocks.has(simId)) {
-      return { ok: false, simId, skippedReason: 'ACTIVE_LOCK' };
+    if (this.activeLocks.has(phoneDigits)) {
+      return { ok: false, phoneDigits, skippedReason: 'ACTIVE_LOCK' };
     }
 
-    this.activeLocks.add(simId);
+    this.activeLocks.add(phoneDigits);
     try {
       if (wasBootFailure) {
-        log.info(`Recovering secondary SIM ${simId} after initial boot failure`);
+        log.info(`Recovering secondary line ${phoneDigits} after initial boot failure`);
       }
       await reconnectFn();
-      return { ok: true, simId };
+      return { ok: true, phoneDigits };
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       const errorCode = classifyBootErrorCode(msg);
-      log.error(`reconcileState failed for ${simId} [${errorCode}]: ${msg}`);
-      return { ok: false, simId, errorCode };
+      log.error(`reconcileState failed for ${phoneDigits} [${errorCode}]: ${msg}`);
+      return { ok: false, phoneDigits, errorCode };
     } finally {
-      this.activeLocks.delete(simId);
+      this.activeLocks.delete(phoneDigits);
     }
   }
 }

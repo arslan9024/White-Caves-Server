@@ -15,7 +15,7 @@ export type SimAccountTier = 'MASTER' | 'PROBATION' | 'HUNTER';
 export type OutreachTrafficType = 'COLD_CAMPAIGN' | 'WARM_REPLY' | 'HOT_CLOSING' | 'MANUAL';
 
 export interface SimPacingState {
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly phoneNumber?: string;
   readonly tier: SimAccountTier;
   readonly probationDay?: number;
@@ -65,7 +65,12 @@ export const NIGHT_QUIET_END_HOUR = 9; // 09:00 Asia/Dubai
  * Masks a phone number per AEG-043-P (e.g. +97150***0056).
  */
 export function maskPhoneNumber(phone?: string): string {
-  return phone ? phone.trim() : '';
+  if (!phone) return '';
+  const trimmed = phone.trim();
+  const digits = trimmed.replace(/\D/g, '');
+  if (digits.length < 7) return '***';
+  const prefix = trimmed.startsWith('+') ? '+' : '';
+  return `${prefix}${digits.slice(0, 5)}***${digits.slice(-4)}`;
 }
 
 /**

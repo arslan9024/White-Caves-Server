@@ -33,7 +33,7 @@ export interface DrainableBrowserClient {
 }
 
 export interface BootLaunchResult<T = unknown> {
-  readonly simId: string;
+  readonly phoneDigits: string;
   readonly ok: boolean;
   readonly value?: T;
   readonly error?: string;
@@ -43,7 +43,7 @@ export interface BootLaunchResult<T = unknown> {
 export class FleetBootSemaphoreService {
   private readonly maxConcurrent = 1;
   private activeCount = 0;
-  private readonly authExpiredSims = new Set<string>();
+  private readonly authExpiredPhones = new Set<string>();
   private readonly activeClients = new Map<string, DrainableBrowserClient>();
   private readonly waiters: Array<() => void> = [];
   private drainRegistered = false;
@@ -60,39 +60,39 @@ export class FleetBootSemaphoreService {
     return FLEET_CHROMIUM_ARGS;
   }
 
-  public markAuthExpired(simId: string): void {
-    this.authExpiredSims.add(simId);
+  public markAuthExpired(phoneDigits: string): void {
+    this.authExpiredPhones.add(phoneDigits);
   }
 
-  public clearAuthExpired(simId: string): void {
-    this.authExpiredSims.delete(simId);
+  public clearAuthExpired(phoneDigits: string): void {
+    this.authExpiredPhones.delete(phoneDigits);
   }
 
-  public isCircuitBroken(simId: string): boolean {
-    return this.authExpiredSims.has(simId);
+  public isCircuitBroken(phoneDigits: string): boolean {
+    return this.authExpiredPhones.has(phoneDigits);
   }
 
-  public registerClient(simId: string, client: DrainableBrowserClient): void {
-    this.activeClients.set(simId, client);
+  public registerClient(phoneDigits: string, client: DrainableBrowserClient): void {
+    this.activeClients.set(phoneDigits, client);
   }
 
-  public unregisterClient(simId: string): void {
-    this.activeClients.delete(simId);
+  public unregisterClient(phoneDigits: string): void {
+    this.activeClients.delete(phoneDigits);
   }
 
   public async acquireAndLaunch<T>(
-    simId: string,
+    phoneDigits: string,
     launcher: () => Promise<T>,
     timeoutMs = BOOT_LAUNCH_TIMEOUT_MS,
   ): Promise<BootLaunchResult<T>> {
     if (this.isDraining) {
-      return { simId, ok: false, error: 'FLEET_DRAINING' };
+      return { phoneDigits, ok: false, error: 'FLEET_DRAINING' };
     }
-    if (this.authExpiredSims.has(simId)) {
-      return { simId, ok: false, error: 'AUTH_EXPIRED', circuitBroken: true };
+    if (this.authExpiredPhones.has(phoneDigits)) {
+      return { phoneDigits, ok: false, error: 'AUTH_EXPIRED', circuitBroken: true };
     }
 
-    const { canonicalSimKey, canonicalFolderName } = resolveCanonicalIdentity(simId);
+    const { canonicalSimKey, canonicalFolderName } = resolveCanonicalIdentity(phoneDigits);
     return activeClientRegistry.coalesceBoot(canonicalSimKey, async () => {
       if (this.activeCount >= this.maxConcurrent) {
         await new Promise<void>((resolve) => {
@@ -100,7 +100,7 @@ export class FleetBootSemaphoreService {
         });
       }
       if (this.isDraining) {
-        return { simId: canonicalSimKey, ok: false, error: 'FLEET_DRAINING' };
+        return { phoneDigits: canonicalSimKey, ok: false, error: 'FLEET_DRAINING' };
       }
 
       this.activeCount += 1;
@@ -113,20 +113,20 @@ export class FleetBootSemaphoreService {
             timer = setTimeout(() => reject(new Error(`BOOT_TIMEOUT_${timeoutMs}ms`)), timeoutMs);
           }),
         ]);
-        return { simId: canonicalSimKey, ok: true, value };
+        return { phoneDigits: canonicalSimKey, ok: true, value };
       } catch (err: unknown) {
         const message = err instanceof Error ? err.message : String(err);
         if (message.includes('AUTH_EXPIRED')) {
-          this.authExpiredSims.add(canonicalSimKey);
+          this.authExpiredPhones.add(canonicalSimKey);
         }
         if (/BOOT_TIMEOUT_|browser is already running|BROWSER_LOCK_CONTENTION/i.test(message)) {
           await windowsChromeReaper.reapAndUnlock(canonicalFolderName);
           if (message.startsWith('BOOT_TIMEOUT_')) {
-            return { simId: canonicalSimKey, ok: false, error: message };
+            return { phoneDigits: canonicalSimKey, ok: false, error: message };
           }
-          return { simId: canonicalSimKey, ok: false, error: 'BROWSER_LOCK_CONTENTION' };
+          return { phoneDigits: canonicalSimKey, ok: false, error: 'BROWSER_LOCK_CONTENTION' };
         }
-        return { simId: canonicalSimKey, ok: false, error: message };
+        return { phoneDigits: canonicalSimKey, ok: false, error: message };
       } finally {
         if (timer) clearTimeout(timer);
         this.activeCount = Math.max(0, this.activeCount - 1);
@@ -147,7 +147,7 @@ export class FleetBootSemaphoreService {
     for (let i = 0; i < ordered.length; i++) {
       if (this.isDraining) break;
       const candidate = ordered[i];
-      const res = await this.acquireAndLaunch(candidate.simId, () => launcher(candidate));
+      const res = await this.acquireAndLaunch(candidate.phoneDigits, () => launcher(candidate));
       results.push(res);
 
       if (i < ordered.length - 1 && !this.isDraining) {
@@ -165,14 +165,14 @@ export class FleetBootSemaphoreService {
       if (waiter) waiter();
     }
     let closed = 0;
-    for (const [simId, client] of this.activeClients.entries()) {
+    for (const [phoneDigits, client] of this.activeClients.entries()) {
       try {
         await client.destroy();
         closed += 1;
       } catch {
         // Best-effort drain on shutdown
       } finally {
-        this.activeClients.delete(simId);
+        this.activeClients.delete(phoneDigits);
       }
     }
     return closed;

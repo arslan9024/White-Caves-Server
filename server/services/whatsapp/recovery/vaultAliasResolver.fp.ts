@@ -1,14 +1,18 @@
 /**
- * vaultAliasResolver.fp.ts — Universal fail-closed alias resolver mapping any SIM identifier
- * (simId, sessionId, phoneE164, maskedMsisdn) to its canonical backup directory key.
+ * vaultAliasResolver.fp.ts — Universal fail-closed alias resolver mapping any canonical
+ * phoneDigits identifier (phoneDigits, sessionId, phoneE164, maskedMsisdn, or `'master'`)
+ * to its canonical backup directory/archive key strictly by `phoneDigits`.
  * AEG-042 (<350 lines, pure FP) | AEG-043-P (never logs raw MSISDNs)
  */
+
+import { FLEET_MASTER_PHONE_DIGITS } from '../fleet.constants.js';
+import { isMasterAlias } from '../sessionIdCodec.fp.js';
 
 const SESSION_PREFIX = 'session-';
 const SUFFIX_LEN = 4;
 
 export interface VaultAliasInput {
-  simId: string;
+  phoneDigits?: string | null;
   sessionId?: string | null;
   phoneE164?: string | null;
   maskedMsisdn?: string | null;
@@ -27,8 +31,16 @@ const stripPrefix = (value: string): string => {
   return norm.startsWith(SESSION_PREFIX) ? norm.slice(SESSION_PREFIX.length) : norm;
 };
 
-const extractDigits = (value?: string | null): string =>
-  value ? value.replace(/\D/g, '') : '';
+const stripArchiveExt = (value: string): string =>
+  value.replace(/\.(?:tar\.gz(?:\.sha256)?|sha256)$/i, '');
+
+const extractDigits = (value?: string | null): string => {
+  if (!value) return '';
+  if (isMasterAlias(value, FLEET_MASTER_PHONE_DIGITS)) {
+    return FLEET_MASTER_PHONE_DIGITS;
+  }
+  return value.replace(/\D/g, '');
+};
 
 const extractSuffix = (value?: string | null): string => {
   const digits = extractDigits(value);
@@ -45,35 +57,44 @@ export const resolveVaultKeyForSim = (input: VaultAliasInput): VaultAliasResolut
   for (const key of available) {
     byNormalized.set(normalize(key), key);
     byNormalized.set(stripPrefix(key), key);
+    byNormalized.set(stripPrefix(stripArchiveExt(key)), key);
   }
 
-  // 1. Exact match on simId or sessionId (with or without session- prefix)
-  for (const candidate of [input.simId, input.sessionId]) {
+  // 1. Exact match on phoneDigits, sessionId, or master alias (mapped to FLEET_MASTER_PHONE_DIGITS)
+  for (const candidate of [input.phoneDigits, input.sessionId]) {
     if (!candidate) continue;
-    const hit = byNormalized.get(normalize(candidate)) ?? byNormalized.get(stripPrefix(candidate));
+    const canonical = isMasterAlias(candidate, FLEET_MASTER_PHONE_DIGITS)
+      ? FLEET_MASTER_PHONE_DIGITS
+      : candidate;
+    const hit =
+      byNormalized.get(normalize(canonical)) ??
+      byNormalized.get(stripPrefix(canonical)) ??
+      byNormalized.get(stripPrefix(stripArchiveExt(canonical)));
     if (hit) {
       return { resolvedKey: hit, strategy: 'EXACT' };
     }
   }
 
-  // 2. Exact digits match on phoneE164
-  const phoneDigits = extractDigits(input.phoneE164);
-  if (phoneDigits.length >= SUFFIX_LEN) {
-    const hit = available.find((key) => extractDigits(key) === phoneDigits);
-    if (hit) {
-      return { resolvedKey: hit, strategy: 'DIGITS' };
+  // 2. Exact digits match on phoneDigits / phoneE164 / sessionId
+  for (const candidate of [input.phoneDigits, input.phoneE164, input.sessionId]) {
+    const digits = extractDigits(candidate);
+    if (digits.length >= 7) {
+      const hit = available.find((key) => extractDigits(stripArchiveExt(key)) === digits);
+      if (hit) {
+        return { resolvedKey: hit, strategy: 'DIGITS' };
+      }
     }
   }
 
   // 3. Unique 4-digit suffix match (fail-closed if more than 1 backup matches)
   const suffixes = new Set<string>(
-    [input.phoneE164, input.maskedMsisdn, input.simId, input.sessionId]
+    [input.phoneE164, input.maskedMsisdn, input.phoneDigits, input.sessionId]
       .map(extractSuffix)
       .filter((s) => s.length === SUFFIX_LEN),
   );
 
   for (const suffix of suffixes) {
-    const matches = available.filter((key) => extractSuffix(key) === suffix);
+    const matches = available.filter((key) => extractSuffix(stripArchiveExt(key)) === suffix);
     if (matches.length === 1) {
       return { resolvedKey: matches[0], strategy: 'UNIQUE_SUFFIX' };
     }

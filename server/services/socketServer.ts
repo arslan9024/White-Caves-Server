@@ -144,7 +144,7 @@ export class SocketServer {
         for (const entry of whatsappPairingService.getReplayCache()) {
           if (entry.qr) {
             socket.emit('linda:qr', {
-              simId: entry.simId,
+              phoneDigits: entry.phoneDigits,
               phone: entry.phone,
               qr: entry.qr,
               expiresInSeconds: 20,
@@ -152,7 +152,7 @@ export class SocketServer {
           }
           if (entry.pairingCode) {
             socket.emit('linda:pairing-code', {
-              simId: entry.simId,
+              phoneDigits: entry.phoneDigits,
               phone: entry.phone,
               pairingCode: entry.pairingCode,
             });

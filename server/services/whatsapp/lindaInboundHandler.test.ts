@@ -29,7 +29,7 @@ vi.mock('../nina/dh2InboundReplyClassifier.js', () => ({
 
 describe('lindaInboundHandler & PreConversationGates', () => {
   const mockAccount = {
-    id: 'sim-hunter-1',
+    id: '971505110636',
     displayName: 'Hunter SIM 1',
     phoneNumber: '+971509998877',
     role: 'HUNTER',

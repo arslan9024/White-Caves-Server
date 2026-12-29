@@ -2,11 +2,12 @@
  * fleetDeduplicator.fp.ts — Pure Functional E.164 Deduplication (AEG-042 / AEG-046)
  *
  * Normalizes phone numbers to canonical E.164 (+971...) and deduplicates
- * WhatsApp fleet SIM records, preferring READY/CONNECTED entries over stale ones.
+ * WhatsApp fleet SIM records by full canonical digits (zero last-4 collisions),
+ * preferring READY/CONNECTED entries over stale ones.
  */
 
 export interface DeduplicatableFleetSim {
-  simId?: string;
+  phoneDigits?: string;
   maskedPhone?: string;
   phoneE164?: string;
   phoneNumber?: string;
@@ -47,10 +48,10 @@ export function deduplicateFleetSims<T extends DeduplicatableFleetSim>(
   const byKey = new Map<string, T>();
 
   for (const sim of sims) {
-    const rawKey = sim.phoneE164 || sim.phoneNumber || sim.phone || sim.maskedPhone || sim.simId || '';
+    const rawKey = sim.phoneE164 || sim.phoneNumber || sim.phone || sim.phoneDigits || sim.maskedPhone || '';
     const canonical = normalizePhoneToE164(rawKey);
     const digitsOnly = canonical.replace(/\D/g, '');
-    const key = digitsOnly.length >= 4 ? `***${digitsOnly.slice(-4)}` : canonical;
+    const key = digitsOnly || canonical;
     if (!key) continue;
 
     const existing = byKey.get(key);

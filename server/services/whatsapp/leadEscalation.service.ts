@@ -5,14 +5,15 @@
 
 import { db as prisma } from '../../db';
 import { maskPhoneForLog } from '../ai/phoneNormalizer.fp';
+import { FLEET_MASTER_PHONE_DIGITS } from './fleet.constants';
 
-export const MASTER_SIM_ID = 'SIM_1_MASTER';
+export const MASTER_PHONE_DIGITS = FLEET_MASTER_PHONE_DIGITS;
 export const MASTER_SIM_PHONE = '+971505760056';
 
 export interface EscalationResult {
   leadId: string;
-  fromSimId: string;
-  toSimId: string;
+  fromPhoneDigits: string;
+  toPhoneDigits: string;
   escalated: boolean;
   reason: string;
 }
@@ -20,11 +21,11 @@ export interface EscalationResult {
 export class LeadEscalationService {
   /**
    * Escalates a HOT or DEAL lead to the Primary Master Account (+971505760056),
-   * preserving originSimId for attribution and muting secondary outreach SIMs.
+   * preserving originPhoneDigits for attribution and muting secondary outreach SIMs.
    */
   async escalateToMaster(
     leadId: string,
-    fromSimId: string,
+    fromPhoneDigits: string,
     triggerReason: string,
     options: { dryRun?: boolean; isDeal?: boolean } = {},
   ): Promise<EscalationResult> {
@@ -37,19 +38,19 @@ export class LeadEscalationService {
     if (!lead) {
       return {
         leadId,
-        fromSimId,
-        toSimId: MASTER_SIM_ID,
+        fromPhoneDigits,
+        toPhoneDigits: MASTER_PHONE_DIGITS,
         escalated: false,
         reason: 'LEAD_NOT_FOUND',
       };
     }
 
     const breakdown = (lead.scoreBreakdown as Record<string, unknown> | null) ?? {};
-    if (breakdown.activeOwnerSimId === MASTER_SIM_ID && breakdown.isDealLocked === true) {
+    if (breakdown.activeOwnerPhoneDigits === MASTER_PHONE_DIGITS && breakdown.isDealLocked === true) {
       return {
         leadId,
-        fromSimId,
-        toSimId: MASTER_SIM_ID,
+        fromPhoneDigits,
+        toPhoneDigits: MASTER_PHONE_DIGITS,
         escalated: false,
         reason: 'ALREADY_LOCKED_TO_MASTER',
       };
@@ -66,8 +67,8 @@ export class LeadEscalationService {
           tags: updatedTags,
           scoreBreakdown: {
             ...breakdown,
-            originSimId: breakdown.originSimId ?? fromSimId,
-            activeOwnerSimId: MASTER_SIM_ID,
+            originPhoneDigits: breakdown.originPhoneDigits ?? fromPhoneDigits,
+            activeOwnerPhoneDigits: MASTER_PHONE_DIGITS,
             masterPhone: MASTER_SIM_PHONE,
             isDealLocked: options.isDeal ?? false,
             escalatedAt: new Date().toISOString(),
@@ -78,13 +79,13 @@ export class LeadEscalationService {
     }
 
     console.info(
-      `[LeadEscalation] ${dryRun ? '[DRY-RUN] ' : ''}Escalated ${maskPhoneForLog(lead.phone)} from ${fromSimId} -> ${MASTER_SIM_ID} (${triggerReason})`,
+      `[LeadEscalation] ${dryRun ? '[DRY-RUN] ' : ''}Escalated ${maskPhoneForLog(lead.phone)} from ${fromPhoneDigits} -> ${MASTER_PHONE_DIGITS} (${triggerReason})`,
     );
 
     return {
       leadId,
-      fromSimId,
-      toSimId: MASTER_SIM_ID,
+      fromPhoneDigits,
+      toPhoneDigits: MASTER_PHONE_DIGITS,
       escalated: true,
       reason: triggerReason,
     };

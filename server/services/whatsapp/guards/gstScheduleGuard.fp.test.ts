@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { FLEET_MASTER_PHONE_DIGITS } from '../fleet.constants.js';
 import {
   applyJitter20Percent,
   evaluateAlternatingHourShift,
+  evaluateAlternatingHourShiftByPhone,
   evaluateGstScheduleGuard,
   getGstHour,
 } from './gstScheduleGuard.fp.js';
@@ -22,6 +24,27 @@ describe('gstScheduleGuard.fp', () => {
     expect(evaluateAlternatingHourShift(2, 14)).toBe(true);
     expect(evaluateAlternatingHourShift(2, 15)).toBe(false);
     expect(evaluateAlternatingHourShift(1, 15)).toBe(true);
+  });
+
+  it('does not treat first secondary SIM as Master when Master is absent from orderedAccounts', () => {
+    const withMaster = [
+      { phoneDigits: FLEET_MASTER_PHONE_DIGITS },
+      { phoneDigits: '971505110636' },
+      { phoneDigits: '971563616136' },
+    ];
+    expect(evaluateAlternatingHourShiftByPhone(withMaster, FLEET_MASTER_PHONE_DIGITS, 14)).toBe(true);
+    expect(evaluateAlternatingHourShiftByPhone(withMaster, '971505110636', 14)).toBe(false);
+    expect(evaluateAlternatingHourShiftByPhone(withMaster, '971505110636', 15)).toBe(true);
+    expect(evaluateAlternatingHourShiftByPhone(withMaster, '971563616136', 14)).toBe(true);
+
+    const withoutMaster = [
+      { phoneDigits: '971505110636' },
+      { phoneDigits: '971563616136' },
+    ];
+    expect(evaluateAlternatingHourShiftByPhone(withoutMaster, '971505110636', 14)).toBe(false);
+    expect(evaluateAlternatingHourShiftByPhone(withoutMaster, '971505110636', 15)).toBe(true);
+    expect(evaluateAlternatingHourShiftByPhone(withoutMaster, '971563616136', 14)).toBe(true);
+    expect(evaluateAlternatingHourShiftByPhone(withoutMaster, '971589969886', 14)).toBe(false);
   });
 
   it('applies ±20% jitter', () => {

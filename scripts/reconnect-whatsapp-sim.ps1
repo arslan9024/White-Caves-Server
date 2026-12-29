@@ -4,11 +4,11 @@
   Reads server port dynamically from ports.manifest.json (zero hardcoded ports).
   Supports double-submit CSRF + Bearer JWT via -AuthToken, $env:AEGIS_AUTH_TOKEN, or -Email/-Password.
 .EXAMPLE
-  .\scripts\reconnect-whatsapp-sim.ps1 -SimId 971505760056 -Email "admin@whitecaves.ae" -Password "<pass>"
-  .\scripts\reconnect-whatsapp-sim.ps1 -SimId 971505760056 -AuthToken "<jwt>"
+  .\scripts\reconnect-whatsapp-sim.ps1 -PhoneDigits 971505760056 -Email "admin@whitecaves.ae" -Password "<pass>"
+  .\scripts\reconnect-whatsapp-sim.ps1 -PhoneDigits 971505760056 -AuthToken "<jwt>"
 #>
 param(
-  [string]$SimId = "971505760056",
+  [string]$PhoneDigits = "971505760056",
   [switch]$ForceNewPairing,
   [string]$AuthToken = $env:AEGIS_AUTH_TOKEN,
   [string]$Email = $env:AEGIS_ADMIN_EMAIL,
@@ -64,9 +64,9 @@ if (-not $AuthToken) {
   exit 1
 }
 
-$digits = ($SimId -replace '\D', '')
+$digits = ($PhoneDigits -replace '\D', '')
 $masked = if ($digits.Length -ge 4) { "***$($digits.Substring($digits.Length - 4))" } else { "***INVALID" }
-$uri = "$baseUri/api/whatsapp/fleet/$SimId/reconnect"
+$uri = "$baseUri/api/whatsapp/fleet/$digits/reconnect"
 $body = @{ forceNewPairing = [bool]$ForceNewPairing } | ConvertTo-Json -Compress
 $headers = @{
   "Content-Type"  = "application/json"

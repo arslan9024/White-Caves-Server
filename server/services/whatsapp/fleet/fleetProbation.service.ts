@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { getSocketServer } from '../../socketServer.js';
 import { logger } from '../../../utils/logger.js';
+import { normalizePhoneDigits } from './fleetCanonicalIndex.fp.js';
 import { maskPhoneLast4 } from './fleetTelemetryPayload.fp.js';
 import {
   computeDynamicQuotaSpreadMs,
@@ -20,7 +21,8 @@ import {
 } from './fleetPacingProbation.fp.js';
 
 export interface MaskedProbationTransitionEvent {
-  readonly simId: string;
+  readonly phoneDigits: string;
+  readonly maskedPhone: string;
   readonly fromMode: PacingMode;
   readonly toMode: PacingMode;
   readonly dailyLimit: 40 | 20 | 0;
@@ -100,13 +102,13 @@ class FleetProbationService {
     }
   }
 
-  private normalizeKey(simId: string): string {
-    return simId.replace(/\D/g, '') || simId;
+  private normalizeKey(phoneOrIdentifier: string): string {
+    return normalizePhoneDigits(phoneOrIdentifier) ?? (phoneOrIdentifier.replace(/\D/g, '') || phoneOrIdentifier);
   }
 
-  public getSimState(simId: string, defaultMode: PacingMode = 'STANDARD'): SimProbationState {
+  public getSimState(phoneOrIdentifier: string, defaultMode: PacingMode = 'STANDARD'): SimProbationState {
     this.ensureLoaded();
-    const key = this.normalizeKey(simId);
+    const key = this.normalizeKey(phoneOrIdentifier);
     const existing = this.states.get(key);
     if (existing) return existing;
 
@@ -122,9 +124,9 @@ class FleetProbationService {
     return initial;
   }
 
-  public recordEvent(simId: string, event: ProbationEvent): SimProbationState {
-    const key = this.normalizeKey(simId);
-    const current = this.getSimState(simId);
+  public recordEvent(phoneOrIdentifier: string, event: ProbationEvent): SimProbationState {
+    const key = this.normalizeKey(phoneOrIdentifier);
+    const current = this.getSimState(phoneOrIdentifier);
     const result = evaluateProbationTransition(current, event);
     let nextState = result.nextState;
 
@@ -147,9 +149,10 @@ class FleetProbationService {
     this.persistToDisk();
 
     if (result.transitioned) {
-      const maskedSim = maskPhoneLast4(simId);
+      const maskedPhone = maskPhoneLast4(key);
       const payload: MaskedProbationTransitionEvent = {
-        simId: maskedSim,
+        phoneDigits: key,
+        maskedPhone,
         fromMode: result.fromMode,
         toMode: result.toMode,
         dailyLimit: nextState.dailyLimit,
@@ -158,7 +161,7 @@ class FleetProbationService {
         timestamp: new Date().toISOString(),
       };
       logger.info(
-        `[FleetProbation] ${maskedSim} transitioned ${result.fromMode} -> ${result.toMode} (dailyLimit=${nextState.dailyLimit})`
+        `[FleetProbation] ${maskedPhone} transitioned ${result.fromMode} -> ${result.toMode} (dailyLimit=${nextState.dailyLimit})`,
       );
       try {
         const sock = getSocketServer() as unknown as {

@@ -22,8 +22,7 @@ const execFileAsync = promisify(execFile);
 const log = createLogger('SessionVault');
 
 export interface AtomicSnapshotInput {
-  simId: string;
-  simIndex: number;
+  phoneDigits: string;
   activeDir: string;
   archivePath: string;
   e164Digits?: string | null;
@@ -113,8 +112,8 @@ export class UnifiedSessionVaultService {
     await fs.promises.writeFile(sha256Path, `${sha256}\n`, 'utf-8');
 
     const meta = buildSnapshotSidecarMeta({
-      simIndex: input.simIndex,
-      e164Digits: input.e164Digits,
+      phoneDigits: input.phoneDigits,
+      e164Digits: input.e164Digits ?? input.phoneDigits,
       waVersion: input.waVersion,
       sha256,
     });
@@ -122,14 +121,14 @@ export class UnifiedSessionVaultService {
     await fs.promises.writeFile(metaPath, JSON.stringify(meta, null, 2), 'utf-8');
 
     try {
-      await fleetRolePolicyService.updateSnapshotDigest(input.simIndex, sha256);
+      await fleetRolePolicyService.updateSnapshotDigest(input.phoneDigits, sha256);
     } catch (err) {
       log.error(
-        `[${maskE164Digits(input.e164Digits)}] updateSnapshotDigest failed: ${err instanceof Error ? err.message : String(err)}`
+        `[${maskE164Digits(input.e164Digits ?? input.phoneDigits)}] updateSnapshotDigest failed: ${err instanceof Error ? err.message : String(err)}`
       );
     }
 
-    log.info(`Created atomic snapshot for sim-${input.simIndex} (${maskE164Digits(input.e164Digits)})`);
+    log.info(`Created atomic snapshot (${maskE164Digits(input.e164Digits ?? input.phoneDigits)})`);
     return { archivePath: input.archivePath, sha256Path, metaPath, sha256, meta };
   }
 

@@ -13,8 +13,8 @@ export interface LockCleanResult {
   errors: string[];
 }
 
-export function buildSessionDirPath(authRoot: string, simId: string): string {
-  const safeId = simId.replace(/[^a-zA-Z0-9_-]/g, '').replace(/^session-/, '');
+export function buildSessionDirPath(authRoot: string, phoneDigitsOrSession: string): string {
+  const safeId = phoneDigitsOrSession.replace(/[^a-zA-Z0-9_-]/g, '').replace(/^session-/, '');
   return path.join(authRoot, `session-${safeId}`);
 }
 
