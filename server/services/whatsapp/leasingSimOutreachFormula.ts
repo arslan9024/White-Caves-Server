@@ -14,7 +14,11 @@
 
 import { assertTaskClearance, type OrgJobRole } from '../rbac/leasingRoleClearanceMatrix.js';
 import { SOVEREIGN_MASTER_PHONE_E164 } from './fleet/fleetRoles.constants.js';
-import { FLEET_MASTER_DISK_SESSION_ID, FLEET_MASTER_PHONE_DIGITS } from './fleet.constants.js';
+import {
+  CANONICAL_HUNTER_PHONE_DIGITS,
+  FLEET_MASTER_DISK_SESSION_ID,
+  FLEET_MASTER_PHONE_DIGITS,
+} from './fleet.constants.js';
 
 export type SimTier = 'PRIMARY_MASTER_CLOSER' | 'HUNTER_OUTREACH';
 
@@ -39,7 +43,7 @@ export interface SimLinePolicyRecord {
 
 export const PRIMARY_MASTER_PHONE = SOVEREIGN_MASTER_PHONE_E164;
 
-export const CANONICAL_10_SIM_FLEET: SimLinePolicyRecord[] = [
+export const CANONICAL_5_SIM_FLEET: SimLinePolicyRecord[] = [
   {
     id: FLEET_MASTER_PHONE_DIGITS,
     phoneNumber: PRIMARY_MASTER_PHONE,
@@ -56,20 +60,10 @@ export const CANONICAL_10_SIM_FLEET: SimLinePolicyRecord[] = [
       'TENANCY_LIFECYCLE_CARE_NOTIFICATION',
     ],
   },
-  ...[
-    '+971503869886',
-    '+971503869887',
-    '+971503869888',
-    '+971503869889',
-    '+971503869890',
-    '+971503869891',
-    '+971503869892',
-    '+971503869893',
-    '+971503869894',
-  ].map((phone, idx) => ({
-    id: phone.replace(/\D/g, ''),
-    phoneNumber: phone,
-    sessionId: `linda-hunter-${idx + 1}`,
+  ...CANONICAL_HUNTER_PHONE_DIGITS.map((digits, idx) => ({
+    id: digits,
+    phoneNumber: `+${digits}`,
+    sessionId: `session-${digits}`,
     displayName: `Hunter Outreach SIM ${idx + 1}`,
     tier: 'HUNTER_OUTREACH' as SimTier,
     assignedUserId: `la-05-2-${String(idx + 1).padStart(2, '0')}`,
@@ -79,6 +73,9 @@ export const CANONICAL_10_SIM_FLEET: SimLinePolicyRecord[] = [
     allowedMissions: ['MISSION_1_LANDLORD_AVAILABILITY_OUTREACH'] as WhatsAppMessageMission[],
   })),
 ];
+
+/** @deprecated Use CANONICAL_5_SIM_FLEET. Kept for backwards compatibility. */
+export const CANONICAL_10_SIM_FLEET = CANONICAL_5_SIM_FLEET;
 
 const registeredAgentSims: SimLinePolicyRecord[] = [];
 

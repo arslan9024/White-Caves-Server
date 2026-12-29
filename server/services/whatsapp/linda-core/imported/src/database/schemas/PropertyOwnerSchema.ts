@@ -509,9 +509,9 @@ propertyOwnerSchema.statics.getStatistics = function() {
     this.countDocuments({ status: 'active' }),
     this.countDocuments({ verified: true }),
     this.countDocuments(),
-    this.find({ status: 'active' }).select('linkedPropertyIds').lean()
-  ]).then(([active, verified, total, ownersWithProps]: any) => {
-    const totalProperties = ownersWithProps.reduce((sum: any, owner: any) => sum + (owner.linkedPropertyIds?.length || 0), 0);
+    this.find({ status: 'active' }).select('linkedPropertyIds').lean() as Promise<Array<{ linkedPropertyIds?: unknown[] }>>
+  ]).then(([active, verified, total, ownersWithProps]: [number, number, number, Array<{ linkedPropertyIds?: unknown[] }>]) => {
+    const totalProperties = ownersWithProps.reduce((sum: number, owner) => sum + (owner.linkedPropertyIds?.length || 0), 0);
     return {
       totalOwners: total,
       activeOwners: active,

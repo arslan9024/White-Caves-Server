@@ -243,7 +243,7 @@ class DashboardDataService {
    */
   static async getRecentActivity(limit = 20) {
     try {
-      const logs = await PropertyOwnerAuditLog
+      const logs: Array<{ createdAt?: Date; user?: string; action?: string; entityType?: string; entityId?: string; fieldChanges?: unknown[]; verificationStatus?: string }> = await PropertyOwnerAuditLog
         .find()
         .sort({ createdAt: -1 })
         .limit(limit)
@@ -275,7 +275,7 @@ class DashboardDataService {
    */
   static async getDataQualityScore() {
     try {
-      const owners = await PropertyOwner.find().lean().exec();
+      const owners: Array<{ email?: string; primaryPhone?: string; verified?: boolean; address?: unknown }> = await PropertyOwner.find().lean().exec();
       
       let qualityScore = 100;
       const issues: any[] = [];
@@ -334,15 +334,15 @@ class DashboardDataService {
    */
   static async getOwnerPortfolio(ownerId: any) {
     try {
-      const owner = await PropertyOwner.findOne({ ownerId }).lean().exec();
+      const owner: { _id: unknown; ownerId: string; firstName?: string; lastName?: string; email?: string; primaryPhone?: string; verified?: boolean; linkedContactIds?: unknown[] } | null = await PropertyOwner.findOne({ ownerId }).lean().exec();
       if (!owner) return { error: 'Owner not found' };
 
-      const properties = await PropertyOwnerProperties
+      const properties: Array<Record<string, unknown>> = await PropertyOwnerProperties
         .find({ ownerId: owner._id })
         .lean()
         .exec();
 
-      const contacts = await PropertyContact
+      const contacts: Array<Record<string, unknown>> = await PropertyContact
         .find({ _id: { $in: owner.linkedContactIds || [] } })
         .lean()
         .exec();
@@ -447,7 +447,7 @@ class DashboardDataService {
       report += `\n✅ DATA QUALITY SCORE: ${quality.overallScore} (${quality.rating})\n`;
 
       report += `\n📋 RECENT ACTIVITY (Last ${activity.count} entries)\n────────────────────────────────────────────────────────────────────\n`;
-      activity?.activities.slice(0, 5).forEach((act: any) => {
+      (activity?.activities ?? []).slice(0, 5).forEach((act: any) => {
         report += `  ${act.date}: ${act.action} on ${act.entity}\n`;
       });
 

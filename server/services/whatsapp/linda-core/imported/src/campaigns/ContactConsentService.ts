@@ -4,17 +4,25 @@ function normalizePhone(phoneNumber: any) {
   return typeof phoneNumber === 'string' ? phoneNumber.replace(/\D/g, '') : '';
 }
 
+interface ContactConsentLeanDto {
+  phoneNumber: string;
+  status: string;
+  source?: string;
+  evidence?: string;
+  updatedBy?: string;
+}
+
 class ContactConsentService {
-  static async getConsent(phoneNumber: any) {
+  static async getConsent(phoneNumber: any): Promise<ContactConsentLeanDto | null> {
     const normalized = normalizePhone(phoneNumber);
     if (!normalized) return null;
     return ContactConsent.findOne({ phoneNumber: normalized }).lean();
   }
 
-  static async hasConsent(phoneNumber: any) {
+  static async hasConsent(phoneNumber: any): Promise<boolean> {
     const normalized = normalizePhone(phoneNumber);
     if (!normalized) return false;
-    const consent = await ContactConsent.findOne({ phoneNumber: normalized }).lean();
+    const consent: ContactConsentLeanDto | null = await ContactConsent.findOne({ phoneNumber: normalized }).lean();
     return consent?.status === 'granted';
   }
 

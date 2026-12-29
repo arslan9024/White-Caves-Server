@@ -18,6 +18,14 @@ export const FLEET_MASTER_CLIENT_ID = 'master' as const;
 export const FLEET_MASTER_PHONE_DIGITS = '971505760056' as const;
 export const FLEET_MASTER_DISK_SESSION_ID = `session-${FLEET_MASTER_PHONE_DIGITS}` as const;
 
+/** Canonical Hunter SIM phone digits (4 Hunters + 1 Master = 5 canonical fleet SIMs). */
+export const CANONICAL_HUNTER_PHONE_DIGITS = [
+  '971503869886',
+  '971505110636',
+  '971553633595',
+  '971559156636',
+] as const;
+
 export const FLEET_READY_STATUSES = new Set<string>(['READY', 'ONLINE', 'CONNECTED']);
 
 export const FLEET_AUTH_DIR = '.wwebjs_auth' as const;

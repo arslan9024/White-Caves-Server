@@ -377,7 +377,7 @@ propertyOwnerAuditLogSchema.methods.flagForReview = function() {
 /**
  * Get audit trail for a record
  */
-propertyOwnerAuditLogSchema.statics.getRecordHistory = function(recordId: any) {
+propertyOwnerAuditLogSchema.statics.getRecordHistory = function(recordId: any): Promise<Array<Record<string, unknown>>> {
   return this.find({ recordId })
     .sort({ changedAt: -1 })
     .lean();
@@ -386,7 +386,7 @@ propertyOwnerAuditLogSchema.statics.getRecordHistory = function(recordId: any) {
 /**
  * Get audit trail by user
  */
-propertyOwnerAuditLogSchema.statics.getByUser = function(userId: any, limit = 50) {
+propertyOwnerAuditLogSchema.statics.getByUser = function(userId: any, limit = 50): Promise<Array<Record<string, unknown>>> {
   return this.find({ performedBy: userId })
     .sort({ changedAt: -1 })
     .limit(limit)
@@ -396,7 +396,7 @@ propertyOwnerAuditLogSchema.statics.getByUser = function(userId: any, limit = 50
 /**
  * Get recent changes
  */
-propertyOwnerAuditLogSchema.statics.getRecentChanges = function(days = 7, limit = 100) {
+propertyOwnerAuditLogSchema.statics.getRecentChanges = function(days = 7, limit = 100): Promise<Array<Record<string, unknown>>> {
   const startDate = new Date();
   startDate.setDate(startDate.getDate() - days);
   
@@ -419,7 +419,7 @@ propertyOwnerAuditLogSchema.statics.getUnverifiedChanges = function() {
 /**
  * Get changes by action type
  */
-propertyOwnerAuditLogSchema.statics.getByAction = function(action: any, limit = 50) {
+propertyOwnerAuditLogSchema.statics.getByAction = function(action: any, limit = 50): Promise<Array<Record<string, unknown>>> {
   return this.find({ action })
     .sort({ changedAt: -1 })
     .limit(limit)

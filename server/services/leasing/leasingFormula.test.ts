@@ -61,8 +61,8 @@ describe('White Caves 10-SIM Hunter/Closer, RBAC & 12-Stage Tenancy Formula', ()
     expect(TMS_LEASING_TASK_COLLECTIONS.length).toBe(6);
     expect(TMS_LEASING_TASK_COLLECTIONS.every((c: any) => c.assignedAiActorId && c.humanFallbackActor.includes('Arslan Malik'))).toBe(true);
   });
-  it('enforces 10-SIM Hunter/Closer separation and future employee SIM onboarding', () => {
-    expect(getAllSimLines().length).toBeGreaterThanOrEqual(10);
+  it('enforces 5-SIM Hunter/Closer separation and future employee SIM onboarding', () => {
+    expect(getAllSimLines().length).toBeGreaterThanOrEqual(5);
 
     // Hunter SIM allowed for Mission 1 outreach
     expect(

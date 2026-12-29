@@ -250,13 +250,13 @@ class CampaignRateLimiter {
       const today = new Date();
       today.setUTCHours(0, 0, 0, 0);
       
-      const limits = await DailyLimit.find({
+      const limits: Array<{ sentCount: number; failedCount: number }> = await DailyLimit.find({
         accountNumber: accountPhone,
         date: today
       }).lean();
       
-      const totalSent = limits.reduce((sum: any, l: any) => sum + l.sentCount, 0);
-      const totalFailed = limits.reduce((sum: any, l: any) => sum + l.failedCount, 0);
+      const totalSent = limits.reduce((sum: number, l) => sum + l.sentCount, 0);
+      const totalFailed = limits.reduce((sum: number, l) => sum + l.failedCount, 0);
       const remaining = this.WHATSAPP_DAILY_LIMIT - totalSent;
       
       return {
