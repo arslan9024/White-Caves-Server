@@ -308,7 +308,7 @@ export function createWhatsappFleetPairRouter(
   router.post('/reconnect-all', async (_req: Request, res: Response) => {
     const queueResult = await fleetReconnectQueueService.reconnectAllDisconnected();
     const entries = buildCurrentFleetEntries();
-    const snapshot = fleetTelemetryBroadcaster.emitFleetHealth(entries, true);
+    fleetTelemetryBroadcaster.emitFleetHealth(entries, true);
     const viewModel = buildFleetViewModel(entries);
     res.status(200).json({
       success: true,
@@ -316,7 +316,6 @@ export function createWhatsappFleetPairRouter(
         queuedCount: queueResult.processed.length,
         processed: queueResult.processed,
         skipped: queueResult.skipped,
-        snapshot,
         ...viewModel,
       },
     });
