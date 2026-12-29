@@ -39,6 +39,8 @@ module.exports = {
       restart_delay: 3000,
       exp_backoff_restart_delay: 2000,
       kill_timeout: 12000,
+      max_memory_restart: '320M',
+      node_args: '--max-old-space-size=256',
       env: {
         NODE_ENV: 'production',
         HOST: '0.0.0.0',

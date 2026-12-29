@@ -129,7 +129,7 @@ export async function initializeWhatsAppClient(
     '--disable-breakpad',
     '--password-store=basic',
     '--use-mock-keychain',
-    '--js-flags=--max-old-space-size=512',
+    '--js-flags=--max-old-space-size=256',
     '--disable-blink-features=AutomationControlled',
   ];
 
