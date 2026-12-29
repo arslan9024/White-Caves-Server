@@ -16,7 +16,7 @@ export interface TransportResolutionResult {
   readonly rawValue?: string;
 }
 
-const VALID_TRANSPORTS: ReadonlySet<WhatsAppTransportType> = new Set([
+const VALID_TRANSPORTS: ReadonlySet<WhatsAppTransportType> = new Set<WhatsAppTransportType>([
   'WWEBJS',
   'BAILEYS',
   'META_CLOUD',

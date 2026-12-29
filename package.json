@@ -54,6 +54,7 @@
     "@types/react-window": "^1.8.8",
     "@use-gesture/react": "^10.3.1",
     "@vercel/speed-insights": "^2.0.0",
+    "@whiskeysockets/baileys": "^7.3.1",
     "axios": "^1.21.1",
     "bcryptjs": "^3.0.3",
     "compression": "^1.8.1",
@@ -98,8 +99,8 @@
     "react-helmet-async": "^3.0.0",
     "react-hotkeys-hook": "^5.1.0",
     "react-i18next": "^13.5.0",
-    "react-is": "^18.3.1",
-    "react-leaflet": "^4.2.1",
+    "react-is": "^19.3.1",
+    "react-leaflet": "^5.0.0",
     "react-pdf": "^10.2.0",
     "react-responsive": "^9.0.2",
     "react-select": "^5.8.0",
@@ -172,5 +173,16 @@
     "typescript": "^5.2.2",
     "vitest": "^4.1.11",
     "vitest-dom": "^0.1.1"
+  },
+  "overrides": {
+    "next-auth": {
+      "nodemailer": "$nodemailer"
+    },
+    "react-table": {
+      "react": "19.3.1"
+    },
+    "react-side-effect": {
+      "react": "19.3.1"
+    }
   }
 }
