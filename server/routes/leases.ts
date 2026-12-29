@@ -21,11 +21,13 @@ import {
   updatePdcStatus,
   getOverdueCollectionQueue,
   notifyOverdueCollection,
+  getPendingLeaseTasks,
 } from '../controllers/leases/index.js';
 
 const router = Router();
 
 // ─── Collections & Tracking (must precede :id) ────────────────────────────────
+router.get('/pending-tasks', asyncHandler(getPendingLeaseTasks));
 router.get('/expiring', asyncHandler(getExpiringLeases));
 router.get('/ejari/tracking', asyncHandler(getEjariTracking));
 router.get('/collections/overdue-queue', asyncHandler(getOverdueCollectionQueue));
