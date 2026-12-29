@@ -12,6 +12,7 @@
  *     HARD-BLOCKED from follow-up, price negotiation, or deal closing messages.
  */
 
+import { randomUUID } from 'node:crypto';
 import { assertTaskClearance, type OrgJobRole } from '../rbac/leasingRoleClearanceMatrix.js';
 import { SOVEREIGN_MASTER_PHONE_E164 } from './fleet/fleetRoles.constants.js';
 import {
@@ -150,7 +151,7 @@ export function enforceSimDispatchPolicy(input: {
     assertTaskClearance(input.actorRole, 'RUN_HUNTER_OUTREACH_CAMPAIGN');
     if (sim.tier !== 'HUNTER_OUTREACH') {
       throw new Error(
-        `Policy Violation: Primary Master SIM (${sim.phoneNumber}) is protected from cold outreach blasts. Use one of the 9 Hunter SIMs.`
+        `Policy Violation: Primary Master SIM (${sim.phoneNumber}) is protected from cold outreach blasts. Use a Hunter Outreach SIM.`
       );
     }
     return { allowed: true, sim };
@@ -190,7 +191,7 @@ export function createHunterToPrimaryMasterHandoff(input: {
 
   const primary = getPrimaryMasterCloserSim();
   return {
-    handoffId: `HO-${Date.now().toString(36).toUpperCase()}`,
+    handoffId: `HO-${Date.now().toString(36).toUpperCase()}-${randomUUID().slice(0, 4).toUpperCase()}`,
     missionTransition: 'MISSION_1_DISCOVERY -> MISSION_2_PRIMARY_MASTER_NEGOTIATION',
     inventoryFormulaPath: `${input.area.trim()}/${input.project.trim()}/${input.unitNumber.trim()}`,
     discoveredBy: {
@@ -207,7 +208,7 @@ export function createHunterToPrimaryMasterHandoff(input: {
       name: input.landlordName,
       phone: normalizePhone(input.landlordPhone),
     },
-    askingRentAed: input.askingRentAed || null,
+    askingRentAed: input.askingRentAed ?? null,
     nextRequiredAction: 'SCHEDULE_LANDLORD_NEGOTIATION_CALL_OR_GOOGLE_MEET',
     notes: input.notes || 'Available-for-rent confirmed via Hunter SIM; ready for Primary Master follow-up.',
     createdAt: new Date().toISOString(),
