@@ -506,7 +506,7 @@ class PortfolioAnalyticsService {
       // payments
       const Payment = this._model('Payment');
       if (Payment) {
-        const pays = await Payment.find({ requestDate: { $gte: startDate, $lte: endDate } }).lean();
+        const pays = await Payment.find({ requestDate: { $gte: startDate, $lte: endDate } }).lean<Record<string, unknown>[]>();
         result.payments.completed = pays.filter((p: any) => p.status === 'completed').length;
         result.payments.pending = pays.filter((p: any) => ['pending', 'initiated', 'processing'].includes(p.status)).length;
         result.payments.failed = pays.filter((p: any) => p.status === 'failed').length;
@@ -516,7 +516,7 @@ class PortfolioAnalyticsService {
       // rental
       const Tenancy = this._model('PropertyTenancy');
       if (Tenancy) {
-        const acts = await Tenancy.find({ status: 'active' }).lean();
+        const acts = await Tenancy.find({ status: 'active' }).lean<Record<string, unknown>[]>();
         result.revenue.rental = acts.reduce((s: any, t: any) => s + (t.contractAmount || 0), 0);
       }
 
@@ -546,7 +546,7 @@ class PortfolioAnalyticsService {
       const AM = this._model('AgentMetrics');
       if (!AM) return { success: true, agents: [], summary: {} };
 
-      const agents = await AM.find({}).lean();
+      const agents = await AM.find({}).lean<Record<string, unknown>[]>();
       const enriched = agents.map((a: any) => ({
         agentPhone: a.agentPhone,
         agentName: a.agentName || 'Unknown',
@@ -589,9 +589,9 @@ class PortfolioAnalyticsService {
     const Commission = this._model('Commission');
     const Deal = this._model('Deal');
 
-    const metrics: any = AM ? await AM.findOne({ agentPhone }).lean() : null;
-    const comms = Commission ? await Commission.find({ agentPhone }).sort({ earnedDate: -1 }).limit(50).lean() : [];
-    const deals = Deal ? await Deal.find({ agentPhone }).sort({ 'timeline.createdAt': -1 }).limit(50).lean() : [];
+    const metrics: any = AM ? await AM.findOne({ agentPhone }).lean<Record<string, unknown> | null>() : null;
+    const comms = Commission ? await Commission.find({ agentPhone }).sort({ earnedDate: -1 }).limit(50).lean<Record<string, unknown>[]>() : [];
+    const deals = Deal ? await Deal.find({ agentPhone }).sort({ 'timeline.createdAt': -1 }).limit(50).lean<Record<string, unknown>[]>() : [];
 
     return {
       success: true,
@@ -624,7 +624,7 @@ class PortfolioAnalyticsService {
       const since = new Date();
       since.setDate(since.getDate() - days);
 
-      const snaps = await DailySnapshot.find({ date: { $gte: since } }).sort({ date: 1 }).lean();
+      const snaps = await DailySnapshot.find({ date: { $gte: since } }).sort({ date: 1 }).lean<Record<string, unknown>[]>();
 
       if (!snaps.length) {
         return {
@@ -791,7 +791,7 @@ class PortfolioAnalyticsService {
     const q: Record<string, any> = {};
     if (c.startDate) q['timeline.createdAt'] = { $gte: new Date(c.startDate) };
     if (c.filters?.status) q.status = c.filters.status;
-    const deals = await Deal.find(q).sort({ 'timeline.createdAt': -1 }).lean();
+    const deals = await Deal.find(q).sort({ 'timeline.createdAt': -1 }).lean<Record<string, unknown>[]>();
     return {
       deals: deals.slice(0, 100),
       summary: {
@@ -821,7 +821,7 @@ class PortfolioAnalyticsService {
    */
   async getReportById(reportId: any) {
     try {
-      const report = await CustomReport.findOne({ reportId }).lean();
+      const report = await CustomReport.findOne({ reportId }).lean<Record<string, unknown> | null>();
       return report ? { success: true, report } : { success: false, error: 'Report not found' };
     } catch (error: any) {
       console.error('PortfolioAnalyticsService: getReportById error:', error.message);
@@ -845,7 +845,7 @@ class PortfolioAnalyticsService {
         .select('-data')
         .sort({ createdAt: -1 })
         .limit(options.limit || 20)
-        .lean();
+        .lean<Record<string, unknown>[]>();
 
       return { success: true, reports, count: reports.length };
     } catch (error: any) {

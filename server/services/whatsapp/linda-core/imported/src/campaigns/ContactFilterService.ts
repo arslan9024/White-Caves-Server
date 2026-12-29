@@ -45,7 +45,7 @@ class ContactFilterService {
       // Fetch contacts from MongoDB
       let contacts = await ContactReference.find(query)
         .limit(filters.limit || 1000)
-        .lean();
+        .lean<Array<{ metadata?: { name?: string; displayName?: string }; phoneNumber?: string }>>();
       
       logger.debug(`Found ${contacts.length} contacts in MongoDB`);
       
@@ -173,7 +173,7 @@ class ContactFilterService {
           $regex: query.replace(/\D/g, ''),
           $options: 'i'
         }
-      }).lean();
+      }).lean<{ metadata?: { name?: string; displayName?: string }; phoneNumber?: string } | null>();
       
       if (contact) {
         return this._formatContacts([contact])[0];
@@ -185,7 +185,7 @@ class ContactFilterService {
           { 'metadata.name': { $regex: query, $options: 'i' } },
           { 'metadata.displayName': { $regex: query, $options: 'i' } }
         ]
-      }).lean();
+      }).lean<{ metadata?: { name?: string; displayName?: string }; phoneNumber?: string } | null>();
       
       if (byName) {
         return this._formatContacts([byName])[0];
@@ -223,7 +223,7 @@ class ContactFilterService {
     try {
       logger.debug(`Filtering by ${patterns.length} patterns (matchAll=${matchAll})`);
       
-      const contacts = await ContactReference.find({}).lean();
+      const contacts = await ContactReference.find({}).lean<Array<{ metadata?: { name?: string; displayName?: string }; phoneNumber?: string }>>();
       
       return contacts.filter((contact: any) => {
         let name = (contact.metadata?.name || contact.phoneNumber).toLowerCase();

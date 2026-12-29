@@ -133,7 +133,7 @@ export class MessagePersistenceService {
         })
           .sort({ timestamp: -1 })
           .limit(limit)
-          .lean();
+          .lean<Record<string, unknown>[]>();
         return messages.reverse();
       } else {
         const cached = this.fallbackCache.get(phoneNumber) || [];
@@ -162,7 +162,7 @@ export class MessagePersistenceService {
         .sort({ timestamp: -1 })
         .limit(limit)
         .skip(skip)
-        .lean();
+        .lean<Record<string, unknown>[]>();
 
       return await query.exec();
     } catch (error: any) {
@@ -222,7 +222,7 @@ export class MessagePersistenceService {
 
       return await MessageAction.find({
         messageId,
-      }).sort({ timestamp: -1 }).lean();
+      }).sort({ timestamp: -1 }).lean<Record<string, unknown>[]>();
     } catch (error: any) {
       logger.error('❌ Error fetching actions:', error.message);
       return [];
