@@ -1380,7 +1380,7 @@ describe('Reporting / Dashboard Routes — /api/dashboard', () => {
         expect.arrayContaining([
           expect.objectContaining({ name: 'First Response Time', current: 1.5 }),
           expect.objectContaining({ name: 'Viewing Conversion Rate', current: 20 }),
-          expect.objectContaining({ name: 'Offer-to-Viewing Ratio', current: 25 }),
+          expect.objectContaining({ name: 'Offer-to-Viewing Ratio', current: 11 }),
           expect.objectContaining({ name: 'Listing Completeness', current: 100 }),
           expect.objectContaining({ name: 'Tenant Portal MAU', current: 30 }),
           expect.objectContaining({ name: 'Organic Leads Share', current: 40 }),

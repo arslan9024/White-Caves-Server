@@ -56,6 +56,28 @@ export const CANONICAL_10_SIM_FLEET: SimLinePolicyRecord[] = [
       'TENANCY_LIFECYCLE_CARE_NOTIFICATION',
     ],
   },
+  ...[
+    '+971503869886',
+    '+971503869887',
+    '+971503869888',
+    '+971503869889',
+    '+971503869890',
+    '+971503869891',
+    '+971503869892',
+    '+971503869893',
+    '+971503869894',
+  ].map((phone, idx) => ({
+    id: phone.replace(/\D/g, ''),
+    phoneNumber: phone,
+    sessionId: `linda-hunter-${idx + 1}`,
+    displayName: `Hunter Outreach SIM ${idx + 1}`,
+    tier: 'HUNTER_OUTREACH' as SimTier,
+    assignedUserId: `la-05-2-${String(idx + 1).padStart(2, '0')}`,
+    assignedRole: 'LEASING_AGENT' as OrgJobRole,
+    hourlyCap: 15,
+    dailyCap: 80,
+    allowedMissions: ['MISSION_1_LANDLORD_AVAILABILITY_OUTREACH'] as WhatsAppMessageMission[],
+  })),
 ];
 
 const registeredAgentSims: SimLinePolicyRecord[] = [];
