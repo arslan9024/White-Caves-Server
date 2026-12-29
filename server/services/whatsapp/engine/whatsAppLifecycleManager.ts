@@ -23,6 +23,10 @@ import {
   MASTER_SESSION_KEY,
   simHydrationQueueService,
 } from '../lifecycle/simHydrationQueue.service.js';
+import { resolveWhatsAppTransport } from '../adapters/resolveWhatsAppTransport.fp.js';
+import { BaileysSupervisor } from '../adapters/BaileysSupervisor.js';
+
+const canaryBaileysSupervisor = new BaileysSupervisor();
 
 export interface WhatsAppInitOptions {
   clientId: string;
@@ -83,6 +87,31 @@ export async function initializeWhatsAppClient(
   setStatus('AUTHENTICATING' as WhatsAppEngineStatus);
   console.log(`[WhatsAppEngine] Initializing WhatsApp LocalAuth client for ${maskedClientId}...`);
   console.log(`[WhatsAppEngine] Session path: ${config.sessionPath}`);
+
+  const isMaster =
+    isSovereignMasterPhone(config.clientId) ||
+    config.clientId === MASTER_SESSION_KEY;
+  const queuePhoneDigits = isMaster
+    ? MASTER_SESSION_KEY
+    : (normalizePhoneDigits(config.clientId) ?? config.clientId);
+
+  const transportResolution = resolveWhatsAppTransport(process.env.WA_TRANSPORT);
+  const canarySimId = (process.env.WA_BAILEYS_CANARY_SIM || '').trim();
+  const isBaileysCanary =
+    !isMaster &&
+    transportResolution.transport === 'BAILEYS' &&
+    canarySimId.length > 0 &&
+    (config.clientId === canarySimId || queuePhoneDigits === canarySimId);
+
+  if (isBaileysCanary) {
+    console.log(
+      `[WhatsAppEngine:${maskedClientId}] Routing canary SIM to BaileysSupervisor (WA_TRANSPORT=BAILEYS)`
+    );
+    await canaryBaileysSupervisor.initialize(config.clientId);
+    onClientCreated?.(canaryBaileysSupervisor);
+    setStatus('READY' as WhatsAppEngineStatus);
+    return canaryBaileysSupervisor;
+  }
 
   const wwjs = await import('whatsapp-web.js');
   const { Client, LocalAuth } = wwjs.default ?? wwjs;
@@ -174,12 +203,6 @@ export async function initializeWhatsAppClient(
   onClientCreated?.(client);
   setupListeners(client);
 
-  const isMaster =
-    isSovereignMasterPhone(config.clientId) ||
-    config.clientId === MASTER_SESSION_KEY;
-  const queuePhoneDigits = isMaster
-    ? MASTER_SESSION_KEY
-    : (normalizePhoneDigits(config.clientId) ?? config.clientId);
   console.log(`[WhatsAppEngine:${maskedClientId}] Enqueueing client.initialize() (isMaster=${isMaster}, queuePhoneDigits=${maskSessionIdForLog(queuePhoneDigits)})`);
   await simHydrationQueueService.enqueue(queuePhoneDigits, isMaster ? 0 : 1, async () => {
     console.log(`[WhatsAppEngine:${maskedClientId}] Starting client.initialize()...`);

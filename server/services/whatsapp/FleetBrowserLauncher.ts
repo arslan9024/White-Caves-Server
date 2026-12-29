@@ -138,18 +138,44 @@ export class FleetBrowserLauncher {
 
 export interface PuppeteerPageLike {
   setRequestInterception(value: boolean): Promise<void>;
-  on(event: 'request', handler: (req: { resourceType(): string; abort(): Promise<void>; continue(): Promise<void> }) => void): void;
+  on(
+    event: 'request',
+    handler: (req: {
+      resourceType(): string;
+      url?(): string;
+      abort(): Promise<void>;
+      continue(): Promise<void>;
+    }) => void,
+  ): void;
   waitForSelector(selector: string, opts: { timeout: number }): Promise<unknown>;
   evaluate<T>(fn: () => Promise<T> | T): Promise<T>;
   reload(opts: { waitUntil: 'domcontentloaded' }): Promise<unknown>;
 }
 
-const BLOCKED_RESOURCE_TYPES = new Set(['image', 'media', 'font']);
+const BLOCKED_RESOURCE_TYPES = new Set(['image', 'media', 'font', 'stylesheet']);
+const BLOCKED_TRACKING_SUBSTRINGS = [
+  'google-analytics',
+  'googletagmanager',
+  'doubleclick',
+  'facebook.net',
+  'sentry.io',
+  'hotjar',
+  'mixpanel',
+];
+
+function isBlockedTrackingUrl(url?: string): boolean {
+  if (!url) return false;
+  const lower = url.toLowerCase();
+  return BLOCKED_TRACKING_SUBSTRINGS.some((token) => lower.includes(token));
+}
 
 export async function attachFastWaWebInterception(page: PuppeteerPageLike): Promise<void> {
   await page.setRequestInterception(true);
   page.on('request', (req) => {
-    if (BLOCKED_RESOURCE_TYPES.has(req.resourceType())) {
+    const blocked =
+      BLOCKED_RESOURCE_TYPES.has(req.resourceType()) ||
+      isBlockedTrackingUrl(typeof req.url === 'function' ? req.url() : undefined);
+    if (blocked) {
       void req.abort().catch(() => undefined);
     } else {
       void req.continue().catch(() => undefined);
