@@ -117,20 +117,16 @@ router.get('/health', async (req: Request, res: Response) => {
     const dbSessions = await db.whatsAppFleetSession.findMany({
       select: { phoneDigits: true, state: true },
     });
-    const existingIds = new Set(entries.map((e) => e.phoneDigits));
+    const dbStateByPhone = new Map<string, string>();
     for (const row of dbSessions) {
-      if (!row.phoneDigits || !CANONICAL_PHONE_DIGITS_REGEX.test(row.phoneDigits) || existingIds.has(row.phoneDigits)) continue;
-      existingIds.add(row.phoneDigits);
-      entries.push({
-        phoneDigits: row.phoneDigits,
-        maskedPhone: maskPhoneLast4(row.phoneDigits),
-        status: row.state === 'READY' ? 'READY' : 'DISCONNECTED',
-        cooldownUntil: null,
-        dailyOutboundCount: 0,
-        consecutiveErrors: 0,
-        healthScore: 100,
-        vault: { lastSnapshotAt: null, generationCount: 0, checksumValid: false },
-      });
+      if (row.phoneDigits && CANONICAL_PHONE_DIGITS_REGEX.test(row.phoneDigits) && row.state) {
+        dbStateByPhone.set(row.phoneDigits, row.state);
+      }
+    }
+    for (const entry of entries) {
+      if (entry.status !== 'READY' && dbStateByPhone.get(entry.phoneDigits) === 'READY') {
+        entry.status = 'READY';
+      }
     }
   } catch {
     // Fallback to in-memory entries if DB is unavailable
