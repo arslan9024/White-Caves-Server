@@ -13,8 +13,8 @@ function createTempFiles(drafts: any[]) {
 }
 
 describe('dh2Part1LiveRunner — Live MD-Approved Part 1 Dispatch & Google Sheets Sync', () => {
-  // Monday 11:30 AM Dubai GST = 07:30 UTC
-  const dubaiDaytime = () => new Date('2026-11-30T07:30:00.000Z');
+  // Monday 12:00 PM Dubai GST = 08:00 UTC
+  const dubaiDaytime = () => new Date('2026-11-30T08:00:00.000Z');
 
   it('does not send anything when Part 1 status is paused', async () => {
     const { dir, draftsPath, sentLogPath } = createTempFiles([]);

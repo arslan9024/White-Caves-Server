@@ -9,6 +9,12 @@ vi.mock('../whatsapp/lindaMultiSimPool.js', () => ({
     getEngineForAccount: vi.fn().mockReturnValue({ isConnected: () => true, sendMessage: vi.fn().mockResolvedValue(true) }),
   },
 }));
+vi.mock('../whatsapp/fleet/fleetRolePolicy.service.js', () => ({
+  fleetRolePolicyService: {
+    canDispatchWithFeature: vi.fn().mockResolvedValue({ allowed: true }),
+    isSimUnderReviewSync: vi.fn().mockReturnValue(false),
+  },
+}));
 import {
   extractContactsFromText,
   parseLeadsFromPartnerChat,
