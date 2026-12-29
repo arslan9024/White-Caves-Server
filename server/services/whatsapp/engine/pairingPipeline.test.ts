@@ -11,8 +11,10 @@ import { WhatsAppEngineStatus } from './whatsAppEngineTypes.js';
 
 describe('WhatsApp Pairing Pipeline', () => {
   it('defers transient disconnect during AUTHENTICATED grace window and completes READY', () => {
-    const client = new EventEmitter();
-    const guard = new PairingHandshakeGuard(60_000);
+    vi.useFakeTimers();
+    try {
+      const client = new EventEmitter();
+      const guard = new PairingHandshakeGuard(60_000);
     let sessionActive = false;
     let clientAuthenticated = false;
     const onReady = vi.fn(() => {
@@ -56,6 +58,9 @@ describe('WhatsApp Pairing Pipeline', () => {
     expect(onReady).toHaveBeenCalledTimes(1);
     expect(sessionActive).toBe(true);
     expect(guard.isInGraceWindow()).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('classifies rate-limit and 401 logout failures as fail-fast', () => {
