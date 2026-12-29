@@ -300,7 +300,20 @@ export class SimReconnectFlowService {
     const failMsg = connectError
       ? `Reconnect failed (${connectError}) — pairing required`
       : 'Reconnect timed out after 30s — pairing required';
+    try {
+      await prisma.whatsAppFleetSim.updateMany({
+        where: { phoneDigits: digits },
+        data: { status: 'NEEDS_PAIRING' },
+      });
+    } catch {
+      // Best-effort Prisma atomic update
+    }
     emitStage('FALLBACK_PAIRING', failMsg, 100);
+    emitFleetSocketEvent('whatsapp:fleet:fallback-pairing', {
+      phoneDigits: digits,
+      maskedNumber: maskPhoneNumber(resolvedPhone ?? digits),
+      autoOpenDrawer: true,
+    });
     emitFleetSocketEvent('whatsapp:fleet:update', {
       phoneDigits: digits,
       maskedPhone,
