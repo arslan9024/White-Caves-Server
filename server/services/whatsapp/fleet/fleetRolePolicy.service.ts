@@ -123,7 +123,7 @@ export class FleetRolePolicyService {
     const db = this.getPrismaClient();
     if (!db?.fleetSimPolicy) return;
     const payload = {
-      sessionId: record.sessionId, msisdnHash: record.msisdnHash, maskedMsisdn: record.maskedMsisdn,
+      msisdnHash: record.msisdnHash, maskedMsisdn: record.maskedMsisdn,
       displayName: record.displayName, roleTier: record.roleTier, approvalStatus: record.approvalStatus,
       features: record.features, isLocked: record.isLocked, lockedReason: record.lockedReason,
       snapshotSha256: record.snapshotSha256,

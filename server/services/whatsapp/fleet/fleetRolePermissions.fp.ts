@@ -28,7 +28,7 @@ export interface NinaCampaignContext {
 }
 
 export interface PrismaPolicyRowLike {
-  phoneDigits: string; sessionId: string; msisdnHash: string; maskedMsisdn: string;
+  phoneDigits: string; sessionId?: string; msisdnHash: string; maskedMsisdn: string;
   displayName: string; roleTier: FleetSimRoleTier; approvalStatus: FleetSimApprovalStatus;
   features: unknown; isLocked: boolean; lockedReason: string | null; snapshotSha256: string | null;
   snapshotUpdatedAt: Date | string | null; approvedByUserId: string | null; approvedAt: Date | string | null; updatedAt: Date | string;
@@ -234,7 +234,7 @@ export function hydratePolicyRowFromPrisma(row: PrismaPolicyRowLike): FleetSimPo
   const nowIso = new Date(Date.now()).toISOString();
   const phoneDigits = normalizePhoneDigits(row.phoneDigits) ?? row.phoneDigits;
   return {
-    phoneDigits, sessionId: row.sessionId || formatPhoneSessionId(phoneDigits), msisdnHash: row.msisdnHash,
+    phoneDigits, sessionId: formatPhoneSessionId(phoneDigits), msisdnHash: row.msisdnHash,
     maskedMsisdn: maskMsisdnAeg043p(row.maskedMsisdn || phoneDigits), displayName: row.displayName, roleTier: row.roleTier, approvalStatus: row.approvalStatus,
     features: sanitizeRoleFeaturesForTier({ phoneDigits, roleTier: row.roleTier, approvalStatus: row.approvalStatus, requestedFeatures: (row.features ?? {}) as Partial<NinaFeaturePermissions>, explicitAdminToggle: true }),
     isLocked: Boolean(row.isLocked), lockedReason: row.lockedReason ?? null, snapshotSha256: row.snapshotSha256 ?? null,

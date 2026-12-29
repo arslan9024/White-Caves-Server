@@ -1572,7 +1572,6 @@ enum FleetSimApprovalStatus {
 model FleetSimPolicy {
   id                String                 @id @default(auto()) @map("_id") @db.ObjectId
   phoneDigits       String                 @unique
-  sessionId         String                 @unique
   msisdnHash        String                 @unique
   maskedMsisdn      String
   displayName       String
