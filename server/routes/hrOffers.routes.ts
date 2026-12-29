@@ -8,12 +8,37 @@ import { db as prisma } from '../db.js';
 import { JobOfferController } from '../controllers/hr/jobOffer.controller.js';
 import { JobOfferService } from '../services/hr/jobOffer.service.js';
 import { requireHrOfferAccess } from './hrOffers.access.js';
+import { getJobRolesByTrack, validateRoleTrackEligibility } from '../services/hr/jobRoleCatalog.fp.js';
+import { evaluateExperiencedProbationGate, evaluateFresherTrainingGate } from '../services/hr/candidateTrackGate.fp.js';
 
 export function createHrOffersRouter(controller?: JobOfferController): express.Router {
   const router = express.Router();
   const ctrl = controller ?? new JobOfferController(new JobOfferService(prisma));
 
   router.get('/', requireHrOfferAccess('read'), ctrl.list);
+  router.get('/roles', requireHrOfferAccess('read'), (req, res) => {
+    const track = req.query.track === 'FRESHER' ? 'FRESHER' : 'EXPERIENCED';
+    const roleCode = typeof req.query.roleCode === 'string' ? req.query.roleCode : undefined;
+    if (roleCode) {
+      return res.json(validateRoleTrackEligibility(roleCode, track));
+    }
+    return res.json({ ok: true, status: 'ROLES_LISTED', data: getJobRolesByTrack(track) });
+  });
+  router.post('/evaluate-track', requireHrOfferAccess('read'), (req, res) => {
+    const track = req.body?.track === 'FRESHER' ? 'FRESHER' : 'EXPERIENCED';
+    if (track === 'FRESHER') {
+      return res.json(evaluateFresherTrainingGate({
+        completedModules: Number(req.body?.completedModules ?? 0),
+        totalRequiredModules: Number(req.body?.totalRequiredModules ?? 1),
+      }));
+    }
+    return res.json(evaluateExperiencedProbationGate({
+      dealsClosedInProbation: Number(req.body?.dealsClosedInProbation ?? 0),
+      requiredDeals: Number(req.body?.requiredDeals ?? 1),
+      probationEndsAtIso: String(req.body?.probationEndsAtIso ?? new Date().toISOString()),
+      nowIso: new Date().toISOString(),
+    }));
+  });
   router.post('/simulate-commission', requireHrOfferAccess('read'), ctrl.simulateCommission);
   router.post('/render-preview', requireHrOfferAccess('read'), ctrl.renderPreview);
   router.get('/:id', requireHrOfferAccess('read'), ctrl.getById);

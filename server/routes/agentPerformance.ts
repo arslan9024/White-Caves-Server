@@ -11,6 +11,7 @@ import { Router, Request, Response } from 'express';
 import { prisma } from '../database.js';
 import { asyncHandler, AppError } from '../middleware/errorHandler.js';
 import { requirePermission } from '../middleware/rbac.js';
+import { calculateActionXp, evaluateXpPromotionOrDemotion } from '../services/hr/xpPromotionGate.fp.js';
 
 const router = Router();
 
@@ -67,6 +68,16 @@ router.get(
           prisma.lead.count({ where: { assignedToId: agent.id, status: 'closed' } }),
         ]);
 
+        const xp = calculateActionXp('DEAL_COMPLETED', closedCount);
+        const promotion = evaluateXpPromotionOrDemotion({
+          actorType: 'HUMAN',
+          track: closedCount > 0 ? 'EXPERIENCED' : 'FRESHER',
+          entryGateCleared: closedCount > 0,
+          currentLevel: 'AGENT_SPECIALIST',
+          currentXp: xp,
+          demotionFloorXp: 0,
+        });
+
         return {
           rank: index + 1,
           agentId: agent.id,
@@ -75,6 +86,8 @@ router.get(
           totalLeads: leadCount,
           closedDeals: closedCount,
           conversionRatePercent: leadCount > 0 ? Math.round((closedCount / leadCount) * 100) : 0,
+          xp,
+          promotionDecision: promotion.data?.decision ?? 'HOLD',
         };
       })
     );
