@@ -1,6 +1,6 @@
 import type { Express } from 'express';
 import authMiddleware from '../middleware/auth.js';
-import { requireDataClassification } from '../../src/middleware/dataClassification.js';
+import { enforceDataClassificationMatrix } from '../../src/middleware/dataClassification.js';
 import landlordPortalRoutes from './landlord.js';
 import tenantPortalRoutes from './tenantPortal.js';
 import { roleRequestRouter, adminRoleRequestRouter } from './roleRequests.js';
@@ -31,12 +31,12 @@ export function mountSovereignRoutes(app: Express): void {
 
   // Role Request APIs — user self-service requests + admin approval queue
   app.use('/api/users/role-request', authMiddleware, roleRequestRouter);
-  app.use('/api/admin/role-requests', authMiddleware, requireDataClassification('CONFIDENTIAL'), adminRoleRequestRouter);
+  app.use('/api/admin/role-requests', authMiddleware, enforceDataClassificationMatrix(), adminRoleRequestRouter);
   app.use('/api/linda/proxy', lindaProxyRoutes);
 
   // AICC-Sanctum Agent Hierarchy API — Zoe COO, 12 Directors, 108 Managers (CONFIDENTIAL / MD-01)
-  app.use('/api/sanctum', authMiddleware, requireDataClassification('CONFIDENTIAL'), sanctumMeshRoutes);
-  app.use('/api/sanctum', authMiddleware, requireDataClassification('CONFIDENTIAL'), sanctumRoutes);
+  app.use('/api/sanctum', authMiddleware, enforceDataClassificationMatrix(), sanctumMeshRoutes);
+  app.use('/api/sanctum', authMiddleware, enforceDataClassificationMatrix(), sanctumRoutes);
 
   // AI Zoe Department Agent Dispatch & Telemetry (LindaWhatsAppAgent, DaisyLeasingAgent)
   app.use('/api/ai/agents', authMiddleware, aiAgentsRoutes);
