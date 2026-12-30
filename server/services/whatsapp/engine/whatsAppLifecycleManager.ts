@@ -106,10 +106,26 @@ export async function initializeWhatsAppClient(
     console.log(
       `[WhatsAppEngine:${maskedClientId}] Routing SIM to BaileysSupervisor (WA_TRANSPORT=BAILEYS)`
     );
+    canaryBaileysSupervisor.onStatusChange(config.clientId, (status) => {
+      if (status === 'READY') {
+        setStatus('READY' as WhatsAppEngineStatus);
+      } else if (status === 'DISCONNECTED' || status === 'NEEDS_PAIRING') {
+        setStatus('DISCONNECTED' as WhatsAppEngineStatus);
+      }
+    });
     await canaryBaileysSupervisor.initialize(config.clientId);
-    onClientCreated?.(canaryBaileysSupervisor);
-    setStatus('READY' as WhatsAppEngineStatus);
-    return canaryBaileysSupervisor;
+    const clientFacade = {
+      sendMessage: (jid: string, text: string) =>
+        canaryBaileysSupervisor.sendMessage(config.clientId, jid, text),
+      requestPairingCode: (phone: string) =>
+        canaryBaileysSupervisor.requestPairingCode(config.clientId, phone),
+      destroy: () => canaryBaileysSupervisor.disconnect(config.clientId),
+    };
+    onClientCreated?.(clientFacade);
+    if (canaryBaileysSupervisor.getHealth(config.clientId).status === 'READY') {
+      setStatus('READY' as WhatsAppEngineStatus);
+    }
+    return clientFacade;
   }
 
   const wwjs = await import('whatsapp-web.js');

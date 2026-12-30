@@ -33,9 +33,13 @@ export function isTransientSendError(errorMessage: string): boolean {
 }
 
 export function selectHealthySimForCampaign(
-  sims: SimCandidate[]
+  sims: SimCandidate[],
+  startIndex = 0
 ): { id: string; phoneNumber: string } | null {
-  for (const sim of sims) {
+  if (sims.length === 0) return null;
+  const offset = ((startIndex % sims.length) + sims.length) % sims.length;
+  for (let i = 0; i < sims.length; i += 1) {
+    const sim = sims[(offset + i) % sims.length];
     if (sim.active === false) continue;
     if (HEALTHY_SIM_STATUSES.has(String(sim.status).toUpperCase())) {
       return { id: sim.id, phoneNumber: sim.phoneNumber };

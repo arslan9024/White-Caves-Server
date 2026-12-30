@@ -45,10 +45,35 @@ export class BaileysSupervisor implements IWhatsAppTransportAdapter {
   public readonly supervisorName = BAILEYS_SUPERVISOR_NAME;
 
   private readonly sessions = new Map<string, BaileysSessionEntry>();
+  private readonly reconnectTimers = new Map<string, ReturnType<typeof setTimeout>>();
+  private readonly statusListeners = new Map<string, Set<(status: WhatsAppTransportStatus, qr?: string) => void>>();
   private readonly authRootDir: string;
 
   public constructor(authRootDir?: string) {
     this.authRootDir = authRootDir ?? path.resolve(process.cwd(), BAILEYS_AUTH_DIR_NAME);
+  }
+
+  public onStatusChange(
+    clientId: string,
+    listener: (status: WhatsAppTransportStatus, qr?: string) => void,
+  ): () => void {
+    let set = this.statusListeners.get(clientId);
+    if (!set) {
+      set = new Set();
+      this.statusListeners.set(clientId, set);
+    }
+    set.add(listener);
+    return () => {
+      set?.delete(listener);
+    };
+  }
+
+  private notifyStatus(clientId: string, status: WhatsAppTransportStatus, qr?: string): void {
+    const listeners = this.statusListeners.get(clientId);
+    if (!listeners) return;
+    for (const listener of listeners) {
+      listener(status, qr);
+    }
   }
 
   public async initialize(clientId: string): Promise<void> {
@@ -81,6 +106,7 @@ export class BaileysSupervisor implements IWhatsAppTransportAdapter {
       const { connection, lastDisconnect, qr } = update;
       if (qr) {
         entry.status = 'NEEDS_PAIRING';
+        this.notifyStatus(clientId, 'NEEDS_PAIRING', qr);
         emitFleetSocketEvent('whatsapp:fleet:status', {
           phoneDigits: clientId,
           status: 'NEEDS_PAIRING',
@@ -89,9 +115,15 @@ export class BaileysSupervisor implements IWhatsAppTransportAdapter {
         });
       }
       if (connection === 'open') {
+        const pendingTimer = this.reconnectTimers.get(clientId);
+        if (pendingTimer) {
+          clearTimeout(pendingTimer);
+          this.reconnectTimers.delete(clientId);
+        }
         entry.status = 'READY';
         entry.lastHeartbeatAt = new Date().toISOString();
         entry.lastDisconnectReason = null;
+        this.notifyStatus(clientId, 'READY');
         emitFleetSocketEvent('whatsapp:fleet:status', {
           phoneDigits: clientId,
           status: 'READY',
@@ -105,16 +137,30 @@ export class BaileysSupervisor implements IWhatsAppTransportAdapter {
         entry.lastDisconnectReason = loggedOut
           ? BAILEYS_DISCONNECT_REASON_LOGGED_OUT
           : BAILEYS_DISCONNECT_REASON_CLOSED;
+        this.notifyStatus(clientId, entry.status);
         emitFleetSocketEvent('whatsapp:fleet:status', {
           phoneDigits: clientId,
           status: entry.status,
           timestamp: new Date().toISOString(),
         });
+        if (!loggedOut && !this.reconnectTimers.has(clientId)) {
+          const delayMs = Math.min(30_000, 2_000 * Math.pow(2, Math.min(entry.restartCount, 4)));
+          const timer = setTimeout(() => {
+            this.reconnectTimers.delete(clientId);
+            void this.initialize(clientId);
+          }, delayMs);
+          this.reconnectTimers.set(clientId, timer);
+        }
       }
     });
   }
 
   public async disconnect(clientId: string): Promise<void> {
+    const pendingTimer = this.reconnectTimers.get(clientId);
+    if (pendingTimer) {
+      clearTimeout(pendingTimer);
+      this.reconnectTimers.delete(clientId);
+    }
     const entry = this.sessions.get(clientId);
     if (!entry) return;
     entry.socket.end(undefined);
