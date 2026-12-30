@@ -62,7 +62,7 @@ export interface SimReconnectResult {
   reasonCode?: string;
 }
 
-const CONNECT_WAIT_MS = 30_000;
+const CONNECT_WAIT_MS = 12_000;
 
 export class SimReconnectFlowService {
   public async reconnectFromVault(
@@ -115,6 +115,20 @@ export class SimReconnectFlowService {
             la.sessionId === sessionId),
       );
     if (!forceNewPairing && alreadyConnected) {
+      await promoteSimReadyState(digits);
+      try {
+        fleetStateBroadcaster.broadcastSnapshot('reconnect');
+      } catch {
+        // Best-effort live broadcast
+      }
+      emitFleetSocketEvent('whatsapp:session:stage', {
+        phoneDigits: digits,
+        maskedPhone,
+        sessionId: `session-${digits}`,
+        stage: 'READY',
+        message: 'WhatsApp Web connected and READY',
+        progressPct: 100,
+      });
       return {
         phoneDigits: digits,
         maskedPhone,
@@ -198,6 +212,34 @@ export class SimReconnectFlowService {
     );
 
     if (forceNewPairing || !hasValidSnapshot) {
+      try {
+        await prisma.whatsAppFleetSim.updateMany({
+          where: { phoneDigits: digits },
+          data: { status: 'NEEDS_PAIRING' },
+        });
+      } catch {
+        // Best-effort Prisma atomic update
+      }
+      try {
+        fleetStateBroadcaster.broadcastSnapshot('reconnect');
+      } catch {
+        // Best-effort live broadcast
+      }
+      emitStage('FALLBACK_PAIRING', 'Session requires fresh pairing', 100);
+      emitFleetSocketEvent('whatsapp:fleet:fallback-pairing', {
+        phoneDigits: digits,
+        maskedNumber: maskPhoneNumber(resolvedPhone ?? digits),
+        autoOpenDrawer: true,
+      });
+      emitFleetSocketEvent('whatsapp:fleet:update', {
+        phoneDigits: digits,
+        maskedPhone,
+        sessionId: canonicalAuthSessionId,
+        status: 'NEEDS_PAIRING',
+        deviceLinked: false,
+        reasonCode: forceNewPairing ? 'FORCE_FRESH_QR' : 'NO_SAVED_SNAPSHOT',
+        updatedAt: new Date().toISOString(),
+      });
       return {
         phoneDigits: digits,
         maskedPhone,
