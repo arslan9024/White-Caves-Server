@@ -97,15 +97,14 @@ export async function initializeWhatsAppClient(
 
   const transportResolution = resolveWhatsAppTransport(process.env.WA_TRANSPORT);
   const canarySimId = (process.env.WA_BAILEYS_CANARY_SIM || '').trim();
-  const isBaileysCanary =
-    !isMaster &&
+  const useBaileys =
     transportResolution.transport === 'BAILEYS' &&
-    canarySimId.length > 0 &&
-    (config.clientId === canarySimId || queuePhoneDigits === canarySimId);
+    (canarySimId.length === 0 ||
+      (!isMaster && (config.clientId === canarySimId || queuePhoneDigits === canarySimId)));
 
-  if (isBaileysCanary) {
+  if (useBaileys) {
     console.log(
-      `[WhatsAppEngine:${maskedClientId}] Routing canary SIM to BaileysSupervisor (WA_TRANSPORT=BAILEYS)`
+      `[WhatsAppEngine:${maskedClientId}] Routing SIM to BaileysSupervisor (WA_TRANSPORT=BAILEYS)`
     );
     await canaryBaileysSupervisor.initialize(config.clientId);
     onClientCreated?.(canaryBaileysSupervisor);
