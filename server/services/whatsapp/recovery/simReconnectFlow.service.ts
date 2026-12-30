@@ -13,16 +13,10 @@ import { loadPoolAccountsConfig } from '../lindaPoolAccountsConfig.js';
 import { WhatsAppEngineStatus } from '../WhatsAppEngine.js';
 import { fleetStateBroadcaster } from '../fleetStateBroadcaster.service.js';
 import { emitFleetSocketEvent } from '../fleet/fleetTelemetryBroadcaster.service.js';
+import { emitFallbackPairingOutcome, maskLast4, normalizeDigits } from './simReconnectFlowFallback.service.js';
 import { db as prisma } from '../../../db.js';
-import {
-  maskPhoneNumber,
-  normalizeTarExtractionRoot,
-  validateLocalAuthIntegrity,
-} from '../sessionRecovery.service.js';
-import {
-  CANONICAL_AUTH_ROOT_DIR,
-  CANONICAL_BACKUPS_ROOT_DIR,
-} from '../fleet/fleetRoles.constants.js';
+import { maskPhoneNumber, normalizeTarExtractionRoot, validateLocalAuthIntegrity } from '../sessionRecovery.service.js';
+import { CANONICAL_AUTH_ROOT_DIR, CANONICAL_BACKUPS_ROOT_DIR } from '../fleet/fleetRoles.constants.js';
 import {
   isReservedUnderReviewDigits,
   isSovereignMasterPhone,
@@ -43,14 +37,6 @@ import {
   FLEET_MASTER_SESSION_ID,
 } from '../fleet.constants.js';
 
-function normalizeDigits(phone: string): string {
-  return phone.replace(/\D/g, '');
-}
-
-function maskLast4(phone: string): string {
-  const d = normalizeDigits(phone);
-  return d.length >= 4 ? `***${d.slice(-4)}` : '***0000';
-}
 
 export interface SimReconnectResult {
   phoneDigits: string;
@@ -342,38 +328,16 @@ export class SimReconnectFlowService {
     const failMsg = connectError
       ? `Reconnect failed (${connectError}) — pairing required`
       : 'Reconnect timed out after 30s — pairing required';
-    try {
-      await prisma.whatsAppFleetSim.updateMany({
-        where: { phoneDigits: digits },
-        data: { status: 'NEEDS_PAIRING' },
-      });
-    } catch {
-      // Best-effort Prisma atomic update
-    }
-    emitStage('FALLBACK_PAIRING', failMsg, 100);
-    emitFleetSocketEvent('whatsapp:fleet:fallback-pairing', {
-      phoneDigits: digits,
-      maskedNumber: maskPhoneNumber(resolvedPhone ?? digits),
-      autoOpenDrawer: true,
-    });
-    emitFleetSocketEvent('whatsapp:fleet:update', {
-      phoneDigits: digits,
+    return emitFallbackPairingOutcome({
+      digits,
       maskedPhone,
-      sessionId: canonicalAuthSessionId,
-      status: 'NEEDS_PAIRING',
-      deviceLinked: false,
+      resolvedPhone,
+      canonicalAuthSessionId,
       reasonCode,
-      updatedAt: new Date().toISOString(),
-    });
-    return {
-      phoneDigits: digits,
-      maskedPhone,
-      mode: 'NEEDS_PAIRING',
-      status: 'NEEDS_PAIRING',
+      failMsg,
       locksCleaned,
-      restoredFromVault: false,
-      reasonCode,
-    };
+      emitStage,
+    });
   }
 }
 

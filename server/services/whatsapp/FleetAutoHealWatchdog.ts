@@ -315,37 +315,24 @@ export class FleetAutoHealWatchdog {
     const simBackupDir = path.join(this.deps.backupsRoot, safeId);
     const snapName = `snap-${nowMs}`;
     const snapPath = writeAndPruneRotatingSnapshot({
-      sessionDir,
-      simBackupDir,
-      snapName,
-      maxRetained: MAX_RETAINED_SNAPSHOTS,
+      sessionDir, simBackupDir, snapName, maxRetained: MAX_RETAINED_SNAPSHOTS,
     });
     if (st) st.lastSnapshotAtMs = nowMs;
-
     void whatsAppFleetPersistenceService.recordLifecycleEvent({
-      sessionId: `session-${safeId}`,
-      phoneDigits: safeId,
-      eventType: 'VAULT_BACKUP',
-      authDirPath: sessionDir,
-      reason: 'rotating_snapshot',
-      metadata: { snapName },
+      sessionId: `session-${safeId}`, phoneDigits: safeId, eventType: 'VAULT_BACKUP',
+      authDirPath: sessionDir, reason: 'rotating_snapshot', metadata: { snapName },
     });
-
     return snapPath;
   }
 
   async recoverMasterNow(nowMs = Date.now()): Promise<RecoverMasterResult> {
     const master = this.deps.getFleetEntries().find((e) => isMasterSimEntry(e));
-    if (!master) {
-      return { found: false };
-    }
+    if (!master) return { found: false };
     const st = this.getOrInitState(master.phoneDigits, nowMs);
     const result = await this.triggerBackupFirstReconnect(master.phoneDigits, st, nowMs);
     return {
-      found: true,
-      phoneDigits: maskPhoneLast4(master.phoneDigits),
-      status: result.status,
-      pairingCode: result.pairingCode ?? master.pairingCode ?? null,
+      found: true, phoneDigits: maskPhoneLast4(master.phoneDigits),
+      status: result.status, pairingCode: result.pairingCode ?? master.pairingCode ?? null,
     };
   }
 }
