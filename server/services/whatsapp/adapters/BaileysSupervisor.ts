@@ -24,6 +24,7 @@ import type {
   WhatsAppTransportHealth,
   WhatsAppTransportStatus,
 } from './IWhatsAppTransportAdapter.js';
+import { emitFleetSocketEvent } from '../fleet/fleetTelemetryBroadcaster.service.js';
 
 interface BaileysSessionEntry {
   socket: WASocket;
@@ -80,11 +81,22 @@ export class BaileysSupervisor implements IWhatsAppTransportAdapter {
       const { connection, lastDisconnect, qr } = update;
       if (qr) {
         entry.status = 'NEEDS_PAIRING';
+        emitFleetSocketEvent('whatsapp:fleet:status', {
+          phoneDigits: clientId,
+          status: 'NEEDS_PAIRING',
+          qr,
+          timestamp: new Date().toISOString(),
+        });
       }
       if (connection === 'open') {
         entry.status = 'READY';
         entry.lastHeartbeatAt = new Date().toISOString();
         entry.lastDisconnectReason = null;
+        emitFleetSocketEvent('whatsapp:fleet:status', {
+          phoneDigits: clientId,
+          status: 'READY',
+          timestamp: entry.lastHeartbeatAt,
+        });
       } else if (connection === 'close') {
         const statusCode = (lastDisconnect?.error as { output?: { statusCode?: number } } | undefined)
           ?.output?.statusCode;
@@ -93,6 +105,11 @@ export class BaileysSupervisor implements IWhatsAppTransportAdapter {
         entry.lastDisconnectReason = loggedOut
           ? BAILEYS_DISCONNECT_REASON_LOGGED_OUT
           : BAILEYS_DISCONNECT_REASON_CLOSED;
+        emitFleetSocketEvent('whatsapp:fleet:status', {
+          phoneDigits: clientId,
+          status: entry.status,
+          timestamp: new Date().toISOString(),
+        });
       }
     });
   }
