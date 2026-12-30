@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
+import { resolveDataClassification } from './dataClassification.fp.js';
 
 export type ServerDataClassification = 'PUBLIC' | 'INTERNAL' | 'CONFIDENTIAL';
 
@@ -31,5 +32,16 @@ export function requireDataClassification(classification: ServerDataClassificati
     }
 
     next();
+  };
+}
+
+/**
+ * 3. Global matrix-driven middleware: resolves classification from DATA_CLASSIFICATION_MATRIX
+ * and enforces fail-closed access control + X-Data-Classification header.
+ */
+export function enforceDataClassificationMatrix() {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    const classification = resolveDataClassification(req.method, req.originalUrl || req.path);
+    requireDataClassification(classification)(req, res, next);
   };
 }

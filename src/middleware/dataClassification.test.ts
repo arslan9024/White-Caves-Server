@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { NextFunction, Request, Response } from 'express';
-import { DATA_CLASSIFICATION_HEADER, requireDataClassification } from './dataClassification';
+import {
+  DATA_CLASSIFICATION_HEADER,
+  enforceDataClassificationMatrix,
+  requireDataClassification,
+} from './dataClassification';
+import { resolveDataClassification } from './dataClassification.fp';
 
 function createMockRes() {
   const headers: Record<string, string> = {};
@@ -37,5 +42,24 @@ describe('requireDataClassification', () => {
       expect.objectContaining({ ok: false, status: 'FORBIDDEN_CONFIDENTIAL' })
     );
     expect(next).not.toHaveBeenCalled();
+  });
+});
+
+describe('DATA_CLASSIFICATION_MATRIX & enforceDataClassificationMatrix', () => {
+  it('resolves PUBLIC for /api/health, CONFIDENTIAL for /api/sanctum, and fails closed to INTERNAL', () => {
+    expect(resolveDataClassification('GET', '/api/health')).toBe('PUBLIC');
+    expect(resolveDataClassification('POST', '/api/sanctum/dispatch')).toBe('CONFIDENTIAL');
+    expect(resolveDataClassification('GET', '/api/unknown-route')).toBe('INTERNAL');
+  });
+
+  it('enforces matrix classification and sets X-Data-Classification header', () => {
+    const middleware = enforceDataClassificationMatrix();
+    const req = { method: 'GET', originalUrl: '/api/health', path: '/api/health' } as unknown as Request;
+    const { res, headers } = createMockRes();
+    const next = vi.fn() as NextFunction;
+
+    middleware(req, res, next);
+    expect(headers[DATA_CLASSIFICATION_HEADER]).toBe('PUBLIC');
+    expect(next).toHaveBeenCalledTimes(1);
   });
 });
