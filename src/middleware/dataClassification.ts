@@ -9,6 +9,15 @@ export function requireDataClassification(classification: ServerDataClassificati
   return (req: Request, res: Response, next: NextFunction): void => {
     res.setHeader(DATA_CLASSIFICATION_HEADER, classification);
 
+    if (classification === 'INTERNAL' && !req.user) {
+      res.status(401).json({
+        ok: false,
+        status: 'UNAUTHENTICATED_INTERNAL',
+        error: 'Authentication required for INTERNAL resource',
+      });
+      return;
+    }
+
     if (classification === 'CONFIDENTIAL') {
       const role = req.user?.role?.toUpperCase();
       if (role !== MD_APEX_ROLE) {
