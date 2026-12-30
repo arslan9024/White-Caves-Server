@@ -297,7 +297,8 @@ export class FleetBootOrchestratorService {
       if (ordered.length > 0) {
         await recordBoot(ordered[0]);
       }
-      await runBoundedFleetBootPool(ordered.slice(1), 2, staggerMs, sleep, recordBoot);
+      // Strict sequential boot (concurrency = 1) prevents simultaneous Chromium launches from contending for CPU/RAM.
+      await runBoundedFleetBootPool(ordered.slice(1), 1, staggerMs, sleep, recordBoot);
 
       return { total: ordered.length, ready, needsPairing };
     } finally {

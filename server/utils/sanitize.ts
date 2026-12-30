@@ -14,6 +14,18 @@ const HTML_ENTITIES: Record<string, string> = {
 
 const HTML_ENTITY_REGEX = /[&<>"'/]/g;
 
+function isSafeHttpUrl(input: string): boolean {
+  const trimmed = input.trim();
+  if (!/^https?:\/\//i.test(trimmed)) return false;
+  if (/[<>"'\s]/.test(trimmed)) return false;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Escape HTML special characters to prevent XSS when rendering user input.
  * Does NOT modify URLs, emails, or non-string values.
@@ -24,8 +36,10 @@ const HTML_ENTITY_REGEX = /[&<>"'/]/g;
  */
 export function sanitizeString(input: string, maxLength?: number): string {
   if (!input || typeof input !== 'string') return input;
-  // eslint-disable-next-line security/detect-object-injection
-  const sanitized = input.replace(HTML_ENTITY_REGEX, (char: any) => HTML_ENTITIES[char] || char);
+  const sanitized = isSafeHttpUrl(input)
+    ? input
+    : // eslint-disable-next-line security/detect-object-injection
+      input.replace(HTML_ENTITY_REGEX, (char: any) => HTML_ENTITIES[char] || char);
   if (maxLength !== undefined && sanitized.length > maxLength) {
     return sanitized.slice(0, Math.max(0, maxLength - 1)) + '\u2026';
   }
