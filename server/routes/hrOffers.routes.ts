@@ -13,6 +13,14 @@ import { evaluateExperiencedProbationGate, evaluateFresherTrainingGate } from '.
 
 export function createHrOffersRouter(controller?: JobOfferController): express.Router {
   const router = express.Router();
+  router.use((req, res, next) => {
+    const role = String((req as { user?: { role?: string } }).user?.role ?? '').toUpperCase().trim();
+    if (role === 'CAPTAIN' || role === 'ACTING_CAPTAIN' || role === 'SQUAD_CAPTAIN') {
+      res.status(403).json({ ok: false, error: 'CAPTAIN role cannot access HR endpoints' });
+      return;
+    }
+    next();
+  });
   const ctrl = controller ?? new JobOfferController(new JobOfferService(prisma));
 
   router.get('/', requireHrOfferAccess('read'), ctrl.list);

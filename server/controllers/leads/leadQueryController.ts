@@ -5,6 +5,10 @@
 
 import { Request, Response } from 'express';
 import { Prisma } from '@prisma/client';
+import {
+  scopeRecordsToActor,
+  stripAeg043pFields,
+} from '../../../src/middleware/recordOwnershipScope.fp.js';
 import { prisma } from '../../database.js';
 import { AppError } from '../../middleware/errorHandler.js';
 import { sanitizeString } from '../../utils/sanitize.js';
@@ -117,9 +121,18 @@ export async function listLeads(req: RouteRequest, res: Response): Promise<void>
     prisma.lead.count({ where }),
   ]);
 
+  const actor = req.user?.id && req.user?.role
+    ? { id: String(req.user.id), role: String(req.user.role) }
+    : null;
+  const scopedLeads = actor
+    ? scopeRecordsToActor(actor, leads as any[]).map((l) =>
+        stripAeg043pFields(actor, l as Record<string, unknown>)
+      )
+    : leads;
+
   res.status(200).json({
     success: true,
-    data: leads,
+    data: scopedLeads,
     pagination: {
       page: pageNum,
       pageSize: limit,

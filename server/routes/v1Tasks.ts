@@ -6,6 +6,10 @@
  */
 
 import { Router, Request, Response } from 'express';
+import {
+  scopeRecordsToActor,
+  stripAeg043pFields,
+} from '../../src/middleware/recordOwnershipScope.fp.js';
 import { asyncHandler } from '../middleware/errorHandler.js';
 import { buildCanonical200Tasks } from '../components/crm/TaskManager/TaskManager.data.js';
 import type {
@@ -63,11 +67,19 @@ router.get(
       );
     }
 
+    const actor = (req as Request & { user?: { id?: string; role?: string } }).user;
+    const scopedResult =
+      actor?.id && actor?.role && String(actor.role).toUpperCase() === 'CAPTAIN'
+        ? scopeRecordsToActor({ id: String(actor.id), role: String(actor.role) }, result as any[]).map(
+            (t) => stripAeg043pFields({ id: String(actor.id), role: String(actor.role) }, t as Record<string, unknown>)
+          )
+        : result;
+
     res.json({
       success: true,
-      count: result.length,
+      count: scopedResult.length,
       totalCatalog: inMemoryTasks.length,
-      data: result,
+      data: scopedResult,
     });
   })
 );

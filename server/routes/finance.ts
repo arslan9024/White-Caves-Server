@@ -27,6 +27,15 @@ import {
 
 const router = Router();
 
+router.use((req, res, next) => {
+  const role = String((req as { user?: { role?: string } }).user?.role ?? '').toUpperCase().trim();
+  if (role === 'CAPTAIN' || role === 'ACTING_CAPTAIN' || role === 'SQUAD_CAPTAIN') {
+    res.status(403).json({ ok: false, error: 'CAPTAIN role cannot access Finance endpoints' });
+    return;
+  }
+  next();
+});
+
 // Summary & Overview
 router.get('/summary', requirePermission('view_payments'), getSummary);
 

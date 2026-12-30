@@ -1,4 +1,8 @@
 import type { Request, Response } from 'express';
+import {
+  scopeRecordsToActor,
+  stripAeg043pFields,
+} from '../middleware/recordOwnershipScope.fp.js';
 import { PrismaCaptainRepository } from './captain.repository.js';
 import { CaptainPortalService } from './captain.service.js';
 import type { CaptainLeadStatus, CaptainOwnerResult } from './captain.types.js';
@@ -211,7 +215,17 @@ export async function listCaptainLeads(req: Request, res: Response): Promise<voi
         ? req.query.assignedTo.trim()
         : 'Mr. Jerry';
     const result = await captainService.getMyLeads(assignedTo);
-    res.json(result);
+    const actor = {
+      id: String((req as Request & { user?: { id?: string } }).user?.id ?? captainProfileState.id),
+      role: String((req as Request & { user?: { role?: string } }).user?.role ?? 'CAPTAIN'),
+    };
+    const scopedData = Array.isArray(result.data)
+      ? scopeRecordsToActor(
+          actor,
+          result.data.map((l) => ({ ...l, captainId: actor.id }))
+        ).map((l) => stripAeg043pFields(actor, l as unknown as Record<string, unknown>))
+      : result.data;
+    res.json({ ...result, data: scopedData });
   } catch (err) {
     res.status(500).json({ ok: false, status: 'ERROR', error: String(err) });
   }
@@ -240,7 +254,14 @@ export async function listCaptainInventory(req: Request, res: Response): Promise
     const rawType = typeof req.query.type === 'string' ? req.query.type.toUpperCase() : 'RENT';
     const purpose: 'RENT' | 'SALE' = rawType === 'SALE' ? 'SALE' : 'RENT';
     const result = await captainService.getInventory(purpose);
-    res.json(result);
+    const actor = {
+      id: String((req as Request & { user?: { id?: string } }).user?.id ?? captainProfileState.id),
+      role: String((req as Request & { user?: { role?: string } }).user?.role ?? 'CAPTAIN'),
+    };
+    const scopedData = Array.isArray(result.data)
+      ? result.data.map((item) => stripAeg043pFields(actor, item as unknown as Record<string, unknown>))
+      : result.data;
+    res.json({ ...result, data: scopedData });
   } catch (err) {
     res.status(500).json({ ok: false, status: 'ERROR', error: String(err) });
   }

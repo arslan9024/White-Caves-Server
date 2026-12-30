@@ -5,6 +5,10 @@
 
 import { Request, Response } from 'express';
 import { Prisma } from '@prisma/client';
+import {
+  scopeRecordsToActor,
+  stripAeg043pFields,
+} from '../../../src/middleware/recordOwnershipScope.fp.js';
 import { prisma } from '../../database.js';
 import { parsePagination } from '../../config/pagination.js';
 import { cacheService } from '../../services/CacheService.js';
@@ -213,6 +217,14 @@ export async function listProperties(req: Request, res: Response): Promise<void>
   await cacheService.set(cacheKey, payload, CACHE_TTL_LIST);
 
   res.setHeader('X-Cache', 'MISS');
+  const actor = req.user?.id && req.user?.role
+    ? { id: String(req.user.id), role: String(req.user.role) }
+    : null;
+  if (actor && Array.isArray((payload as any).data)) {
+    (payload as any).data = scopeRecordsToActor(actor, (payload as any).data).map((p) =>
+      stripAeg043pFields(actor, p as Record<string, unknown>)
+    );
+  }
   res.status(200).json(payload);
 }
 
