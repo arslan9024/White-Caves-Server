@@ -30,6 +30,7 @@ import {
   verifyAndRestoreCanonicalSimSnapshot,
 } from './fleet/fleetCanonicalSnapshot.service.js';
 import { fleetRolePolicyService } from './fleet/fleetRolePolicy.service.js';
+import { evaluateSimWakeRotation } from './fleet/simWakeRotation.fp.js';
 import { fleetTelemetryBroadcaster } from './fleet/fleetTelemetryBroadcaster.service.js';
 import { buildSessionRecoveryEvent } from './fleet/fleetTelemetryPayload.fp.js';
 import { whatsAppFleetPersistenceService } from './WhatsAppFleetPersistenceService.js';
@@ -118,6 +119,21 @@ export class FleetBootOrchestratorService {
 
     if (isBootEntryUnderReview(sim, (k) => fleetRolePolicyService.isSimUnderReviewSync(k))) {
       log.info(`[${masked}] Skipping UNDER_REVIEW line boot & snapshot restore`);
+      return 'NEEDS_PAIRING';
+    }
+
+    const phoneDigitsForRotation = resolveBootPhoneDigits(sim) ?? sim.phoneDigits;
+    const wakeDecision = evaluateSimWakeRotation({
+      phoneDigits: phoneDigitsForRotation,
+      isMaster: Boolean((sim as { isMaster?: boolean }).isMaster),
+      hasQueuedOutbound: false,
+      isDispatching: false,
+      lastSyncAtMs: (sim as { lastSyncAtMs?: number | null }).lastSyncAtMs ?? null,
+      syncStartedAtMs: null,
+      nowMs: Date.now(),
+    });
+    if (!wakeDecision.shouldBeAwake) {
+      log.info(`[${masked}] Skipping boot per wake-rotation policy: ${wakeDecision.reason}`);
       return 'NEEDS_PAIRING';
     }
 

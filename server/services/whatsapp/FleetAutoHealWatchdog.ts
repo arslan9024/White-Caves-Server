@@ -18,6 +18,7 @@ import { whatsAppFleetPersistenceService } from './WhatsAppFleetPersistenceServi
 import { buildHeartbeatProbes, buildVaultRollbackEvent, createOrResetAttemptState, evaluateEntryShiftWindow, resolveWatchdogSessionDir, sanitizeVaultKey } from './fleetAutoHealWatchdog.fp.js';
 import { writeAndPruneRotatingSnapshot } from './fleetAutoHealWatchdog.io.service.js';
 import { evaluateSimHibernation } from './lifecycle/simHibernationPolicy.fp.js';
+import { evaluateSimWakeRotation } from './fleet/simWakeRotation.fp.js';
 import type { WatchdogSimEntry, VaultRollbackEvent, WatchdogDeps, SimAttemptState, RecoverMasterResult } from './FleetAutoHealWatchdog.types.js';
 import { MAX_RETAINED_SNAPSHOTS, PROBE_TIMEOUT_MS } from './FleetAutoHealWatchdog.constants.js';
 
@@ -124,6 +125,24 @@ export class FleetAutoHealWatchdog {
               `[FleetAutoHealWatchdog] Off-shift teardown for ${maskPhoneLast4(entry.phoneDigits)} (${shift.reason})`,
             );
             await this.deps.teardownOffShiftSim(entry.phoneDigits).catch(() => undefined);
+            continue;
+          }
+        }
+        if (!isMasterSimEntry(entry) && this.deps.hibernateIdleSim) {
+          const rotation = evaluateSimWakeRotation({
+            phoneDigits: entry.phoneDigits,
+            isMaster: false,
+            hasQueuedOutbound: Boolean((entry as { hasQueuedOutbound?: boolean }).hasQueuedOutbound),
+            isDispatching: Boolean((entry as { isDispatching?: boolean }).isDispatching),
+            lastSyncAtMs: entry.lastActivityAtMs ?? null,
+            syncStartedAtMs: null,
+            nowMs,
+          });
+          if (!rotation.shouldBeAwake) {
+            this.deps.onLog?.(
+              `[FleetAutoHealWatchdog] Wake-rotation sleep for ${maskPhoneLast4(entry.phoneDigits)} (${rotation.reason})`,
+            );
+            await this.deps.hibernateIdleSim(entry.phoneDigits, 0).catch(() => undefined);
             continue;
           }
         }
