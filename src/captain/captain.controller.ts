@@ -10,9 +10,18 @@ import type { CaptainLeadStatus, CaptainOwnerResult } from './captain.types.js';
 const captainService = new CaptainPortalService(new PrismaCaptainRepository());
 
 const SUPERVISOR_BY_AVAILABILITY: Record<string, { name: string; code: string; marketSegment: string; leadType: string }> = {
-  AVAILABLE_FOR_RENT: { name: 'Daisy', code: 'SUP-04-1-01-1', marketSegment: 'LEASING', leadType: 'LANDLORD' },
-  AVAILABLE_FOR_SALE_SECONDARY: { name: 'Deborah L. Jones', code: 'SUP-01-1-01-2', marketSegment: 'SECONDARY', leadType: 'SELLER' },
-  AVAILABLE_FOR_SALE_OFF_PLAN: { name: 'Emma Weston', code: 'SUP-01-1-01-3', marketSegment: 'OFF_PLAN', leadType: 'SELLER' },
+  AVAILABLE_FOR_RENT: { name: 'Amina Al-Nuaimi', code: 'ZOE-SUP-05-07', marketSegment: 'LEASING', leadType: 'LANDLORD' },
+  AVAILABLE_FOR_SALE_SECONDARY: { name: 'Nadia Al-Hashimi', code: 'ZOE-SUP-05-03', marketSegment: 'SECONDARY', leadType: 'SELLER' },
+  AVAILABLE_FOR_SALE_OFF_PLAN: { name: 'Layla Al-Mansoor', code: 'ZOE-SUP-05-01', marketSegment: 'OFF_PLAN', leadType: 'SELLER' },
+  PRIMARY_OFF_PLAN_RESIDENTIAL: { name: 'Layla Al-Mansoor', code: 'ZOE-SUP-05-01', marketSegment: 'OFF_PLAN', leadType: 'SELLER' },
+  PRIMARY_READY_RESIDENTIAL: { name: 'Yasmin Al-Suwaidi', code: 'ZOE-SUP-05-02', marketSegment: 'PRIMARY_READY', leadType: 'SELLER' },
+  SECONDARY_READY_RESIDENTIAL: { name: 'Nadia Al-Hashimi', code: 'ZOE-SUP-05-03', marketSegment: 'SECONDARY', leadType: 'SELLER' },
+  PRIMARY_OFF_PLAN_COMMERCIAL: { name: 'Samira Al-Maktoum', code: 'ZOE-SUP-05-04', marketSegment: 'OFF_PLAN', leadType: 'SELLER' },
+  PRIMARY_READY_COMMERCIAL: { name: 'Dalia Al-Qasimi', code: 'ZOE-SUP-05-05', marketSegment: 'PRIMARY_READY', leadType: 'SELLER' },
+  SECONDARY_READY_COMMERCIAL: { name: 'Rania Al-Falasi', code: 'ZOE-SUP-05-06', marketSegment: 'SECONDARY', leadType: 'SELLER' },
+  RESIDENTIAL_LEASING_EJARI: { name: 'Amina Al-Nuaimi', code: 'ZOE-SUP-05-07', marketSegment: 'LEASING', leadType: 'LANDLORD' },
+  HOLIDAY_HOMES_SHORT_TERM: { name: 'Zara Al-Ketbi', code: 'ZOE-SUP-05-08', marketSegment: 'HOLIDAY_HOMES', leadType: 'LANDLORD' },
+  COMMERCIAL_LEASING: { name: 'Huda Al-Mazrouei', code: 'ZOE-SUP-05-09', marketSegment: 'LEASING', leadType: 'LANDLORD' },
 };
 
 let captainProfileState = {
@@ -115,9 +124,10 @@ export async function verifyCaptainFiveKeyUnlock(req: Request, res: Response): P
 
 export async function updateCaptainLeadAvailability(req: Request, res: Response): Promise<void> {
   try {
-    const { availability, marketSegment } = req.body as {
+    const { availability, marketSegment, pipelineCategory } = req.body as {
       availability?: string;
       marketSegment?: 'LEASING' | 'SECONDARY' | 'OFF_PLAN';
+      pipelineCategory?: string;
     };
     if (!availability) {
       res.status(400).json({ ok: false, status: 'VALIDATION_ERROR', error: 'Availability is required.' });
@@ -134,11 +144,13 @@ export async function updateCaptainLeadAvailability(req: Request, res: Response)
     }
 
     const routeKey =
-      availability === 'AVAILABLE_FOR_RENT'
-        ? 'AVAILABLE_FOR_RENT'
-        : marketSegment === 'OFF_PLAN'
-          ? 'AVAILABLE_FOR_SALE_OFF_PLAN'
-          : 'AVAILABLE_FOR_SALE_SECONDARY';
+      pipelineCategory && SUPERVISOR_BY_AVAILABILITY[pipelineCategory]
+        ? pipelineCategory
+        : availability === 'AVAILABLE_FOR_RENT'
+          ? 'AVAILABLE_FOR_RENT'
+          : marketSegment === 'OFF_PLAN'
+            ? 'AVAILABLE_FOR_SALE_OFF_PLAN'
+            : 'AVAILABLE_FOR_SALE_SECONDARY';
     const supervisor = SUPERVISOR_BY_AVAILABILITY[routeKey] ?? null;
 
     res.json({
