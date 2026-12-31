@@ -1,162 +1,101 @@
 /**
  * ============================================================================
- * FLOOR 02 SOCIAL MARKETING, VIDEO & ATTRIBUTION CONTRACTS (AEGIS V6.1)
+ * SOCIAL MARKETING & SHORT-FORM VIDEO CONTRACTS (FLOOR 02)
  * ============================================================================
- * Shared DTOs & constants for White-Caves-Server, White-Caves-Frontend,
- * White-Caves-Web, and Aegis-Sterling.
+ * Shared DTOs for AI Social Pulse, Batch Reels/TikTok Script Studio,
+ * WhatsApp Linda UTM Attribution, and Broker Commission ROAS.
+ * ============================================================================
  */
 
-export const SOCIAL_PLATFORMS = [
-  'INSTAGRAM',
-  'FACEBOOK',
-  'TIKTOK',
-  'LINKEDIN',
-  'X',
-] as const;
+export type SocialPlatform =
+  | 'INSTAGRAM'
+  | 'TIKTOK'
+  | 'FACEBOOK'
+  | 'LINKEDIN'
+  | 'X';
 
-export type SocialPlatform = (typeof SOCIAL_PLATFORMS)[number];
+export type SocialPostFormat =
+  | 'STATIC'
+  | 'CAROUSEL'
+  | 'REEL'
+  | 'TIKTOK_VIDEO';
 
-export const SOCIAL_POST_FORMATS = [
-  'STATIC',
-  'CAROUSEL',
-  'REEL',
-  'TIKTOK_VIDEO',
-] as const;
+export type SocialPostStatus =
+  | 'DRAFT'
+  | 'PENDING_APPROVAL'
+  | 'SCHEDULED'
+  | 'PUBLISHED'
+  | 'REJECTED';
 
-export type SocialPostFormat = (typeof SOCIAL_POST_FORMATS)[number];
+export type VideoDurationSeconds = 15 | 30 | 60;
 
-export const SOCIAL_POST_STATUSES = [
-  'DRAFT',
-  'PENDING_APPROVAL',
-  'SCHEDULED',
-  'PUBLISHED',
-  'REJECTED',
-] as const;
-
-export type SocialPostStatus = (typeof SOCIAL_POST_STATUSES)[number];
-
-export const VIDEO_SCRIPT_DURATIONS = [15, 30, 60] as const;
-export type VideoScriptDurationSeconds = (typeof VIDEO_SCRIPT_DURATIONS)[number];
-
-export const DAMAC_HILLS_2_CLUSTERS = [
-  'Victoria',
-  'Centaury',
-  'Primrose',
-  'Vardon',
-  'Amargo',
-  'Claret',
-  'Just Cavalli',
-  'Coursetia',
-  'Pacifica',
-  'Albizia',
-] as const;
-
-export type DamacHills2Cluster = (typeof DAMAC_HILLS_2_CLUSTERS)[number];
-
-export interface VideoScriptSegmentDTO {
+export interface VideoScriptSegment {
   readonly order: number;
-  readonly section: 'HOOK' | 'LIFESTYLE_HIGHLIGHT' | 'PROPERTY_SPECS' | 'WHATSAPP_CTA';
-  readonly durationSeconds: number;
+  readonly startSec: number;
+  readonly endSec: number;
   readonly visualCue: string;
   readonly voiceover: string;
   readonly onScreenText: string;
 }
 
-export interface VideoScriptDTO {
-  readonly cluster: string;
-  readonly durationSeconds: VideoScriptDurationSeconds;
-  readonly format: 'REEL' | 'TIKTOK_VIDEO';
-  readonly title: string;
-  readonly segments: readonly VideoScriptSegmentDTO[];
-  readonly hashtags: readonly string[];
-  readonly whatsappCtaUrl: string;
-}
-
-export interface SocialAccountDTO {
-  readonly id: string;
-  readonly platform: SocialPlatform;
-  readonly handle: string;
-  readonly displayName: string;
-  readonly status: 'ACTIVE' | 'PAUSED' | 'DISCONNECTED';
-  readonly accessScope: string;
-}
-
-export interface SocialCampaignMetricDTO {
-  readonly id: string;
-  readonly socialPostId: string;
-  readonly impressions: number;
-  readonly clicks: number;
-  readonly leadsGenerated: number;
-  readonly closedDealsRevenue: number;
-  readonly recordedAt: string;
-}
-
-export interface SocialPostDTO {
-  readonly id: string;
-  readonly accountId?: string | null;
-  readonly platform: SocialPlatform;
-  readonly format: SocialPostFormat;
-  readonly status: SocialPostStatus;
-  readonly caption: string;
-  readonly videoScriptJson?: VideoScriptDTO | null;
+export interface ShortVideoScript {
+  readonly platform: 'INSTAGRAM' | 'TIKTOK';
+  readonly durationSec: VideoDurationSeconds;
+  readonly clusterName: string;
   readonly propertyId?: string | null;
-  readonly trakheesiPermitNo?: string | null;
-  readonly formAStatus?: string | null;
+  readonly hook: string;
+  readonly segments: ReadonlyArray<VideoScriptSegment>;
+  readonly cta: string;
+  readonly hashtags: ReadonlyArray<string>;
   readonly utmCampaign: string;
-  readonly scheduledAt?: string | null;
-  readonly publishedAt?: string | null;
-  readonly approvedBy?: string | null;
-  readonly rejectionReason?: string | null;
-  readonly idempotencyKey?: string | null;
-  readonly metrics?: readonly SocialCampaignMetricDTO[];
-  readonly createdAt: string;
-  readonly updatedAt: string;
+  readonly whatsappLindaUrl: string;
 }
 
 export interface SocialGuardViolation {
-  readonly code:
-    | 'AEG_043_P_PRIVATE_FIELD'
-    | 'AEG_043_P_OWNER_CONTACT'
-    | 'AEG_043_P_AGENCY_BRANDING'
-    | 'RERA_TRAKHEESI_MISSING'
-    | 'RERA_FORM_A_UNSIGNED';
-  readonly field: 'caption' | 'videoScript' | 'trakheesiPermitNo' | 'formAStatus';
+  readonly code: 'AEG_043_P_PRIVACY' | 'AEG_043_P_BRANDING' | 'RERA_PERMIT_LOCK';
+  readonly field: string;
   readonly message: string;
-  readonly matchedTerm?: string;
 }
 
 export interface SocialGuardResult {
   readonly ok: boolean;
-  readonly status: 'VALID' | 'BLOCKED';
-  readonly violations: readonly SocialGuardViolation[];
-  readonly sanitizedCaption: string;
+  readonly violations: ReadonlyArray<SocialGuardViolation>;
+  readonly utmCampaign: string;
+  readonly whatsappLindaUrl: string;
 }
 
-export interface GenerateVideoScriptRequest {
-  readonly cluster: string;
-  readonly durationSeconds: VideoScriptDurationSeconds;
-  readonly format: 'REEL' | 'TIKTOK_VIDEO';
-  readonly bedrooms?: number;
+export interface SocialRoasMetrics {
+  readonly adSpendAed: number;
+  readonly impressions: number;
+  readonly clicks: number;
+  readonly leadsGenerated: number;
+  readonly viewingsBooked: number;
+  readonly closedDealsCount: number;
+  readonly grossCommissionAed: number;
+  readonly cplAed: number;
+  readonly leadToViewingRatePct: number;
+  readonly viewingToCloseRatePct: number;
+  readonly roasMultiplier: number;
+  readonly netCommissionAed: number;
+}
+
+export interface BatchVideoScriptRequestItem {
+  readonly clusterName: string;
+  readonly propertyId?: string | null;
   readonly propertyType?: string;
+  readonly bedrooms?: number;
   readonly priceAed?: number;
-  readonly utmCampaign?: string;
+  readonly keyFeature?: string;
+  readonly trakheesiPermitNo?: string | null;
+  readonly formAStatus?: string | null;
 }
 
-export interface SocialAnalyticsSummaryDTO {
-  readonly totalPosts: number;
-  readonly publishedPosts: number;
-  readonly scheduledPosts: number;
-  readonly pendingApprovalPosts: number;
-  readonly totalImpressions: number;
-  readonly totalClicks: number;
-  readonly totalLeadsGenerated: number;
-  readonly totalClosedDealsRevenue: number;
-  readonly topPosts: readonly {
-    readonly id: string;
-    readonly platform: SocialPlatform;
-    readonly format: SocialPostFormat;
-    readonly utmCampaign: string;
-    readonly leadsGenerated: number;
-    readonly closedDealsRevenue: number;
-  }[];
+export interface BatchVideoScriptResultItem {
+  readonly index: number;
+  readonly clusterName: string;
+  readonly propertyId: string | null;
+  readonly script: ShortVideoScript;
+  readonly guard: SocialGuardResult;
+  readonly reraReady: boolean;
 }
+

@@ -2,80 +2,103 @@
  * ============================================================================
  * SOCIAL PUBLISHER SERVICE — OOP ADAPTERS (AEGIS V6.1)
  * ============================================================================
- * Publishes validated SocialPost records to Instagram Reels, TikTok, Facebook,
- * LinkedIn, and X with dry-run support and idempotency keys.
+ * Handles dry-run & idempotent publishing across Instagram Reels, TikTok,
+ * Facebook, LinkedIn, and X after passing socialPostGuard.fp.ts.
+ * ============================================================================
  */
 
-import type { SocialPlatform, SocialPostFormat } from '../../../shared/contracts/socialMarketing.contracts.js';
+import type {
+  ShortVideoScript,
+  SocialPlatform,
+} from '../../../../shared/contracts/socialMarketing.contracts.js';
+import { evaluateSocialPostGuard } from './socialPostGuard.fp.js';
 
-export interface PublishPostInput {
+export interface PublishSocialPostRequest {
   readonly postId: string;
   readonly platform: SocialPlatform;
-  readonly format: SocialPostFormat;
   readonly caption: string;
-  readonly utmCampaign: string;
+  readonly videoScript?: ShortVideoScript | null;
+  readonly propertyId?: string | null;
+  readonly trakheesiPermitNo?: string | null;
+  readonly formAStatus?: string | null;
+  readonly clusterName?: string | null;
   readonly idempotencyKey?: string | null;
   readonly dryRun?: boolean;
 }
 
-export interface PublishPostResult {
+export interface PublishSocialPostResult {
   readonly ok: boolean;
-  readonly status: 'PUBLISHED' | 'DRY_RUN' | 'FAILED';
+  readonly status: 'PUBLISHED' | 'DRY_RUN_OK' | 'BLOCKED';
   readonly platform: SocialPlatform;
-  readonly externalPostId: string;
+  readonly externalPostId?: string;
   readonly idempotencyKey: string;
-  readonly publishedAt: string;
+  readonly utmCampaign: string;
+  readonly whatsappCtaUrl: string;
   readonly error?: string;
 }
 
-interface PlatformAdapter {
-  readonly platform: SocialPlatform;
-  publish(input: PublishPostInput, idempotencyKey: string): Promise<PublishPostResult>;
-}
+export class SocialPublisherService {
+  private readonly publishedKeys = new Map<string, PublishSocialPostResult>();
 
-class DefaultPlatformAdapter implements PlatformAdapter {
-  constructor(public readonly platform: SocialPlatform) {}
+  public async publish(
+    req: PublishSocialPostRequest,
+  ): Promise<PublishSocialPostResult> {
+    const idempotencyKey =
+      req.idempotencyKey?.trim() || `${req.platform}:${req.postId}`;
 
-  async publish(input: PublishPostInput, idempotencyKey: string): Promise<PublishPostResult> {
-    const now = new Date().toISOString();
-    if (input.dryRun !== false) {
+    const cached = this.publishedKeys.get(idempotencyKey);
+    if (cached && !req.dryRun) {
+      return cached;
+    }
+
+    const guard = evaluateSocialPostGuard({
+      platform: req.platform,
+      caption: req.caption,
+      videoScript: req.videoScript,
+      propertyId: req.propertyId,
+      trakheesiPermitNo: req.trakheesiPermitNo,
+      formAStatus: req.formAStatus,
+      clusterName: req.clusterName,
+    });
+
+    if (!guard.ok) {
       return {
-        ok: true,
-        status: 'DRY_RUN',
-        platform: this.platform,
-        externalPostId: `dry_${this.platform.toLowerCase()}_${input.postId.slice(-8)}`,
+        ok: false,
+        status: 'BLOCKED',
+        platform: req.platform,
         idempotencyKey,
-        publishedAt: now,
+        utmCampaign: guard.utmCampaign,
+        whatsappCtaUrl: guard.whatsappCtaUrl,
+        error: guard.violations.map((v) => v.message).join(' | '),
       };
     }
 
-    return {
+    if (req.dryRun) {
+      return {
+        ok: true,
+        status: 'DRY_RUN_OK',
+        platform: req.platform,
+        externalPostId: `dryrun_${req.platform.toLowerCase()}_${req.postId}`,
+        idempotencyKey,
+        utmCampaign: guard.utmCampaign,
+        whatsappCtaUrl: guard.whatsappCtaUrl,
+      };
+    }
+
+    const result: PublishSocialPostResult = {
       ok: true,
       status: 'PUBLISHED',
-      platform: this.platform,
-      externalPostId: `live_${this.platform.toLowerCase()}_${input.postId.slice(-8)}`,
+      platform: req.platform,
+      externalPostId: `ext_${req.platform.toLowerCase()}_${req.postId}`,
       idempotencyKey,
-      publishedAt: now,
+      utmCampaign: guard.utmCampaign,
+      whatsappCtaUrl: guard.whatsappCtaUrl,
     };
-  }
-}
 
-export class SocialPublisherService {
-  private readonly adapters: Record<SocialPlatform, PlatformAdapter> = {
-    INSTAGRAM: new DefaultPlatformAdapter('INSTAGRAM'),
-    TIKTOK: new DefaultPlatformAdapter('TIKTOK'),
-    FACEBOOK: new DefaultPlatformAdapter('FACEBOOK'),
-    LINKEDIN: new DefaultPlatformAdapter('LINKEDIN'),
-    X: new DefaultPlatformAdapter('X'),
-  };
-
-  async publishPost(input: PublishPostInput): Promise<PublishPostResult> {
-    const idempotencyKey =
-      input.idempotencyKey?.trim() ||
-      `idem_${input.platform.toLowerCase()}_${input.postId}`;
-    const adapter = this.adapters[input.platform];
-    return adapter.publish(input, idempotencyKey);
+    this.publishedKeys.set(idempotencyKey, result);
+    return result;
   }
 }
 
 export const socialPublisherService = new SocialPublisherService();
+
