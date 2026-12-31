@@ -26,3 +26,27 @@ export function resolveDataClassification(
 
   return matched ? matched.classification : DEFAULT_UNREGISTERED_CLASSIFICATION;
 }
+
+export type ClassificationAllowlist<T extends Record<string, unknown>> = Record<
+  ServerDataClassification,
+  readonly (keyof T)[]
+>;
+
+/**
+ * 3. Fail-closed field-level DTO projection (AEG-051):
+ * Projects an entity through the allowlist for the resolved classification tier.
+ */
+export function projectByClassification<T extends Record<string, unknown>>(
+  entity: T,
+  classification: ServerDataClassification,
+  allowlist: ClassificationAllowlist<T>,
+): Partial<T> {
+  const allowedKeys = allowlist[classification] ?? [];
+  const projected: Partial<T> = {};
+  for (const key of allowedKeys) {
+    if (Object.prototype.hasOwnProperty.call(entity, key)) {
+      projected[key] = entity[key];
+    }
+  }
+  return projected;
+}

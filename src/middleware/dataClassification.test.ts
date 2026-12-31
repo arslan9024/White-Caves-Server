@@ -5,7 +5,7 @@ import {
   enforceDataClassificationMatrix,
   requireDataClassification,
 } from './dataClassification';
-import { resolveDataClassification } from './dataClassification.fp';
+import { projectByClassification, resolveDataClassification } from './dataClassification.fp';
 
 function createMockRes() {
   const headers: Record<string, string> = {};
@@ -61,5 +61,21 @@ describe('DATA_CLASSIFICATION_MATRIX & enforceDataClassificationMatrix', () => {
     middleware(req, res, next);
     expect(headers[DATA_CLASSIFICATION_HEADER]).toBe('PUBLIC');
     expect(next).toHaveBeenCalledTimes(1);
+  });
+
+  it('projects entity fields through fail-closed tier allowlist', () => {
+    const deal = { id: 'D-1', title: 'Marina Villa', commissionAed: 150000, ownerPhone: '+971500000000' };
+    const allowlist = {
+      PUBLIC: ['id', 'title'] as const,
+      INTERNAL: ['id', 'title', 'commissionAed'] as const,
+      CONFIDENTIAL: ['id', 'title', 'commissionAed', 'ownerPhone'] as const,
+    };
+
+    expect(projectByClassification(deal, 'PUBLIC', allowlist)).toEqual({ id: 'D-1', title: 'Marina Villa' });
+    expect(projectByClassification(deal, 'INTERNAL', allowlist)).toEqual({
+      id: 'D-1',
+      title: 'Marina Villa',
+      commissionAed: 150000,
+    });
   });
 });
