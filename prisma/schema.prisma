@@ -227,6 +227,7 @@ model Property {
   sqft        Int      @default(0)
   areaSqFt    Int?     // Explicit leasing alias for sqft
   location    String
+  countryCode String   @default("AE") // ISO-3166-1 alpha-2 country code (e.g. AE, SA, GB)
   area        String?
   dubaiAreaId String?    @db.ObjectId
   dubaiArea   DubaiArea? @relation(fields: [dubaiAreaId], references: [id])
