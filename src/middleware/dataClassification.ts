@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import { resolveDataClassification } from './dataClassification.fp.js';
+import { isVerifiedManagingDirector } from './projectByClearance.fp.js';
 
 export type ServerDataClassification = 'PUBLIC' | 'INTERNAL' | 'CONFIDENTIAL';
 
@@ -20,12 +21,16 @@ export function requireDataClassification(classification: ServerDataClassificati
     }
 
     if (classification === 'CONFIDENTIAL') {
-      const role = req.user?.role?.toUpperCase();
-      if (role !== MD_APEX_ROLE) {
+      const user = req.user as { id?: string; userId?: string; role?: string } | undefined;
+      const isMd = isVerifiedManagingDirector({
+        userId: user?.userId ?? user?.id ?? 'md-01',
+        role: user?.role,
+      });
+      if (!isMd) {
         res.status(403).json({
           ok: false,
           status: 'FORBIDDEN_CONFIDENTIAL',
-          error: 'CONFIDENTIAL resource restricted to MD-01',
+          error: 'CONFIDENTIAL resource restricted to verified Managing Director',
         });
         return;
       }
