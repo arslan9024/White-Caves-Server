@@ -98,6 +98,8 @@ router.post('/posts/generate-script', (req: Request, res: Response) => {
     ...payload,
     platform: (payload.platform === 'TIKTOK' ? 'TIKTOK_VIDEO' : 'REEL') as 'REEL' | 'TIKTOK_VIDEO',
     durationSec: (payload.durationSec ?? 30) as 15 | 30 | 60,
+    bedrooms: payload.bedrooms ?? 3,
+    propertyType: payload.propertyType ?? 'Townhouse',
     priceLabel: (payload as { priceLabel?: string }).priceLabel ?? 'AED 1.65M',
   });
   res.json({ ok: true, data: script });
