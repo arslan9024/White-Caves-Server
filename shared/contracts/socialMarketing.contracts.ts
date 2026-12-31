@@ -129,6 +129,7 @@ export interface SocialAccountDTO {
   readonly handle: string;
   readonly displayName: string;
   readonly isActive: boolean;
+  readonly status?: string;
 }
 
 export interface SocialPostDTO {
@@ -140,6 +141,10 @@ export interface SocialPostDTO {
   readonly trakheesiPermitNo?: string | null;
   readonly formAStatus?: string | null;
   readonly utmCampaign?: string | null;
+  readonly approvedBy?: string | null;
+  readonly videoScriptJson?: string | null;
+  readonly propertyId?: string | null;
+  readonly publishedAt?: Date | string | null;
 }
 
 export interface SocialCampaignMetricDTO {
@@ -152,5 +157,6 @@ export interface SocialCampaignMetricDTO {
   readonly viewingsBooked: number;
   readonly closedDealsCount: number;
   readonly grossCommissionAed: number;
+  readonly closedDealsRevenue?: number;
 }
 
