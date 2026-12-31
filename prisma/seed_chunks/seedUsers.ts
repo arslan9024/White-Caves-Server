@@ -198,9 +198,32 @@ export async function seedUsers(prisma: PrismaClient, hashPassword: (pw: string)
     },
   });
 
-  const totalUsers = agents.length + 4;
+  const imran = await prisma.user.upsert({
+    where: { email: 'white.caves.dubai@gmail.com' },
+    update: {
+      name: 'Imran',
+      role: 'ACTING_CAPTAIN',
+      roles: ['ACTING_CAPTAIN', 'ROLE-DH2-ACTING-CAPTAIN'],
+      preferredPortal: 'captain',
+      department: 'DAMAC Hills 2',
+      status: 'active',
+    },
+    create: {
+      email: 'white.caves.dubai@gmail.com',
+      name: 'Imran',
+      role: 'ACTING_CAPTAIN',
+      roles: ['ACTING_CAPTAIN', 'ROLE-DH2-ACTING-CAPTAIN'],
+      preferredPortal: 'captain',
+      phone: '+971554206562',
+      department: 'DAMAC Hills 2',
+      status: 'active',
+      passwordHash: defaultHash,
+    },
+  });
+
+  const totalUsers = agents.length + 5;
   console.log(
-    `  ✅ ${totalUsers} users created (1 managing_director + 1 landlord + 1 tenant + ${agents.length} agents)`
+    `  ✅ ${totalUsers} users created (1 managing_director + 1 landlord + 1 tenant + 1 captain + 1 acting_captain (${imran.email}) + ${agents.length} agents)`
   );
 
   return { managingDirector, landlord, tenantUser, agents, totalUsers };
