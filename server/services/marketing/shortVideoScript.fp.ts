@@ -51,11 +51,11 @@ export function generateShortVideoScript(
   const cluster = input.clusterName.trim() || 'DAMAC Hills 2';
   const highlight = resolveClusterHighlight(cluster, input.lifestyleHighlight);
   const utmPlatform = input.platform === 'REEL' ? 'INSTAGRAM' : 'TIKTOK';
-  const utmCampaign = buildDeterministicUtmCampaign(
-    utmPlatform,
-    cluster,
-    input.propertyId,
-  );
+  const utmCampaign = buildDeterministicUtmCampaign({
+    platform: utmPlatform,
+    clusterName: cluster,
+    propertyId: input.propertyId,
+  });
 
   const hook = `Looking for a ${input.bedrooms}-bedroom ${input.propertyType} in ${cluster}, DAMAC Hills 2?`;
 
