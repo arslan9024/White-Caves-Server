@@ -209,6 +209,11 @@ class LindaMultiSimPoolService {
 
   private async handleInboundWhatsAppMessage(account: PoolAccountConfig, from: string, body: string, senderPhone?: string, msgId?: string) {
     if (!isProcessableLeadMessage({ from })) return;
+    const senderDigits = (senderPhone || from).replace(/\D/g, '');
+    if (senderDigits.endsWith('589969886')) {
+      log.info(`[MD Direct Chat] Authorized MD message from ${maskMsisdnAeg043p(from)} -> ${account.displayName}`);
+      return handleInboundWhatsAppMessage.call(this, account, from, body, senderPhone, msgId);
+    }
     const coaching = evaluateRealTimeCoaching({ leadId: from, currentAgentRole: 'CAMPAIGN_RUNNER', estimatedDealValueAed: 120_000, microIntentScore: 65, unresolvedObjectionCount: 0 });
     if (coaching.action !== 'OBSERVE_SILENTLY') {
       const dedupeKey = `${from}:${coaching.action}`;
