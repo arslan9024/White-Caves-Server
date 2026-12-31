@@ -98,7 +98,7 @@ export function flattenVideoScriptText(script: VideoScriptDTO | null | undefined
   const segmentText = script.segments
     .map((s) => `${s.visualCue} ${s.voiceover} ${s.onScreenText}`)
     .join(' ');
-  return `${script.title} ${segmentText} ${script.hashtags.join(' ')}`;
+  return `${(script as { title?: string }).title ?? script.hook ?? ''} ${segmentText} ${script.hashtags.join(' ')}`;
 }
 
 export function validateSocialPostGuard(

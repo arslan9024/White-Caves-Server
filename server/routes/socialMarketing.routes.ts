@@ -38,6 +38,7 @@ const inMemoryAccounts: SocialAccountDTO[] = [
     handle: '@dubai_dh2_living',
     displayName: 'DAMAC Hills 2 Living',
     status: 'ACTIVE',
+    isActive: true,
   },
   {
     id: 'acc_tt_dh2',
@@ -45,6 +46,7 @@ const inMemoryAccounts: SocialAccountDTO[] = [
     handle: '@dh2_tours',
     displayName: 'DH2 Property Tours',
     status: 'ACTIVE',
+    isActive: true,
   },
 ];
 
@@ -72,13 +74,11 @@ socialMarketingRouter.post('/posts', (req: Request, res: Response) => {
   } = req.body ?? {};
 
   const guard = evaluateSocialPostGuard({
-    platform: platform ?? 'INSTAGRAM',
     caption: String(caption ?? ''),
     videoScript: videoScriptJson ?? null,
     propertyId: propertyId ?? null,
     trakheesiPermitNo: trakheesiPermitNo ?? null,
     formAStatus: formAStatus ?? null,
-    clusterName: clusterName ?? null,
   });
 
   if (!guard.ok) {
@@ -96,14 +96,12 @@ socialMarketingRouter.post('/posts', (req: Request, res: Response) => {
     platform: platform ?? 'INSTAGRAM',
     format: format ?? 'STATIC',
     status: 'PENDING_APPROVAL',
-    caption: guard.sanitizedCaption,
+    caption: guard.sanitizedCaption ?? String(caption ?? ''),
     videoScriptJson: videoScriptJson ?? null,
     propertyId: propertyId ?? undefined,
     trakheesiPermitNo: trakheesiPermitNo ?? undefined,
     formAStatus: formAStatus ?? undefined,
     utmCampaign: guard.utmCampaign,
-    createdAt: now,
-    updatedAt: now,
   };
 
   inMemoryPosts.push(post);
@@ -147,7 +145,6 @@ socialMarketingRouter.post('/posts/:id/approve', (req: Request, res: Response) =
     ...post,
     status: 'SCHEDULED',
     approvedBy: String(req.body?.approvedBy ?? 'Floor02_Director'),
-    updatedAt: new Date().toISOString(),
   };
   const idx = inMemoryPosts.findIndex((p) => p.id === req.params.id);
   inMemoryPosts[idx] = updated;
@@ -166,7 +163,7 @@ socialMarketingRouter.post('/posts/:id/publish', async (req: Request, res: Respo
     postId: post.id,
     platform: post.platform,
     caption: post.caption,
-    videoScript: post.videoScriptJson,
+    videoScript: typeof post.videoScriptJson === 'object' ? post.videoScriptJson : null,
     propertyId: post.propertyId,
     trakheesiPermitNo: post.trakheesiPermitNo,
     formAStatus: post.formAStatus,
@@ -184,7 +181,6 @@ socialMarketingRouter.post('/posts/:id/publish', async (req: Request, res: Respo
       ...post,
       status: 'PUBLISHED',
       publishedAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
     };
   }
 
@@ -197,7 +193,7 @@ socialMarketingRouter.get('/analytics/summary', (_req: Request, res: Response) =
       impressions: acc.impressions + m.impressions,
       clicks: acc.clicks + m.clicks,
       leadsGenerated: acc.leadsGenerated + m.leadsGenerated,
-      closedDealsRevenue: acc.closedDealsRevenue + m.closedDealsRevenue,
+      closedDealsRevenue: acc.closedDealsRevenue + (m.closedDealsRevenue ?? 0),
     }),
     { impressions: 0, clicks: 0, leadsGenerated: 0, closedDealsRevenue: 0 },
   );

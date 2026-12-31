@@ -51,6 +51,11 @@ export async function listProperties(req: Request, res: Response): Promise<void>
     permitStatus,
     feeBand,
     intent,
+    countryCode,
+    purpose,
+    usageCategory,
+    constructionStatus,
+    saleMarketType,
   } = req.query as Record<string, string | undefined>;
 
   const {
@@ -66,6 +71,11 @@ export async function listProperties(req: Request, res: Response): Promise<void>
 
   if (status && status !== 'all') where.status = status as string;
   if (type && type !== 'all') where.type = type as string;
+  if (countryCode && countryCode !== 'all') where.countryCode = countryCode.trim().toUpperCase();
+  if (purpose && purpose !== 'all') where.purpose = purpose.trim();
+  if (usageCategory && usageCategory !== 'all') where.usageCategory = usageCategory.trim();
+  if (constructionStatus && constructionStatus !== 'all') where.constructionStatus = constructionStatus.trim();
+  if (saleMarketType && saleMarketType !== 'all') where.saleMarketType = saleMarketType.trim();
   if (area) where.area = area as string;
   if (areaId && areaId !== 'all') where.dubaiAreaId = areaId.trim();
   if (location && location !== 'All Locations') {

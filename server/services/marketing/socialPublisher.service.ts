@@ -52,13 +52,13 @@ export class SocialPublisherService {
     }
 
     const guard = evaluateSocialPostGuard({
-      platform: req.platform,
       caption: req.caption,
-      videoScript: req.videoScript,
+      videoScript: req.videoScript
+        ? (req.videoScript as unknown as Parameters<typeof evaluateSocialPostGuard>[0]['videoScript'])
+        : null,
       propertyId: req.propertyId,
       trakheesiPermitNo: req.trakheesiPermitNo,
       formAStatus: req.formAStatus,
-      clusterName: req.clusterName,
     });
 
     if (!guard.ok) {
@@ -67,8 +67,8 @@ export class SocialPublisherService {
         status: 'BLOCKED',
         platform: req.platform,
         idempotencyKey,
-        utmCampaign: guard.utmCampaign,
-        whatsappCtaUrl: guard.whatsappCtaUrl,
+        utmCampaign: guard.utmCampaign ?? '',
+        whatsappCtaUrl: guard.whatsappCtaUrl ?? '',
         error: guard.violations.map((v) => v.message).join(' | '),
       };
     }
@@ -80,8 +80,8 @@ export class SocialPublisherService {
         platform: req.platform,
         externalPostId: `dryrun_${req.platform.toLowerCase()}_${req.postId}`,
         idempotencyKey,
-        utmCampaign: guard.utmCampaign,
-        whatsappCtaUrl: guard.whatsappCtaUrl,
+        utmCampaign: guard.utmCampaign ?? '',
+        whatsappCtaUrl: guard.whatsappCtaUrl ?? '',
       };
     }
 
@@ -91,8 +91,8 @@ export class SocialPublisherService {
       platform: req.platform,
       externalPostId: `ext_${req.platform.toLowerCase()}_${req.postId}`,
       idempotencyKey,
-      utmCampaign: guard.utmCampaign,
-      whatsappCtaUrl: guard.whatsappCtaUrl,
+      utmCampaign: guard.utmCampaign ?? '',
+      whatsappCtaUrl: guard.whatsappCtaUrl ?? '',
     };
 
     this.publishedKeys.set(idempotencyKey, result);

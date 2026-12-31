@@ -53,8 +53,9 @@ export function generateShortVideoScript(
   const utmPlatform = input.platform === 'REEL' ? 'INSTAGRAM' : 'TIKTOK';
   const utmCampaign = buildDeterministicUtmCampaign({
     platform: utmPlatform,
-    clusterName: cluster,
-    propertyId: input.propertyId,
+    format: input.platform === 'REEL' ? 'REEL' : 'TIKTOK_VIDEO',
+    cluster,
+    seed: input.propertyId ?? cluster,
   });
 
   const hook = `Looking for a ${input.bedrooms}-bedroom ${input.propertyType} in ${cluster}, DAMAC Hills 2?`;

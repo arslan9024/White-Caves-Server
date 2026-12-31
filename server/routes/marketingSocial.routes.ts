@@ -80,7 +80,7 @@ router.post('/posts', async (req: Request, res: Response) => {
       platform: body.platform,
       format: body.format,
       status: body.scheduledAt ? 'SCHEDULED' : 'PENDING_APPROVAL',
-      caption: guard.sanitizedCaption,
+      caption: guard.sanitizedCaption ?? body.caption,
       propertyId: body.propertyId ?? null,
       trakheesiPermitNo: body.trakheesiPermitNo ?? null,
       formAStatus: body.formAStatus ?? null,
@@ -94,7 +94,12 @@ router.post('/posts', async (req: Request, res: Response) => {
 
 router.post('/posts/generate-script', (req: Request, res: Response) => {
   const payload = req.body as GenerateVideoScriptRequest;
-  const script = generateShortVideoScript(payload);
+  const script = generateShortVideoScript({
+    ...payload,
+    platform: (payload.platform === 'TIKTOK' ? 'TIKTOK_VIDEO' : 'REEL') as 'REEL' | 'TIKTOK_VIDEO',
+    durationSec: (payload.durationSec ?? 30) as 15 | 30 | 60,
+    priceLabel: (payload as { priceLabel?: string }).priceLabel ?? 'AED 1.65M',
+  });
   res.json({ ok: true, data: script });
 });
 
@@ -129,13 +134,13 @@ router.post('/posts/:id/publish', async (req: Request, res: Response) => {
     return;
   }
 
-  const publishResult = await socialPublisherService.publishPost({
+  const publishResult = await socialPublisherService.publish({
     postId: post.id,
     platform: post.platform as SocialPlatform,
-    format: post.format as SocialPostFormat,
     caption: post.caption,
-    utmCampaign: post.utmCampaign,
-    idempotencyKey: post.idempotencyKey,
+    propertyId: post.propertyId,
+    trakheesiPermitNo: post.trakheesiPermitNo,
+    formAStatus: post.formAStatus,
     dryRun: true,
   });
 
@@ -143,7 +148,9 @@ router.post('/posts/:id/publish', async (req: Request, res: Response) => {
     where: { id: post.id },
     data: {
       status: 'PUBLISHED',
-      publishedAt: new Date(publishResult.publishedAt),
+      publishedAt: (publishResult as { publishedAt?: string }).publishedAt
+        ? new Date((publishResult as { publishedAt?: string }).publishedAt!)
+        : new Date(),
       idempotencyKey: publishResult.idempotencyKey,
     },
   });
