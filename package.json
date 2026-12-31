@@ -16,7 +16,7 @@
     "tui": "tsx scripts/tui/fleetTui.ts",
     "smoke:whatsapp": "tsx scripts/smoke/whatsapp/runFleetLiveSmoke.ts",
     "start": "tsx server/index.ts",
-    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "typecheck": "cross-env NODE_OPTIONS=--max-old-space-size=8192 tsc --noEmit -p tsconfig.json",
     "ts:ratchet": "node scripts/check-ts-ratchet.ts",
     "build": "tsc -p tsconfig.json",
     "prisma:generate": "prisma generate",
