@@ -6,7 +6,7 @@
  * ============================================================================
  */
 
-import type { SocialRoasMetrics } from '../../../../shared/contracts/socialMarketing.contracts.js';
+import type { SocialRoasMetrics } from '../../../shared/contracts/socialMarketing.contracts.js';
 
 export interface SocialRoasInput {
   readonly adSpendAed: number;

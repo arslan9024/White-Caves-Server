@@ -47,7 +47,7 @@ export interface NurturePrismaPort {
       include?: { metrics: boolean };
     }) => Promise<{
       id: string;
-      metrics: Array<{ id: string }>;
+      metrics?: Array<{ id: string }>;
     } | null>;
   };
   socialCampaignMetric: {
