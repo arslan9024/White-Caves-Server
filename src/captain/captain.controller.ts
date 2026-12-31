@@ -122,6 +122,22 @@ export async function verifyCaptainFiveKeyUnlock(req: Request, res: Response): P
   }
 }
 
+export async function dispatchCaptainTmsHandoff(req: Request, res: Response): Promise<void> {
+  const { tasks } = req.body as {
+    tasks?: Array<{ departmentCode: string; supervisorId: string; dealId: string; stage: string; title: string }>;
+  };
+  if (!Array.isArray(tasks) || tasks.length === 0) {
+    res.status(400).json({ ok: false, status: 'VALIDATION_ERROR', error: 'Handoff tasks array is required.' });
+    return;
+  }
+  res.json({
+    ok: true,
+    status: 'DISPATCHED',
+    count: tasks.length,
+    tasks,
+  });
+}
+
 export async function updateCaptainLeadAvailability(req: Request, res: Response): Promise<void> {
   try {
     const { availability, marketSegment, pipelineCategory } = req.body as {
