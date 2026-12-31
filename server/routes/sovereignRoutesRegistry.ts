@@ -4,6 +4,7 @@ import { enforceDataClassificationMatrix } from '../../src/middleware/dataClassi
 import landlordPortalRoutes from './landlord.js';
 import tenantPortalRoutes from './tenantPortal.js';
 import { roleRequestRouter, adminRoleRequestRouter } from './roleRequests.js';
+import { adminUsersRouter } from './adminUsers.js';
 import lindaProxyRoutes from './linda-proxy.js';
 import sanctumMeshRoutes from './sanctumMesh.js';
 import sanctumRoutes from './sanctum.js';
@@ -32,6 +33,7 @@ export function mountSovereignRoutes(app: Express): void {
   // Role Request APIs — user self-service requests + admin approval queue
   app.use('/api/users/role-request', authMiddleware, roleRequestRouter);
   app.use('/api/admin/role-requests', authMiddleware, enforceDataClassificationMatrix(), adminRoleRequestRouter);
+  app.use('/api/admin/users', authMiddleware, enforceDataClassificationMatrix(), adminUsersRouter);
   app.use('/api/linda/proxy', lindaProxyRoutes);
 
   // AICC-Sanctum Agent Hierarchy API — Zoe COO, 12 Directors, 108 Managers (CONFIDENTIAL / MD-01)

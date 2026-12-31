@@ -181,7 +181,7 @@ export async function seedUsers(prisma: PrismaClient, hashPassword: (pw: string)
     },
     create: {
       userId: mrJerry.id,
-      role: 'ACTING_CAPTAIN',
+      role: 'CAPTAIN',
       widgets: '[]',
       layout: JSON.stringify({
         commissionSplit: 0.50,
