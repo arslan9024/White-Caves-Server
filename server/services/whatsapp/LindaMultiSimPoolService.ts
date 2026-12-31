@@ -210,9 +210,15 @@ class LindaMultiSimPoolService {
   private async handleInboundWhatsAppMessage(account: PoolAccountConfig, from: string, body: string, senderPhone?: string, msgId?: string) {
     if (!isProcessableLeadMessage({ from })) return;
     const senderDigits = (senderPhone || from).replace(/\D/g, '');
-    if (senderDigits.endsWith('589969886')) {
-      log.info(`[MD Direct Chat] Authorized MD message from ${maskMsisdnAeg043p(from)} -> ${account.displayName}`);
-      return handleInboundWhatsAppMessage.call(this, account, from, body, senderPhone, msgId);
+    const MASTER_DIRECT_CHAT_SUFFIXES = ['505760056', '563616136', '589969886'];
+    if (MASTER_DIRECT_CHAT_SUFFIXES.some((suffix) => senderDigits.endsWith(suffix))) {
+      log.info(`[MD Direct Chat] Authorized Master message from ${maskMsisdnAeg043p(from)} -> ${account.displayName}`);
+      const engine = this.getEngineForAccount(account);
+      if (engine) {
+        const replyText = `Hi Arslan, Linda & Nina here on ${account.displayName}. Received: "${body.slice(0, 120)}"`;
+        await engine.sendMessage(from, replyText);
+      }
+      return { ok: true, status: 'MD_DIRECT_REPLY_SENT', from, accountId: account.id };
     }
     const coaching = evaluateRealTimeCoaching({ leadId: from, currentAgentRole: 'CAMPAIGN_RUNNER', estimatedDealValueAed: 120_000, microIntentScore: 65, unresolvedObjectionCount: 0 });
     if (coaching.action !== 'OBSERVE_SILENTLY') {
