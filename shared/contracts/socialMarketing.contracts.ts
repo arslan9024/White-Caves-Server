@@ -63,13 +63,14 @@ export interface SocialGuardViolation {
     | 'RERA_FORM_A_UNSIGNED';
   readonly field: string;
   readonly message: string;
+  readonly matchedTerm?: string;
 }
 
 export interface SocialGuardResult {
   readonly ok: boolean;
   readonly violations: ReadonlyArray<SocialGuardViolation>;
-  readonly utmCampaign: string;
-  readonly whatsappLindaUrl: string;
+  readonly utmCampaign?: string;
+  readonly whatsappLindaUrl?: string;
   readonly status?: string;
   readonly sanitizedCaption?: string;
   readonly whatsappCtaUrl?: string;

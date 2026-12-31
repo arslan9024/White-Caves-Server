@@ -138,7 +138,7 @@ export class LindaSocialNurtureService {
     });
 
     if (post) {
-      const latestMetric = post.metrics[0];
+      const latestMetric = post.metrics?.[0];
       if (latestMetric) {
         await this.prisma.socialCampaignMetric.update({
           where: { id: latestMetric.id },
