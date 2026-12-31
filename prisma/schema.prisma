@@ -214,8 +214,11 @@ model Property {
   slug        String?  @unique // SEO-friendly URL slug (e.g., "3br-villa-camelia-damac-hills-2")
   title       String
   description String?
-  purpose     String   @default("RENT") // RENT | SALE
-  type        String   @default("apartment") // villa, apartment, penthouse, commercial, land, townhouse
+  purpose            String   @default("RENT") // 1.1.1 Transaction purpose: RENT | SALE
+  usageCategory      String   @default("RESIDENTIAL") // 1.1.2 Property usage: RESIDENTIAL | COMMERCIAL
+  constructionStatus String   @default("READY") // 1.1.3 Construction-wise: OFF_PLAN | READY
+  saleMarketType     String?  // 1.1.4 Sale market tier (when SALE): PRIMARY (1st sale) | SECONDARY (2nd+ resale)
+  type               String   @default("apartment") // villa, apartment, penthouse, office, retail, land, townhouse
   status      String   @default("available") // available | AVAILABLE | reserved | RESERVED | leased | LEASED | sold | rented | off_market
   price       Float
   currency    String   @default("AED") // AED, USD, EUR, GBP, INR

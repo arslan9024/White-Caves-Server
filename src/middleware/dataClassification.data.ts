@@ -16,6 +16,7 @@ export const DEFAULT_UNREGISTERED_CLASSIFICATION: ServerDataClassification = 'IN
 export const DATA_CLASSIFICATION_MATRIX: readonly DataClassificationRule[] = [
   { sequenceIndex: '1.1', routePrefix: '/api/health', methods: ['GET'], classification: 'PUBLIC' },
   { sequenceIndex: '1.2', routePrefix: '/api/aegis/health', methods: ['GET'], classification: 'PUBLIC' },
+  { sequenceIndex: '1.2.1', routePrefix: '/api/services', methods: ['GET'], classification: 'PUBLIC' },
   { sequenceIndex: '1.3', routePrefix: '/api/admin/role-requests', methods: ['*'], classification: 'CONFIDENTIAL' },
   { sequenceIndex: '1.4', routePrefix: '/api/sanctum', methods: ['*'], classification: 'CONFIDENTIAL' },
   { sequenceIndex: '1.5', routePrefix: '/api/finance', methods: ['*'], classification: 'CONFIDENTIAL' },

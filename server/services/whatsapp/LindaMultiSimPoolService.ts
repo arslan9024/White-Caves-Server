@@ -1,4 +1,5 @@
 import { evaluateRealTimeCoaching, routeLeadDynamically } from '../nina/ninaIntelligence.js';
+import { NinaService } from '../NinaService.js';
 import { isProcessableLeadMessage } from './whatsappJidGuard.fp.js';
 import { executeLindaOutreachHelper } from './lindaCampaignExecutor.js';
 import { handleInboundWhatsAppMessage } from './lindaInboundHandler.js';
@@ -215,7 +216,19 @@ class LindaMultiSimPoolService {
       log.info(`[MD Direct Chat] Authorized Master message from ${maskMsisdnAeg043p(from)} -> ${account.displayName}`);
       const engine = this.getEngineForAccount(account);
       if (engine) {
-        const replyText = `Hi Arslan, Linda & Nina here on ${account.displayName}. Received: "${body.slice(0, 120)}"`;
+        let replyText = `Hi Arslan, Linda & Nina here on ${account.displayName}. Received: "${body.slice(0, 120)}"`;
+        try {
+          const ninaResult = await NinaService.process({
+            message: body,
+            from: senderPhone || from,
+            senderName: 'Arslan Malik (MD)',
+          });
+          if (ninaResult.replyMessage) {
+            replyText = ninaResult.replyMessage;
+          }
+        } catch (ninaErr: unknown) {
+          log.warn('[MD Direct Chat] NinaService fallback used:', ninaErr);
+        }
         await engine.sendMessage(from, replyText);
       }
       return { ok: true, status: 'MD_DIRECT_REPLY_SENT', from, accountId: account.id };
