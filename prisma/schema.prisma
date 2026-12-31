@@ -428,6 +428,8 @@ model Lead {
   legacyYear          Int?      // 2021-2026 historical contact year
   isPastClient        Boolean   @default(false)
   community           String?   // e.g. DAMAC_HILLS_2
+  sourceSocialPostId  String?   @db.ObjectId
+  utmCampaign         String?
   dubaiAreaId         String?   @db.ObjectId
   dubaiArea           DubaiArea? @relation(fields: [dubaiAreaId], references: [id])
   countryId           String?   @db.ObjectId
@@ -3851,4 +3853,59 @@ model PrivacyOverrideAuditLog {
 
   @@index([actorId, createdAt])
   @@index([scope, expiresAt])
+}
+
+model SocialAccount {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  platform    String   // INSTAGRAM | FACEBOOK | TIKTOK | LINKEDIN | X
+  handle      String
+  displayName String
+  status      String   @default("ACTIVE") // ACTIVE | PAUSED | DISCONNECTED
+  accessScope String   @default("PUBLISH_AND_ANALYTICS")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([platform, handle])
+  @@index([platform, status])
+}
+
+model SocialPost {
+  id                String                 @id @default(auto()) @map("_id") @db.ObjectId
+  accountId         String?                @db.ObjectId
+  platform          String                 // INSTAGRAM | FACEBOOK | TIKTOK | LINKEDIN | X
+  format            String                 @default("STATIC") // STATIC | CAROUSEL | REEL | TIKTOK_VIDEO
+  status            String                 @default("DRAFT") // DRAFT | PENDING_APPROVAL | SCHEDULED | PUBLISHED | REJECTED
+  caption           String
+  videoScriptJson   Json?
+  propertyId        String?                @db.ObjectId
+  trakheesiPermitNo String?
+  formAStatus       String?
+  utmCampaign       String                 @unique
+  scheduledAt       DateTime?
+  publishedAt       DateTime?
+  approvedBy        String?
+  rejectionReason   String?
+  idempotencyKey    String?                @unique
+  createdAt         DateTime               @default(now())
+  updatedAt         DateTime               @updatedAt
+  metrics           SocialCampaignMetric[]
+
+  @@index([status, scheduledAt])
+  @@index([platform, status])
+  @@index([propertyId])
+}
+
+model SocialCampaignMetric {
+  id                 String     @id @default(auto()) @map("_id") @db.ObjectId
+  socialPostId       String     @db.ObjectId
+  socialPost         SocialPost @relation(fields: [socialPostId], references: [id], onDelete: Cascade)
+  impressions        Int        @default(0)
+  clicks             Int        @default(0)
+  leadsGenerated     Int        @default(0)
+  viewingsBooked     Int        @default(0)
+  closedDealsRevenue Float      @default(0)
+  recordedAt         DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+
+  @@index([socialPostId])
 }

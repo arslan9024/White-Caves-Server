@@ -17,6 +17,7 @@ import { requireSubdomainScope } from '../middleware/subdomainRbac.fp.js';
 
 // Route imports (ESM-compatible)
 import leadsRoutes from './leads.js';
+import { socialMarketingRouter } from './socialMarketing.routes.js';
 import leadMigrationRoutes from './leadMigration.routes.js';
 import { leadSyncRouter } from './leadSync.routes.js';
 import propertiesRoutes from './properties.js';
@@ -148,6 +149,9 @@ export function mountDomainRoutes(app: Express): void {
   // Leads API (Clara - Lead Manager)
   app.use('/api/leads', leadSyncRouter);
   app.use('/api/leads', leadsRoutes);
+
+  // Floor 02 Social Marketing, Video & ROAS API (AI Social Pulse)
+  app.use('/api/marketing/social', socialMarketingRouter);
 
   // Properties API (Mary - Inventory Manager)
   app.use('/api/properties', propertiesRoutes);
