@@ -138,6 +138,8 @@ export function validateSocialPostGuard(
   };
 }
 
+export const evaluateSocialPostGuard = validateSocialPostGuard;
+
 export function buildDeterministicUtmCampaign(params: {
   readonly platform: SocialPlatform;
   readonly format: SocialPostFormat;

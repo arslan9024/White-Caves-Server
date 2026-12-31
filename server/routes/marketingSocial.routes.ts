@@ -7,7 +7,7 @@
  */
 
 import { Router, type Request, type Response, type NextFunction } from 'express';
-import { prisma } from '../prisma.js';
+import { prisma } from '../database.js';
 import {
   buildDeterministicUtmCampaign,
   validateSocialPostGuard,
