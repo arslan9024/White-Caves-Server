@@ -3,6 +3,7 @@ import { NinaService } from '../NinaService.js';
 import { isProcessableLeadMessage } from './whatsappJidGuard.fp.js';
 import { executeLindaOutreachHelper } from './lindaCampaignExecutor.js';
 import { handleInboundWhatsAppMessage } from './lindaInboundHandler.js';
+import { resolveMdDirectChatRoute } from './mdDirectChat.fp.js';
 import { getWhatsAppEngine, WhatsAppEngine } from './WhatsAppEngine.js';
 import { MultiAccountSwitcherManager } from './linda-core/imported/src/accounts/MultiAccountSwitcherManager.js';
 import { MultiSimAccountRotator } from './linda-core/imported/src/accounts/MultiSimAccountRotator.js';
