@@ -122,6 +122,10 @@ export async function verifyCaptainFiveKeyUnlock(req: Request, res: Response): P
   }
 }
 
+import { PrismaClient } from '@prisma/client';
+
+const prisma = new PrismaClient();
+
 export async function dispatchCaptainTmsHandoff(req: Request, res: Response): Promise<void> {
   const { tasks } = req.body as {
     tasks?: Array<{ departmentCode: string; supervisorId: string; dealId: string; stage: string; title: string }>;
@@ -130,12 +134,29 @@ export async function dispatchCaptainTmsHandoff(req: Request, res: Response): Pr
     res.status(400).json({ ok: false, status: 'VALIDATION_ERROR', error: 'Handoff tasks array is required.' });
     return;
   }
-  res.json({
-    ok: true,
-    status: 'DISPATCHED',
-    count: tasks.length,
-    tasks,
-  });
+  try {
+    const created = await Promise.all(
+      tasks.map((t, idx) =>
+        prisma.sanctumTaskTicket.create({
+          data: {
+            ticketCode: `TMS-${t.dealId}-${t.departmentCode}-${Date.now()}-${idx}`,
+            sourceChannel: 'DEAL_PIPELINE_KANBAN',
+            intent: `TMS_HANDOFF_${t.stage.toUpperCase()}`,
+            payload: t,
+            status: 'PENDING',
+          },
+        })
+      )
+    );
+    res.json({
+      ok: true,
+      status: 'DISPATCHED',
+      count: created.length,
+      tasks: created,
+    });
+  } catch (err) {
+    res.status(500).json({ ok: false, status: 'PERSISTENCE_ERROR', error: String(err) });
+  }
 }
 
 export async function updateCaptainLeadAvailability(req: Request, res: Response): Promise<void> {
