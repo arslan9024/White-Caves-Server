@@ -52,7 +52,15 @@ export interface ShortVideoScript {
 }
 
 export interface SocialGuardViolation {
-  readonly code: 'AEG_043_P_PRIVACY' | 'AEG_043_P_BRANDING' | 'RERA_PERMIT_LOCK';
+  readonly code:
+    | 'AEG_043_P_PRIVACY'
+    | 'AEG_043_P_BRANDING'
+    | 'RERA_PERMIT_LOCK'
+    | 'AEG_043_P_PRIVATE_FIELD'
+    | 'AEG_043_P_OWNER_CONTACT'
+    | 'AEG_043_P_AGENCY_BRANDING'
+    | 'RERA_TRAKHEESI_MISSING'
+    | 'RERA_FORM_A_UNSIGNED';
   readonly field: string;
   readonly message: string;
 }
@@ -62,6 +70,9 @@ export interface SocialGuardResult {
   readonly violations: ReadonlyArray<SocialGuardViolation>;
   readonly utmCampaign: string;
   readonly whatsappLindaUrl: string;
+  readonly status?: string;
+  readonly sanitizedCaption?: string;
+  readonly whatsappCtaUrl?: string;
 }
 
 export interface SocialRoasMetrics {
