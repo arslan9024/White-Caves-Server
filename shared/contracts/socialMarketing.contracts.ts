@@ -99,3 +99,46 @@ export interface BatchVideoScriptResultItem {
   readonly reraReady: boolean;
 }
 
+export type VideoScriptDTO = ShortVideoScript;
+
+export interface GenerateVideoScriptRequest {
+  readonly platform?: 'REEL' | 'TIKTOK';
+  readonly durationSec?: VideoDurationSeconds;
+  readonly clusterName: string;
+  readonly propertyId?: string | null;
+  readonly propertyType?: string;
+  readonly bedrooms?: number;
+  readonly lifestyleHighlight?: string;
+}
+
+export interface SocialAccountDTO {
+  readonly id: string;
+  readonly platform: SocialPlatform;
+  readonly handle: string;
+  readonly displayName: string;
+  readonly isActive: boolean;
+}
+
+export interface SocialPostDTO {
+  readonly id: string;
+  readonly platform: SocialPlatform;
+  readonly format: SocialPostFormat;
+  readonly status: SocialPostStatus;
+  readonly caption: string;
+  readonly trakheesiPermitNo?: string | null;
+  readonly formAStatus?: string | null;
+  readonly utmCampaign?: string | null;
+}
+
+export interface SocialCampaignMetricDTO {
+  readonly id: string;
+  readonly postId: string;
+  readonly adSpendAed: number;
+  readonly impressions: number;
+  readonly clicks: number;
+  readonly leadsGenerated: number;
+  readonly viewingsBooked: number;
+  readonly closedDealsCount: number;
+  readonly grossCommissionAed: number;
+}
+
